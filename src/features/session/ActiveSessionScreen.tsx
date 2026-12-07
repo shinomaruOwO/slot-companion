@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, Clock, Info, User, Users } from 'lucide-react';
+import { db } from '../../db/database';
 import type { SessionRecord } from '../../db/types';
-import { adjustSessionInvestment } from '../../db/repositories';
+import { CUSTOM_COUNTER_PLUGIN_ID, adjustSessionInvestment } from '../../db/repositories';
 import { formatElapsed, formatTimeHM, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { CounterTabPlaceholder } from '../counter/CounterTabPlaceholder';
+import { HitHistoryTab } from '../counter/HitHistoryTab';
+import { parseSessionCounterPayload } from '../counter/counterHelpers';
 
-type ActiveTab = 'investment' | 'counter';
+type ActiveTab = 'investment' | 'history' | 'counter';
 
 interface ActiveSessionScreenProps {
   session: SessionRecord;
@@ -24,6 +28,16 @@ export function ActiveSessionScreen({
   const [activeTab, setActiveTab] = useState<ActiveTab>('investment');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
+
+  const counterRecord = useLiveQuery(
+    () =>
+      db.counterRecords
+        .where('[sessionId+pluginId]')
+        .equals([session.id, CUSTOM_COUNTER_PLUGIN_ID])
+        .first(),
+    [session.id]
+  );
+  const hitCount = parseSessionCounterPayload(counterRecord)?.hitLogs?.length ?? 0;
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
@@ -112,8 +126,8 @@ export function ActiveSessionScreen({
           </div>
         )}
 
-        {/* 将来の機種別設定判別タブを見据えた2タブ構造 */}
-        <div className="grid grid-cols-2 border-t border-hairline">
+        {/* 3タブ構造：収支・投資 / 当たり履歴 / 設定判別 */}
+        <div className="grid grid-cols-3 border-t border-hairline">
           <button
             type="button"
             onClick={() => setActiveTab('investment')}
@@ -127,6 +141,22 @@ export function ActiveSessionScreen({
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('history')}
+            className={`flex h-10 items-center justify-center gap-1 text-[13px] font-semibold transition-colors ${
+              activeTab === 'history'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>当たり履歴</span>
+            {hitCount > 0 && (
+              <span className="rounded-full bg-brass/15 px-1.5 py-0.2 font-num text-[11px] font-semibold text-brass">
+                {hitCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('counter')}
             className={`h-10 text-[13px] font-semibold transition-colors ${
               activeTab === 'counter'
@@ -134,7 +164,7 @@ export function ActiveSessionScreen({
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            設定判別・メモ
+            設定判別
           </button>
         </div>
       </header>
@@ -191,6 +221,8 @@ export function ActiveSessionScreen({
             onFinish={onOpenFinish}
           />
         </>
+      ) : activeTab === 'history' ? (
+        <HitHistoryTab session={session} onNotify={onNotify} />
       ) : (
         <CounterTabPlaceholder session={session} onNotify={onNotify} />
       )}

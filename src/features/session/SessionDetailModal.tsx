@@ -10,6 +10,7 @@ import {
 } from '../../db/repositories';
 import type {
   GroupSettlement,
+  HitLogEntry,
   PlayStyle,
   SessionCounterItem,
   SessionRecord,
@@ -17,6 +18,7 @@ import type {
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
 import {
+  calcAverageHitGames,
   formatPerGameProb,
   formatRatePercent,
   mergeCounterDefsWithPayload,
@@ -85,6 +87,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
   const [memo, setMemo] = useState('');
   const [editTotalGamesText, setEditTotalGamesText] = useState('');
   const [editCounterItems, setEditCounterItems] = useState<SessionCounterItem[]>([]);
+  const [editHitLogs, setEditHitLogs] = useState<HitLogEntry[]>([]);
 
   const [groupMode, setGroupMode] = useState<GroupEditMode>('detailed');
   const [members, setMembers] = useState<MemberDraft[]>([]);
@@ -123,6 +126,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
       mergedCounter.totalGames !== null ? String(mergedCounter.totalGames) : ''
     );
     setEditCounterItems(mergedCounter.items.map((i) => ({ ...i })));
+    setEditHitLogs((mergedCounter.hitLogs ?? []).map((h) => ({ ...h })));
 
     if (session.groupSettlement?.mode === 'detailed') {
       setGroupMode('detailed');
@@ -267,11 +271,20 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
 
     const parsedGames =
       editTotalGamesText.trim() === '' ? null : parseNonNegativeInt(editTotalGamesText);
+    const cleanedHitLogs = editHitLogs
+      .map((h) => ({
+        ...h,
+        hitType: h.hitType.trim(),
+        trigger: h.trigger.trim(),
+        memo: h.memo.trim(),
+      }))
+      .filter((h) => h.games !== null || h.hitType || h.trigger || h.memo);
     const hasAnyCounterInput =
       parsedGames !== null ||
       editCounterItems.some((i) => i.count > 0 || i.hits > 0) ||
+      cleanedHitLogs.length > 0 ||
       Boolean(savedCounterPayload);
-    if (hasAnyCounterInput && editCounterItems.length > 0) {
+    if (hasAnyCounterInput && (editCounterItems.length > 0 || cleanedHitLogs.length > 0 || parsedGames !== null)) {
       await saveSessionCounterPayload(session.id, {
         totalGames: parsedGames,
         items: editCounterItems.map((i) => ({
@@ -279,6 +292,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
           count: Math.max(0, i.count),
           hits: i.kind === 'rate' ? Math.min(Math.max(0, i.hits), Math.max(0, i.count)) : 0,
         })),
+        hitLogs: cleanedHitLogs,
       });
     }
 
@@ -475,6 +489,54 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
               )}
             </div>
           )}
+
+          {/* 当たり履歴 */}
+          {savedCounterPayload?.hitLogs && savedCounterPayload.hitLogs.length > 0 && (() => {
+            const logs = savedCounterPayload.hitLogs;
+            const avgGames = calcAverageHitGames(logs);
+            return (
+              <div className="divide-y divide-hairline rounded-[8px] border border-hairline bg-obsidian text-[13px]">
+                <div className="flex items-center justify-between px-3.5 py-2">
+                  <span className="text-[12px] font-semibold text-brass">
+                    当たり履歴（{logs.length}回）
+                  </span>
+                  {avgGames !== null && (
+                    <span className="font-num text-[12px] text-pewter">
+                      平均 {avgGames.toLocaleString('ja-JP')}G
+                    </span>
+                  )}
+                </div>
+                {logs.map((entry, idx) => (
+                  <div key={entry.id} className="flex items-start gap-2.5 px-3.5 py-2.5">
+                    <span className="w-6 shrink-0 font-num text-[11px] text-pewter">
+                      #{idx + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-num text-[14px] font-semibold text-chalk">
+                          {entry.games !== null ? `${entry.games.toLocaleString('ja-JP')}G` : '—G'}
+                        </span>
+                        {entry.hitType && (
+                          <span className="rounded-[4px] border border-brass/40 bg-brass/10 px-1.5 py-0.2 text-[11px] font-medium text-brass">
+                            {entry.hitType}
+                          </span>
+                        )}
+                        {entry.trigger && <span className="text-chalk">{entry.trigger}</span>}
+                      </div>
+                      {entry.memo && (
+                        <p className="mt-0.5 text-[11px] text-pewter">{entry.memo}</p>
+                      )}
+                    </div>
+                    {entry.medals !== null && (
+                      <span className="shrink-0 font-num text-[12px] font-semibold text-jade">
+                        {entry.medals.toLocaleString('ja-JP')}枚
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* 設定判別・小役ログ */}
           {savedCounterPayload &&
@@ -828,6 +890,136 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
               />
             </div>
           )}
+
+          {/* 当たり履歴の後から編集 */}
+          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-[12px] font-semibold text-brass">
+                当たり履歴（{editHitLogs.length}件）
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setEditHitLogs((prev) => [
+                    ...prev,
+                    {
+                      id: createId(),
+                      games: null,
+                      hitType: 'AT',
+                      trigger: '',
+                      medals: null,
+                      memo: '',
+                      at: Date.now(),
+                    },
+                  ])
+                }
+                className="flex items-center gap-1 text-[12px] font-medium text-brass"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                追加
+              </button>
+            </div>
+
+            {editHitLogs.length === 0 ? (
+              <p className="text-[11px] text-pewter">
+                当たり履歴はまだありません。「追加」からG数や当選契機を追記できます。
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {editHitLogs.map((entry, idx) => (
+                  <div
+                    key={entry.id}
+                    className="space-y-1.5 rounded-[6px] border border-hairline bg-panel p-2.5"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-num text-[11px] font-semibold text-pewter">
+                        #{idx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditHitLogs((prev) => prev.filter((x) => x.id !== entry.id))
+                        }
+                        aria-label={`当たり履歴 #${idx + 1} を削除`}
+                        className="text-pewter active:text-crimson"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={entry.games === null ? '' : String(entry.games)}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/[^\d]/g, '');
+                          const games = raw === '' ? null : Number.parseInt(raw, 10);
+                          setEditHitLogs((prev) =>
+                            prev.map((x) => (x.id === entry.id ? { ...x, games } : x))
+                          );
+                        }}
+                        placeholder="G数（例: 128）"
+                        className="h-8 rounded-[5px] border border-hairline bg-obsidian px-2 font-num text-[13px] text-chalk placeholder:font-sans placeholder:text-[11px]"
+                      />
+                      <input
+                        type="text"
+                        value={entry.hitType}
+                        onChange={(e) =>
+                          setEditHitLogs((prev) =>
+                            prev.map((x) =>
+                              x.id === entry.id ? { ...x, hitType: e.target.value } : x
+                            )
+                          )
+                        }
+                        placeholder="種別（AT/ボーナス等）"
+                        className="h-8 rounded-[5px] border border-hairline bg-obsidian px-2 text-[12px] text-chalk placeholder:text-[11px]"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      <input
+                        type="text"
+                        value={entry.trigger}
+                        onChange={(e) =>
+                          setEditHitLogs((prev) =>
+                            prev.map((x) =>
+                              x.id === entry.id ? { ...x, trigger: e.target.value } : x
+                            )
+                          )
+                        }
+                        placeholder="当選契機（規定G数等）"
+                        className="h-8 rounded-[5px] border border-hairline bg-obsidian px-2 text-[12px] text-chalk placeholder:text-[11px]"
+                      />
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        value={entry.medals === null ? '' : String(entry.medals)}
+                        onChange={(e) => {
+                          const raw = e.target.value.replace(/[^\d]/g, '');
+                          const medals = raw === '' ? null : Number.parseInt(raw, 10);
+                          setEditHitLogs((prev) =>
+                            prev.map((x) => (x.id === entry.id ? { ...x, medals } : x))
+                          );
+                        }}
+                        placeholder="枚数（任意）"
+                        className="h-8 rounded-[5px] border border-hairline bg-obsidian px-2 font-num text-[13px] text-chalk placeholder:font-sans placeholder:text-[11px]"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={entry.memo}
+                      onChange={(e) =>
+                        setEditHitLogs((prev) =>
+                          prev.map((x) => (x.id === entry.id ? { ...x, memo: e.target.value } : x))
+                        )
+                      }
+                      placeholder="メモ（任意）"
+                      className="h-8 w-full rounded-[5px] border border-hairline bg-obsidian px-2 text-[12px] text-chalk placeholder:text-[11px]"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           {/* 判別・小役数値の後から編集 */}
           {editCounterItems.length > 0 && (

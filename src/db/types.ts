@@ -49,9 +49,20 @@ export interface SessionCounterItem {
   hits: number; // rate時の分子（当選・発光回数）
 }
 
+export interface HitLogEntry {
+  id: string;
+  games: number | null; // 当選ゲーム数（例: 128）
+  hitType: string; // 当選種別（例: AT, ボーナス, CZ など）
+  trigger: string; // 当選契機（例: 規定G数, 規定pt, スイカ, CZ成功 など）
+  medals: number | null; // 獲得枚数（任意）
+  memo: string; // ひとことメモ（任意）
+  at: number; // 記録時刻
+}
+
 export interface SessionCounterPayload {
   totalGames: number | null;
   items: SessionCounterItem[];
+  hitLogs?: HitLogEntry[];
 }
 
 export type PlayStyle = 'solo' | 'group';
