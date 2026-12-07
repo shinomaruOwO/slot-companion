@@ -1,20 +1,32 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { db } from '../../db/database';
+import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { createId, db } from '../../db/database';
 import {
   createHallPreset,
+  createMachinePreset,
   deleteHallPreset,
+  deleteMachinePreset,
   updateHallPreset,
+  updateMachinePreset,
 } from '../../db/repositories';
-import type { ExchangeRateType, HallPreset } from '../../db/types';
+import type {
+  CounterItemKind,
+  ExchangeRateType,
+  HallPreset,
+  MachineCounterDef,
+  MachinePreset,
+} from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+
+type PresetTab = 'halls' | 'machines';
 
 interface HallPresetsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
 const RATE_OPTIONS: { value: ExchangeRateType; label: string }[] = [
+  { value: 'none', label: '未設定' },
   { value: 'equal', label: '等価' },
   { value: '5.6', label: '5.6枚' },
   { value: 'custom', label: '自由入力' },
@@ -22,37 +34,51 @@ const RATE_OPTIONS: { value: ExchangeRateType; label: string }[] = [
 
 export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const machines =
+    useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
 
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [editing, setEditing] = useState<HallPreset | null>(null);
-  const [name, setName] = useState('');
-  const [rateType, setRateType] = useState<ExchangeRateType>('5.6');
+  const [tab, setTab] = useState<PresetTab>('halls');
+
+  // 店舗フォーム
+  const [hallSheetOpen, setHallSheetOpen] = useState(false);
+  const [editingHall, setEditingHall] = useState<HallPreset | null>(null);
+  const [hallName, setHallName] = useState('');
+  const [rateType, setRateType] = useState<ExchangeRateType>('none');
   const [customRate, setCustomRate] = useState('');
   const [replayMemo, setReplayMemo] = useState('');
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmDeleteHallId, setConfirmDeleteHallId] = useState<string | null>(null);
 
-  const openCreate = () => {
-    setEditing(null);
-    setName('');
-    setRateType('5.6');
+  // 機種フォーム
+  const [machineSheetOpen, setMachineSheetOpen] = useState(false);
+  const [editingMachine, setEditingMachine] = useState<MachinePreset | null>(null);
+  const [machineName, setMachineName] = useState('');
+  const [machineMemo, setMachineMemo] = useState('');
+  const [counterDefs, setCounterDefs] = useState<MachineCounterDef[]>([]);
+  const [expandedDefId, setExpandedDefId] = useState<string | null>(null);
+  const [confirmDeleteMachineId, setConfirmDeleteMachineId] = useState<string | null>(null);
+
+  const openCreateHall = () => {
+    setEditingHall(null);
+    setHallName('');
+    setRateType('none');
     setCustomRate('');
     setReplayMemo('');
-    setConfirmDeleteId(null);
-    setSheetOpen(true);
+    setConfirmDeleteHallId(null);
+    setHallSheetOpen(true);
   };
 
-  const openEdit = (hall: HallPreset) => {
-    setEditing(hall);
-    setName(hall.name);
-    setRateType(hall.exchangeRateType);
+  const openEditHall = (hall: HallPreset) => {
+    setEditingHall(hall);
+    setHallName(hall.name);
+    setRateType(hall.exchangeRateType ?? 'none');
     setCustomRate(hall.exchangeRateType === 'custom' ? hall.exchangeRateLabel : '');
     setReplayMemo(hall.replayMemo);
-    setConfirmDeleteId(null);
-    setSheetOpen(true);
+    setConfirmDeleteHallId(null);
+    setHallSheetOpen(true);
   };
 
-  const handleSave = async () => {
-    if (!name.trim()) {
+  const handleSaveHall = async () => {
+    if (!hallName.trim()) {
       onNotify('店舗名を入力してください', 'error');
       return;
     }
@@ -61,9 +87,9 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
       return;
     }
 
-    if (editing) {
-      await updateHallPreset(editing.id, {
-        name,
+    if (editingHall) {
+      await updateHallPreset(editingHall.id, {
+        name: hallName,
         exchangeRateType: rateType,
         customExchangeRate: customRate,
         replayMemo,
@@ -71,100 +97,290 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
       onNotify('店舗プリセットを更新しました');
     } else {
       await createHallPreset({
-        name,
+        name: hallName,
         exchangeRateType: rateType,
         customExchangeRate: customRate,
         replayMemo,
       });
       onNotify('店舗プリセットを追加しました');
     }
-    setSheetOpen(false);
+    setHallSheetOpen(false);
   };
 
-  const handleDelete = async (hall: HallPreset) => {
+  const handleDeleteHall = async (hall: HallPreset) => {
     await deleteHallPreset(hall.id);
-    setConfirmDeleteId(null);
-    setSheetOpen(false);
+    setConfirmDeleteHallId(null);
+    setHallSheetOpen(false);
     onNotify(`「${hall.name}」を削除しました`);
+  };
+
+  const openCreateMachine = () => {
+    setEditingMachine(null);
+    setMachineName('');
+    setMachineMemo('');
+    setCounterDefs([]);
+    setExpandedDefId(null);
+    setConfirmDeleteMachineId(null);
+    setMachineSheetOpen(true);
+  };
+
+  const openEditMachine = (machine: MachinePreset) => {
+    setEditingMachine(machine);
+    setMachineName(machine.name);
+    setMachineMemo(machine.memo);
+    setCounterDefs((machine.counterDefs ?? []).map((d) => ({ ...d })));
+    setExpandedDefId(null);
+    setConfirmDeleteMachineId(null);
+    setMachineSheetOpen(true);
+  };
+
+  const handleAddCounterDef = (kind: CounterItemKind) => {
+    const newDef: MachineCounterDef =
+      kind === 'rate'
+        ? {
+            id: createId(),
+            label: '',
+            kind: 'rate',
+            denomLabel: '試行',
+            numerLabel: '当選',
+            referenceText: '',
+          }
+        : {
+            id: createId(),
+            label: '',
+            kind: 'count',
+            showPerGame: true,
+            referenceText: '',
+          };
+    setCounterDefs((prev) => [...prev, newDef]);
+    setExpandedDefId(newDef.id);
+  };
+
+  const updateCounterDef = (id: string, patch: Partial<MachineCounterDef>) => {
+    setCounterDefs((prev) => prev.map((d) => (d.id === id ? { ...d, ...patch } : d)));
+  };
+
+  const removeCounterDef = (id: string) => {
+    setCounterDefs((prev) => prev.filter((d) => d.id !== id));
+    if (expandedDefId === id) setExpandedDefId(null);
+  };
+
+  const handleSaveMachine = async () => {
+    const trimmed = machineName.trim();
+    if (!trimmed) {
+      onNotify('機種名を入力してください', 'error');
+      return;
+    }
+
+    const duplicated = machines.some(
+      (m) => m.name.trim() === trimmed && m.id !== editingMachine?.id
+    );
+    if (duplicated) {
+      onNotify('同じ機種名がすでに登録されています', 'error');
+      return;
+    }
+
+    const cleanedDefs = counterDefs
+      .map((d) => ({
+        ...d,
+        label: d.label.trim(),
+        denomLabel: d.kind === 'rate' ? d.denomLabel?.trim() || '試行' : undefined,
+        numerLabel: d.kind === 'rate' ? d.numerLabel?.trim() || '当選' : undefined,
+        showPerGame: d.kind === 'count' ? Boolean(d.showPerGame) : undefined,
+        referenceText: d.referenceText.trim(),
+      }))
+      .filter((d) => d.label.length > 0);
+
+    if (editingMachine) {
+      await updateMachinePreset(editingMachine.id, {
+        name: trimmed,
+        memo: machineMemo,
+        counterDefs: cleanedDefs,
+      });
+      onNotify('機種プリセットを更新しました');
+    } else {
+      await createMachinePreset({
+        name: trimmed,
+        memo: machineMemo,
+        counterDefs: cleanedDefs,
+      });
+      onNotify('機種プリセットを追加しました');
+    }
+    setMachineSheetOpen(false);
+  };
+
+  const handleDeleteMachine = async (machine: MachinePreset) => {
+    await deleteMachinePreset(machine.id);
+    setConfirmDeleteMachineId(null);
+    setMachineSheetOpen(false);
+    onNotify(`「${machine.name}」を削除しました`);
   };
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between border-b border-hairline px-4 py-3.5">
-        <div>
-          <h1 className="text-[18px] font-semibold tracking-tight text-chalk">店舗プリセット</h1>
-          <p className="mt-0.5 text-[12px] text-pewter">
-            よく行く店舗の交換率と再プレイ条件を保存
-          </p>
+      <header className="border-b border-hairline bg-obsidian">
+        <div className="flex items-center justify-between px-4 py-3.5">
+          <div>
+            <h1 className="text-[18px] font-semibold tracking-tight text-chalk">プリセット</h1>
+            <p className="mt-0.5 text-[12px] text-pewter">
+              店舗・機種と設定判別カウンターを管理
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={tab === 'halls' ? openCreateHall : openCreateMachine}
+            className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-obsidian active:bg-brass-pressed"
+          >
+            <Plus className="h-4 w-4" />
+            {tab === 'halls' ? '店舗を追加' : '機種を追加'}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={openCreate}
-          className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-obsidian active:bg-brass-pressed"
-        >
-          <Plus className="h-4 w-4" />
-          店舗を追加
-        </button>
+
+        <div className="grid grid-cols-2 border-t border-hairline">
+          <button
+            type="button"
+            onClick={() => setTab('halls')}
+            className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              tab === 'halls'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>店舗</span>
+            <span className="font-num text-[12px] text-pewter">{halls.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('machines')}
+            className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              tab === 'machines'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>機種</span>
+            <span className="font-num text-[12px] text-pewter">{machines.length}</span>
+          </button>
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto pb-28">
-        {halls.length === 0 ? (
+        {tab === 'halls' ? (
+          halls.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <p className="text-[14px] text-chalk">登録済みの店舗はまだありません</p>
+              <p className="mt-1.5 text-[12px] text-pewter">
+                よく行く店舗を登録しておくと、実戦開始や過去記録の入力時にすぐ選べます。
+              </p>
+              <button
+                type="button"
+                onClick={openCreateHall}
+                className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
+              >
+                最初の店舗を登録
+              </button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-hairline border-b border-hairline">
+              {halls.map((hall) => (
+                <li key={hall.id} className="bg-obsidian">
+                  <button
+                    type="button"
+                    onClick={() => openEditHall(hall)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-[15px] font-medium text-chalk">
+                          {hall.name}
+                        </span>
+                        {hall.exchangeRateLabel && (
+                          <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-2 py-0.5 text-[11px] font-medium text-brass">
+                            {hall.exchangeRateLabel}
+                          </span>
+                        )}
+                      </div>
+                      {hall.replayMemo ? (
+                        <p className="mt-1 truncate text-[12px] text-pewter">{hall.replayMemo}</p>
+                      ) : (
+                        <p className="mt-1 text-[12px] text-pewter/50">
+                          {hall.exchangeRateLabel ? 'メモなし' : '交換率・メモ未設定'}
+                        </p>
+                      )}
+                    </div>
+                    <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : machines.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <p className="text-[14px] text-chalk">登録済みの店舗はまだありません</p>
+            <p className="text-[14px] text-chalk">登録済みの機種はまだありません</p>
             <p className="mt-1.5 text-[12px] text-pewter">
-              店舗を登録しておくと、実戦開始時に交換率や再プレイ上限をすぐ確認できます。
+              よく打つ機種と判別項目を登録しておくと、実戦中にすぐカウントできます。
             </p>
             <button
               type="button"
-              onClick={openCreate}
+              onClick={openCreateMachine}
               className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
             >
-              最初の店舗を登録
+              最初の機種を登録
             </button>
           </div>
         ) : (
           <ul className="divide-y divide-hairline border-b border-hairline">
-            {halls.map((hall) => (
-              <li key={hall.id} className="bg-obsidian">
-                <button
-                  type="button"
-                  onClick={() => openEdit(hall)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="truncate text-[15px] font-medium text-chalk">
-                        {hall.name}
-                      </span>
-                      <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-2 py-0.5 text-[11px] font-medium text-brass">
-                        {hall.exchangeRateLabel}
-                      </span>
+            {machines.map((machine) => {
+              const defCount = machine.counterDefs?.length ?? 0;
+              return (
+                <li key={machine.id} className="bg-obsidian">
+                  <button
+                    type="button"
+                    onClick={() => openEditMachine(machine)}
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <span className="truncate text-[15px] font-medium text-chalk">
+                          {machine.name}
+                        </span>
+                        {defCount > 0 && (
+                          <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
+                            判別 {defCount}項目
+                          </span>
+                        )}
+                      </div>
+                      {machine.counterDefs && machine.counterDefs.length > 0 ? (
+                        <p className="mt-1 truncate text-[12px] text-pewter">
+                          {machine.counterDefs.map((d) => d.label).join(' / ')}
+                        </p>
+                      ) : machine.memo ? (
+                        <p className="mt-1 truncate text-[12px] text-pewter">{machine.memo}</p>
+                      ) : (
+                        <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
+                      )}
                     </div>
-                    {hall.replayMemo ? (
-                      <p className="mt-1 truncate text-[12px] text-pewter">{hall.replayMemo}</p>
-                    ) : (
-                      <p className="mt-1 text-[12px] text-pewter/50">再プレイメモなし</p>
-                    )}
-                  </div>
-                  <Pencil className="h-4 w-4 shrink-0 text-pewter" />
-                </button>
-              </li>
-            ))}
+                    <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
 
+      {/* 店舗追加・編集シート */}
       <BottomSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        title={editing ? '店舗プリセットを編集' : '店舗プリセットを追加'}
+        open={hallSheetOpen}
+        onClose={() => setHallSheetOpen(false)}
+        title={editingHall ? '店舗プリセットを編集' : '店舗プリセットを追加'}
         footer={
           <div className="flex gap-2.5">
-            {editing && (
-              confirmDeleteId === editing.id ? (
+            {editingHall &&
+              (confirmDeleteHallId === editingHall.id ? (
                 <button
                   type="button"
-                  onClick={() => handleDelete(editing)}
+                  onClick={() => handleDeleteHall(editingHall)}
                   className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-obsidian"
                 >
                   本当に削除
@@ -172,20 +388,19 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               ) : (
                 <button
                   type="button"
-                  onClick={() => setConfirmDeleteId(editing.id)}
+                  onClick={() => setConfirmDeleteHallId(editingHall.id)}
                   aria-label="店舗を削除"
                   className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-panel text-crimson active:bg-panel-raised"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
-              )
-            )}
+              ))}
             <button
               type="button"
-              onClick={handleSave}
+              onClick={handleSaveHall}
               className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-obsidian active:bg-brass-pressed"
             >
-              {editing ? '変更を保存' : '店舗を保存'}
+              {editingHall ? '変更を保存' : '店舗を保存'}
             </button>
           </div>
         }
@@ -198,16 +413,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             <input
               id="hall-name"
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="例：駅前マイホ"
+              value={hallName}
+              onChange={(e) => setHallName(e.target.value)}
+              placeholder="例：アイランド秋葉原"
               className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </div>
 
           <div>
-            <span className="block text-[13px] font-medium text-pewter">交換率</span>
-            <div className="mt-1.5 grid grid-cols-3 gap-2">
+            <span className="block text-[13px] font-medium text-pewter">交換率（任意）</span>
+            <div className="mt-1.5 grid grid-cols-4 gap-1.5">
               {RATE_OPTIONS.map((opt) => {
                 const selected = rateType === opt.value;
                 return (
@@ -215,7 +430,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                     key={opt.value}
                     type="button"
                     onClick={() => setRateType(opt.value)}
-                    className={`h-11 rounded-[8px] border text-[14px] font-medium ${
+                    className={`h-11 rounded-[8px] border text-[13px] font-medium ${
                       selected
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-obsidian text-pewter active:bg-panel-raised'
@@ -239,14 +454,279 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
 
           <div>
             <label htmlFor="hall-replay" className="block text-[13px] font-medium text-pewter">
-              再プレイメモ（任意）
+              再プレイ・店舗メモ（任意）
             </label>
             <textarea
               id="hall-replay"
               rows={3}
               value={replayMemo}
               onChange={(e) => setReplayMemo(e.target.value)}
-              placeholder="例：貯メダル上限460枚/日、端数景品はチョコ"
+              placeholder="例：貯メダル上限460枚/日、特定日メモなど"
+              className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            />
+          </div>
+        </div>
+      </BottomSheet>
+
+      {/* 機種追加・編集シート（判別項目カスタム対応） */}
+      <BottomSheet
+        open={machineSheetOpen}
+        onClose={() => setMachineSheetOpen(false)}
+        title={editingMachine ? '機種プリセットを編集' : '機種プリセットを追加'}
+        subtitle="判別・小役項目や解析メモはいつでもスマホから変更できます"
+        footer={
+          <div className="flex gap-2.5">
+            {editingMachine &&
+              (confirmDeleteMachineId === editingMachine.id ? (
+                <button
+                  type="button"
+                  onClick={() => handleDeleteMachine(editingMachine)}
+                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-obsidian"
+                >
+                  本当に削除
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteMachineId(editingMachine.id)}
+                  aria-label="機種を削除"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-panel text-crimson active:bg-panel-raised"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              ))}
+            <button
+              type="button"
+              onClick={handleSaveMachine}
+              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-obsidian active:bg-brass-pressed"
+            >
+              {editingMachine ? '変更を保存' : '機種を保存'}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-5">
+          <div>
+            <label htmlFor="machine-name" className="block text-[13px] font-medium text-pewter">
+              機種名
+            </label>
+            <input
+              id="machine-name"
+              type="text"
+              value={machineName}
+              onChange={(e) => setMachineName(e.target.value)}
+              placeholder="例：モンキーターンV"
+              className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            />
+          </div>
+
+          {/* 判別・小役カウンター定義 */}
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-medium text-pewter">
+                設定判別・小役カウンター（{counterDefs.length}項目）
+              </span>
+            </div>
+
+            {counterDefs.length > 0 && (
+              <div className="mt-2 space-y-2">
+                {counterDefs.map((def) => {
+                  const isOpen = expandedDefId === def.id;
+                  return (
+                    <div
+                      key={def.id}
+                      className="rounded-[8px] border border-hairline bg-obsidian"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setExpandedDefId(isOpen ? null : def.id)}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold ${
+                                def.kind === 'rate'
+                                  ? 'border-brass/50 bg-brass/15 text-brass'
+                                  : 'border-hairline bg-panel text-pewter'
+                              }`}
+                            >
+                              {def.kind === 'rate' ? '当選率' : 'カウント'}
+                            </span>
+                            <span className="truncate text-[13px] font-medium text-chalk">
+                              {def.label || '（項目名未入力）'}
+                            </span>
+                          </div>
+                          {def.referenceText && !isOpen && (
+                            <p className="mt-0.5 truncate text-[11px] text-pewter">
+                              {def.referenceText}
+                            </p>
+                          )}
+                        </div>
+                        {isOpen ? (
+                          <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
+                        )}
+                      </button>
+
+                      {isOpen && (
+                        <div className="space-y-3 border-t border-hairline p-3">
+                          <div>
+                            <label className="block text-[11px] text-pewter">項目名</label>
+                            <input
+                              type="text"
+                              value={def.label}
+                              onChange={(e) => updateCounterDef(def.id, { label: e.target.value })}
+                              placeholder={
+                                def.kind === 'rate'
+                                  ? '例：スイカ → マギアチャレンジ'
+                                  : '例：5枚役、2段階ロック'
+                              }
+                              className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[14px] text-chalk focus:border-brass focus:outline-none"
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCounterDef(def.id, {
+                                  kind: 'rate',
+                                  denomLabel: def.denomLabel || '試行',
+                                  numerLabel: def.numerLabel || '当選',
+                                })
+                              }
+                              className={`h-9 rounded-[6px] border text-[12px] font-semibold ${
+                                def.kind === 'rate'
+                                  ? 'border-brass bg-brass/15 text-brass'
+                                  : 'border-hairline bg-panel text-pewter'
+                              }`}
+                            >
+                              当選率・発光率（%）
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCounterDef(def.id, {
+                                  kind: 'count',
+                                  showPerGame: def.showPerGame ?? true,
+                                })
+                              }
+                              className={`h-9 rounded-[6px] border text-[12px] font-semibold ${
+                                def.kind === 'count'
+                                  ? 'border-brass bg-brass/15 text-brass'
+                                  : 'border-hairline bg-panel text-pewter'
+                              }`}
+                            >
+                              小役・回数カウント
+                            </button>
+                          </div>
+
+                          {def.kind === 'rate' ? (
+                            <div className="grid grid-cols-2 gap-2">
+                              <div>
+                                <label className="block text-[11px] text-pewter">分母ラベル</label>
+                                <input
+                                  type="text"
+                                  value={def.denomLabel ?? ''}
+                                  onChange={(e) =>
+                                    updateCounterDef(def.id, { denomLabel: e.target.value })
+                                  }
+                                  placeholder="例：スイカ"
+                                  className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] text-pewter">分子ラベル</label>
+                                <input
+                                  type="text"
+                                  value={def.numerLabel ?? ''}
+                                  onChange={(e) =>
+                                    updateCounterDef(def.id, { numerLabel: e.target.value })
+                                  }
+                                  placeholder="例：当選 / 発光"
+                                  className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk"
+                                />
+                              </div>
+                            </div>
+                          ) : (
+                            <label className="flex items-center justify-between rounded-[6px] border border-hairline bg-panel px-3 py-2 text-[12px] text-chalk">
+                              <span>総G数から確率（1/○）を計算</span>
+                              <input
+                                type="checkbox"
+                                checked={Boolean(def.showPerGame)}
+                                onChange={(e) =>
+                                  updateCounterDef(def.id, { showPerGame: e.target.checked })
+                                }
+                                className="h-4 w-4 accent-[#DFA94B]"
+                              />
+                            </label>
+                          )}
+
+                          <div>
+                            <label className="block text-[11px] text-pewter">
+                              参考解析メモ（任意・いつでも編集可）
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={def.referenceText}
+                              onChange={(e) =>
+                                updateCounterDef(def.id, { referenceText: e.target.value })
+                              }
+                              placeholder="例：設定1: 20.3% 〜 設定6: 33.6%"
+                              className="mt-1 w-full rounded-[6px] border border-hairline bg-panel px-2.5 py-2 text-[12px] text-chalk focus:border-brass focus:outline-none"
+                            />
+                          </div>
+
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => removeCounterDef(def.id)}
+                              className="flex items-center gap-1 text-[12px] text-crimson"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              この項目を削除
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleAddCounterDef('rate')}
+                className="flex h-10 items-center justify-center gap-1 rounded-[8px] border border-hairline bg-obsidian text-[12px] font-medium text-brass active:bg-panel-raised"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                当選率項目を追加
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAddCounterDef('count')}
+                className="flex h-10 items-center justify-center gap-1 rounded-[8px] border border-hairline bg-obsidian text-[12px] font-medium text-chalk active:bg-panel-raised"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                小役・回数を追加
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="machine-memo" className="block text-[13px] font-medium text-pewter">
+              機種メモ（任意）
+            </label>
+            <textarea
+              id="machine-memo"
+              rows={3}
+              value={machineMemo}
+              onChange={(e) => setMachineMemo(e.target.value)}
+              placeholder="例：天井G数、リセット恩恵、設定判別で見るポイントなど"
               className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </div>

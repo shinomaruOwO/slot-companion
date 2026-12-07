@@ -1,4 +1,4 @@
-export type ExchangeRateType = 'equal' | '5.6' | 'custom';
+export type ExchangeRateType = 'none' | 'equal' | '5.6' | 'custom';
 
 export interface HallPreset {
   id: string;
@@ -14,6 +14,44 @@ export interface HallSnapshot {
   name: string;
   exchangeRateLabel: string;
   replayMemo: string;
+}
+
+export type CounterItemKind = 'rate' | 'count';
+
+export interface MachineCounterDef {
+  id: string;
+  label: string; // 例: スイカ → マギアチャレンジ / 5枚役
+  kind: CounterItemKind; // 'rate': 当選率・発光率(分子/分母), 'count': 単純カウント
+  denomLabel?: string; // rate時の分母ラベル（例: スイカ、0pt到達、無名チ目）
+  numerLabel?: string; // rate時の分子ラベル（例: 当選、発光）
+  showPerGame?: boolean; // count時に総G数から 1/xx を算出表示するか
+  referenceText: string; // 参考解析値メモ（スマホから自由に書き換え可能）
+}
+
+export interface MachinePreset {
+  id: string;
+  name: string;
+  memo: string;
+  counterDefs?: MachineCounterDef[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface SessionCounterItem {
+  defId: string;
+  label: string;
+  kind: CounterItemKind;
+  denomLabel?: string;
+  numerLabel?: string;
+  showPerGame?: boolean;
+  referenceText: string;
+  count: number; // count時は出現回数 / rate時は分母（試行回数）
+  hits: number; // rate時の分子（当選・発光回数）
+}
+
+export interface SessionCounterPayload {
+  totalGames: number | null;
+  items: SessionCounterItem[];
 }
 
 export type PlayStyle = 'solo' | 'group';
@@ -85,10 +123,11 @@ export interface CounterRecord {
 
 export interface BackupPayload {
   app: 'slot-companion';
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   exportedAt: string;
   data: {
     halls: HallPreset[];
+    machines?: MachinePreset[];
     sessions: SessionRecord[];
     counterRecords: CounterRecord[];
   };

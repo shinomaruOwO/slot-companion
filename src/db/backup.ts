@@ -2,18 +2,20 @@ import { db } from './database';
 import type { BackupPayload } from './types';
 
 export async function exportBackupPayload(): Promise<BackupPayload> {
-  const [halls, sessions, counterRecords] = await Promise.all([
+  const [halls, machines, sessions, counterRecords] = await Promise.all([
     db.halls.toArray(),
+    db.machines.toArray(),
     db.sessions.toArray(),
     db.counterRecords.toArray(),
   ]);
 
   return {
     app: 'slot-companion',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
     data: {
       halls,
+      machines,
       sessions,
       counterRecords,
     },
@@ -57,7 +59,7 @@ export function validateBackupJson(rawText: string): {
     return { ok: false, error: 'Slot Companion のバックアップファイルではありません。' };
   }
 
-  if (candidate.schemaVersion !== 1) {
+  if (candidate.schemaVersion !== 1 && candidate.schemaVersion !== 2) {
     return {
       ok: false,
       error: `未対応のスキーマバージョン（${String(candidate.schemaVersion)}）です。`,
@@ -68,9 +70,10 @@ export function validateBackupJson(rawText: string): {
     !candidate.data ||
     !Array.isArray(candidate.data.halls) ||
     !Array.isArray(candidate.data.sessions) ||
-    !Array.isArray(candidate.data.counterRecords)
+    !Array.isArray(candidate.data.counterRecords) ||
+    (candidate.data.machines !== undefined && !Array.isArray(candidate.data.machines))
   ) {
-    return { ok: false, error: '店舗・実戦履歴・判別データの配列が揃っていません。' };
+    return { ok: false, error: '店舗・機種・実戦履歴・判別データの配列が揃っていません。' };
   }
 
   return {
@@ -80,15 +83,20 @@ export function validateBackupJson(rawText: string): {
 }
 
 export async function importBackupPayload(payload: BackupPayload): Promise<void> {
-  await db.transaction('rw', [db.halls, db.sessions, db.counterRecords], async () => {
+  const machines = payload.data.machines ?? [];
+  await db.transaction('rw', [db.halls, db.machines, db.sessions, db.counterRecords], async () => {
     await Promise.all([
       db.halls.clear(),
+      db.machines.clear(),
       db.sessions.clear(),
       db.counterRecords.clear(),
     ]);
 
     if (payload.data.halls.length > 0) {
       await db.halls.bulkPut(payload.data.halls);
+    }
+    if (machines.length > 0) {
+      await db.machines.bulkPut(machines);
     }
     if (payload.data.sessions.length > 0) {
       await db.sessions.bulkPut(payload.data.sessions);

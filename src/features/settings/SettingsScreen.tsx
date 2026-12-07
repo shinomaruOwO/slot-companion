@@ -17,13 +17,14 @@ interface SettingsScreenProps {
 
 export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   const counts = useLiveQuery(async () => {
-    const [halls, sessions, counters] = await Promise.all([
+    const [halls, machines, sessions, counters] = await Promise.all([
       db.halls.count(),
+      db.machines.count(),
       db.sessions.count(),
       db.counterRecords.count(),
     ]);
-    return { halls, sessions, counters };
-  }, []) ?? { halls: 0, sessions: 0, counters: 0 };
+    return { halls, machines, sessions, counters };
+  }, []) ?? { halls: 0, machines: 0, sessions: 0, counters: 0 };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingImport, setPendingImport] = useState<BackupPayload | null>(null);
@@ -85,20 +86,26 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
         {/* 保存データ状況 */}
         <section>
           <h2 className="text-[13px] font-medium text-pewter">端末内の保存件数</h2>
-          <div className="mt-2 grid grid-cols-3 divide-x divide-hairline rounded-[8px] border border-hairline bg-panel">
-            <div className="px-3 py-3">
+          <div className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">
+            <div className="bg-panel px-3.5 py-3">
               <div className="text-[11px] text-pewter">実戦記録</div>
               <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
                 {counts.sessions}
               </div>
             </div>
-            <div className="px-3 py-3">
+            <div className="bg-panel px-3.5 py-3">
               <div className="text-[11px] text-pewter">店舗プリセット</div>
               <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
                 {counts.halls}
               </div>
             </div>
-            <div className="px-3 py-3">
+            <div className="bg-panel px-3.5 py-3">
+              <div className="text-[11px] text-pewter">機種プリセット</div>
+              <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
+                {counts.machines}
+              </div>
+            </div>
+            <div className="bg-panel px-3.5 py-3">
               <div className="text-[11px] text-pewter">判別ログ</div>
               <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
                 {counts.counters}
@@ -120,7 +127,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
                 <Download className="h-4 w-4 text-brass" />
                 <div>
                   <div className="text-[14px] font-medium text-chalk">データを書き出す</div>
-                  <div className="text-[11px] text-pewter">全実戦・店舗をJSON形式で保存</div>
+                  <div className="text-[11px] text-pewter">全実戦・店舗・機種をJSON形式で保存</div>
                 </div>
               </div>
             </button>
@@ -166,7 +173,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
         </section>
 
         <div className="pt-2 text-center font-num text-[11px] text-pewter/60">
-          Slot Companion v0.2.0
+          Slot Companion v0.5.0
         </div>
       </div>
 
@@ -216,6 +223,12 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               <div className="flex justify-between px-3.5 py-2.5">
                 <span className="text-pewter">店舗プリセット</span>
                 <span className="font-num text-chalk">{pendingImport.data.halls.length}件</span>
+              </div>
+              <div className="flex justify-between px-3.5 py-2.5">
+                <span className="text-pewter">機種プリセット</span>
+                <span className="font-num text-chalk">
+                  {(pendingImport.data.machines ?? []).length}件
+                </span>
               </div>
               <div className="flex justify-between px-3.5 py-2.5">
                 <span className="text-pewter">判別ログ</span>

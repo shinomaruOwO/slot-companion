@@ -16,6 +16,7 @@ interface StartSessionSheetProps {
 }
 
 const RATE_OPTIONS: { value: ExchangeRateType; label: string }[] = [
+  { value: 'none', label: '未設定' },
   { value: 'equal', label: '等価' },
   { value: '5.6', label: '5.6枚' },
   { value: 'custom', label: '自由入力' },
@@ -29,12 +30,14 @@ export function StartSessionSheet({
   onNotify,
 }: StartSessionSheetProps) {
   const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const machines =
+    useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
   const [creatingHall, setCreatingHall] = useState(false);
   const [newHallName, setNewHallName] = useState('');
-  const [newHallRateType, setNewHallRateType] = useState<ExchangeRateType>('5.6');
+  const [newHallRateType, setNewHallRateType] = useState<ExchangeRateType>('none');
   const [newHallCustomRate, setNewHallCustomRate] = useState('');
   const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
 
@@ -42,11 +45,14 @@ export function StartSessionSheet({
   const [playStyle, setPlayStyle] = useState<PlayStyle>('solo');
   const [submitting, setSubmitting] = useState(false);
 
-  const suggestions = useMemo(() => buildMachineSuggestions(allSessions), [allSessions]);
+  const suggestions = useMemo(
+    () => buildMachineSuggestions(allSessions, machines),
+    [allSessions, machines]
+  );
   const filteredSuggestions = useMemo(() => {
     const q = machineName.trim().toLowerCase();
-    if (!q) return suggestions.slice(0, 8);
-    return suggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 8);
+    if (!q) return suggestions.slice(0, 12);
+    return suggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 12);
   }, [suggestions, machineName]);
 
   const selectedHall = useMemo(
@@ -156,19 +162,27 @@ export function StartSessionSheet({
                 <option value="none">店舗を指定しない</option>
                 {halls.map((hall) => (
                   <option key={hall.id} value={hall.id}>
-                    {hall.name}（{hall.exchangeRateLabel}）
+                    {hall.exchangeRateLabel
+                      ? `${hall.name}（${hall.exchangeRateLabel}）`
+                      : hall.name}
                   </option>
                 ))}
               </select>
 
-              {selectedHall && (
+              {selectedHall && (selectedHall.exchangeRateLabel || selectedHall.replayMemo) && (
                 <div className="mt-2 rounded-[6px] border border-hairline bg-obsidian px-3 py-2 text-[12px]">
-                  <div className="flex items-center gap-2">
-                    <span className="text-pewter">交換率</span>
-                    <span className="font-medium text-brass">{selectedHall.exchangeRateLabel}</span>
-                  </div>
+                  {selectedHall.exchangeRateLabel && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-pewter">交換率</span>
+                      <span className="font-medium text-brass">
+                        {selectedHall.exchangeRateLabel}
+                      </span>
+                    </div>
+                  )}
                   {selectedHall.replayMemo && (
-                    <p className="mt-1 text-pewter">{selectedHall.replayMemo}</p>
+                    <p className={selectedHall.exchangeRateLabel ? 'mt-1 text-pewter' : 'text-pewter'}>
+                      {selectedHall.replayMemo}
+                    </p>
                   )}
                 </div>
               )}
@@ -179,16 +193,16 @@ export function StartSessionSheet({
                 type="text"
                 value={newHallName}
                 onChange={(e) => setNewHallName(e.target.value)}
-                placeholder="店舗名（例：駅前マイホ）"
+                placeholder="店舗名（例：アイランド秋葉原）"
                 className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
-              <div className="grid grid-cols-3 gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5">
                 {RATE_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setNewHallRateType(opt.value)}
-                    className={`h-9 rounded-[6px] border text-[13px] font-medium ${
+                    className={`h-9 rounded-[6px] border text-[12px] font-medium ${
                       newHallRateType === opt.value
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-panel text-pewter'
@@ -235,21 +249,28 @@ export function StartSessionSheet({
             type="text"
             value={machineName}
             onChange={(e) => setMachineName(e.target.value)}
-            placeholder="例：モンキーターンV、北斗の拳"
+            placeholder="下の候補から選ぶか、機種名を入力"
             className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
           />
           {filteredSuggestions.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {filteredSuggestions.map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => setMachineName(name)}
-                  className="rounded-[6px] border border-hairline bg-obsidian px-2.5 py-1.5 text-[12px] text-chalk active:border-brass active:text-brass"
-                >
-                  {name}
-                </button>
-              ))}
+              {filteredSuggestions.map((name) => {
+                const selected = machineName.trim() === name;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => setMachineName(name)}
+                    className={`rounded-[6px] border px-2.5 py-1.5 text-[12px] ${
+                      selected
+                        ? 'border-brass bg-brass/15 font-medium text-brass'
+                        : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
+                    }`}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

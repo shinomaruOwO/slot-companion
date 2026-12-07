@@ -2,11 +2,28 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Plus, Trash2, User, Users } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { deleteSession, updateCompletedSession } from '../../db/repositories';
-import type { GroupSettlement, PlayStyle, SessionRecord } from '../../db/types';
+import {
+  CUSTOM_COUNTER_PLUGIN_ID,
+  deleteSession,
+  saveSessionCounterPayload,
+  updateCompletedSession,
+} from '../../db/repositories';
+import type {
+  GroupSettlement,
+  PlayStyle,
+  SessionCounterItem,
+  SessionRecord,
+} from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
 import {
+  formatPerGameProb,
+  formatRatePercent,
+  mergeCounterDefsWithPayload,
+  parseSessionCounterPayload,
+} from '../counter/counterHelpers';
+import {
+  buildMachineSuggestions,
   calcDetailedGroupSettlement,
   calcRoughTotalSettlement,
   formatTimeHM,
@@ -36,6 +53,24 @@ function parseNonNegativeInt(text: string): number {
 
 export function SessionDetailModal({ session, onClose, onNotify }: SessionDetailModalProps) {
   const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const machines =
+    useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
+  const counterRecord = useLiveQuery(
+    () =>
+      session
+        ? db.counterRecords
+            .where('[sessionId+pluginId]')
+            .equals([session.id, CUSTOM_COUNTER_PLUGIN_ID])
+            .first()
+        : undefined,
+    [session?.id]
+  );
+
+  const savedCounterPayload = useMemo(
+    () => parseSessionCounterPayload(counterRecord),
+    [counterRecord]
+  );
 
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -48,6 +83,8 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
   const [investmentText, setInvestmentText] = useState('0');
   const [recoveryText, setRecoveryText] = useState('0');
   const [memo, setMemo] = useState('');
+  const [editTotalGamesText, setEditTotalGamesText] = useState('');
+  const [editCounterItems, setEditCounterItems] = useState<SessionCounterItem[]>([]);
 
   const [groupMode, setGroupMode] = useState<GroupEditMode>('detailed');
   const [members, setMembers] = useState<MemberDraft[]>([]);
@@ -76,6 +113,16 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
     setInvestmentText(String(session.myInvestment));
     setRecoveryText(String(session.myRecovery));
     setMemo(session.memo);
+
+    const preset = machines.find((m) => m.name.trim() === session.machineName.trim());
+    const mergedCounter = mergeCounterDefsWithPayload(
+      preset?.counterDefs ?? [],
+      savedCounterPayload
+    );
+    setEditTotalGamesText(
+      mergedCounter.totalGames !== null ? String(mergedCounter.totalGames) : ''
+    );
+    setEditCounterItems(mergedCounter.items.map((i) => ({ ...i })));
 
     if (session.groupSettlement?.mode === 'detailed') {
       setGroupMode('detailed');
@@ -141,6 +188,11 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
     if (groupMode === 'rough_total') return roughTotalCalc.perPersonProfit;
     return roughMineProfit;
   }, [playStyle, myRecovery, myInvestment, groupMode, detailedCalc, roughTotalCalc, roughMineProfit]);
+
+  const machineSuggestions = useMemo(
+    () => buildMachineSuggestions(allSessions, machines).slice(0, 12),
+    [allSessions, machines]
+  );
 
   if (!session) return null;
 
@@ -212,6 +264,23 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
       netProfit: finalNetProfit,
       memo,
     });
+
+    const parsedGames =
+      editTotalGamesText.trim() === '' ? null : parseNonNegativeInt(editTotalGamesText);
+    const hasAnyCounterInput =
+      parsedGames !== null ||
+      editCounterItems.some((i) => i.count > 0 || i.hits > 0) ||
+      Boolean(savedCounterPayload);
+    if (hasAnyCounterInput && editCounterItems.length > 0) {
+      await saveSessionCounterPayload(session.id, {
+        totalGames: parsedGames,
+        items: editCounterItems.map((i) => ({
+          ...i,
+          count: Math.max(0, i.count),
+          hits: i.kind === 'rate' ? Math.min(Math.max(0, i.hits), Math.max(0, i.count)) : 0,
+        })),
+      });
+    }
 
     setEditing(false);
     onNotify('実戦記録を更新しました');
@@ -407,6 +476,48 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
             </div>
           )}
 
+          {/* 設定判別・小役ログ */}
+          {savedCounterPayload &&
+            (savedCounterPayload.totalGames !== null ||
+              savedCounterPayload.items.some((i) => i.count > 0 || i.hits > 0)) && (
+              <div className="divide-y divide-hairline rounded-[8px] border border-hairline bg-obsidian text-[13px]">
+                <div className="flex items-center justify-between px-3.5 py-2">
+                  <span className="text-[12px] font-semibold text-brass">設定判別・小役ログ</span>
+                  {savedCounterPayload.totalGames !== null && (
+                    <span className="font-num text-[12px] text-pewter">
+                      総 {savedCounterPayload.totalGames.toLocaleString('ja-JP')}G
+                    </span>
+                  )}
+                </div>
+                {savedCounterPayload.items
+                  .filter((i) => i.count > 0 || i.hits > 0)
+                  .map((item) => {
+                    const prob =
+                      item.kind === 'count' && item.showPerGame
+                        ? formatPerGameProb(item.count, savedCounterPayload.totalGames)
+                        : null;
+                    return (
+                      <div key={item.defId} className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                        <span className="min-w-0 truncate text-pewter">{item.label}</span>
+                        {item.kind === 'rate' ? (
+                          <span className="shrink-0 font-num text-[14px] font-semibold text-chalk">
+                            {item.hits}/{item.count}{' '}
+                            <span className="text-brass">
+                              ({formatRatePercent(item.hits, item.count)})
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="shrink-0 font-num text-[14px] font-semibold text-chalk">
+                            {item.count}回
+                            {prob && <span className="ml-1.5 text-brass">{prob}</span>}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
+
           {/* メモ */}
           {session.memo && (
             <div className="rounded-[8px] border border-hairline bg-obsidian px-3.5 py-3">
@@ -447,7 +558,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
                 <option value="none">店舗を指定しない</option>
                 {halls.map((h) => (
                   <option key={h.id} value={h.id}>
-                    {h.name}（{h.exchangeRateLabel}）
+                    {h.exchangeRateLabel ? `${h.name}（${h.exchangeRateLabel}）` : h.name}
                   </option>
                 ))}
               </select>
@@ -465,6 +576,27 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
               onChange={(e) => setMachineName(e.target.value)}
               className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
             />
+            {machineSuggestions.length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {machineSuggestions.map((name) => {
+                  const selected = machineName.trim() === name;
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      onClick={() => setMachineName(name)}
+                      className={`rounded-[6px] border px-2.5 py-1 text-[12px] ${
+                        selected
+                          ? 'border-brass bg-brass/15 font-medium text-brass'
+                          : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
+                      }`}
+                    >
+                      {name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 gap-2">
@@ -694,6 +826,95 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
                 placeholder="自分の最終取り分"
                 className="h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
               />
+            </div>
+          )}
+
+          {/* 判別・小役数値の後から編集 */}
+          {editCounterItems.length > 0 && (
+            <div className="space-y-2.5 rounded-[8px] border border-hairline bg-obsidian p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-brass">設定判別・小役データ</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-pewter">総G数</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={editTotalGamesText}
+                    onChange={(e) => setEditTotalGamesText(e.target.value)}
+                    placeholder="任意"
+                    className="h-8 w-22 rounded-[6px] border border-hairline bg-panel px-2 text-right font-num text-[14px] text-chalk"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                {editCounterItems.map((item) => (
+                  <div
+                    key={item.defId}
+                    className="rounded-[6px] border border-hairline bg-panel px-2.5 py-2"
+                  >
+                    <div className="text-[12px] font-medium text-chalk">{item.label}</div>
+                    {item.kind === 'rate' ? (
+                      <div className="mt-1.5 grid grid-cols-2 gap-2">
+                        <label className="flex items-center justify-between gap-1 text-[11px] text-pewter">
+                          <span>{item.numerLabel || '当選'}</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={String(item.hits)}
+                            onChange={(e) => {
+                              const hits = parseNonNegativeInt(e.target.value);
+                              setEditCounterItems((prev) =>
+                                prev.map((x) =>
+                                  x.defId === item.defId
+                                    ? { ...x, hits, count: Math.max(x.count, hits) }
+                                    : x
+                                )
+                              );
+                            }}
+                            className="h-8 w-16 rounded-[5px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] text-chalk"
+                          />
+                        </label>
+                        <label className="flex items-center justify-between gap-1 text-[11px] text-pewter">
+                          <span>{item.denomLabel || '試行'}</span>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            value={String(item.count)}
+                            onChange={(e) => {
+                              const count = parseNonNegativeInt(e.target.value);
+                              setEditCounterItems((prev) =>
+                                prev.map((x) =>
+                                  x.defId === item.defId
+                                    ? { ...x, count, hits: Math.min(x.hits, count) }
+                                    : x
+                                )
+                              );
+                            }}
+                            className="h-8 w-16 rounded-[5px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] text-chalk"
+                          />
+                        </label>
+                      </div>
+                    ) : (
+                      <div className="mt-1.5 flex items-center justify-between">
+                        <span className="text-[11px] text-pewter">回数</span>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          value={String(item.count)}
+                          onChange={(e) => {
+                            const count = parseNonNegativeInt(e.target.value);
+                            setEditCounterItems((prev) =>
+                              prev.map((x) => (x.defId === item.defId ? { ...x, count } : x))
+                            );
+                          }}
+                          className="h-8 w-20 rounded-[5px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] text-chalk"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

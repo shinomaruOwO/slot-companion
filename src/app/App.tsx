@@ -1,8 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
+import { ensureInitialPresets } from '../db/seed';
 import { toDateKey } from '../features/session/calculations';
 import { HomeScreen } from '../features/home/HomeScreen';
+import { AnalyticsScreen } from '../features/analytics/AnalyticsScreen';
 import { HallPresetsScreen } from '../features/halls/HallPresetsScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { StartSessionSheet } from '../features/session/StartSessionSheet';
@@ -18,6 +20,10 @@ export function App() {
   const [finishSheetOpen, setFinishSheetOpen] = useState(false);
   const [activeMinimized, setActiveMinimized] = useState(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+  useEffect(() => {
+    void ensureInitialPresets();
+  }, []);
 
   const activeSession =
     useLiveQuery(
@@ -59,6 +65,7 @@ export function App() {
               onNotify={notify}
             />
           )}
+          {route === 'analytics' && <AnalyticsScreen />}
           {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
           {route === 'settings' && <SettingsScreen onNotify={notify} />}
 

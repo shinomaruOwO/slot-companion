@@ -1,15 +1,20 @@
 import { db, createId } from './database';
 import type {
+  CounterRecord,
   ExchangeRateType,
   GroupSettlement,
   HallPreset,
   HallSnapshot,
+  MachineCounterDef,
+  MachinePreset,
   PlayStyle,
+  SessionCounterPayload,
   SessionRecord,
 } from './types';
 import { toDateKey } from '../features/session/calculations';
 
 export function formatExchangeRateLabel(type: ExchangeRateType, customLabel: string): string {
+  if (type === 'none') return '';
   if (type === 'equal') return '等価';
   if (type === '5.6') return '5.6枚';
   return customLabel.trim() || '自由設定';
@@ -55,6 +60,79 @@ export async function updateHallPreset(
 
 export async function deleteHallPreset(id: string): Promise<void> {
   await db.halls.delete(id);
+}
+
+export async function createMachinePreset(input: {
+  name: string;
+  memo?: string;
+  counterDefs?: MachineCounterDef[];
+}): Promise<MachinePreset> {
+  const now = Date.now();
+  const machine: MachinePreset = {
+    id: createId(),
+    name: input.name.trim(),
+    memo: (input.memo ?? '').trim(),
+    counterDefs: input.counterDefs ?? [],
+    createdAt: now,
+    updatedAt: now,
+  };
+  await db.machines.add(machine);
+  return machine;
+}
+
+export async function updateMachinePreset(
+  id: string,
+  input: {
+    name: string;
+    memo?: string;
+    counterDefs?: MachineCounterDef[];
+  }
+): Promise<void> {
+  const patch: Partial<MachinePreset> = {
+    name: input.name.trim(),
+    memo: (input.memo ?? '').trim(),
+    updatedAt: Date.now(),
+  };
+  if (input.counterDefs !== undefined) {
+    patch.counterDefs = input.counterDefs;
+  }
+  await db.machines.update(id, patch);
+}
+
+export async function deleteMachinePreset(id: string): Promise<void> {
+  await db.machines.delete(id);
+}
+
+export const CUSTOM_COUNTER_PLUGIN_ID = 'custom-counter-v1';
+
+export async function saveSessionCounterPayload(
+  sessionId: string,
+  payload: SessionCounterPayload
+): Promise<void> {
+  const now = Date.now();
+  await db.transaction('rw', db.counterRecords, async () => {
+    const existing = await db.counterRecords
+      .where('[sessionId+pluginId]')
+      .equals([sessionId, CUSTOM_COUNTER_PLUGIN_ID])
+      .first();
+
+    if (existing) {
+      await db.counterRecords.update(existing.id, {
+        payload: payload as unknown as Record<string, unknown>,
+        updatedAt: now,
+      });
+    } else {
+      const record: CounterRecord = {
+        id: createId(),
+        sessionId,
+        pluginId: CUSTOM_COUNTER_PLUGIN_ID,
+        schemaVersion: 1,
+        payload: payload as unknown as Record<string, unknown>,
+        updatedAt: now,
+      };
+      await db.counterRecords.add(record);
+    }
+  });
 }
 
 export async function startNewSession(input: {

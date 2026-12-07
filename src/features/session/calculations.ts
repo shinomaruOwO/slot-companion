@@ -1,4 +1,4 @@
-import type { GroupMemberResult, SessionRecord } from '../../db/types';
+import type { GroupMemberResult, MachinePreset, SessionRecord } from '../../db/types';
 
 export function toDateKey(date: Date): string {
   const y = date.getFullYear();
@@ -124,11 +124,24 @@ export function calcMonthSummary(sessions: SessionRecord[]): MonthSummary {
   };
 }
 
-export function buildMachineSuggestions(sessions: SessionRecord[]): string[] {
+export function buildMachineSuggestions(
+  sessions: SessionRecord[],
+  presets: MachinePreset[] = []
+): string[] {
+  const orderedPresets: string[] = [];
+  const seen = new Set<string>();
+
+  for (const m of presets) {
+    const name = m.name.trim();
+    if (!name || seen.has(name)) continue;
+    seen.add(name);
+    orderedPresets.push(name);
+  }
+
   const counts = new Map<string, { count: number; lastAt: number }>();
   for (const s of sessions) {
     const name = s.machineName.trim();
-    if (!name) continue;
+    if (!name || seen.has(name)) continue;
     const prev = counts.get(name);
     if (prev) {
       prev.count += 1;
@@ -137,7 +150,10 @@ export function buildMachineSuggestions(sessions: SessionRecord[]): string[] {
       counts.set(name, { count: 1, lastAt: s.startedAt });
     }
   }
-  return Array.from(counts.entries())
+
+  const fromHistory = Array.from(counts.entries())
     .sort((a, b) => b[1].lastAt - a[1].lastAt || b[1].count - a[1].count)
     .map(([name]) => name);
+
+  return [...orderedPresets, ...fromHistory];
 }

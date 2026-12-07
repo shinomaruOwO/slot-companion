@@ -1,8 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { CounterRecord, HallPreset, SessionRecord } from './types';
+import type { CounterRecord, HallPreset, MachinePreset, SessionRecord } from './types';
 
 export class SlotCompanionDB extends Dexie {
   halls!: EntityTable<HallPreset, 'id'>;
+  machines!: EntityTable<MachinePreset, 'id'>;
   sessions!: EntityTable<SessionRecord, 'id'>;
   counterRecords!: EntityTable<CounterRecord, 'id'>;
 
@@ -11,6 +12,13 @@ export class SlotCompanionDB extends Dexie {
 
     this.version(1).stores({
       halls: 'id, name, updatedAt',
+      sessions: 'id, status, dateKey, startedAt, hallId, machineName',
+      counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
+    });
+
+    this.version(2).stores({
+      halls: 'id, name, updatedAt',
+      machines: 'id, name, updatedAt',
       sessions: 'id, status, dateKey, startedAt, hallId, machineName',
       counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
     });
