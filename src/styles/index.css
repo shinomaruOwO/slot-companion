@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #141619;
+  --color-panel: #1D2025;
+  --color-panel-raised: #242830;
+  --color-hairline: #2B3038;
+  --color-chalk: #ECEEF0;
+  --color-pewter: #8D96A3;
+  --color-brass: #DFA94B;
+  --color-brass-pressed: #C69237;
+  --color-jade: #3CC27E;
+  --color-crimson: #E05E5E;
+
+  --font-sans: 'IBM Plex Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  --font-num: 'Barlow Semi Condensed', 'IBM Plex Sans JP', -apple-system, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    background-color: var(--color-obsidian);
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+}
+
+.font-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* 実戦中キーパッド用の物理スイッチ風タクタイルボタン */
+.tactile-key {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 3px 0 #0b0d10;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out, background-color 100ms ease-out;
+}
+
+.tactile-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 0 #0b0d10;
+}
+
+.tactile-brass {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.32),
+    0 3px 0 #8d6522;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out, background-color 100ms ease-out;
+}
+
+.tactile-brass:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.2),
+    0 1px 0 #8d6522;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tactile-key,
+  .tactile-brass {
+    transition: none;
+  }
+}

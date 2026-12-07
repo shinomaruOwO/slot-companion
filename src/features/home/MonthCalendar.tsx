@@ -1,0 +1,124 @@
+import { useMemo } from 'react';
+import { formatCompactCalendarYen, toDateKey } from '../session/calculations';
+
+interface MonthCalendarProps {
+  year: number;
+  monthIndex: number;
+  selectedDateKey: string;
+  todayDateKey: string;
+  dailyTotals: Map<string, { profit: number; count: number }>;
+  onSelectDate: (dateKey: string) => void;
+}
+
+const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
+
+export function MonthCalendar({
+  year,
+  monthIndex,
+  selectedDateKey,
+  todayDateKey,
+  dailyTotals,
+  onSelectDate,
+}: MonthCalendarProps) {
+  const cells = useMemo(() => {
+    const firstDay = new Date(year, monthIndex, 1);
+    const startWeekday = firstDay.getDay();
+    const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+
+    const list: ({ dateKey: string; day: number; weekday: number } | null)[] = [];
+    for (let i = 0; i < startWeekday; i++) {
+      list.push(null);
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(year, monthIndex, day);
+      list.push({
+        dateKey: toDateKey(d),
+        day,
+        weekday: d.getDay(),
+      });
+    }
+    while (list.length % 7 !== 0) {
+      list.push(null);
+    }
+    return list;
+  }, [year, monthIndex]);
+
+  return (
+    <section className="border-b border-hairline bg-obsidian px-2 pt-2 pb-2.5">
+      {/* 曜日ヘッダー */}
+      <div className="grid grid-cols-7 pb-1 text-center">
+        {WEEKDAYS.map((w, idx) => (
+          <div
+            key={w}
+            className={`text-[11px] font-medium ${
+              idx === 0 ? 'text-crimson/80' : idx === 6 ? 'text-[#6c9bd2]' : 'text-pewter'
+            }`}
+          >
+            {w}
+          </div>
+        ))}
+      </div>
+
+      {/* 日付グリッド */}
+      <div className="grid grid-cols-7 gap-[3px]">
+        {cells.map((cell, idx) => {
+          if (!cell) {
+            return <div key={`empty-${idx}`} className="h-[52px]" />;
+          }
+
+          const stat = dailyTotals.get(cell.dateKey);
+          const isSelected = cell.dateKey === selectedDateKey;
+          const isToday = cell.dateKey === todayDateKey;
+
+          const profitColor =
+            !stat
+              ? ''
+              : stat.profit > 0
+                ? 'text-jade'
+                : stat.profit < 0
+                  ? 'text-crimson'
+                  : 'text-pewter';
+
+          return (
+            <button
+              key={cell.dateKey}
+              type="button"
+              onClick={() => onSelectDate(cell.dateKey)}
+              className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors ${
+                isSelected
+                  ? 'border-brass bg-brass/12'
+                  : stat
+                    ? 'border-hairline/70 bg-panel active:bg-panel-raised'
+                    : 'border-transparent bg-obsidian active:bg-panel'
+              }`}
+            >
+              <div className="flex items-center gap-1">
+                <span
+                  className={`font-num text-[13px] leading-none ${
+                    isSelected
+                      ? 'font-bold text-brass'
+                      : isToday
+                        ? 'font-bold text-chalk'
+                        : 'font-medium text-pewter'
+                  }`}
+                >
+                  {cell.day}
+                </span>
+                {isToday && (
+                  <span
+                    className="h-1 w-1 rounded-full bg-brass"
+                    aria-label="今日"
+                  />
+                )}
+              </div>
+
+              <div className={`w-full truncate text-center font-num text-[12px] font-semibold leading-none ${profitColor}`}>
+                {stat ? formatCompactCalendarYen(stat.profit) : ''}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
