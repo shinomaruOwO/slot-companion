@@ -1,4 +1,9 @@
-import type { GroupMemberResult, MachinePreset, SessionRecord } from '../../db/types';
+import type {
+  DayGroupSettlement,
+  GroupMemberResult,
+  MachinePreset,
+  SessionRecord,
+} from '../../db/types';
 
 export function toDateKey(date: Date): string {
   const y = date.getFullYear();
@@ -80,6 +85,151 @@ export function calcRoughTotalSettlement(groupTotalProfit: number, headcount: nu
   };
 }
 
+export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | null {
+  const label = exchangeRateLabel.trim();
+  if (!label) return null;
+  if (label.includes('等価')) return 50;
+  const m = label.match(/(\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const val = Number.parseFloat(m[1]);
+  if (!Number.isFinite(val) || val <= 0) return null;
+  // 5.6枚（100円あたり）や 5.2枚 → 1000円あたり 56枚 / 52枚。46枚 / 50枚 ならそのまま
+  return val < 20 ? val * 10 : val;
+}
+
+export function convertMedalsToYen(
+  medals: number,
+  medalsPerThousandYen: number,
+  roundUnit: 100 | 500 = 500
+): number {
+  if (medals <= 0 || medalsPerThousandYen <= 0) return 0;
+  const raw = (medals / medalsPerThousandYen) * 1000;
+  return Math.floor(raw / roundUnit) * roundUnit;
+}
+
+export interface EffectiveDayResult {
+  dateKey: string;
+  playSessions: SessionRecord[];
+  legacyAdjustmentSessions: SessionRecord[];
+  daySettlement: DayGroupSettlement | null;
+  isGroupDay: boolean;
+  rawProfit: number;
+  transferAmount: number;
+  finalProfit: number;
+  totalInvestment: number;
+  finalRecovery: number;
+  playCount: number;
+}
+
+export function isLegacyGroupAdjustmentName(s: SessionRecord): boolean {
+  return s.playStyle === 'group' && s.machineName.trim() === 'ノリ打ち精算';
+}
+
+export function calcEffectiveDayResult(
+  dateKey: string,
+  completedDaySessions: SessionRecord[],
+  daySettlement: DayGroupSettlement | null | undefined
+): EffectiveDayResult {
+  const settlement = daySettlement ?? null;
+
+  if (settlement) {
+    const rawProfit = completedDaySessions.reduce((sum, s) => sum + s.netProfit, 0);
+    const totalInvestment = completedDaySessions.reduce((sum, s) => sum + s.myInvestment, 0);
+
+    let finalProfit = settlement.perPersonProfit;
+    if (settlement.mode === 'detailed') {
+      const membersTotal = settlement.members.reduce((sum, m) => sum + m.netProfit, 0);
+      const headcount = 1 + settlement.members.length;
+      finalProfit = Math.round((rawProfit + membersTotal) / headcount);
+    }
+    const transferAmount = finalProfit - rawProfit;
+
+    return {
+      dateKey,
+      playSessions: completedDaySessions,
+      legacyAdjustmentSessions: [],
+      daySettlement: settlement,
+      isGroupDay: true,
+      rawProfit,
+      transferAmount,
+      finalProfit,
+      totalInvestment,
+      finalRecovery: totalInvestment + finalProfit,
+      playCount: completedDaySessions.length,
+    };
+  }
+
+  const legacyAdjustments = completedDaySessions.filter(isLegacyGroupAdjustmentName);
+  const regularPlays = completedDaySessions.filter((s) => !isLegacyGroupAdjustmentName(s));
+
+  if (regularPlays.length > 0 && legacyAdjustments.length > 0) {
+    const rawProfit = regularPlays.reduce((sum, s) => sum + s.netProfit, 0);
+    const transferAmount = legacyAdjustments.reduce((sum, s) => sum + s.netProfit, 0);
+    const finalProfit = rawProfit + transferAmount;
+    const totalInvestment = regularPlays.reduce((sum, s) => sum + s.myInvestment, 0);
+
+    return {
+      dateKey,
+      playSessions: regularPlays,
+      legacyAdjustmentSessions: legacyAdjustments,
+      daySettlement: null,
+      isGroupDay: true,
+      rawProfit,
+      transferAmount,
+      finalProfit,
+      totalInvestment,
+      finalRecovery: totalInvestment + finalProfit,
+      playCount: regularPlays.length,
+    };
+  }
+
+  const rawProfit = completedDaySessions.reduce((sum, s) => sum + s.netProfit, 0);
+  const totalInvestment = completedDaySessions.reduce((sum, s) => sum + s.myInvestment, 0);
+  const isGroupDay = completedDaySessions.some((s) => s.playStyle === 'group');
+
+  return {
+    dateKey,
+    playSessions: completedDaySessions,
+    legacyAdjustmentSessions: [],
+    daySettlement: null,
+    isGroupDay,
+    rawProfit,
+    transferAmount: 0,
+    finalProfit: rawProfit,
+    totalInvestment,
+    finalRecovery: totalInvestment + rawProfit,
+    playCount: completedDaySessions.length,
+  };
+}
+
+export function groupSessionsByEffectiveDay(
+  sessions: SessionRecord[],
+  settlements: DayGroupSettlement[] = []
+): EffectiveDayResult[] {
+  const byDate = new Map<string, SessionRecord[]>();
+  for (const s of sessions) {
+    if (s.status !== 'completed') continue;
+    const list = byDate.get(s.dateKey);
+    if (list) list.push(s);
+    else byDate.set(s.dateKey, [s]);
+  }
+
+  const settlementByDate = new Map<string, DayGroupSettlement>();
+  for (const st of settlements) {
+    settlementByDate.set(st.dateKey, st);
+  }
+
+  const allDates = new Set<string>([...byDate.keys(), ...settlementByDate.keys()]);
+  const results: EffectiveDayResult[] = [];
+  for (const dateKey of allDates) {
+    const daySessions = byDate.get(dateKey) ?? [];
+    const st = settlementByDate.get(dateKey) ?? null;
+    if (daySessions.length === 0 && !st) continue;
+    results.push(calcEffectiveDayResult(dateKey, daySessions, st));
+  }
+  return results.sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+}
+
 export interface MonthSummary {
   totalProfit: number;
   totalInvestment: number;
@@ -89,28 +239,52 @@ export interface MonthSummary {
   draws: number;
   count: number;
   winRate: number;
+  dayWins: number;
+  dayLosses: number;
+  dayDraws: number;
+  activeDays: number;
+  dayWinRate: number;
+  totalTransferAmount: number;
 }
 
-export function calcMonthSummary(sessions: SessionRecord[]): MonthSummary {
-  const completed = sessions.filter((s) => s.status === 'completed');
+export function calcMonthSummary(
+  sessions: SessionRecord[],
+  settlements: DayGroupSettlement[] = []
+): MonthSummary {
+  const days = groupSessionsByEffectiveDay(sessions, settlements);
   let totalProfit = 0;
   let totalInvestment = 0;
   let totalRecovery = 0;
+  let totalTransferAmount = 0;
   let wins = 0;
   let losses = 0;
   let draws = 0;
+  let count = 0;
+  let dayWins = 0;
+  let dayLosses = 0;
+  let dayDraws = 0;
 
-  for (const s of completed) {
-    totalProfit += s.netProfit;
-    totalInvestment += s.myInvestment;
-    totalRecovery += s.myInvestment + s.netProfit;
-    if (s.netProfit > 0) wins += 1;
-    else if (s.netProfit < 0) losses += 1;
-    else draws += 1;
+  for (const d of days) {
+    totalProfit += d.finalProfit;
+    totalInvestment += d.totalInvestment;
+    totalRecovery += d.finalRecovery;
+    totalTransferAmount += d.transferAmount;
+
+    if (d.finalProfit > 0) dayWins += 1;
+    else if (d.finalProfit < 0) dayLosses += 1;
+    else dayDraws += 1;
+
+    for (const s of d.playSessions) {
+      count += 1;
+      if (s.netProfit > 0) wins += 1;
+      else if (s.netProfit < 0) losses += 1;
+      else draws += 1;
+    }
   }
 
-  const count = completed.length;
+  const activeDays = days.length;
   const winRate = count > 0 ? Math.round((wins / count) * 100) : 0;
+  const dayWinRate = activeDays > 0 ? Math.round((dayWins / activeDays) * 100) : 0;
 
   return {
     totalProfit,
@@ -121,6 +295,12 @@ export function calcMonthSummary(sessions: SessionRecord[]): MonthSummary {
     draws,
     count,
     winRate,
+    dayWins,
+    dayLosses,
+    dayDraws,
+    activeDays,
+    dayWinRate,
+    totalTransferAmount,
   };
 }
 

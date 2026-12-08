@@ -21,10 +21,11 @@
   body,
   #root {
     height: 100%;
+    overflow: hidden;
     background-color: var(--color-obsidian);
     color: var(--color-chalk);
     font-family: var(--font-sans);
-    overscroll-behavior-y: none;
+    overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -95,9 +96,39 @@
     0 1px 0 #8d6522;
 }
 
+@keyframes counterFlashPlus {
+  0% {
+    box-shadow: 0 0 0 0 rgba(223, 169, 75, 0.72);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(223, 169, 75, 0);
+  }
+}
+
+@keyframes counterFlashMinus {
+  0% {
+    box-shadow: 0 0 0 0 rgba(224, 94, 94, 0.72);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(224, 94, 94, 0);
+  }
+}
+
+.counter-flash-plus {
+  animation: counterFlashPlus 240ms ease-out;
+}
+
+.counter-flash-minus {
+  animation: counterFlashMinus 240ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tactile-key,
   .tactile-brass {
     transition: none;
+  }
+  .counter-flash-plus,
+  .counter-flash-minus {
+    animation: none;
   }
 }

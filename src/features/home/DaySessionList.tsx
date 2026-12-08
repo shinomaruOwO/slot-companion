@@ -1,13 +1,19 @@
 import { Plus, Users } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
-import { formatTimeHM, formatYen } from '../session/calculations';
+import {
+  formatTimeHM,
+  formatYen,
+  type EffectiveDayResult,
+} from '../session/calculations';
 
 interface DaySessionListProps {
   dateKey: string;
   sessions: SessionRecord[];
+  effectiveDay: EffectiveDayResult | null;
   onSelectSession: (session: SessionRecord) => void;
   onAddPastSession: () => void;
+  onOpenGroupSettlement: () => void;
 }
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
@@ -21,34 +27,93 @@ function formatDateHeading(dateKey: string): string {
 export function DaySessionList({
   dateKey,
   sessions,
+  effectiveDay,
   onSelectSession,
   onAddPastSession,
+  onOpenGroupSettlement,
 }: DaySessionListProps) {
-  const dayTotal = sessions.reduce((sum, s) => sum + s.netProfit, 0);
+  const dayTotal = effectiveDay
+    ? effectiveDay.finalProfit
+    : sessions.reduce((sum, s) => sum + s.netProfit, 0);
+  const hasDaySettlement = Boolean(effectiveDay?.daySettlement);
+  const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
 
   return (
     <section className="flex-1">
       <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-4 py-2">
-        <div className="flex items-baseline gap-2.5">
-          <h2 className="text-[13px] font-semibold text-chalk">{formatDateHeading(dateKey)}</h2>
-          {sessions.length > 0 && (
-            <AmountText amount={dayTotal} className="text-[15px] font-bold" />
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className="shrink-0 text-[13px] font-semibold text-chalk">
+            {formatDateHeading(dateKey)}
+          </h2>
+          {hasAnyActivity && (
+            <AmountText amount={dayTotal} className="truncate text-[15px] font-bold" />
           )}
         </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            onClick={onOpenGroupSettlement}
+            className={`inline-flex h-8 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold ${
+              hasDaySettlement
+                ? 'border-brass bg-brass/15 text-brass'
+                : 'border-hairline bg-obsidian text-pewter active:border-brass active:text-brass'
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" />
+            <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={onAddPastSession}
+            className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            追加
+          </button>
+        </div>
+      </div>
+
+      {/* 日単位ノリ打ち精算サマリーカード */}
+      {effectiveDay?.daySettlement && (
         <button
           type="button"
-          onClick={onAddPastSession}
-          className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised"
+          onClick={onOpenGroupSettlement}
+          className="flex w-full items-center justify-between gap-3 border-b border-brass/30 bg-brass/10 px-4 py-2.5 text-left active:bg-brass/15"
         >
-          <Plus className="h-3.5 w-3.5" />
-          実戦を追加
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5 shrink-0 text-brass" />
+              <span className="text-[12px] font-bold text-brass">
+                ノリ打ちまとめ精算（{effectiveDay.daySettlement.headcount}人）
+              </span>
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[11px] text-pewter font-num">
+              <span>台合計 {formatYen(effectiveDay.rawProfit, { showSign: true })}</span>
+              <span className="font-semibold text-chalk">
+                {effectiveDay.transferAmount > 0
+                  ? `精算 +${formatYen(effectiveDay.transferAmount)} 受取`
+                  : effectiveDay.transferAmount < 0
+                    ? `精算 ${formatYen(Math.abs(effectiveDay.transferAmount))} 支払`
+                    : '精算差額なし'}
+              </span>
+            </div>
+            {effectiveDay.daySettlement.memo && (
+              <p className="mt-0.5 truncate text-[11px] text-pewter">
+                {effectiveDay.daySettlement.memo}
+              </p>
+            )}
+          </div>
+          <div className="shrink-0 text-right">
+            <div className="text-[10px] text-pewter">最終取り分</div>
+            <AmountText amount={effectiveDay.finalProfit} className="text-[17px] font-bold" />
+          </div>
         </button>
-      </div>
+      )}
 
       {sessions.length === 0 ? (
         <div className="px-4 py-7 text-center">
           <p className="text-[13px] text-pewter">
-            この日は稼働なし — 過去分は「実戦を追加」から直接登録できます
+            この日は稼働なし — 過去分は「追加」から直接登録できます
           </p>
         </div>
       ) : (
@@ -88,13 +153,9 @@ export function DaySessionList({
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-pewter">
                       <span className="truncate">{session.hallSnapshot.name}</span>
-                      <span className="font-num">
-                        投資 {formatYen(session.myInvestment)}
-                      </span>
+                      <span className="font-num">投資 {formatYen(session.myInvestment)}</span>
                       {session.playStyle === 'solo' && (
-                        <span className="font-num">
-                          回収 {formatYen(session.myRecovery)}
-                        </span>
+                        <span className="font-num">回収 {formatYen(session.myRecovery)}</span>
                       )}
                       <span className="font-num text-pewter/70">
                         {formatTimeHM(session.startedAt)}

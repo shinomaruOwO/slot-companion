@@ -1,26 +1,21 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, Trash2, User, Users } from 'lucide-react';
-import { createId, db } from '../../db/database';
-import { createCompletedSession, createHallPreset } from '../../db/repositories';
-import type { ExchangeRateType, GroupSettlement, PlayStyle } from '../../db/types';
+import { Calculator, Plus } from 'lucide-react';
+import { db } from '../../db/database';
+import {
+  createCompletedSession,
+  createHallPreset,
+  createMachinePreset,
+} from '../../db/repositories';
+import type { ExchangeRateType } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
 import {
   buildMachineSuggestions,
-  calcDetailedGroupSettlement,
-  calcRoughTotalSettlement,
+  convertMedalsToYen,
   formatYen,
+  parseMedalsPerThousandYen,
 } from './calculations';
-
-type GroupInputMode = 'detailed' | 'rough_total' | 'rough_mine';
-
-interface MemberDraft {
-  id: string;
-  name: string;
-  sign: 1 | -1;
-  amountText: string;
-}
 
 interface ManualSessionSheetProps {
   open: boolean;
@@ -41,11 +36,6 @@ function parseNonNegativeInt(text: string): number {
   const digits = text.replace(/[^\d]/g, '');
   if (!digits) return 0;
   return Number.parseInt(digits, 10) || 0;
-}
-
-function defaultMemberLabel(index: number): string {
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  return `友達${letters[index] ?? String(index + 1)}`;
 }
 
 export function ManualSessionSheet({
@@ -69,39 +59,50 @@ export function ManualSessionSheet({
   const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
 
   const [machineName, setMachineName] = useState('');
-  const [playStyle, setPlayStyle] = useState<PlayStyle>('solo');
+  const [creatingMachine, setCreatingMachine] = useState(false);
+  const [newMachineName, setNewMachineName] = useState('');
+  const [newMachineMemo, setNewMachineMemo] = useState('');
+
   const [investmentText, setInvestmentText] = useState('');
   const [recoveryText, setRecoveryText] = useState('');
   const [memo, setMemo] = useState('');
 
-  const [groupMode, setGroupMode] = useState<GroupInputMode>('detailed');
-  const [members, setMembers] = useState<MemberDraft[]>([
-    { id: createId(), name: '友達A', sign: 1, amountText: '' },
-  ]);
-  const [roughTotalSign, setRoughTotalSign] = useState<1 | -1>(1);
-  const [roughTotalText, setRoughTotalText] = useState('');
-  const [roughHeadcountText, setRoughHeadcountText] = useState('2');
-  const [roughMineSign, setRoughMineSign] = useState<1 | -1>(1);
-  const [roughMineText, setRoughMineText] = useState('');
+  const [showMedalCalc, setShowMedalCalc] = useState(false);
+  const [medalsText, setMedalsText] = useState('');
+  const [ratePer1000Text, setRatePer1000Text] = useState('50');
+  const [roundUnit, setRoundUnit] = useState<500 | 100>(500);
   const [saving, setSaving] = useState(false);
+
+  const defaultHallId = useMemo(() => {
+    const completed = allSessions
+      .filter((s) => s.status === 'completed' && s.hallId)
+      .sort((a, b) => b.startedAt - a.startedAt);
+    const sameDay = completed.find((s) => s.dateKey === defaultDateKey);
+    if (sameDay?.hallId && halls.some((h) => h.id === sameDay.hallId)) {
+      return sameDay.hallId;
+    }
+    const latest = completed[0];
+    if (latest?.hallId && halls.some((h) => h.id === latest.hallId)) {
+      return latest.hallId;
+    }
+    return 'none';
+  }, [allSessions, halls, defaultDateKey]);
 
   const [wasOpen, setWasOpen] = useState(false);
   if (open && !wasOpen) {
     setWasOpen(true);
     setDateKey(defaultDateKey);
+    setSelectedHallId(defaultHallId);
     setCreatingHall(false);
+    setCreatingMachine(false);
     setMachineName('');
-    setPlayStyle('solo');
+    setNewMachineName('');
+    setNewMachineMemo('');
     setInvestmentText('');
     setRecoveryText('');
     setMemo('');
-    setGroupMode('detailed');
-    setMembers([{ id: createId(), name: '友達A', sign: 1, amountText: '' }]);
-    setRoughTotalSign(1);
-    setRoughTotalText('');
-    setRoughHeadcountText('2');
-    setRoughMineSign(1);
-    setRoughMineText('');
+    setShowMedalCalc(false);
+    setMedalsText('');
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
@@ -116,6 +117,11 @@ export function ManualSessionSheet({
     return suggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 12);
   }, [suggestions, machineName]);
 
+  const presetNameSet = useMemo(
+    () => new Set(machines.map((m) => m.name.trim().toLowerCase())),
+    [machines]
+  );
+
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? null,
     [halls, selectedHallId]
@@ -123,33 +129,13 @@ export function ManualSessionSheet({
 
   const myInvestment = parseNonNegativeInt(investmentText);
   const myRecovery = parseNonNegativeInt(recoveryText);
+  const previewNetProfit = myRecovery - myInvestment;
 
-  const detailedCalc = useMemo(() => {
-    const parsedMembers = members.map((m) => ({
-      id: m.id,
-      name: m.name.trim() || 'メンバー',
-      netProfit: m.sign * parseNonNegativeInt(m.amountText),
-    }));
-    return {
-      parsedMembers,
-      ...calcDetailedGroupSettlement(myInvestment, myRecovery, parsedMembers),
-    };
-  }, [myInvestment, myRecovery, members]);
-
-  const roughTotalCalc = useMemo(() => {
-    const total = roughTotalSign * parseNonNegativeInt(roughTotalText);
-    const count = Math.max(2, parseNonNegativeInt(roughHeadcountText) || 2);
-    return calcRoughTotalSettlement(total, count);
-  }, [roughTotalSign, roughTotalText, roughHeadcountText]);
-
-  const roughMineProfit = roughMineSign * parseNonNegativeInt(roughMineText);
-
-  const previewNetProfit = useMemo(() => {
-    if (playStyle === 'solo') return myRecovery - myInvestment;
-    if (groupMode === 'detailed') return detailedCalc.perPersonProfit;
-    if (groupMode === 'rough_total') return roughTotalCalc.perPersonProfit;
-    return roughMineProfit;
-  }, [playStyle, myRecovery, myInvestment, groupMode, detailedCalc, roughTotalCalc, roughMineProfit]);
+  const convertedMedalYen = useMemo(() => {
+    const medals = parseNonNegativeInt(medalsText);
+    const rate = Number.parseFloat(ratePer1000Text) || 50;
+    return convertMedalsToYen(medals, rate, roundUnit);
+  }, [medalsText, ratePer1000Text, roundUnit]);
 
   const handleQuickCreateHall = async () => {
     if (!newHallName.trim()) {
@@ -174,14 +160,37 @@ export function ManualSessionSheet({
     onNotify(`「${created.name}」をプリセットに追加しました`);
   };
 
+  const handleQuickCreateMachine = async () => {
+    const trimmed = newMachineName.trim();
+    if (!trimmed) {
+      onNotify('機種名を入力してください', 'error');
+      return;
+    }
+    if (presetNameSet.has(trimmed.toLowerCase())) {
+      setMachineName(trimmed);
+      setCreatingMachine(false);
+      onNotify(`「${trimmed}」は登録済みのため選択しました`);
+      return;
+    }
+    const created = await createMachinePreset({
+      name: trimmed,
+      memo: newMachineMemo,
+      counterDefs: [],
+    });
+    setMachineName(created.name);
+    setCreatingMachine(false);
+    setNewMachineName('');
+    setNewMachineMemo('');
+    onNotify(`「${created.name}」を機種プリセットに追加しました`);
+  };
+
   const resetInputsForNext = () => {
     setMachineName('');
     setInvestmentText('');
     setRecoveryText('');
     setMemo('');
-    setMembers([{ id: createId(), name: '友達A', sign: 1, amountText: '' }]);
-    setRoughTotalText('');
-    setRoughMineText('');
+    setShowMedalCalc(false);
+    setMedalsText('');
   };
 
   const handleSubmit = async (keepOpen: boolean) => {
@@ -208,53 +217,20 @@ export function ManualSessionSheet({
             replayMemo: '',
           };
 
-      let groupSettlement: GroupSettlement | null = null;
-      let finalNetProfit = myRecovery - myInvestment;
-      let finalRecovery = myRecovery;
-
-      if (playStyle === 'group') {
-        if (groupMode === 'detailed') {
-          groupSettlement = {
-            mode: 'detailed',
-            members: detailedCalc.parsedMembers,
-            groupTotalProfit: detailedCalc.groupTotalProfit,
-            perPersonProfit: detailedCalc.perPersonProfit,
-            myTransferAmount: detailedCalc.myTransferAmount,
-          };
-          finalNetProfit = detailedCalc.perPersonProfit;
-        } else if (groupMode === 'rough_total') {
-          groupSettlement = {
-            mode: 'rough_total',
-            groupTotalProfit: roughTotalCalc.groupTotalProfit,
-            headcount: roughTotalCalc.headcount,
-            perPersonProfit: roughTotalCalc.perPersonProfit,
-          };
-          finalNetProfit = roughTotalCalc.perPersonProfit;
-          finalRecovery = Math.max(0, myInvestment + finalNetProfit);
-        } else {
-          groupSettlement = {
-            mode: 'rough_mine',
-            myFinalProfit: roughMineProfit,
-          };
-          finalNetProfit = roughMineProfit;
-          finalRecovery = Math.max(0, myInvestment + finalNetProfit);
-        }
-      }
-
       await createCompletedSession({
         dateKey,
         hallId: selectedHall?.id ?? null,
         hallSnapshot,
         machineName,
-        playStyle,
+        playStyle: 'solo',
         myInvestment,
-        myRecovery: finalRecovery,
-        groupSettlement,
-        netProfit: finalNetProfit,
+        myRecovery,
+        groupSettlement: null,
+        netProfit: myRecovery - myInvestment,
         memo,
       });
 
-      onNotify('過去の実戦を記録しました');
+      onNotify('実戦を記録しました');
       onCreated(dateKey, keepOpen);
       if (keepOpen) {
         resetInputsForNext();
@@ -268,14 +244,12 @@ export function ManualSessionSheet({
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="過去の実戦を追加"
-      subtitle="過去の収支を日付指定で直接登録（連続入力にも対応）"
+      title="実戦を追加"
+      subtitle="各台ごとに登録・ノリ打ちの日は当日リストからまとめて精算できます"
       footer={
         <div className="space-y-2.5">
           <div className="flex items-baseline justify-between px-1">
-            <span className="text-[12px] text-pewter">
-              {playStyle === 'group' ? '自分の最終取り分' : '収支'}
-            </span>
+            <span className="text-[12px] text-pewter">この台の収支</span>
             <AmountText amount={previewNetProfit} className="text-[24px] font-bold" />
           </div>
           <div className="flex gap-2">
@@ -334,7 +308,14 @@ export function ManualSessionSheet({
             <select
               id="manual-hall"
               value={selectedHallId}
-              onChange={(e) => setSelectedHallId(e.target.value)}
+              onChange={(e) => {
+                setSelectedHallId(e.target.value);
+                const found = halls.find((h) => h.id === e.target.value);
+                if (found) {
+                  const parsed = parseMedalsPerThousandYen(found.exchangeRateLabel);
+                  if (parsed) setRatePer1000Text(String(parsed));
+                }
+              }}
               className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
             >
               <option value="none">店舗を指定しない</option>
@@ -400,100 +381,93 @@ export function ManualSessionSheet({
 
         {/* 機種名 */}
         <div>
-          <label htmlFor="manual-machine" className="block text-[12px] text-pewter">
-            機種名
-          </label>
-          <input
-            id="manual-machine"
-            type="text"
-            value={machineName}
-            onChange={(e) => setMachineName(e.target.value)}
-            placeholder="下の候補から選ぶか、機種名を入力"
-            className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-          />
-          {filteredSuggestions.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {filteredSuggestions.map((name) => {
-                const selected = machineName.trim() === name;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setMachineName(name)}
-                    className={`rounded-[6px] border px-2.5 py-1 text-[12px] ${
-                      selected
-                        ? 'border-brass bg-brass/15 font-medium text-brass'
-                        : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
-                    }`}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
+          <div className="flex items-center justify-between">
+            <label htmlFor="manual-machine" className="text-[12px] text-pewter">
+              機種名
+            </label>
+            <button
+              type="button"
+              onClick={() => {
+                setCreatingMachine((v) => {
+                  const next = !v;
+                  if (next && !newMachineName && machineName.trim()) {
+                    setNewMachineName(machineName.trim());
+                  }
+                  return next;
+                });
+              }}
+              className="flex items-center gap-1 text-[12px] font-medium text-brass"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              {creatingMachine ? '候補から選ぶ' : '新規機種を登録'}
+            </button>
+          </div>
+
+          {!creatingMachine ? (
+            <>
+              <input
+                id="manual-machine"
+                type="text"
+                value={machineName}
+                onChange={(e) => setMachineName(e.target.value)}
+                placeholder="下の候補から選ぶか、機種名を入力"
+                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              />
+              {filteredSuggestions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {filteredSuggestions.map((name) => {
+                    const selected = machineName.trim() === name;
+                    return (
+                      <button
+                        key={name}
+                        type="button"
+                        onClick={() => setMachineName(name)}
+                        className={`rounded-[6px] border px-2.5 py-1 text-[12px] ${
+                          selected
+                            ? 'border-brass bg-brass/15 font-medium text-brass'
+                            : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
+                        }`}
+                      >
+                        {name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="mt-1.5 space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+              <input
+                type="text"
+                value={newMachineName}
+                onChange={(e) => setNewMachineName(e.target.value)}
+                placeholder="機種名"
+                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk"
+              />
+              <textarea
+                rows={2}
+                value={newMachineMemo}
+                onChange={(e) => setNewMachineMemo(e.target.value)}
+                placeholder="機種メモ（任意）"
+                className="w-full rounded-[6px] border border-hairline bg-panel px-3 py-2 text-[13px] text-chalk"
+              />
+              <button
+                type="button"
+                onClick={handleQuickCreateMachine}
+                className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
+              >
+                この機種を保存して選択
+              </button>
             </div>
           )}
         </div>
 
-        {/* 稼働スタイル */}
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => setPlayStyle('solo')}
-            className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-semibold ${
-              playStyle === 'solo'
-                ? 'border-brass bg-brass/15 text-brass'
-                : 'border-hairline bg-obsidian text-pewter'
-            }`}
-          >
-            <User className="h-3.5 w-3.5" />
-            ピン（1人）
-          </button>
-          <button
-            type="button"
-            onClick={() => setPlayStyle('group')}
-            className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-semibold ${
-              playStyle === 'group'
-                ? 'border-brass bg-brass/15 text-brass'
-                : 'border-hairline bg-obsidian text-pewter'
-            }`}
-          >
-            <Users className="h-3.5 w-3.5" />
-            ノリ打ち
-          </button>
-        </div>
-
-        {/* ノリ打ち入力モード */}
-        {playStyle === 'group' && (
-          <div className="grid grid-cols-3 gap-1.5">
-            {(
-              [
-                ['detailed', 'メンバー別'],
-                ['rough_total', '全体＋人数'],
-                ['rough_mine', '取り分のみ'],
-              ] as const
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => setGroupMode(mode)}
-                className={`h-9 rounded-[6px] border text-[12px] font-semibold ${
-                  groupMode === mode
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* 投資・回収 */}
-        {(playStyle === 'solo' || groupMode === 'detailed') && (
+        <div className="space-y-2.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="manual-invest" className="block text-[12px] text-pewter">
-                自分の投資（円）
+                投資（円）
               </label>
               <input
                 id="manual-invest"
@@ -506,9 +480,25 @@ export function ManualSessionSheet({
               />
             </div>
             <div>
-              <label htmlFor="manual-recovery" className="block text-[12px] text-pewter">
-                自分の回収（円）
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="manual-recovery" className="text-[12px] text-pewter">
+                  回収（円）
+                </label>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const parsed = selectedHall
+                      ? parseMedalsPerThousandYen(selectedHall.exchangeRateLabel)
+                      : null;
+                    if (parsed) setRatePer1000Text(String(parsed));
+                    setShowMedalCalc((v) => !v);
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brass"
+                >
+                  <Calculator className="h-3 w-3" />
+                  枚数換算
+                </button>
+              </div>
               <input
                 id="manual-recovery"
                 type="number"
@@ -520,169 +510,65 @@ export function ManualSessionSheet({
               />
             </div>
           </div>
-        )}
 
-        {/* ノリ打ちメンバー別 */}
-        {playStyle === 'group' && groupMode === 'detailed' && (
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] text-pewter">参加メンバーの収支（±金額）</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setMembers((prev) => [
-                    ...prev,
-                    {
-                      id: createId(),
-                      name: defaultMemberLabel(prev.length),
-                      sign: 1,
-                      amountText: '',
-                    },
-                  ])
-                }
-                className="flex items-center gap-1 text-[12px] font-medium text-brass"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                追加
-              </button>
-            </div>
-
-            {members.map((m) => (
-              <div key={m.id} className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-2.5">
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={m.name}
-                    onChange={(e) =>
-                      setMembers((prev) =>
-                        prev.map((x) => (x.id === m.id ? { ...x, name: e.target.value } : x))
-                      )
-                    }
-                    className="h-9 flex-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk"
-                  />
-                  {members.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setMembers((prev) => prev.filter((x) => x.id !== m.id))}
-                      aria-label="メンバーを削除"
-                      className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-hairline bg-panel text-pewter"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMembers((prev) =>
-                        prev.map((x) =>
-                          x.id === m.id ? { ...x, sign: x.sign === 1 ? -1 : 1 } : x
-                        )
-                      )
-                    }
-                    className={`h-10 w-20 shrink-0 rounded-[6px] border text-[12px] font-semibold ${
-                      m.sign === 1
-                        ? 'border-jade/50 bg-jade/15 text-jade'
-                        : 'border-crimson/50 bg-crimson/15 text-crimson'
-                    }`}
-                  >
-                    {m.sign === 1 ? '勝ち +' : '負け −'}
-                  </button>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={m.amountText}
-                    onChange={(e) =>
-                      setMembers((prev) =>
-                        prev.map((x) => (x.id === m.id ? { ...x, amountText: e.target.value } : x))
-                      )
-                    }
-                    placeholder="金額（円）"
-                    className="h-10 min-w-0 flex-1 rounded-[6px] border border-hairline bg-panel px-3 font-num text-[17px] text-chalk"
-                  />
-                </div>
+          {showMedalCalc && (
+            <div className="space-y-2 rounded-[8px] border border-brass/35 bg-obsidian p-3">
+              <div className="flex items-center justify-between text-[12px]">
+                <span className="font-semibold text-brass">獲得枚数から換算</span>
+                <span className="font-num text-[15px] font-bold text-chalk">
+                  {formatYen(convertedMedalYen)}
+                </span>
               </div>
-            ))}
-
-            <div className="flex items-center justify-between rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[12px]">
-              <span className="text-pewter">精算（{detailedCalc.headcount}人）</span>
-              <span className="font-num font-semibold text-brass">
-                {detailedCalc.myTransferAmount > 0
-                  ? `${formatYen(detailedCalc.myTransferAmount)} 受け取り`
-                  : detailedCalc.myTransferAmount < 0
-                    ? `${formatYen(Math.abs(detailedCalc.myTransferAmount))} 支払い`
-                    : '精算なし'}
-              </span>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  value={medalsText}
+                  onChange={(e) => setMedalsText(e.target.value)}
+                  placeholder="枚数（例：1500）"
+                  className="h-9 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] text-chalk"
+                />
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.5"
+                  value={ratePer1000Text}
+                  onChange={(e) => setRatePer1000Text(e.target.value)}
+                  placeholder="枚/1000円"
+                  className="h-9 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] text-chalk"
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="flex gap-1 text-[11px]">
+                  {([500, 100] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setRoundUnit(u)}
+                      className={`rounded-[5px] border px-2 py-1 font-num ${
+                        roundUnit === u
+                          ? 'border-brass bg-brass/15 text-brass'
+                          : 'border-hairline bg-panel text-pewter'
+                      }`}
+                    >
+                      {u}円単位
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoveryText(String(convertedMedalYen));
+                    setShowMedalCalc(false);
+                  }}
+                  className="rounded-[6px] bg-brass px-3 py-1 text-[12px] font-bold text-obsidian"
+                >
+                  回収額に反映
+                </button>
+              </div>
             </div>
-          </div>
-        )}
-
-        {/* ノリ打ちざっくり：全体＋人数 */}
-        {playStyle === 'group' && groupMode === 'rough_total' && (
-          <div className="space-y-3">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setRoughTotalSign((s) => (s === 1 ? -1 : 1))}
-                className={`h-11 w-24 shrink-0 rounded-[8px] border text-[13px] font-semibold ${
-                  roughTotalSign === 1
-                    ? 'border-jade/50 bg-jade/15 text-jade'
-                    : 'border-crimson/50 bg-crimson/15 text-crimson'
-                }`}
-              >
-                {roughTotalSign === 1 ? '勝ち +' : '負け −'}
-              </button>
-              <input
-                type="number"
-                inputMode="numeric"
-                value={roughTotalText}
-                onChange={(e) => setRoughTotalText(e.target.value)}
-                placeholder="全体収支（円）"
-                className="h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
-              />
-            </div>
-            <div>
-              <label htmlFor="manual-headcount" className="block text-[12px] text-pewter">
-                参加人数（自分を含む）
-              </label>
-              <input
-                id="manual-headcount"
-                type="number"
-                inputMode="numeric"
-                min={2}
-                value={roughHeadcountText}
-                onChange={(e) => setRoughHeadcountText(e.target.value)}
-                className="mt-1 h-11 w-28 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* ノリ打ちざっくり：自分の取り分のみ */}
-        {playStyle === 'group' && groupMode === 'rough_mine' && (
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setRoughMineSign((s) => (s === 1 ? -1 : 1))}
-              className={`h-11 w-24 shrink-0 rounded-[8px] border text-[13px] font-semibold ${
-                roughMineSign === 1
-                  ? 'border-jade/50 bg-jade/15 text-jade'
-                  : 'border-crimson/50 bg-crimson/15 text-crimson'
-              }`}
-            >
-              {roughMineSign === 1 ? '勝ち +' : '負け −'}
-            </button>
-            <input
-              type="number"
-              inputMode="numeric"
-              value={roughMineText}
-              onChange={(e) => setRoughMineText(e.target.value)}
-              placeholder="自分の最終取り分（円）"
-              className="h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
-            />
-          </div>
-        )}
+          )}
+        </div>
 
         {/* メモ */}
         <div>
@@ -694,7 +580,7 @@ export function ManualSessionSheet({
             rows={2}
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
-            placeholder="DMMパチタウンからのメモ転記など"
+            placeholder="設定示唆やヤメ時のメモなど"
             className="mt-1 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
           />
         </div>

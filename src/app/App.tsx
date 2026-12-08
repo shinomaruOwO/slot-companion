@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
 import { ensureInitialPresets } from '../db/seed';
+import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
+import { syncWithGitHubRepo } from '../db/cloudSync';
 import { toDateKey } from '../features/session/calculations';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { AnalyticsScreen } from '../features/analytics/AnalyticsScreen';
@@ -9,7 +11,7 @@ import { HallPresetsScreen } from '../features/halls/HallPresetsScreen';
 import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { StartSessionSheet } from '../features/session/StartSessionSheet';
 import { ActiveSessionScreen } from '../features/session/ActiveSessionScreen';
-import { FinishSessionSheet } from '../features/session/FinishSessionSheet';
+import { FinishSessionSheet, type FinishNextAction } from '../features/session/FinishSessionSheet';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { Toast, type ToastMessage } from '../components/Toast';
 
@@ -17,23 +19,65 @@ export function App() {
   const [route, setRoute] = useState<NavRoute>('home');
   const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()));
   const [startSheetOpen, setStartSheetOpen] = useState(false);
+  const [startInitialHallId, setStartInitialHallId] = useState<string | null>(null);
   const [finishSheetOpen, setFinishSheetOpen] = useState(false);
   const [activeMinimized, setActiveMinimized] = useState(false);
+  const [groupSettleRequest, setGroupSettleRequest] = useState<{
+    dateKey: string;
+    nonce: number;
+  } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [reminderDismissed, setReminderDismissed] = useState(false);
+
+  const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
+    setToast({ id: Date.now(), text, tone });
+  }, []);
+
+  const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
 
   useEffect(() => {
     void ensureInitialPresets();
-  }, []);
+
+    const runBgSync = async (trigger: 'startup' | 'resume') => {
+      const res = await syncWithGitHubRepo(trigger);
+      if (res.ok && !res.skipped && (res.direction === 'down' || res.direction === 'both')) {
+        notify('GitHubから最新データを同期しました');
+      }
+    };
+
+    void runBgSync('startup');
+
+    const handleOnline = () => {
+      void runBgSync('resume');
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void runBgSync('resume');
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [notify]);
+
+  const reminderDays = getBackupReminderDays();
+  const daysSinceBackup = getDaysSinceLastBackup();
+  const showBackupReminder =
+    !reminderDismissed &&
+    route === 'home' &&
+    reminderDays > 0 &&
+    sessionCount >= 5 &&
+    (daysSinceBackup === null || daysSinceBackup >= reminderDays);
 
   const activeSession =
     useLiveQuery(
       () => db.sessions.where('status').equals('active').first(),
       []
     ) ?? null;
-
-  const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
-    setToast({ id: Date.now(), text, tone });
-  }, []);
 
   const showActiveFullscreen = Boolean(activeSession) && !activeMinimized;
 
@@ -42,11 +86,31 @@ export function App() {
       setActiveMinimized(false);
       return;
     }
+    setStartInitialHallId(null);
     setStartSheetOpen(true);
   };
 
+  const handleFinishCompleted = (
+    action: FinishNextAction,
+    meta: { dateKey: string; hallId: string | null }
+  ) => {
+    setFinishSheetOpen(false);
+    setActiveMinimized(false);
+    setSelectedDateKey(meta.dateKey);
+    setRoute('home');
+
+    if (action === 'next_machine') {
+      setStartInitialHallId(meta.hallId);
+      setStartSheetOpen(true);
+    } else if (action === 'group_settle') {
+      setGroupSettleRequest({ dateKey: meta.dateKey, nonce: Date.now() });
+    }
+  };
+
+  const topSafeBgClass = route === 'home' || route === 'analytics' ? 'bg-panel' : 'bg-obsidian';
+
   return (
-    <div className="mx-auto flex min-h-[100dvh] w-full max-w-[480px] flex-col bg-obsidian text-chalk shadow-2xl">
+    <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl">
       <Toast toast={toast} onDismiss={() => setToast(null)} />
 
       {showActiveFullscreen && activeSession ? (
@@ -57,17 +121,50 @@ export function App() {
           onNotify={notify}
         />
       ) : (
-        <div className="safe-top flex min-h-[100dvh] flex-1 flex-col">
-          {route === 'home' && (
-            <HomeScreen
-              selectedDateKey={selectedDateKey}
-              onSelectDateKey={setSelectedDateKey}
-              onNotify={notify}
-            />
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
+          <div aria-hidden="true" className={`safe-top shrink-0 ${topSafeBgClass}`} />
+
+          {showBackupReminder && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/30 bg-brass/12 px-3.5 py-2 text-[11px]">
+              <span className="truncate text-chalk">
+                {daysSinceBackup === null
+                  ? 'バックアップがまだ未保存です'
+                  : `前回のバックアップから ${daysSinceBackup}日経過しています`}
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRoute('settings')}
+                  className="rounded-[5px] bg-brass px-2 py-0.5 font-bold text-obsidian"
+                >
+                  保存する
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReminderDismissed(true)}
+                  className="text-pewter"
+                  aria-label="閉じる"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
           )}
-          {route === 'analytics' && <AnalyticsScreen />}
-          {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
-          {route === 'settings' && <SettingsScreen onNotify={notify} />}
+
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {route === 'home' && (
+              <HomeScreen
+                selectedDateKey={selectedDateKey}
+                onSelectDateKey={setSelectedDateKey}
+                openGroupSettlementRequest={groupSettleRequest}
+                onNotify={notify}
+              />
+            )}
+            {route === 'analytics' && <AnalyticsScreen onNotify={notify} />}
+            {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
+            {route === 'settings' && <SettingsScreen onNotify={notify} />}
+          </div>
 
           <BottomNav
             route={route}
@@ -82,8 +179,10 @@ export function App() {
         open={startSheetOpen}
         onClose={() => setStartSheetOpen(false)}
         defaultDateKey={toDateKey(new Date())}
+        initialHallId={startInitialHallId}
         onStarted={() => {
           setStartSheetOpen(false);
+          setStartInitialHallId(null);
           setActiveMinimized(false);
           notify('実戦を開始しました');
         }}
@@ -94,14 +193,7 @@ export function App() {
         open={finishSheetOpen}
         session={activeSession}
         onClose={() => setFinishSheetOpen(false)}
-        onCompleted={() => {
-          setFinishSheetOpen(false);
-          setActiveMinimized(false);
-          if (activeSession) {
-            setSelectedDateKey(activeSession.dateKey);
-          }
-          setRoute('home');
-        }}
+        onCompleted={handleFinishCompleted}
         onDiscarded={() => {
           setFinishSheetOpen(false);
           setActiveMinimized(false);

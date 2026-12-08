@@ -6,7 +6,7 @@ interface MonthCalendarProps {
   monthIndex: number;
   selectedDateKey: string;
   todayDateKey: string;
-  dailyTotals: Map<string, { profit: number; count: number }>;
+  dailyTotals: Map<string, { profit: number; count: number; isGroup?: boolean }>;
   onSelectDate: (dateKey: string) => void;
 }
 
@@ -109,6 +109,14 @@ export function MonthCalendar({
                     className="h-1 w-1 rounded-full bg-brass"
                     aria-label="今日"
                   />
+                )}
+                {stat?.isGroup && (
+                  <span
+                    className="rounded-[3px] bg-brass/20 px-1 text-[8px] font-bold leading-tight text-brass"
+                    title="ノリ打ち日"
+                  >
+                    ノリ
+                  </span>
                 )}
               </div>
 

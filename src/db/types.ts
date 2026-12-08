@@ -18,10 +18,27 @@ export interface HallSnapshot {
 
 export type CounterItemKind = 'rate' | 'count';
 
+export type CounterIconId =
+  | 'cherry'
+  | 'watermelon'
+  | 'bell'
+  | 'grape'
+  | 'replay'
+  | 'chance'
+  | 'seven'
+  | 'star'
+  | 'trophy'
+  | 'medal';
+
+export type CounterRarity = 'normal' | 'strong';
+
 export interface MachineCounterDef {
   id: string;
   label: string; // 例: スイカ → マギアチャレンジ / 5枚役
   kind: CounterItemKind; // 'rate': 当選率・発光率(分子/分母), 'count': 単純カウント
+  icon?: CounterIconId;
+  rarity?: CounterRarity; // 'strong': 強レア役（ゴールド二重縁・光彩＋強バッジ）
+  combineGroup?: string; // 任意：同グループ名の項目を合算表示
   denomLabel?: string; // rate時の分母ラベル（例: スイカ、0pt到達、無名チ目）
   numerLabel?: string; // rate時の分子ラベル（例: 当選、発光）
   showPerGame?: boolean; // count時に総G数から 1/xx を算出表示するか
@@ -41,6 +58,9 @@ export interface SessionCounterItem {
   defId: string;
   label: string;
   kind: CounterItemKind;
+  icon?: CounterIconId;
+  rarity?: CounterRarity;
+  combineGroup?: string;
   denomLabel?: string;
   numerLabel?: string;
   showPerGame?: boolean;
@@ -61,6 +81,8 @@ export interface HitLogEntry {
 
 export interface SessionCounterPayload {
   totalGames: number | null;
+  startGames?: number | null;
+  currentGames?: number | null;
   items: SessionCounterItem[];
   hitLogs?: HitLogEntry[];
 }
@@ -132,14 +154,48 @@ export interface CounterRecord {
   updatedAt: number;
 }
 
+/**
+ * 日単位のノリ打ちまとめ精算レコード（案A）
+ * 同日の全実戦（台別）の手元収支合計と友達収支から最終取り分・精算額を確定する
+ */
+export interface DayGroupSettlement {
+  id: string;
+  dateKey: string; // YYYY-MM-DD（1日1件）
+  mode: 'detailed' | 'rough_total' | 'rough_mine';
+  members: GroupMemberResult[];
+  myRawProfit: number; // 精算時の自分の手元収支合計
+  groupTotalProfit: number;
+  headcount: number;
+  perPersonProfit: number;
+  myTransferAmount: number; // プラス: 受け取る額 / マイナス: 渡す額
+  memo: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type SyncEntityType =
+  | 'halls'
+  | 'machines'
+  | 'sessions'
+  | 'counterRecords'
+  | 'dayGroupSettlements';
+
+export interface SyncTombstone {
+  entity: SyncEntityType;
+  key: string; // halls/machines/sessions/counterRecords は id、dayGroupSettlements は dateKey
+  deletedAt: number;
+}
+
 export interface BackupPayload {
   app: 'slot-companion';
-  schemaVersion: 1 | 2;
+  schemaVersion: 1 | 2 | 3;
   exportedAt: string;
   data: {
     halls: HallPreset[];
     machines?: MachinePreset[];
     sessions: SessionRecord[];
     counterRecords: CounterRecord[];
+    dayGroupSettlements?: DayGroupSettlement[];
+    tombstones?: SyncTombstone[];
   };
 }

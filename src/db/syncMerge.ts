@@ -1,0 +1,308 @@
+import type {
+  BackupPayload,
+  CounterRecord,
+  DayGroupSettlement,
+  HallPreset,
+  MachinePreset,
+  SessionRecord,
+  SyncEntityType,
+  SyncTombstone,
+} from './types';
+
+const TOMBSTONES_KEY = 'slot-companion:sync-tombstones';
+const MAX_TOMBSTONES = 1000;
+const TOMBSTONE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
+
+export function loadLocalTombstones(): SyncTombstone[] {
+  try {
+    const raw = window.localStorage.getItem(TOMBSTONES_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+    return parsed
+      .filter(
+        (t): t is SyncTombstone =>
+          Boolean(t) &&
+          typeof t.entity === 'string' &&
+          typeof t.key === 'string' &&
+          typeof t.deletedAt === 'number' &&
+          t.deletedAt >= cutoff
+      )
+      .slice(-MAX_TOMBSTONES);
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalTombstones(tombstones: SyncTombstone[]): void {
+  try {
+    const cutoff = Date.now() - TOMBSTONE_TTL_MS;
+    const map = new Map<string, SyncTombstone>();
+    for (const t of tombstones) {
+      if (t.deletedAt < cutoff) continue;
+      const k = `${t.entity}:${t.key}`;
+      const prev = map.get(k);
+      if (!prev || t.deletedAt > prev.deletedAt) {
+        map.set(k, t);
+      }
+    }
+    const list = Array.from(map.values())
+      .sort((a, b) => a.deletedAt - b.deletedAt)
+      .slice(-MAX_TOMBSTONES);
+    window.localStorage.setItem(TOMBSTONES_KEY, JSON.stringify(list));
+  } catch {
+    // 無視
+  }
+}
+
+export function recordTombstone(
+  entity: SyncEntityType,
+  key: string,
+  minTimestamp = 0
+): void {
+  const current = loadLocalTombstones();
+  const deletedAt = Math.max(Date.now(), minTimestamp + 1);
+  current.push({ entity, key, deletedAt });
+  saveLocalTombstones(current);
+}
+
+export function clearTombstone(entity: SyncEntityType, key: string): void {
+  const current = loadLocalTombstones().filter(
+    (t) => !(t.entity === entity && t.key === key)
+  );
+  saveLocalTombstones(current);
+}
+
+function stableStringify(val: unknown): string {
+  if (val === null || typeof val !== 'object') return JSON.stringify(val);
+  if (Array.isArray(val)) return `[${val.map(stableStringify).join(',')}]`;
+  const obj = val as Record<string, unknown>;
+  const keys = Object.keys(obj).sort();
+  return `{${keys
+    .filter((k) => obj[k] !== undefined)
+    .map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`)
+    .join(',')}}`;
+}
+
+function mergeCollection<T extends { updatedAt: number }>(
+  entity: SyncEntityType,
+  localItems: T[],
+  remoteItems: T[],
+  getKey: (item: T) => string,
+  tombstoneMap: Map<string, number>,
+  keepLocalPredicate?: (item: T) => boolean
+): {
+  merged: T[];
+  localChanged: boolean;
+  remoteChanged: boolean;
+  pulledCount: number;
+  pushedCount: number;
+} {
+  const localMap = new Map<string, T>();
+  for (const item of localItems) localMap.set(getKey(item), item);
+
+  const remoteMap = new Map<string, T>();
+  for (const item of remoteItems) remoteMap.set(getKey(item), item);
+
+  const allKeys = new Set<string>([...localMap.keys(), ...remoteMap.keys()]);
+  const merged: T[] = [];
+  let localChanged = false;
+  let remoteChanged = false;
+  let pulledCount = 0;
+  let pushedCount = 0;
+
+  for (const key of allKeys) {
+    const l = localMap.get(key);
+    const r = remoteMap.get(key);
+    const deletedAt = tombstoneMap.get(`${entity}:${key}`);
+
+    // 進行中の実戦セッションなどはローカル側を優先保持し、リモートへは送らない場合も保護
+    if (l && keepLocalPredicate?.(l)) {
+      merged.push(l);
+      if (!r || stableStringify(l) !== stableStringify(r)) {
+        remoteChanged = true;
+      }
+      continue;
+    }
+
+    let winner: T | null = null;
+    if (l && r) {
+      if (l.updatedAt > r.updatedAt) {
+        winner = l;
+      } else if (r.updatedAt > l.updatedAt) {
+        winner = r;
+      } else {
+        // 同時刻なら内容が同じか確認、違えばリモート側で収束
+        winner = stableStringify(l) === stableStringify(r) ? l : r;
+      }
+    } else {
+      winner = l ?? r ?? null;
+    }
+
+    if (winner && deletedAt !== undefined && deletedAt >= winner.updatedAt) {
+      // 削除トゥームストーンが最新なので削除を採用
+      if (l) localChanged = true;
+      if (r) remoteChanged = true;
+      continue;
+    }
+
+    if (winner) {
+      merged.push(winner);
+      if (!l || stableStringify(l) !== stableStringify(winner)) {
+        localChanged = true;
+        pulledCount += 1;
+      }
+      if (!r || stableStringify(r) !== stableStringify(winner)) {
+        remoteChanged = true;
+        pushedCount += 1;
+      }
+    }
+  }
+
+  merged.sort((a, b) => getKey(a).localeCompare(getKey(b)));
+
+  return { merged, localChanged, remoteChanged, pulledCount, pushedCount };
+}
+
+export interface ReconcileResult {
+  mergedPayload: BackupPayload;
+  localChanged: boolean;
+  remoteChanged: boolean;
+  pulledCount: number;
+  pushedCount: number;
+}
+
+/**
+ * ローカルデータとリモートデータをレコード単位（updatedAt ＋ 削除トゥームストーン）で双方向マージする
+ */
+export function reconcilePayloads(
+  local: BackupPayload,
+  remote: BackupPayload
+): ReconcileResult {
+  // トゥームストーンを統合
+  const tombstoneMap = new Map<string, number>();
+  const allTombstones = [
+    ...(local.data.tombstones ?? []),
+    ...(remote.data.tombstones ?? []),
+  ];
+  for (const t of allTombstones) {
+    const k = `${t.entity}:${t.key}`;
+    const prev = tombstoneMap.get(k);
+    if (prev === undefined || t.deletedAt > prev) {
+      tombstoneMap.set(k, t.deletedAt);
+    }
+  }
+
+  const hallsRes = mergeCollection<HallPreset>(
+    'halls',
+    local.data.halls,
+    remote.data.halls,
+    (x) => x.id,
+    tombstoneMap
+  );
+  const machinesRes = mergeCollection<MachinePreset>(
+    'machines',
+    local.data.machines ?? [],
+    remote.data.machines ?? [],
+    (x) => x.id,
+    tombstoneMap
+  );
+  const sessionsRes = mergeCollection<SessionRecord>(
+    'sessions',
+    local.data.sessions,
+    remote.data.sessions,
+    (x) => x.id,
+    tombstoneMap,
+    (s) => s.status === 'active'
+  );
+  const countersRes = mergeCollection<CounterRecord>(
+    'counterRecords',
+    local.data.counterRecords,
+    remote.data.counterRecords,
+    (x) => x.id,
+    tombstoneMap
+  );
+  const settlementsRes = mergeCollection<DayGroupSettlement>(
+    'dayGroupSettlements',
+    local.data.dayGroupSettlements ?? [],
+    remote.data.dayGroupSettlements ?? [],
+    (x) => x.dateKey,
+    tombstoneMap
+  );
+
+  // 統合済みトゥームストーン配列（ソート済みで安定比較）
+  const mergedTombstones: SyncTombstone[] = Array.from(tombstoneMap.entries())
+    .map(([composite, deletedAt]) => {
+      const idx = composite.indexOf(':');
+      return {
+        entity: composite.slice(0, idx) as SyncEntityType,
+        key: composite.slice(idx + 1),
+        deletedAt,
+      };
+    })
+    .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key))
+    .slice(-MAX_TOMBSTONES);
+
+  const localTombNormalized = [...(local.data.tombstones ?? [])].sort(
+    (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
+  );
+  const remoteTombNormalized = [...(remote.data.tombstones ?? [])].sort(
+    (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
+  );
+
+  const tombChangedLocal =
+    stableStringify(localTombNormalized) !== stableStringify(mergedTombstones);
+  const tombChangedRemote =
+    stableStringify(remoteTombNormalized) !== stableStringify(mergedTombstones);
+
+  const localChanged =
+    hallsRes.localChanged ||
+    machinesRes.localChanged ||
+    sessionsRes.localChanged ||
+    countersRes.localChanged ||
+    settlementsRes.localChanged ||
+    tombChangedLocal;
+
+  const remoteChanged =
+    hallsRes.remoteChanged ||
+    machinesRes.remoteChanged ||
+    sessionsRes.remoteChanged ||
+    countersRes.remoteChanged ||
+    settlementsRes.remoteChanged ||
+    tombChangedRemote;
+
+  const pulledCount =
+    hallsRes.pulledCount +
+    machinesRes.pulledCount +
+    sessionsRes.pulledCount +
+    countersRes.pulledCount +
+    settlementsRes.pulledCount;
+
+  const pushedCount =
+    hallsRes.pushedCount +
+    machinesRes.pushedCount +
+    sessionsRes.pushedCount +
+    countersRes.pushedCount +
+    settlementsRes.pushedCount;
+
+  return {
+    mergedPayload: {
+      app: 'slot-companion',
+      schemaVersion: 3,
+      exportedAt: new Date().toISOString(),
+      data: {
+        halls: hallsRes.merged,
+        machines: machinesRes.merged,
+        sessions: sessionsRes.merged,
+        counterRecords: countersRes.merged,
+        dayGroupSettlements: settlementsRes.merged,
+        tombstones: mergedTombstones,
+      },
+    },
+    localChanged,
+    remoteChanged,
+    pulledCount,
+    pushedCount,
+  };
+}

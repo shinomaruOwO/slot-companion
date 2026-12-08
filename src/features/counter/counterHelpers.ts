@@ -1,10 +1,38 @@
 import type {
+  CounterIconId,
+  CounterRarity,
   CounterRecord,
   HitLogEntry,
   MachineCounterDef,
   SessionCounterItem,
   SessionCounterPayload,
 } from '../../db/types';
+import { inferCounterIcon, inferCounterRarity } from './CounterIcons';
+
+const VALID_ICONS = new Set<CounterIconId>([
+  'cherry',
+  'watermelon',
+  'bell',
+  'grape',
+  'replay',
+  'chance',
+  'seven',
+  'star',
+  'trophy',
+  'medal',
+]);
+
+function normalizeIcon(val: unknown, fallbackLabel: string): CounterIconId {
+  if (typeof val === 'string' && VALID_ICONS.has(val as CounterIconId)) {
+    return val as CounterIconId;
+  }
+  return inferCounterIcon(fallbackLabel);
+}
+
+function normalizeRarity(val: unknown, fallbackLabel: string): CounterRarity {
+  if (val === 'strong' || val === 'normal') return val;
+  return inferCounterRarity(fallbackLabel);
+}
 
 export function parseSessionCounterPayload(
   record: CounterRecord | null | undefined
@@ -16,17 +44,23 @@ export function parseSessionCounterPayload(
   if (!hasItems && !hasHitLogs) return null;
 
   const items: SessionCounterItem[] = hasItems
-    ? raw.items!.map((item) => ({
-        defId: String(item.defId ?? ''),
-        label: String(item.label ?? ''),
-        kind: item.kind === 'rate' ? 'rate' : 'count',
-        denomLabel: item.denomLabel ? String(item.denomLabel) : undefined,
-        numerLabel: item.numerLabel ? String(item.numerLabel) : undefined,
-        showPerGame: Boolean(item.showPerGame),
-        referenceText: String(item.referenceText ?? ''),
-        count: Math.max(0, Number(item.count) || 0),
-        hits: Math.max(0, Number(item.hits) || 0),
-      }))
+    ? raw.items!.map((item) => {
+        const label = String(item.label ?? '');
+        return {
+          defId: String(item.defId ?? ''),
+          label,
+          kind: item.kind === 'rate' ? 'rate' : 'count',
+          icon: normalizeIcon(item.icon, label),
+          rarity: normalizeRarity(item.rarity, label),
+          combineGroup: item.combineGroup ? String(item.combineGroup).trim() : undefined,
+          denomLabel: item.denomLabel ? String(item.denomLabel) : undefined,
+          numerLabel: item.numerLabel ? String(item.numerLabel) : undefined,
+          showPerGame: Boolean(item.showPerGame),
+          referenceText: String(item.referenceText ?? ''),
+          count: Math.max(0, Number(item.count) || 0),
+          hits: Math.max(0, Number(item.hits) || 0),
+        };
+      })
     : [];
 
   const hitLogs: HitLogEntry[] = hasHitLogs
@@ -50,6 +84,12 @@ export function parseSessionCounterPayload(
   return {
     totalGames:
       typeof raw.totalGames === 'number' && Number.isFinite(raw.totalGames) ? raw.totalGames : null,
+    startGames:
+      typeof raw.startGames === 'number' && Number.isFinite(raw.startGames) ? raw.startGames : null,
+    currentGames:
+      typeof raw.currentGames === 'number' && Number.isFinite(raw.currentGames)
+        ? raw.currentGames
+        : null,
     items,
     hitLogs,
   };
@@ -77,6 +117,9 @@ export function mergeCounterDefsWithPayload(
       defId: def.id,
       label: def.label,
       kind: def.kind,
+      icon: def.icon ?? prev?.icon ?? inferCounterIcon(def.label),
+      rarity: def.rarity ?? prev?.rarity ?? inferCounterRarity(def.label),
+      combineGroup: def.combineGroup?.trim() || prev?.combineGroup || undefined,
       denomLabel: def.denomLabel,
       numerLabel: def.numerLabel,
       showPerGame: def.showPerGame,
@@ -94,9 +137,45 @@ export function mergeCounterDefsWithPayload(
 
   return {
     totalGames: saved?.totalGames ?? null,
+    startGames: saved?.startGames ?? null,
+    currentGames: saved?.currentGames ?? null,
     items: merged,
     hitLogs: saved?.hitLogs ?? [],
   };
+}
+
+export interface CombinedCounterSummary {
+  groupName: string;
+  kind: 'rate' | 'count';
+  totalCount: number;
+  totalHits: number;
+  memberCount: number;
+}
+
+export function buildCombinedCounterSummaries(
+  items: SessionCounterItem[]
+): CombinedCounterSummary[] {
+  const map = new Map<string, CombinedCounterSummary>();
+  for (const item of items) {
+    const group = item.combineGroup?.trim();
+    if (!group) continue;
+    const key = `${item.kind}:${group}`;
+    const prev = map.get(key);
+    if (prev) {
+      prev.totalCount += item.count;
+      prev.totalHits += item.hits;
+      prev.memberCount += 1;
+    } else {
+      map.set(key, {
+        groupName: group,
+        kind: item.kind,
+        totalCount: item.count,
+        totalHits: item.hits,
+        memberCount: 1,
+      });
+    }
+  }
+  return Array.from(map.values()).filter((g) => g.memberCount >= 2);
 }
 
 export interface HitSuggestions {

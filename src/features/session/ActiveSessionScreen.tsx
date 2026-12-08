@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, Clock, Info, User, Users } from 'lucide-react';
+import { ChevronLeft, Clock, Info, Sun } from 'lucide-react';
 import { db } from '../../db/database';
 import type { SessionRecord } from '../../db/types';
 import { CUSTOM_COUNTER_PLUGIN_ID, adjustSessionInvestment } from '../../db/repositories';
@@ -28,6 +28,61 @@ export function ActiveSessionScreen({
   const [activeTab, setActiveTab] = useState<ActiveTab>('investment');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
+  const [wakeLockEnabled, setWakeLockEnabled] = useState(false);
+  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
+
+  const supportsWakeLock =
+    typeof navigator !== 'undefined' && 'wakeLock' in navigator;
+
+  useEffect(() => {
+    if (!supportsWakeLock) return;
+    let cancelled = false;
+
+    const acquire = async () => {
+      try {
+        const nav = navigator as Navigator & {
+          wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
+        };
+        const sentinel = await nav.wakeLock?.request('screen');
+        if (cancelled) {
+          await sentinel?.release();
+          return;
+        }
+        wakeLockRef.current = sentinel ?? null;
+      } catch {
+        // 権限やバッテリー節約モード等で取得できない場合は無視
+      }
+    };
+
+    const release = async () => {
+      try {
+        await wakeLockRef.current?.release();
+      } catch {
+        // 無視
+      } finally {
+        wakeLockRef.current = null;
+      }
+    };
+
+    if (wakeLockEnabled) {
+      void acquire();
+    } else {
+      void release();
+    }
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && wakeLockEnabled) {
+        void acquire();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      cancelled = true;
+      document.removeEventListener('visibilitychange', handleVisibility);
+      void release();
+    };
+  }, [wakeLockEnabled, supportsWakeLock]);
 
   const counterRecord = useLiveQuery(
     () =>
@@ -71,19 +126,6 @@ export function ActiveSessionScreen({
               <h1 className="truncate text-[16px] font-semibold text-chalk">
                 {session.machineName}
               </h1>
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[11px] font-medium text-pewter">
-                {session.playStyle === 'group' ? (
-                  <>
-                    <Users className="h-3 w-3 text-brass" />
-                    ノリ打ち
-                  </>
-                ) : (
-                  <>
-                    <User className="h-3 w-3" />
-                    ピン
-                  </>
-                )}
-              </span>
             </div>
             <div className="mt-0.5 flex items-center gap-2.5 text-[12px] text-pewter">
               <span className="truncate">{session.hallSnapshot.name}</span>
@@ -98,6 +140,26 @@ export function ActiveSessionScreen({
               </span>
             </div>
           </div>
+
+          {supportsWakeLock && (
+            <button
+              type="button"
+              onClick={() => {
+                const next = !wakeLockEnabled;
+                setWakeLockEnabled(next);
+                onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
+              }}
+              aria-label="画面スリープ防止の切替"
+              className={`flex h-10 shrink-0 items-center gap-1 rounded-[8px] border px-2 text-[11px] font-semibold ${
+                wakeLockEnabled
+                  ? 'border-brass bg-brass/15 text-brass'
+                  : 'border-hairline bg-obsidian text-pewter'
+              }`}
+            >
+              <Sun className="h-3.5 w-3.5" />
+              <span>{wakeLockEnabled ? '点灯' : '自動'}</span>
+            </button>
+          )}
 
           {hasHallInfo && (
             <button

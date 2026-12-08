@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
   createHallPreset,
@@ -18,6 +18,13 @@ import type {
   MachinePreset,
 } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import {
+  COUNTER_ICON_LIST,
+  CounterIconBadge,
+  CounterIconSvg,
+  inferCounterIcon,
+  inferCounterRarity,
+} from '../counter/CounterIcons';
 
 type PresetTab = 'halls' | 'machines';
 
@@ -184,6 +191,9 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
       .map((d) => ({
         ...d,
         label: d.label.trim(),
+        icon: d.icon ?? inferCounterIcon(d.label),
+        rarity: d.rarity ?? inferCounterRarity(d.label),
+        combineGroup: d.combineGroup?.trim() || undefined,
         denomLabel: d.kind === 'rate' ? d.denomLabel?.trim() || '試行' : undefined,
         numerLabel: d.kind === 'rate' ? d.numerLabel?.trim() || '当選' : undefined,
         showPerGame: d.kind === 'count' ? Boolean(d.showPerGame) : undefined,
@@ -217,7 +227,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   };
 
   return (
-    <div className="flex flex-1 flex-col">
+    <div className="flex min-h-0 flex-1 flex-col">
       <header className="border-b border-hairline bg-obsidian">
         <div className="flex items-center justify-between px-4 py-3.5">
           <div>
@@ -543,7 +553,12 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                         className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
                       >
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-2">
+                            <CounterIconBadge
+                              icon={def.icon ?? inferCounterIcon(def.label)}
+                              rarity={def.rarity ?? inferCounterRarity(def.label)}
+                              size="sm"
+                            />
                             <span
                               className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold ${
                                 def.kind === 'rate'
@@ -577,14 +592,67 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                             <input
                               type="text"
                               value={def.label}
-                              onChange={(e) => updateCounterDef(def.id, { label: e.target.value })}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                updateCounterDef(def.id, {
+                                  label: val,
+                                  icon: def.icon ?? inferCounterIcon(val),
+                                  rarity: def.rarity ?? inferCounterRarity(val),
+                                });
+                              }}
                               placeholder={
                                 def.kind === 'rate'
                                   ? '例：スイカ → マギアチャレンジ'
-                                  : '例：5枚役、2段階ロック'
+                                  : '例：弱チェリー、強チェリー、5枚役'
                               }
                               className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[14px] text-chalk focus:border-brass focus:outline-none"
                             />
+                          </div>
+
+                          {/* 小役アイコン＆強レア役枠 */}
+                          <div>
+                            <div className="mb-1.5 flex items-center justify-between text-[11px] text-pewter">
+                              <span>小役アイコン</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateCounterDef(def.id, {
+                                    rarity: def.rarity === 'strong' ? 'normal' : 'strong',
+                                  })
+                                }
+                                className={`inline-flex items-center gap-1 rounded-[5px] border px-2 py-0.5 text-[11px] font-semibold ${
+                                  def.rarity === 'strong'
+                                    ? 'border-brass bg-brass/20 text-brass'
+                                    : 'border-hairline bg-panel text-pewter'
+                                }`}
+                              >
+                                <Sparkles className="h-3 w-3" />
+                                <span>
+                                  {def.rarity === 'strong' ? '強レア役（金縁ON）' : '通常枠（強レア切替）'}
+                                </span>
+                              </button>
+                            </div>
+                            <div className="grid grid-cols-5 gap-1.5">
+                              {COUNTER_ICON_LIST.map((ic) => {
+                                const currentIcon = def.icon ?? inferCounterIcon(def.label);
+                                const selected = currentIcon === ic.id;
+                                return (
+                                  <button
+                                    key={ic.id}
+                                    type="button"
+                                    onClick={() => updateCounterDef(def.id, { icon: ic.id })}
+                                    className={`flex flex-col items-center gap-0.5 rounded-[6px] border py-1 text-[10px] ${
+                                      selected
+                                        ? 'border-brass bg-brass/15 text-brass'
+                                        : 'border-hairline bg-panel text-pewter'
+                                    }`}
+                                  >
+                                    <CounterIconSvg icon={ic.id} className="h-4 w-4" />
+                                    <span className="truncate">{ic.label}</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
 
                           <div className="grid grid-cols-2 gap-1.5">
@@ -663,6 +731,21 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                               />
                             </label>
                           )}
+
+                          <div>
+                            <label className="block text-[11px] text-pewter">
+                              合算グループ名（任意・同じ名前を付けた項目を合算表示）
+                            </label>
+                            <input
+                              type="text"
+                              value={def.combineGroup ?? ''}
+                              onChange={(e) =>
+                                updateCounterDef(def.id, { combineGroup: e.target.value })
+                              }
+                              placeholder="例：3チャンス目合算、ボーナス合算"
+                              className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[12px] text-chalk focus:border-brass focus:outline-none"
+                            />
+                          </div>
 
                           <div>
                             <label className="block text-[11px] text-pewter">

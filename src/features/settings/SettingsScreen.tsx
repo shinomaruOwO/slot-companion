@@ -1,13 +1,42 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Download, Smartphone, Upload, AlertTriangle } from 'lucide-react';
+import {
+  AlertTriangle,
+  Bell,
+  ChevronDown,
+  ChevronUp,
+  CloudDownload,
+  CloudUpload,
+  Download,
+  FileSpreadsheet,
+  GitBranch,
+  HelpCircle,
+  RefreshCw,
+  Share2,
+  Smartphone,
+  Upload,
+} from 'lucide-react';
 import { db } from '../../db/database';
 import {
   downloadBackupJson,
+  downloadSessionsCsv,
   exportBackupPayload,
+  getBackupReminderDays,
+  getLastBackupAt,
   importBackupPayload,
+  mergeBackupPayload,
+  setBackupReminderDays,
+  shareBackupJson,
   validateBackupJson,
 } from '../../db/backup';
+import {
+  forcePullFromGitHubRepo,
+  forcePushToGitHubRepo,
+  loadRepoSyncConfig,
+  saveRepoSyncConfig,
+  syncWithGitHubRepo,
+  type GitRepoSyncConfig,
+} from '../../db/cloudSync';
 import type { BackupPayload } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 
@@ -16,29 +45,117 @@ interface SettingsScreenProps {
 }
 
 export function SettingsScreen({ onNotify }: SettingsScreenProps) {
-  const counts = useLiveQuery(async () => {
-    const [halls, machines, sessions, counters] = await Promise.all([
-      db.halls.count(),
-      db.machines.count(),
-      db.sessions.count(),
-      db.counterRecords.count(),
-    ]);
-    return { halls, machines, sessions, counters };
-  }, []) ?? { halls: 0, machines: 0, sessions: 0, counters: 0 };
+  const counts =
+    useLiveQuery(async () => {
+      const [halls, machines, sessions, counters, settlements] = await Promise.all([
+        db.halls.count(),
+        db.machines.count(),
+        db.sessions.count(),
+        db.counterRecords.count(),
+        db.dayGroupSettlements.count(),
+      ]);
+      return { halls, machines, sessions, counters, settlements };
+    }, []) ?? { halls: 0, machines: 0, sessions: 0, counters: 0, settlements: 0 };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const [pendingImport, setPendingImport] = useState<BackupPayload | null>(null);
+  const [pendingImport, setPendingImport] = useState<{
+    payload: BackupPayload;
+    sourceLabel: string;
+  } | null>(null);
+  const [importMode, setImportMode] = useState<'overwrite' | 'merge'>('overwrite');
   const [importing, setImporting] = useState(false);
+
+  // GitHub リポジトリ双方向自動同期設定
+  const [syncConfig, setSyncConfig] = useState<GitRepoSyncConfig>(() => loadRepoSyncConfig());
+  const [syncing, setSyncing] = useState(false);
+  const [showRepoHelp, setShowRepoHelp] = useState(false);
+  const [showAdvancedSync, setShowAdvancedSync] = useState(false);
+  const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | null>(null);
+
+  // ローカルリマインド設定
+  const [reminderDays, setReminderDaysState] = useState(() => getBackupReminderDays());
+  const [lastBackupAt, setLastBackupAt] = useState(() => getLastBackupAt());
 
   const isStandalone =
     typeof window !== 'undefined' &&
     (window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
 
+  const canWebShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  const updateSyncConfig = (patch: Partial<GitRepoSyncConfig>) => {
+    setSyncConfig((prev) => {
+      const next = { ...prev, ...patch };
+      saveRepoSyncConfig(next);
+      return next;
+    });
+  };
+
+  const handleSyncNow = async () => {
+    setSyncing(true);
+    try {
+      const res = await syncWithGitHubRepo('manual', syncConfig);
+      setSyncConfig(loadRepoSyncConfig());
+      setLastBackupAt(getLastBackupAt());
+      if (res.ok) {
+        onNotify(res.summary ?? '双方向同期が完了しました');
+      } else {
+        onNotify(res.error ?? '同期に失敗しました', 'error');
+      }
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleForceAction = async (kind: 'pull' | 'push') => {
+    setSyncing(true);
+    try {
+      const res =
+        kind === 'pull'
+          ? await forcePullFromGitHubRepo(syncConfig)
+          : await forcePushToGitHubRepo(syncConfig);
+      setSyncConfig(loadRepoSyncConfig());
+      setLastBackupAt(getLastBackupAt());
+      setConfirmForceAction(null);
+      if (res.ok) {
+        onNotify(res.summary ?? '完了しました');
+      } else {
+        onNotify(res.error ?? '処理に失敗しました', 'error');
+      }
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleExport = async () => {
     const payload = await exportBackupPayload();
     downloadBackupJson(payload);
+    setLastBackupAt(getLastBackupAt());
     onNotify('バックアップJSONを書き出しました');
+  };
+
+  const handleShareExport = async () => {
+    try {
+      const payload = await exportBackupPayload();
+      const shared = await shareBackupJson(payload);
+      if (shared) {
+        setLastBackupAt(getLastBackupAt());
+        onNotify('バックアップを共有保存しました');
+      } else {
+        downloadBackupJson(payload);
+        setLastBackupAt(getLastBackupAt());
+        onNotify('バックアップJSONをダウンロードしました');
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') return;
+      onNotify('共有に失敗しました。通常の書き出しをお試しください', 'error');
+    }
+  };
+
+  const handleExportCsv = async () => {
+    await downloadSessionsCsv();
+    onNotify('実戦データCSVを書き出しました');
   };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -53,7 +170,8 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
         onNotify(result.error, 'error');
         return;
       }
-      setPendingImport(result.payload);
+      setImportMode('overwrite');
+      setPendingImport({ payload: result.payload, sourceLabel: file.name });
     } catch {
       onNotify('ファイルの読み込みに失敗しました', 'error');
     }
@@ -63,9 +181,16 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
     if (!pendingImport) return;
     setImporting(true);
     try {
-      await importBackupPayload(pendingImport);
+      if (importMode === 'overwrite') {
+        await importBackupPayload(pendingImport.payload);
+        onNotify('バックアップを上書き復元しました');
+      } else {
+        const res = await mergeBackupPayload(pendingImport.payload);
+        onNotify(
+          `追記マージ完了（新規 ${res.addedSessions}件 / 更新 ${res.updatedSessions}件）`
+        );
+      }
       setPendingImport(null);
-      onNotify('バックアップを復元しました');
     } catch {
       onNotify('復元の保存中にエラーが発生しました', 'error');
     } finally {
@@ -73,51 +198,287 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
     }
   };
 
+  const handleReminderChange = (days: number) => {
+    setReminderDaysState(days);
+    setBackupReminderDays(days);
+    onNotify(days === 0 ? 'リマインド通知をOFFにしました' : `${days}日ごとにリマインドします`);
+  };
+
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="border-b border-hairline px-4 py-3.5">
-        <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定とバックアップ</h1>
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="shrink-0 border-b border-hairline px-4 py-3.5">
+        <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定と同期</h1>
         <p className="mt-0.5 text-[12px] text-pewter">
-          すべてのデータはこの端末内の IndexedDB にオフライン保存されています
+          オフライン即時保存 ＋ GitHub Private リポジトリとの双方向自動同期に対応
         </p>
       </header>
 
       <div className="flex-1 space-y-6 overflow-y-auto px-4 py-5 pb-28">
         {/* 保存データ状況 */}
         <section>
-          <h2 className="text-[13px] font-medium text-pewter">端末内の保存件数</h2>
-          <div className="mt-2 grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">
-            <div className="bg-panel px-3.5 py-3">
-              <div className="text-[11px] text-pewter">実戦記録</div>
-              <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[13px] font-medium text-pewter">端末内の保存件数</h2>
+            {lastBackupAt && (
+              <span className="font-num text-[11px] text-pewter">
+                最終保存 {new Date(lastBackupAt).toLocaleDateString('ja-JP')}
+              </span>
+            )}
+          </div>
+          <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">
+            <div className="bg-panel px-3 py-2.5">
+              <div className="text-[10px] text-pewter">実戦記録</div>
+              <div className="mt-0.5 font-num text-[20px] font-semibold text-chalk">
                 {counts.sessions}
               </div>
             </div>
-            <div className="bg-panel px-3.5 py-3">
-              <div className="text-[11px] text-pewter">店舗プリセット</div>
-              <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
+            <div className="bg-panel px-3 py-2.5">
+              <div className="text-[10px] text-pewter">ノリ精算</div>
+              <div className="mt-0.5 font-num text-[20px] font-semibold text-brass">
+                {counts.settlements}
+              </div>
+            </div>
+            <div className="bg-panel px-3 py-2.5">
+              <div className="text-[10px] text-pewter">判別ログ</div>
+              <div className="mt-0.5 font-num text-[20px] font-semibold text-chalk">
+                {counts.counters}
+              </div>
+            </div>
+            <div className="bg-panel px-3 py-2.5">
+              <div className="text-[10px] text-pewter">店舗プリセット</div>
+              <div className="mt-0.5 font-num text-[18px] font-semibold text-chalk">
                 {counts.halls}
               </div>
             </div>
-            <div className="bg-panel px-3.5 py-3">
-              <div className="text-[11px] text-pewter">機種プリセット</div>
-              <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
+            <div className="col-span-2 bg-panel px-3 py-2.5">
+              <div className="text-[10px] text-pewter">機種プリセット</div>
+              <div className="mt-0.5 font-num text-[18px] font-semibold text-chalk">
                 {counts.machines}
-              </div>
-            </div>
-            <div className="bg-panel px-3.5 py-3">
-              <div className="text-[11px] text-pewter">判別ログ</div>
-              <div className="mt-0.5 font-num text-[22px] font-semibold text-chalk">
-                {counts.counters}
               </div>
             </div>
           </div>
         </section>
 
-        {/* JSON エクスポート / インポート */}
+        {/* GitHub Private リポジトリ双方向自動同期 */}
+        <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <GitBranch className="h-4 w-4 text-brass" />
+              <h2 className="text-[14px] font-semibold text-chalk">
+                GitHub リポジトリ双方向同期
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowRepoHelp((v) => !v)}
+              className="inline-flex items-center gap-1 text-[11px] text-brass"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span>設定方法</span>
+            </button>
+          </div>
+
+          {showRepoHelp && (
+            <div className="space-y-1.5 rounded-[7px] border border-brass/30 bg-obsidian p-3 text-[11px] leading-relaxed text-pewter">
+              <p className="font-semibold text-chalk">
+                おすすめ構成（データ専用 Private リポジトリ・無料）
+              </p>
+              <p>
+                1. GitHub で <strong className="text-chalk">Private</strong> リポジトリを1つ作成します
+                （例：<code className="text-chalk">slot-companion-data</code>、「Add a README file」にチェック）。
+              </p>
+              <p>
+                2. GitHub Settings → Developer settings → Personal access tokens →{' '}
+                <strong className="text-chalk">Fine-grained tokens</strong> で、作成したリポジトリのみに{' '}
+                <strong className="text-chalk">Contents: Read and write</strong> を許可して発行します。
+              </p>
+              <p>
+                3. スマホとPCの両方に同じリポジトリ名・トークンを入れると、起動時・画面復帰時に最新を自動取得し、記録・編集・削除時に自動でマージ＆コミットされます。
+              </p>
+            </div>
+          )}
+
+          {/* 自動双方向同期ON/OFF */}
+          <label className="flex items-center justify-between rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[13px] text-chalk">
+            <span>自動双方向同期を有効にする</span>
+            <input
+              type="checkbox"
+              checked={syncConfig.enabled}
+              onChange={(e) => updateSyncConfig({ enabled: e.target.checked })}
+              className="h-4 w-4 accent-[#DFA94B]"
+            />
+          </label>
+
+          <div className="space-y-2.5">
+            <div>
+              <label htmlFor="repo-slug" className="block text-[11px] text-pewter">
+                データ用リポジトリ（ユーザー名/リポジトリ名）
+              </label>
+              <input
+                id="repo-slug"
+                type="text"
+                value={syncConfig.repo}
+                onChange={(e) => updateSyncConfig({ repo: e.target.value })}
+                placeholder="例：yourname/slot-companion-data"
+                className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label htmlFor="repo-branch" className="block text-[11px] text-pewter">
+                  ブランチ名
+                </label>
+                <input
+                  id="repo-branch"
+                  type="text"
+                  value={syncConfig.branch}
+                  onChange={(e) => updateSyncConfig({ branch: e.target.value })}
+                  placeholder="main"
+                  className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk focus:border-brass focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="repo-path" className="block text-[11px] text-pewter">
+                  ファイル名
+                </label>
+                <input
+                  id="repo-path"
+                  type="text"
+                  value={syncConfig.filePath}
+                  onChange={(e) => updateSyncConfig({ filePath: e.target.value })}
+                  placeholder="slot-companion-data.json"
+                  className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[12px] text-chalk focus:border-brass focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="repo-token" className="block text-[11px] text-pewter">
+                Fine-grained Token（Contents: Read and write）
+              </label>
+              <input
+                id="repo-token"
+                type="password"
+                value={syncConfig.token}
+                onChange={(e) => updateSyncConfig({ token: e.target.value })}
+                placeholder="github_pat_xxxxxxxxxxxx..."
+                className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+              />
+            </div>
+
+            <label className="flex items-center justify-between rounded-[7px] border border-hairline bg-obsidian px-3 py-2 text-[12px] text-pewter">
+              <span>起動・復帰・変更時にバックグラウンド自動同期</span>
+              <input
+                type="checkbox"
+                checked={syncConfig.autoSync}
+                onChange={(e) => updateSyncConfig({ autoSync: e.target.checked })}
+                className="h-4 w-4 accent-[#DFA94B]"
+              />
+            </label>
+          </div>
+
+          {/* 同期ステータス */}
+          <div className="space-y-1 rounded-[6px] border border-hairline bg-obsidian px-3 py-2 text-[11px]">
+            <div className="flex items-center justify-between text-pewter">
+              <span>最終同期</span>
+              <span className="font-num text-chalk">
+                {syncConfig.lastSyncedAt
+                  ? new Date(syncConfig.lastSyncedAt).toLocaleString('ja-JP')
+                  : '未同期'}
+              </span>
+            </div>
+            {syncConfig.lastSummary && !syncConfig.lastError && (
+              <p className="text-jade">{syncConfig.lastSummary}</p>
+            )}
+            {syncConfig.lastError && <p className="text-crimson">{syncConfig.lastError}</p>}
+          </div>
+
+          <button
+            type="button"
+            disabled={syncing}
+            onClick={handleSyncNow}
+            className="tactile-brass flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-brass text-[13px] font-bold text-obsidian active:bg-brass-pressed disabled:opacity-50"
+          >
+            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+            <span>{syncing ? '同期中…' : '今すぐ双方向同期'}</span>
+          </button>
+
+          {/* 緊急用：強制上書きオプション */}
+          <div className="border-t border-hairline pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowAdvancedSync((v) => !v);
+                setConfirmForceAction(null);
+              }}
+              className="flex w-full items-center justify-between text-[11px] text-pewter"
+            >
+              <span>詳細オプション（強制上書き）</span>
+              {showAdvancedSync ? (
+                <ChevronUp className="h-3.5 w-3.5" />
+              ) : (
+                <ChevronDown className="h-3.5 w-3.5" />
+              )}
+            </button>
+
+            {showAdvancedSync && (
+              <div className="mt-2.5 space-y-2">
+                {confirmForceAction ? (
+                  <div className="space-y-2 rounded-[7px] border border-crimson/50 bg-crimson/10 p-2.5 text-[11px]">
+                    <p className="text-chalk">
+                      {confirmForceAction === 'pull'
+                        ? '端末内データを消して、GitHub上のデータで完全に上書きしますか？'
+                        : 'GitHub上のデータを、この端末のデータで完全に上書きしますか？'}
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmForceAction(null)}
+                        className="h-8 flex-1 rounded-[5px] border border-hairline bg-obsidian text-pewter"
+                      >
+                        キャンセル
+                      </button>
+                      <button
+                        type="button"
+                        disabled={syncing}
+                        onClick={() => void handleForceAction(confirmForceAction)}
+                        className="h-8 flex-1 rounded-[5px] bg-crimson font-semibold text-obsidian"
+                      >
+                        上書き実行
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      disabled={syncing}
+                      onClick={() => setConfirmForceAction('pull')}
+                      className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-obsidian text-[11px] font-medium text-chalk"
+                    >
+                      <CloudDownload className="h-3.5 w-3.5 text-brass" />
+                      <span>Git側で端末を上書き</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={syncing}
+                      onClick={() => setConfirmForceAction('push')}
+                      className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-obsidian text-[11px] font-medium text-chalk"
+                    >
+                      <CloudUpload className="h-3.5 w-3.5 text-pewter" />
+                      <span>端末側でGitを上書き</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ローカルファイル エクスポート / インポート */}
         <section>
-          <h2 className="text-[13px] font-medium text-pewter">JSONバックアップ</h2>
-          <div className="mt-2 space-y-2.5">
+          <h2 className="text-[13px] font-medium text-pewter">ローカルバックアップ / CSV</h2>
+          <div className="mt-2 space-y-2">
             <button
               type="button"
               onClick={handleExport}
@@ -126,11 +487,33 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               <div className="flex items-center gap-3">
                 <Download className="h-4 w-4 text-brass" />
                 <div>
-                  <div className="text-[14px] font-medium text-chalk">データを書き出す</div>
-                  <div className="text-[11px] text-pewter">全実戦・店舗・機種をJSON形式で保存</div>
+                  <div className="text-[14px] font-medium text-chalk">JSONを書き出す</div>
+                  <div className="text-[11px] text-pewter">
+                    全実戦・ノリ精算・店舗・機種・判別ログを保存
+                  </div>
                 </div>
               </div>
             </button>
+
+            {canWebShare && (
+              <button
+                type="button"
+                onClick={handleShareExport}
+                className="flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised"
+              >
+                <div className="flex items-center gap-3">
+                  <Share2 className="h-4 w-4 text-jade" />
+                  <div>
+                    <div className="text-[14px] font-medium text-chalk">
+                      スマホ共有で保存（iCloud / Drive等）
+                    </div>
+                    <div className="text-[11px] text-pewter">
+                      iOS共有シートからファイルアプリへ直接保存
+                    </div>
+                  </div>
+                </div>
+              </button>
+            )}
 
             <button
               type="button"
@@ -140,8 +523,8 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               <div className="flex items-center gap-3">
                 <Upload className="h-4 w-4 text-chalk" />
                 <div>
-                  <div className="text-[14px] font-medium text-chalk">データを読み込む</div>
-                  <div className="text-[11px] text-pewter">保存済みJSONからデータを復元</div>
+                  <div className="text-[14px] font-medium text-chalk">JSONを読み込む</div>
+                  <div className="text-[11px] text-pewter">上書き復元または追記マージを選択可能</div>
                 </div>
               </div>
             </button>
@@ -152,6 +535,46 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               onChange={handleFileChange}
               className="hidden"
             />
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised"
+            >
+              <div className="flex items-center gap-3">
+                <FileSpreadsheet className="h-4 w-4 text-pewter" />
+                <div>
+                  <div className="text-[14px] font-medium text-chalk">CSV形式で書き出す</div>
+                  <div className="text-[11px] text-pewter">Excel / スプレッドシート閲覧用</div>
+                </div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        {/* バックアップリマインド設定 */}
+        <section className="rounded-[8px] border border-hairline bg-panel p-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-chalk">
+              <Bell className="h-4 w-4 text-brass" />
+              <span>バックアップ経過リマインド</span>
+            </div>
+            <div className="flex gap-1">
+              {[7, 14, 30, 0].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => handleReminderChange(d)}
+                  className={`rounded-[5px] border px-2 py-1 font-num text-[11px] font-semibold ${
+                    reminderDays === d
+                      ? 'border-brass bg-brass/15 text-brass'
+                      : 'border-hairline bg-obsidian text-pewter'
+                  }`}
+                >
+                  {d === 0 ? 'OFF' : `${d}日`}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -167,20 +590,22 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
             </p>
           ) : (
             <p className="mt-2 text-[13px] leading-relaxed text-pewter">
-              iPhoneのSafariで下部中央の共有ボタンから「ホーム画面に追加」を選ぶと、URLバーなしの全画面アプリとしてオフライン動作します。機種変更前には上の「データを書き出す」でバックアップを取ってください。
+              iPhoneのSafariで下部中央の共有ボタンから「ホーム画面に追加」を選ぶと、URLバーなしの全画面アプリとしてオフライン動作します。
             </p>
           )}
         </section>
 
         <div className="pt-2 text-center font-num text-[11px] text-pewter/60">
-          Slot Companion v0.6.0
+          Slot Companion v0.7.0
         </div>
       </div>
 
+      {/* 復元・マージ確認シート */}
       <BottomSheet
         open={pendingImport !== null}
         onClose={() => setPendingImport(null)}
-        title="バックアップを復元しますか？"
+        title="バックアップを取り込みますか？"
+        subtitle={pendingImport?.sourceLabel}
         footer={
           <div className="flex gap-2.5">
             <button
@@ -194,46 +619,87 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               type="button"
               disabled={importing}
               onClick={handleConfirmImport}
-              className="h-12 flex-1 rounded-[8px] bg-brass text-[14px] font-semibold text-obsidian active:bg-brass-pressed"
+              className="h-12 flex-[1.4] rounded-[8px] bg-brass text-[14px] font-semibold text-obsidian active:bg-brass-pressed"
             >
-              {importing ? '復元中…' : '上書きして復元'}
+              {importing
+                ? '反映中…'
+                : importMode === 'overwrite'
+                  ? '上書きして復元'
+                  : '追記マージする'}
             </button>
           </div>
         }
       >
         {pendingImport && (
           <div className="space-y-3">
-            <div className="flex items-start gap-2.5 rounded-[8px] border border-crimson/40 bg-crimson/10 p-3 text-[13px] text-chalk">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
-              <p>
-                現在の端末内データはすべて置き換わります。必要であれば先に現在のデータを書き出してから復元してください。
-              </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setImportMode('overwrite')}
+                className={`h-10 rounded-[7px] border text-[12px] font-semibold ${
+                  importMode === 'overwrite'
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-obsidian text-pewter'
+                }`}
+              >
+                すべて上書き復元
+              </button>
+              <button
+                type="button"
+                onClick={() => setImportMode('merge')}
+                className={`h-10 rounded-[7px] border text-[12px] font-semibold ${
+                  importMode === 'merge'
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-obsidian text-pewter'
+                }`}
+              >
+                追記マージ（既存保持）
+              </button>
             </div>
+
+            {importMode === 'overwrite' ? (
+              <div className="flex items-start gap-2.5 rounded-[8px] border border-crimson/40 bg-crimson/10 p-3 text-[12px] text-chalk">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-crimson" />
+                <p>
+                  現在の端末内データはすべて置き換わります。残したいデータがある場合は「追記マージ」を選んでください。
+                </p>
+              </div>
+            ) : (
+              <div className="rounded-[8px] border border-brass/35 bg-brass/10 p-3 text-[12px] text-chalk">
+                現在の端末データを消さずに、未登録の記録を追加・更新日時が新しい記録を取り込みます。
+              </div>
+            )}
+
             <div className="divide-y divide-hairline rounded-[8px] border border-hairline bg-obsidian text-[13px]">
               <div className="flex justify-between px-3.5 py-2.5">
                 <span className="text-pewter">書き出し日時</span>
                 <span className="font-num text-chalk">
-                  {new Date(pendingImport.exportedAt).toLocaleString('ja-JP')}
+                  {new Date(pendingImport.payload.exportedAt).toLocaleString('ja-JP')}
                 </span>
               </div>
               <div className="flex justify-between px-3.5 py-2.5">
                 <span className="text-pewter">実戦記録</span>
-                <span className="font-num text-chalk">{pendingImport.data.sessions.length}件</span>
-              </div>
-              <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-pewter">店舗プリセット</span>
-                <span className="font-num text-chalk">{pendingImport.data.halls.length}件</span>
-              </div>
-              <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-pewter">機種プリセット</span>
                 <span className="font-num text-chalk">
-                  {(pendingImport.data.machines ?? []).length}件
+                  {pendingImport.payload.data.sessions.length}件
+                </span>
+              </div>
+              <div className="flex justify-between px-3.5 py-2.5">
+                <span className="text-pewter">ノリ打ち精算</span>
+                <span className="font-num text-chalk">
+                  {(pendingImport.payload.data.dayGroupSettlements ?? []).length}件
+                </span>
+              </div>
+              <div className="flex justify-between px-3.5 py-2.5">
+                <span className="text-pewter">店舗 / 機種プリセット</span>
+                <span className="font-num text-chalk">
+                  {pendingImport.payload.data.halls.length} /{' '}
+                  {(pendingImport.payload.data.machines ?? []).length}件
                 </span>
               </div>
               <div className="flex justify-between px-3.5 py-2.5">
                 <span className="text-pewter">判別ログ</span>
                 <span className="font-num text-chalk">
-                  {pendingImport.data.counterRecords.length}件
+                  {pendingImport.payload.data.counterRecords.length}件
                 </span>
               </div>
             </div>

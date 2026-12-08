@@ -1,7 +1,11 @@
 import { db, createId } from './database';
+import { clearTombstone, recordTombstone } from './syncMerge';
+import { scheduleAutoRepoSync } from './cloudSync';
 import type {
   CounterRecord,
+  DayGroupSettlement,
   ExchangeRateType,
+  GroupMemberResult,
   GroupSettlement,
   HallPreset,
   HallSnapshot,
@@ -37,6 +41,7 @@ export async function createHallPreset(input: {
     updatedAt: now,
   };
   await db.halls.add(hall);
+  scheduleAutoRepoSync();
   return hall;
 }
 
@@ -56,10 +61,14 @@ export async function updateHallPreset(
     replayMemo: input.replayMemo.trim(),
     updatedAt: Date.now(),
   });
+  scheduleAutoRepoSync();
 }
 
 export async function deleteHallPreset(id: string): Promise<void> {
+  const existing = await db.halls.get(id);
   await db.halls.delete(id);
+  recordTombstone('halls', id, existing?.updatedAt ?? 0);
+  scheduleAutoRepoSync();
 }
 
 export async function createMachinePreset(input: {
@@ -77,6 +86,7 @@ export async function createMachinePreset(input: {
     updatedAt: now,
   };
   await db.machines.add(machine);
+  scheduleAutoRepoSync();
   return machine;
 }
 
@@ -97,10 +107,14 @@ export async function updateMachinePreset(
     patch.counterDefs = input.counterDefs;
   }
   await db.machines.update(id, patch);
+  scheduleAutoRepoSync();
 }
 
 export async function deleteMachinePreset(id: string): Promise<void> {
+  const existing = await db.machines.get(id);
   await db.machines.delete(id);
+  recordTombstone('machines', id, existing?.updatedAt ?? 0);
+  scheduleAutoRepoSync();
 }
 
 export const CUSTOM_COUNTER_PLUGIN_ID = 'custom-counter-v1';
@@ -222,6 +236,7 @@ export async function completeSession(
     memo: input.memo.trim(),
     updatedAt: now,
   });
+  scheduleAutoRepoSync();
 }
 
 export async function updateCompletedSession(
@@ -245,6 +260,7 @@ export async function updateCompletedSession(
     memo: patch.memo.trim(),
     updatedAt: Date.now(),
   });
+  scheduleAutoRepoSync();
 }
 
 export async function createCompletedSession(input: {
@@ -284,12 +300,146 @@ export async function createCompletedSession(input: {
     updatedAt: now,
   };
   await db.sessions.add(session);
+  scheduleAutoRepoSync();
   return session;
 }
 
 export async function deleteSession(sessionId: string): Promise<void> {
+  let sessionUpdatedAt = 0;
+  const counterEntries: { id: string; updatedAt: number }[] = [];
   await db.transaction('rw', [db.sessions, db.counterRecords], async () => {
+    const existingSession = await db.sessions.get(sessionId);
+    sessionUpdatedAt = existingSession?.updatedAt ?? 0;
+    const related = await db.counterRecords.where('sessionId').equals(sessionId).toArray();
+    for (const c of related) counterEntries.push({ id: c.id, updatedAt: c.updatedAt });
     await db.counterRecords.where('sessionId').equals(sessionId).delete();
     await db.sessions.delete(sessionId);
   });
+  recordTombstone('sessions', sessionId, sessionUpdatedAt);
+  for (const c of counterEntries) {
+    recordTombstone('counterRecords', c.id, c.updatedAt);
+  }
+  scheduleAutoRepoSync();
+}
+
+export async function upsertDayGroupSettlement(input: {
+  dateKey: string;
+  mode: 'detailed' | 'rough_total' | 'rough_mine';
+  members: GroupMemberResult[];
+  myRawProfit: number;
+  groupTotalProfit: number;
+  headcount: number;
+  perPersonProfit: number;
+  myTransferAmount: number;
+  memo: string;
+}): Promise<DayGroupSettlement> {
+  const now = Date.now();
+  const saved = await db.transaction('rw', db.dayGroupSettlements, async () => {
+    const existing = await db.dayGroupSettlements.where('dateKey').equals(input.dateKey).first();
+    if (existing) {
+      const updated: DayGroupSettlement = {
+        ...existing,
+        mode: input.mode,
+        members: input.members,
+        myRawProfit: input.myRawProfit,
+        groupTotalProfit: input.groupTotalProfit,
+        headcount: input.headcount,
+        perPersonProfit: input.perPersonProfit,
+        myTransferAmount: input.myTransferAmount,
+        memo: input.memo.trim(),
+        updatedAt: now,
+      };
+      await db.dayGroupSettlements.put(updated);
+      return updated;
+    }
+    const created: DayGroupSettlement = {
+      id: createId(),
+      dateKey: input.dateKey,
+      mode: input.mode,
+      members: input.members,
+      myRawProfit: input.myRawProfit,
+      groupTotalProfit: input.groupTotalProfit,
+      headcount: input.headcount,
+      perPersonProfit: input.perPersonProfit,
+      myTransferAmount: input.myTransferAmount,
+      memo: input.memo.trim(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.dayGroupSettlements.add(created);
+    return created;
+  });
+  clearTombstone('dayGroupSettlements', input.dateKey);
+  scheduleAutoRepoSync();
+  return saved;
+}
+
+export async function deleteDayGroupSettlement(dateKey: string): Promise<void> {
+  const existing = await db.dayGroupSettlements.where('dateKey').equals(dateKey).first();
+  await db.dayGroupSettlements.where('dateKey').equals(dateKey).delete();
+  recordTombstone('dayGroupSettlements', dateKey, existing?.updatedAt ?? 0);
+  scheduleAutoRepoSync();
+}
+
+export async function renameMachineAcrossSessions(
+  fromName: string,
+  toName: string
+): Promise<number> {
+  const src = fromName.trim();
+  const dst = toName.trim();
+  if (!src || !dst || src === dst) return 0;
+
+  let count = 0;
+  const now = Date.now();
+  await db.transaction('rw', [db.sessions, db.machines], async () => {
+    const targets = await db.sessions.filter((s) => s.machineName.trim() === src).toArray();
+    for (const s of targets) {
+      await db.sessions.update(s.id, { machineName: dst, updatedAt: now });
+      count += 1;
+    }
+    const existingPreset = await db.machines.filter((m) => m.name.trim() === src).first();
+    const dstPreset = await db.machines.filter((m) => m.name.trim() === dst).first();
+    if (existingPreset && !dstPreset) {
+      await db.machines.update(existingPreset.id, { name: dst, updatedAt: now });
+    }
+  });
+  if (count > 0) scheduleAutoRepoSync();
+  return count;
+}
+
+export async function renameHallAcrossSessions(
+  fromName: string,
+  toName: string
+): Promise<number> {
+  const src = fromName.trim();
+  const dst = toName.trim();
+  if (!src || !dst || src === dst) return 0;
+
+  let count = 0;
+  const now = Date.now();
+  await db.transaction('rw', [db.sessions, db.halls], async () => {
+    const dstHall = await db.halls.filter((h) => h.name.trim() === dst).first();
+    const targets = await db.sessions
+      .filter((s) => (s.hallSnapshot.name.trim() || '店舗未設定') === src)
+      .toArray();
+    for (const s of targets) {
+      await db.sessions.update(s.id, {
+        hallId: dstHall ? dstHall.id : s.hallId,
+        hallSnapshot: {
+          ...s.hallSnapshot,
+          name: dst,
+          exchangeRateLabel: dstHall ? dstHall.exchangeRateLabel : s.hallSnapshot.exchangeRateLabel,
+          replayMemo: dstHall ? dstHall.replayMemo : s.hallSnapshot.replayMemo,
+        },
+        updatedAt: now,
+      });
+      count += 1;
+    }
+    const existingHall = await db.halls.filter((h) => h.name.trim() === src).first();
+    if (existingHall && !dstHall) {
+      await db.halls.update(existingHall.id, { name: dst, updatedAt: now });
+    }
+  });
+  if (count > 0) scheduleAutoRepoSync();
+  return count;
 }

@@ -1,0 +1,541 @@
+import {
+  exportBackupPayload,
+  importBackupPayload,
+  recordLastBackupNow,
+  validateBackupJson,
+} from './backup';
+import { reconcilePayloads } from './syncMerge';
+import type { BackupPayload } from './types';
+
+const REPO_SYNC_CONFIG_KEY = 'slot-companion:github-repo-sync-config';
+
+export type SyncDirection = 'up' | 'down' | 'both' | 'noop';
+
+export interface GitRepoSyncConfig {
+  enabled: boolean;
+  repo: string; // 例: username/slot-companion-data
+  branch: string; // 例: main または data
+  filePath: string; // 例: slot-companion-data.json
+  token: string; // Fine-grained PAT (Contents: Read and write)
+  autoSync: boolean;
+  lastSha: string | null;
+  lastSyncedAt: string | null;
+  lastDirection: SyncDirection | null;
+  lastSummary: string | null;
+  lastError: string | null;
+}
+
+const DEFAULT_CONFIG: GitRepoSyncConfig = {
+  enabled: false,
+  repo: '',
+  branch: 'main',
+  filePath: 'slot-companion-data.json',
+  token: '',
+  autoSync: true,
+  lastSha: null,
+  lastSyncedAt: null,
+  lastDirection: null,
+  lastSummary: null,
+  lastError: null,
+};
+
+export function loadRepoSyncConfig(): GitRepoSyncConfig {
+  try {
+    const raw = window.localStorage.getItem(REPO_SYNC_CONFIG_KEY);
+    if (!raw) return { ...DEFAULT_CONFIG };
+    const parsed = JSON.parse(raw) as Partial<GitRepoSyncConfig>;
+    return {
+      enabled: Boolean(parsed.enabled),
+      repo: typeof parsed.repo === 'string' ? parsed.repo : '',
+      branch:
+        typeof parsed.branch === 'string' && parsed.branch.trim()
+          ? parsed.branch.trim()
+          : 'main',
+      filePath:
+        typeof parsed.filePath === 'string' && parsed.filePath.trim()
+          ? parsed.filePath.trim()
+          : 'slot-companion-data.json',
+      token: typeof parsed.token === 'string' ? parsed.token : '',
+      autoSync: parsed.autoSync !== false,
+      lastSha: typeof parsed.lastSha === 'string' ? parsed.lastSha : null,
+      lastSyncedAt: typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
+      lastDirection: parsed.lastDirection ?? null,
+      lastSummary: typeof parsed.lastSummary === 'string' ? parsed.lastSummary : null,
+      lastError: typeof parsed.lastError === 'string' ? parsed.lastError : null,
+    };
+  } catch {
+    return { ...DEFAULT_CONFIG };
+  }
+}
+
+export function saveRepoSyncConfig(config: GitRepoSyncConfig): void {
+  try {
+    window.localStorage.setItem(REPO_SYNC_CONFIG_KEY, JSON.stringify(config));
+  } catch {
+    // 無視
+  }
+}
+
+function parseRepoSlug(repo: string): { owner: string; name: string } | null {
+  const cleaned = repo
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  const parts = cleaned.split('/').filter(Boolean);
+  if (parts.length !== 2) return null;
+  return { owner: parts[0], name: parts[1] };
+}
+
+function encodeUtf8ToBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    const slice = bytes.subarray(i, i + chunkSize);
+    binary += String.fromCharCode(...slice);
+  }
+  return btoa(binary);
+}
+
+function decodeBase64ToUtf8(base64: string): string {
+  const cleaned = base64.replace(/\s+/g, '');
+  const binary = atob(cleaned);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder('utf-8').decode(bytes);
+}
+
+function githubHeaders(token: string): HeadersInit {
+  return {
+    Accept: 'application/vnd.github+json',
+    Authorization: `Bearer ${token.trim()}`,
+    'Content-Type': 'application/json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+}
+
+function encodePathSegments(filePath: string): string {
+  return filePath
+    .replace(/^\/+/, '')
+    .split('/')
+    .map((seg) => encodeURIComponent(seg))
+    .join('/');
+}
+
+async function fetchRemoteFile(
+  owner: string,
+  name: string,
+  branch: string,
+  filePath: string,
+  token: string
+): Promise<
+  | { ok: true; exists: false }
+  | { ok: true; exists: true; sha: string; payload: BackupPayload }
+  | { ok: false; error: string }
+> {
+  const encodedPath = encodePathSegments(filePath);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
+    name
+  )}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: githubHeaders(token),
+    cache: 'no-store',
+  });
+
+  if (res.status === 404) {
+    return { ok: true, exists: false };
+  }
+
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errJson = (await res.json()) as { message?: string };
+      if (errJson?.message) detail = `${errJson.message} (${res.status})`;
+    } catch {
+      // 無視
+    }
+    return { ok: false, error: `GitHub取得エラー: ${detail}` };
+  }
+
+  const data = (await res.json()) as {
+    sha?: string;
+    content?: string;
+    encoding?: string;
+  };
+  if (!data.sha) {
+    return { ok: false, error: 'リモートファイルのSHAを取得できませんでした' };
+  }
+
+  let rawText = '';
+  if (typeof data.content === 'string' && data.content.trim()) {
+    rawText = decodeBase64ToUtf8(data.content);
+  } else {
+    // 1MB超ファイル対応：Git Blobs APIから直接取得
+    const blobRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
+        name
+      )}/git/blobs/${encodeURIComponent(data.sha)}`,
+      {
+        method: 'GET',
+        headers: githubHeaders(token),
+        cache: 'no-store',
+      }
+    );
+    if (!blobRes.ok) {
+      return { ok: false, error: `大容量ファイル取得エラー (HTTP ${blobRes.status})` };
+    }
+    const blobJson = (await blobRes.json()) as { content?: string };
+    if (!blobJson.content) {
+      return { ok: false, error: 'リモートデータの中身が空でした' };
+    }
+    rawText = decodeBase64ToUtf8(blobJson.content);
+  }
+
+  const validated = validateBackupJson(rawText);
+  if (!validated.ok) {
+    return { ok: false, error: validated.error };
+  }
+
+  return {
+    ok: true,
+    exists: true,
+    sha: data.sha,
+    payload: validated.payload,
+  };
+}
+
+async function putRemoteFile(
+  owner: string,
+  name: string,
+  branch: string,
+  filePath: string,
+  token: string,
+  payload: BackupPayload,
+  sha: string | undefined,
+  commitMessage: string
+): Promise<
+  | { ok: true; sha: string }
+  | { ok: false; conflict: boolean; error: string }
+> {
+  const encodedPath = encodePathSegments(filePath);
+  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
+    name
+  )}/contents/${encodedPath}`;
+
+  const body: Record<string, unknown> = {
+    message: commitMessage,
+    content: encodeUtf8ToBase64(JSON.stringify(payload, null, 2)),
+    branch,
+  };
+  if (sha) body.sha = sha;
+
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers: githubHeaders(token),
+    body: JSON.stringify(body),
+  });
+
+  if (res.status === 409) {
+    return { ok: false, conflict: true, error: '他端末と更新が競合しました' };
+  }
+
+  if (!res.ok) {
+    let detail = `HTTP ${res.status}`;
+    try {
+      const errJson = (await res.json()) as { message?: string };
+      if (errJson?.message) detail = `${errJson.message} (${res.status})`;
+    } catch {
+      // 無視
+    }
+    return { ok: false, conflict: false, error: `GitHub送信エラー: ${detail}` };
+  }
+
+  const json = (await res.json()) as { content?: { sha?: string } };
+  return { ok: true, sha: json.content?.sha ?? sha ?? '' };
+}
+
+export interface RepoSyncResult {
+  ok: boolean;
+  skipped?: boolean;
+  direction?: SyncDirection;
+  pulledCount?: number;
+  pushedCount?: number;
+  summary?: string;
+  error?: string;
+}
+
+let inFlight = false;
+let lastAttemptMs = 0;
+
+/**
+ * GitHub リポジトリとの双方向自動同期（Pull → レコード単位マージ → 必要時のみPush）
+ * 競合（409）発生時は自動で1回再取得・再マージしてリトライする
+ */
+export async function syncWithGitHubRepo(
+  trigger: 'manual' | 'startup' | 'resume' | 'save',
+  configInput?: GitRepoSyncConfig
+): Promise<RepoSyncResult> {
+  const config = configInput ?? loadRepoSyncConfig();
+
+  if (trigger !== 'manual') {
+    if (!config.enabled || !config.autoSync) {
+      return { ok: true, skipped: true };
+    }
+    if ((trigger === 'startup' || trigger === 'resume') && Date.now() - lastAttemptMs < 30000) {
+      return { ok: true, skipped: true };
+    }
+  }
+
+  const slug = parseRepoSlug(config.repo);
+  if (!slug) {
+    const err = 'リポジトリは「ユーザー名/リポジトリ名」形式で入力してください';
+    if (trigger === 'manual') saveRepoSyncConfig({ ...config, lastError: err });
+    return { ok: false, error: err };
+  }
+  if (!config.token.trim()) {
+    const err = 'GitHub Personal Access Token が未入力です';
+    if (trigger === 'manual') saveRepoSyncConfig({ ...config, lastError: err });
+    return { ok: false, error: err };
+  }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, skipped: trigger !== 'manual', error: 'オフラインのため同期を保留しました' };
+  }
+  if (inFlight) {
+    return { ok: true, skipped: true };
+  }
+
+  inFlight = true;
+  lastAttemptMs = Date.now();
+
+  try {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      const [localPayload, remoteRes] = await Promise.all([
+        exportBackupPayload(),
+        fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
+      ]);
+
+      if (!remoteRes.ok) {
+        saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+        return { ok: false, error: remoteRes.error };
+      }
+
+      // リモートにファイルがまだ無い場合 → 初回コミット作成
+      if (!remoteRes.exists) {
+        const stamp = new Date().toLocaleString('ja-JP');
+        const putRes = await putRemoteFile(
+          slug.owner,
+          slug.name,
+          config.branch,
+          config.filePath,
+          config.token,
+          localPayload,
+          undefined,
+          `chore(sync): initial backup (${stamp})`
+        );
+        if (!putRes.ok) {
+          if (putRes.conflict && attempt === 0) continue;
+          saveRepoSyncConfig({ ...config, lastError: putRes.error });
+          return { ok: false, error: putRes.error };
+        }
+        const syncedAt = recordLastBackupNow();
+        const summary = '初回データをクラウドへ作成しました';
+        saveRepoSyncConfig({
+          ...config,
+          lastSha: putRes.sha,
+          lastSyncedAt: syncedAt,
+          lastDirection: 'up',
+          lastSummary: summary,
+          lastError: null,
+        });
+        return { ok: true, direction: 'up', pushedCount: localPayload.data.sessions.length, summary };
+      }
+
+      // 双方向マージ
+      const reconciled = reconcilePayloads(localPayload, remoteRes.payload);
+
+      // リモート側に変化があればローカルを更新
+      if (reconciled.localChanged) {
+        await importBackupPayload(reconciled.mergedPayload);
+      }
+
+      let finalSha = remoteRes.sha;
+      if (reconciled.remoteChanged) {
+        const stamp = new Date().toLocaleString('ja-JP');
+        const putRes = await putRemoteFile(
+          slug.owner,
+          slug.name,
+          config.branch,
+          config.filePath,
+          config.token,
+          reconciled.mergedPayload,
+          remoteRes.sha,
+          `chore(sync): update data (${stamp})`
+        );
+        if (!putRes.ok) {
+          if (putRes.conflict && attempt === 0) {
+            continue;
+          }
+          saveRepoSyncConfig({ ...config, lastError: putRes.error });
+          return { ok: false, error: putRes.error };
+        }
+        finalSha = putRes.sha;
+      }
+
+      const direction: SyncDirection =
+        reconciled.localChanged && reconciled.remoteChanged
+          ? 'both'
+          : reconciled.localChanged
+            ? 'down'
+            : reconciled.remoteChanged
+              ? 'up'
+              : 'noop';
+
+      const summary =
+        direction === 'noop'
+          ? '最新状態です（差分なし）'
+          : direction === 'down'
+            ? `リモートから最新データを取り込みました`
+            : direction === 'up'
+              ? `変更をクラウドへ同期しました`
+              : `双方向マージしてクラウドへ同期しました`;
+
+      const syncedAt = recordLastBackupNow();
+      saveRepoSyncConfig({
+        ...config,
+        lastSha: finalSha,
+        lastSyncedAt: syncedAt,
+        lastDirection: direction,
+        lastSummary: summary,
+        lastError: null,
+      });
+
+      return {
+        ok: true,
+        direction,
+        pulledCount: reconciled.pulledCount,
+        pushedCount: reconciled.pushedCount,
+        summary,
+      };
+    }
+
+    return { ok: false, error: '競合が解消できませんでした。もう一度同期をお試しください。' };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
+    const nextErr = `通信エラー: ${msg}`;
+    saveRepoSyncConfig({ ...config, lastError: nextErr });
+    return { ok: false, error: nextErr };
+  } finally {
+    inFlight = false;
+  }
+}
+
+/**
+ * 緊急用：リモートの内容でローカルを完全上書き復元
+ */
+export async function forcePullFromGitHubRepo(
+  configInput?: GitRepoSyncConfig
+): Promise<RepoSyncResult> {
+  const config = configInput ?? loadRepoSyncConfig();
+  const slug = parseRepoSlug(config.repo);
+  if (!slug || !config.token.trim()) {
+    return { ok: false, error: 'リポジトリとトークンを入力してください' };
+  }
+  const remoteRes = await fetchRemoteFile(
+    slug.owner,
+    slug.name,
+    config.branch,
+    config.filePath,
+    config.token
+  );
+  if (!remoteRes.ok) {
+    saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+    return { ok: false, error: remoteRes.error };
+  }
+  if (!remoteRes.exists) {
+    return { ok: false, error: 'リモートリポジトリにまだデータファイルが存在しません' };
+  }
+  await importBackupPayload(remoteRes.payload);
+  const syncedAt = recordLastBackupNow();
+  const summary = 'リモートの内容で端末データを上書き復元しました';
+  saveRepoSyncConfig({
+    ...config,
+    lastSha: remoteRes.sha,
+    lastSyncedAt: syncedAt,
+    lastDirection: 'down',
+    lastSummary: summary,
+    lastError: null,
+  });
+  return { ok: true, direction: 'down', summary };
+}
+
+/**
+ * 緊急用：端末の内容でリモートを強制上書き送信
+ */
+export async function forcePushToGitHubRepo(
+  configInput?: GitRepoSyncConfig
+): Promise<RepoSyncResult> {
+  const config = configInput ?? loadRepoSyncConfig();
+  const slug = parseRepoSlug(config.repo);
+  if (!slug || !config.token.trim()) {
+    return { ok: false, error: 'リポジトリとトークンを入力してください' };
+  }
+  const [localPayload, remoteRes] = await Promise.all([
+    exportBackupPayload(),
+    fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
+  ]);
+  if (!remoteRes.ok) {
+    saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+    return { ok: false, error: remoteRes.error };
+  }
+  const stamp = new Date().toLocaleString('ja-JP');
+  const putRes = await putRemoteFile(
+    slug.owner,
+    slug.name,
+    config.branch,
+    config.filePath,
+    config.token,
+    localPayload,
+    remoteRes.exists ? remoteRes.sha : undefined,
+    `chore(sync): force overwrite from device (${stamp})`
+  );
+  if (!putRes.ok) {
+    saveRepoSyncConfig({ ...config, lastError: putRes.error });
+    return { ok: false, error: putRes.error };
+  }
+  const syncedAt = recordLastBackupNow();
+  const summary = '端末データでクラウドを上書き保存しました';
+  saveRepoSyncConfig({
+    ...config,
+    lastSha: putRes.sha,
+    lastSyncedAt: syncedAt,
+    lastDirection: 'up',
+    lastSummary: summary,
+    lastError: null,
+  });
+  return { ok: true, direction: 'up', summary };
+}
+
+let debounceTimer: number | null = null;
+
+/**
+ * データ保存・編集・削除時に3秒デバウンスで自動双方向同期をスケジュール
+ */
+export function scheduleAutoRepoSync(): void {
+  if (typeof window === 'undefined') return;
+  const config = loadRepoSyncConfig();
+  if (!config.enabled || !config.autoSync || !config.repo.trim() || !config.token.trim()) {
+    return;
+  }
+  if (debounceTimer !== null) {
+    window.clearTimeout(debounceTimer);
+  }
+  debounceTimer = window.setTimeout(() => {
+    debounceTimer = null;
+    void syncWithGitHubRepo('save');
+  }, 3000);
+}

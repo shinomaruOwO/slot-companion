@@ -1,23 +1,75 @@
 import { db } from './database';
 import type { BackupPayload } from './types';
+import { loadLocalTombstones, saveLocalTombstones } from './syncMerge';
+
+const LAST_BACKUP_AT_KEY = 'slot-companion:last-backup-at';
+const REMINDER_DAYS_KEY = 'slot-companion:backup-reminder-days';
+
+export function recordLastBackupNow(): string {
+  const iso = new Date().toISOString();
+  try {
+    window.localStorage.setItem(LAST_BACKUP_AT_KEY, iso);
+  } catch {
+    // 無視
+  }
+  return iso;
+}
+
+export function getLastBackupAt(): string | null {
+  try {
+    return window.localStorage.getItem(LAST_BACKUP_AT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function getBackupReminderDays(): number {
+  try {
+    const raw = window.localStorage.getItem(REMINDER_DAYS_KEY);
+    if (raw === null) return 14;
+    const n = Number.parseInt(raw, 10);
+    return Number.isFinite(n) && n >= 0 ? n : 14;
+  } catch {
+    return 14;
+  }
+}
+
+export function setBackupReminderDays(days: number): void {
+  try {
+    window.localStorage.setItem(REMINDER_DAYS_KEY, String(Math.max(0, days)));
+  } catch {
+    // 無視
+  }
+}
+
+export function getDaysSinceLastBackup(): number | null {
+  const iso = getLastBackupAt();
+  if (!iso) return null;
+  const ts = Date.parse(iso);
+  if (Number.isNaN(ts)) return null;
+  return Math.max(0, Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24)));
+}
 
 export async function exportBackupPayload(): Promise<BackupPayload> {
-  const [halls, machines, sessions, counterRecords] = await Promise.all([
+  const [halls, machines, sessions, counterRecords, dayGroupSettlements] = await Promise.all([
     db.halls.toArray(),
     db.machines.toArray(),
     db.sessions.toArray(),
     db.counterRecords.toArray(),
+    db.dayGroupSettlements.toArray(),
   ]);
 
   return {
     app: 'slot-companion',
-    schemaVersion: 2,
+    schemaVersion: 3,
     exportedAt: new Date().toISOString(),
     data: {
       halls,
       machines,
       sessions,
       counterRecords,
+      dayGroupSettlements,
+      tombstones: loadLocalTombstones(),
     },
   };
 }
@@ -34,20 +86,107 @@ export function downloadBackupJson(payload: BackupPayload): void {
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
+  recordLastBackupNow();
 }
 
-export function validateBackupJson(rawText: string): {
-  ok: true;
-  payload: BackupPayload;
-} | {
-  ok: false;
-  error: string;
-} {
+export async function shareBackupJson(payload: BackupPayload): Promise<boolean> {
+  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
+    return false;
+  }
+  const stamp = payload.exportedAt.slice(0, 10);
+  const file = new File(
+    [JSON.stringify(payload, null, 2)],
+    `slot-companion-backup-${stamp}.json`,
+    { type: 'application/json' }
+  );
+  if (typeof navigator.canShare === 'function' && !navigator.canShare({ files: [file] })) {
+    return false;
+  }
+  await navigator.share({
+    title: `Slot Companion バックアップ (${stamp})`,
+    files: [file],
+  });
+  recordLastBackupNow();
+  return true;
+}
+
+function escapeCsvCell(value: string | number): string {
+  const s = String(value ?? '');
+  if (/[",\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+export async function downloadSessionsCsv(): Promise<void> {
+  const [sessions, settlements] = await Promise.all([
+    db.sessions.toArray(),
+    db.dayGroupSettlements.toArray(),
+  ]);
+  const settlementByDate = new Map(settlements.map((st) => [st.dateKey, st]));
+
+  const completed = sessions
+    .filter((s) => s.status === 'completed')
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.startedAt - b.startedAt);
+
+  const header = [
+    '日付',
+    '店舗',
+    '機種名',
+    '投資(円)',
+    '回収(円)',
+    '台収支(円)',
+    '日単位ノリ打ち精算差額(円)',
+    'メモ',
+  ];
+  const seenSettlementDate = new Set<string>();
+  const rows = [header.join(',')];
+
+  for (const s of completed) {
+    const st = settlementByDate.get(s.dateKey);
+    let transferCell: string | number = '';
+    if (st && !seenSettlementDate.has(s.dateKey)) {
+      transferCell = st.myTransferAmount;
+      seenSettlementDate.add(s.dateKey);
+    }
+    rows.push(
+      [
+        escapeCsvCell(s.dateKey),
+        escapeCsvCell(s.hallSnapshot.name),
+        escapeCsvCell(s.machineName),
+        escapeCsvCell(s.myInvestment),
+        escapeCsvCell(s.myRecovery),
+        escapeCsvCell(s.netProfit),
+        escapeCsvCell(transferCell),
+        escapeCsvCell(s.memo),
+      ].join(',')
+    );
+  }
+
+  const csvContent = `\uFEFF${rows.join('\r\n')}`;
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const stamp = new Date().toISOString().slice(0, 10);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `slot-companion-sessions-${stamp}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function validateBackupJson(rawText: string):
+  | { ok: true; payload: BackupPayload }
+  | { ok: false; error: string } {
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    return { ok: false, error: 'JSONファイルの形式が正しくありません。エクスポートしたファイルを選んでください。' };
+    return {
+      ok: false,
+      error: 'JSONファイルの形式が正しくありません。エクスポートしたファイルを選んでください。',
+    };
   }
 
   if (!parsed || typeof parsed !== 'object') {
@@ -59,7 +198,11 @@ export function validateBackupJson(rawText: string): {
     return { ok: false, error: 'Slot Companion のバックアップファイルではありません。' };
   }
 
-  if (candidate.schemaVersion !== 1 && candidate.schemaVersion !== 2) {
+  if (
+    candidate.schemaVersion !== 1 &&
+    candidate.schemaVersion !== 2 &&
+    candidate.schemaVersion !== 3
+  ) {
     return {
       ok: false,
       error: `未対応のスキーマバージョン（${String(candidate.schemaVersion)}）です。`,
@@ -71,7 +214,9 @@ export function validateBackupJson(rawText: string): {
     !Array.isArray(candidate.data.halls) ||
     !Array.isArray(candidate.data.sessions) ||
     !Array.isArray(candidate.data.counterRecords) ||
-    (candidate.data.machines !== undefined && !Array.isArray(candidate.data.machines))
+    (candidate.data.machines !== undefined && !Array.isArray(candidate.data.machines)) ||
+    (candidate.data.dayGroupSettlements !== undefined &&
+      !Array.isArray(candidate.data.dayGroupSettlements))
   ) {
     return { ok: false, error: '店舗・機種・実戦履歴・判別データの配列が揃っていません。' };
   }
@@ -84,25 +229,111 @@ export function validateBackupJson(rawText: string): {
 
 export async function importBackupPayload(payload: BackupPayload): Promise<void> {
   const machines = payload.data.machines ?? [];
-  await db.transaction('rw', [db.halls, db.machines, db.sessions, db.counterRecords], async () => {
-    await Promise.all([
-      db.halls.clear(),
-      db.machines.clear(),
-      db.sessions.clear(),
-      db.counterRecords.clear(),
-    ]);
+  const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
+  await db.transaction(
+    'rw',
+    [db.halls, db.machines, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    async () => {
+      await Promise.all([
+        db.halls.clear(),
+        db.machines.clear(),
+        db.sessions.clear(),
+        db.counterRecords.clear(),
+        db.dayGroupSettlements.clear(),
+      ]);
 
-    if (payload.data.halls.length > 0) {
-      await db.halls.bulkPut(payload.data.halls);
+      if (payload.data.halls.length > 0) {
+        await db.halls.bulkPut(payload.data.halls);
+      }
+      if (machines.length > 0) {
+        await db.machines.bulkPut(machines);
+      }
+      if (payload.data.sessions.length > 0) {
+        await db.sessions.bulkPut(payload.data.sessions);
+      }
+      if (payload.data.counterRecords.length > 0) {
+        await db.counterRecords.bulkPut(payload.data.counterRecords);
+      }
+      if (dayGroupSettlements.length > 0) {
+        await db.dayGroupSettlements.bulkPut(dayGroupSettlements);
+      }
     }
-    if (machines.length > 0) {
-      await db.machines.bulkPut(machines);
+  );
+  saveLocalTombstones(payload.data.tombstones ?? []);
+}
+
+/**
+ * 既存データを消さずに追記マージする（同IDは updatedAt が新しい方を採用）
+ */
+export async function mergeBackupPayload(payload: BackupPayload): Promise<{
+  addedSessions: number;
+  updatedSessions: number;
+}> {
+  const machines = payload.data.machines ?? [];
+  const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
+  let addedSessions = 0;
+  let updatedSessions = 0;
+
+  await db.transaction(
+    'rw',
+    [db.halls, db.machines, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    async () => {
+      const [existingHalls, existingMachines, existingSessions, existingCounters, existingSettlements] =
+        await Promise.all([
+          db.halls.toArray(),
+          db.machines.toArray(),
+          db.sessions.toArray(),
+          db.counterRecords.toArray(),
+          db.dayGroupSettlements.toArray(),
+        ]);
+
+      const hallMap = new Map(existingHalls.map((x) => [x.id, x]));
+      for (const item of payload.data.halls) {
+        const prev = hallMap.get(item.id);
+        if (!prev || item.updatedAt > prev.updatedAt) {
+          await db.halls.put(item);
+        }
+      }
+
+      const machineMap = new Map(existingMachines.map((x) => [x.id, x]));
+      for (const item of machines) {
+        const prev = machineMap.get(item.id);
+        if (!prev || item.updatedAt > prev.updatedAt) {
+          await db.machines.put(item);
+        }
+      }
+
+      const sessionMap = new Map(existingSessions.map((x) => [x.id, x]));
+      for (const item of payload.data.sessions) {
+        const prev = sessionMap.get(item.id);
+        if (!prev) {
+          await db.sessions.put(item);
+          addedSessions += 1;
+        } else if (item.updatedAt > prev.updatedAt) {
+          await db.sessions.put(item);
+          updatedSessions += 1;
+        }
+      }
+
+      const counterMap = new Map(existingCounters.map((x) => [x.id, x]));
+      for (const item of payload.data.counterRecords) {
+        const prev = counterMap.get(item.id);
+        if (!prev || item.updatedAt > prev.updatedAt) {
+          await db.counterRecords.put(item);
+        }
+      }
+
+      const settlementByDate = new Map(existingSettlements.map((x) => [x.dateKey, x]));
+      for (const item of dayGroupSettlements) {
+        const prev = settlementByDate.get(item.dateKey);
+        if (!prev) {
+          await db.dayGroupSettlements.put(item);
+        } else if (item.updatedAt > prev.updatedAt) {
+          await db.dayGroupSettlements.put({ ...item, id: prev.id });
+        }
+      }
     }
-    if (payload.data.sessions.length > 0) {
-      await db.sessions.bulkPut(payload.data.sessions);
-    }
-    if (payload.data.counterRecords.length > 0) {
-      await db.counterRecords.bulkPut(payload.data.counterRecords);
-    }
-  });
+  );
+
+  return { addedSessions, updatedSessions };
 }
