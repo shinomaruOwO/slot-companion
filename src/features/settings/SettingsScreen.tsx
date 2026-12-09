@@ -682,7 +682,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
         </section>
 
         <div className="pt-2 text-center font-num text-[11px] text-pewter/60">
-          Slot Companion v0.7.0（ビルド {__APP_BUILD_TIME__}）
+          スロログ v0.7.0（ビルド {__APP_BUILD_TIME__}）
         </div>
       </div>
 

@@ -27,8 +27,8 @@ export default defineConfig(({ mode }) => {
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
-        name: 'Slot Companion',
-        short_name: 'SlotComp',
+        name: 'スロログ',
+        short_name: 'スロログ',
         description: '暗いホール内で片手操作できるパチスロ収支管理・設定判別アプリ',
         theme_color: '#141619',
         background_color: '#141619',

@@ -111,7 +111,7 @@ export async function shareBackupJson(payload: BackupPayload): Promise<boolean> 
     return false;
   }
   await navigator.share({
-    title: `Slot Companion バックアップ (${stamp})`,
+    title: `スロログ バックアップ (${stamp})`,
     files: [file],
   });
   recordLastBackupNow();
@@ -228,7 +228,7 @@ export function validateBackupJson(rawText: string):
 
   const candidate = parsed as Partial<BackupPayload>;
   if (candidate.app !== 'slot-companion') {
-    return { ok: false, error: 'Slot Companion のバックアップファイルではありません。' };
+    return { ok: false, error: 'スロログのバックアップファイルではありません。' };
   }
 
   if (
