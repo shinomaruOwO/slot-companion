@@ -341,14 +341,24 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
             </div>
           )}
 
-          {/* 自動双方向同期ON/OFF */}
-          <label className="flex items-center justify-between rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[13px] text-chalk">
-            <span>自動双方向同期を有効にする</span>
+          {/* 自動双方向同期ON/OFF（1本化） */}
+          <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[13px] text-chalk">
+            <div className="min-w-0">
+              <div className="font-medium text-chalk">自動双方向同期を有効にする</div>
+              <div className="mt-0.5 text-[10px] text-pewter">
+                起動・復帰・保存時に自動同期（テキストのみ・通信量ごくわずか）
+              </div>
+            </div>
             <input
               type="checkbox"
-              checked={syncConfig.enabled}
-              onChange={(e) => updateSyncConfig({ enabled: e.target.checked })}
-              className="h-4 w-4 accent-[#DFA94B]"
+              checked={syncConfig.enabled && syncConfig.autoSync}
+              onChange={(e) =>
+                updateSyncConfig({
+                  enabled: e.target.checked,
+                  autoSync: e.target.checked,
+                })
+              }
+              className="h-4 w-4 shrink-0 accent-[#DFA94B]"
             />
           </label>
 
@@ -409,16 +419,6 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
                 className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
               />
             </div>
-
-            <label className="flex items-center justify-between rounded-[7px] border border-hairline bg-obsidian px-3 py-2 text-[12px] text-pewter">
-              <span>起動・復帰・変更時にバックグラウンド自動同期</span>
-              <input
-                type="checkbox"
-                checked={syncConfig.autoSync}
-                onChange={(e) => updateSyncConfig({ autoSync: e.target.checked })}
-                className="h-4 w-4 accent-[#DFA94B]"
-              />
-            </label>
           </div>
 
           {/* 同期ステータス */}

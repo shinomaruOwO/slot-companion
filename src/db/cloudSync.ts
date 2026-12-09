@@ -302,7 +302,10 @@ export async function syncWithGitHubRepo(
     if (!config.enabled || !config.autoSync) {
       return { ok: true, skipped: true };
     }
-    if ((trigger === 'startup' || trigger === 'resume') && Date.now() - lastAttemptMs < 30000) {
+    if (trigger === 'resume' && Date.now() - lastAttemptMs < 180000) {
+      return { ok: true, skipped: true };
+    }
+    if (trigger === 'startup' && Date.now() - lastAttemptMs < 30000) {
       return { ok: true, skipped: true };
     }
   }
@@ -364,8 +367,10 @@ export async function syncWithGitHubRepo(
         }
         const syncedAt = recordLastBackupNow();
         const summary = '初回データをクラウドへ作成しました';
+        const autoEnableOnFirst = trigger === 'manual' && !config.lastSyncedAt;
         saveRepoSyncConfig({
           ...config,
+          ...(autoEnableOnFirst ? { enabled: true, autoSync: true } : {}),
           lastSha: putRes.sha,
           lastSyncedAt: syncedAt,
           lastDirection: 'up',
@@ -425,8 +430,10 @@ export async function syncWithGitHubRepo(
               : `双方向マージしてクラウドへ同期しました`;
 
       const syncedAt = recordLastBackupNow();
+      const autoEnableOnFirst = trigger === 'manual' && !config.lastSyncedAt;
       saveRepoSyncConfig({
         ...config,
+        ...(autoEnableOnFirst ? { enabled: true, autoSync: true } : {}),
         lastSha: finalSha,
         lastSyncedAt: syncedAt,
         lastDirection: direction,
