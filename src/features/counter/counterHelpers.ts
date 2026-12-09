@@ -215,6 +215,12 @@ export function getHitSuggestionsForMachine(machineName: string): HitSuggestions
       triggers: ['規定G数', 'レミニセンス', '大喰いの利世', '強レア役', '直撃', '天井'],
     };
   }
+  if (name.includes('ソードアート') || name.toUpperCase().includes('SAO')) {
+    return {
+      hitTypes: ['AT', 'CZ', '確定CZ', 'マザーズ・ロザリオ'],
+      triggers: ['CZ成功', 'CZ逆転', '強チェリー', '強チャンス目', '規定G数', '天井', '直撃'],
+    };
+  }
   return {
     hitTypes: ['AT', 'ボーナス', 'CZ', '直撃', '引き戻し'],
     triggers: ['規定G数', '規定pt', 'CZ成功', '強チェリー', 'チャンス目', 'スイカ', '天井', '直撃'],

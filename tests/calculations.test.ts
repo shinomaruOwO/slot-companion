@@ -13,6 +13,11 @@ import {
   matchesSettingSearchQuery,
   pickBestDaySettingBadge,
 } from '../src/features/session/settingTags';
+import {
+  canonicalizeHallName,
+  canonicalizeMachineName,
+} from '../src/db/seed';
+import { getHitSuggestionsForMachine } from '../src/features/counter/counterHelpers';
 
 function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
   const myInvestment = overrides.myInvestment ?? 10000;
@@ -120,5 +125,21 @@ describe('calculations', () => {
     assert.equal(matchesSettingSearchQuery(s1, '推定5'), true);
     assert.equal(matchesSettingSearchQuery(s2, '6確'), true);
     assert.equal(matchesSettingSearchQuery(s3, '4以上'), false);
+  });
+
+  it('店舗名・機種名の表記ゆれ統一とSAOⅡの当たり履歴サジェストが動作する', () => {
+    assert.equal(canonicalizeHallName('スパークルファイブ'), 'スパークルⅤ');
+    assert.equal(canonicalizeHallName('スパークル5'), 'スパークルⅤ');
+    assert.equal(canonicalizeHallName('Sparkle V'), 'スパークルⅤ');
+    assert.equal(canonicalizeHallName('アイランド秋葉原'), 'アイランド秋葉原');
+
+    assert.equal(canonicalizeMachineName('モンキーターンⅤ'), 'モンキーターンV');
+    assert.equal(canonicalizeMachineName('スマスロ モンキーターン5'), 'モンキーターンV');
+    assert.equal(canonicalizeMachineName('ソードアート・オンライン2'), 'ソードアート・オンラインⅡ');
+    assert.equal(canonicalizeMachineName('SAO2'), 'ソードアート・オンラインⅡ');
+
+    const saoSug = getHitSuggestionsForMachine('ソードアート・オンラインⅡ');
+    assert.equal(saoSug.hitTypes.includes('確定CZ'), true);
+    assert.equal(saoSug.triggers.includes('CZ逆転'), true);
   });
 });

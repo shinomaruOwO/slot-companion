@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
-import { ensureInitialPresets } from '../db/seed';
+import { dedupePresetsAndNormalize, ensureInitialPresets } from '../db/seed';
 import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
 import { applyTopInsetExtraPref } from '../db/uiPrefs';
@@ -88,16 +88,15 @@ export function App() {
       setAppUpdateAvailable(true);
     });
 
-    void ensureInitialPresets();
-
     const runBgSync = async (trigger: 'startup' | 'resume') => {
       const res = await syncWithGitHubRepo(trigger);
       if (res.ok && !res.skipped && (res.direction === 'down' || res.direction === 'both')) {
+        await dedupePresetsAndNormalize();
         notify('GitHubから最新データを同期しました');
       }
     };
 
-    void runBgSync('startup');
+    void ensureInitialPresets().then(() => runBgSync('startup'));
 
     const handleOnline = () => {
       void runBgSync('resume');

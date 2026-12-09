@@ -17,6 +17,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { db } from '../../db/database';
+import { dedupePresetsAndNormalize } from '../../db/seed';
 import {
   downloadBackupJson,
   downloadSessionsCsv,
@@ -106,6 +107,9 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
     setSyncing(true);
     try {
       const res = await syncWithGitHubRepo('manual', syncConfig);
+      if (res.ok && (res.direction === 'down' || res.direction === 'both')) {
+        await dedupePresetsAndNormalize();
+      }
       setSyncConfig(loadRepoSyncConfig());
       setLastBackupAt(getLastBackupAt());
       if (res.ok) {
@@ -125,6 +129,9 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
         kind === 'pull'
           ? await forcePullFromGitHubRepo(syncConfig)
           : await forcePushToGitHubRepo(syncConfig);
+      if (res.ok && kind === 'pull') {
+        await dedupePresetsAndNormalize();
+      }
       setSyncConfig(loadRepoSyncConfig());
       setLastBackupAt(getLastBackupAt());
       setConfirmForceAction(null);
@@ -193,9 +200,11 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
     try {
       if (importMode === 'overwrite') {
         await importBackupPayload(pendingImport.payload);
+        await dedupePresetsAndNormalize();
         onNotify('バックアップを上書き復元しました');
       } else {
         const res = await mergeBackupPayload(pendingImport.payload);
+        await dedupePresetsAndNormalize();
         onNotify(
           `追記マージ完了（新規 ${res.addedSessions}件 / 更新 ${res.updatedSessions}件）`
         );
