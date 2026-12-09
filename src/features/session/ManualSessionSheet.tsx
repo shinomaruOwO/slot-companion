@@ -7,9 +7,10 @@ import {
   createHallPreset,
   createMachinePreset,
 } from '../../db/repositories';
-import type { ExchangeRateType } from '../../db/types';
+import type { ConfirmedSettingTag, EstimatedSetting, ExchangeRateType } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { SettingTagSelector } from '../../components/SettingTagSelector';
 import {
   buildMachineSuggestions,
   convertMedalsToYen,
@@ -65,6 +66,8 @@ export function ManualSessionSheet({
 
   const [investmentText, setInvestmentText] = useState('');
   const [recoveryText, setRecoveryText] = useState('');
+  const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(null);
+  const [estimatedSetting, setEstimatedSetting] = useState<EstimatedSetting | null>(null);
   const [memo, setMemo] = useState('');
 
   const [showMedalCalc, setShowMedalCalc] = useState(false);
@@ -100,6 +103,8 @@ export function ManualSessionSheet({
     setNewMachineMemo('');
     setInvestmentText('');
     setRecoveryText('');
+    setConfirmedSetting(null);
+    setEstimatedSetting(null);
     setMemo('');
     setShowMedalCalc(false);
     setMedalsText('');
@@ -188,6 +193,8 @@ export function ManualSessionSheet({
     setMachineName('');
     setInvestmentText('');
     setRecoveryText('');
+    setConfirmedSetting(null);
+    setEstimatedSetting(null);
     setMemo('');
     setShowMedalCalc(false);
     setMedalsText('');
@@ -227,6 +234,8 @@ export function ManualSessionSheet({
         myRecovery,
         groupSettlement: null,
         netProfit: myRecovery - myInvestment,
+        confirmedSetting,
+        estimatedSetting,
         memo,
       });
 
@@ -568,6 +577,19 @@ export function ManualSessionSheet({
               </div>
             </div>
           )}
+        </div>
+
+        {/* 設定（確定・推定） */}
+        <div className="rounded-[8px] border border-hairline bg-obsidian/55 p-3">
+          <SettingTagSelector
+            compact
+            confirmedSetting={confirmedSetting}
+            estimatedSetting={estimatedSetting}
+            onChange={(next) => {
+              setConfirmedSetting(next.confirmedSetting);
+              setEstimatedSetting(next.estimatedSetting);
+            }}
+          />
         </div>
 
         {/* メモ */}

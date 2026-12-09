@@ -9,6 +9,8 @@ import {
   updateCompletedSession,
 } from '../../db/repositories';
 import type {
+  ConfirmedSettingTag,
+  EstimatedSetting,
   GroupSettlement,
   HitLogEntry,
   PlayStyle,
@@ -17,6 +19,7 @@ import type {
 } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { SettingBadges, SettingTagSelector } from '../../components/SettingTagSelector';
 import {
   calcAverageHitGames,
   formatPerGameProb,
@@ -84,6 +87,8 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
   const [playStyle, setPlayStyle] = useState<PlayStyle>('solo');
   const [investmentText, setInvestmentText] = useState('0');
   const [recoveryText, setRecoveryText] = useState('0');
+  const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(null);
+  const [estimatedSetting, setEstimatedSetting] = useState<EstimatedSetting | null>(null);
   const [memo, setMemo] = useState('');
   const [editTotalGamesText, setEditTotalGamesText] = useState('');
   const [editCounterItems, setEditCounterItems] = useState<SessionCounterItem[]>([]);
@@ -115,6 +120,8 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
     setPlayStyle(session.playStyle);
     setInvestmentText(String(session.myInvestment));
     setRecoveryText(String(session.myRecovery));
+    setConfirmedSetting(session.confirmedSetting ?? null);
+    setEstimatedSetting(session.estimatedSetting ?? null);
     setMemo(session.memo);
 
     const preset = machines.find((m) => m.name.trim() === session.machineName.trim());
@@ -266,6 +273,8 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
       myRecovery: finalRecovery,
       groupSettlement,
       netProfit: finalNetProfit,
+      confirmedSetting,
+      estimatedSetting,
       memo,
     });
 
@@ -284,9 +293,21 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
       editCounterItems.some((i) => i.count > 0 || i.hits > 0) ||
       cleanedHitLogs.length > 0 ||
       Boolean(savedCounterPayload);
-    if (hasAnyCounterInput && (editCounterItems.length > 0 || cleanedHitLogs.length > 0 || parsedGames !== null)) {
+    if (hasAnyCounterInput) {
+      // 既存の startGames / currentGames を保持（総G数が変わった場合は currentGames を追従）
+      const prevStart = savedCounterPayload?.startGames ?? null;
+      const nextCurrent =
+        parsedGames !== null
+          ? prevStart !== null
+            ? prevStart + parsedGames
+            : savedCounterPayload?.totalGames === parsedGames
+              ? (savedCounterPayload?.currentGames ?? null)
+              : parsedGames
+          : null;
       await saveSessionCounterPayload(session.id, {
         totalGames: parsedGames,
+        startGames: parsedGames !== null ? prevStart : null,
+        currentGames: nextCurrent,
         items: editCounterItems.map((i) => ({
           ...i,
           count: Math.max(0, i.count),
@@ -386,6 +407,15 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
                 {formatTimeHM(session.startedAt)}
                 {session.endedAt ? ` - ${formatTimeHM(session.endedAt)}` : ''}
               </div>
+              {(session.confirmedSetting || session.estimatedSetting) && (
+                <div className="mt-1.5">
+                  <SettingBadges
+                    confirmedSetting={session.confirmedSetting}
+                    estimatedSetting={session.estimatedSetting}
+                    size="sm"
+                  />
+                </div>
+              )}
             </div>
             <AmountText amount={session.netProfit} className="text-[32px] font-bold" />
           </div>
@@ -1109,6 +1139,18 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
               </div>
             </div>
           )}
+
+          <div className="rounded-[8px] border border-hairline bg-obsidian/55 p-3">
+            <SettingTagSelector
+              compact
+              confirmedSetting={confirmedSetting}
+              estimatedSetting={estimatedSetting}
+              onChange={(next) => {
+                setConfirmedSetting(next.confirmedSetting);
+                setEstimatedSetting(next.estimatedSetting);
+              }}
+            />
+          </div>
 
           <div>
             <label htmlFor="edit-memo" className="block text-[12px] text-pewter">

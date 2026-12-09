@@ -270,7 +270,23 @@ export interface RepoSyncResult {
 }
 
 let inFlight = false;
+let pendingSaveSync = false;
 let lastAttemptMs = 0;
+
+function stripActiveForRemote(payload: BackupPayload): BackupPayload {
+  const activeIds = new Set(
+    payload.data.sessions.filter((s) => s.status === 'active').map((s) => s.id)
+  );
+  if (activeIds.size === 0) return payload;
+  return {
+    ...payload,
+    data: {
+      ...payload.data,
+      sessions: payload.data.sessions.filter((s) => s.status !== 'active'),
+      counterRecords: payload.data.counterRecords.filter((c) => !activeIds.has(c.sessionId)),
+    },
+  };
+}
 
 /**
  * GitHub リポジトリとの双方向自動同期（Pull → レコード単位マージ → 必要時のみPush）
@@ -306,6 +322,9 @@ export async function syncWithGitHubRepo(
     return { ok: false, skipped: trigger !== 'manual', error: 'オフラインのため同期を保留しました' };
   }
   if (inFlight) {
+    if (trigger === 'save') {
+      pendingSaveSync = true;
+    }
     return { ok: true, skipped: true };
   }
 
@@ -324,16 +343,17 @@ export async function syncWithGitHubRepo(
         return { ok: false, error: remoteRes.error };
       }
 
-      // リモートにファイルがまだ無い場合 → 初回コミット作成
+      // リモートにファイルがまだ無い場合 → 初回コミット作成（進行中セッションは送信しない）
       if (!remoteRes.exists) {
         const stamp = new Date().toLocaleString('ja-JP');
+        const initialRemotePayload = stripActiveForRemote(localPayload);
         const putRes = await putRemoteFile(
           slug.owner,
           slug.name,
           config.branch,
           config.filePath,
           config.token,
-          localPayload,
+          initialRemotePayload,
           undefined,
           `chore(sync): initial backup (${stamp})`
         );
@@ -372,7 +392,7 @@ export async function syncWithGitHubRepo(
           config.branch,
           config.filePath,
           config.token,
-          reconciled.mergedPayload,
+          reconciled.remotePayload,
           remoteRes.sha,
           `chore(sync): update data (${stamp})`
         );
@@ -431,6 +451,10 @@ export async function syncWithGitHubRepo(
     return { ok: false, error: nextErr };
   } finally {
     inFlight = false;
+    if (pendingSaveSync) {
+      pendingSaveSync = false;
+      scheduleAutoRepoSync();
+    }
   }
 }
 
@@ -499,7 +523,7 @@ export async function forcePushToGitHubRepo(
     config.branch,
     config.filePath,
     config.token,
-    localPayload,
+    stripActiveForRemote(localPayload),
     remoteRes.exists ? remoteRes.sha : undefined,
     `chore(sync): force overwrite from device (${stamp})`
   );

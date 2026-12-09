@@ -47,15 +47,16 @@ interface SettingsScreenProps {
 export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   const counts =
     useLiveQuery(async () => {
-      const [halls, machines, sessions, counters, settlements] = await Promise.all([
+      const [halls, machines, members, sessions, counters, settlements] = await Promise.all([
         db.halls.count(),
         db.machines.count(),
+        db.members.count(),
         db.sessions.count(),
         db.counterRecords.count(),
         db.dayGroupSettlements.count(),
       ]);
-      return { halls, machines, sessions, counters, settlements };
-    }, []) ?? { halls: 0, machines: 0, sessions: 0, counters: 0, settlements: 0 };
+      return { halls, machines, members, sessions, counters, settlements };
+    }, []) ?? { halls: 0, machines: 0, members: 0, sessions: 0, counters: 0, settlements: 0 };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingImport, setPendingImport] = useState<{
@@ -249,10 +250,16 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
                 {counts.halls}
               </div>
             </div>
-            <div className="col-span-2 bg-panel px-3 py-2.5">
+            <div className="bg-panel px-3 py-2.5">
               <div className="text-[10px] text-pewter">機種プリセット</div>
               <div className="mt-0.5 font-num text-[18px] font-semibold text-chalk">
                 {counts.machines}
+              </div>
+            </div>
+            <div className="bg-panel px-3 py-2.5">
+              <div className="text-[10px] text-pewter">メンバー</div>
+              <div className="mt-0.5 font-num text-[18px] font-semibold text-chalk">
+                {counts.members}
               </div>
             </div>
           </div>
@@ -690,10 +697,11 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
                 </span>
               </div>
               <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-pewter">店舗 / 機種プリセット</span>
+                <span className="text-pewter">店舗 / 機種 / メンバー</span>
                 <span className="font-num text-chalk">
                   {pendingImport.payload.data.halls.length} /{' '}
-                  {(pendingImport.payload.data.machines ?? []).length}件
+                  {(pendingImport.payload.data.machines ?? []).length} /{' '}
+                  {(pendingImport.payload.data.members ?? []).length}件
                 </span>
               </div>
               <div className="flex justify-between px-3.5 py-2.5">

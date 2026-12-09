@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Calculator, Users } from 'lucide-react';
 import { completeSession, deleteSession } from '../../db/repositories';
-import type { SessionRecord } from '../../db/types';
+import type { ConfirmedSettingTag, EstimatedSetting, SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { SettingTagSelector } from '../../components/SettingTagSelector';
 import {
   convertMedalsToYen,
   formatYen,
@@ -40,6 +41,12 @@ export function FinishSessionSheet({
 }: FinishSessionSheetProps) {
   const [investmentText, setInvestmentText] = useState(String(session?.myInvestment ?? 0));
   const [recoveryText, setRecoveryText] = useState('');
+  const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(
+    session?.confirmedSetting ?? null
+  );
+  const [estimatedSetting, setEstimatedSetting] = useState<EstimatedSetting | null>(
+    session?.estimatedSetting ?? null
+  );
   const [memo, setMemo] = useState(session?.memo ?? '');
 
   // 獲得枚数 → 円換算補助
@@ -53,11 +60,15 @@ export function FinishSessionSheet({
 
   const [syncedSessionKey, setSyncedSessionKey] = useState('');
   const currentKey =
-    session && open ? `${session.id}:${session.myInvestment}:${session.memo}` : '';
+    session && open
+      ? `${session.id}:${session.myInvestment}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
+      : '';
   if (open && session && currentKey !== syncedSessionKey) {
     setSyncedSessionKey(currentKey);
     setInvestmentText(String(session.myInvestment));
     setRecoveryText('');
+    setConfirmedSetting(session.confirmedSetting ?? null);
+    setEstimatedSetting(session.estimatedSetting ?? null);
     setMemo(session.memo);
     setShowMedalCalc(false);
     setMedalsText('');
@@ -99,6 +110,8 @@ export function FinishSessionSheet({
         playStyle: 'solo',
         groupSettlement: null,
         netProfit: myRecovery - myInvestment,
+        confirmedSetting,
+        estimatedSetting,
         memo,
       });
 
@@ -318,6 +331,19 @@ export function FinishSessionSheet({
               +10k
             </button>
           </div>
+        </div>
+
+        {/* 設定（確定・推定） */}
+        <div className="rounded-[8px] border border-hairline bg-obsidian/55 p-3">
+          <SettingTagSelector
+            compact
+            confirmedSetting={confirmedSetting}
+            estimatedSetting={estimatedSetting}
+            onChange={(next) => {
+              setConfirmedSetting(next.confirmedSetting);
+              setEstimatedSetting(next.estimatedSetting);
+            }}
+          />
         </div>
 
         {/* メモ */}

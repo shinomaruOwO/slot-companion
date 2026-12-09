@@ -1,11 +1,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import type { DayGroupSettlement, SessionRecord } from '../src/db/types';
+import type { DayGroupSettlement, MemberPreset, SessionRecord } from '../src/db/types';
 import {
   buildCumulativeSeriesFromDays,
   buildDailyBucketsFromDays,
+  buildGroupAffinityAnalytics,
+  buildInvestmentBandStats,
   buildMonthlyBucketsFromDays,
+  buildProfitDistribution,
   calcAnalyticsSummaryFromDays,
+  calcBestWorstRecords,
+  calcSessionBestWorst,
+  calcStreakAndDrawdown,
   filterEffectiveDays,
   formatScopeTitle,
   getMonthlyStatusByYear,
@@ -218,5 +224,88 @@ describe('analytics', () => {
     assert.equal(zeroScale.maxVal, 10000);
     assert.equal(zeroScale.minVal, -10000);
     assert.equal(zeroScale.zeroRatio, 0.5);
+  });
+
+  it('立ち回り傾向（収支分布・投資帯別・連勝連敗・最大ドローダウン）が正しく算出される', () => {
+    const allParams: AnalyticsScopeParams = {
+      scope: 'all',
+      selectedMonthKey: '2026-05',
+      rangeStartMonthKey: '2025-11',
+      rangeEndMonthKey: '2026-05',
+      selectedYear: 2026,
+    };
+    const days = filterEffectiveDays(sessions, settlements, allParams, 'all', 'personal');
+    const dist = buildProfitDistribution(sessions, 'personal');
+    assert.equal(dist.find((b) => b.key === 'p50')?.count, 1);
+    assert.equal(dist.find((b) => b.key === 'p20')?.count, 1);
+    assert.equal(dist.find((b) => b.key === 'p0')?.count, 1);
+    assert.equal(dist.find((b) => b.key === 'm20')?.count, 1);
+
+    const bands = buildInvestmentBandStats(sessions, 'personal');
+    // 〜1万円: s-may05 (+30k) と s-nov15 (+5k) の2台（勝率100%）
+    const u10 = bands.find((b) => b.key === 'u10');
+    assert.equal(u10?.count, 2);
+    assert.equal(u10?.winRate, 100);
+    assert.equal(u10?.totalProfit, 35000);
+
+    // 1〜3万円: s-mar10 (+50k) と s-mar20 (-15k) の2台（勝率50%）
+    const u30 = bands.find((b) => b.key === 'u30');
+    assert.equal(u30?.count, 2);
+    assert.equal(u30?.winRate, 50);
+
+    // 累計推移（個人）：+5k -> +55k -> +40k（DD -15k）-> +70k
+    const streaks = calcStreakAndDrawdown(days, sessions, 'personal');
+    assert.equal(streaks.maxDayWinStreak, 2);
+    assert.equal(streaks.maxDayLossStreak, 1);
+    assert.equal(streaks.currentDayStreak.type, 'win');
+    assert.equal(streaks.currentDayStreak.count, 1);
+    assert.equal(streaks.maxDrawdown, -15000);
+  });
+
+  it('ノリ打ち相性分析がメンバー別・精算バランスを集計できる', () => {
+    const marParams: AnalyticsScopeParams = {
+      scope: 'month',
+      selectedMonthKey: '2026-03',
+      rangeStartMonthKey: '2026-03',
+      rangeEndMonthKey: '2026-03',
+      selectedYear: 2026,
+    };
+    const presetMembers: MemberPreset[] = [
+      { id: 'pm-a', name: '友達A', memo: '', createdAt: 1, updatedAt: 1 },
+    ];
+    const settledDays = filterEffectiveDays(sessions, settlements, marParams, 'all', 'settled');
+    const affinity = buildGroupAffinityAnalytics(settledDays, presetMembers);
+    assert.equal(affinity.groupDaysCount, 2); // 3/10 と 3/25
+    assert.equal(affinity.totalPaid, 30000);
+    assert.equal(affinity.totalReceived, 10000);
+    assert.equal(affinity.netTransfer, -20000);
+    assert.equal(affinity.members.length, 1);
+    assert.equal(affinity.members[0].name, '友達A');
+    assert.equal(affinity.members[0].isPreset, true);
+    assert.equal(affinity.members[0].totalFinalProfit, 20000);
+  });
+
+  it('1日・1台・機種ごとの最高勝ち額（>0）と最大負け額（<0）が正しく算出される', () => {
+    const allParams: AnalyticsScopeParams = {
+      scope: 'all',
+      selectedMonthKey: '2026-05',
+      rangeStartMonthKey: '2025-11',
+      rangeEndMonthKey: '2026-05',
+      selectedYear: 2026,
+    };
+    const days = filterEffectiveDays(sessions, settlements, allParams, 'all', 'personal');
+    const bw = calcBestWorstRecords(days, sessions, 'personal');
+    assert.equal(bw.bestDayWin?.profit, 50000);
+    assert.equal(bw.bestDayWin?.dateKey, '2026-03-10');
+    assert.equal(bw.worstDayLoss?.profit, -15000);
+    assert.equal(bw.worstDayLoss?.dateKey, '2026-03-20');
+    assert.equal(bw.bestSessionWin?.machineName, 'からくりサーカス');
+    assert.equal(bw.worstSessionLoss?.machineName, 'モンキーターンV');
+
+    // 全勝の機種では最大負けが null になる
+    const karakuriOnly = sessions.filter((s) => s.machineName === 'からくりサーカス');
+    const karakuriBw = calcSessionBestWorst(karakuriOnly, 'personal');
+    assert.equal(karakuriBw.bestSessionWin?.profit, 50000);
+    assert.equal(karakuriBw.worstSessionLoss, null);
   });
 });

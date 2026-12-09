@@ -54,6 +54,18 @@ export interface MachinePreset {
   updatedAt: number;
 }
 
+export interface MemberPreset {
+  id: string;
+  name: string;
+  memo: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type ConfirmedSettingTag = 'over2' | 'over3' | 'over4' | 'over5' | 'over6';
+
+export type EstimatedSetting = 1 | 2 | 3 | 4 | 5 | 6;
+
 export interface SessionCounterItem {
   defId: string;
   label: string;
@@ -99,6 +111,7 @@ export interface InvestmentLog {
 
 export interface GroupMemberResult {
   id: string;
+  memberId?: string;
   name: string;
   netProfit: number; // 友達の最終収支（±円）
 }
@@ -137,6 +150,8 @@ export interface SessionRecord {
   myRecovery: number;
   groupSettlement: GroupSettlement | null;
   netProfit: number; // 自分の確定収支（円）
+  confirmedSetting?: ConfirmedSettingTag | null; // 確定演出などによる設定タグ
+  estimatedSetting?: EstimatedSetting | null; // 挙動などからの推定設定（1〜6）
   memo: string;
   createdAt: number;
   updatedAt: number;
@@ -176,23 +191,25 @@ export interface DayGroupSettlement {
 export type SyncEntityType =
   | 'halls'
   | 'machines'
+  | 'members'
   | 'sessions'
   | 'counterRecords'
   | 'dayGroupSettlements';
 
 export interface SyncTombstone {
   entity: SyncEntityType;
-  key: string; // halls/machines/sessions/counterRecords は id、dayGroupSettlements は dateKey
+  key: string; // halls/machines/members/sessions/counterRecords は id、dayGroupSettlements は dateKey
   deletedAt: number;
 }
 
 export interface BackupPayload {
   app: 'slot-companion';
-  schemaVersion: 1 | 2 | 3;
+  schemaVersion: 1 | 2 | 3 | 4;
   exportedAt: string;
   data: {
     halls: HallPreset[];
     machines?: MachinePreset[];
+    members?: MemberPreset[];
     sessions: SessionRecord[];
     counterRecords: CounterRecord[];
     dayGroupSettlements?: DayGroupSettlement[];

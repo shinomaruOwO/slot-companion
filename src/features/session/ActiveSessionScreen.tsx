@@ -1,9 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, Clock, Info, Sun } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronUp, Clock, Info, Sun, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
 import type { SessionRecord } from '../../db/types';
-import { CUSTOM_COUNTER_PLUGIN_ID, adjustSessionInvestment } from '../../db/repositories';
+import {
+  CUSTOM_COUNTER_PLUGIN_ID,
+  adjustSessionInvestment,
+  deleteSession,
+  undoLastSessionInvestment,
+  updateActiveSessionMeta,
+} from '../../db/repositories';
+import {
+  SettingBadges,
+  SettingTagSelector,
+  type SettingSelection,
+} from '../../components/SettingTagSelector';
 import { formatElapsed, formatTimeHM, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { CounterTabPlaceholder } from '../counter/CounterTabPlaceholder';
@@ -16,6 +27,7 @@ interface ActiveSessionScreenProps {
   session: SessionRecord;
   onMinimize: () => void;
   onOpenFinish: () => void;
+  onDiscarded: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -23,11 +35,14 @@ export function ActiveSessionScreen({
   session,
   onMinimize,
   onOpenFinish,
+  onDiscarded,
   onNotify,
 }: ActiveSessionScreenProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('investment');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [settingPanelOpen, setSettingPanelOpen] = useState(false);
   const [wakeLockEnabled, setWakeLockEnabled] = useState(false);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
@@ -100,11 +115,36 @@ export function ActiveSessionScreen({
   }, []);
 
   const recentLogs = session.investmentLogs.slice(-6).reverse();
+  const lastLog = session.investmentLogs[session.investmentLogs.length - 1];
+  const undoAmount = lastLog && lastLog.amount > 0 ? lastLog.amount : 1000;
+  const undoLabel = `-${undoAmount >= 1000 && undoAmount % 1000 === 0 ? `${undoAmount / 1000}k` : `${undoAmount}`}`;
+
   const hasHallInfo =
     Boolean(session.hallSnapshot.exchangeRateLabel) || Boolean(session.hallSnapshot.replayMemo);
 
   const handleAdjust = async (delta: number) => {
     await adjustSessionInvestment(session.id, delta);
+  };
+
+  const handleUndo = async () => {
+    const undone = await undoLastSessionInvestment(session.id);
+    if (undone > 0) {
+      onNotify(`${formatYen(undone)} を取り消しました`);
+    }
+  };
+
+  const handleDiscardNow = async () => {
+    await deleteSession(session.id);
+    setConfirmDiscard(false);
+    onDiscarded();
+    onNotify('進行中の実戦を取り消しました');
+  };
+
+  const handleChangeSetting = async (next: SettingSelection) => {
+    await updateActiveSessionMeta(session.id, {
+      confirmedSetting: next.confirmedSetting,
+      estimatedSetting: next.estimatedSetting,
+    });
   };
 
   return (
@@ -164,7 +204,10 @@ export function ActiveSessionScreen({
           {hasHallInfo && (
             <button
               type="button"
-              onClick={() => setShowReplayNote((v) => !v)}
+              onClick={() => {
+                setConfirmDiscard(false);
+                setShowReplayNote((v) => !v);
+              }}
               aria-label="店舗メモを表示"
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
                 showReplayNote
@@ -175,7 +218,45 @@ export function ActiveSessionScreen({
               <Info className="h-4 w-4" />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowReplayNote(false);
+              setConfirmDiscard((v) => !v);
+            }}
+            aria-label="この実戦を取り消す"
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
+              confirmDiscard
+                ? 'border-crimson bg-crimson/20 text-crimson'
+                : 'border-hairline bg-obsidian text-pewter active:border-crimson/60 active:text-crimson'
+            }`}
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
         </div>
+
+        {confirmDiscard && (
+          <div className="flex items-center justify-between gap-2 border-t border-crimson/50 bg-crimson/15 px-3.5 py-2 text-[12px]">
+            <span className="font-medium text-chalk">この実戦を記録せず取り消しますか？</span>
+            <div className="flex shrink-0 gap-1.5">
+              <button
+                type="button"
+                onClick={() => setConfirmDiscard(false)}
+                className="h-8 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[12px] text-pewter"
+              >
+                戻る
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDiscardNow()}
+                className="h-8 rounded-[6px] bg-crimson px-3 text-[12px] font-bold text-obsidian"
+              >
+                取り消す
+              </button>
+            </div>
+          </div>
+        )}
 
         {showReplayNote && hasHallInfo && (
           <div className="border-t border-hairline bg-obsidian px-4 py-2 text-[12px] text-pewter">
@@ -234,20 +315,59 @@ export function ActiveSessionScreen({
       {/* メイン領域 */}
       {activeTab === 'investment' ? (
         <>
-          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-5">
+          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-4">
             {/* 中央：自分の総投資ディスプレイ */}
-            <div className="my-auto py-4 text-center">
+            <div className="my-auto py-3 text-center">
               <div className="text-[13px] font-medium text-pewter">
                 自分の総投資（{formatTimeHM(session.startedAt)} 開始）
               </div>
-              <div className="mt-2 font-num text-[62px] font-bold leading-none tracking-tight text-chalk">
+              <div className="mt-2 font-num text-[60px] font-bold leading-none tracking-tight text-chalk">
                 {formatYen(session.myInvestment)}
               </div>
-              <div className="mt-3 text-[12px] text-pewter">
+              <div className="mt-2.5 text-[12px] text-pewter">
                 {session.investmentLogs.length === 0
                   ? '下のボタンで投資額を加算（自動保存）'
                   : `打刻 ${session.investmentLogs.length}回`}
               </div>
+            </div>
+
+            {/* 確定・推定設定のクイック記録バー */}
+            <div className="mb-3 rounded-[9px] border border-hairline bg-panel">
+              <button
+                type="button"
+                onClick={() => setSettingPanelOpen((v) => !v)}
+                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="text-[11px] font-semibold text-pewter">設定メモ</span>
+                  {session.confirmedSetting || session.estimatedSetting ? (
+                    <SettingBadges
+                      confirmedSetting={session.confirmedSetting}
+                      estimatedSetting={session.estimatedSetting}
+                      size="sm"
+                    />
+                  ) : (
+                    <span className="text-[11px] text-pewter/65">
+                      タップして確定・推定を記録
+                    </span>
+                  )}
+                </div>
+                {settingPanelOpen ? (
+                  <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
+                )}
+              </button>
+              {settingPanelOpen && (
+                <div className="border-t border-hairline px-3 py-2.5">
+                  <SettingTagSelector
+                    compact
+                    confirmedSetting={session.confirmedSetting}
+                    estimatedSetting={session.estimatedSetting}
+                    onChange={(next) => void handleChangeSetting(next)}
+                  />
+                </div>
+              )}
             </div>
 
             {/* 直近の打刻ログ（誤操作・押し忘れ確認用） */}
@@ -279,7 +399,9 @@ export function ActiveSessionScreen({
           {/* 下部：親指操作キーパッド */}
           <InvestmentKeypad
             canUndo={session.myInvestment > 0}
+            undoLabel={undoLabel}
             onAdjust={handleAdjust}
+            onUndo={() => void handleUndo()}
             onFinish={onOpenFinish}
           />
         </>

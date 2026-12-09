@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, Users } from 'lucide-react';
-import { createId } from '../../db/database';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Plus, Trash2, UserPlus, Users } from 'lucide-react';
+import { createId, db } from '../../db/database';
 import {
+  createMemberPreset,
   deleteDayGroupSettlement,
   upsertDayGroupSettlement,
 } from '../../db/repositories';
@@ -14,6 +16,7 @@ type SettlementMode = 'detailed' | 'rough_total' | 'rough_mine';
 
 interface MemberDraft {
   id: string;
+  memberId?: string;
   name: string;
   sign: 1 | -1;
   amountText: string;
@@ -47,10 +50,16 @@ export function DayGroupSettlementSheet({
   onClose,
   onNotify,
 }: DayGroupSettlementSheetProps) {
+  const presetMembers =
+    useLiveQuery(() => db.members.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
+
   const [mode, setMode] = useState<SettlementMode>('detailed');
   const [members, setMembers] = useState<MemberDraft[]>([
     { id: createId(), name: '友達A', sign: 1, amountText: '' },
   ]);
+  const [addingPresetMember, setAddingPresetMember] = useState(false);
+  const [newPresetName, setNewPresetName] = useState('');
   const [roughTotalSign, setRoughTotalSign] = useState<1 | -1>(1);
   const [roughTotalText, setRoughTotalText] = useState('');
   const [roughHeadcountText, setRoughHeadcountText] = useState('2');
@@ -72,6 +81,7 @@ export function DayGroupSettlementSheet({
         setMembers(
           existingSettlement.members.map((m) => ({
             id: m.id,
+            memberId: m.memberId,
             name: m.name,
             sign: m.netProfit >= 0 ? 1 : -1,
             amountText: String(Math.abs(m.netProfit)),
@@ -116,12 +126,99 @@ export function DayGroupSettlementSheet({
     [daySessions]
   );
 
+  // 登録済みメンバー ＋ 過去精算に登場したメンバー名の候補リスト
+  const memberCandidates = useMemo(() => {
+    const list: { memberId?: string; name: string; isPreset: boolean }[] = [];
+    const seen = new Set<string>();
+    for (const pm of presetMembers) {
+      const name = pm.name.trim();
+      if (!name || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      list.push({ memberId: pm.id, name, isPreset: true });
+    }
+    const pastCounts = new Map<string, number>();
+    for (const st of allSettlements) {
+      for (const m of st.members) {
+        const name = m.name.trim();
+        if (!name || /^友達[A-Z0-9]+$/.test(name) || name === 'メンバー') continue;
+        if (seen.has(name.toLowerCase())) continue;
+        pastCounts.set(name, (pastCounts.get(name) ?? 0) + 1);
+      }
+    }
+    for (const [name] of Array.from(pastCounts.entries()).sort((a, b) => b[1] - a[1])) {
+      list.push({ name, isPreset: false });
+    }
+    return list;
+  }, [presetMembers, allSettlements]);
+
+  const handlePickCandidate = (candidate: { memberId?: string; name: string }) => {
+    setMembers((prev) => {
+      // すでにリストにいる場合は重複追加しない
+      const already = prev.some(
+        (m) =>
+          (candidate.memberId && m.memberId === candidate.memberId) ||
+          m.name.trim().toLowerCase() === candidate.name.toLowerCase()
+      );
+      if (already) return prev;
+      // 初期状態の空行（友達A かつ 金額未入力）があればそこに上書き
+      const emptyDefaultIdx = prev.findIndex(
+        (m) => /^友達[A-Z0-9]+$/.test(m.name.trim()) && m.amountText.trim() === ''
+      );
+      if (emptyDefaultIdx >= 0) {
+        return prev.map((m, idx) =>
+          idx === emptyDefaultIdx
+            ? { ...m, memberId: candidate.memberId, name: candidate.name }
+            : m
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: createId(),
+          memberId: candidate.memberId,
+          name: candidate.name,
+          sign: 1,
+          amountText: '',
+        },
+      ];
+    });
+  };
+
+  const handleQuickCreateMember = async () => {
+    const trimmed = newPresetName.trim();
+    if (!trimmed) {
+      onNotify('メンバー名を入力してください', 'error');
+      return;
+    }
+    const existing = presetMembers.find((m) => m.name.trim().toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      handlePickCandidate({ memberId: existing.id, name: existing.name });
+      setNewPresetName('');
+      setAddingPresetMember(false);
+      onNotify(`「${existing.name}」は登録済みのため追加しました`);
+      return;
+    }
+    const created = await createMemberPreset({ name: trimmed });
+    handlePickCandidate({ memberId: created.id, name: created.name });
+    setNewPresetName('');
+    setAddingPresetMember(false);
+    onNotify(`「${created.name}」をメンバー登録して追加しました`);
+  };
+
   const detailedCalc = useMemo(() => {
-    const parsedMembers = members.map((m) => ({
-      id: m.id,
-      name: m.name.trim() || 'メンバー',
-      netProfit: m.sign * parseNonNegativeInt(m.amountText),
-    }));
+    const presetByName = new Map(
+      presetMembers.map((pm) => [pm.name.trim().toLowerCase(), pm.id])
+    );
+    const parsedMembers = members.map((m) => {
+      const cleanName = m.name.trim() || 'メンバー';
+      const resolvedMemberId = m.memberId ?? presetByName.get(cleanName.toLowerCase());
+      return {
+        id: m.id,
+        ...(resolvedMemberId ? { memberId: resolvedMemberId } : {}),
+        name: cleanName,
+        netProfit: m.sign * parseNonNegativeInt(m.amountText),
+      };
+    });
     const membersTotal = parsedMembers.reduce((sum, m) => sum + m.netProfit, 0);
     const groupTotalProfit = myRawProfit + membersTotal;
     const headcount = 1 + parsedMembers.length;
@@ -134,7 +231,7 @@ export function DayGroupSettlementSheet({
       perPersonProfit,
       myTransferAmount,
     };
-  }, [myRawProfit, members]);
+  }, [myRawProfit, members, presetMembers]);
 
   const roughTotalCalc = useMemo(() => {
     const total = roughTotalSign * parseNonNegativeInt(roughTotalText);
@@ -308,27 +405,85 @@ export function DayGroupSettlementSheet({
         {/* モード1：メンバー別 */}
         {mode === 'detailed' && (
           <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="text-[12px] text-pewter">参加メンバーの当日トータル収支</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setMembers((prev) => [
-                    ...prev,
-                    {
-                      id: createId(),
-                      name: defaultMemberLabel(prev.length),
-                      sign: 1,
-                      amountText: '',
-                    },
-                  ])
-                }
-                className="flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[12px] font-medium text-brass"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                追加
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setAddingPresetMember((v) => !v)}
+                  className="flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[11px] font-medium text-pewter active:border-brass active:text-brass"
+                >
+                  <UserPlus className="h-3 w-3" />
+                  新規登録
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMembers((prev) => [
+                      ...prev,
+                      {
+                        id: createId(),
+                        name: defaultMemberLabel(prev.length),
+                        sign: 1,
+                        amountText: '',
+                      },
+                    ])
+                  }
+                  className="flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[12px] font-medium text-brass"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  枠追加
+                </button>
+              </div>
             </div>
+
+            {/* 新規メンバーをその場でプリセット登録 */}
+            {addingPresetMember && (
+              <div className="flex gap-1.5 rounded-[7px] border border-brass/40 bg-obsidian p-2">
+                <input
+                  type="text"
+                  value={newPresetName}
+                  onChange={(e) => setNewPresetName(e.target.value)}
+                  placeholder="メンバー名（例：たかし）"
+                  className="h-9 min-w-0 flex-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk focus:border-brass focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleQuickCreateMember()}
+                  className="h-9 shrink-0 rounded-[6px] bg-brass px-3 text-[12px] font-bold text-obsidian"
+                >
+                  登録＆追加
+                </button>
+              </div>
+            )}
+
+            {/* 登録済み／過去メンバーのワンタップ選択チップ */}
+            {memberCandidates.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {memberCandidates.map((c) => {
+                  const selected = members.some(
+                    (m) =>
+                      (c.memberId && m.memberId === c.memberId) ||
+                      m.name.trim().toLowerCase() === c.name.toLowerCase()
+                  );
+                  return (
+                    <button
+                      key={c.memberId ?? c.name}
+                      type="button"
+                      onClick={() => handlePickCandidate(c)}
+                      className={`rounded-[6px] border px-2.5 py-1 text-[12px] transition-colors ${
+                        selected
+                          ? 'border-brass bg-brass/15 font-semibold text-brass'
+                          : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
+                      }`}
+                    >
+                      {c.isPreset && <span className="mr-1 text-brass">★</span>}
+                      {c.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {members.map((m) => (
               <div
@@ -341,7 +496,9 @@ export function DayGroupSettlementSheet({
                     value={m.name}
                     onChange={(e) =>
                       setMembers((prev) =>
-                        prev.map((x) => (x.id === m.id ? { ...x, name: e.target.value } : x))
+                        prev.map((x) =>
+                          x.id === m.id ? { ...x, memberId: undefined, name: e.target.value } : x
+                        )
                       )
                     }
                     className="h-9 min-w-0 flex-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk"

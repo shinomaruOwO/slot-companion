@@ -1,6 +1,11 @@
 import { db } from './database';
-import type { BackupPayload } from './types';
+import type { BackupPayload, DayGroupSettlement, SessionRecord } from './types';
 import { loadLocalTombstones, saveLocalTombstones } from './syncMerge';
+import { groupSessionsByEffectiveDay, toDateKey } from '../features/session/calculations';
+import {
+  formatConfirmedSettingLabel,
+  formatEstimatedSettingLabel,
+} from '../features/session/settingTags';
 
 const LAST_BACKUP_AT_KEY = 'slot-companion:last-backup-at';
 const REMINDER_DAYS_KEY = 'slot-companion:backup-reminder-days';
@@ -51,21 +56,24 @@ export function getDaysSinceLastBackup(): number | null {
 }
 
 export async function exportBackupPayload(): Promise<BackupPayload> {
-  const [halls, machines, sessions, counterRecords, dayGroupSettlements] = await Promise.all([
-    db.halls.toArray(),
-    db.machines.toArray(),
-    db.sessions.toArray(),
-    db.counterRecords.toArray(),
-    db.dayGroupSettlements.toArray(),
-  ]);
+  const [halls, machines, members, sessions, counterRecords, dayGroupSettlements] =
+    await Promise.all([
+      db.halls.toArray(),
+      db.machines.toArray(),
+      db.members.toArray(),
+      db.sessions.toArray(),
+      db.counterRecords.toArray(),
+      db.dayGroupSettlements.toArray(),
+    ]);
 
   return {
     app: 'slot-companion',
-    schemaVersion: 3,
+    schemaVersion: 4,
     exportedAt: new Date().toISOString(),
     data: {
       halls,
       machines,
+      members,
       sessions,
       counterRecords,
       dayGroupSettlements,
@@ -78,7 +86,7 @@ export function downloadBackupJson(payload: BackupPayload): void {
   const json = JSON.stringify(payload, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
-  const stamp = payload.exportedAt.slice(0, 10);
+  const stamp = toDateKey(new Date());
   const a = document.createElement('a');
   a.href = url;
   a.download = `slot-companion-backup-${stamp}.json`;
@@ -93,7 +101,7 @@ export async function shareBackupJson(payload: BackupPayload): Promise<boolean> 
   if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
     return false;
   }
-  const stamp = payload.exportedAt.slice(0, 10);
+  const stamp = toDateKey(new Date());
   const file = new File(
     [JSON.stringify(payload, null, 2)],
     `slot-companion-backup-${stamp}.json`,
@@ -118,16 +126,11 @@ function escapeCsvCell(value: string | number): string {
   return s;
 }
 
-export async function downloadSessionsCsv(): Promise<void> {
-  const [sessions, settlements] = await Promise.all([
-    db.sessions.toArray(),
-    db.dayGroupSettlements.toArray(),
-  ]);
-  const settlementByDate = new Map(settlements.map((st) => [st.dateKey, st]));
-
-  const completed = sessions
-    .filter((s) => s.status === 'completed')
-    .sort((a, b) => a.dateKey.localeCompare(b.dateKey) || a.startedAt - b.startedAt);
+export function buildSessionsCsvString(
+  sessions: SessionRecord[],
+  settlements: DayGroupSettlement[]
+): string {
+  const effectiveDays = groupSessionsByEffectiveDay(sessions, settlements);
 
   const header = [
     '日付',
@@ -137,36 +140,66 @@ export async function downloadSessionsCsv(): Promise<void> {
     '回収(円)',
     '台収支(円)',
     '日単位ノリ打ち精算差額(円)',
+    '確定設定',
+    '推定設定',
     'メモ',
   ];
-  const seenSettlementDate = new Set<string>();
   const rows = [header.join(',')];
 
-  for (const s of completed) {
-    const st = settlementByDate.get(s.dateKey);
-    let transferCell: string | number = '';
-    if (st && !seenSettlementDate.has(s.dateKey)) {
-      transferCell = st.myTransferAmount;
-      seenSettlementDate.add(s.dateKey);
+  for (const day of effectiveDays) {
+    const plays = [...day.playSessions].sort((a, b) => a.startedAt - b.startedAt);
+    if (plays.length === 0 && day.daySettlement) {
+      rows.push(
+        [
+          escapeCsvCell(day.dateKey),
+          escapeCsvCell(''),
+          escapeCsvCell('ノリ打ち精算のみ'),
+          escapeCsvCell(0),
+          escapeCsvCell(0),
+          escapeCsvCell(0),
+          escapeCsvCell(day.transferAmount),
+          escapeCsvCell(''),
+          escapeCsvCell(''),
+          escapeCsvCell(day.daySettlement.memo),
+        ].join(',')
+      );
+      continue;
     }
-    rows.push(
-      [
-        escapeCsvCell(s.dateKey),
-        escapeCsvCell(s.hallSnapshot.name),
-        escapeCsvCell(s.machineName),
-        escapeCsvCell(s.myInvestment),
-        escapeCsvCell(s.myRecovery),
-        escapeCsvCell(s.netProfit),
-        escapeCsvCell(transferCell),
-        escapeCsvCell(s.memo),
-      ].join(',')
-    );
+
+    plays.forEach((s, idx) => {
+      const transferCell: string | number =
+        idx === 0 && day.daySettlement ? day.transferAmount : '';
+      const personalProfit = s.groupSettlement ? s.myRecovery - s.myInvestment : s.netProfit;
+      rows.push(
+        [
+          escapeCsvCell(s.dateKey),
+          escapeCsvCell(s.hallSnapshot.name),
+          escapeCsvCell(s.machineName),
+          escapeCsvCell(s.myInvestment),
+          escapeCsvCell(s.myRecovery),
+          escapeCsvCell(personalProfit),
+          escapeCsvCell(transferCell),
+          escapeCsvCell(formatConfirmedSettingLabel(s.confirmedSetting)),
+          escapeCsvCell(formatEstimatedSettingLabel(s.estimatedSetting)),
+          escapeCsvCell(s.memo),
+        ].join(',')
+      );
+    });
   }
 
-  const csvContent = `\uFEFF${rows.join('\r\n')}`;
+  return `\uFEFF${rows.join('\r\n')}`;
+}
+
+export async function downloadSessionsCsv(): Promise<void> {
+  const [sessions, settlements] = await Promise.all([
+    db.sessions.toArray(),
+    db.dayGroupSettlements.toArray(),
+  ]);
+
+  const csvContent = buildSessionsCsvString(sessions, settlements);
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = toDateKey(new Date());
   const a = document.createElement('a');
   a.href = url;
   a.download = `slot-companion-sessions-${stamp}.csv`;
@@ -201,7 +234,8 @@ export function validateBackupJson(rawText: string):
   if (
     candidate.schemaVersion !== 1 &&
     candidate.schemaVersion !== 2 &&
-    candidate.schemaVersion !== 3
+    candidate.schemaVersion !== 3 &&
+    candidate.schemaVersion !== 4
   ) {
     return {
       ok: false,
@@ -215,6 +249,7 @@ export function validateBackupJson(rawText: string):
     !Array.isArray(candidate.data.sessions) ||
     !Array.isArray(candidate.data.counterRecords) ||
     (candidate.data.machines !== undefined && !Array.isArray(candidate.data.machines)) ||
+    (candidate.data.members !== undefined && !Array.isArray(candidate.data.members)) ||
     (candidate.data.dayGroupSettlements !== undefined &&
       !Array.isArray(candidate.data.dayGroupSettlements))
   ) {
@@ -229,14 +264,16 @@ export function validateBackupJson(rawText: string):
 
 export async function importBackupPayload(payload: BackupPayload): Promise<void> {
   const machines = payload.data.machines ?? [];
+  const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
   await db.transaction(
     'rw',
-    [db.halls, db.machines, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    [db.halls, db.machines, db.members, db.sessions, db.counterRecords, db.dayGroupSettlements],
     async () => {
       await Promise.all([
         db.halls.clear(),
         db.machines.clear(),
+        db.members.clear(),
         db.sessions.clear(),
         db.counterRecords.clear(),
         db.dayGroupSettlements.clear(),
@@ -247,6 +284,9 @@ export async function importBackupPayload(payload: BackupPayload): Promise<void>
       }
       if (machines.length > 0) {
         await db.machines.bulkPut(machines);
+      }
+      if (members.length > 0) {
+        await db.members.bulkPut(members);
       }
       if (payload.data.sessions.length > 0) {
         await db.sessions.bulkPut(payload.data.sessions);
@@ -270,22 +310,30 @@ export async function mergeBackupPayload(payload: BackupPayload): Promise<{
   updatedSessions: number;
 }> {
   const machines = payload.data.machines ?? [];
+  const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
   let addedSessions = 0;
   let updatedSessions = 0;
 
   await db.transaction(
     'rw',
-    [db.halls, db.machines, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    [db.halls, db.machines, db.members, db.sessions, db.counterRecords, db.dayGroupSettlements],
     async () => {
-      const [existingHalls, existingMachines, existingSessions, existingCounters, existingSettlements] =
-        await Promise.all([
-          db.halls.toArray(),
-          db.machines.toArray(),
-          db.sessions.toArray(),
-          db.counterRecords.toArray(),
-          db.dayGroupSettlements.toArray(),
-        ]);
+      const [
+        existingHalls,
+        existingMachines,
+        existingMembers,
+        existingSessions,
+        existingCounters,
+        existingSettlements,
+      ] = await Promise.all([
+        db.halls.toArray(),
+        db.machines.toArray(),
+        db.members.toArray(),
+        db.sessions.toArray(),
+        db.counterRecords.toArray(),
+        db.dayGroupSettlements.toArray(),
+      ]);
 
       const hallMap = new Map(existingHalls.map((x) => [x.id, x]));
       for (const item of payload.data.halls) {
@@ -300,6 +348,14 @@ export async function mergeBackupPayload(payload: BackupPayload): Promise<{
         const prev = machineMap.get(item.id);
         if (!prev || item.updatedAt > prev.updatedAt) {
           await db.machines.put(item);
+        }
+      }
+
+      const memberMap = new Map(existingMembers.map((x) => [x.id, x]));
+      for (const item of members) {
+        const prev = memberMap.get(item.id);
+        if (!prev || item.updatedAt > prev.updatedAt) {
+          await db.members.put(item);
         }
       }
 

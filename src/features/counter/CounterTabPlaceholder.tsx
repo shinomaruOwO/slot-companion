@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Info, LayoutGrid, List, Plus, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Info, LayoutGrid, List, Plus, Sparkles } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import type {
   CounterIconId,
@@ -13,11 +13,13 @@ import type {
 } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
-  saveSessionCounterPayload,
+  mutateSessionCounterPayload,
   updateActiveSessionMeta,
   updateMachinePreset,
 } from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
+import { SettingBadges, SettingTagSelector } from '../../components/SettingTagSelector';
+import { HapticTapControl } from './haptics';
 import { findCounterPluginForMachine } from './registry';
 import {
   buildCombinedCounterSummaries,
@@ -48,12 +50,6 @@ function readStoredViewMode(): CountViewMode {
   }
 }
 
-function pulseHaptic() {
-  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-    navigator.vibrate(10);
-  }
-}
-
 interface CounterTabPlaceholderProps {
   session: SessionRecord;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -81,15 +77,31 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
 
   const [memo, setMemo] = useState(session.memo);
   const [savingMemo, setSavingMemo] = useState(false);
+  const [settingOpen, setSettingOpen] = useState(false);
 
-  // 操作モード・表示モード・発光フィードバック
+  // 別セッション切替時にメモ欄を同期
+  const [syncedMemoSessionId, setSyncedMemoSessionId] = useState(session.id);
+  if (session.id !== syncedMemoSessionId) {
+    setSyncedMemoSessionId(session.id);
+    setMemo(session.memo);
+  }
+
+  // 操作モード・表示モード・発光フィードバック（DOM再マウントせずタイマーでクラス付与/解除）
   const [tapMode, setTapMode] = useState<TapMode>('plus');
   const [viewMode, setViewMode] = useState<CountViewMode>(readStoredViewMode);
   const [flashState, setFlashState] = useState<{
     id: string;
     tone: TapMode;
-    seq: number;
   } | null>(null);
+  const flashTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+    };
+  }, []);
 
   // タップで開く解析UI
   const [expandedRefIds, setExpandedRefIds] = useState<Record<string, boolean>>({});
@@ -110,24 +122,33 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
   const [newRefText, setNewRefText] = useState('');
   const [saveToPreset, setSaveToPreset] = useState(true);
 
+  const fallbackDefs = useMemo(
+    () => matchedMachine?.counterDefs ?? [],
+    [matchedMachine]
+  );
+
   const payload = useMemo<SessionCounterPayload>(() => {
     const saved = parseSessionCounterPayload(counterRecord);
-    const defs = matchedMachine?.counterDefs ?? [];
-    return mergeCounterDefsWithPayload(defs, saved);
-  }, [counterRecord, matchedMachine]);
+    return mergeCounterDefsWithPayload(fallbackDefs, saved);
+  }, [counterRecord, fallbackDefs]);
 
   if (matchedPlugin) {
     const PluginComponent = matchedPlugin.Component;
     return <PluginComponent session={session} />;
   }
 
-  const persistPayload = async (next: SessionCounterPayload) => {
-    await saveSessionCounterPayload(session.id, next);
-  };
-
   const triggerFlash = (id: string, tone: TapMode) => {
-    pulseHaptic();
-    setFlashState((prev) => ({ id, tone, seq: (prev?.seq ?? 0) + 1 }));
+    if (flashTimerRef.current !== null) {
+      window.clearTimeout(flashTimerRef.current);
+    }
+    setFlashState(null);
+    window.requestAnimationFrame(() => {
+      setFlashState({ id, tone });
+      flashTimerRef.current = window.setTimeout(() => {
+        setFlashState(null);
+        flashTimerRef.current = null;
+      }, 240);
+    });
   };
 
   const handleSetViewMode = (next: CountViewMode) => {
@@ -157,11 +178,30 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
     const safeCurrent = nextCurrent !== null ? Math.max(0, nextCurrent) : null;
     const computedPlayed =
       safeCurrent !== null ? Math.max(0, safeCurrent - (safeStart ?? 0)) : null;
-    await persistPayload({
-      ...payload,
+    await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => ({
+      ...cur,
       startGames: safeStart,
       currentGames: safeCurrent,
       totalGames: computedPlayed,
+    }));
+  };
+
+  const incrementCurrentGames = async (delta: number) => {
+    await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => {
+      const start = cur.startGames ?? 0;
+      const baseCur =
+        cur.currentGames !== null && cur.currentGames !== undefined
+          ? cur.currentGames
+          : cur.totalGames !== null
+            ? start + cur.totalGames
+            : start;
+      const nextCur = Math.max(0, baseCur + delta);
+      return {
+        ...cur,
+        startGames: start,
+        currentGames: nextCur,
+        totalGames: Math.max(0, nextCur - start),
+      };
     });
   };
 
@@ -171,24 +211,28 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
     deltaHits: number
   ) => {
     triggerFlash(defId, deltaTrials < 0 || deltaHits < 0 ? 'minus' : 'plus');
-    const nextItems: SessionCounterItem[] = payload.items.map((item) => {
-      if (item.defId !== defId) return item;
-      const nextCount = Math.max(0, item.count + deltaTrials);
-      const rawHits = Math.max(0, item.hits + deltaHits);
-      const nextHits = Math.min(nextCount, rawHits);
-      return { ...item, count: nextCount, hits: nextHits };
+    await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => {
+      const nextItems: SessionCounterItem[] = cur.items.map((item) => {
+        if (item.defId !== defId) return item;
+        const nextCount = Math.max(0, item.count + deltaTrials);
+        const rawHits = Math.max(0, item.hits + deltaHits);
+        const nextHits = Math.min(nextCount, rawHits);
+        return { ...item, count: nextCount, hits: nextHits };
+      });
+      return { ...cur, items: nextItems };
     });
-    await persistPayload({ ...payload, items: nextItems });
   };
 
   const handleTapCountItem = async (defId: string) => {
     const delta = tapMode === 'minus' ? -1 : 1;
     triggerFlash(defId, tapMode);
-    const nextItems: SessionCounterItem[] = payload.items.map((item) => {
-      if (item.defId !== defId) return item;
-      return { ...item, count: Math.max(0, item.count + delta) };
+    await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => {
+      const nextItems: SessionCounterItem[] = cur.items.map((item) => {
+        if (item.defId !== defId) return item;
+        return { ...item, count: Math.max(0, item.count + delta) };
+      });
+      return { ...cur, items: nextItems };
     });
-    await persistPayload({ ...payload, items: nextItems });
   };
 
   const handleQuickAddItem = async () => {
@@ -226,10 +270,10 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
       hits: 0,
     };
 
-    await persistPayload({
-      ...payload,
-      items: [...payload.items, nextItem],
-    });
+    await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => ({
+      ...cur,
+      items: [...cur.items, nextItem],
+    }));
 
     if (saveToPreset && matchedMachine) {
       await updateMachinePreset(matchedMachine.id, {
@@ -345,6 +389,48 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
 
       {/* メインスクロール領域 */}
       <div className="flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5 pb-10">
+        {/* 確定・推定設定のクイック記録パネル */}
+        <section className="rounded-[10px] border border-hairline bg-panel">
+          <button
+            type="button"
+            onClick={() => setSettingOpen((v) => !v)}
+            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="text-[11px] font-semibold text-pewter">確定・推定設定</span>
+              {session.confirmedSetting || session.estimatedSetting ? (
+                <SettingBadges
+                  confirmedSetting={session.confirmedSetting}
+                  estimatedSetting={session.estimatedSetting}
+                  size="sm"
+                />
+              ) : (
+                <span className="text-[11px] text-pewter/65">タップで記録</span>
+              )}
+            </div>
+            {settingOpen ? (
+              <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
+            ) : (
+              <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
+            )}
+          </button>
+          {settingOpen && (
+            <div className="border-t border-hairline px-3 py-2.5">
+              <SettingTagSelector
+                compact
+                confirmedSetting={session.confirmedSetting}
+                estimatedSetting={session.estimatedSetting}
+                onChange={(next) =>
+                  void updateActiveSessionMeta(session.id, {
+                    confirmedSetting: next.confirmedSetting,
+                    estimatedSetting: next.estimatedSetting,
+                  })
+                }
+              />
+            </div>
+          )}
+        </section>
+
         {/* 開始G → 現在G → 消化G 自動計算パネル */}
         <section className="rounded-[10px] border border-hairline bg-panel p-2.5">
           <div className="flex items-center justify-between text-[11px] text-pewter">
@@ -393,30 +479,22 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
               />
             </div>
             <div className="col-span-3 flex gap-1">
-              <button
-                type="button"
-                onClick={() =>
-                  void updateGameRange(
-                    effectiveStartGames,
-                    (effectiveCurrentGames ?? effectiveStartGames) + 100
-                  )
-                }
-                className="tactile-key h-9 flex-1 rounded-[6px] border border-hairline bg-panel-raised font-num text-[11px] font-semibold text-chalk"
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gに100加算"
+                onTap={() => void incrementCurrentGames(100)}
+                className="tactile-key flex h-9 flex-1 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised font-num text-[11px] font-semibold text-chalk"
               >
                 +100
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  void updateGameRange(
-                    effectiveStartGames,
-                    (effectiveCurrentGames ?? effectiveStartGames) + 500
-                  )
-                }
-                className="tactile-key h-9 flex-1 rounded-[6px] border border-hairline bg-panel-raised font-num text-[11px] font-semibold text-chalk"
+              </HapticTapControl>
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gに500加算"
+                onTap={() => void incrementCurrentGames(500)}
+                className="tactile-key flex h-9 flex-1 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised font-num text-[11px] font-semibold text-chalk"
               >
                 +500
-              </button>
+              </HapticTapControl>
             </div>
           </div>
         </section>
@@ -477,7 +555,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
 
               return (
                 <div
-                  key={`${item.defId}-${isFlashing ? flashState.seq : 0}`}
+                  key={item.defId}
                   className={`rounded-[10px] border bg-panel p-2.5 ${flashClass} ${
                     isMinus
                       ? 'border-crimson/50'
@@ -525,10 +603,11 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                   )}
 
                   <div className="mt-2.5 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAdjustRate(item.defId, isMinus ? -1 : 1, 0)
+                    <HapticTapControl
+                      vibrateMs={10}
+                      ariaLabel={`${item.label} ${denomLabel}${isMinus ? 'マイナス1' : 'のみプラス1'}`}
+                      onTap={() =>
+                        void handleAdjustRate(item.defId, isMinus ? -1 : 1, 0)
                       }
                       className={`tactile-key flex h-11 items-center justify-center rounded-[8px] border px-2 text-[12px] font-semibold ${
                         isMinus
@@ -540,11 +619,12 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                         {denomLabel}
                         {isMinus ? ' −1' : 'のみ +1'}
                       </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleAdjustRate(
+                    </HapticTapControl>
+                    <HapticTapControl
+                      vibrateMs={10}
+                      ariaLabel={`${item.label} ${numerLabel}${isMinus ? '取消' : 'プラス1'}`}
+                      onTap={() =>
+                        void handleAdjustRate(
                           item.defId,
                           isMinus ? -1 : 1,
                           isMinus ? -1 : 1
@@ -560,7 +640,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                         {numerLabel}
                         {isMinus ? ' 取消' : ' +1'}
                       </span>
-                    </button>
+                    </HapticTapControl>
                   </div>
                 </div>
               );
@@ -593,10 +673,11 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                     : '';
 
                   return (
-                    <button
-                      key={`${item.defId}-${isFlashing ? flashState.seq : 0}`}
-                      type="button"
-                      onClick={() => void handleTapCountItem(item.defId)}
+                    <HapticTapControl
+                      key={item.defId}
+                      vibrateMs={10}
+                      ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
+                      onTap={() => void handleTapCountItem(item.defId)}
                       className={`tactile-key relative flex flex-col justify-between rounded-[11px] border p-2.5 text-left ${flashClass} ${
                         isMinus
                           ? 'border-crimson/70 bg-[#25181A]'
@@ -649,7 +730,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                           {probText}
                         </span>
                       </div>
-                    </button>
+                    </HapticTapControl>
                   );
                 })}
               </div>
@@ -671,10 +752,11 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                     : '';
 
                   return (
-                    <button
-                      key={`${item.defId}-${isFlashing ? flashState.seq : 0}`}
-                      type="button"
-                      onClick={() => void handleTapCountItem(item.defId)}
+                    <HapticTapControl
+                      key={item.defId}
+                      vibrateMs={10}
+                      ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
+                      onTap={() => void handleTapCountItem(item.defId)}
                       className={`tactile-key flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left ${flashClass} ${
                         isMinus
                           ? 'border-crimson/70 bg-[#25181A]'
@@ -723,7 +805,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                           {isMinus ? '−1' : '+1'}
                         </span>
                       </div>
-                    </button>
+                    </HapticTapControl>
                   );
                 })}
               </div>

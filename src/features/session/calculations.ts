@@ -88,11 +88,25 @@ export function calcRoughTotalSettlement(groupTotalProfit: number, headcount: nu
 export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | null {
   const label = exchangeRateLabel.trim();
   if (!label) return null;
-  if (label.includes('等価')) return 50;
-  const m = label.match(/(\d+(?:\.\d+)?)/);
-  if (!m) return null;
-  const val = Number.parseFloat(m[1]);
-  if (!Number.isFinite(val) || val <= 0) return null;
+  if (label.includes('等価') && !label.includes('非等価')) return 50;
+
+  // 「46枚貸し 5.2枚交換」「交換5.6枚」など明示的な交換指定を優先
+  const explicitExchange =
+    label.match(/(\d+(?:\.\d+)?)\s*枚?\s*交/) ??
+    label.match(/交換\s*[:：]?\s*(\d+(?:\.\d+)?)/);
+  if (explicitExchange) {
+    const val = Number.parseFloat(explicitExchange[1]);
+    if (Number.isFinite(val) && val > 0) {
+      return val < 20 ? val * 10 : val;
+    }
+  }
+
+  // 100円・1000円などの金額表記を除き、複数数値があれば後側の値（貸し→交換の順を想定）を採用
+  const matches = Array.from(label.matchAll(/(\d+(?:\.\d+)?)/g))
+    .map((m) => Number.parseFloat(m[1]))
+    .filter((v) => Number.isFinite(v) && v > 0 && v < 100);
+  if (matches.length === 0) return null;
+  const val = matches[matches.length - 1];
   // 5.6枚（100円あたり）や 5.2枚 → 1000円あたり 56枚 / 52枚。46枚 / 50枚 ならそのまま
   return val < 20 ? val * 10 : val;
 }
@@ -133,7 +147,11 @@ export function calcEffectiveDayResult(
   const settlement = daySettlement ?? null;
 
   if (settlement) {
-    const rawProfit = completedDaySessions.reduce((sum, s) => sum + s.netProfit, 0);
+    // 旧台単位ノリ精算が混在していても二重精算にならないよう手元台収支ベースで合算する
+    const rawProfit = completedDaySessions.reduce(
+      (sum, s) => sum + (s.groupSettlement ? s.myRecovery - s.myInvestment : s.netProfit),
+      0
+    );
     const totalInvestment = completedDaySessions.reduce((sum, s) => sum + s.myInvestment, 0);
 
     let finalProfit = settlement.perPersonProfit;

@@ -10,6 +10,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { formatYen } from '../session/calculations';
 import {
   buildCumulativeSeriesFromSessions,
+  calcSessionBestWorst,
   type BreakdownItem,
   type ProfitBasis,
 } from './analytics';
@@ -54,6 +55,11 @@ export function BreakdownDrilldownSheet({
 
   const series = useMemo(
     () => buildCumulativeSeriesFromSessions(sessions, profitBasis),
+    [sessions, profitBasis]
+  );
+
+  const sessionExtremes = useMemo(
+    () => calcSessionBestWorst(sessions, profitBasis),
     [sessions, profitBasis]
   );
 
@@ -165,6 +171,60 @@ export function BreakdownDrilldownSheet({
                 {stat.returnRate === null ? '—' : `${stat.returnRate.toFixed(1)}%`}
               </div>
             </div>
+            <button
+              type="button"
+              disabled={!sessionExtremes.bestSessionWin}
+              onClick={() =>
+                sessionExtremes.bestSessionWin &&
+                onSelectSession(sessionExtremes.bestSessionWin.session)
+              }
+              className="bg-obsidian px-3.5 py-2 text-left active:bg-panel disabled:cursor-default"
+            >
+              <div className="text-[11px] text-pewter">最高勝ち（1台）</div>
+              {sessionExtremes.bestSessionWin ? (
+                <>
+                  <AmountText
+                    amount={sessionExtremes.bestSessionWin.profit}
+                    className="mt-0.5 block text-[15px] font-bold"
+                  />
+                  <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
+                    {sessionExtremes.bestSessionWin.dateKey}
+                    {drilldown.kind === 'hall'
+                      ? ` / ${sessionExtremes.bestSessionWin.machineName}`
+                      : ''}
+                  </div>
+                </>
+              ) : (
+                <div className="mt-0.5 font-num text-[14px] text-pewter">—</div>
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={!sessionExtremes.worstSessionLoss}
+              onClick={() =>
+                sessionExtremes.worstSessionLoss &&
+                onSelectSession(sessionExtremes.worstSessionLoss.session)
+              }
+              className="bg-obsidian px-3.5 py-2 text-left active:bg-panel disabled:cursor-default"
+            >
+              <div className="text-[11px] text-pewter">最大負け（1台）</div>
+              {sessionExtremes.worstSessionLoss ? (
+                <>
+                  <AmountText
+                    amount={sessionExtremes.worstSessionLoss.profit}
+                    className="mt-0.5 block text-[15px] font-bold"
+                  />
+                  <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
+                    {sessionExtremes.worstSessionLoss.dateKey}
+                    {drilldown.kind === 'hall'
+                      ? ` / ${sessionExtremes.worstSessionLoss.machineName}`
+                      : ''}
+                  </div>
+                </>
+              ) : (
+                <div className="mt-0.5 font-num text-[14px] text-pewter">—</div>
+              )}
+            </button>
           </div>
 
           {/* 推移グラフ */}

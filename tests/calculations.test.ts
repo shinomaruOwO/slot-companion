@@ -9,6 +9,10 @@ import {
   convertMedalsToYen,
   parseMedalsPerThousandYen,
 } from '../src/features/session/calculations';
+import {
+  matchesSettingSearchQuery,
+  pickBestDaySettingBadge,
+} from '../src/features/session/settingTags';
 
 function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
   const myInvestment = overrides.myInvestment ?? 10000;
@@ -40,6 +44,9 @@ describe('calculations', () => {
     assert.equal(parseMedalsPerThousandYen('等価'), 50);
     assert.equal(parseMedalsPerThousandYen('5.6枚'), 56);
     assert.equal(parseMedalsPerThousandYen('46枚貸し'), 46);
+    assert.equal(parseMedalsPerThousandYen('46枚貸し 5.2枚交換'), 52);
+    assert.equal(parseMedalsPerThousandYen('非等価 5.6枚'), 56);
+    assert.equal(parseMedalsPerThousandYen('50枚/1000円'), 50);
     assert.equal(parseMedalsPerThousandYen(''), null);
 
     // 500枚 / 50枚 * 1000 = 10,000円
@@ -98,5 +105,20 @@ describe('calculations', () => {
     assert.equal(monthSummary.totalTransferAmount, -30000);
     assert.equal(monthSummary.activeDays, 1);
     assert.equal(monthSummary.count, 2);
+  });
+
+  it('確定設定・推定設定バッジ選出と検索マッチが正しく動作する', () => {
+    const s1 = makeSession({ id: 's1', confirmedSetting: 'over4', estimatedSetting: 5 });
+    const s2 = makeSession({ id: 's2', confirmedSetting: 'over6', estimatedSetting: 6 });
+    const s3 = makeSession({ id: 's3', estimatedSetting: 3 });
+
+    assert.equal(pickBestDaySettingBadge([s1, s2])?.compactLabel, '6確');
+    assert.equal(pickBestDaySettingBadge([s3])?.compactLabel, '推3');
+    assert.equal(pickBestDaySettingBadge([makeSession({ id: 's4' })]), null);
+
+    assert.equal(matchesSettingSearchQuery(s1, '4以上'), true);
+    assert.equal(matchesSettingSearchQuery(s1, '推定5'), true);
+    assert.equal(matchesSettingSearchQuery(s2, '6確'), true);
+    assert.equal(matchesSettingSearchQuery(s3, '4以上'), false);
   });
 });

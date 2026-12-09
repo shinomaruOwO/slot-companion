@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import { matchesSettingSearchQuery } from '../session/settingTags';
 import type { ProfitBasis } from './analytics';
 import { SessionCompactList } from './AnalyticsBreakdowns';
 
@@ -34,7 +35,8 @@ export function SessionSearchSheet({
           s.machineName.toLowerCase().includes(q) ||
           s.hallSnapshot.name.toLowerCase().includes(q) ||
           s.memo.toLowerCase().includes(q) ||
-          s.dateKey.includes(q)
+          s.dateKey.includes(q) ||
+          matchesSettingSearchQuery(s, q)
       )
       .slice(0, 80);
   }, [allSessions, searchQuery]);
@@ -44,7 +46,7 @@ export function SessionSearchSheet({
       open={open}
       onClose={onClose}
       title="実戦記録を検索"
-      subtitle="機種名・店舗名・メモ・日付（例: 2026-09）で検索"
+      subtitle="機種名・店舗名・確定/推定設定（例: 4以上, 推定6）・メモ・日付で検索"
     >
       <div className="space-y-3">
         <div className="relative">

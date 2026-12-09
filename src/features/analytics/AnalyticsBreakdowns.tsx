@@ -1,6 +1,7 @@
 import { ChevronRight } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { SettingBadges } from '../../components/SettingTagSelector';
 import { formatYen } from '../session/calculations';
 import {
   getSessionPersonalProfit,
@@ -38,11 +39,15 @@ export function SessionCompactList({
               className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left active:bg-panel"
             >
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="shrink-0 font-num text-[11px] text-pewter">{s.dateKey}</span>
                   <span className="truncate text-[13px] font-semibold text-chalk">
                     {s.machineName}
                   </span>
+                  <SettingBadges
+                    confirmedSetting={s.confirmedSetting}
+                    estimatedSetting={s.estimatedSetting}
+                  />
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-pewter">
                   <span className="truncate">{s.hallSnapshot.name}</span>
@@ -61,7 +66,13 @@ export function SessionCompactList({
   );
 }
 
-export function DailyTable({ buckets }: { buckets: DailyBucket[] }) {
+export function DailyTable({
+  buckets,
+  onSelectDate,
+}: {
+  buckets: DailyBucket[];
+  onSelectDate?: (dateKey: string) => void;
+}) {
   if (buckets.length === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
@@ -72,25 +83,46 @@ export function DailyTable({ buckets }: { buckets: DailyBucket[] }) {
 
   return (
     <ul className="divide-y divide-hairline border-b border-hairline bg-obsidian">
-      {buckets.map((b) => (
-        <li key={b.dateKey} className="flex items-center justify-between gap-3 px-4 py-2.5">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-num text-[14px] font-semibold text-chalk">{b.fullLabel}</span>
-              <span className="font-num text-[11px] text-pewter">{b.playCount}台稼働</span>
-              {b.isGroupDay && (
-                <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[9px] font-bold text-brass">
-                  ノリ日
-                </span>
-              )}
+      {buckets.map((b) => {
+        const inner = (
+          <>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-num text-[14px] font-semibold text-chalk">{b.fullLabel}</span>
+                <span className="font-num text-[11px] text-pewter">{b.playCount}台稼働</span>
+                {b.isGroupDay && (
+                  <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[9px] font-bold text-brass">
+                    ノリ日
+                  </span>
+                )}
+              </div>
+              <div className="mt-0.5 font-num text-[11px] text-pewter">
+                投資 {formatYen(b.investment)} / 回収 {formatYen(b.recovery)}
+              </div>
             </div>
-            <div className="mt-0.5 font-num text-[11px] text-pewter">
-              投資 {formatYen(b.investment)} / 回収 {formatYen(b.recovery)}
+            <div className="flex shrink-0 items-center gap-1.5">
+              <AmountText amount={b.profit} className="text-[16px] font-bold" />
+              {onSelectDate && <ChevronRight className="h-4 w-4 text-pewter/60" />}
             </div>
-          </div>
-          <AmountText amount={b.profit} className="shrink-0 text-[16px] font-bold" />
-        </li>
-      ))}
+          </>
+        );
+
+        return (
+          <li key={b.dateKey}>
+            {onSelectDate ? (
+              <button
+                type="button"
+                onClick={() => onSelectDate(b.dateKey)}
+                className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left active:bg-panel"
+              >
+                {inner}
+              </button>
+            ) : (
+              <div className="flex items-center justify-between gap-3 px-4 py-2.5">{inner}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

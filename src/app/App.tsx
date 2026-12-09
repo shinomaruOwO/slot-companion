@@ -4,7 +4,7 @@ import { db } from '../db/database';
 import { ensureInitialPresets } from '../db/seed';
 import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
-import { toDateKey } from '../features/session/calculations';
+import { useTodayDate } from '../components/useTodayDateKey';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { StartSessionSheet } from '../features/session/StartSessionSheet';
 import { FinishSessionSheet, type FinishNextAction } from '../features/session/FinishSessionSheet';
@@ -36,8 +36,13 @@ function ScreenLoadingFallback() {
 }
 
 export function App() {
+  const { todayDateKey } = useTodayDate();
   const [route, setRoute] = useState<NavRoute>('home');
-  const [selectedDateKey, setSelectedDateKey] = useState(() => toDateKey(new Date()));
+  const [selectedDateKey, setSelectedDateKey] = useState(() => todayDateKey);
+  const [homeJumpDateRequest, setHomeJumpDateRequest] = useState<{
+    dateKey: string;
+    nonce: number;
+  } | null>(null);
   const [startSheetOpen, setStartSheetOpen] = useState(false);
   const [startInitialHallId, setStartInitialHallId] = useState<string | null>(null);
   const [finishSheetOpen, setFinishSheetOpen] = useState(false);
@@ -142,6 +147,12 @@ export function App() {
     setRoute('analytics');
   };
 
+  const handleJumpHomeToDate = (dateKey: string) => {
+    setSelectedDateKey(dateKey);
+    setHomeJumpDateRequest({ dateKey, nonce: Date.now() });
+    setRoute('home');
+  };
+
   const topSafeBgClass = route === 'home' || route === 'analytics' ? 'bg-panel' : 'bg-obsidian';
 
   return (
@@ -154,6 +165,11 @@ export function App() {
             session={activeSession}
             onMinimize={() => setActiveMinimized(true)}
             onOpenFinish={() => setFinishSheetOpen(true)}
+            onDiscarded={() => {
+              setFinishSheetOpen(false);
+              setActiveMinimized(false);
+              setRoute('home');
+            }}
             onNotify={notify}
           />
         </Suspense>
@@ -195,6 +211,7 @@ export function App() {
                 selectedDateKey={selectedDateKey}
                 onSelectDateKey={setSelectedDateKey}
                 openGroupSettlementRequest={groupSettleRequest}
+                jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
                 onOpenAnalyticsForMonth={handleOpenAnalyticsForMonth}
                 onNotify={notify}
@@ -205,6 +222,7 @@ export function App() {
                 <AnalyticsScreen
                   onNotify={notify}
                   jumpToMonthRequest={analyticsJumpRequest}
+                  onJumpToDate={handleJumpHomeToDate}
                 />
               )}
               {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
@@ -224,7 +242,7 @@ export function App() {
       <StartSessionSheet
         open={startSheetOpen}
         onClose={() => setStartSheetOpen(false)}
-        defaultDateKey={toDateKey(new Date())}
+        defaultDateKey={todayDateKey}
         initialHallId={startInitialHallId}
         onStarted={() => {
           setStartSheetOpen(false);

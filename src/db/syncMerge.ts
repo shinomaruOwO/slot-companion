@@ -4,6 +4,7 @@ import type {
   DayGroupSettlement,
   HallPreset,
   MachinePreset,
+  MemberPreset,
   SessionRecord,
   SyncEntityType,
   SyncTombstone,
@@ -91,9 +92,10 @@ function mergeCollection<T extends { updatedAt: number }>(
   remoteItems: T[],
   getKey: (item: T) => string,
   tombstoneMap: Map<string, number>,
-  keepLocalPredicate?: (item: T) => boolean
+  localOnlyPredicate?: (item: T) => boolean
 ): {
-  merged: T[];
+  mergedLocal: T[];
+  mergedRemote: T[];
   localChanged: boolean;
   remoteChanged: boolean;
   pulledCount: number;
@@ -106,7 +108,8 @@ function mergeCollection<T extends { updatedAt: number }>(
   for (const item of remoteItems) remoteMap.set(getKey(item), item);
 
   const allKeys = new Set<string>([...localMap.keys(), ...remoteMap.keys()]);
-  const merged: T[] = [];
+  const mergedLocal: T[] = [];
+  const mergedRemote: T[] = [];
   let localChanged = false;
   let remoteChanged = false;
   let pulledCount = 0;
@@ -117,12 +120,21 @@ function mergeCollection<T extends { updatedAt: number }>(
     const r = remoteMap.get(key);
     const deletedAt = tombstoneMap.get(`${entity}:${key}`);
 
-    // 進行中の実戦セッションなどはローカル側を優先保持し、リモートへは送らない場合も保護
-    if (l && keepLocalPredicate?.(l)) {
-      merged.push(l);
-      if (!r || stableStringify(l) !== stableStringify(r)) {
+    // 進行中の実戦セッションはローカル専用で保護し、リモートへは送信しない（他端末での競合・巻き戻り防止）
+    if (l && localOnlyPredicate?.(l)) {
+      mergedLocal.push(l);
+      if (r && !localOnlyPredicate(r)) {
+        mergedRemote.push(r);
+      } else if (r && localOnlyPredicate(r)) {
+        // 旧バージョンでリモートに残っていた active レコードがあれば整理する
         remoteChanged = true;
       }
+      continue;
+    }
+
+    // リモート側にのみ残っている active レコードは取り込まず無視する
+    if (!l && r && localOnlyPredicate?.(r)) {
+      remoteChanged = true;
       continue;
     }
 
@@ -148,7 +160,8 @@ function mergeCollection<T extends { updatedAt: number }>(
     }
 
     if (winner) {
-      merged.push(winner);
+      mergedLocal.push(winner);
+      mergedRemote.push(winner);
       if (!l || stableStringify(l) !== stableStringify(winner)) {
         localChanged = true;
         pulledCount += 1;
@@ -160,13 +173,15 @@ function mergeCollection<T extends { updatedAt: number }>(
     }
   }
 
-  merged.sort((a, b) => getKey(a).localeCompare(getKey(b)));
+  mergedLocal.sort((a, b) => getKey(a).localeCompare(getKey(b)));
+  mergedRemote.sort((a, b) => getKey(a).localeCompare(getKey(b)));
 
-  return { merged, localChanged, remoteChanged, pulledCount, pushedCount };
+  return { mergedLocal, mergedRemote, localChanged, remoteChanged, pulledCount, pushedCount };
 }
 
 export interface ReconcileResult {
   mergedPayload: BackupPayload;
+  remotePayload: BackupPayload;
   localChanged: boolean;
   remoteChanged: boolean;
   pulledCount: number;
@@ -208,6 +223,13 @@ export function reconcilePayloads(
     (x) => x.id,
     tombstoneMap
   );
+  const membersRes = mergeCollection<MemberPreset>(
+    'members',
+    local.data.members ?? [],
+    remote.data.members ?? [],
+    (x) => x.id,
+    tombstoneMap
+  );
   const sessionsRes = mergeCollection<SessionRecord>(
     'sessions',
     local.data.sessions,
@@ -216,12 +238,16 @@ export function reconcilePayloads(
     tombstoneMap,
     (s) => s.status === 'active'
   );
+  const activeSessionIds = new Set(
+    sessionsRes.mergedLocal.filter((s) => s.status === 'active').map((s) => s.id)
+  );
   const countersRes = mergeCollection<CounterRecord>(
     'counterRecords',
     local.data.counterRecords,
     remote.data.counterRecords,
     (x) => x.id,
-    tombstoneMap
+    tombstoneMap,
+    (c) => activeSessionIds.has(c.sessionId)
   );
   const settlementsRes = mergeCollection<DayGroupSettlement>(
     'dayGroupSettlements',
@@ -259,6 +285,7 @@ export function reconcilePayloads(
   const localChanged =
     hallsRes.localChanged ||
     machinesRes.localChanged ||
+    membersRes.localChanged ||
     sessionsRes.localChanged ||
     countersRes.localChanged ||
     settlementsRes.localChanged ||
@@ -267,6 +294,7 @@ export function reconcilePayloads(
   const remoteChanged =
     hallsRes.remoteChanged ||
     machinesRes.remoteChanged ||
+    membersRes.remoteChanged ||
     sessionsRes.remoteChanged ||
     countersRes.remoteChanged ||
     settlementsRes.remoteChanged ||
@@ -275,6 +303,7 @@ export function reconcilePayloads(
   const pulledCount =
     hallsRes.pulledCount +
     machinesRes.pulledCount +
+    membersRes.pulledCount +
     sessionsRes.pulledCount +
     countersRes.pulledCount +
     settlementsRes.pulledCount;
@@ -282,21 +311,39 @@ export function reconcilePayloads(
   const pushedCount =
     hallsRes.pushedCount +
     machinesRes.pushedCount +
+    membersRes.pushedCount +
     sessionsRes.pushedCount +
     countersRes.pushedCount +
     settlementsRes.pushedCount;
 
+  const exportedAt = new Date().toISOString();
+
   return {
     mergedPayload: {
       app: 'slot-companion',
-      schemaVersion: 3,
-      exportedAt: new Date().toISOString(),
+      schemaVersion: 4,
+      exportedAt,
       data: {
-        halls: hallsRes.merged,
-        machines: machinesRes.merged,
-        sessions: sessionsRes.merged,
-        counterRecords: countersRes.merged,
-        dayGroupSettlements: settlementsRes.merged,
+        halls: hallsRes.mergedLocal,
+        machines: machinesRes.mergedLocal,
+        members: membersRes.mergedLocal,
+        sessions: sessionsRes.mergedLocal,
+        counterRecords: countersRes.mergedLocal,
+        dayGroupSettlements: settlementsRes.mergedLocal,
+        tombstones: mergedTombstones,
+      },
+    },
+    remotePayload: {
+      app: 'slot-companion',
+      schemaVersion: 4,
+      exportedAt,
+      data: {
+        halls: hallsRes.mergedRemote,
+        machines: machinesRes.mergedRemote,
+        members: membersRes.mergedRemote,
+        sessions: sessionsRes.mergedRemote,
+        counterRecords: countersRes.mergedRemote,
+        dayGroupSettlements: settlementsRes.mergedRemote,
         tombstones: mergedTombstones,
       },
     },

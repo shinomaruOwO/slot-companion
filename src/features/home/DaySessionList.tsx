@@ -1,6 +1,7 @@
 import { Plus, Users } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   formatTimeHM,
   formatYen,
@@ -139,10 +140,14 @@ export function DaySessionList({
                   />
 
                   <div className="min-w-0 flex-1 pl-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span className="truncate text-[15px] font-semibold text-chalk">
                         {session.machineName}
                       </span>
+                      <SettingBadges
+                        confirmedSetting={session.confirmedSetting}
+                        estimatedSetting={session.estimatedSetting}
+                      />
                       {session.playStyle === 'group' && (
                         <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] font-medium text-brass">
                           <Users className="h-2.5 w-2.5" />

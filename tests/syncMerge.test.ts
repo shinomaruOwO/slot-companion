@@ -90,5 +90,35 @@ describe('syncMerge.reconcilePayloads', () => {
     assert.equal(res.mergedPayload.data.sessions.length, 1);
     assert.equal(res.mergedPayload.data.sessions[0].id, 's-active');
     assert.equal(res.mergedPayload.data.sessions[0].status, 'active');
+    // リモート送信ペイロードには進行中セッションを含めない
+    assert.equal(res.remotePayload.data.sessions.length, 0);
+    assert.equal(res.remoteChanged, false);
+  });
+
+  it('メンバープリセットが双方向マージおよび削除トゥームストーンで同期される', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+
+    local.data.members = [
+      { id: 'mem-1', name: 'たかし旧', memo: '', createdAt: 100, updatedAt: 1000 },
+      { id: 'mem-del', name: '削除対象', memo: '', createdAt: 100, updatedAt: 1000 },
+    ];
+    remote.data.members = [
+      { id: 'mem-1', name: 'たかし新', memo: 'PayPay', createdAt: 100, updatedAt: 2000 },
+      { id: 'mem-2', name: 'けんじ', memo: '', createdAt: 100, updatedAt: 1500 },
+    ];
+    remote.data.tombstones = [{ entity: 'members', key: 'mem-del', deletedAt: 3000 }];
+
+    const res = reconcilePayloads(local, remote);
+    assert.equal(res.localChanged, true);
+    assert.equal(res.mergedPayload.data.members?.length, 2);
+    assert.equal(
+      res.mergedPayload.data.members?.find((m) => m.id === 'mem-1')?.name,
+      'たかし新'
+    );
+    assert.equal(
+      res.mergedPayload.data.members?.some((m) => m.id === 'mem-del'),
+      false
+    );
   });
 });

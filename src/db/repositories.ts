@@ -2,8 +2,10 @@ import { db, createId } from './database';
 import { clearTombstone, recordTombstone } from './syncMerge';
 import { scheduleAutoRepoSync } from './cloudSync';
 import type {
+  ConfirmedSettingTag,
   CounterRecord,
   DayGroupSettlement,
+  EstimatedSetting,
   ExchangeRateType,
   GroupMemberResult,
   GroupSettlement,
@@ -11,11 +13,16 @@ import type {
   HallSnapshot,
   MachineCounterDef,
   MachinePreset,
+  MemberPreset,
   PlayStyle,
   SessionCounterPayload,
   SessionRecord,
 } from './types';
 import { toDateKey } from '../features/session/calculations';
+import {
+  mergeCounterDefsWithPayload,
+  parseSessionCounterPayload,
+} from '../features/counter/counterHelpers';
 
 export function formatExchangeRateLabel(type: ExchangeRateType, customLabel: string): string {
   if (type === 'none') return '';
@@ -117,6 +124,71 @@ export async function deleteMachinePreset(id: string): Promise<void> {
   scheduleAutoRepoSync();
 }
 
+export async function createMemberPreset(input: {
+  name: string;
+  memo?: string;
+}): Promise<MemberPreset> {
+  const now = Date.now();
+  const member: MemberPreset = {
+    id: createId(),
+    name: input.name.trim(),
+    memo: (input.memo ?? '').trim(),
+    createdAt: now,
+    updatedAt: now,
+  };
+  await db.members.add(member);
+  scheduleAutoRepoSync();
+  return member;
+}
+
+export async function updateMemberPreset(
+  id: string,
+  input: {
+    name: string;
+    memo?: string;
+  }
+): Promise<void> {
+  const trimmedName = input.name.trim();
+  const now = Date.now();
+  await db.transaction('rw', [db.members, db.dayGroupSettlements], async () => {
+    const prev = await db.members.get(id);
+    await db.members.update(id, {
+      name: trimmedName,
+      memo: (input.memo ?? '').trim(),
+      updatedAt: now,
+    });
+    // メンバー名変更時は、memberId一致または旧名一致の過去精算レコードも追従させる
+    if (prev && prev.name.trim() !== trimmedName) {
+      const oldName = prev.name.trim();
+      const settlements = await db.dayGroupSettlements.toArray();
+      for (const st of settlements) {
+        let changed = false;
+        const nextMembers = st.members.map((m) => {
+          if (m.memberId === id || (!m.memberId && m.name.trim() === oldName)) {
+            changed = true;
+            return { ...m, memberId: id, name: trimmedName };
+          }
+          return m;
+        });
+        if (changed) {
+          await db.dayGroupSettlements.update(st.id, {
+            members: nextMembers,
+            updatedAt: now,
+          });
+        }
+      }
+    }
+  });
+  scheduleAutoRepoSync();
+}
+
+export async function deleteMemberPreset(id: string): Promise<void> {
+  const existing = await db.members.get(id);
+  await db.members.delete(id);
+  recordTombstone('members', id, existing?.updatedAt ?? 0);
+  scheduleAutoRepoSync();
+}
+
 export const CUSTOM_COUNTER_PLUGIN_ID = 'custom-counter-v1';
 
 export async function saveSessionCounterPayload(
@@ -142,6 +214,44 @@ export async function saveSessionCounterPayload(
         pluginId: CUSTOM_COUNTER_PLUGIN_ID,
         schemaVersion: 1,
         payload: payload as unknown as Record<string, unknown>,
+        updatedAt: now,
+      };
+      await db.counterRecords.add(record);
+    }
+  });
+}
+
+/**
+ * 連打によるカウント欠落を防ぐため、Dexieトランザクション内で最新レコードを読み取って更新する
+ */
+export async function mutateSessionCounterPayload(
+  sessionId: string,
+  fallbackDefs: MachineCounterDef[],
+  mutator: (current: SessionCounterPayload) => SessionCounterPayload
+): Promise<void> {
+  const now = Date.now();
+  await db.transaction('rw', db.counterRecords, async () => {
+    const existing = await db.counterRecords
+      .where('[sessionId+pluginId]')
+      .equals([sessionId, CUSTOM_COUNTER_PLUGIN_ID])
+      .first();
+
+    const parsed = parseSessionCounterPayload(existing);
+    const current = mergeCounterDefsWithPayload(fallbackDefs, parsed);
+    const next = mutator(current);
+
+    if (existing) {
+      await db.counterRecords.update(existing.id, {
+        payload: next as unknown as Record<string, unknown>,
+        updatedAt: now,
+      });
+    } else {
+      const record: CounterRecord = {
+        id: createId(),
+        sessionId,
+        pluginId: CUSTOM_COUNTER_PLUGIN_ID,
+        schemaVersion: 1,
+        payload: next as unknown as Record<string, unknown>,
         updatedAt: now,
       };
       await db.counterRecords.add(record);
@@ -203,9 +313,57 @@ export async function adjustSessionInvestment(sessionId: string, delta: number):
   });
 }
 
+/**
+ * 直前の投資打刻を1回分取り消す（例：+10k の直後なら1タップで10,000円戻す）
+ * ログが無いが投資額が残っている場合は -1000 へフォールバックする
+ */
+export async function undoLastSessionInvestment(sessionId: string): Promise<number> {
+  let undoneAmount = 0;
+  await db.transaction('rw', db.sessions, async () => {
+    const current = await db.sessions.get(sessionId);
+    if (!current || current.myInvestment <= 0) return;
+
+    const logs = [...current.investmentLogs];
+    if (logs.length > 0) {
+      const last = logs[logs.length - 1];
+      if (last.amount > 0) {
+        logs.pop();
+        const nextInvestment = Math.max(0, current.myInvestment - last.amount);
+        undoneAmount = current.myInvestment - nextInvestment;
+        await db.sessions.update(sessionId, {
+          myInvestment: nextInvestment,
+          investmentLogs: logs,
+          netProfit: current.status === 'active' ? -nextInvestment : current.netProfit,
+          updatedAt: Date.now(),
+        });
+        return;
+      }
+    }
+
+    const nextInvestment = Math.max(0, current.myInvestment - 1000);
+    undoneAmount = current.myInvestment - nextInvestment;
+    if (undoneAmount <= 0) return;
+    await db.sessions.update(sessionId, {
+      myInvestment: nextInvestment,
+      investmentLogs: [
+        ...current.investmentLogs,
+        { id: createId(), amount: -undoneAmount, at: Date.now() },
+      ],
+      netProfit: current.status === 'active' ? -nextInvestment : current.netProfit,
+      updatedAt: Date.now(),
+    });
+  });
+  return undoneAmount;
+}
+
 export async function updateActiveSessionMeta(
   sessionId: string,
-  patch: Partial<Pick<SessionRecord, 'machineName' | 'playStyle' | 'memo'>>
+  patch: Partial<
+    Pick<
+      SessionRecord,
+      'machineName' | 'playStyle' | 'memo' | 'confirmedSetting' | 'estimatedSetting'
+    >
+  >
 ): Promise<void> {
   await db.sessions.update(sessionId, {
     ...patch,
@@ -221,6 +379,8 @@ export async function completeSession(
     playStyle: PlayStyle;
     groupSettlement: GroupSettlement | null;
     netProfit: number;
+    confirmedSetting?: ConfirmedSettingTag | null;
+    estimatedSetting?: EstimatedSetting | null;
     memo: string;
   }
 ): Promise<void> {
@@ -233,6 +393,8 @@ export async function completeSession(
     playStyle: input.playStyle,
     groupSettlement: input.groupSettlement,
     netProfit: input.netProfit,
+    confirmedSetting: input.confirmedSetting ?? null,
+    estimatedSetting: input.estimatedSetting ?? null,
     memo: input.memo.trim(),
     updatedAt: now,
   });
@@ -251,12 +413,16 @@ export async function updateCompletedSession(
     myRecovery: number;
     groupSettlement: GroupSettlement | null;
     netProfit: number;
+    confirmedSetting?: ConfirmedSettingTag | null;
+    estimatedSetting?: EstimatedSetting | null;
     memo: string;
   }
 ): Promise<void> {
   await db.sessions.update(sessionId, {
     ...patch,
     machineName: patch.machineName.trim(),
+    confirmedSetting: patch.confirmedSetting ?? null,
+    estimatedSetting: patch.estimatedSetting ?? null,
     memo: patch.memo.trim(),
     updatedAt: Date.now(),
   });
@@ -273,6 +439,8 @@ export async function createCompletedSession(input: {
   myRecovery: number;
   groupSettlement: GroupSettlement | null;
   netProfit: number;
+  confirmedSetting?: ConfirmedSettingTag | null;
+  estimatedSetting?: EstimatedSetting | null;
   memo: string;
 }): Promise<SessionRecord> {
   const now = Date.now();
@@ -295,6 +463,8 @@ export async function createCompletedSession(input: {
     myRecovery: input.myRecovery,
     groupSettlement: input.groupSettlement,
     netProfit: input.netProfit,
+    confirmedSetting: input.confirmedSetting ?? null,
+    estimatedSetting: input.estimatedSetting ?? null,
     memo: input.memo.trim(),
     createdAt: now,
     updatedAt: now,

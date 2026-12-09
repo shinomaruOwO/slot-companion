@@ -4,6 +4,8 @@ import { db } from '../../db/database';
 import type { SessionRecord } from '../../db/types';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
+import { useTodayDate } from '../../components/useTodayDateKey';
+import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settingTags';
 import {
   calcEffectiveDayResult,
   calcMonthSummary,
@@ -23,6 +25,7 @@ interface HomeScreenProps {
   selectedDateKey: string;
   onSelectDateKey: (dateKey: string) => void;
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
+  jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
   onOpenAnalyticsForMonth: (monthKey: string) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -32,12 +35,12 @@ export function HomeScreen({
   selectedDateKey,
   onSelectDateKey,
   openGroupSettlementRequest,
+  jumpToDateRequest,
   resetToTodayNonce = 0,
   onOpenAnalyticsForMonth,
   onNotify,
 }: HomeScreenProps) {
-  const today = useMemo(() => new Date(), []);
-  const todayDateKey = useMemo(() => toDateKey(today), [today]);
+  const { today, todayDateKey } = useTodayDate();
 
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonthIndex, setViewMonthIndex] = useState(today.getMonth());
@@ -64,6 +67,17 @@ export function HomeScreen({
     onSelectDateKey(openGroupSettlementRequest.dateKey);
     setGroupSheetOpen(true);
   }, [openGroupSettlementRequest, onSelectDateKey]);
+
+  // 分析画面などからの特定日ジャンプリクエストを処理
+  useEffect(() => {
+    if (!jumpToDateRequest) return;
+    const [y, m] = jumpToDateRequest.dateKey.split('-').map(Number);
+    if (y && m) {
+      setViewYear(y);
+      setViewMonthIndex(m - 1);
+    }
+    onSelectDateKey(jumpToDateRequest.dateKey);
+  }, [jumpToDateRequest, onSelectDateKey]);
 
   // 下部「収支」タブ再タップで今月・今日へリセット
   useEffect(() => {
@@ -124,12 +138,16 @@ export function HomeScreen({
   );
 
   const dailyTotals = useMemo(() => {
-    const map = new Map<string, { profit: number; count: number; isGroup?: boolean }>();
+    const map = new Map<
+      string,
+      { profit: number; count: number; isGroup?: boolean; settingBadge?: DaySettingBadge | null }
+    >();
     for (const d of effectiveDays) {
       map.set(d.dateKey, {
         profit: d.finalProfit,
         count: d.playCount,
         isGroup: d.isGroupDay,
+        settingBadge: pickBestDaySettingBadge(d.playSessions),
       });
     }
     return map;

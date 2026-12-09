@@ -4,12 +4,14 @@ import type {
   DayGroupSettlement,
   HallPreset,
   MachinePreset,
+  MemberPreset,
   SessionRecord,
 } from './types';
 
 export class SlotCompanionDB extends Dexie {
   halls!: EntityTable<HallPreset, 'id'>;
   machines!: EntityTable<MachinePreset, 'id'>;
+  members!: EntityTable<MemberPreset, 'id'>;
   sessions!: EntityTable<SessionRecord, 'id'>;
   counterRecords!: EntityTable<CounterRecord, 'id'>;
   dayGroupSettlements!: EntityTable<DayGroupSettlement, 'id'>;
@@ -33,6 +35,15 @@ export class SlotCompanionDB extends Dexie {
     this.version(3).stores({
       halls: 'id, name, updatedAt',
       machines: 'id, name, updatedAt',
+      sessions: 'id, status, dateKey, startedAt, hallId, machineName',
+      counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
+      dayGroupSettlements: 'id, &dateKey, updatedAt',
+    });
+
+    this.version(4).stores({
+      halls: 'id, name, updatedAt',
+      machines: 'id, name, updatedAt',
+      members: 'id, name, updatedAt',
       sessions: 'id, status, dateKey, startedAt, hallId, machineName',
       counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
       dayGroupSettlements: 'id, &dateKey, updatedAt',

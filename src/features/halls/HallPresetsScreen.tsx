@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, ChevronUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
   createHallPreset,
   createMachinePreset,
+  createMemberPreset,
   deleteHallPreset,
   deleteMachinePreset,
+  deleteMemberPreset,
   updateHallPreset,
   updateMachinePreset,
+  updateMemberPreset,
 } from '../../db/repositories';
 import type {
   CounterItemKind,
@@ -16,6 +19,7 @@ import type {
   HallPreset,
   MachineCounterDef,
   MachinePreset,
+  MemberPreset,
 } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import {
@@ -26,7 +30,7 @@ import {
   inferCounterRarity,
 } from '../counter/CounterIcons';
 
-type PresetTab = 'halls' | 'machines';
+type PresetTab = 'halls' | 'machines' | 'members';
 
 interface HallPresetsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -43,6 +47,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
   const machines =
     useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const members =
+    useLiveQuery(() => db.members.orderBy('updatedAt').reverse().toArray(), []) ?? [];
 
   const [tab, setTab] = useState<PresetTab>('halls');
 
@@ -62,7 +68,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [machineMemo, setMachineMemo] = useState('');
   const [counterDefs, setCounterDefs] = useState<MachineCounterDef[]>([]);
   const [expandedDefId, setExpandedDefId] = useState<string | null>(null);
+  const [manualIconIds, setManualIconIds] = useState<Set<string>>(() => new Set());
+  const [manualRarityIds, setManualRarityIds] = useState<Set<string>>(() => new Set());
   const [confirmDeleteMachineId, setConfirmDeleteMachineId] = useState<string | null>(null);
+
+  // ノリ打ちメンバーフォーム
+  const [memberSheetOpen, setMemberSheetOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<MemberPreset | null>(null);
+  const [memberName, setMemberName] = useState('');
+  const [memberMemo, setMemberMemo] = useState('');
+  const [confirmDeleteMemberId, setConfirmDeleteMemberId] = useState<string | null>(null);
 
   const openCreateHall = () => {
     setEditingHall(null);
@@ -126,6 +141,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setMachineName('');
     setMachineMemo('');
     setCounterDefs([]);
+    setManualIconIds(new Set());
+    setManualRarityIds(new Set());
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
     setMachineSheetOpen(true);
@@ -135,7 +152,10 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setEditingMachine(machine);
     setMachineName(machine.name);
     setMachineMemo(machine.memo);
-    setCounterDefs((machine.counterDefs ?? []).map((d) => ({ ...d })));
+    const defs = (machine.counterDefs ?? []).map((d) => ({ ...d }));
+    setCounterDefs(defs);
+    setManualIconIds(new Set(defs.filter((d) => Boolean(d.icon)).map((d) => d.id)));
+    setManualRarityIds(new Set(defs.filter((d) => Boolean(d.rarity)).map((d) => d.id)));
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
     setMachineSheetOpen(true);
@@ -170,6 +190,17 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const removeCounterDef = (id: string) => {
     setCounterDefs((prev) => prev.filter((d) => d.id !== id));
     if (expandedDefId === id) setExpandedDefId(null);
+  };
+
+  const moveCounterDef = (index: number, delta: -1 | 1) => {
+    setCounterDefs((prev) => {
+      const target = index + delta;
+      if (target < 0 || target >= prev.length) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
   };
 
   const handleSaveMachine = async () => {
@@ -226,6 +257,52 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     onNotify(`「${machine.name}」を削除しました`);
   };
 
+  const openCreateMember = () => {
+    setEditingMember(null);
+    setMemberName('');
+    setMemberMemo('');
+    setConfirmDeleteMemberId(null);
+    setMemberSheetOpen(true);
+  };
+
+  const openEditMember = (member: MemberPreset) => {
+    setEditingMember(member);
+    setMemberName(member.name);
+    setMemberMemo(member.memo);
+    setConfirmDeleteMemberId(null);
+    setMemberSheetOpen(true);
+  };
+
+  const handleSaveMember = async () => {
+    const trimmed = memberName.trim();
+    if (!trimmed) {
+      onNotify('メンバー名を入力してください', 'error');
+      return;
+    }
+    const duplicated = members.some(
+      (m) => m.name.trim() === trimmed && m.id !== editingMember?.id
+    );
+    if (duplicated) {
+      onNotify('同じメンバー名がすでに登録されています', 'error');
+      return;
+    }
+    if (editingMember) {
+      await updateMemberPreset(editingMember.id, { name: trimmed, memo: memberMemo });
+      onNotify('メンバーを更新しました');
+    } else {
+      await createMemberPreset({ name: trimmed, memo: memberMemo });
+      onNotify('メンバーを追加しました');
+    }
+    setMemberSheetOpen(false);
+  };
+
+  const handleDeleteMember = async (member: MemberPreset) => {
+    await deleteMemberPreset(member.id);
+    setConfirmDeleteMemberId(null);
+    setMemberSheetOpen(false);
+    onNotify(`「${member.name}」を削除しました`);
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="border-b border-hairline bg-obsidian">
@@ -233,20 +310,26 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           <div>
             <h1 className="text-[18px] font-semibold tracking-tight text-chalk">プリセット</h1>
             <p className="mt-0.5 text-[12px] text-pewter">
-              店舗・機種と設定判別カウンターを管理
+              店舗・機種・ノリ打ちメンバーを管理
             </p>
           </div>
           <button
             type="button"
-            onClick={tab === 'halls' ? openCreateHall : openCreateMachine}
+            onClick={
+              tab === 'halls'
+                ? openCreateHall
+                : tab === 'machines'
+                  ? openCreateMachine
+                  : openCreateMember
+            }
             className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-obsidian active:bg-brass-pressed"
           >
             <Plus className="h-4 w-4" />
-            {tab === 'halls' ? '店舗を追加' : '機種を追加'}
+            {tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '機種を追加' : 'メンバー追加'}
           </button>
         </div>
 
-        <div className="grid grid-cols-2 border-t border-hairline">
+        <div className="grid grid-cols-3 border-t border-hairline">
           <button
             type="button"
             onClick={() => setTab('halls')}
@@ -270,6 +353,18 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           >
             <span>機種</span>
             <span className="font-num text-[12px] text-pewter">{machines.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('members')}
+            className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              tab === 'members'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>メンバー</span>
+            <span className="font-num text-[12px] text-pewter">{members.length}</span>
           </button>
         </div>
       </header>
@@ -324,57 +419,97 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               ))}
             </ul>
           )
-        ) : machines.length === 0 ? (
+        ) : tab === 'machines' ? (
+          machines.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <p className="text-[14px] text-chalk">登録済みの機種はまだありません</p>
+              <p className="mt-1.5 text-[12px] text-pewter">
+                よく打つ機種と判別項目を登録しておくと、実戦中にすぐカウントできます。
+              </p>
+              <button
+                type="button"
+                onClick={openCreateMachine}
+                className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
+              >
+                最初の機種を登録
+              </button>
+            </div>
+          ) : (
+            <ul className="divide-y divide-hairline border-b border-hairline">
+              {machines.map((machine) => {
+                const defCount = machine.counterDefs?.length ?? 0;
+                return (
+                  <li key={machine.id} className="bg-obsidian">
+                    <button
+                      type="button"
+                      onClick={() => openEditMachine(machine)}
+                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-[15px] font-medium text-chalk">
+                            {machine.name}
+                          </span>
+                          {defCount > 0 && (
+                            <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
+                              判別 {defCount}項目
+                            </span>
+                          )}
+                        </div>
+                        {machine.counterDefs && machine.counterDefs.length > 0 ? (
+                          <p className="mt-1 truncate text-[12px] text-pewter">
+                            {machine.counterDefs.map((d) => d.label).join(' / ')}
+                          </p>
+                        ) : machine.memo ? (
+                          <p className="mt-1 truncate text-[12px] text-pewter">{machine.memo}</p>
+                        ) : (
+                          <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
+                        )}
+                      </div>
+                      <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        ) : members.length === 0 ? (
           <div className="px-4 py-12 text-center">
-            <p className="text-[14px] text-chalk">登録済みの機種はまだありません</p>
+            <p className="text-[14px] text-chalk">登録済みのノリ打ちメンバーはまだありません</p>
             <p className="mt-1.5 text-[12px] text-pewter">
-              よく打つ機種と判別項目を登録しておくと、実戦中にすぐカウントできます。
+              よく一緒に打つ友達を登録しておくと、ノリ精算時に1タップで選べて相性分析にも反映されます。
             </p>
             <button
               type="button"
-              onClick={openCreateMachine}
+              onClick={openCreateMember}
               className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
             >
-              最初の機種を登録
+              最初のメンバーを登録
             </button>
           </div>
         ) : (
           <ul className="divide-y divide-hairline border-b border-hairline">
-            {machines.map((machine) => {
-              const defCount = machine.counterDefs?.length ?? 0;
-              return (
-                <li key={machine.id} className="bg-obsidian">
-                  <button
-                    type="button"
-                    onClick={() => openEditMachine(machine)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-[15px] font-medium text-chalk">
-                          {machine.name}
-                        </span>
-                        {defCount > 0 && (
-                          <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
-                            判別 {defCount}項目
-                          </span>
-                        )}
-                      </div>
-                      {machine.counterDefs && machine.counterDefs.length > 0 ? (
-                        <p className="mt-1 truncate text-[12px] text-pewter">
-                          {machine.counterDefs.map((d) => d.label).join(' / ')}
-                        </p>
-                      ) : machine.memo ? (
-                        <p className="mt-1 truncate text-[12px] text-pewter">{machine.memo}</p>
-                      ) : (
-                        <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
-                      )}
+            {members.map((member) => (
+              <li key={member.id} className="bg-obsidian">
+                <button
+                  type="button"
+                  onClick={() => openEditMember(member)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[15px] font-medium text-chalk">
+                      {member.name}
                     </div>
-                    <Pencil className="h-4 w-4 shrink-0 text-pewter" />
-                  </button>
-                </li>
-              );
-            })}
+                    {member.memo ? (
+                      <p className="mt-1 truncate text-[12px] text-pewter">{member.memo}</p>
+                    ) : (
+                      <p className="mt-1 text-[12px] text-pewter/50">メモなし</p>
+                    )}
+                  </div>
+                  <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                </button>
+              </li>
+            ))}
           </ul>
         )}
       </div>
@@ -540,50 +675,74 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
 
             {counterDefs.length > 0 && (
               <div className="mt-2 space-y-2">
-                {counterDefs.map((def) => {
+                {counterDefs.map((def, idx) => {
                   const isOpen = expandedDefId === def.id;
                   return (
                     <div
                       key={def.id}
                       className="rounded-[8px] border border-hairline bg-obsidian"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setExpandedDefId(isOpen ? null : def.id)}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <CounterIconBadge
-                              icon={def.icon ?? inferCounterIcon(def.label)}
-                              rarity={def.rarity ?? inferCounterRarity(def.label)}
-                              size="sm"
-                            />
-                            <span
-                              className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold ${
-                                def.kind === 'rate'
-                                  ? 'border-brass/50 bg-brass/15 text-brass'
-                                  : 'border-hairline bg-panel text-pewter'
-                              }`}
-                            >
-                              {def.kind === 'rate' ? '当選率' : 'カウント'}
-                            </span>
-                            <span className="truncate text-[13px] font-medium text-chalk">
-                              {def.label || '（項目名未入力）'}
-                            </span>
+                      <div className="flex items-center gap-1 pr-2">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedDefId(isOpen ? null : def.id)}
+                          className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2.5 pl-3 text-left"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <CounterIconBadge
+                                icon={def.icon ?? inferCounterIcon(def.label)}
+                                rarity={def.rarity ?? inferCounterRarity(def.label)}
+                                size="sm"
+                              />
+                              <span
+                                className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold ${
+                                  def.kind === 'rate'
+                                    ? 'border-brass/50 bg-brass/15 text-brass'
+                                    : 'border-hairline bg-panel text-pewter'
+                                }`}
+                              >
+                                {def.kind === 'rate' ? '当選率' : 'カウント'}
+                              </span>
+                              <span className="truncate text-[13px] font-medium text-chalk">
+                                {def.label || '（項目名未入力）'}
+                              </span>
+                            </div>
+                            {def.referenceText && !isOpen && (
+                              <p className="mt-0.5 truncate text-[11px] text-pewter">
+                                {def.referenceText}
+                              </p>
+                            )}
                           </div>
-                          {def.referenceText && !isOpen && (
-                            <p className="mt-0.5 truncate text-[11px] text-pewter">
-                              {def.referenceText}
-                            </p>
+                          {isOpen ? (
+                            <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
                           )}
-                        </div>
-                        {isOpen ? (
-                          <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
+                        </button>
+                        {counterDefs.length > 1 && (
+                          <div className="flex shrink-0 flex-col gap-0.5">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() => moveCounterDef(idx, -1)}
+                              aria-label="上へ移動"
+                              className="flex h-5 w-6 items-center justify-center rounded-[4px] border border-hairline bg-panel text-pewter active:text-chalk disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-3 w-3" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === counterDefs.length - 1}
+                              onClick={() => moveCounterDef(idx, 1)}
+                              aria-label="下へ移動"
+                              className="flex h-5 w-6 items-center justify-center rounded-[4px] border border-hairline bg-panel text-pewter active:text-chalk disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-3 w-3" />
+                            </button>
+                          </div>
                         )}
-                      </button>
+                      </div>
 
                       {isOpen && (
                         <div className="space-y-3 border-t border-hairline p-3">
@@ -594,11 +753,14 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                               value={def.label}
                               onChange={(e) => {
                                 const val = e.target.value;
-                                updateCounterDef(def.id, {
-                                  label: val,
-                                  icon: def.icon ?? inferCounterIcon(val),
-                                  rarity: def.rarity ?? inferCounterRarity(val),
-                                });
+                                const patch: Partial<MachineCounterDef> = { label: val };
+                                if (!manualIconIds.has(def.id)) {
+                                  patch.icon = inferCounterIcon(val);
+                                }
+                                if (!manualRarityIds.has(def.id)) {
+                                  patch.rarity = inferCounterRarity(val);
+                                }
+                                updateCounterDef(def.id, patch);
                               }}
                               placeholder={
                                 def.kind === 'rate'
@@ -615,11 +777,12 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                               <span>小役アイコン</span>
                               <button
                                 type="button"
-                                onClick={() =>
+                                onClick={() => {
+                                  setManualRarityIds((prev) => new Set(prev).add(def.id));
                                   updateCounterDef(def.id, {
                                     rarity: def.rarity === 'strong' ? 'normal' : 'strong',
-                                  })
-                                }
+                                  });
+                                }}
                                 className={`inline-flex items-center gap-1 rounded-[5px] border px-2 py-0.5 text-[11px] font-semibold ${
                                   def.rarity === 'strong'
                                     ? 'border-brass bg-brass/20 text-brass'
@@ -640,7 +803,10 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                                   <button
                                     key={ic.id}
                                     type="button"
-                                    onClick={() => updateCounterDef(def.id, { icon: ic.id })}
+                                    onClick={() => {
+                                      setManualIconIds((prev) => new Set(prev).add(def.id));
+                                      updateCounterDef(def.id, { icon: ic.id });
+                                    }}
                                     className={`flex flex-col items-center gap-0.5 rounded-[6px] border py-1 text-[10px] ${
                                       selected
                                         ? 'border-brass bg-brass/15 text-brass'
@@ -811,6 +977,73 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               onChange={(e) => setMachineMemo(e.target.value)}
               placeholder="例：天井G数、リセット恩恵、設定判別で見るポイントなど"
               className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            />
+          </div>
+        </div>
+      </BottomSheet>
+
+      {/* ノリ打ちメンバー追加・編集シート */}
+      <BottomSheet
+        open={memberSheetOpen}
+        onClose={() => setMemberSheetOpen(false)}
+        title={editingMember ? 'メンバーを編集' : 'メンバーを追加'}
+        subtitle="ノリ打ち精算で1タップ選択でき、メンバー別の相性分析に集計されます"
+        footer={
+          <div className="flex gap-2.5">
+            {editingMember &&
+              (confirmDeleteMemberId === editingMember.id ? (
+                <button
+                  type="button"
+                  onClick={() => void handleDeleteMember(editingMember)}
+                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-obsidian"
+                >
+                  本当に削除
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteMemberId(editingMember.id)}
+                  aria-label="メンバーを削除"
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-panel text-crimson active:bg-panel-raised"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              ))}
+            <button
+              type="button"
+              onClick={() => void handleSaveMember()}
+              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-obsidian active:bg-brass-pressed"
+            >
+              {editingMember ? '変更を保存' : 'メンバーを保存'}
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="member-name" className="block text-[13px] font-medium text-pewter">
+              メンバー名
+            </label>
+            <input
+              id="member-name"
+              type="text"
+              value={memberName}
+              onChange={(e) => setMemberName(e.target.value)}
+              placeholder="例：たかし、Aくん"
+              className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            />
+          </div>
+          <div>
+            <label htmlFor="member-memo" className="block text-[13px] font-medium text-pewter">
+              メモ（任意）
+            </label>
+            <textarea
+              id="member-memo"
+              rows={2}
+              value={memberMemo}
+              onChange={(e) => setMemberMemo(e.target.value)}
+              placeholder="例：PayPay精算、よく行く店など"
+              className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </div>
         </div>

@@ -1,4 +1,4 @@
-import type { DayGroupSettlement, PlayStyle, SessionRecord } from '../../db/types';
+import type { DayGroupSettlement, MemberPreset, PlayStyle, SessionRecord } from '../../db/types';
 import {
   getMonthPrefix,
   groupSessionsByEffectiveDay,
@@ -733,4 +733,415 @@ export function formatAxisYen(amount: number): string {
     return `${sign}${text}k`;
   }
   return `${sign}${Math.round(abs)}`;
+}
+
+export interface ProfitRangeBucket {
+  key: string;
+  label: string;
+  tone: 'jade' | 'crimson' | 'neutral';
+  count: number;
+  ratio: number; // 0..100
+}
+
+export function buildProfitDistribution(
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): ProfitRangeBucket[] {
+  const defs: {
+    key: string;
+    label: string;
+    tone: 'jade' | 'crimson' | 'neutral';
+    match: (p: number) => boolean;
+  }[] = [
+    { key: 'p50', label: '+5万以上', tone: 'jade', match: (p) => p >= 50000 },
+    { key: 'p20', label: '+2万〜+5万', tone: 'jade', match: (p) => p >= 20000 && p < 50000 },
+    { key: 'p0', label: '0〜+2万', tone: 'jade', match: (p) => p >= 0 && p < 20000 },
+    { key: 'm20', label: '-2万〜0', tone: 'crimson', match: (p) => p > -20000 && p < 0 },
+    { key: 'm50', label: '-5万〜-2万', tone: 'crimson', match: (p) => p > -50000 && p <= -20000 },
+    { key: 'm50plus', label: '-5万以下', tone: 'crimson', match: (p) => p <= -50000 },
+  ];
+
+  const counts = defs.map(() => 0);
+  for (const s of sessions) {
+    const p = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    const idx = defs.findIndex((d) => d.match(p));
+    if (idx >= 0) counts[idx] += 1;
+  }
+  const total = sessions.length;
+  return defs.map((d, idx) => ({
+    key: d.key,
+    label: d.label,
+    tone: d.tone,
+    count: counts[idx],
+    ratio: total > 0 ? Math.round((counts[idx] / total) * 100) : 0,
+  }));
+}
+
+export interface InvestmentBandStat {
+  key: string;
+  label: string;
+  count: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  winRate: number;
+  totalProfit: number;
+  avgProfit: number;
+}
+
+export function buildInvestmentBandStats(
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): InvestmentBandStat[] {
+  const bands: { key: string; label: string; match: (inv: number) => boolean }[] = [
+    { key: 'u10', label: '〜1万円', match: (inv) => inv <= 10000 },
+    { key: 'u30', label: '1〜3万円', match: (inv) => inv > 10000 && inv <= 30000 },
+    { key: 'u50', label: '3〜5万円', match: (inv) => inv > 30000 && inv <= 50000 },
+    { key: 'o50', label: '5万円超', match: (inv) => inv > 50000 },
+  ];
+
+  const stats: InvestmentBandStat[] = bands.map((b) => ({
+    key: b.key,
+    label: b.label,
+    count: 0,
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    winRate: 0,
+    totalProfit: 0,
+    avgProfit: 0,
+  }));
+
+  for (const s of sessions) {
+    const idx = bands.findIndex((b) => b.match(s.myInvestment));
+    if (idx < 0) continue;
+    const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    const item = stats[idx];
+    item.count += 1;
+    item.totalProfit += sp;
+    if (sp > 0) item.wins += 1;
+    else if (sp < 0) item.losses += 1;
+    else item.draws += 1;
+  }
+
+  for (const item of stats) {
+    item.winRate = item.count > 0 ? Math.round((item.wins / item.count) * 100) : 0;
+    item.avgProfit = item.count > 0 ? Math.round(item.totalProfit / item.count) : 0;
+  }
+  return stats;
+}
+
+export interface StreakAndDrawdownStats {
+  maxDayWinStreak: number;
+  maxDayLossStreak: number;
+  currentDayStreak: { type: 'win' | 'loss' | 'none'; count: number };
+  maxSessionWinStreak: number;
+  maxSessionLossStreak: number;
+  maxDrawdown: number; // ピークからの最大下落幅（0以下の負数）
+}
+
+export function calcStreakAndDrawdown(
+  days: EffectiveDayResult[],
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): StreakAndDrawdownStats {
+  const sortedDays = [...days].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  let maxDayWinStreak = 0;
+  let maxDayLossStreak = 0;
+  let curDayWin = 0;
+  let curDayLoss = 0;
+
+  let cumulative = 0;
+  let peak = 0;
+  let maxDrawdown = 0;
+
+  for (const d of sortedDays) {
+    const p = getDayMetricsForBasis(d, basis).profit;
+    cumulative += p;
+    if (cumulative > peak) peak = cumulative;
+    const dd = cumulative - peak;
+    if (dd < maxDrawdown) maxDrawdown = dd;
+
+    if (p > 0) {
+      curDayWin += 1;
+      curDayLoss = 0;
+      if (curDayWin > maxDayWinStreak) maxDayWinStreak = curDayWin;
+    } else if (p < 0) {
+      curDayLoss += 1;
+      curDayWin = 0;
+      if (curDayLoss > maxDayLossStreak) maxDayLossStreak = curDayLoss;
+    } else {
+      curDayWin = 0;
+      curDayLoss = 0;
+    }
+  }
+
+  const currentDayStreak: StreakAndDrawdownStats['currentDayStreak'] =
+    curDayWin > 0
+      ? { type: 'win', count: curDayWin }
+      : curDayLoss > 0
+        ? { type: 'loss', count: curDayLoss }
+        : { type: 'none', count: 0 };
+
+  const sortedSessions = [...sessions].sort(
+    (a, b) => a.dateKey.localeCompare(b.dateKey) || a.startedAt - b.startedAt
+  );
+  let maxSessionWinStreak = 0;
+  let maxSessionLossStreak = 0;
+  let curSW = 0;
+  let curSL = 0;
+  for (const s of sortedSessions) {
+    const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    if (sp > 0) {
+      curSW += 1;
+      curSL = 0;
+      if (curSW > maxSessionWinStreak) maxSessionWinStreak = curSW;
+    } else if (sp < 0) {
+      curSL += 1;
+      curSW = 0;
+      if (curSL > maxSessionLossStreak) maxSessionLossStreak = curSL;
+    } else {
+      curSW = 0;
+      curSL = 0;
+    }
+  }
+
+  return {
+    maxDayWinStreak,
+    maxDayLossStreak,
+    currentDayStreak,
+    maxSessionWinStreak,
+    maxSessionLossStreak,
+    maxDrawdown,
+  };
+}
+
+export interface GroupAffinityMemberStat {
+  key: string;
+  memberId?: string;
+  name: string;
+  isPreset: boolean;
+  days: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  winRate: number;
+  totalFinalProfit: number; // このメンバーと組んだ日の自分の最終取り分合計
+  avgFinalProfit: number;
+  totalMemberOwnProfit: number; // 相手側の台収支合計
+  avgMemberOwnProfit: number;
+  totalTransfer: number; // このメンバーと組んだ日の自分の精算差額合計
+}
+
+export interface GroupAffinitySummary {
+  groupDaysCount: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  winRate: number;
+  totalFinalProfit: number;
+  totalRawProfit: number;
+  totalReceived: number; // 精算受取の累計（正）
+  totalPaid: number; // 精算支払の累計（正の金額）
+  netTransfer: number; // 差引（+受取超過 / -支払超過）
+  members: GroupAffinityMemberStat[];
+}
+
+export function buildGroupAffinityAnalytics(
+  days: EffectiveDayResult[],
+  memberPresets: MemberPreset[] = []
+): GroupAffinitySummary {
+  const presetById = new Map(memberPresets.map((m) => [m.id, m]));
+  const presetByLowerName = new Map(memberPresets.map((m) => [m.name.trim().toLowerCase(), m]));
+
+  const groupDays = days.filter((d) => d.isGroupDay);
+  let wins = 0;
+  let losses = 0;
+  let draws = 0;
+  let totalFinalProfit = 0;
+  let totalRawProfit = 0;
+  let totalReceived = 0;
+  let totalPaid = 0;
+
+  const memberMap = new Map<string, GroupAffinityMemberStat>();
+
+  for (const d of groupDays) {
+    totalFinalProfit += d.finalProfit;
+    totalRawProfit += d.rawProfit;
+    if (d.transferAmount > 0) totalReceived += d.transferAmount;
+    else if (d.transferAmount < 0) totalPaid += Math.abs(d.transferAmount);
+
+    if (d.finalProfit > 0) wins += 1;
+    else if (d.finalProfit < 0) losses += 1;
+    else draws += 1;
+
+    // 当日のメンバー一覧（日単位精算または旧台単位詳細精算）
+    const dayMembers = d.daySettlement?.mode === 'detailed'
+      ? d.daySettlement.members
+      : d.playSessions.flatMap((s) =>
+          s.groupSettlement?.mode === 'detailed' ? s.groupSettlement.members : []
+        );
+
+    const seenInDay = new Set<string>();
+    for (const m of dayMembers) {
+      const trimmed = m.name.trim();
+      if (!trimmed) continue;
+      const preset =
+        (m.memberId ? presetById.get(m.memberId) : undefined) ??
+        presetByLowerName.get(trimmed.toLowerCase());
+      const key = preset ? `id:${preset.id}` : `name:${trimmed.toLowerCase()}`;
+      if (seenInDay.has(key)) continue;
+      seenInDay.add(key);
+
+      let agg = memberMap.get(key);
+      if (!agg) {
+        agg = {
+          key,
+          memberId: preset?.id,
+          name: preset ? preset.name : trimmed,
+          isPreset: Boolean(preset),
+          days: 0,
+          wins: 0,
+          losses: 0,
+          draws: 0,
+          winRate: 0,
+          totalFinalProfit: 0,
+          avgFinalProfit: 0,
+          totalMemberOwnProfit: 0,
+          avgMemberOwnProfit: 0,
+          totalTransfer: 0,
+        };
+        memberMap.set(key, agg);
+      }
+
+      agg.days += 1;
+      agg.totalFinalProfit += d.finalProfit;
+      agg.totalMemberOwnProfit += m.netProfit;
+      agg.totalTransfer += d.transferAmount;
+      if (d.finalProfit > 0) agg.wins += 1;
+      else if (d.finalProfit < 0) agg.losses += 1;
+      else agg.draws += 1;
+    }
+  }
+
+  const members = Array.from(memberMap.values())
+    .map((m) => ({
+      ...m,
+      winRate: m.days > 0 ? Math.round((m.wins / m.days) * 100) : 0,
+      avgFinalProfit: m.days > 0 ? Math.round(m.totalFinalProfit / m.days) : 0,
+      avgMemberOwnProfit: m.days > 0 ? Math.round(m.totalMemberOwnProfit / m.days) : 0,
+    }))
+    .sort((a, b) => b.totalFinalProfit - a.totalFinalProfit || b.days - a.days);
+
+  return {
+    groupDaysCount: groupDays.length,
+    wins,
+    losses,
+    draws,
+    winRate: groupDays.length > 0 ? Math.round((wins / groupDays.length) * 100) : 0,
+    totalFinalProfit,
+    totalRawProfit,
+    totalReceived,
+    totalPaid,
+    netTransfer: totalReceived - totalPaid,
+    members,
+  };
+}
+
+export interface DayExtremeRecord {
+  dateKey: string;
+  profit: number;
+  playCount: number;
+}
+
+export interface SessionExtremeRecord {
+  session: SessionRecord;
+  dateKey: string;
+  profit: number;
+  machineName: string;
+  hallName: string;
+}
+
+export interface BestWorstRecords {
+  bestDayWin: DayExtremeRecord | null;
+  worstDayLoss: DayExtremeRecord | null;
+  bestSessionWin: SessionExtremeRecord | null;
+  worstSessionLoss: SessionExtremeRecord | null;
+}
+
+/**
+ * 1台単位の最高勝ち（> 0）と最大負け（< 0）を算出する（機種別・店舗別ドリルダウン兼用）
+ */
+export function calcSessionBestWorst(
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): {
+  bestSessionWin: SessionExtremeRecord | null;
+  worstSessionLoss: SessionExtremeRecord | null;
+} {
+  let bestSessionWin: SessionExtremeRecord | null = null;
+  let worstSessionLoss: SessionExtremeRecord | null = null;
+
+  for (const s of sessions) {
+    const p = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    if (p > 0 && (!bestSessionWin || p > bestSessionWin.profit)) {
+      bestSessionWin = {
+        session: s,
+        dateKey: s.dateKey,
+        profit: p,
+        machineName: s.machineName,
+        hallName: s.hallSnapshot.name || '店舗未設定',
+      };
+    }
+    if (p < 0 && (!worstSessionLoss || p < worstSessionLoss.profit)) {
+      worstSessionLoss = {
+        session: s,
+        dateKey: s.dateKey,
+        profit: p,
+        machineName: s.machineName,
+        hallName: s.hallSnapshot.name || '店舗未設定',
+      };
+    }
+  }
+
+  return { bestSessionWin, worstSessionLoss };
+}
+
+/**
+ * 1日単位・1台単位の最高勝ち額（> 0）と最大負け額（< 0）を算出する
+ */
+export function calcBestWorstRecords(
+  days: EffectiveDayResult[],
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): BestWorstRecords {
+  let bestDayWin: DayExtremeRecord | null = null;
+  let worstDayLoss: DayExtremeRecord | null = null;
+
+  for (const d of days) {
+    const p = getDayMetricsForBasis(d, basis).profit;
+    if (p > 0 && (!bestDayWin || p > bestDayWin.profit)) {
+      bestDayWin = {
+        dateKey: d.dateKey,
+        profit: p,
+        playCount: d.playCount,
+      };
+    }
+    if (p < 0 && (!worstDayLoss || p < worstDayLoss.profit)) {
+      worstDayLoss = {
+        dateKey: d.dateKey,
+        profit: p,
+        playCount: d.playCount,
+      };
+    }
+  }
+
+  const { bestSessionWin, worstSessionLoss } = calcSessionBestWorst(sessions, basis);
+
+  return {
+    bestDayWin,
+    worstDayLoss,
+    bestSessionWin,
+    worstSessionLoss,
+  };
 }

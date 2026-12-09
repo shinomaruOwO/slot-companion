@@ -1,12 +1,16 @@
 import { useMemo } from 'react';
 import { formatCompactCalendarYen, toDateKey } from '../session/calculations';
+import type { DaySettingBadge } from '../session/settingTags';
 
 interface MonthCalendarProps {
   year: number;
   monthIndex: number;
   selectedDateKey: string;
   todayDateKey: string;
-  dailyTotals: Map<string, { profit: number; count: number; isGroup?: boolean }>;
+  dailyTotals: Map<
+    string,
+    { profit: number; count: number; isGroup?: boolean; settingBadge?: DaySettingBadge | null }
+  >;
   onSelectDate: (dateKey: string) => void;
 }
 
@@ -110,13 +114,22 @@ export function MonthCalendar({
                     aria-label="今日"
                   />
                 )}
-                {stat?.isGroup && (
+                {stat?.settingBadge ? (
                   <span
-                    className="rounded-[3px] bg-brass/20 px-1 text-[8px] font-bold leading-tight text-brass"
-                    title="ノリ打ち日"
+                    className={`rounded-[3px] px-1 font-num text-[8px] font-bold leading-tight ${stat.settingBadge.calendarClass}`}
+                    title={stat.settingBadge.title}
                   >
-                    ノリ
+                    {stat.settingBadge.compactLabel}
                   </span>
+                ) : (
+                  stat?.isGroup && (
+                    <span
+                      className="rounded-[3px] bg-brass/20 px-1 text-[8px] font-bold leading-tight text-brass"
+                      title="ノリ打ち日"
+                    >
+                      ノリ
+                    </span>
+                  )
                 )}
               </div>
 

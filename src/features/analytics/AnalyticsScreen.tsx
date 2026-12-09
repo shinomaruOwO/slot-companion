@@ -3,16 +3,22 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { GitCompareArrows, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
+import { useTodayDate } from '../../components/useTodayDateKey';
 import { getMonthPrefix } from '../session/calculations';
 import { SessionDetailModal } from '../session/SessionDetailModal';
 import {
   buildCumulativeSeriesFromDays,
   buildDailyBucketsFromDays,
+  buildGroupAffinityAnalytics,
   buildHallBreakdown,
+  buildInvestmentBandStats,
   buildMachineBreakdown,
   buildMonthlyBucketsFromDays,
+  buildProfitDistribution,
   buildWeekdayBreakdownFromDays,
   calcAnalyticsSummaryFromDays,
+  calcBestWorstRecords,
+  calcStreakAndDrawdown,
   filterEffectiveDays,
   flattenPlaySessions,
   formatMonthKey,
@@ -30,6 +36,8 @@ import {
 import { AnalyticsHeader } from './AnalyticsHeader';
 import { AnalyticsSummaryCard } from './AnalyticsSummaryCard';
 import { BreakdownList, DailyTable, MonthlyTable } from './AnalyticsBreakdowns';
+import { AnalyticsTrendsPanel } from './AnalyticsTrendsPanel';
+import { GroupAffinityPanel } from './GroupAffinityPanel';
 import {
   BreakdownDrilldownSheet,
   type DrilldownTarget,
@@ -40,25 +48,28 @@ import { MonthlyBarChart } from './MonthlyBarChart';
 import { DailyBarChart } from './DailyBarChart';
 
 type ChartMode = 'slump' | 'bar';
-type BreakdownTab = 'period' | 'machine' | 'hall' | 'weekday';
+type BreakdownTab = 'period' | 'machine' | 'hall' | 'weekday' | 'trends' | 'group';
 type SortKey = 'profit' | 'count';
 type PickerTarget = null | 'single_month' | 'range_start' | 'range_end';
 
 interface AnalyticsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   jumpToMonthRequest?: { monthKey: string; nonce: number } | null;
+  onJumpToDate?: (dateKey: string) => void;
 }
 
-export function AnalyticsScreen({ onNotify, jumpToMonthRequest }: AnalyticsScreenProps) {
-  const now = useMemo(() => new Date(), []);
+export function AnalyticsScreen({
+  onNotify,
+  jumpToMonthRequest,
+  onJumpToDate,
+}: AnalyticsScreenProps) {
+  const { today: now } = useTodayDate();
   const currentYear = now.getFullYear();
-  const currentMonthKey = useMemo(
-    () => getMonthPrefix(now.getFullYear(), now.getMonth()),
-    [now]
-  );
+  const currentMonthKey = getMonthPrefix(now.getFullYear(), now.getMonth());
 
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
   const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
+  const allMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
 
   const [scope, setScope] = useState<AnalyticsScope>('month');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(currentMonthKey);
@@ -180,6 +191,38 @@ export function AnalyticsScreen({ onNotify, jumpToMonthRequest }: AnalyticsScree
     () => buildWeekdayBreakdownFromDays(filteredDays, profitBasis),
     [filteredDays, profitBasis]
   );
+
+  const bestWorst = useMemo(
+    () => calcBestWorstRecords(filteredDays, filteredPlaySessions, profitBasis),
+    [filteredDays, filteredPlaySessions, profitBasis]
+  );
+
+  const streaks = useMemo(
+    () => calcStreakAndDrawdown(filteredDays, filteredPlaySessions, profitBasis),
+    [filteredDays, filteredPlaySessions, profitBasis]
+  );
+
+  const profitDist = useMemo(
+    () => buildProfitDistribution(filteredPlaySessions, profitBasis),
+    [filteredPlaySessions, profitBasis]
+  );
+
+  const investmentBands = useMemo(
+    () => buildInvestmentBandStats(filteredPlaySessions, profitBasis),
+    [filteredPlaySessions, profitBasis]
+  );
+
+  // ノリ相性は精算のみ日も含めて集計するため、期間スコープ内の全ノリ日を対象にする
+  const groupAffinity = useMemo(() => {
+    const scopedAllDays = filterEffectiveDays(
+      allSessions,
+      allSettlements,
+      scopeParams,
+      'all',
+      'settled'
+    );
+    return buildGroupAffinityAnalytics(scopedAllDays, allMembers);
+  }, [allSessions, allSettlements, scopeParams, allMembers]);
 
   const drilldownSessions = useMemo(() => {
     if (!drilldown) return [];
@@ -402,6 +445,9 @@ export function AnalyticsScreen({ onNotify, jumpToMonthRequest }: AnalyticsScree
             {(breakdownTab === 'machine' || breakdownTab === 'hall') && (
               <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで詳細）</span>
             )}
+            {breakdownTab === 'period' && scope === 'month' && onJumpToDate && (
+              <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで当日へ）</span>
+            )}
             {breakdownTab === 'period' && scope !== 'month' && (
               <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで月別へ）</span>
             )}
@@ -434,14 +480,16 @@ export function AnalyticsScreen({ onNotify, jumpToMonthRequest }: AnalyticsScree
           )}
         </div>
 
-        {/* 4タブ */}
-        <div className="grid grid-cols-4 border-y border-hairline bg-panel">
+        {/* 6タブ */}
+        <div className="grid grid-cols-6 border-y border-hairline bg-panel">
           {(
             [
               ['period', scope === 'month' ? '日別' : '月別'],
-              ['machine', '機種別'],
-              ['hall', '店舗別'],
-              ['weekday', '曜日別'],
+              ['machine', '機種'],
+              ['hall', '店舗'],
+              ['weekday', '曜日'],
+              ['trends', '傾向'],
+              ['group', 'ノリ'],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -461,7 +509,7 @@ export function AnalyticsScreen({ onNotify, jumpToMonthRequest }: AnalyticsScree
 
         {breakdownTab === 'period' &&
           (scope === 'month' ? (
-            <DailyTable buckets={[...dailyBuckets].reverse()} />
+            <DailyTable buckets={[...dailyBuckets].reverse()} onSelectDate={onJumpToDate} />
           ) : (
             <MonthlyTable
               buckets={
@@ -496,6 +544,18 @@ export function AnalyticsScreen({ onNotify, jumpToMonthRequest }: AnalyticsScree
             showZeroRows
           />
         )}
+        {breakdownTab === 'trends' && (
+          <AnalyticsTrendsPanel
+            bestWorst={bestWorst}
+            streaks={streaks}
+            profitDist={profitDist}
+            investmentBands={investmentBands}
+            sessionCount={filteredPlaySessions.length}
+            onSelectDate={onJumpToDate}
+            onSelectSession={(s) => setSelectedSessionId(s.id)}
+          />
+        )}
+        {breakdownTab === 'group' && <GroupAffinityPanel affinity={groupAffinity} />}
       </section>
 
       <MonthPickerSheet
