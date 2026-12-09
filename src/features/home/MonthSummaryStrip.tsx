@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { BarChart3, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { formatYen, type MonthSummary } from '../session/calculations';
 
@@ -10,6 +10,8 @@ interface MonthSummaryStripProps {
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onJumpToday: () => void;
+  onOpenMonthPicker: () => void;
+  onOpenAnalyticsForMonth: () => void;
 }
 
 export function MonthSummaryStrip({
@@ -20,12 +22,18 @@ export function MonthSummaryStrip({
   onPrevMonth,
   onNextMonth,
   onJumpToday,
+  onOpenMonthPicker,
+  onOpenAnalyticsForMonth,
 }: MonthSummaryStripProps) {
+  const summaryHeading = isCurrentMonth
+    ? '今月の合計収支'
+    : `${monthIndex + 1}月の合計収支`;
+
   return (
     <section className="border-b border-hairline bg-panel">
       {/* 年月ナビ */}
-      <div className="flex items-center justify-between border-b border-hairline px-3 py-2">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between gap-1 border-b border-hairline px-2.5 py-2">
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
             onClick={onPrevMonth}
@@ -34,9 +42,17 @@ export function MonthSummaryStrip({
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <h1 className="min-w-[104px] text-center font-num text-[19px] font-semibold tracking-tight text-chalk">
-            {year}年{monthIndex + 1}月
-          </h1>
+          <button
+            type="button"
+            onClick={onOpenMonthPicker}
+            aria-label="年月を選択"
+            className="inline-flex h-9 items-center gap-1 rounded-[7px] px-2 font-num text-[18px] font-semibold tracking-tight text-chalk active:bg-panel-raised"
+          >
+            <span>
+              {year}年{monthIndex + 1}月
+            </span>
+            <ChevronDown className="h-4 w-4 text-brass" />
+          </button>
           <button
             type="button"
             onClick={onNextMonth}
@@ -47,21 +63,32 @@ export function MonthSummaryStrip({
           </button>
         </div>
 
-        {!isCurrentMonth && (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {!isCurrentMonth && (
+            <button
+              type="button"
+              onClick={onJumpToday}
+              className="h-8 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised"
+            >
+              今月へ
+            </button>
+          )}
           <button
             type="button"
-            onClick={onJumpToday}
-            className="h-8 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised"
+            onClick={onOpenAnalyticsForMonth}
+            aria-label={`${monthIndex + 1}月のデータ分析を開く`}
+            className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-medium text-chalk active:border-brass active:text-brass"
           >
-            今月へ
+            <BarChart3 className="h-3.5 w-3.5 text-brass" />
+            <span>分析</span>
           </button>
-        )}
+        </div>
       </div>
 
-      {/* 今月の合計収支・勝率 */}
+      {/* 合計収支・勝率 */}
       <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2.5">
         <div>
-          <div className="text-[11px] font-medium text-pewter">今月の合計収支</div>
+          <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
           <AmountText
             amount={summary.totalProfit}
             className="mt-0.5 block text-[34px] font-bold leading-none tracking-tight"

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
 import { ensureInitialPresets } from '../db/seed';
@@ -6,14 +6,34 @@ import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
 import { toDateKey } from '../features/session/calculations';
 import { HomeScreen } from '../features/home/HomeScreen';
-import { AnalyticsScreen } from '../features/analytics/AnalyticsScreen';
-import { HallPresetsScreen } from '../features/halls/HallPresetsScreen';
-import { SettingsScreen } from '../features/settings/SettingsScreen';
 import { StartSessionSheet } from '../features/session/StartSessionSheet';
-import { ActiveSessionScreen } from '../features/session/ActiveSessionScreen';
 import { FinishSessionSheet, type FinishNextAction } from '../features/session/FinishSessionSheet';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { Toast, type ToastMessage } from '../components/Toast';
+
+// 初回表示（ホーム画面）以外の画面を遅延読み込みして初期バンドルを軽量化
+const AnalyticsScreen = lazy(() =>
+  import('../features/analytics/AnalyticsScreen').then((m) => ({ default: m.AnalyticsScreen }))
+);
+const HallPresetsScreen = lazy(() =>
+  import('../features/halls/HallPresetsScreen').then((m) => ({ default: m.HallPresetsScreen }))
+);
+const SettingsScreen = lazy(() =>
+  import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen }))
+);
+const ActiveSessionScreen = lazy(() =>
+  import('../features/session/ActiveSessionScreen').then((m) => ({
+    default: m.ActiveSessionScreen,
+  }))
+);
+
+function ScreenLoadingFallback() {
+  return (
+    <div className="flex min-h-0 flex-1 items-center justify-center bg-obsidian text-[12px] text-pewter">
+      読み込み中…
+    </div>
+  );
+}
 
 export function App() {
   const [route, setRoute] = useState<NavRoute>('home');
@@ -24,6 +44,11 @@ export function App() {
   const [activeMinimized, setActiveMinimized] = useState(false);
   const [groupSettleRequest, setGroupSettleRequest] = useState<{
     dateKey: string;
+    nonce: number;
+  } | null>(null);
+  const [homeResetNonce, setHomeResetNonce] = useState(0);
+  const [analyticsJumpRequest, setAnalyticsJumpRequest] = useState<{
+    monthKey: string;
     nonce: number;
   } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -74,10 +99,7 @@ export function App() {
     (daysSinceBackup === null || daysSinceBackup >= reminderDays);
 
   const activeSession =
-    useLiveQuery(
-      () => db.sessions.where('status').equals('active').first(),
-      []
-    ) ?? null;
+    useLiveQuery(() => db.sessions.where('status').equals('active').first(), []) ?? null;
 
   const showActiveFullscreen = Boolean(activeSession) && !activeMinimized;
 
@@ -107,6 +129,19 @@ export function App() {
     }
   };
 
+  const handleNavigate = (nextRoute: NavRoute) => {
+    if (nextRoute === 'home' && route === 'home') {
+      setHomeResetNonce((n) => n + 1);
+      return;
+    }
+    setRoute(nextRoute);
+  };
+
+  const handleOpenAnalyticsForMonth = (monthKey: string) => {
+    setAnalyticsJumpRequest({ monthKey, nonce: Date.now() });
+    setRoute('analytics');
+  };
+
   const topSafeBgClass = route === 'home' || route === 'analytics' ? 'bg-panel' : 'bg-obsidian';
 
   return (
@@ -114,12 +149,14 @@ export function App() {
       <Toast toast={toast} onDismiss={() => setToast(null)} />
 
       {showActiveFullscreen && activeSession ? (
-        <ActiveSessionScreen
-          session={activeSession}
-          onMinimize={() => setActiveMinimized(true)}
-          onOpenFinish={() => setFinishSheetOpen(true)}
-          onNotify={notify}
-        />
+        <Suspense fallback={<ScreenLoadingFallback />}>
+          <ActiveSessionScreen
+            session={activeSession}
+            onMinimize={() => setActiveMinimized(true)}
+            onOpenFinish={() => setFinishSheetOpen(true)}
+            onNotify={notify}
+          />
+        </Suspense>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
@@ -158,18 +195,27 @@ export function App() {
                 selectedDateKey={selectedDateKey}
                 onSelectDateKey={setSelectedDateKey}
                 openGroupSettlementRequest={groupSettleRequest}
+                resetToTodayNonce={homeResetNonce}
+                onOpenAnalyticsForMonth={handleOpenAnalyticsForMonth}
                 onNotify={notify}
               />
             )}
-            {route === 'analytics' && <AnalyticsScreen onNotify={notify} />}
-            {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
-            {route === 'settings' && <SettingsScreen onNotify={notify} />}
+            <Suspense fallback={<ScreenLoadingFallback />}>
+              {route === 'analytics' && (
+                <AnalyticsScreen
+                  onNotify={notify}
+                  jumpToMonthRequest={analyticsJumpRequest}
+                />
+              )}
+              {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
+              {route === 'settings' && <SettingsScreen onNotify={notify} />}
+            </Suspense>
           </div>
 
           <BottomNav
             route={route}
             activeSession={activeSession}
-            onNavigate={setRoute}
+            onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
           />
         </div>

@@ -5,11 +5,22 @@ import {
   type EffectiveDayResult,
 } from '../session/calculations';
 
-export type AnalyticsScope = 'this_month' | 'last_month' | 'last_3m' | 'year' | 'all';
+export type AnalyticsScope = 'month' | 'range' | 'year' | 'all';
 export type PlayStyleFilter = 'all' | PlayStyle;
+export type ProfitBasis = 'personal' | 'settled';
+
+export interface AnalyticsScopeParams {
+  scope: AnalyticsScope;
+  selectedMonthKey: string; // YYYY-MM
+  rangeStartMonthKey: string; // YYYY-MM
+  rangeEndMonthKey: string; // YYYY-MM
+  selectedYear: number;
+}
 
 export interface AnalyticsSummary {
   totalProfit: number;
+  personalTotalProfit: number;
+  settledTotalProfit: number;
   totalRawPlayProfit: number;
   totalTransferAmount: number;
   totalInvestment: number;
@@ -27,6 +38,7 @@ export interface AnalyticsSummary {
   dayLosses: number;
   dayDraws: number;
   dayWinRate: number;
+  hasGroupAdjustment: boolean;
   bestSession: { profit: number; dateKey: string; machineName: string } | null;
   worstSession: { profit: number; dateKey: string; machineName: string } | null;
 }
@@ -37,6 +49,8 @@ export interface CumulativePoint {
   dailyProfit: number;
   cumulativeProfit: number;
   sessionCount: number;
+  comparisonDailyProfit?: number;
+  comparisonCumulativeProfit?: number;
 }
 
 export interface MonthlyBucket {
@@ -51,6 +65,18 @@ export interface MonthlyBucket {
   draws: number;
   count: number;
   winRate: number;
+}
+
+export interface DailyBucket {
+  dateKey: string; // YYYY-MM-DD
+  day: number;
+  label: string; // 例: 3日
+  fullLabel: string; // 例: 12/3
+  profit: number;
+  investment: number;
+  recovery: number;
+  playCount: number;
+  isGroupDay: boolean;
 }
 
 export interface BreakdownItem {
@@ -68,7 +94,137 @@ export interface BreakdownItem {
   returnRate: number | null;
 }
 
+export interface MonthPickerStatus {
+  month: number; // 1..12
+  monthKey: string;
+  activeDays: number;
+  profit: number;
+}
+
 const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'] as const;
+
+export function parseMonthKey(monthKey: string): { year: number; month: number } {
+  const [yStr, mStr] = monthKey.split('-');
+  const y = Number.parseInt(yStr ?? '', 10);
+  const m = Number.parseInt(mStr ?? '', 10);
+  const now = new Date();
+  return {
+    year: Number.isFinite(y) && y > 1990 && y < 2200 ? y : now.getFullYear(),
+    month: Number.isFinite(m) && m >= 1 && m <= 12 ? m : now.getMonth() + 1,
+  };
+}
+
+export function formatMonthKey(year: number, month: number): string {
+  return `${year}-${String(month).padStart(2, '0')}`;
+}
+
+export function shiftMonthKey(monthKey: string, deltaMonths: number): string {
+  const { year, month } = parseMonthKey(monthKey);
+  const d = new Date(year, month - 1 + deltaMonths, 1);
+  return getMonthPrefix(d.getFullYear(), d.getMonth());
+}
+
+export function normalizeMonthRange(startKey: string, endKey: string): [string, string] {
+  return startKey <= endKey ? [startKey, endKey] : [endKey, startKey];
+}
+
+export function enumerateMonthKeys(startKey: string, endKey: string, maxMonths = 120): string[] {
+  const [fromKey, toKey] = normalizeMonthRange(startKey, endKey);
+  const from = parseMonthKey(fromKey);
+  const to = parseMonthKey(toKey);
+  const list: string[] = [];
+  let y = from.year;
+  let m = from.month;
+  while ((y < to.year || (y === to.year && m <= to.month)) && list.length < maxMonths) {
+    list.push(formatMonthKey(y, m));
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
+  }
+  return list;
+}
+
+export function formatMonthLabelJa(monthKey: string): string {
+  const { year, month } = parseMonthKey(monthKey);
+  return `${year}年${month}月`;
+}
+
+export function formatScopeTitle(params: AnalyticsScopeParams): string {
+  if (params.scope === 'month') {
+    return formatMonthLabelJa(params.selectedMonthKey);
+  }
+  if (params.scope === 'range') {
+    const [fromKey, toKey] = normalizeMonthRange(
+      params.rangeStartMonthKey,
+      params.rangeEndMonthKey
+    );
+    const from = parseMonthKey(fromKey);
+    const to = parseMonthKey(toKey);
+    if (fromKey === toKey) {
+      return `${from.year}年${from.month}月`;
+    }
+    if (from.year === to.year) {
+      return `${from.year}年${from.month}月〜${to.month}月`;
+    }
+    return `${from.year}年${from.month}月〜${to.year}年${to.month}月`;
+  }
+  if (params.scope === 'year') {
+    return `${params.selectedYear}年`;
+  }
+  return '全期間';
+}
+
+/**
+ * セッション1件の「個人実収支」（ノリ打ち精算による合算・調整を除外した台単体収支）
+ */
+export function getSessionPersonalProfit(s: SessionRecord): number {
+  if (s.groupSettlement) {
+    return s.myRecovery - s.myInvestment;
+  }
+  return s.netProfit;
+}
+
+export function getDayMetricsForBasis(
+  d: EffectiveDayResult,
+  basis: ProfitBasis
+): {
+  profit: number;
+  investment: number;
+  recovery: number;
+  personalProfit: number;
+  settledProfit: number;
+  transferAmount: number;
+} {
+  const personalProfit = d.playSessions.reduce(
+    (sum, s) => sum + getSessionPersonalProfit(s),
+    0
+  );
+  const personalInvestment = d.playSessions.reduce((sum, s) => sum + s.myInvestment, 0);
+  const settledProfit = d.finalProfit;
+  const transferAmount = settledProfit - personalProfit;
+
+  if (basis === 'personal') {
+    return {
+      profit: personalProfit,
+      investment: personalInvestment,
+      recovery: personalInvestment + personalProfit,
+      personalProfit,
+      settledProfit,
+      transferAmount,
+    };
+  }
+
+  return {
+    profit: settledProfit,
+    investment: d.totalInvestment,
+    recovery: d.finalRecovery,
+    personalProfit,
+    settledProfit,
+    transferAmount,
+  };
+}
 
 export function getAvailableYears(
   sessions: SessionRecord[],
@@ -88,46 +244,42 @@ export function getAvailableYears(
   return Array.from(years).sort((a, b) => b - a);
 }
 
-function getScopeDatePredicate(
-  scope: AnalyticsScope,
-  selectedYear: number,
-  now: Date
-): (dateKey: string) => boolean {
-  if (scope === 'all') return () => true;
-  if (scope === 'year') {
-    const prefix = `${selectedYear}-`;
+function getScopeDatePredicate(params: AnalyticsScopeParams): (dateKey: string) => boolean {
+  if (params.scope === 'all') return () => true;
+  if (params.scope === 'year') {
+    const prefix = `${params.selectedYear}-`;
     return (dateKey) => dateKey.startsWith(prefix);
   }
-  if (scope === 'this_month') {
-    const prefix = getMonthPrefix(now.getFullYear(), now.getMonth());
+  if (params.scope === 'month') {
+    const prefix = `${params.selectedMonthKey}-`;
     return (dateKey) => dateKey.startsWith(prefix);
   }
-  if (scope === 'last_month') {
-    const last = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const prefix = getMonthPrefix(last.getFullYear(), last.getMonth());
-    return (dateKey) => dateKey.startsWith(prefix);
-  }
-  // last_3m: 当月を含む直近3ヶ月
-  const start = new Date(now.getFullYear(), now.getMonth() - 2, 1);
-  const startKey = `${getMonthPrefix(start.getFullYear(), start.getMonth())}-01`;
-  return (dateKey) => dateKey >= startKey;
+  // range: 開始月の1日 〜 終了月の31日
+  const [fromKey, toKey] = normalizeMonthRange(
+    params.rangeStartMonthKey,
+    params.rangeEndMonthKey
+  );
+  const startDate = `${fromKey}-01`;
+  const endDate = `${toKey}-31`;
+  return (dateKey) => dateKey >= startDate && dateKey <= endDate;
 }
 
 export function filterEffectiveDays(
   sessions: SessionRecord[],
   settlements: DayGroupSettlement[],
-  scope: AnalyticsScope,
-  year: number,
+  params: AnalyticsScopeParams,
   styleFilter: PlayStyleFilter,
-  now = new Date()
+  basis: ProfitBasis = 'personal'
 ): EffectiveDayResult[] {
   const allDays = groupSessionsByEffectiveDay(sessions, settlements);
-  const inScope = getScopeDatePredicate(scope, year, now);
+  const inScope = getScopeDatePredicate(params);
 
   return allDays.filter((d) => {
     if (!inScope(d.dateKey)) return false;
     if (styleFilter === 'group' && !d.isGroupDay) return false;
     if (styleFilter === 'solo' && d.isGroupDay) return false;
+    // 個人実収支モードでは、台実戦が0件の「精算のみの日」を除外する
+    if (basis === 'personal' && d.playSessions.length === 0) return false;
     return true;
   });
 }
@@ -142,9 +294,13 @@ export function flattenPlaySessions(days: EffectiveDayResult[]): SessionRecord[]
   return list;
 }
 
-export function calcAnalyticsSummaryFromDays(days: EffectiveDayResult[]): AnalyticsSummary {
+export function calcAnalyticsSummaryFromDays(
+  days: EffectiveDayResult[],
+  basis: ProfitBasis = 'personal'
+): AnalyticsSummary {
   let totalProfit = 0;
-  let totalRawPlayProfit = 0;
+  let personalTotalProfit = 0;
+  let settledTotalProfit = 0;
   let totalTransferAmount = 0;
   let totalInvestment = 0;
   let totalRecovery = 0;
@@ -155,36 +311,43 @@ export function calcAnalyticsSummaryFromDays(days: EffectiveDayResult[]): Analyt
   let dayWins = 0;
   let dayLosses = 0;
   let dayDraws = 0;
+  let hasGroupAdjustment = false;
   let bestSession: AnalyticsSummary['bestSession'] = null;
   let worstSession: AnalyticsSummary['worstSession'] = null;
 
   for (const d of days) {
-    totalProfit += d.finalProfit;
-    totalRawPlayProfit += d.rawProfit;
-    totalTransferAmount += d.transferAmount;
-    totalInvestment += d.totalInvestment;
-    totalRecovery += d.finalRecovery;
+    const m = getDayMetricsForBasis(d, basis);
+    totalProfit += m.profit;
+    personalTotalProfit += m.personalProfit;
+    settledTotalProfit += m.settledProfit;
+    totalTransferAmount += m.transferAmount;
+    totalInvestment += m.investment;
+    totalRecovery += m.recovery;
+    if (m.transferAmount !== 0) {
+      hasGroupAdjustment = true;
+    }
 
-    if (d.finalProfit > 0) dayWins += 1;
-    else if (d.finalProfit < 0) dayLosses += 1;
+    if (m.profit > 0) dayWins += 1;
+    else if (m.profit < 0) dayLosses += 1;
     else dayDraws += 1;
 
     for (const s of d.playSessions) {
+      const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
       count += 1;
-      if (s.netProfit > 0) wins += 1;
-      else if (s.netProfit < 0) losses += 1;
+      if (sp > 0) wins += 1;
+      else if (sp < 0) losses += 1;
       else draws += 1;
 
-      if (!bestSession || s.netProfit > bestSession.profit) {
+      if (!bestSession || sp > bestSession.profit) {
         bestSession = {
-          profit: s.netProfit,
+          profit: sp,
           dateKey: s.dateKey,
           machineName: s.machineName,
         };
       }
-      if (!worstSession || s.netProfit < worstSession.profit) {
+      if (!worstSession || sp < worstSession.profit) {
         worstSession = {
-          profit: s.netProfit,
+          profit: sp,
           dateKey: s.dateKey,
           machineName: s.machineName,
         };
@@ -200,12 +363,14 @@ export function calcAnalyticsSummaryFromDays(days: EffectiveDayResult[]): Analyt
 
   return {
     totalProfit,
-    totalRawPlayProfit,
+    personalTotalProfit,
+    settledTotalProfit,
+    totalRawPlayProfit: personalTotalProfit,
     totalTransferAmount,
     totalInvestment,
     totalRecovery,
     returnRate,
-    avgProfitPerSession: count > 0 ? Math.round(totalRawPlayProfit / count) : 0,
+    avgProfitPerSession: count > 0 ? Math.round(personalTotalProfit / count) : 0,
     avgProfitPerDay: activeDays > 0 ? Math.round(totalProfit / activeDays) : 0,
     wins,
     losses,
@@ -217,6 +382,7 @@ export function calcAnalyticsSummaryFromDays(days: EffectiveDayResult[]): Analyt
     dayLosses,
     dayDraws,
     dayWinRate,
+    hasGroupAdjustment,
     bestSession,
     worstSession,
   };
@@ -224,36 +390,62 @@ export function calcAnalyticsSummaryFromDays(days: EffectiveDayResult[]): Analyt
 
 export function buildCumulativeSeriesFromDays(
   days: EffectiveDayResult[],
-  scope: AnalyticsScope
+  scope: AnalyticsScope,
+  basis: ProfitBasis = 'personal',
+  includeComparison = false
 ): CumulativePoint[] {
   const sorted = [...days].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
   let cumulative = 0;
+  let comparisonCumulative = 0;
+  const compareBasis: ProfitBasis = basis === 'personal' ? 'settled' : 'personal';
+
+  const spansMultiYear =
+    sorted.length >= 2 && sorted[0].dateKey.slice(0, 4) !== sorted[sorted.length - 1].dateKey.slice(0, 4);
 
   return sorted.map((d) => {
-    cumulative += d.finalProfit;
+    const primary = getDayMetricsForBasis(d, basis);
+    cumulative += primary.profit;
+
+    let comparisonDailyProfit: number | undefined;
+    let comparisonCumulativeProfit: number | undefined;
+    if (includeComparison) {
+      const secondary = getDayMetricsForBasis(d, compareBasis);
+      comparisonCumulative += secondary.profit;
+      comparisonDailyProfit = secondary.profit;
+      comparisonCumulativeProfit = comparisonCumulative;
+    }
+
     const [y, m, day] = d.dateKey.split('-').map(Number);
-    const label = scope === 'all' ? `${y}/${m}/${day}` : `${m}/${day}`;
+    const label =
+      scope === 'all' || (scope === 'range' && spansMultiYear)
+        ? `${String(y).slice(-2)}/${m}/${day}`
+        : `${m}/${day}`;
+
     return {
       key: d.dateKey,
       label,
-      dailyProfit: d.finalProfit,
+      dailyProfit: primary.profit,
       cumulativeProfit: cumulative,
       sessionCount: d.playCount,
+      comparisonDailyProfit,
+      comparisonCumulativeProfit,
     };
   });
 }
 
 export function buildCumulativeSeriesFromSessions(
-  sessions: SessionRecord[]
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
 ): CumulativePoint[] {
   const byDay = new Map<string, { profit: number; count: number }>();
   for (const s of sessions) {
+    const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
     const prev = byDay.get(s.dateKey);
     if (prev) {
-      prev.profit += s.netProfit;
+      prev.profit += sp;
       prev.count += 1;
     } else {
-      byDay.set(s.dateKey, { profit: s.netProfit, count: 1 });
+      byDay.set(s.dateKey, { profit: sp, count: 1 });
     }
   }
   const sorted = Array.from(byDay.entries()).sort((a, b) => a[0].localeCompare(b[0]));
@@ -273,74 +465,74 @@ export function buildCumulativeSeriesFromSessions(
 
 export function buildMonthlyBucketsFromDays(
   days: EffectiveDayResult[],
-  scope: AnalyticsScope,
-  year: number
+  params: AnalyticsScopeParams,
+  basis: ProfitBasis = 'personal'
 ): MonthlyBucket[] {
-  if (scope === 'year') {
-    const buckets: MonthlyBucket[] = Array.from({ length: 12 }, (_, idx) => {
-      const m = idx + 1;
-      return {
-        month: m,
-        monthKey: `${year}-${String(m).padStart(2, '0')}`,
-        label: `${m}月`,
-        profit: 0,
-        investment: 0,
-        recovery: 0,
-        wins: 0,
-        losses: 0,
-        draws: 0,
-        count: 0,
-        winRate: 0,
-      };
-    });
+  const makeEmptyBucket = (monthKey: string, showYearPrefix: boolean): MonthlyBucket => {
+    const { year, month } = parseMonthKey(monthKey);
+    return {
+      month,
+      monthKey,
+      label: showYearPrefix ? `${String(year).slice(-2)}/${month}` : `${month}月`,
+      profit: 0,
+      investment: 0,
+      recovery: 0,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      count: 0,
+      winRate: 0,
+    };
+  };
 
-    for (const d of days) {
-      const month = Number.parseInt(d.dateKey.slice(5, 7), 10);
-      if (month >= 1 && month <= 12) {
-        const b = buckets[month - 1];
-        b.profit += d.finalProfit;
-        b.investment += d.totalInvestment;
-        b.recovery += d.finalRecovery;
-        b.count += 1;
-        if (d.finalProfit > 0) b.wins += 1;
-        else if (d.finalProfit < 0) b.losses += 1;
-        else b.draws += 1;
-      }
-    }
+  let monthKeys: string[] = [];
+  let showYearPrefix = false;
 
-    for (const b of buckets) {
-      b.winRate = b.count > 0 ? Math.round((b.wins / b.count) * 100) : 0;
-    }
-    return buckets;
+  if (params.scope === 'year') {
+    monthKeys = Array.from({ length: 12 }, (_, idx) =>
+      formatMonthKey(params.selectedYear, idx + 1)
+    );
+    showYearPrefix = false;
+  } else if (params.scope === 'range') {
+    const [fromKey, toKey] = normalizeMonthRange(
+      params.rangeStartMonthKey,
+      params.rangeEndMonthKey
+    );
+    monthKeys = enumerateMonthKeys(fromKey, toKey);
+    showYearPrefix = fromKey.slice(0, 4) !== toKey.slice(0, 4);
+  } else if (params.scope === 'month') {
+    monthKeys = [params.selectedMonthKey];
+    showYearPrefix = false;
+  } else {
+    // all
+    const existingKeys = Array.from(new Set(days.map((d) => d.dateKey.slice(0, 7)))).sort();
+    if (existingKeys.length === 0) return [];
+    const first = existingKeys[0];
+    const last = existingKeys[existingKeys.length - 1];
+    const spanKeys = enumerateMonthKeys(first, last, 25);
+    monthKeys = spanKeys.length <= 24 ? spanKeys : existingKeys;
+    showYearPrefix = first.slice(0, 4) !== last.slice(0, 4);
   }
 
   const map = new Map<string, MonthlyBucket>();
+  for (const mk of monthKeys) {
+    map.set(mk, makeEmptyBucket(mk, showYearPrefix));
+  }
+
   for (const d of days) {
-    const monthKey = d.dateKey.slice(0, 7);
-    const [y, m] = monthKey.split('-').map(Number);
-    let b = map.get(monthKey);
+    const mk = d.dateKey.slice(0, 7);
+    let b = map.get(mk);
     if (!b) {
-      b = {
-        month: m || 1,
-        monthKey,
-        label: scope === 'all' ? `${String(y).slice(-2)}/${m}` : `${m}月`,
-        profit: 0,
-        investment: 0,
-        recovery: 0,
-        wins: 0,
-        losses: 0,
-        draws: 0,
-        count: 0,
-        winRate: 0,
-      };
-      map.set(monthKey, b);
+      b = makeEmptyBucket(mk, showYearPrefix);
+      map.set(mk, b);
     }
-    b.profit += d.finalProfit;
-    b.investment += d.totalInvestment;
-    b.recovery += d.finalRecovery;
+    const m = getDayMetricsForBasis(d, basis);
+    b.profit += m.profit;
+    b.investment += m.investment;
+    b.recovery += m.recovery;
     b.count += 1;
-    if (d.finalProfit > 0) b.wins += 1;
-    else if (d.finalProfit < 0) b.losses += 1;
+    if (m.profit > 0) b.wins += 1;
+    else if (m.profit < 0) b.losses += 1;
     else b.draws += 1;
   }
 
@@ -351,9 +543,75 @@ export function buildMonthlyBucketsFromDays(
   return list;
 }
 
+export function buildDailyBucketsFromDays(
+  days: EffectiveDayResult[],
+  basis: ProfitBasis = 'personal'
+): DailyBucket[] {
+  return [...days]
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+    .map((d) => {
+      const [, month, day] = d.dateKey.split('-').map(Number);
+      const m = getDayMetricsForBasis(d, basis);
+      return {
+        dateKey: d.dateKey,
+        day: day || 1,
+        label: `${day || 1}日`,
+        fullLabel: `${month || 1}/${day || 1}`,
+        profit: m.profit,
+        investment: m.investment,
+        recovery: m.recovery,
+        playCount: d.playCount,
+        isGroupDay: d.isGroupDay,
+      };
+    });
+}
+
+export function getMonthlyStatusByYear(
+  sessions: SessionRecord[],
+  settlements: DayGroupSettlement[],
+  year: number,
+  basis: ProfitBasis = 'settled'
+): MonthPickerStatus[] {
+  const days = filterEffectiveDays(
+    sessions,
+    settlements,
+    {
+      scope: 'year',
+      selectedYear: year,
+      selectedMonthKey: formatMonthKey(year, 1),
+      rangeStartMonthKey: formatMonthKey(year, 1),
+      rangeEndMonthKey: formatMonthKey(year, 12),
+    },
+    'all',
+    basis
+  );
+
+  const list: MonthPickerStatus[] = Array.from({ length: 12 }, (_, idx) => {
+    const m = idx + 1;
+    return {
+      month: m,
+      monthKey: formatMonthKey(year, m),
+      activeDays: 0,
+      profit: 0,
+    };
+  });
+
+  for (const d of days) {
+    const month = Number.parseInt(d.dateKey.slice(5, 7), 10);
+    if (month >= 1 && month <= 12) {
+      const target = list[month - 1];
+      target.activeDays += 1;
+      target.profit += getDayMetricsForBasis(d, basis).profit;
+    }
+  }
+
+  return list;
+}
+
 function buildBreakdown(
   sessions: SessionRecord[],
-  keyFn: (s: SessionRecord) => string
+  keyFn: (s: SessionRecord) => string,
+  basis: ProfitBasis = 'personal'
 ): BreakdownItem[] {
   const map = new Map<string, BreakdownItem>();
 
@@ -377,12 +635,13 @@ function buildBreakdown(
       };
       map.set(label, item);
     }
-    item.profit += s.netProfit;
+    const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    item.profit += sp;
     item.investment += s.myInvestment;
-    item.recovery += s.myInvestment + s.netProfit;
+    item.recovery += s.myInvestment + sp;
     item.count += 1;
-    if (s.netProfit > 0) item.wins += 1;
-    else if (s.netProfit < 0) item.losses += 1;
+    if (sp > 0) item.wins += 1;
+    else if (sp < 0) item.losses += 1;
     else item.draws += 1;
   }
 
@@ -396,15 +655,24 @@ function buildBreakdown(
   return list;
 }
 
-export function buildMachineBreakdown(sessions: SessionRecord[]): BreakdownItem[] {
-  return buildBreakdown(sessions, (s) => s.machineName);
+export function buildMachineBreakdown(
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): BreakdownItem[] {
+  return buildBreakdown(sessions, (s) => s.machineName, basis);
 }
 
-export function buildHallBreakdown(sessions: SessionRecord[]): BreakdownItem[] {
-  return buildBreakdown(sessions, (s) => s.hallSnapshot.name || '店舗未設定');
+export function buildHallBreakdown(
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): BreakdownItem[] {
+  return buildBreakdown(sessions, (s) => s.hallSnapshot.name || '店舗未設定', basis);
 }
 
-export function buildWeekdayBreakdownFromDays(days: EffectiveDayResult[]): BreakdownItem[] {
+export function buildWeekdayBreakdownFromDays(
+  days: EffectiveDayResult[],
+  basis: ProfitBasis = 'personal'
+): BreakdownItem[] {
   const order = [1, 2, 3, 4, 5, 6, 0];
   const buckets = new Map<number, BreakdownItem>();
   for (const dow of order) {
@@ -430,12 +698,13 @@ export function buildWeekdayBreakdownFromDays(days: EffectiveDayResult[]): Break
     const dow = new Date(y, m - 1, day).getDay();
     const item = buckets.get(dow);
     if (!item) continue;
-    item.profit += d.finalProfit;
-    item.investment += d.totalInvestment;
-    item.recovery += d.finalRecovery;
+    const metrics = getDayMetricsForBasis(d, basis);
+    item.profit += metrics.profit;
+    item.investment += metrics.investment;
+    item.recovery += metrics.recovery;
     item.count += 1;
-    if (d.finalProfit > 0) item.wins += 1;
-    else if (d.finalProfit < 0) item.losses += 1;
+    if (metrics.profit > 0) item.wins += 1;
+    else if (metrics.profit < 0) item.losses += 1;
     else item.draws += 1;
   }
 

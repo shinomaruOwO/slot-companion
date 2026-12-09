@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { X } from 'lucide-react';
 
 interface BottomSheetProps {
@@ -18,8 +18,22 @@ export function BottomSheet({
   children,
   footer,
 }: BottomSheetProps) {
+  const [dragY, setDragY] = useState(0);
+  const [dragging, setDragging] = useState(false);
+
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const touchStartRef = useRef<{
+    y: number;
+    x: number;
+    time: number;
+    fromHeader: boolean;
+    locked: 'none' | 'drag' | 'scroll';
+  } | null>(null);
+
   useEffect(() => {
     if (!open) return;
+    setDragY(0);
+    setDragging(false);
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
@@ -34,36 +48,121 @@ export function BottomSheet({
 
   if (!open) return null;
 
+  const beginTouch = (e: TouchEvent<HTMLDivElement>, fromHeader: boolean) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touchStartRef.current = {
+      y: t.clientY,
+      x: t.clientX,
+      time: Date.now(),
+      fromHeader,
+      locked: 'none',
+    };
+  };
+
+  const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    if (!start || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dy = t.clientY - start.y;
+    const dx = t.clientX - start.x;
+
+    if (start.locked === 'none') {
+      if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+      const bodyAtTop = !bodyRef.current || bodyRef.current.scrollTop <= 0;
+      if (dy > 0 && Math.abs(dy) > Math.abs(dx) && (start.fromHeader || bodyAtTop)) {
+        start.locked = 'drag';
+        setDragging(true);
+      } else {
+        start.locked = 'scroll';
+        return;
+      }
+    }
+
+    if (start.locked === 'drag') {
+      const nextY = Math.max(0, dy);
+      setDragY(nextY);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || start.locked !== 'drag') {
+      setDragging(false);
+      setDragY(0);
+      return;
+    }
+
+    const elapsed = Math.max(1, Date.now() - start.time);
+    const velocity = dragY / elapsed; // px/ms
+    const shouldClose = dragY >= 96 || (dragY >= 40 && velocity >= 0.45);
+
+    setDragging(false);
+    setDragY(0);
+    if (shouldClose) {
+      onClose();
+    }
+  };
+
+  const backdropOpacity = Math.max(0.2, 0.72 * (1 - dragY / 360));
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/70"
+      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center"
+      style={{ backgroundColor: `rgba(0, 0, 0, ${backdropOpacity.toFixed(3)})` }}
       role="dialog"
       aria-modal="true"
       aria-label={title}
       onClick={onClose}
     >
       <div
-        className="flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[14px] border-t border-hairline bg-panel text-chalk"
+        className="sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[16px] border-t border-hairline bg-panel text-chalk shadow-2xl"
+        style={{
+          transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
+          transition: dragging ? 'none' : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
         onClick={(e) => e.stopPropagation()}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={handleTouchEnd}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-hairline px-4 pt-3.5 pb-3">
-          <div className="min-w-0">
-            <h2 className="text-[17px] font-semibold tracking-tight text-chalk">{title}</h2>
-            {subtitle && (
-              <p className="mt-0.5 truncate text-[12px] text-pewter">{subtitle}</p>
-            )}
+        {/* ドラッグハンドル＋ヘッダー（下スワイプで閉じる） */}
+        <div
+          onTouchStart={(e) => beginTouch(e, true)}
+          className="cursor-grab touch-none border-b border-hairline active:cursor-grabbing"
+        >
+          <div className="flex justify-center pt-2 pb-1">
+            <span
+              aria-hidden="true"
+              className="h-1 w-10 rounded-full bg-pewter/35"
+            />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="閉じる"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
-          >
-            <X className="h-4 w-4" />
-          </button>
+          <div className="flex items-start justify-between gap-3 px-4 pt-1 pb-3">
+            <div className="min-w-0">
+              <h2 className="text-[17px] font-semibold tracking-tight text-chalk">{title}</h2>
+              {subtitle && (
+                <p className="mt-0.5 truncate text-[12px] text-pewter">{subtitle}</p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="閉じる"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+        <div
+          ref={bodyRef}
+          onTouchStart={(e) => beginTouch(e, false)}
+          className="flex-1 overflow-y-auto px-4 py-4"
+        >
+          {children}
+        </div>
 
         {footer && (
           <div className="safe-bottom border-t border-hairline bg-obsidian/90 px-4 py-3">

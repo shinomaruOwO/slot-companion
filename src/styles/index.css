@@ -114,6 +114,48 @@
   }
 }
 
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(28px);
+    opacity: 0.9;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(28px);
+    opacity: 0.35;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    transform: translateX(-28px);
+    opacity: 0.35;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 .counter-flash-plus {
   animation: counterFlashPlus 240ms ease-out;
 }
@@ -122,13 +164,33 @@
   animation: counterFlashMinus 240ms ease-out;
 }
 
+.sheet-backdrop {
+  animation: backdropFadeIn 160ms ease-out;
+}
+
+.sheet-panel {
+  animation: sheetSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-in-right {
+  animation: slideInFromRight 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.slide-in-left {
+  animation: slideInFromLeft 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tactile-key,
   .tactile-brass {
     transition: none;
   }
   .counter-flash-plus,
-  .counter-flash-minus {
+  .counter-flash-minus,
+  .sheet-backdrop,
+  .sheet-panel,
+  .slide-in-right,
+  .slide-in-left {
     animation: none;
   }
 }

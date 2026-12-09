@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import type { SessionRecord } from '../../db/types';
+import { MonthPickerSheet } from '../../components/MonthPickerSheet';
+import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
 import {
   calcEffectiveDayResult,
   calcMonthSummary,
@@ -9,6 +11,7 @@ import {
   groupSessionsByEffectiveDay,
   toDateKey,
 } from '../session/calculations';
+import { parseMonthKey } from '../analytics/analytics';
 import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
 import { DaySessionList } from './DaySessionList';
@@ -20,6 +23,8 @@ interface HomeScreenProps {
   selectedDateKey: string;
   onSelectDateKey: (dateKey: string) => void;
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
+  resetToTodayNonce?: number;
+  onOpenAnalyticsForMonth: (monthKey: string) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -27,6 +32,8 @@ export function HomeScreen({
   selectedDateKey,
   onSelectDateKey,
   openGroupSettlementRequest,
+  resetToTodayNonce = 0,
+  onOpenAnalyticsForMonth,
   onNotify,
 }: HomeScreenProps) {
   const today = useMemo(() => new Date(), []);
@@ -37,6 +44,14 @@ export function HomeScreen({
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [groupSheetOpen, setGroupSheetOpen] = useState(false);
+  const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+
+  // 月切替アニメーション
+  const [monthSlide, setMonthSlide] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
+  // 日切替アニメーション
+  const [daySlide, setDaySlide] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
+
+  const lastHandledResetRef = useRef(resetToTodayNonce);
 
   // 「記録してノリ打ち精算」からの遷移リクエストを処理
   useEffect(() => {
@@ -49,6 +64,16 @@ export function HomeScreen({
     onSelectDateKey(openGroupSettlementRequest.dateKey);
     setGroupSheetOpen(true);
   }, [openGroupSettlementRequest, onSelectDateKey]);
+
+  // 下部「収支」タブ再タップで今月・今日へリセット
+  useEffect(() => {
+    if (resetToTodayNonce === lastHandledResetRef.current) return;
+    lastHandledResetRef.current = resetToTodayNonce;
+    setViewYear(today.getFullYear());
+    setViewMonthIndex(today.getMonth());
+    onSelectDateKey(todayDateKey);
+    setMonthSlide({ dir: 'right', key: Date.now() });
+  }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey]);
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
   const monthSessions =
@@ -69,6 +94,15 @@ export function HomeScreen({
           .between(`${monthPrefix}-01`, `${monthPrefix}-31`, true, true)
           .toArray(),
       [monthPrefix]
+    ) ?? [];
+
+  // 年月ピッカーを開いている間のみ全期間を取得して各月インジケータ表示
+  const pickerSessions =
+    useLiveQuery(() => (monthPickerOpen ? db.sessions.toArray() : []), [monthPickerOpen]) ?? [];
+  const pickerSettlements =
+    useLiveQuery(
+      () => (monthPickerOpen ? db.dayGroupSettlements.toArray() : []),
+      [monthPickerOpen]
     ) ?? [];
 
   const completedMonthSessions = useMemo(
@@ -125,56 +159,168 @@ export function HomeScreen({
   const isCurrentMonth =
     viewYear === today.getFullYear() && viewMonthIndex === today.getMonth();
 
-  const shiftMonth = (delta: number) => {
-    const next = new Date(viewYear, viewMonthIndex + delta, 1);
-    setViewYear(next.getFullYear());
-    setViewMonthIndex(next.getMonth());
-    const nextPrefix = getMonthPrefix(next.getFullYear(), next.getMonth());
-    if (todayDateKey.startsWith(nextPrefix)) {
-      onSelectDateKey(todayDateKey);
-    } else {
-      onSelectDateKey(`${nextPrefix}-01`);
-    }
-  };
+  const shiftMonth = useCallback(
+    (delta: number) => {
+      const next = new Date(viewYear, viewMonthIndex + delta, 1);
+      setViewYear(next.getFullYear());
+      setViewMonthIndex(next.getMonth());
+      setMonthSlide({ dir: delta > 0 ? 'right' : 'left', key: Date.now() });
+      const nextPrefix = getMonthPrefix(next.getFullYear(), next.getMonth());
+      if (todayDateKey.startsWith(nextPrefix)) {
+        onSelectDateKey(todayDateKey);
+      } else {
+        onSelectDateKey(`${nextPrefix}-01`);
+      }
+    },
+    [viewYear, viewMonthIndex, todayDateKey, onSelectDateKey]
+  );
 
-  const handleJumpToday = () => {
+  const shiftSelectedDay = useCallback(
+    (deltaDays: number) => {
+      const [y, m, d] = selectedDateKey.split('-').map(Number);
+      const nextDate = new Date(y || viewYear, (m || viewMonthIndex + 1) - 1, (d || 1) + deltaDays);
+      const nextDateKey = toDateKey(nextDate);
+      const nextY = nextDate.getFullYear();
+      const nextM = nextDate.getMonth();
+      if (nextY !== viewYear || nextM !== viewMonthIndex) {
+        setViewYear(nextY);
+        setViewMonthIndex(nextM);
+        setMonthSlide({ dir: deltaDays > 0 ? 'right' : 'left', key: Date.now() });
+      }
+      onSelectDateKey(nextDateKey);
+      setDaySlide({ dir: deltaDays > 0 ? 'right' : 'left', key: Date.now() });
+    },
+    [selectedDateKey, viewYear, viewMonthIndex, onSelectDateKey]
+  );
+
+  const handleJumpToday = useCallback(() => {
+    const dir =
+      viewYear > today.getFullYear() ||
+      (viewYear === today.getFullYear() && viewMonthIndex > today.getMonth())
+        ? 'left'
+        : 'right';
     setViewYear(today.getFullYear());
     setViewMonthIndex(today.getMonth());
     onSelectDateKey(todayDateKey);
+    setMonthSlide({ dir, key: Date.now() });
+  }, [today, todayDateKey, viewYear, viewMonthIndex, onSelectDateKey]);
+
+  const handleSelectPickerMonth = (monthKey: string) => {
+    const { year, month } = parseMonthKey(monthKey);
+    const nextIdx = month - 1;
+    const isForward = year > viewYear || (year === viewYear && nextIdx >= viewMonthIndex);
+    setViewYear(year);
+    setViewMonthIndex(nextIdx);
+    setMonthSlide({ dir: isForward ? 'right' : 'left', key: Date.now() });
+    if (todayDateKey.startsWith(monthKey)) {
+      onSelectDateKey(todayDateKey);
+    } else {
+      onSelectDateKey(`${monthKey}-01`);
+    }
   };
 
   const handleSelectSession = (session: SessionRecord) => {
     setSelectedSessionId(session.id);
   };
 
+  // カレンダー＋サマリー領域の左右スワイプ（右スワイプで前月・左スワイプで翌月）
+  const monthSwipe = useHorizontalSwipe({
+    onSwipeRight: () => shiftMonth(-1),
+    onSwipeLeft: () => shiftMonth(1),
+  });
+
+  // 選択日の実戦リスト領域の左右スワイプ（右スワイプで前日・左スワイプで翌日）
+  const daySwipe = useHorizontalSwipe({
+    onSwipeRight: () => shiftSelectedDay(-1),
+    onSwipeLeft: () => shiftSelectedDay(1),
+  });
+
+  const monthAnimClass =
+    monthSlide?.dir === 'right'
+      ? 'slide-in-right'
+      : monthSlide?.dir === 'left'
+        ? 'slide-in-left'
+        : '';
+
+  const dayAnimClass =
+    daySlide?.dir === 'right'
+      ? 'slide-in-right'
+      : daySlide?.dir === 'left'
+        ? 'slide-in-left'
+        : '';
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-28">
-      <MonthSummaryStrip
-        year={viewYear}
-        monthIndex={viewMonthIndex}
-        isCurrentMonth={isCurrentMonth}
-        summary={summary}
-        onPrevMonth={() => shiftMonth(-1)}
-        onNextMonth={() => shiftMonth(1)}
-        onJumpToday={handleJumpToday}
-      />
+      {/* サマリー＋カレンダー（左右スワイプで月移動） */}
+      <div {...monthSwipe.handlers} className="overflow-hidden">
+        <div
+          key={monthSlide?.key ?? 'month-init'}
+          className={monthAnimClass}
+          style={{
+            transform:
+              monthSwipe.dragOffset !== 0 ? `translateX(${monthSwipe.dragOffset}px)` : undefined,
+            transition: monthSwipe.isSwiping
+              ? 'none'
+              : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <MonthSummaryStrip
+            year={viewYear}
+            monthIndex={viewMonthIndex}
+            isCurrentMonth={isCurrentMonth}
+            summary={summary}
+            onPrevMonth={() => shiftMonth(-1)}
+            onNextMonth={() => shiftMonth(1)}
+            onJumpToday={handleJumpToday}
+            onOpenMonthPicker={() => setMonthPickerOpen(true)}
+            onOpenAnalyticsForMonth={() => onOpenAnalyticsForMonth(monthPrefix)}
+          />
 
-      <MonthCalendar
-        year={viewYear}
-        monthIndex={viewMonthIndex}
-        selectedDateKey={selectedDateKey}
-        todayDateKey={todayDateKey}
-        dailyTotals={dailyTotals}
-        onSelectDate={onSelectDateKey}
-      />
+          <MonthCalendar
+            year={viewYear}
+            monthIndex={viewMonthIndex}
+            selectedDateKey={selectedDateKey}
+            todayDateKey={todayDateKey}
+            dailyTotals={dailyTotals}
+            onSelectDate={onSelectDateKey}
+          />
+        </div>
+      </div>
 
-      <DaySessionList
-        dateKey={selectedDateKey}
-        sessions={selectedDaySessions}
-        effectiveDay={selectedEffectiveDay}
-        onSelectSession={handleSelectSession}
-        onAddPastSession={() => setManualSheetOpen(true)}
-        onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+      {/* 選択日の実戦リスト（左右スワイプで前日・翌日移動） */}
+      <div {...daySwipe.handlers} className="flex flex-1 flex-col overflow-hidden">
+        <div
+          key={daySlide?.key ?? 'day-init'}
+          className={`flex flex-1 flex-col ${dayAnimClass}`}
+          style={{
+            transform:
+              daySwipe.dragOffset !== 0 ? `translateX(${daySwipe.dragOffset}px)` : undefined,
+            transition: daySwipe.isSwiping
+              ? 'none'
+              : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <DaySessionList
+            dateKey={selectedDateKey}
+            sessions={selectedDaySessions}
+            effectiveDay={selectedEffectiveDay}
+            onSelectSession={handleSelectSession}
+            onAddPastSession={() => setManualSheetOpen(true)}
+            onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+          />
+        </div>
+      </div>
+
+      <MonthPickerSheet
+        open={monthPickerOpen}
+        onClose={() => setMonthPickerOpen(false)}
+        title="表示する年月を選択"
+        subtitle="手元収支ベースで月別状況を表示しています"
+        selectedMonthKey={monthPrefix}
+        sessions={pickerSessions}
+        settlements={pickerSettlements}
+        basis="settled"
+        onSelectMonth={handleSelectPickerMonth}
       />
 
       <SessionDetailModal
