@@ -42,7 +42,7 @@ export function AnalyticsSummaryCard({
   return (
     <section
       {...summarySwipe.handlers}
-      className="overflow-hidden border-b border-hairline bg-panel"
+      className="overflow-x-clip border-b border-hairline bg-panel"
     >
       <div
         key={slideAnim?.key ?? 'init'}

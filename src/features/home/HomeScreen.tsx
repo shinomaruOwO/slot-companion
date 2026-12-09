@@ -268,9 +268,9 @@ export function HomeScreen({
         : '';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-28">
+    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28">
       {/* サマリー＋カレンダー（左右スワイプで月移動） */}
-      <div {...monthSwipe.handlers} className="overflow-hidden">
+      <div {...monthSwipe.handlers} className="overflow-x-clip">
         <div
           key={monthSlide?.key ?? 'month-init'}
           className={monthAnimClass}
@@ -306,10 +306,10 @@ export function HomeScreen({
       </div>
 
       {/* 選択日の実戦リスト（左右スワイプで前日・翌日移動） */}
-      <div {...daySwipe.handlers} className="flex flex-1 flex-col overflow-hidden">
+      <div {...daySwipe.handlers} className="overflow-x-clip">
         <div
           key={daySlide?.key ?? 'day-init'}
-          className={`flex flex-1 flex-col ${dayAnimClass}`}
+          className={dayAnimClass}
           style={{
             transform:
               daySwipe.dragOffset !== 0 ? `translateX(${daySwipe.dragOffset}px)` : undefined,

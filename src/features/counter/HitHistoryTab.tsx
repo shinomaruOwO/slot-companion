@@ -147,7 +147,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   };
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-10">
         {/* サマリーストリップ */}
         <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">

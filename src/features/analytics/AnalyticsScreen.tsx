@@ -316,7 +316,7 @@ export function AnalyticsScreen({
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-28">
+    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28">
       <AnalyticsHeader
         scope={scope}
         scopeTitle={scopeTitle}
