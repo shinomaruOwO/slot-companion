@@ -33,6 +33,7 @@ import {
   calcRoughTotalSettlement,
   formatTimeHM,
   formatYen,
+  isLegacyGroupAdjustmentName,
 } from './calculations';
 
 type GroupEditMode = 'detailed' | 'rough_total' | 'rough_mine';
@@ -207,6 +208,10 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
 
   if (!session) return null;
 
+  const isViewGroupAdjustment = isLegacyGroupAdjustmentName(session);
+  const isEditGroupAdjustment =
+    playStyle === 'group' && machineName.trim() === 'ノリ打ち精算';
+
   const handleSaveEdit = async () => {
     if (!machineName.trim()) {
       onNotify('機種名を入力してください', 'error');
@@ -215,7 +220,10 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
 
     let nextHallId = session.hallId;
     let nextSnapshot = session.hallSnapshot;
-    if (hallId === 'none') {
+    if (isEditGroupAdjustment) {
+      nextHallId = null;
+      nextSnapshot = { name: '', exchangeRateLabel: '', replayMemo: '' };
+    } else if (hallId === 'none') {
       nextHallId = null;
       nextSnapshot = { name: '店舗未設定', exchangeRateLabel: '', replayMemo: '' };
     } else if (hallId !== 'keep') {
@@ -335,8 +343,12 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
       title={editing ? '実戦記録を編集' : session.machineName}
       subtitle={
         editing
-          ? session.hallSnapshot.name
-          : `${session.dateKey} / ${session.hallSnapshot.name}`
+          ? isEditGroupAdjustment
+            ? `${dateKey || session.dateKey} / ノリ打ち精算`
+            : session.hallSnapshot.name || '店舗未設定'
+          : isViewGroupAdjustment || !session.hallSnapshot.name
+            ? session.dateKey
+            : `${session.dateKey} / ${session.hallSnapshot.name}`
       }
       footer={
         editing ? (
@@ -422,15 +434,17 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
 
           {/* 基本明細 */}
           <div className="divide-y divide-hairline rounded-[8px] border border-hairline bg-obsidian text-[13px]">
-            <div className="flex justify-between px-3.5 py-2.5">
-              <span className="text-pewter">店舗</span>
-              <span className="text-chalk">
-                {session.hallSnapshot.name}
-                {session.hallSnapshot.exchangeRateLabel
-                  ? `（${session.hallSnapshot.exchangeRateLabel}）`
-                  : ''}
-              </span>
-            </div>
+            {!isViewGroupAdjustment && session.hallSnapshot.name && (
+              <div className="flex justify-between px-3.5 py-2.5">
+                <span className="text-pewter">店舗</span>
+                <span className="text-chalk">
+                  {session.hallSnapshot.name}
+                  {session.hallSnapshot.exchangeRateLabel
+                    ? `（${session.hallSnapshot.exchangeRateLabel}）`
+                    : ''}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between px-3.5 py-2.5">
               <span className="text-pewter">自分の投資</span>
               <span className="font-num text-[15px] font-semibold text-chalk">
@@ -622,8 +636,9 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
         </div>
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
+          {/* 日付・店舗（iOS日付入力の横はみ出し重なり防止のため縦並び・幅100%） */}
+          <div className="space-y-3">
+            <div className="min-w-0">
               <label htmlFor="edit-date" className="block text-[12px] text-pewter">
                 日付
               </label>
@@ -632,29 +647,33 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
                 type="date"
                 value={dateKey}
                 onChange={(e) => setDateKey(e.target.value)}
-                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-2.5 font-num text-[14px] text-chalk focus:border-brass focus:outline-none"
+                className="mt-1 block h-11 w-full max-w-full min-w-0 appearance-none rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[15px] text-chalk focus:border-brass focus:outline-none"
               />
             </div>
 
-            <div>
-              <label htmlFor="edit-hall" className="block text-[12px] text-pewter">
-                店舗
-              </label>
-              <select
-                id="edit-hall"
-                value={hallId}
-                onChange={(e) => setHallId(e.target.value)}
-                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[14px] text-chalk focus:border-brass focus:outline-none"
-              >
-                <option value="keep">{session.hallSnapshot.name}（現在）</option>
-                <option value="none">店舗を指定しない</option>
-                {halls.map((h) => (
-                  <option key={h.id} value={h.id}>
-                    {h.exchangeRateLabel ? `${h.name}（${h.exchangeRateLabel}）` : h.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {!isEditGroupAdjustment && (
+              <div className="min-w-0">
+                <label htmlFor="edit-hall" className="block text-[12px] text-pewter">
+                  店舗{playStyle === 'group' ? '（任意）' : ''}
+                </label>
+                <select
+                  id="edit-hall"
+                  value={hallId}
+                  onChange={(e) => setHallId(e.target.value)}
+                  className="mt-1 h-11 w-full min-w-0 rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
+                >
+                  {session.hallSnapshot.name && (
+                    <option value="keep">{session.hallSnapshot.name}（現在）</option>
+                  )}
+                  <option value="none">店舗を指定しない</option>
+                  {halls.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.exchangeRateLabel ? `${h.name}（${h.exchangeRateLabel}）` : h.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           <div>

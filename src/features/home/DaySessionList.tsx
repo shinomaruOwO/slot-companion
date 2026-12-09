@@ -5,6 +5,7 @@ import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   formatTimeHM,
   formatYen,
+  isLegacyGroupAdjustmentName,
   type EffectiveDayResult,
 } from '../session/calculations';
 
@@ -157,7 +158,9 @@ export function DaySessionList({
                     </div>
 
                     <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-pewter">
-                      <span className="truncate">{session.hallSnapshot.name}</span>
+                      {!isLegacyGroupAdjustmentName(session) && session.hallSnapshot.name && (
+                        <span className="truncate">{session.hallSnapshot.name}</span>
+                      )}
                       <span className="font-num">投資 {formatYen(session.myInvestment)}</span>
                       {session.playStyle === 'solo' && (
                         <span className="font-num">回収 {formatYen(session.myRecovery)}</span>

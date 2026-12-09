@@ -293,7 +293,7 @@ export function ManualSessionSheet({
             type="date"
             value={dateKey}
             onChange={(e) => setDateKey(e.target.value)}
-            className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[15px] text-chalk focus:border-brass focus:outline-none"
+            className="mt-1 block h-11 w-full max-w-full min-w-0 appearance-none rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[15px] text-chalk focus:border-brass focus:outline-none"
           />
         </div>
 
