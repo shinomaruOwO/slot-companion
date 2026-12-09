@@ -154,7 +154,12 @@ export function MonthlyBarChart({
             const rawH = Math.abs(valY - scale.zeroY);
             const h = b.count > 0 ? Math.max(2, rawH) : 0;
             const isSelected = idx === activeIndex;
-            const fill = b.profit > 0 ? '#3CC27E' : b.profit < 0 ? '#E05E5E' : '#8D96A3';
+            const fill =
+              b.profit > 0
+                ? 'var(--color-jade)'
+                : b.profit < 0
+                  ? 'var(--color-crimson)'
+                  : 'var(--color-pewter)';
 
             return (
               <g
@@ -178,7 +183,7 @@ export function MonthlyBarChart({
                     rx="2"
                     fill={fill}
                     fillOpacity={isSelected ? 1 : 0.72}
-                    stroke={isSelected ? '#DFA94B' : 'none'}
+                    stroke={isSelected ? 'var(--color-brass)' : 'none'}
                     strokeWidth={isSelected ? '1.2' : '0'}
                   />
                 )}
@@ -202,7 +207,7 @@ export function MonthlyBarChart({
               <path
                 d={cumLinePath}
                 fill="none"
-                stroke="#DFA94B"
+                stroke="var(--color-brass)"
                 strokeWidth="1.8"
                 strokeLinejoin="round"
                 strokeLinecap="round"
@@ -217,8 +222,8 @@ export function MonthlyBarChart({
                     cx={cx}
                     cy={cy}
                     r={isSelected ? 3.8 : 2.3}
-                    fill="#DFA94B"
-                    stroke="#141619"
+                    fill="var(--color-brass)"
+                    stroke="var(--color-obsidian)"
                     strokeWidth={isSelected ? 1.5 : 1}
                     className="pointer-events-none"
                   />

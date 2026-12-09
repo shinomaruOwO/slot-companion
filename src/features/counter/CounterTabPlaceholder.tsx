@@ -317,7 +317,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       {/* 上部コントロールバー（±モード切替 / タイル・リスト切替 / 解析） */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-[#181B20] px-3 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel px-3 py-2">
         <div className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5 text-[12px] font-bold">
           <button
             type="button"
@@ -680,16 +680,16 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                       onTap={() => void handleTapCountItem(item.defId)}
                       className={`tactile-key relative flex flex-col justify-between rounded-[11px] border p-2.5 text-left ${flashClass} ${
                         isMinus
-                          ? 'border-crimson/70 bg-[#25181A]'
+                          ? 'border-crimson/70 bg-crimson/10'
                           : isStrong
-                            ? 'border-brass/65 bg-[#1F2127]'
+                            ? 'border-brass/65 bg-brass/8'
                             : 'border-hairline bg-panel'
                       }`}
                       style={
                         !isMinus
                           ? {
                               borderTopWidth: '2.5px',
-                              borderTopColor: isStrong ? '#DFA94B' : meta.color,
+                              borderTopColor: isStrong ? 'var(--color-brass)' : meta.color,
                             }
                           : undefined
                       }
@@ -722,9 +722,9 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                           style={{
                             color: item.showPerGame
                               ? isStrong
-                                ? '#DFA94B'
+                                ? 'var(--color-brass)'
                                 : meta.color
-                              : '#8D96A3',
+                              : 'var(--color-pewter)',
                           }}
                         >
                           {probText}
@@ -759,16 +759,16 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                       onTap={() => void handleTapCountItem(item.defId)}
                       className={`tactile-key flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left ${flashClass} ${
                         isMinus
-                          ? 'border-crimson/70 bg-[#25181A]'
+                          ? 'border-crimson/70 bg-crimson/10'
                           : isStrong
-                            ? 'border-brass/65 bg-[#1F2127]'
+                            ? 'border-brass/65 bg-brass/8'
                             : 'border-hairline bg-panel'
                       }`}
                       style={
                         !isMinus
                           ? {
                               borderLeftWidth: '3px',
-                              borderLeftColor: isStrong ? '#DFA94B' : meta.color,
+                              borderLeftColor: isStrong ? 'var(--color-brass)' : meta.color,
                             }
                           : undefined
                       }
@@ -784,9 +784,9 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                             style={{
                               color: probText
                                 ? isStrong
-                                  ? '#DFA94B'
+                                  ? 'var(--color-brass)'
                                   : meta.color
-                                : '#8D96A3',
+                                : 'var(--color-pewter)',
                             }}
                           >
                             {probText ?? '回数メモ'}

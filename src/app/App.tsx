@@ -4,7 +4,7 @@ import { db } from '../db/database';
 import { dedupePresetsAndNormalize, ensureInitialPresets } from '../db/seed';
 import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
-import { applyTopInsetExtraPref } from '../db/uiPrefs';
+import { applyTopInsetExtraPref, watchSystemTheme } from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import { useTodayDate } from '../components/useTodayDateKey';
 import { HomeScreen } from '../features/home/HomeScreen';
@@ -72,6 +72,7 @@ export function App() {
 
   useEffect(() => {
     applyTopInsetExtraPref();
+    const stopThemeWatcher = watchSystemTheme();
 
     // 更新リロード時に付与した _upd クエリをURLから静かに消去
     try {
@@ -110,6 +111,7 @@ export function App() {
     window.addEventListener('online', handleOnline);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      stopThemeWatcher();
       stopUpdateWatcher();
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibility);

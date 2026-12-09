@@ -40,9 +40,12 @@ import {
 } from '../../db/cloudSync';
 import {
   DEFAULT_STANDALONE_TOP_EXTRA_PX,
+  getThemePref,
   getTopInsetExtraPref,
   isStandalonePwa,
+  setThemePref,
   setTopInsetExtraPref,
+  type ThemePref,
   type TopInsetExtraOption,
 } from '../../db/uiPrefs';
 import { updateAndReloadApp } from '../../pwa/updater';
@@ -88,6 +91,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   const [topInsetPref, setTopInsetPref] = useState<TopInsetExtraOption>(() =>
     getTopInsetExtraPref()
   );
+  const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
   const [updatingApp, setUpdatingApp] = useState(false);
 
   const isStandalone = isStandalonePwa();
@@ -230,6 +234,18 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
       opt === 'auto'
         ? `画面上部余白を自動（PWA時 +${DEFAULT_STANDALONE_TOP_EXTRA_PX}px）にしました`
         : `画面上部余白を +${opt}px に変更しました`
+    );
+  };
+
+  const handleThemeChange = (pref: ThemePref) => {
+    setThemePrefState(pref);
+    setThemePref(pref);
+    onNotify(
+      pref === 'system'
+        ? '外観テーマを「端末に合わせる」にしました'
+        : pref === 'dark'
+          ? '外観テーマを「ダーク」にしました'
+          : '外観テーマを「ライト」にしました'
     );
   };
 
@@ -646,6 +662,45 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               <RefreshCw className={`h-4 w-4 ${updatingApp ? 'animate-spin' : ''}`} />
               <span>{updatingApp ? '最新版へ更新中…' : 'アプリを最新版へ更新'}</span>
             </button>
+          </div>
+
+          {/* 外観テーマ設定（端末に合わせる / ダーク / ライト） */}
+          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-chalk">外観テーマ</span>
+              <span className="text-[11px] font-medium text-brass">
+                {themePref === 'system'
+                  ? '端末に合わせる'
+                  : themePref === 'dark'
+                    ? 'ダーク固定'
+                    : 'ライト固定'}
+              </span>
+            </div>
+            <p className="text-[11px] text-pewter">
+              「端末に合わせる」にすると、スマホ本体のダーク／ライト設定に自動で切り替わります。
+            </p>
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  ['system', '端末に合わせる'],
+                  ['dark', 'ダーク'],
+                  ['light', 'ライト'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleThemeChange(val)}
+                  className={`h-8 rounded-[5px] border text-[11px] font-semibold ${
+                    themePref === val
+                      ? 'border-brass bg-brass/15 text-brass'
+                      : 'border-hairline bg-panel text-pewter'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* 画面上部余白の調整（iOS ステータスバーぼかし回避） */}

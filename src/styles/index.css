@@ -16,6 +16,42 @@
   --font-num: 'Barlow Semi Condensed', 'IBM Plex Sans JP', -apple-system, sans-serif;
 }
 
+:root {
+  color-scheme: dark;
+  --tactile-key-shadow: #0b0d10;
+  --tactile-key-highlight: rgba(255, 255, 255, 0.07);
+  --tactile-brass-shadow: #8d6522;
+  --tag-over6-text: #F8D678;
+  --tag-over6-accent: #F4C455;
+  --tag-over5-text: #D8B4FF;
+  --tag-over5-accent: #C68BFF;
+  --tag-over3-text: #7FC0F5;
+  --tag-over3-accent: #5FA8E8;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-obsidian: #F3F5F8;
+  --color-panel: #FFFFFF;
+  --color-panel-raised: #E7EBF1;
+  --color-hairline: #D5DCE5;
+  --color-chalk: #161A20;
+  --color-pewter: #5B6472;
+  --color-brass: #AE710F;
+  --color-brass-pressed: #915C09;
+  --color-jade: #168C51;
+  --color-crimson: #CC3B3B;
+  --tactile-key-shadow: #C3CCD8;
+  --tactile-key-highlight: rgba(255, 255, 255, 0.85);
+  --tactile-brass-shadow: #784C07;
+  --tag-over6-text: #925B06;
+  --tag-over6-accent: #C48312;
+  --tag-over5-text: #6D28D9;
+  --tag-over5-accent: #8B5CF6;
+  --tag-over3-text: #1D63B8;
+  --tag-over3-accent: #3B82F6;
+}
+
 @layer base {
   html,
   body,
@@ -77,22 +113,22 @@
 /* 実戦中キーパッド用の物理スイッチ風タクタイルボタン */
 .tactile-key {
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.07),
-    0 3px 0 #0b0d10;
+    inset 0 1px 0 var(--tactile-key-highlight),
+    0 3px 0 var(--tactile-key-shadow);
   transition: transform 70ms ease-out, box-shadow 70ms ease-out, background-color 100ms ease-out;
 }
 
 .tactile-key:active {
   transform: translateY(2px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 1px 0 #0b0d10;
+    inset 0 1px 0 var(--tactile-key-highlight),
+    0 1px 0 var(--tactile-key-shadow);
 }
 
 .tactile-brass {
   box-shadow:
     inset 0 1px 0 rgba(255, 245, 220, 0.32),
-    0 3px 0 #8d6522;
+    0 3px 0 var(--tactile-brass-shadow);
   transition: transform 70ms ease-out, box-shadow 70ms ease-out, background-color 100ms ease-out;
 }
 
@@ -100,7 +136,7 @@
   transform: translateY(2px);
   box-shadow:
     inset 0 1px 0 rgba(255, 245, 220, 0.2),
-    0 1px 0 #8d6522;
+    0 1px 0 var(--tactile-brass-shadow);
 }
 
 @keyframes counterFlashPlus {

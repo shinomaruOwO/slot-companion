@@ -23,7 +23,7 @@ export function InvestmentKeypad({
           vibrateMs={12}
           ariaLabel="1,000円追加"
           onTap={() => onAdjust(1000)}
-          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-[#2c313b]"
+          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
         >
           <span className="font-num text-[28px] font-bold leading-none">+1k</span>
           <span className="mt-1 font-num text-[11px] text-pewter">1,000円</span>
@@ -33,7 +33,7 @@ export function InvestmentKeypad({
           vibrateMs={12}
           ariaLabel="5,000円追加"
           onTap={() => onAdjust(5000)}
-          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-[#2c313b]"
+          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
         >
           <span className="font-num text-[28px] font-bold leading-none">+5k</span>
           <span className="mt-1 font-num text-[11px] text-pewter">5,000円</span>
@@ -43,7 +43,7 @@ export function InvestmentKeypad({
           vibrateMs={12}
           ariaLabel="10,000円追加"
           onTap={() => onAdjust(10000)}
-          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-[#2c313b]"
+          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
         >
           <span className="font-num text-[28px] font-bold leading-none">+10k</span>
           <span className="mt-1 font-num text-[11px] text-pewter">10,000円</span>

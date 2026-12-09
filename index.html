@@ -21,8 +21,24 @@
       rel="stylesheet"
     />
     <title>スロログ</title>
+    <script>
+      (function () {
+        try {
+          var pref = window.localStorage.getItem('slot-companion:theme-pref') || 'system';
+          var isLight =
+            pref === 'light' ||
+            (pref === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: light)').matches);
+          var theme = isLight ? 'light' : 'dark';
+          document.documentElement.dataset.theme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', isLight ? '#F4F5F7' : '#141619');
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#141619] text-[#ECEEF0] antialiased selection:bg-[#DFA94B]/30 selection:text-[#ECEEF0]">
+  <body class="bg-obsidian text-chalk antialiased selection:bg-brass/30 selection:text-chalk">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

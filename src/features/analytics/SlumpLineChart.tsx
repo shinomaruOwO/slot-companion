@@ -200,10 +200,10 @@ export function SlumpLineChart({
               y2={CHART_PAD_TOP + CHART_PLOT_H}
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#3CC27E" />
-              <stop offset={`${(chart.scale.zeroRatio * 100).toFixed(2)}%`} stopColor="#3CC27E" />
-              <stop offset={`${(chart.scale.zeroRatio * 100).toFixed(2)}%`} stopColor="#E05E5E" />
-              <stop offset="100%" stopColor="#E05E5E" />
+              <stop offset="0%" stopColor="var(--color-jade)" />
+              <stop offset={`${(chart.scale.zeroRatio * 100).toFixed(2)}%`} stopColor="var(--color-jade)" />
+              <stop offset={`${(chart.scale.zeroRatio * 100).toFixed(2)}%`} stopColor="var(--color-crimson)" />
+              <stop offset="100%" stopColor="var(--color-crimson)" />
             </linearGradient>
 
             <linearGradient
@@ -214,18 +214,18 @@ export function SlumpLineChart({
               y2={CHART_PAD_TOP + CHART_PLOT_H}
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0%" stopColor="#3CC27E" stopOpacity="0.22" />
+              <stop offset="0%" stopColor="var(--color-jade)" stopOpacity="0.22" />
               <stop
                 offset={`${(chart.scale.zeroRatio * 100).toFixed(2)}%`}
-                stopColor="#3CC27E"
+                stopColor="var(--color-jade)"
                 stopOpacity="0.03"
               />
               <stop
                 offset={`${(chart.scale.zeroRatio * 100).toFixed(2)}%`}
-                stopColor="#E05E5E"
+                stopColor="var(--color-crimson)"
                 stopOpacity="0.03"
               />
-              <stop offset="100%" stopColor="#E05E5E" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="var(--color-crimson)" stopOpacity="0.22" />
             </linearGradient>
           </defs>
 
@@ -239,7 +239,7 @@ export function SlumpLineChart({
             <path
               d={chart.compPath}
               fill="none"
-              stroke="#DFA94B"
+              stroke="var(--color-brass)"
               strokeWidth="1.6"
               strokeDasharray="4 3"
               strokeOpacity="0.85"
@@ -263,7 +263,7 @@ export function SlumpLineChart({
             y1={CHART_PAD_TOP}
             x2={activeCoord.x}
             y2={CHART_PAD_TOP + CHART_PLOT_H}
-            stroke="#DFA94B"
+            stroke="var(--color-brass)"
             strokeWidth="1"
             strokeOpacity="0.65"
           />
@@ -273,8 +273,8 @@ export function SlumpLineChart({
               cx={activeCoord.x}
               cy={activeCoord.compY}
               r="3.5"
-              fill="#DFA94B"
-              stroke="#141619"
+              fill="var(--color-brass)"
+              stroke="var(--color-obsidian)"
               strokeWidth="1.5"
             />
           )}
@@ -283,8 +283,8 @@ export function SlumpLineChart({
             cx={activeCoord.x}
             cy={activeCoord.y}
             r="4.5"
-            fill={activePoint.cumulativeProfit >= 0 ? '#3CC27E' : '#E05E5E'}
-            stroke="#141619"
+            fill={activePoint.cumulativeProfit >= 0 ? 'var(--color-jade)' : 'var(--color-crimson)'}
+            stroke="var(--color-obsidian)"
             strokeWidth="2"
           />
 

@@ -98,7 +98,12 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
             const y = Math.min(valY, scale.zeroY);
             const h = Math.max(2, Math.abs(valY - scale.zeroY));
             const isSelected = idx === activeIndex;
-            const fill = b.profit > 0 ? '#3CC27E' : b.profit < 0 ? '#E05E5E' : '#8D96A3';
+            const fill =
+              b.profit > 0
+                ? 'var(--color-jade)'
+                : b.profit < 0
+                  ? 'var(--color-crimson)'
+                  : 'var(--color-pewter)';
 
             return (
               <g
@@ -121,7 +126,7 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
                   rx="2"
                   fill={fill}
                   fillOpacity={isSelected ? 1 : 0.72}
-                  stroke={isSelected ? '#DFA94B' : 'none'}
+                  stroke={isSelected ? 'var(--color-brass)' : 'none'}
                   strokeWidth={isSelected ? '1.2' : '0'}
                 />
                 <text

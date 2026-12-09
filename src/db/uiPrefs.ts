@@ -1,7 +1,9 @@
 const TOP_INSET_PREF_KEY = 'slot-companion:top-inset-extra';
+const THEME_PREF_KEY = 'slot-companion:theme-pref';
 export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
+export type ThemePref = 'system' | 'dark' | 'light';
 
 export function isStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
@@ -41,4 +43,61 @@ export function setTopInsetExtraPref(pref: TopInsetExtraOption): void {
     // 無視
   }
   applyTopInsetExtraPref(pref);
+}
+
+export function getThemePref(): ThemePref {
+  try {
+    const raw = window.localStorage.getItem(THEME_PREF_KEY);
+    if (raw === 'dark' || raw === 'light' || raw === 'system') return raw;
+    return 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function resolveTheme(pref: ThemePref = getThemePref()): 'dark' | 'light' {
+  if (pref === 'dark' || pref === 'light') return pref;
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  return 'dark';
+}
+
+export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'light' {
+  const resolved = resolveTheme(pref);
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = resolved;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      meta.setAttribute('content', resolved === 'light' ? '#F3F5F8' : '#141619');
+    }
+  }
+  return resolved;
+}
+
+export function setThemePref(pref: ThemePref): 'dark' | 'light' {
+  try {
+    window.localStorage.setItem(THEME_PREF_KEY, pref);
+  } catch {
+    // 無視
+  }
+  return applyThemePref(pref);
+}
+
+/**
+ * OS側のダーク／ライト設定変化を監視し、「端末に合わせる」設定中はリアルタイムで反映する
+ */
+export function watchSystemTheme(): () => void {
+  applyThemePref();
+  if (typeof window === 'undefined' || !window.matchMedia) {
+    return () => {};
+  }
+  const mq = window.matchMedia('(prefers-color-scheme: light)');
+  const onChange = () => {
+    if (getThemePref() === 'system') {
+      applyThemePref('system');
+    }
+  };
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
 }

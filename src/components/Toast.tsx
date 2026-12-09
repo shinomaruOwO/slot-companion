@@ -26,7 +26,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
         role="status"
         className={`max-w-[440px] rounded-[8px] border px-3.5 py-2 text-[13px] font-medium shadow-lg ${
           toast.tone === 'error'
-            ? 'border-crimson/60 bg-[#2a1718] text-chalk'
+            ? 'border-crimson/70 bg-panel-raised text-crimson'
             : 'border-hairline bg-panel-raised text-chalk'
         }`}
       >

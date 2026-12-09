@@ -21,7 +21,7 @@ export function ChartAxisGrid({ viewW, scale }: ChartAxisGridProps) {
         y1={CHART_PAD_TOP}
         x2={viewW - CHART_PAD_RIGHT}
         y2={CHART_PAD_TOP}
-        stroke="#2B3038"
+        stroke="var(--color-hairline)"
         strokeWidth="1"
       />
       <line
@@ -29,7 +29,7 @@ export function ChartAxisGrid({ viewW, scale }: ChartAxisGridProps) {
         y1={CHART_PAD_TOP + CHART_PLOT_H}
         x2={viewW - CHART_PAD_RIGHT}
         y2={CHART_PAD_TOP + CHART_PLOT_H}
-        stroke="#2B3038"
+        stroke="var(--color-hairline)"
         strokeWidth="1"
       />
 
@@ -39,7 +39,8 @@ export function ChartAxisGrid({ viewW, scale }: ChartAxisGridProps) {
         y1={scale.zeroY}
         x2={viewW - CHART_PAD_RIGHT}
         y2={scale.zeroY}
-        stroke="#5C6470"
+        stroke="var(--color-pewter)"
+        strokeOpacity="0.55"
         strokeWidth="1"
         strokeDasharray="3 3"
       />
