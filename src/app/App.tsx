@@ -221,7 +221,7 @@ export function App() {
                   type="button"
                   disabled={updatingApp}
                   onClick={() => void handleApplyAppUpdate()}
-                  className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-obsidian disabled:opacity-50"
+                  className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-on-brass disabled:opacity-50"
                 >
                   {updatingApp ? '更新中…' : '今すぐ更新'}
                 </button>
@@ -248,7 +248,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setRoute('settings')}
-                  className="rounded-[5px] bg-brass px-2 py-0.5 font-bold text-obsidian"
+                  className="rounded-[5px] bg-brass px-2 py-0.5 font-bold text-on-brass"
                 >
                   保存する
                 </button>

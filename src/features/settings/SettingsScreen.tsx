@@ -81,6 +81,10 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   // GitHub リポジトリ双方向自動同期設定
   const [syncConfig, setSyncConfig] = useState<GitRepoSyncConfig>(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
+  const [showRepoConfig, setShowRepoConfig] = useState(() => {
+    const cfg = loadRepoSyncConfig();
+    return !(cfg.repo.trim() && cfg.token.trim());
+  });
   const [showRepoHelp, setShowRepoHelp] = useState(false);
   const [showAdvancedSync, setShowAdvancedSync] = useState(false);
   const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | null>(null);
@@ -260,15 +264,361 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 border-b border-hairline px-4 py-3.5">
-        <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定と同期</h1>
-        <p className="mt-0.5 text-[12px] text-pewter">
-          オフライン即時保存 ＋ GitHub Private リポジトリとの双方向自動同期に対応
-        </p>
+      <header className="flex shrink-0 items-baseline justify-between gap-2 border-b border-hairline bg-panel px-4 py-3">
+        <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定</h1>
+        <span className="font-num text-[11px] text-pewter">
+          更新 {__APP_BUILD_TIME__}
+        </span>
       </header>
 
-      <div className="flex-1 space-y-6 overflow-y-auto px-4 py-5 pb-28">
-        {/* 保存データ状況 */}
+      <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 pb-28">
+        {/* 1. 最上部：アプリ更新・外観・上部余白（よく使う設定） */}
+        <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-chalk">
+              <Smartphone className="h-4 w-4 text-brass" />
+              <h2 className="text-[14px] font-semibold">アプリ更新・表示設定</h2>
+            </div>
+            {isStandalone && (
+              <span className="rounded-[4px] bg-jade/12 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                PWA起動中
+              </span>
+            )}
+          </div>
+
+          {/* 最新版へ更新 */}
+          <div className="flex items-center justify-between gap-3 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5">
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold text-chalk">アプリを最新版へ更新</div>
+              <p className="mt-0.5 text-[10.5px] leading-snug text-pewter">
+                ホームに追加し直さずに最新版を取得（データは消えません）
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={updatingApp}
+              onClick={() => void handleUpdateApp()}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[7px] bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${updatingApp ? 'animate-spin' : ''}`} />
+              <span>{updatingApp ? '更新中' : '更新'}</span>
+            </button>
+          </div>
+
+          {/* 外観テーマ設定（端末に合わせる / ダーク / ライト） */}
+          <div className="space-y-1.5 pt-1">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-chalk">外観テーマ</span>
+              <span className="text-[11px] font-medium text-brass">
+                {themePref === 'system'
+                  ? '端末に合わせる'
+                  : themePref === 'dark'
+                    ? 'ダーク固定'
+                    : 'ライト固定'}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+              {(
+                [
+                  ['system', '端末に合わせる'],
+                  ['dark', 'ダーク'],
+                  ['light', 'ライト'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleThemeChange(val)}
+                  className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                    themePref === val
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 画面上部余白の調整（iOS ステータスバーぼかし回避） */}
+          <div className="space-y-1.5 border-t border-hairline pt-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-chalk">上部余白（ステータスバー避け）</span>
+              <span className="font-num text-[11px] text-brass">
+                {topInsetPref === 'auto'
+                  ? `自動(+${DEFAULT_STANDALONE_TOP_EXTRA_PX}px)`
+                  : `+${topInsetPref}px`}
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1">
+              {(['auto', 0, 16, 24, 36] as const).map((opt) => (
+                <button
+                  key={String(opt)}
+                  type="button"
+                  onClick={() => handleTopInsetChange(opt)}
+                  className={`h-8 rounded-[6px] border font-num text-[11px] font-semibold transition-colors ${
+                    topInsetPref === opt
+                      ? 'border-brass bg-brass text-on-brass'
+                      : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                  }`}
+                >
+                  {opt === 'auto' ? '自動' : `${opt}px`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {!isStandalone && (
+            <p className="text-[11px] leading-relaxed text-pewter">
+              Safariの共有ボタンから「ホーム画面に追加」すると、全画面アプリとしてオフライン動作します。
+            </p>
+          )}
+        </section>
+
+        {/* 2. GitHub Private リポジトリ双方向自動同期 */}
+        <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <GitBranch className="h-4 w-4 shrink-0 text-brass" />
+                <h2 className="text-[14px] font-semibold text-chalk">GitHub クラウド同期</h2>
+              </div>
+              <div className="mt-0.5 font-num text-[11px] text-pewter">
+                {syncConfig.lastSyncedAt
+                  ? `最終同期 ${new Date(syncConfig.lastSyncedAt).toLocaleString('ja-JP')}`
+                  : '未同期'}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={syncing}
+              onClick={handleSyncNow}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`} />
+              <span>{syncing ? '同期中' : '今すぐ同期'}</span>
+            </button>
+          </div>
+
+          {(syncConfig.lastSummary && !syncConfig.lastError) && (
+            <p className="rounded-[6px] bg-obsidian px-3 py-1.5 text-[11px] text-jade">
+              {syncConfig.lastSummary}
+            </p>
+          )}
+          {syncConfig.lastError && (
+            <p className="rounded-[6px] bg-crimson/10 px-3 py-1.5 text-[11px] text-crimson">
+              {syncConfig.lastError}
+            </p>
+          )}
+
+          {/* 自動双方向同期ON/OFF（1本化） */}
+          <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2 text-[12.5px] text-chalk">
+            <div className="min-w-0">
+              <div className="font-medium text-chalk">自動双方向同期を有効にする</div>
+              <div className="mt-0.5 text-[10px] text-pewter">
+                起動・復帰・保存時に自動同期（テキストのみ・通信量ごくわずか）
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={syncConfig.enabled && syncConfig.autoSync}
+              onChange={(e) =>
+                updateSyncConfig({
+                  enabled: e.target.checked,
+                  autoSync: e.target.checked,
+                })
+              }
+              className="h-4 w-4 shrink-0 accent-[var(--color-brass)]"
+            />
+          </label>
+
+          {/* 接続設定（リポジトリ・トークン・設定方法・強制上書き）の折りたたみ */}
+          <div className="border-t border-hairline pt-2.5">
+            <button
+              type="button"
+              onClick={() => setShowRepoConfig((v) => !v)}
+              className="flex w-full items-center justify-between text-[12px] font-medium text-pewter active:text-chalk"
+            >
+              <span>接続設定（リポジトリ・トークン・詳細）</span>
+              <span className="inline-flex items-center gap-1 text-[11px] text-brass">
+                <span>{showRepoConfig ? '閉じる' : '開く'}</span>
+                {showRepoConfig ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
+              </span>
+            </button>
+
+            {showRepoConfig && (
+              <div className="mt-3 space-y-3">
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowRepoHelp((v) => !v)}
+                    className="inline-flex items-center gap-1 text-[11px] text-brass"
+                  >
+                    <HelpCircle className="h-3.5 w-3.5" />
+                    <span>設定方法を見る</span>
+                  </button>
+                </div>
+
+                {showRepoHelp && (
+                  <div className="space-y-1.5 rounded-[7px] border border-brass/30 bg-obsidian p-3 text-[11px] leading-relaxed text-pewter">
+                    <p className="font-semibold text-chalk">
+                      おすすめ構成（データ専用 Private リポジトリ・無料）
+                    </p>
+                    <p>
+                      1. GitHub で <strong className="text-chalk">Private</strong> リポジトリを1つ作成します
+                      （例：<code className="text-chalk">slot-companion-data</code>、「Add a README file」にチェック）。
+                    </p>
+                    <p>
+                      2. GitHub Settings → Developer settings → Personal access tokens →{' '}
+                      <strong className="text-chalk">Fine-grained tokens</strong> で、作成したリポジトリのみに{' '}
+                      <strong className="text-chalk">Contents: Read and write</strong> を許可して発行します。
+                    </p>
+                    <p>
+                      3. スマホとPCの両方に同じリポジトリ名・トークンを入れると、起動時・画面復帰時に最新を自動取得し、記録・編集・削除時に自動でマージ＆コミットされます。
+                    </p>
+                  </div>
+                )}
+
+                <div className="space-y-2.5">
+                  <div>
+                    <label htmlFor="repo-slug" className="block text-[11px] text-pewter">
+                      データ用リポジトリ（ユーザー名/リポジトリ名）
+                    </label>
+                    <input
+                      id="repo-slug"
+                      type="text"
+                      value={syncConfig.repo}
+                      onChange={(e) => updateSyncConfig({ repo: e.target.value })}
+                      placeholder="例：yourname/slot-companion-data"
+                      className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label htmlFor="repo-branch" className="block text-[11px] text-pewter">
+                        ブランチ名
+                      </label>
+                      <input
+                        id="repo-branch"
+                        type="text"
+                        value={syncConfig.branch}
+                        onChange={(e) => updateSyncConfig({ branch: e.target.value })}
+                        placeholder="main"
+                        className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk focus:border-brass focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="repo-path" className="block text-[11px] text-pewter">
+                        ファイル名
+                      </label>
+                      <input
+                        id="repo-path"
+                        type="text"
+                        value={syncConfig.filePath}
+                        onChange={(e) => updateSyncConfig({ filePath: e.target.value })}
+                        placeholder="slot-companion-data.json"
+                        className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[12px] text-chalk focus:border-brass focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="repo-token" className="block text-[11px] text-pewter">
+                      Fine-grained Token（Contents: Read and write）
+                    </label>
+                    <input
+                      id="repo-token"
+                      type="password"
+                      value={syncConfig.token}
+                      onChange={(e) => updateSyncConfig({ token: e.target.value })}
+                      placeholder="github_pat_xxxxxxxxxxxx..."
+                      className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* 緊急用：強制上書きオプション */}
+                <div className="border-t border-hairline pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAdvancedSync((v) => !v);
+                      setConfirmForceAction(null);
+                    }}
+                    className="flex w-full items-center justify-between text-[11px] text-pewter"
+                  >
+                    <span>詳細オプション（強制上書き）</span>
+                    {showAdvancedSync ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+
+                  {showAdvancedSync && (
+                    <div className="mt-2.5 space-y-2">
+                      {confirmForceAction ? (
+                        <div className="space-y-2 rounded-[7px] border border-crimson/50 bg-crimson/10 p-2.5 text-[11px]">
+                          <p className="text-chalk">
+                            {confirmForceAction === 'pull'
+                              ? '端末内データを消して、GitHub上のデータで完全に上書きしますか？'
+                              : 'GitHub上のデータを、この端末のデータで完全に上書きしますか？'}
+                          </p>
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setConfirmForceAction(null)}
+                              className="h-8 flex-1 rounded-[5px] border border-hairline bg-obsidian text-pewter"
+                            >
+                              キャンセル
+                            </button>
+                            <button
+                              type="button"
+                              disabled={syncing}
+                              onClick={() => void handleForceAction(confirmForceAction)}
+                              className="h-8 flex-1 rounded-[5px] bg-crimson font-semibold text-white"
+                            >
+                              上書き実行
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            disabled={syncing}
+                            onClick={() => setConfirmForceAction('pull')}
+                            className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-obsidian text-[11px] font-medium text-chalk"
+                          >
+                            <CloudDownload className="h-3.5 w-3.5 text-brass" />
+                            <span>Git側で端末を上書き</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={syncing}
+                            onClick={() => setConfirmForceAction('push')}
+                            className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-obsidian text-[11px] font-medium text-chalk"
+                          >
+                            <CloudUpload className="h-3.5 w-3.5 text-pewter" />
+                            <span>端末側でGitを上書き</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* 3. 保存データ状況 */}
         <section>
           <div className="flex items-center justify-between">
             <h2 className="text-[13px] font-medium text-pewter">端末内の保存件数</h2>
@@ -318,224 +668,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
           </div>
         </section>
 
-        {/* GitHub Private リポジトリ双方向自動同期 */}
-        <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <GitBranch className="h-4 w-4 text-brass" />
-              <h2 className="text-[14px] font-semibold text-chalk">
-                GitHub リポジトリ双方向同期
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowRepoHelp((v) => !v)}
-              className="inline-flex items-center gap-1 text-[11px] text-brass"
-            >
-              <HelpCircle className="h-3.5 w-3.5" />
-              <span>設定方法</span>
-            </button>
-          </div>
-
-          {showRepoHelp && (
-            <div className="space-y-1.5 rounded-[7px] border border-brass/30 bg-obsidian p-3 text-[11px] leading-relaxed text-pewter">
-              <p className="font-semibold text-chalk">
-                おすすめ構成（データ専用 Private リポジトリ・無料）
-              </p>
-              <p>
-                1. GitHub で <strong className="text-chalk">Private</strong> リポジトリを1つ作成します
-                （例：<code className="text-chalk">slot-companion-data</code>、「Add a README file」にチェック）。
-              </p>
-              <p>
-                2. GitHub Settings → Developer settings → Personal access tokens →{' '}
-                <strong className="text-chalk">Fine-grained tokens</strong> で、作成したリポジトリのみに{' '}
-                <strong className="text-chalk">Contents: Read and write</strong> を許可して発行します。
-              </p>
-              <p>
-                3. スマホとPCの両方に同じリポジトリ名・トークンを入れると、起動時・画面復帰時に最新を自動取得し、記録・編集・削除時に自動でマージ＆コミットされます。
-              </p>
-            </div>
-          )}
-
-          {/* 自動双方向同期ON/OFF（1本化） */}
-          <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[13px] text-chalk">
-            <div className="min-w-0">
-              <div className="font-medium text-chalk">自動双方向同期を有効にする</div>
-              <div className="mt-0.5 text-[10px] text-pewter">
-                起動・復帰・保存時に自動同期（テキストのみ・通信量ごくわずか）
-              </div>
-            </div>
-            <input
-              type="checkbox"
-              checked={syncConfig.enabled && syncConfig.autoSync}
-              onChange={(e) =>
-                updateSyncConfig({
-                  enabled: e.target.checked,
-                  autoSync: e.target.checked,
-                })
-              }
-              className="h-4 w-4 shrink-0 accent-[#DFA94B]"
-            />
-          </label>
-
-          <div className="space-y-2.5">
-            <div>
-              <label htmlFor="repo-slug" className="block text-[11px] text-pewter">
-                データ用リポジトリ（ユーザー名/リポジトリ名）
-              </label>
-              <input
-                id="repo-slug"
-                type="text"
-                value={syncConfig.repo}
-                onChange={(e) => updateSyncConfig({ repo: e.target.value })}
-                placeholder="例：yourname/slot-companion-data"
-                className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label htmlFor="repo-branch" className="block text-[11px] text-pewter">
-                  ブランチ名
-                </label>
-                <input
-                  id="repo-branch"
-                  type="text"
-                  value={syncConfig.branch}
-                  onChange={(e) => updateSyncConfig({ branch: e.target.value })}
-                  placeholder="main"
-                  className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk focus:border-brass focus:outline-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="repo-path" className="block text-[11px] text-pewter">
-                  ファイル名
-                </label>
-                <input
-                  id="repo-path"
-                  type="text"
-                  value={syncConfig.filePath}
-                  onChange={(e) => updateSyncConfig({ filePath: e.target.value })}
-                  placeholder="slot-companion-data.json"
-                  className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[12px] text-chalk focus:border-brass focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="repo-token" className="block text-[11px] text-pewter">
-                Fine-grained Token（Contents: Read and write）
-              </label>
-              <input
-                id="repo-token"
-                type="password"
-                value={syncConfig.token}
-                onChange={(e) => updateSyncConfig({ token: e.target.value })}
-                placeholder="github_pat_xxxxxxxxxxxx..."
-                className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {/* 同期ステータス */}
-          <div className="space-y-1 rounded-[6px] border border-hairline bg-obsidian px-3 py-2 text-[11px]">
-            <div className="flex items-center justify-between text-pewter">
-              <span>最終同期</span>
-              <span className="font-num text-chalk">
-                {syncConfig.lastSyncedAt
-                  ? new Date(syncConfig.lastSyncedAt).toLocaleString('ja-JP')
-                  : '未同期'}
-              </span>
-            </div>
-            {syncConfig.lastSummary && !syncConfig.lastError && (
-              <p className="text-jade">{syncConfig.lastSummary}</p>
-            )}
-            {syncConfig.lastError && <p className="text-crimson">{syncConfig.lastError}</p>}
-          </div>
-
-          <button
-            type="button"
-            disabled={syncing}
-            onClick={handleSyncNow}
-            className="tactile-brass flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-brass text-[13px] font-bold text-obsidian active:bg-brass-pressed disabled:opacity-50"
-          >
-            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
-            <span>{syncing ? '同期中…' : '今すぐ双方向同期'}</span>
-          </button>
-
-          {/* 緊急用：強制上書きオプション */}
-          <div className="border-t border-hairline pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setShowAdvancedSync((v) => !v);
-                setConfirmForceAction(null);
-              }}
-              className="flex w-full items-center justify-between text-[11px] text-pewter"
-            >
-              <span>詳細オプション（強制上書き）</span>
-              {showAdvancedSync ? (
-                <ChevronUp className="h-3.5 w-3.5" />
-              ) : (
-                <ChevronDown className="h-3.5 w-3.5" />
-              )}
-            </button>
-
-            {showAdvancedSync && (
-              <div className="mt-2.5 space-y-2">
-                {confirmForceAction ? (
-                  <div className="space-y-2 rounded-[7px] border border-crimson/50 bg-crimson/10 p-2.5 text-[11px]">
-                    <p className="text-chalk">
-                      {confirmForceAction === 'pull'
-                        ? '端末内データを消して、GitHub上のデータで完全に上書きしますか？'
-                        : 'GitHub上のデータを、この端末のデータで完全に上書きしますか？'}
-                    </p>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmForceAction(null)}
-                        className="h-8 flex-1 rounded-[5px] border border-hairline bg-obsidian text-pewter"
-                      >
-                        キャンセル
-                      </button>
-                      <button
-                        type="button"
-                        disabled={syncing}
-                        onClick={() => void handleForceAction(confirmForceAction)}
-                        className="h-8 flex-1 rounded-[5px] bg-crimson font-semibold text-obsidian"
-                      >
-                        上書き実行
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={syncing}
-                      onClick={() => setConfirmForceAction('pull')}
-                      className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-obsidian text-[11px] font-medium text-chalk"
-                    >
-                      <CloudDownload className="h-3.5 w-3.5 text-brass" />
-                      <span>Git側で端末を上書き</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={syncing}
-                      onClick={() => setConfirmForceAction('push')}
-                      className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-obsidian text-[11px] font-medium text-chalk"
-                    >
-                      <CloudUpload className="h-3.5 w-3.5 text-pewter" />
-                      <span>端末側でGitを上書き</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* ローカルファイル エクスポート / インポート */}
+        {/* 4. ローカルファイル エクスポート / インポート */}
         <section>
           <h2 className="text-[13px] font-medium text-pewter">ローカルバックアップ / CSV</h2>
           <div className="mt-2 space-y-2">
@@ -612,7 +745,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
           </div>
         </section>
 
-        {/* バックアップリマインド設定 */}
+        {/* 5. バックアップリマインド設定 */}
         <section className="rounded-[8px] border border-hairline bg-panel p-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-[13px] font-semibold text-chalk">
@@ -638,114 +771,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
           </div>
         </section>
 
-        {/* ホーム画面アプリ設定（PWA）・最新版更新・上部余白調整 */}
-        <section className="space-y-3.5 rounded-[10px] border border-hairline bg-panel p-4">
-          <div className="flex items-center gap-2 text-chalk">
-            <Smartphone className="h-4 w-4 text-brass" />
-            <h2 className="text-[14px] font-semibold">アプリ更新・表示調整（PWA）</h2>
-          </div>
-
-          {/* 最新版へ更新ボタン */}
-          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
-            <div className="text-[12px] font-medium text-chalk">
-              アプリを最新バージョンへ更新
-            </div>
-            <p className="text-[11px] leading-relaxed text-pewter">
-              ホーム画面に追加し直さなくても、このボタンから最新版を取り込んで再読み込みできます（実戦データ・プリセット・同期設定は消えません）。
-            </p>
-            <button
-              type="button"
-              disabled={updatingApp}
-              onClick={() => void handleUpdateApp()}
-              className="tactile-brass flex h-10 w-full items-center justify-center gap-2 rounded-[7px] bg-brass text-[13px] font-bold text-obsidian active:bg-brass-pressed disabled:opacity-50"
-            >
-              <RefreshCw className={`h-4 w-4 ${updatingApp ? 'animate-spin' : ''}`} />
-              <span>{updatingApp ? '最新版へ更新中…' : 'アプリを最新版へ更新'}</span>
-            </button>
-          </div>
-
-          {/* 外観テーマ設定（端末に合わせる / ダーク / ライト） */}
-          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium text-chalk">外観テーマ</span>
-              <span className="text-[11px] font-medium text-brass">
-                {themePref === 'system'
-                  ? '端末に合わせる'
-                  : themePref === 'dark'
-                    ? 'ダーク固定'
-                    : 'ライト固定'}
-              </span>
-            </div>
-            <p className="text-[11px] text-pewter">
-              「端末に合わせる」にすると、スマホ本体のダーク／ライト設定に自動で切り替わります。
-            </p>
-            <div className="grid grid-cols-3 gap-1.5">
-              {(
-                [
-                  ['system', '端末に合わせる'],
-                  ['dark', 'ダーク'],
-                  ['light', 'ライト'],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleThemeChange(val)}
-                  className={`h-8 rounded-[5px] border text-[11px] font-semibold ${
-                    themePref === val
-                      ? 'border-brass bg-brass/15 text-brass'
-                      : 'border-hairline bg-panel text-pewter'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* 画面上部余白の調整（iOS ステータスバーぼかし回避） */}
-          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium text-chalk">画面上部の余白（ぼかし回避）</span>
-              <span className="font-num text-[11px] text-brass">
-                {topInsetPref === 'auto'
-                  ? `自動(+${DEFAULT_STANDALONE_TOP_EXTRA_PX}px)`
-                  : `+${topInsetPref}px`}
-              </span>
-            </div>
-            <p className="text-[11px] text-pewter">
-              iPhoneで画面上端がぼやけて被る場合は、余白を大きくすると下にずらせます。
-            </p>
-            <div className="grid grid-cols-5 gap-1">
-              {(['auto', 0, 16, 24, 36] as const).map((opt) => (
-                <button
-                  key={String(opt)}
-                  type="button"
-                  onClick={() => handleTopInsetChange(opt)}
-                  className={`h-8 rounded-[5px] border font-num text-[11px] font-semibold ${
-                    topInsetPref === opt
-                      ? 'border-brass bg-brass/15 text-brass'
-                      : 'border-hairline bg-panel text-pewter'
-                  }`}
-                >
-                  {opt === 'auto' ? '自動' : `${opt}px`}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {isStandalone ? (
-            <p className="text-[12px] leading-relaxed text-jade">
-              スタンドアロン表示で起動中です。オフライン状態でもこのまま記録・閲覧できます。
-            </p>
-          ) : (
-            <p className="text-[12px] leading-relaxed text-pewter">
-              iPhoneのSafariで下部中央の共有ボタンから「ホーム画面に追加」を選ぶと、URLバーなしの全画面アプリとしてオフライン動作します。
-            </p>
-          )}
-        </section>
-
-        <div className="pt-2 text-center font-num text-[11px] text-pewter/60">
+        <div className="pt-1 text-center font-num text-[11px] text-pewter/60">
           スロログ v0.7.0（ビルド {__APP_BUILD_TIME__}）
         </div>
       </div>
@@ -769,7 +795,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
               type="button"
               disabled={importing}
               onClick={handleConfirmImport}
-              className="h-12 flex-[1.4] rounded-[8px] bg-brass text-[14px] font-semibold text-obsidian active:bg-brass-pressed"
+              className="h-12 flex-[1.4] rounded-[8px] bg-brass text-[14px] font-semibold text-on-brass active:bg-brass-pressed"
             >
               {importing
                 ? '反映中…'

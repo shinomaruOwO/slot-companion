@@ -361,13 +361,30 @@ export function AnalyticsScreen({
           if (scope === 'month') shiftSelectedMonth(1);
           else if (scope === 'year') shiftSelectedYear(1);
         }}
-      />
-
-      {/* 推移グラフセクション */}
-      <section className="mt-4">
-        <div className="flex items-center justify-between gap-2 px-4 pb-2">
-          <div className="flex min-w-0 items-center gap-2">
-            <h2 className="shrink-0 text-[13px] font-semibold text-chalk">収支推移グラフ</h2>
+        chartModeControls={
+          <div className="grid shrink-0 grid-cols-2 rounded-[7px] border border-hairline bg-obsidian p-0.5">
+            <button
+              type="button"
+              onClick={() => setChartMode('slump')}
+              className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+                chartMode === 'slump' ? 'bg-panel text-brass shadow-xs' : 'text-pewter'
+              }`}
+            >
+              累計推移
+            </button>
+            <button
+              type="button"
+              onClick={() => setChartMode('bar')}
+              className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+                chartMode === 'bar' ? 'bg-panel text-brass shadow-xs' : 'text-pewter'
+              }`}
+            >
+              {scope === 'month' ? '日別棒' : '月別棒'}
+            </button>
+          </div>
+        }
+        chartExtraControls={
+          <>
             {chartMode === 'slump' && summary.hasGroupAdjustment && (
               <button
                 type="button"
@@ -375,7 +392,7 @@ export function AnalyticsScreen({
                 className={`inline-flex h-6 items-center gap-1 rounded-[5px] border px-2 text-[10px] font-semibold transition-colors ${
                   compareOverlay
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter'
+                    : 'border-hairline bg-obsidian text-pewter'
                 }`}
               >
                 <GitCompareArrows className="h-3 w-3" />
@@ -389,56 +406,36 @@ export function AnalyticsScreen({
                 className={`inline-flex h-6 items-center gap-1 rounded-[5px] border px-2 text-[10px] font-semibold transition-colors ${
                   barCumOverlay
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter'
+                    : 'border-hairline bg-obsidian text-pewter'
                 }`}
               >
                 <TrendingUp className="h-3 w-3" />
                 <span>累計線</span>
               </button>
             )}
-          </div>
-
-          <div className="grid shrink-0 grid-cols-2 rounded-[6px] border border-hairline bg-panel p-0.5">
-            <button
-              type="button"
-              onClick={() => setChartMode('slump')}
-              className={`h-7 rounded-[4px] px-2.5 text-[11px] font-semibold ${
-                chartMode === 'slump' ? 'bg-brass text-obsidian' : 'text-pewter'
-              }`}
-            >
-              累計推移
-            </button>
-            <button
-              type="button"
-              onClick={() => setChartMode('bar')}
-              className={`h-7 rounded-[4px] px-2.5 text-[11px] font-semibold ${
-                chartMode === 'bar' ? 'bg-brass text-obsidian' : 'text-pewter'
-              }`}
-            >
-              {scope === 'month' ? '日別棒' : '月別棒'}
-            </button>
-          </div>
-        </div>
-
-        {chartMode === 'slump' ? (
-          <SlumpLineChart
-            points={cumulativePoints}
-            primaryLabel={profitBasis === 'personal' ? '個人累計' : '手元累計'}
-            comparisonLabel={compareOverlay && summary.hasGroupAdjustment ? compareLabel : undefined}
-          />
-        ) : scope === 'month' ? (
-          <DailyBarChart buckets={dailyBuckets} />
-        ) : (
-          <MonthlyBarChart
-            buckets={monthlyBuckets}
-            showCumulativeOverlay={barCumOverlay}
-            onJumpToMonth={handleJumpToMonth}
-          />
-        )}
-      </section>
+          </>
+        }
+        chartContent={
+          chartMode === 'slump' ? (
+            <SlumpLineChart
+              points={cumulativePoints}
+              primaryLabel={profitBasis === 'personal' ? '個人累計' : '手元累計'}
+              comparisonLabel={compareOverlay && summary.hasGroupAdjustment ? compareLabel : undefined}
+            />
+          ) : scope === 'month' ? (
+            <DailyBarChart buckets={dailyBuckets} />
+          ) : (
+            <MonthlyBarChart
+              buckets={monthlyBuckets}
+              showCumulativeOverlay={barCumOverlay}
+              onJumpToMonth={handleJumpToMonth}
+            />
+          )
+        }
+      />
 
       {/* 内訳分析セクション */}
-      <section className="mt-5">
+      <section className="mt-4">
         <div className="flex items-center justify-between px-4 pb-2">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ

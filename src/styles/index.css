@@ -9,6 +9,7 @@
   --color-pewter: #8D96A3;
   --color-brass: #DFA94B;
   --color-brass-pressed: #C69237;
+  --color-on-brass: #141619;
   --color-jade: #3CC27E;
   --color-crimson: #E05E5E;
 
@@ -31,24 +32,25 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-obsidian: #F3F5F8;
+  --color-obsidian: #F4F6F9;
   --color-panel: #FFFFFF;
-  --color-panel-raised: #E7EBF1;
-  --color-hairline: #D5DCE5;
-  --color-chalk: #161A20;
-  --color-pewter: #5B6472;
-  --color-brass: #AE710F;
-  --color-brass-pressed: #915C09;
-  --color-jade: #168C51;
-  --color-crimson: #CC3B3B;
-  --tactile-key-shadow: #C3CCD8;
-  --tactile-key-highlight: rgba(255, 255, 255, 0.85);
-  --tactile-brass-shadow: #784C07;
-  --tag-over6-text: #925B06;
-  --tag-over6-accent: #C48312;
+  --color-panel-raised: #ECEFF4;
+  --color-hairline: #DCE1E8;
+  --color-chalk: #151921;
+  --color-pewter: #5A6372;
+  --color-brass: #FF7A00;
+  --color-brass-pressed: #E56B00;
+  --color-on-brass: #FFFFFF;
+  --color-jade: #1D6CE0;
+  --color-crimson: #DC3545;
+  --tactile-key-shadow: #C7D0DC;
+  --tactile-key-highlight: rgba(255, 255, 255, 0.9);
+  --tactile-brass-shadow: #C95B00;
+  --tag-over6-text: #B85400;
+  --tag-over6-accent: #FF7A00;
   --tag-over5-text: #6D28D9;
   --tag-over5-accent: #8B5CF6;
-  --tag-over3-text: #1D63B8;
+  --tag-over3-text: #1D6CE0;
   --tag-over3-accent: #3B82F6;
 }
 

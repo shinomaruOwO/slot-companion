@@ -1,9 +1,11 @@
 const TOP_INSET_PREF_KEY = 'slot-companion:top-inset-extra';
 const THEME_PREF_KEY = 'slot-companion:theme-pref';
+const HOME_VIEW_PREF_KEY = 'slot-companion:home-view-mode';
 export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
+export type HomeViewMode = 'calendar' | 'board';
 
 export function isStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
@@ -69,7 +71,7 @@ export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'ligh
     document.documentElement.dataset.theme = resolved;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', resolved === 'light' ? '#F3F5F8' : '#141619');
+      meta.setAttribute('content', resolved === 'light' ? '#F4F6F9' : '#141619');
     }
   }
   return resolved;
@@ -100,4 +102,22 @@ export function watchSystemTheme(): () => void {
   };
   mq.addEventListener('change', onChange);
   return () => mq.removeEventListener('change', onChange);
+}
+
+export function getHomeViewMode(): HomeViewMode {
+  try {
+    const raw = window.localStorage.getItem(HOME_VIEW_PREF_KEY);
+    if (raw === 'board' || raw === 'calendar') return raw;
+    return 'calendar';
+  } catch {
+    return 'calendar';
+  }
+}
+
+export function setHomeViewMode(mode: HomeViewMode): void {
+  try {
+    window.localStorage.setItem(HOME_VIEW_PREF_KEY, mode);
+  } catch {
+    // 無視
+  }
 }

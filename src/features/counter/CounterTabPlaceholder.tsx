@@ -950,7 +950,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                   type="checkbox"
                   checked={newShowPerGame}
                   onChange={(e) => setNewShowPerGame(e.target.checked)}
-                  className="h-4 w-4 accent-[#DFA94B]"
+                  className="h-4 w-4 accent-[var(--color-brass)]"
                 />
               </label>
             )}
@@ -977,7 +977,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                   type="checkbox"
                   checked={saveToPreset}
                   onChange={(e) => setSaveToPreset(e.target.checked)}
-                  className="h-4 w-4 accent-[#DFA94B]"
+                  className="h-4 w-4 accent-[var(--color-brass)]"
                 />
                 <span>「{matchedMachine.name}」のプリセットにも保存する</span>
               </label>

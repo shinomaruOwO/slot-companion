@@ -208,7 +208,7 @@ export function StartSessionSheet({
           type="button"
           disabled={submitting}
           onClick={handleStart}
-          className="tactile-brass h-13 w-full rounded-[10px] bg-brass text-[16px] font-bold text-obsidian active:bg-brass-pressed"
+          className="tactile-brass h-13 w-full rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed"
         >
           {submitting ? '開始中…' : 'この内容で実戦を開始'}
         </button>
@@ -364,7 +364,7 @@ export function StartSessionSheet({
                     type="checkbox"
                     checked={saveUnregisteredMachine}
                     onChange={(e) => setSaveUnregisteredMachine(e.target.checked)}
-                    className="h-4 w-4 accent-[#DFA94B]"
+                    className="h-4 w-4 accent-[var(--color-brass)]"
                   />
                   <span>「{machineName.trim()}」を機種プリセットにも保存する</span>
                 </label>

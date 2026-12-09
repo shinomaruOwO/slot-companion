@@ -893,7 +893,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                                 onChange={(e) =>
                                   updateCounterDef(def.id, { showPerGame: e.target.checked })
                                 }
-                                className="h-4 w-4 accent-[#DFA94B]"
+                                className="h-4 w-4 accent-[var(--color-brass)]"
                               />
                             </label>
                           )}

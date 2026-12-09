@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
+import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
 import type { SessionRecord } from '../../db/types';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
@@ -16,6 +17,7 @@ import {
 import { parseMonthKey } from '../analytics/analytics';
 import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
+import { HomeDashboardView } from './HomeDashboardView';
 import { DaySessionList } from './DaySessionList';
 import { SessionDetailModal } from '../session/SessionDetailModal';
 import { ManualSessionSheet } from '../session/ManualSessionSheet';
@@ -48,6 +50,12 @@ export function HomeScreen({
   const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [groupSheetOpen, setGroupSheetOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
+  const [homeViewMode, setHomeViewModeState] = useState<HomeViewMode>(() => getHomeViewMode());
+
+  const handleChangeHomeViewMode = useCallback((nextMode: HomeViewMode) => {
+    setHomeViewModeState(nextMode);
+    setHomeViewMode(nextMode);
+  }, []);
 
   // 月切替アニメーション
   const [monthSlide, setMonthSlide] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
@@ -237,6 +245,18 @@ export function HomeScreen({
     }
   };
 
+  const handleSelectDateKey = useCallback(
+    (dateKey: string) => {
+      const [y, m] = dateKey.split('-').map(Number);
+      if (y && m && (y !== viewYear || m - 1 !== viewMonthIndex)) {
+        setViewYear(y);
+        setViewMonthIndex(m - 1);
+      }
+      onSelectDateKey(dateKey);
+    },
+    [viewYear, viewMonthIndex, onSelectDateKey]
+  );
+
   const handleSelectSession = (session: SessionRecord) => {
     setSelectedSessionId(session.id);
   };
@@ -287,6 +307,8 @@ export function HomeScreen({
             monthIndex={viewMonthIndex}
             isCurrentMonth={isCurrentMonth}
             summary={summary}
+            viewMode={homeViewMode}
+            onChangeViewMode={handleChangeHomeViewMode}
             onPrevMonth={() => shiftMonth(-1)}
             onNextMonth={() => shiftMonth(1)}
             onJumpToday={handleJumpToday}
@@ -294,14 +316,27 @@ export function HomeScreen({
             onOpenAnalyticsForMonth={() => onOpenAnalyticsForMonth(monthPrefix)}
           />
 
-          <MonthCalendar
-            year={viewYear}
-            monthIndex={viewMonthIndex}
-            selectedDateKey={selectedDateKey}
-            todayDateKey={todayDateKey}
-            dailyTotals={dailyTotals}
-            onSelectDate={onSelectDateKey}
-          />
+          {homeViewMode === 'calendar' ? (
+            <MonthCalendar
+              year={viewYear}
+              monthIndex={viewMonthIndex}
+              selectedDateKey={selectedDateKey}
+              todayDateKey={todayDateKey}
+              dailyTotals={dailyTotals}
+              onSelectDate={handleSelectDateKey}
+            />
+          ) : (
+            <HomeDashboardView
+              monthIndex={viewMonthIndex}
+              isCurrentMonth={isCurrentMonth}
+              summary={summary}
+              effectiveDays={effectiveDays}
+              selectedDateKey={selectedDateKey}
+              todayDateKey={todayDateKey}
+              onSelectDate={handleSelectDateKey}
+              onShiftWeek={shiftSelectedDay}
+            />
+          )}
         </div>
       </div>
 
