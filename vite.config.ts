@@ -6,9 +6,20 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   const basePath = env.VITE_BASE_PATH || './';
+  const buildTime = new Date().toLocaleString('ja-JP', {
+    timeZone: 'Asia/Tokyo',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   return {
     base: basePath,
+    define: {
+      __APP_BUILD_TIME__: JSON.stringify(buildTime),
+    },
   plugins: [
     react(),
     tailwindcss(),
@@ -46,6 +57,9 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {

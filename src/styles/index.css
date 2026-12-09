@@ -61,7 +61,13 @@
 }
 
 .safe-top {
-  padding-top: env(safe-area-inset-top, 0px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + var(--safe-top-extra, 0px));
+}
+
+@media (display-mode: standalone) {
+  :root {
+    --safe-top-extra: 22px;
+  }
 }
 
 .safe-bottom {

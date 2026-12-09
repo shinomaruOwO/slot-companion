@@ -4,6 +4,8 @@ import { db } from '../db/database';
 import { ensureInitialPresets } from '../db/seed';
 import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
+import { applyTopInsetExtraPref } from '../db/uiPrefs';
+import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import { useTodayDate } from '../components/useTodayDateKey';
 import { HomeScreen } from '../features/home/HomeScreen';
 import { StartSessionSheet } from '../features/session/StartSessionSheet';
@@ -58,6 +60,9 @@ export function App() {
   } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [reminderDismissed, setReminderDismissed] = useState(false);
+  const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
+  const [appUpdateDismissed, setAppUpdateDismissed] = useState(false);
+  const [updatingApp, setUpdatingApp] = useState(false);
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
     setToast({ id: Date.now(), text, tone });
@@ -66,6 +71,23 @@ export function App() {
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
 
   useEffect(() => {
+    applyTopInsetExtraPref();
+
+    // 更新リロード時に付与した _upd クエリをURLから静かに消去
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('_upd')) {
+        url.searchParams.delete('_upd');
+        window.history.replaceState(null, '', url.toString());
+      }
+    } catch {
+      // 無視
+    }
+
+    const stopUpdateWatcher = initPwaUpdateWatcher(() => {
+      setAppUpdateAvailable(true);
+    });
+
     void ensureInitialPresets();
 
     const runBgSync = async (trigger: 'startup' | 'resume') => {
@@ -89,10 +111,20 @@ export function App() {
     window.addEventListener('online', handleOnline);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      stopUpdateWatcher();
       window.removeEventListener('online', handleOnline);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [notify]);
+
+  const handleApplyAppUpdate = async () => {
+    setUpdatingApp(true);
+    const res = await updateAndReloadApp();
+    if (!res.ok) {
+      setUpdatingApp(false);
+      notify(res.error ?? '更新に失敗しました', 'error');
+    }
+  };
 
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
@@ -177,6 +209,32 @@ export function App() {
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
           <div aria-hidden="true" className={`safe-top shrink-0 ${topSafeBgClass}`} />
+
+          {appUpdateAvailable && !appUpdateDismissed && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/15 px-3.5 py-2 text-[11px]">
+              <span className="truncate font-medium text-chalk">
+                新しいバージョンのアプリが配信されています
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={updatingApp}
+                  onClick={() => void handleApplyAppUpdate()}
+                  className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-obsidian disabled:opacity-50"
+                >
+                  {updatingApp ? '更新中…' : '今すぐ更新'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAppUpdateDismissed(true)}
+                  className="text-pewter"
+                  aria-label="閉じる"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
 
           {showBackupReminder && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/30 bg-brass/12 px-3.5 py-2 text-[11px]">

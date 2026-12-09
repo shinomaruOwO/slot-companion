@@ -37,6 +37,14 @@ import {
   syncWithGitHubRepo,
   type GitRepoSyncConfig,
 } from '../../db/cloudSync';
+import {
+  DEFAULT_STANDALONE_TOP_EXTRA_PX,
+  getTopInsetExtraPref,
+  isStandalonePwa,
+  setTopInsetExtraPref,
+  type TopInsetExtraOption,
+} from '../../db/uiPrefs';
+import { updateAndReloadApp } from '../../pwa/updater';
 import type { BackupPayload } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 
@@ -76,11 +84,12 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   // ローカルリマインド設定
   const [reminderDays, setReminderDaysState] = useState(() => getBackupReminderDays());
   const [lastBackupAt, setLastBackupAt] = useState(() => getLastBackupAt());
+  const [topInsetPref, setTopInsetPref] = useState<TopInsetExtraOption>(() =>
+    getTopInsetExtraPref()
+  );
+  const [updatingApp, setUpdatingApp] = useState(false);
 
-  const isStandalone =
-    typeof window !== 'undefined' &&
-    (window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as Navigator & { standalone?: boolean }).standalone === true);
+  const isStandalone = isStandalonePwa();
 
   const canWebShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -203,6 +212,25 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
     setReminderDaysState(days);
     setBackupReminderDays(days);
     onNotify(days === 0 ? 'リマインド通知をOFFにしました' : `${days}日ごとにリマインドします`);
+  };
+
+  const handleTopInsetChange = (opt: TopInsetExtraOption) => {
+    setTopInsetPref(opt);
+    setTopInsetExtraPref(opt);
+    onNotify(
+      opt === 'auto'
+        ? `画面上部余白を自動（PWA時 +${DEFAULT_STANDALONE_TOP_EXTRA_PX}px）にしました`
+        : `画面上部余白を +${opt}px に変更しました`
+    );
+  };
+
+  const handleUpdateApp = async () => {
+    setUpdatingApp(true);
+    const res = await updateAndReloadApp();
+    if (!res.ok) {
+      setUpdatingApp(false);
+      onNotify(res.error ?? '更新に失敗しました', 'error');
+    }
   };
 
   return (
@@ -585,25 +613,76 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
           </div>
         </section>
 
-        {/* iPhone ホーム画面追加案内 */}
-        <section className="rounded-[8px] border border-hairline bg-panel p-4">
+        {/* ホーム画面アプリ設定（PWA）・最新版更新・上部余白調整 */}
+        <section className="space-y-3.5 rounded-[10px] border border-hairline bg-panel p-4">
           <div className="flex items-center gap-2 text-chalk">
             <Smartphone className="h-4 w-4 text-brass" />
-            <h2 className="text-[14px] font-semibold">ホーム画面アプリ設定（PWA）</h2>
+            <h2 className="text-[14px] font-semibold">アプリ更新・表示調整（PWA）</h2>
           </div>
+
+          {/* 最新版へ更新ボタン */}
+          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+            <div className="text-[12px] font-medium text-chalk">
+              アプリを最新バージョンへ更新
+            </div>
+            <p className="text-[11px] leading-relaxed text-pewter">
+              ホーム画面に追加し直さなくても、このボタンから最新版を取り込んで再読み込みできます（実戦データ・プリセット・同期設定は消えません）。
+            </p>
+            <button
+              type="button"
+              disabled={updatingApp}
+              onClick={() => void handleUpdateApp()}
+              className="tactile-brass flex h-10 w-full items-center justify-center gap-2 rounded-[7px] bg-brass text-[13px] font-bold text-obsidian active:bg-brass-pressed disabled:opacity-50"
+            >
+              <RefreshCw className={`h-4 w-4 ${updatingApp ? 'animate-spin' : ''}`} />
+              <span>{updatingApp ? '最新版へ更新中…' : 'アプリを最新版へ更新'}</span>
+            </button>
+          </div>
+
+          {/* 画面上部余白の調整（iOS ステータスバーぼかし回避） */}
+          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12px] font-medium text-chalk">画面上部の余白（ぼかし回避）</span>
+              <span className="font-num text-[11px] text-brass">
+                {topInsetPref === 'auto'
+                  ? `自動(+${DEFAULT_STANDALONE_TOP_EXTRA_PX}px)`
+                  : `+${topInsetPref}px`}
+              </span>
+            </div>
+            <p className="text-[11px] text-pewter">
+              iPhoneで画面上端がぼやけて被る場合は、余白を大きくすると下にずらせます。
+            </p>
+            <div className="grid grid-cols-5 gap-1">
+              {(['auto', 0, 16, 24, 36] as const).map((opt) => (
+                <button
+                  key={String(opt)}
+                  type="button"
+                  onClick={() => handleTopInsetChange(opt)}
+                  className={`h-8 rounded-[5px] border font-num text-[11px] font-semibold ${
+                    topInsetPref === opt
+                      ? 'border-brass bg-brass/15 text-brass'
+                      : 'border-hairline bg-panel text-pewter'
+                  }`}
+                >
+                  {opt === 'auto' ? '自動' : `${opt}px`}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {isStandalone ? (
-            <p className="mt-2 text-[13px] leading-relaxed text-jade">
+            <p className="text-[12px] leading-relaxed text-jade">
               スタンドアロン表示で起動中です。オフライン状態でもこのまま記録・閲覧できます。
             </p>
           ) : (
-            <p className="mt-2 text-[13px] leading-relaxed text-pewter">
+            <p className="text-[12px] leading-relaxed text-pewter">
               iPhoneのSafariで下部中央の共有ボタンから「ホーム画面に追加」を選ぶと、URLバーなしの全画面アプリとしてオフライン動作します。
             </p>
           )}
         </section>
 
         <div className="pt-2 text-center font-num text-[11px] text-pewter/60">
-          Slot Companion v0.7.0
+          Slot Companion v0.7.0（ビルド {__APP_BUILD_TIME__}）
         </div>
       </div>
 
