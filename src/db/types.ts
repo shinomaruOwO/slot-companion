@@ -1,9 +1,14 @@
-export type ExchangeRateType = 'none' | 'equal' | '5.6' | 'custom';
+export type ExchangeRateType = 'none' | 'equal' | 'non_equal';
+
+/** 旧スキーマ互換読み込み用 */
+export type LegacyExchangeRateType = ExchangeRateType | '5.6' | 'custom';
 
 export interface HallPreset {
   id: string;
   name: string;
   exchangeRateType: ExchangeRateType;
+  loanMedals?: number | null; // 1,000円あたりの貸し枚数（例: 46, 50）
+  exchangeMedals?: number | null; // 1,000円あたりの回収・交換枚数（例: 52, 46）
   exchangeRateLabel: string;
   replayMemo: string;
   createdAt: number;
@@ -12,6 +17,9 @@ export interface HallPreset {
 
 export interface HallSnapshot {
   name: string;
+  exchangeRateType?: ExchangeRateType;
+  loanMedals?: number | null;
+  exchangeMedals?: number | null;
   exchangeRateLabel: string;
   replayMemo: string;
 }
@@ -143,6 +151,7 @@ export interface SessionRecord {
   endedAt: number | null;
   hallId: string | null;
   hallSnapshot: HallSnapshot;
+  machineId?: string | null;
   machineName: string;
   playStyle: PlayStyle;
   myInvestment: number;
@@ -204,7 +213,7 @@ export interface SyncTombstone {
 
 export interface BackupPayload {
   app: 'slot-companion';
-  schemaVersion: 1 | 2 | 3 | 4;
+  schemaVersion: 1 | 2 | 3 | 4 | 5;
   exportedAt: string;
   data: {
     halls: HallPreset[];

@@ -15,13 +15,18 @@ import {
 } from '../../db/repositories';
 import type {
   CounterItemKind,
-  ExchangeRateType,
   HallPreset,
   MachineCounterDef,
   MachinePreset,
   MemberPreset,
 } from '../../db/types';
+import { normalizeExchangeRateFields } from '../../db/normalize';
 import { BottomSheet } from '../../components/BottomSheet';
+import {
+  ExchangeRateSelector,
+  parseMedalInputText,
+  type ExchangeRateDraft,
+} from '../../components/ExchangeRateSelector';
 import {
   COUNTER_ICON_LIST,
   CounterIconBadge,
@@ -36,12 +41,11 @@ interface HallPresetsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-const RATE_OPTIONS: { value: ExchangeRateType; label: string }[] = [
-  { value: 'none', label: '未設定' },
-  { value: 'equal', label: '等価' },
-  { value: '5.6', label: '5.6枚' },
-  { value: 'custom', label: '自由入力' },
-];
+const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
+  type: 'none',
+  loanText: '',
+  exchangeText: '',
+};
 
 export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
@@ -56,8 +60,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [hallSheetOpen, setHallSheetOpen] = useState(false);
   const [editingHall, setEditingHall] = useState<HallPreset | null>(null);
   const [hallName, setHallName] = useState('');
-  const [rateType, setRateType] = useState<ExchangeRateType>('none');
-  const [customRate, setCustomRate] = useState('');
+  const [rateDraft, setRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
   const [replayMemo, setReplayMemo] = useState('');
   const [confirmDeleteHallId, setConfirmDeleteHallId] = useState<string | null>(null);
 
@@ -82,18 +85,24 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const openCreateHall = () => {
     setEditingHall(null);
     setHallName('');
-    setRateType('none');
-    setCustomRate('');
+    setRateDraft(EMPTY_RATE_DRAFT);
     setReplayMemo('');
     setConfirmDeleteHallId(null);
     setHallSheetOpen(true);
   };
 
   const openEditHall = (hall: HallPreset) => {
+    const normalizedRate = normalizeExchangeRateFields(hall);
     setEditingHall(hall);
     setHallName(hall.name);
-    setRateType(hall.exchangeRateType ?? 'none');
-    setCustomRate(hall.exchangeRateType === 'custom' ? hall.exchangeRateLabel : '');
+    setRateDraft({
+      type: normalizedRate.exchangeRateType,
+      loanText: normalizedRate.loanMedals !== null ? String(normalizedRate.loanMedals) : '',
+      exchangeText:
+        normalizedRate.exchangeRateType === 'non_equal' && normalizedRate.exchangeMedals !== null
+          ? String(normalizedRate.exchangeMedals)
+          : '',
+    });
     setReplayMemo(hall.replayMemo);
     setConfirmDeleteHallId(null);
     setHallSheetOpen(true);
@@ -104,24 +113,26 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
       onNotify('店舗名を入力してください', 'error');
       return;
     }
-    if (rateType === 'custom' && !customRate.trim()) {
-      onNotify('交換率を入力してください', 'error');
-      return;
-    }
+
+    const loanMedals = parseMedalInputText(rateDraft.loanText);
+    const exchangeMedals =
+      rateDraft.type === 'equal' ? loanMedals : parseMedalInputText(rateDraft.exchangeText);
 
     if (editingHall) {
       await updateHallPreset(editingHall.id, {
         name: hallName,
-        exchangeRateType: rateType,
-        customExchangeRate: customRate,
+        exchangeRateType: rateDraft.type,
+        loanMedals,
+        exchangeMedals,
         replayMemo,
       });
       onNotify('店舗プリセットを更新しました');
     } else {
       await createHallPreset({
         name: hallName,
-        exchangeRateType: rateType,
-        customExchangeRate: customRate,
+        exchangeRateType: rateDraft.type,
+        loanMedals,
+        exchangeMedals,
         replayMemo,
       });
       onNotify('店舗プリセットを追加しました');
@@ -446,8 +457,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                       className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-[15px] font-medium text-chalk">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[15px] font-medium leading-snug text-chalk">
                             {machine.name}
                           </span>
                           {defCount > 0 && (
@@ -560,41 +571,14 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               type="text"
               value={hallName}
               onChange={(e) => setHallName(e.target.value)}
-              placeholder="例：アイランド秋葉原"
+              placeholder="例：アイランド秋葉原店"
               className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </div>
 
           <div>
-            <span className="block text-[13px] font-medium text-pewter">交換率（任意）</span>
-            <div className="mt-1.5 grid grid-cols-4 gap-1.5">
-              {RATE_OPTIONS.map((opt) => {
-                const selected = rateType === opt.value;
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setRateType(opt.value)}
-                    className={`h-11 rounded-[8px] border text-[13px] font-medium ${
-                      selected
-                        ? 'border-brass bg-brass/15 text-brass'
-                        : 'border-hairline bg-obsidian text-pewter active:bg-panel-raised'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
-            {rateType === 'custom' && (
-              <input
-                type="text"
-                value={customRate}
-                onChange={(e) => setCustomRate(e.target.value)}
-                placeholder="例：5.2枚、6枚現金など"
-                className="mt-2 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-            )}
+            <span className="mb-1.5 block text-[13px] font-medium text-pewter">交換率（任意）</span>
+            <ExchangeRateSelector value={rateDraft} onChange={setRateDraft} />
           </div>
 
           <div>
@@ -660,7 +644,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               type="text"
               value={machineName}
               onChange={(e) => setMachineName(e.target.value)}
-              placeholder="例：モンキーターンV"
+              placeholder="例：スマスロモンキーターンV"
               className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </div>

@@ -1,13 +1,13 @@
 import { useMemo } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { db } from '../../db/database';
+import { Plus, Users } from 'lucide-react';
+import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   formatCompactCalendarYen,
+  formatTimeHM,
   formatYen,
-  groupSessionsByEffectiveDay,
-  toDateKey,
+  isLegacyGroupAdjustmentName,
   type EffectiveDayResult,
   type MonthSummary,
 } from '../session/calculations';
@@ -17,50 +17,20 @@ interface HomeDashboardViewProps {
   isCurrentMonth: boolean;
   summary: MonthSummary;
   effectiveDays: EffectiveDayResult[];
-  selectedDateKey: string;
-  todayDateKey: string;
-  onSelectDate: (dateKey: string) => void;
-  onShiftWeek: (deltaDays: number) => void;
+  onSelectSession: (session: SessionRecord) => void;
+  onAddPastSession: (dateKey?: string) => void;
+  onOpenGroupSettlement: (dateKey: string) => void;
 }
 
 const WEEKDAYS_SHORT = ['日', '月', '火', '水', '木', '金', '土'] as const;
 
-function parseDateKeyLocal(dateKey: string): Date {
+function formatDayHeadingJa(dateKey: string): { label: string; weekdayIndex: number } {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(y || 2026, (m || 1) - 1, d || 1);
-}
-
-function getWeekDaysFor(anchorDateKey: string): {
-  startKey: string;
-  endKey: string;
-  rangeLabel: string;
-  days: {
-    dateKey: string;
-    month: number;
-    day: number;
-    weekdayIndex: number;
-    weekdayLabel: string;
-  }[];
-} {
-  const anchor = parseDateKeyLocal(anchorDateKey);
-  const start = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - anchor.getDay());
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    return {
-      dateKey: toDateKey(dt),
-      month: dt.getMonth() + 1,
-      day: dt.getDate(),
-      weekdayIndex: dt.getDay(),
-      weekdayLabel: WEEKDAYS_SHORT[dt.getDay()],
-    };
-  });
-  const first = days[0];
-  const last = days[6];
+  const dt = new Date(y || 2026, (m || 1) - 1, d || 1);
+  const wd = dt.getDay();
   return {
-    startKey: first.dateKey,
-    endKey: last.dateKey,
-    rangeLabel: `${first.month}/${first.day}（${first.weekdayLabel}）〜 ${last.month}/${last.day}（${last.weekdayLabel}）`,
-    days,
+    label: `${m}月${d}日（${WEEKDAYS_SHORT[wd]}）`,
+    weekdayIndex: wd,
   };
 }
 
@@ -69,48 +39,10 @@ export function HomeDashboardView({
   isCurrentMonth,
   summary,
   effectiveDays,
-  selectedDateKey,
-  todayDateKey,
-  onSelectDate,
-  onShiftWeek,
+  onSelectSession,
+  onAddPastSession,
+  onOpenGroupSettlement,
 }: HomeDashboardViewProps) {
-  const week = useMemo(() => getWeekDaysFor(selectedDateKey), [selectedDateKey]);
-
-  // 月またぎの週でも正確に各日の収支を出せるよう表示週（7日間）だけ取得
-  const weekSessions =
-    useLiveQuery(
-      () =>
-        db.sessions
-          .where('dateKey')
-          .between(week.startKey, week.endKey, true, true)
-          .toArray(),
-      [week.startKey, week.endKey]
-    ) ?? [];
-
-  const weekSettlements =
-    useLiveQuery(
-      () =>
-        db.dayGroupSettlements
-          .where('dateKey')
-          .between(week.startKey, week.endKey, true, true)
-          .toArray(),
-      [week.startKey, week.endKey]
-    ) ?? [];
-
-  const weekDailyMap = useMemo(() => {
-    const completed = weekSessions.filter((s) => s.status === 'completed');
-    const grouped = groupSessionsByEffectiveDay(completed, weekSettlements);
-    const map = new Map<string, { profit: number; count: number; isGroup: boolean }>();
-    for (const d of grouped) {
-      map.set(d.dateKey, {
-        profit: d.finalProfit,
-        count: d.playCount,
-        isGroup: d.isGroupDay,
-      });
-    }
-    return map;
-  }, [weekSessions, weekSettlements]);
-
   // 回収率と投資/回収比率バー
   const returnRate =
     summary.totalInvestment > 0
@@ -118,34 +50,35 @@ export function HomeDashboardView({
       : null;
 
   const barTotal = summary.totalInvestment + summary.totalRecovery;
-  const invRatio = barTotal > 0 ? Math.max(4, Math.round((summary.totalInvestment / barTotal) * 100)) : 50;
+  const invRatio =
+    barTotal > 0 ? Math.max(4, Math.round((summary.totalInvestment / barTotal) * 100)) : 50;
   const recRatio = barTotal > 0 ? Math.max(4, 100 - invRatio) : 50;
 
-  // 今月の連勝/連敗（最新稼働日から遡る）と最高勝ち日
-  const kpiExtra = useMemo(() => {
-    const sorted = [...effectiveDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
-    let streakType: 'win' | 'loss' | null = null;
-    let streakCount = 0;
-    for (let i = sorted.length - 1; i >= 0; i -= 1) {
-      const p = sorted[i].finalProfit;
+  // 今月の連勝/連敗（最新稼働日から遡る）、最高勝ち日、および最新順の日別リスト
+  const { streakType, streakCount, bestDay, activeDays, latestFirstDays } = useMemo(() => {
+    const asc = [...effectiveDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    let sType: 'win' | 'loss' | null = null;
+    let sCount = 0;
+    for (let i = asc.length - 1; i >= 0; i -= 1) {
+      const p = asc[i].finalProfit;
       if (p === 0) break;
       const t = p > 0 ? 'win' : 'loss';
-      if (streakType === null) {
-        streakType = t;
-        streakCount = 1;
-      } else if (streakType === t) {
-        streakCount += 1;
+      if (sType === null) {
+        sType = t;
+        sCount = 1;
+      } else if (sType === t) {
+        sCount += 1;
       } else {
         break;
       }
     }
 
-    let bestDay: { dateKey: string; profit: number; machine: string } | null = null;
-    for (const d of sorted) {
+    let best: { dateKey: string; profit: number; machine: string } | null = null;
+    for (const d of asc) {
       if (d.finalProfit <= 0) continue;
-      if (!bestDay || d.finalProfit > bestDay.profit) {
+      if (!best || d.finalProfit > best.profit) {
         const topSession = [...d.playSessions].sort((a, b) => b.netProfit - a.netProfit)[0];
-        bestDay = {
+        best = {
           dateKey: d.dateKey,
           profit: d.finalProfit,
           machine: topSession?.machineName ?? 'ノリ打ち精算',
@@ -153,25 +86,28 @@ export function HomeDashboardView({
       }
     }
 
+    const desc = [...asc].reverse();
     return {
-      streakType,
-      streakCount,
-      bestDay,
-      activeDays: sorted.length,
+      streakType: sType,
+      streakCount: sCount,
+      bestDay: best,
+      activeDays: asc.length,
+      latestFirstDays: desc,
     };
   }, [effectiveDays]);
 
   const summaryHeading = isCurrentMonth ? '今月の合計収支' : `${monthIndex + 1}月の合計収支`;
+  const listHeading = isCurrentMonth ? '今月の実戦履歴' : `${monthIndex + 1}月の実戦履歴`;
 
-  const bestDayShortDate = kpiExtra.bestDay
+  const bestDayShortDate = bestDay
     ? (() => {
-        const [, m, d] = kpiExtra.bestDay.dateKey.split('-').map(Number);
+        const [, m, d] = bestDay.dateKey.split('-').map(Number);
         return `${m}/${d}`;
       })()
     : '';
 
   return (
-    <div className="space-y-2.5 px-3.5 pt-3 pb-2">
+    <div className="space-y-3 px-3.5 pt-3 pb-4">
       {/* 1. 月収支ヒーローカード */}
       <section className="space-y-2 rounded-[12px] border border-hairline bg-panel p-3.5">
         <div className="flex items-center justify-between gap-2">
@@ -216,10 +152,16 @@ export function HomeDashboardView({
           </div>
           <div className="flex items-center justify-between font-num text-[11px] text-pewter">
             <span>
-              総投資 <strong className="font-semibold text-chalk">{formatYen(summary.totalInvestment)}</strong>
+              総投資{' '}
+              <strong className="font-semibold text-chalk">
+                {formatYen(summary.totalInvestment)}
+              </strong>
             </span>
             <span>
-              総回収 <strong className="font-semibold text-chalk">{formatYen(summary.totalRecovery)}</strong>
+              総回収{' '}
+              <strong className="font-semibold text-chalk">
+                {formatYen(summary.totalRecovery)}
+              </strong>
             </span>
           </div>
         </div>
@@ -233,9 +175,13 @@ export function HomeDashboardView({
             {summary.count > 0 ? `${summary.winRate}%` : '—'}
           </div>
           <div className="mt-0.5 truncate font-num text-[10.5px] text-pewter">
-            {kpiExtra.streakCount >= 2 ? (
-              <span className={kpiExtra.streakType === 'win' ? 'font-semibold text-jade' : 'font-semibold text-crimson'}>
-                {kpiExtra.streakCount}連{kpiExtra.streakType === 'win' ? '勝' : '敗'}中 ·{' '}
+            {streakCount >= 2 ? (
+              <span
+                className={
+                  streakType === 'win' ? 'font-semibold text-jade' : 'font-semibold text-crimson'
+                }
+              >
+                {streakCount}連{streakType === 'win' ? '勝' : '敗'}中 ·{' '}
               </span>
             ) : null}
             {summary.count > 0
@@ -248,111 +194,235 @@ export function HomeDashboardView({
           <div className="text-[10.5px] font-medium text-pewter">
             {isCurrentMonth ? '今月の最高勝ち' : `${monthIndex + 1}月の最高勝ち`}
           </div>
-          {kpiExtra.bestDay ? (
+          {bestDay ? (
             <>
               <div className="mt-0.5 font-num text-[22px] font-bold leading-tight text-jade">
-                {formatCompactCalendarYen(kpiExtra.bestDay.profit)}
+                {formatCompactCalendarYen(bestDay.profit)}
               </div>
               <div className="mt-0.5 truncate text-[10.5px] text-pewter">
-                {bestDayShortDate} {kpiExtra.bestDay.machine}
+                {bestDayShortDate} {bestDay.machine}
               </div>
             </>
           ) : (
             <>
-              <div className="mt-0.5 font-num text-[22px] font-bold leading-tight text-pewter">—</div>
-              <div className="mt-0.5 font-num text-[10.5px] text-pewter">
-                稼働 {kpiExtra.activeDays}日
+              <div className="mt-0.5 font-num text-[22px] font-bold leading-tight text-pewter">
+                —
               </div>
+              <div className="mt-0.5 font-num text-[10.5px] text-pewter">稼働 {activeDays}日</div>
             </>
           )}
         </div>
       </section>
 
-      {/* 3. 週バー（7日間ストリップ・前週/翌週切替＋日付タップ） */}
-      <section className="space-y-2 rounded-[12px] border border-hairline bg-panel p-2.5">
-        <div className="flex items-center justify-between gap-1 px-0.5">
+      {/* 3. その月の実戦履歴（最新順） */}
+      <section className="space-y-2.5 pt-0.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-[13px] font-semibold text-chalk">{listHeading}</h2>
+            <span className="font-num text-[11px] text-pewter">
+              最新順 · {activeDays}日 / {summary.count}台
+            </span>
+          </div>
           <button
             type="button"
-            onClick={() => onShiftWeek(-7)}
-            className="inline-flex h-7 items-center gap-0.5 rounded-[6px] bg-panel-raised px-2 text-[11px] font-semibold text-pewter active:text-chalk"
+            onClick={() => onAddPastSession()}
+            className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-brass active:bg-panel-raised"
           >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            <span>前週</span>
-          </button>
-          <span className="font-num text-[11px] font-semibold text-chalk">
-            {week.rangeLabel}
-          </span>
-          <button
-            type="button"
-            onClick={() => onShiftWeek(7)}
-            className="inline-flex h-7 items-center gap-0.5 rounded-[6px] bg-panel-raised px-2 text-[11px] font-semibold text-pewter active:text-chalk"
-          >
-            <span>翌週</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <Plus className="h-3.5 w-3.5" />
+            <span>実戦を追加</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1">
-          {week.days.map((item) => {
-            const dInfo = weekDailyMap.get(item.dateKey);
-            const isSelected = item.dateKey === selectedDateKey;
-            const isToday = item.dateKey === todayDateKey;
-            const isSun = item.weekdayIndex === 0;
-            const isSat = item.weekdayIndex === 6;
+        {latestFirstDays.length === 0 ? (
+          <div className="rounded-[12px] border border-hairline bg-panel px-4 py-8 text-center">
+            <p className="text-[13px] text-pewter">この月の実戦記録はまだありません</p>
+            <button
+              type="button"
+              onClick={() => onAddPastSession()}
+              className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-brass/40 bg-brass/12 px-3.5 text-[12.5px] font-semibold text-brass active:bg-brass/20"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>過去の実戦を追加する</span>
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {latestFirstDays.map((day) => {
+              const { label: dayLabel, weekdayIndex } = formatDayHeadingJa(day.dateKey);
+              const sessionsLatestFirst = [...day.playSessions].sort(
+                (a, b) => b.startedAt - a.startedAt
+              );
+              const hasDaySettlement = Boolean(day.daySettlement);
+              const showDayTotalInHeader = sessionsLatestFirst.length >= 2 || hasDaySettlement;
 
-            return (
-              <button
-                key={item.dateKey}
-                type="button"
-                onClick={() => onSelectDate(item.dateKey)}
-                className={`flex flex-col items-center gap-1 rounded-[9px] px-0.5 py-2 transition-colors ${
-                  isSelected
-                    ? 'bg-brass text-on-brass'
-                    : dInfo
-                      ? 'bg-panel-raised text-chalk active:bg-hairline'
-                      : 'text-pewter active:bg-panel-raised'
-                }`}
-              >
-                <span
-                  className={`text-[10px] font-medium leading-none ${
-                    isSelected
-                      ? 'text-on-brass/90'
-                      : isSun
-                        ? 'text-crimson/85'
-                        : isSat
-                          ? 'text-sky-500/85'
-                          : 'text-pewter'
-                  }`}
+              return (
+                <div
+                  key={day.dateKey}
+                  className="overflow-hidden rounded-[12px] border border-hairline bg-panel"
                 >
-                  {item.weekdayLabel}
-                </span>
+                  {/* 稼働日サブヘッダー */}
+                  <div className="flex items-center justify-between gap-2 border-b border-hairline bg-obsidian/45 px-3.5 py-2">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                      <span
+                        className={`shrink-0 text-[12.5px] font-semibold ${
+                          weekdayIndex === 0
+                            ? 'text-crimson/90'
+                            : weekdayIndex === 6
+                              ? 'text-[#6c9bd2]'
+                              : 'text-chalk'
+                        }`}
+                      >
+                        {dayLabel}
+                      </span>
+                      {showDayTotalInHeader && (
+                        <span className="truncate text-[11px] text-pewter">
+                          日計{' '}
+                          <AmountText
+                            amount={day.finalProfit}
+                            className="text-[13px] font-bold"
+                          />
+                        </span>
+                      )}
+                    </div>
 
-                <span className="relative font-num text-[13.5px] font-bold leading-none">
-                  {item.day}
-                  {isToday && !isSelected && (
-                    <span className="absolute -top-0.5 -right-1.5 h-1 w-1 rounded-full bg-brass" />
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => onOpenGroupSettlement(day.dateKey)}
+                        className={`inline-flex h-6 items-center gap-1 rounded-[5px] border px-1.5 text-[10.5px] font-semibold ${
+                          hasDaySettlement
+                            ? 'border-brass bg-brass/15 text-brass'
+                            : 'border-hairline bg-panel text-pewter active:border-brass active:text-brass'
+                        }`}
+                      >
+                        <Users className="h-3 w-3" />
+                        <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onAddPastSession(day.dateKey)}
+                        aria-label={`${dayLabel}に実戦を追加`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-[5px] border border-hairline bg-panel text-brass active:bg-panel-raised"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* 日単位ノリ打ち精算サマリー */}
+                  {day.daySettlement && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenGroupSettlement(day.dateKey)}
+                      className="flex w-full items-center justify-between gap-3 border-b border-brass/25 bg-brass/10 px-3.5 py-2 text-left active:bg-brass/15"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5 shrink-0 text-brass" />
+                          <span className="text-[11.5px] font-bold text-brass">
+                            ノリ打ちまとめ精算（{day.daySettlement.headcount}人）
+                          </span>
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 font-num text-[11px] text-pewter">
+                          <span>台合計 {formatYen(day.rawProfit, { showSign: true })}</span>
+                          <span className="font-semibold text-chalk">
+                            {day.transferAmount > 0
+                              ? `精算 +${formatYen(day.transferAmount)} 受取`
+                              : day.transferAmount < 0
+                                ? `精算 ${formatYen(Math.abs(day.transferAmount))} 支払`
+                                : '精算差額なし'}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-[10px] text-pewter">最終取り分</div>
+                        <AmountText amount={day.finalProfit} className="text-[15px] font-bold" />
+                      </div>
+                    </button>
                   )}
-                </span>
 
-                <span
-                  className={`font-num text-[9.5px] font-bold leading-none tracking-tight ${
-                    !dInfo
-                      ? 'opacity-0'
-                      : isSelected
-                        ? 'text-on-brass'
-                        : dInfo.profit > 0
-                          ? 'text-jade'
-                          : dInfo.profit < 0
-                            ? 'text-crimson'
-                            : 'text-pewter'
-                  }`}
-                >
-                  {dInfo ? formatCompactCalendarYen(dInfo.profit) : '0'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  {/* その日の実戦リスト（最新順） */}
+                  {sessionsLatestFirst.length > 0 && (
+                    <ul className="divide-y divide-hairline">
+                      {sessionsLatestFirst.map((session) => {
+                        const barClass =
+                          session.netProfit > 0
+                            ? 'bg-jade'
+                            : session.netProfit < 0
+                              ? 'bg-crimson'
+                              : 'bg-pewter/50';
+
+                        return (
+                          <li key={session.id}>
+                            <button
+                              type="button"
+                              onClick={() => onSelectSession(session)}
+                              className="relative flex w-full items-center justify-between gap-3 py-2.5 pr-3.5 pl-3.5 text-left active:bg-obsidian/55"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] ${barClass}`}
+                              />
+
+                              <div className="min-w-0 flex-1 pl-1">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                  <span className="text-[14px] font-semibold leading-snug text-chalk">
+                                    {session.machineName}
+                                  </span>
+                                  <SettingBadges
+                                    confirmedSetting={session.confirmedSetting}
+                                    estimatedSetting={session.estimatedSetting}
+                                  />
+                                  {session.playStyle === 'group' && (
+                                    <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10px] font-medium text-brass">
+                                      <Users className="h-2.5 w-2.5" />
+                                      ノリ打ち
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11.5px] text-pewter">
+                                  {!isLegacyGroupAdjustmentName(session) &&
+                                    session.hallSnapshot.name && (
+                                      <span className="truncate">{session.hallSnapshot.name}</span>
+                                    )}
+                                  <span className="font-num">
+                                    投資 {formatYen(session.myInvestment)}
+                                  </span>
+                                  {session.playStyle === 'solo' && (
+                                    <span className="font-num">
+                                      回収 {formatYen(session.myRecovery)}
+                                    </span>
+                                  )}
+                                  <span className="font-num text-pewter/70">
+                                    {formatTimeHM(session.startedAt)}
+                                  </span>
+                                </div>
+
+                                {session.memo && (
+                                  <p className="mt-0.5 truncate text-[11px] text-brass/85">
+                                    {session.memo}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="shrink-0 text-right">
+                                <AmountText
+                                  amount={session.netProfit}
+                                  className="text-[19px] font-bold"
+                                />
+                              </div>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

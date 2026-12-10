@@ -121,4 +121,98 @@ describe('syncMerge.reconcilePayloads', () => {
       false
     );
   });
+
+  it('重複したアイランド秋葉原と非正式機種名をJSONレベルで1件の正式名称・固定IDへ統合し2回目は差分ゼロになる', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+
+    // ローカルにはシードIDの旧名称「アイランド秋葉原」と「モンキーターンV」
+    local.data.halls = [
+      {
+        id: 'seed-hall-island-akihabara',
+        name: 'アイランド秋葉原',
+        exchangeRateType: 'none',
+        exchangeRateLabel: '',
+        replayMemo: '',
+        createdAt: 1000,
+        updatedAt: 2000,
+      },
+    ];
+    local.data.machines = [
+      {
+        id: 'seed-machine-monkey-turn-v',
+        name: 'モンキーターンV',
+        memo: 'メモA',
+        counterDefs: [],
+        createdAt: 1000,
+        updatedAt: 2000,
+      },
+    ];
+
+    // リモートJSONには別ランダムIDの「アイランド秋葉原店」（46枚貸し 52枚交換）と実戦データ
+    remote.data.halls = [
+      {
+        id: 'legacy-uuid-island',
+        name: 'アイランド秋葉原店',
+        exchangeRateType: 'custom' as unknown as 'non_equal',
+        exchangeRateLabel: '46枚貸し 52枚交換',
+        replayMemo: '貯メダル上限あり',
+        createdAt: 900,
+        updatedAt: 3000,
+      },
+    ];
+    remote.data.sessions = [
+      makeSession({
+        id: 's-akiba-1',
+        hallId: 'legacy-uuid-island',
+        hallSnapshot: {
+          name: 'アイランド秋葉原',
+          exchangeRateLabel: '5.6枚',
+          replayMemo: '',
+        },
+        machineName: 'マギアレコード',
+        updatedAt: 3000,
+      }),
+    ];
+
+    const first = reconcilePayloads(local, remote);
+    assert.equal(first.localChanged, true);
+    assert.equal(first.remoteChanged, true);
+    assert.equal(first.mergedPayload.schemaVersion, 5);
+
+    // 店舗が1件の固定ID「seed-hall-island-akihabara」＆正式名称「アイランド秋葉原店」に統合されている
+    assert.equal(first.mergedPayload.data.halls.length, 1);
+    const mergedHall = first.mergedPayload.data.halls[0];
+    assert.equal(mergedHall.id, 'seed-hall-island-akihabara');
+    assert.equal(mergedHall.name, 'アイランド秋葉原店');
+    assert.equal(mergedHall.exchangeRateType, 'non_equal');
+    assert.equal(mergedHall.loanMedals, 46);
+    assert.equal(mergedHall.exchangeMedals, 52);
+    assert.equal(mergedHall.exchangeRateLabel, '46枚貸し52枚回収');
+    assert.equal(mergedHall.replayMemo, '貯メダル上限あり');
+
+    // 旧ランダムIDはトゥームストーンに記録されている
+    assert.equal(
+      first.mergedPayload.data.tombstones?.some(
+        (t) => t.entity === 'halls' && t.key === 'legacy-uuid-island'
+      ),
+      true
+    );
+
+    // 機種と実戦レコードも正式名称・統合先IDに書き換わっている
+    assert.equal(first.mergedPayload.data.machines?.[0].name, 'スマスロモンキーターンV');
+    const mergedSession = first.mergedPayload.data.sessions[0];
+    assert.equal(mergedSession.hallId, 'seed-hall-island-akihabara');
+    assert.equal(mergedSession.hallSnapshot.name, 'アイランド秋葉原店');
+    assert.equal(mergedSession.hallSnapshot.exchangeRateLabel, '46枚貸し52枚回収');
+    assert.equal(
+      mergedSession.machineName,
+      'スマスロ マギアレコード 魔法少女まどか☆マギカ外伝'
+    );
+
+    // 2回目の同期ではローカル・リモートともに差分ゼロ（冪等）で無限コミットにならない
+    const second = reconcilePayloads(first.mergedPayload, first.remotePayload);
+    assert.equal(second.localChanged, false);
+    assert.equal(second.remoteChanged, false);
+  });
 });

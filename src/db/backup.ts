@@ -1,4 +1,5 @@
 import { db } from './database';
+import { normalizeBackupPayload } from './normalize';
 import type { BackupPayload, DayGroupSettlement, SessionRecord } from './types';
 import { loadLocalTombstones, saveLocalTombstones } from './syncMerge';
 import { groupSessionsByEffectiveDay, toDateKey } from '../features/session/calculations';
@@ -68,7 +69,7 @@ export async function exportBackupPayload(): Promise<BackupPayload> {
 
   return {
     app: 'slot-companion',
-    schemaVersion: 4,
+    schemaVersion: 5,
     exportedAt: new Date().toISOString(),
     data: {
       halls,
@@ -83,7 +84,8 @@ export async function exportBackupPayload(): Promise<BackupPayload> {
 }
 
 export function downloadBackupJson(payload: BackupPayload): void {
-  const json = JSON.stringify(payload, null, 2);
+  const normalized = normalizeBackupPayload(payload).payload;
+  const json = JSON.stringify(normalized, null, 2);
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const stamp = toDateKey(new Date());
@@ -102,8 +104,9 @@ export async function shareBackupJson(payload: BackupPayload): Promise<boolean> 
     return false;
   }
   const stamp = toDateKey(new Date());
+  const normalized = normalizeBackupPayload(payload).payload;
   const file = new File(
-    [JSON.stringify(payload, null, 2)],
+    [JSON.stringify(normalized, null, 2)],
     `slot-companion-backup-${stamp}.json`,
     { type: 'application/json' }
   );
@@ -235,7 +238,8 @@ export function validateBackupJson(rawText: string):
     candidate.schemaVersion !== 1 &&
     candidate.schemaVersion !== 2 &&
     candidate.schemaVersion !== 3 &&
-    candidate.schemaVersion !== 4
+    candidate.schemaVersion !== 4 &&
+    candidate.schemaVersion !== 5
   ) {
     return {
       ok: false,
@@ -262,7 +266,8 @@ export function validateBackupJson(rawText: string):
   };
 }
 
-export async function importBackupPayload(payload: BackupPayload): Promise<void> {
+export async function importBackupPayload(rawPayload: BackupPayload): Promise<void> {
+  const { payload } = normalizeBackupPayload(rawPayload);
   const machines = payload.data.machines ?? [];
   const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
@@ -303,12 +308,13 @@ export async function importBackupPayload(payload: BackupPayload): Promise<void>
 }
 
 /**
- * 既存データを消さずに追記マージする（同IDは updatedAt が新しい方を採用）
+ * 既存データを消さずに追記マージする（同IDは updatedAt が新しい方を採用し、重複店舗・機種も自動統合）
  */
-export async function mergeBackupPayload(payload: BackupPayload): Promise<{
+export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
   addedSessions: number;
   updatedSessions: number;
 }> {
+  const { payload } = normalizeBackupPayload(rawPayload);
   const machines = payload.data.machines ?? [];
   const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];

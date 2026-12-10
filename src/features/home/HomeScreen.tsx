@@ -331,38 +331,54 @@ export function HomeScreen({
               isCurrentMonth={isCurrentMonth}
               summary={summary}
               effectiveDays={effectiveDays}
-              selectedDateKey={selectedDateKey}
-              todayDateKey={todayDateKey}
-              onSelectDate={handleSelectDateKey}
-              onShiftWeek={shiftSelectedDay}
+              onSelectSession={handleSelectSession}
+              onAddPastSession={(targetDateKey) => {
+                if (targetDateKey) {
+                  handleSelectDateKey(targetDateKey);
+                } else if (isCurrentMonth) {
+                  handleSelectDateKey(todayDateKey);
+                } else if (!selectedDateKey.startsWith(monthPrefix)) {
+                  const latestInMonth = [...effectiveDays].sort((a, b) =>
+                    b.dateKey.localeCompare(a.dateKey)
+                  )[0]?.dateKey;
+                  handleSelectDateKey(latestInMonth ?? `${monthPrefix}-01`);
+                }
+                setManualSheetOpen(true);
+              }}
+              onOpenGroupSettlement={(targetDateKey) => {
+                handleSelectDateKey(targetDateKey);
+                setGroupSheetOpen(true);
+              }}
             />
           )}
         </div>
       </div>
 
-      {/* 選択日の実戦リスト（左右スワイプで前日・翌日移動） */}
-      <div {...daySwipe.handlers} className="overflow-x-clip">
-        <div
-          key={daySlide?.key ?? 'day-init'}
-          className={dayAnimClass}
-          style={{
-            transform:
-              daySwipe.dragOffset !== 0 ? `translateX(${daySwipe.dragOffset}px)` : undefined,
-            transition: daySwipe.isSwiping
-              ? 'none'
-              : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-          }}
-        >
-          <DaySessionList
-            dateKey={selectedDateKey}
-            sessions={selectedDaySessions}
-            effectiveDay={selectedEffectiveDay}
-            onSelectSession={handleSelectSession}
-            onAddPastSession={() => setManualSheetOpen(true)}
-            onOpenGroupSettlement={() => setGroupSheetOpen(true)}
-          />
+      {/* カレンダー表示時のみ、選択日の実戦リスト（左右スワイプで前日・翌日移動）を下部に表示 */}
+      {homeViewMode === 'calendar' && (
+        <div {...daySwipe.handlers} className="overflow-x-clip">
+          <div
+            key={daySlide?.key ?? 'day-init'}
+            className={dayAnimClass}
+            style={{
+              transform:
+                daySwipe.dragOffset !== 0 ? `translateX(${daySwipe.dragOffset}px)` : undefined,
+              transition: daySwipe.isSwiping
+                ? 'none'
+                : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            <DaySessionList
+              dateKey={selectedDateKey}
+              sessions={selectedDaySessions}
+              effectiveDay={selectedEffectiveDay}
+              onSelectSession={handleSelectSession}
+              onAddPastSession={() => setManualSheetOpen(true)}
+              onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+            />
+          </div>
         </div>
-      </div>
+      )}
 
       <MonthPickerSheet
         open={monthPickerOpen}

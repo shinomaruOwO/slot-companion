@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Calculator, Users } from 'lucide-react';
+import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import { completeSession, deleteSession } from '../../db/repositories';
 import type { ConfirmedSettingTag, EstimatedSetting, SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -72,7 +73,9 @@ export function FinishSessionSheet({
     setMemo(session.memo);
     setShowMedalCalc(false);
     setMedalsText('');
-    const parsedRate = parseMedalsPerThousandYen(session.hallSnapshot.exchangeRateLabel);
+    const parsedRate =
+      resolveExchangeMedalsPerThousand(session.hallSnapshot) ??
+      parseMedalsPerThousandYen(session.hallSnapshot.exchangeRateLabel);
     setRatePer1000Text(String(parsedRate ?? 50));
     setRoundUnit(500);
     setConfirmDiscard(false);
@@ -261,7 +264,7 @@ export function FinishSessionSheet({
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-pewter">1,000円あたり枚数</label>
+                  <label className="block text-[11px] text-pewter">1,000円あたり回収枚数</label>
                   <input
                     type="number"
                     inputMode="decimal"

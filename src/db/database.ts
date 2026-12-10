@@ -48,6 +48,15 @@ export class SlotCompanionDB extends Dexie {
       counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
       dayGroupSettlements: 'id, &dateKey, updatedAt',
     });
+
+    this.version(5).stores({
+      halls: 'id, name, updatedAt',
+      machines: 'id, name, updatedAt',
+      members: 'id, name, updatedAt',
+      sessions: 'id, status, dateKey, startedAt, hallId, machineId, machineName',
+      counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
+      dayGroupSettlements: 'id, &dateKey, updatedAt',
+    });
   }
 }
 

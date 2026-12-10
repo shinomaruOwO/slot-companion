@@ -1145,3 +1145,133 @@ export function calcBestWorstRecords(
     worstSessionLoss,
   };
 }
+
+export interface RankedSessionEntry {
+  rank: number;
+  session: SessionRecord;
+  dateKey: string;
+  machineName: string;
+  hallName: string;
+  investment: number;
+  recovery: number;
+  profit: number;
+}
+
+export interface RankedDayEntry {
+  rank: number;
+  dateKey: string;
+  playCount: number;
+  isGroupDay: boolean;
+  leadMachineNames: string;
+  investment: number;
+  recovery: number;
+  profit: number;
+}
+
+export interface RankedBreakdownEntry {
+  rank: number;
+  item: BreakdownItem;
+}
+
+export function buildSessionProfitRankings(
+  sessions: SessionRecord[],
+  basis: ProfitBasis = 'personal'
+): {
+  wins: RankedSessionEntry[];
+  losses: RankedSessionEntry[];
+} {
+  const entries = sessions.map((s) => {
+    const profit = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    return {
+      session: s,
+      dateKey: s.dateKey,
+      machineName: s.machineName.trim() || '未設定',
+      hallName: s.hallSnapshot.name?.trim() || '店舗未設定',
+      investment: s.myInvestment,
+      recovery: s.myInvestment + profit,
+      profit,
+    };
+  });
+
+  const wins = entries
+    .filter((e) => e.profit > 0)
+    .sort(
+      (a, b) =>
+        b.profit - a.profit ||
+        b.dateKey.localeCompare(a.dateKey) ||
+        b.session.startedAt - a.session.startedAt
+    )
+    .map((e, idx) => ({ ...e, rank: idx + 1 }));
+
+  const losses = entries
+    .filter((e) => e.profit < 0)
+    .sort(
+      (a, b) =>
+        a.profit - b.profit ||
+        b.dateKey.localeCompare(a.dateKey) ||
+        b.session.startedAt - a.session.startedAt
+    )
+    .map((e, idx) => ({ ...e, rank: idx + 1 }));
+
+  return { wins, losses };
+}
+
+export function buildDayProfitRankings(
+  days: EffectiveDayResult[],
+  basis: ProfitBasis = 'personal'
+): {
+  wins: RankedDayEntry[];
+  losses: RankedDayEntry[];
+} {
+  const entries = days.map((d) => {
+    const m = getDayMetricsForBasis(d, basis);
+    const uniqueMachines = Array.from(
+      new Set(d.playSessions.map((s) => s.machineName.trim()).filter(Boolean))
+    );
+    const leadMachineNames =
+      uniqueMachines.length === 0
+        ? 'ノリ打ち精算'
+        : uniqueMachines.length <= 2
+          ? uniqueMachines.join(' / ')
+          : `${uniqueMachines.slice(0, 2).join(' / ')} ほか`;
+
+    return {
+      dateKey: d.dateKey,
+      playCount: d.playCount,
+      isGroupDay: d.isGroupDay,
+      leadMachineNames,
+      investment: m.investment,
+      recovery: m.recovery,
+      profit: m.profit,
+    };
+  });
+
+  const wins = entries
+    .filter((e) => e.profit > 0)
+    .sort((a, b) => b.profit - a.profit || b.dateKey.localeCompare(a.dateKey))
+    .map((e, idx) => ({ ...e, rank: idx + 1 }));
+
+  const losses = entries
+    .filter((e) => e.profit < 0)
+    .sort((a, b) => a.profit - b.profit || b.dateKey.localeCompare(a.dateKey))
+    .map((e, idx) => ({ ...e, rank: idx + 1 }));
+
+  return { wins, losses };
+}
+
+export function buildBreakdownRankings(items: BreakdownItem[]): {
+  wins: RankedBreakdownEntry[];
+  losses: RankedBreakdownEntry[];
+} {
+  const wins = items
+    .filter((i) => i.count > 0 && i.profit > 0)
+    .sort((a, b) => b.profit - a.profit || b.count - a.count)
+    .map((item, idx) => ({ rank: idx + 1, item }));
+
+  const losses = items
+    .filter((i) => i.count > 0 && i.profit < 0)
+    .sort((a, b) => a.profit - b.profit || b.count - a.count)
+    .map((item, idx) => ({ rank: idx + 1, item }));
+
+  return { wins, losses };
+}

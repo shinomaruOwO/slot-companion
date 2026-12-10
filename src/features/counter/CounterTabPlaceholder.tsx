@@ -58,13 +58,13 @@ interface CounterTabPlaceholderProps {
 export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlaceholderProps) {
   const matchedPlugin = findCounterPluginForMachine(session.machineName);
 
-  const matchedMachine = useLiveQuery(
-    () =>
-      db.machines
-        .filter((m) => m.name.trim() === session.machineName.trim())
-        .first(),
-    [session.machineName]
-  );
+  const matchedMachine = useLiveQuery(async () => {
+    if (session.machineId) {
+      const byId = await db.machines.get(session.machineId);
+      if (byId) return byId;
+    }
+    return db.machines.filter((m) => m.name.trim() === session.machineName.trim()).first();
+  }, [session.machineId, session.machineName]);
 
   const counterRecord = useLiveQuery(
     () =>

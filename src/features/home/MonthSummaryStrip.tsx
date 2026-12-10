@@ -36,35 +36,35 @@ export function MonthSummaryStrip({
 
   return (
     <section className="border-b border-hairline bg-panel">
-      {/* 年月ナビ */}
-      <div className="flex items-center justify-between gap-1 border-b border-hairline px-2.5 py-2">
-        <div className="flex items-center gap-0.5">
+      {/* 年月ナビ（今月ボタン表示時でも年月が絶対に途中改行しないよう空白・幅を最適化） */}
+      <div className="flex items-center justify-between gap-1 border-b border-hairline px-2 py-2">
+        <div className="flex shrink-0 items-center">
           <button
             type="button"
             onClick={onPrevMonth}
             aria-label="前の月"
-            className="flex h-9 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
+            className="flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-5 w-5 shrink-0" />
           </button>
           <button
             type="button"
             onClick={onOpenMonthPicker}
             aria-label="年月を選択"
-            className="inline-flex h-9 items-center gap-1 rounded-[7px] px-1.5 font-num text-[17px] font-semibold tracking-tight text-chalk active:bg-panel-raised"
+            className="inline-flex h-8 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[7px] px-1 font-num text-[16px] font-semibold tracking-tight text-chalk active:bg-panel-raised"
           >
-            <span>
+            <span className="whitespace-nowrap">
               {year}年{monthIndex + 1}月
             </span>
-            <ChevronDown className="h-4 w-4 text-brass" />
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
           </button>
           <button
             type="button"
             onClick={onNextMonth}
             aria-label="次の月"
-            className="flex h-9 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
+            className="flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-5 w-5 shrink-0" />
           </button>
         </div>
 
@@ -73,7 +73,7 @@ export function MonthSummaryStrip({
             <button
               type="button"
               onClick={onJumpToday}
-              className="h-8 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised"
+              className="h-7 shrink-0 whitespace-nowrap rounded-[6px] border border-hairline bg-obsidian px-1.5 text-[10.5px] font-semibold text-brass active:bg-panel-raised"
             >
               今月
             </button>
@@ -82,14 +82,14 @@ export function MonthSummaryStrip({
           <div
             role="tablist"
             aria-label="ホーム表示切替"
-            className="inline-flex h-8 items-center rounded-[7px] border border-hairline bg-obsidian p-0.5 text-[11px] font-semibold"
+            className="inline-flex h-7 shrink-0 items-center rounded-[7px] border border-hairline bg-obsidian p-0.5 text-[10.5px] font-semibold"
           >
             <button
               type="button"
               role="tab"
               aria-selected={viewMode === 'calendar'}
               onClick={() => onChangeViewMode('calendar')}
-              className={`h-full rounded-[5px] px-2 transition-colors ${
+              className={`h-full whitespace-nowrap rounded-[5px] px-1.5 transition-colors ${
                 viewMode === 'calendar'
                   ? 'bg-panel text-brass shadow-xs'
                   : 'text-pewter active:text-chalk'
@@ -102,7 +102,7 @@ export function MonthSummaryStrip({
               role="tab"
               aria-selected={viewMode === 'board'}
               onClick={() => onChangeViewMode('board')}
-              className={`h-full rounded-[5px] px-2 transition-colors ${
+              className={`h-full whitespace-nowrap rounded-[5px] px-1.5 transition-colors ${
                 viewMode === 'board'
                   ? 'bg-panel text-brass shadow-xs'
                   : 'text-pewter active:text-chalk'
@@ -115,9 +115,9 @@ export function MonthSummaryStrip({
             type="button"
             onClick={onOpenAnalyticsForMonth}
             aria-label={`${monthIndex + 1}月のデータ分析を開く`}
-            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-brass active:border-brass active:bg-panel-raised"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-brass active:border-brass active:bg-panel-raised"
           >
-            <BarChart3 className="h-4 w-4" />
+            <BarChart3 className="h-3.5 w-3.5 shrink-0" />
           </button>
         </div>
       </div>

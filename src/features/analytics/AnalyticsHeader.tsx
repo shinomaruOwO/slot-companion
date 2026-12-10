@@ -91,30 +91,30 @@ export function AnalyticsHeader({
       {/* 1行目：期間ナビ ＋ フィルタチップ ＋ 検索 */}
       <div className="flex items-center justify-between gap-1.5 px-2.5 py-2">
         {scope === 'month' ? (
-          <div className="flex items-center gap-0.5">
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={() => onShiftMonth(-1)}
               aria-label="前月"
-              className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
+              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-5 w-5 shrink-0" />
             </button>
             <button
               type="button"
               onClick={onOpenSingleMonthPicker}
-              className="inline-flex h-8 items-center gap-1 rounded-[7px] px-1.5 font-num text-[17px] font-semibold tracking-tight text-chalk active:bg-panel-raised"
+              className="inline-flex h-8 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[7px] px-1 font-num text-[16px] font-semibold tracking-tight text-chalk active:bg-panel-raised"
             >
-              <span>{formatMonthLabelJa(selectedMonthKey)}</span>
-              <ChevronDown className="h-3.5 w-3.5 text-brass" />
+              <span className="whitespace-nowrap">{formatMonthLabelJa(selectedMonthKey)}</span>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
             </button>
             <button
               type="button"
               onClick={() => onShiftMonth(1)}
               aria-label="翌月"
-              className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
+              className="flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-5 w-5 shrink-0" />
             </button>
           </div>
         ) : scope === 'year' ? (

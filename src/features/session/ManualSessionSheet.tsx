@@ -3,13 +3,22 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Calculator, Plus } from 'lucide-react';
 import { db } from '../../db/database';
 import {
+  buildHallSnapshotFromPreset,
+  resolveExchangeMedalsPerThousand,
+} from '../../db/normalize';
+import {
   createCompletedSession,
   createHallPreset,
   createMachinePreset,
 } from '../../db/repositories';
-import type { ConfirmedSettingTag, EstimatedSetting, ExchangeRateType } from '../../db/types';
+import type { ConfirmedSettingTag, EstimatedSetting } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import {
+  ExchangeRateSelector,
+  parseMedalInputText,
+  type ExchangeRateDraft,
+} from '../../components/ExchangeRateSelector';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import {
   buildMachineSuggestions,
@@ -26,12 +35,11 @@ interface ManualSessionSheetProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-const RATE_OPTIONS: { value: ExchangeRateType; label: string }[] = [
-  { value: 'none', label: '未設定' },
-  { value: 'equal', label: '等価' },
-  { value: '5.6', label: '5.6枚' },
-  { value: 'custom', label: '自由入力' },
-];
+const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
+  type: 'none',
+  loanText: '',
+  exchangeText: '',
+};
 
 function parseNonNegativeInt(text: string): number {
   const digits = text.replace(/[^\d]/g, '');
@@ -55,8 +63,7 @@ export function ManualSessionSheet({
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
   const [creatingHall, setCreatingHall] = useState(false);
   const [newHallName, setNewHallName] = useState('');
-  const [newHallRateType, setNewHallRateType] = useState<ExchangeRateType>('none');
-  const [newHallCustomRate, setNewHallCustomRate] = useState('');
+  const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
   const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
 
   const [machineName, setMachineName] = useState('');
@@ -147,20 +154,22 @@ export function ManualSessionSheet({
       onNotify('店舗名を入力してください', 'error');
       return;
     }
-    if (newHallRateType === 'custom' && !newHallCustomRate.trim()) {
-      onNotify('交換率を入力してください', 'error');
-      return;
-    }
+    const loanMedals = parseMedalInputText(newHallRateDraft.loanText);
+    const exchangeMedals =
+      newHallRateDraft.type === 'equal'
+        ? loanMedals
+        : parseMedalInputText(newHallRateDraft.exchangeText);
     const created = await createHallPreset({
       name: newHallName,
-      exchangeRateType: newHallRateType,
-      customExchangeRate: newHallCustomRate,
+      exchangeRateType: newHallRateDraft.type,
+      loanMedals,
+      exchangeMedals,
       replayMemo: newHallReplayMemo,
     });
     setSelectedHallId(created.id);
     setCreatingHall(false);
     setNewHallName('');
-    setNewHallCustomRate('');
+    setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
     onNotify(`「${created.name}」をプリセットに追加しました`);
   };
@@ -213,13 +222,12 @@ export function ManualSessionSheet({
     setSaving(true);
     try {
       const hallSnapshot = selectedHall
-        ? {
-            name: selectedHall.name,
-            exchangeRateLabel: selectedHall.exchangeRateLabel,
-            replayMemo: selectedHall.replayMemo,
-          }
+        ? buildHallSnapshotFromPreset(selectedHall)
         : {
             name: '店舗未設定',
+            exchangeRateType: 'none' as const,
+            loanMedals: null,
+            exchangeMedals: null,
             exchangeRateLabel: '',
             replayMemo: '',
           };
@@ -321,7 +329,9 @@ export function ManualSessionSheet({
                 setSelectedHallId(e.target.value);
                 const found = halls.find((h) => h.id === e.target.value);
                 if (found) {
-                  const parsed = parseMedalsPerThousandYen(found.exchangeRateLabel);
+                  const parsed =
+                    resolveExchangeMedalsPerThousand(found) ??
+                    parseMedalsPerThousandYen(found.exchangeRateLabel);
                   if (parsed) setRatePer1000Text(String(parsed));
                 }
               }}
@@ -342,34 +352,14 @@ export function ManualSessionSheet({
                 type="text"
                 value={newHallName}
                 onChange={(e) => setNewHallName(e.target.value)}
-                placeholder="店舗名"
+                placeholder="店舗名（例：アイランド秋葉原店）"
                 className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk"
               />
-              <div className="grid grid-cols-4 gap-1.5">
-                {RATE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => setNewHallRateType(opt.value)}
-                    className={`h-9 rounded-[6px] border text-[12px] font-medium ${
-                      newHallRateType === opt.value
-                        ? 'border-brass bg-brass/15 text-brass'
-                        : 'border-hairline bg-panel text-pewter'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {newHallRateType === 'custom' && (
-                <input
-                  type="text"
-                  value={newHallCustomRate}
-                  onChange={(e) => setNewHallCustomRate(e.target.value)}
-                  placeholder="交換率（例：5.2枚）"
-                  className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk"
-                />
-              )}
+              <ExchangeRateSelector
+                compact
+                value={newHallRateDraft}
+                onChange={setNewHallRateDraft}
+              />
               <input
                 type="text"
                 value={newHallReplayMemo}
@@ -497,7 +487,8 @@ export function ManualSessionSheet({
                   type="button"
                   onClick={() => {
                     const parsed = selectedHall
-                      ? parseMedalsPerThousandYen(selectedHall.exchangeRateLabel)
+                      ? (resolveExchangeMedalsPerThousand(selectedHall) ??
+                        parseMedalsPerThousandYen(selectedHall.exchangeRateLabel))
                       : null;
                     if (parsed) setRatePer1000Text(String(parsed));
                     setShowMedalCalc((v) => !v);
@@ -543,7 +534,7 @@ export function ManualSessionSheet({
                   step="0.5"
                   value={ratePer1000Text}
                   onChange={(e) => setRatePer1000Text(e.target.value)}
-                  placeholder="枚/1000円"
+                  placeholder="回収枚数/1000円"
                   className="h-9 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] text-chalk"
                 />
               </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Plus, Trash2, User, Users } from 'lucide-react';
 import { createId, db } from '../../db/database';
+import { buildHallSnapshotFromPreset } from '../../db/normalize';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
   deleteSession,
@@ -125,7 +126,9 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
     setEstimatedSetting(session.estimatedSetting ?? null);
     setMemo(session.memo);
 
-    const preset = machines.find((m) => m.name.trim() === session.machineName.trim());
+    const preset =
+      (session.machineId ? machines.find((m) => m.id === session.machineId) : undefined) ??
+      machines.find((m) => m.name.trim() === session.machineName.trim());
     const mergedCounter = mergeCounterDefsWithPayload(
       preset?.counterDefs ?? [],
       savedCounterPayload
@@ -230,11 +233,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
       const found = halls.find((h) => h.id === hallId);
       if (found) {
         nextHallId = found.id;
-        nextSnapshot = {
-          name: found.name,
-          exchangeRateLabel: found.exchangeRateLabel,
-          replayMemo: found.replayMemo,
-        };
+        nextSnapshot = buildHallSnapshotFromPreset(found);
       }
     }
 

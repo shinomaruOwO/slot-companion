@@ -88,12 +88,19 @@ export function calcRoughTotalSettlement(groupTotalProfit: number, headcount: nu
 export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | null {
   const label = exchangeRateLabel.trim();
   if (!label) return null;
-  if (label.includes('等価') && !label.includes('非等価')) return 50;
+  if (label.includes('等価') && !label.includes('非等価')) {
+    const eqLoan = label.match(/(\d+(?:\.\d+)?)\s*枚?\s*貸/);
+    if (eqLoan) {
+      const val = Number.parseFloat(eqLoan[1]);
+      if (Number.isFinite(val) && val > 0) return val < 20 ? val * 10 : val;
+    }
+    return 50;
+  }
 
-  // 「46枚貸し 5.2枚交換」「交換5.6枚」など明示的な交換指定を優先
+  // 「46枚貸し52枚回収」「46枚貸し 5.2枚交換」「非等価（52枚回収）」など明示的な回収・交換指定を優先
   const explicitExchange =
-    label.match(/(\d+(?:\.\d+)?)\s*枚?\s*交/) ??
-    label.match(/交換\s*[:：]?\s*(\d+(?:\.\d+)?)/);
+    label.match(/(\d+(?:\.\d+)?)\s*枚?\s*(?:回収|交換|交)/) ??
+    label.match(/(?:回収|交換)\s*[:：]?\s*(\d+(?:\.\d+)?)/);
   if (explicitExchange) {
     const val = Number.parseFloat(explicitExchange[1]);
     if (Number.isFinite(val) && val > 0) {
@@ -101,13 +108,13 @@ export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | n
     }
   }
 
-  // 100円・1000円などの金額表記を除き、複数数値があれば後側の値（貸し→交換の順を想定）を採用
+  // 100円・1000円などの金額表記を除き、複数数値があれば後側の値（貸し→回収の順を想定）を採用
   const matches = Array.from(label.matchAll(/(\d+(?:\.\d+)?)/g))
     .map((m) => Number.parseFloat(m[1]))
     .filter((v) => Number.isFinite(v) && v > 0 && v < 100);
   if (matches.length === 0) return null;
   const val = matches[matches.length - 1];
-  // 5.6枚（100円あたり）や 5.2枚 → 1000円あたり 56枚 / 52枚。46枚 / 50枚 ならそのまま
+  // 5.6枚（100円あたり）や 5.2枚 → 1000円あたり 56枚 / 52枚。46枚 / 50枚 / 52枚 ならそのまま
   return val < 20 ? val * 10 : val;
 }
 

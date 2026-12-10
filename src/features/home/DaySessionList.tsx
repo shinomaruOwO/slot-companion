@@ -142,7 +142,7 @@ export function DaySessionList({
 
                   <div className="min-w-0 flex-1 pl-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="truncate text-[15px] font-semibold text-chalk">
+                      <span className="text-[15px] font-semibold leading-snug text-chalk">
                         {session.machineName}
                       </span>
                       <SettingBadges

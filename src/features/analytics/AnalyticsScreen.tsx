@@ -7,14 +7,17 @@ import { useTodayDate } from '../../components/useTodayDateKey';
 import { getMonthPrefix } from '../session/calculations';
 import { SessionDetailModal } from '../session/SessionDetailModal';
 import {
+  buildBreakdownRankings,
   buildCumulativeSeriesFromDays,
   buildDailyBucketsFromDays,
+  buildDayProfitRankings,
   buildGroupAffinityAnalytics,
   buildHallBreakdown,
   buildInvestmentBandStats,
   buildMachineBreakdown,
   buildMonthlyBucketsFromDays,
   buildProfitDistribution,
+  buildSessionProfitRankings,
   buildWeekdayBreakdownFromDays,
   calcAnalyticsSummaryFromDays,
   calcBestWorstRecords,
@@ -37,6 +40,7 @@ import { AnalyticsHeader } from './AnalyticsHeader';
 import { AnalyticsSummaryCard } from './AnalyticsSummaryCard';
 import { BreakdownList, DailyTable, MonthlyTable } from './AnalyticsBreakdowns';
 import { AnalyticsTrendsPanel } from './AnalyticsTrendsPanel';
+import { AnalyticsRankingPanel } from './AnalyticsRankingPanel';
 import { GroupAffinityPanel } from './GroupAffinityPanel';
 import {
   BreakdownDrilldownSheet,
@@ -48,8 +52,8 @@ import { MonthlyBarChart } from './MonthlyBarChart';
 import { DailyBarChart } from './DailyBarChart';
 
 type ChartMode = 'slump' | 'bar';
-type BreakdownTab = 'period' | 'machine' | 'hall' | 'weekday' | 'trends' | 'group';
-type SortKey = 'profit' | 'count';
+type BreakdownTab = 'period' | 'ranking' | 'machine' | 'hall' | 'weekday' | 'trends' | 'group';
+type SortKey = 'profit_desc' | 'profit_asc' | 'count';
 type PickerTarget = null | 'single_month' | 'range_start' | 'range_end';
 
 interface AnalyticsScreenProps {
@@ -86,7 +90,7 @@ export function AnalyticsScreen({
   const [compareOverlay, setCompareOverlay] = useState<boolean>(false);
   const [barCumOverlay, setBarCumOverlay] = useState<boolean>(false);
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('period');
-  const [sortKey, setSortKey] = useState<SortKey>('profit');
+  const [sortKey, setSortKey] = useState<SortKey>('profit_desc');
 
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [slideAnim, setSlideAnim] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
@@ -169,23 +173,55 @@ export function AnalyticsScreen({
     [filteredDays, profitBasis]
   );
 
+  const rawMachineBreakdown = useMemo(
+    () => buildMachineBreakdown(filteredPlaySessions, profitBasis),
+    [filteredPlaySessions, profitBasis]
+  );
+
+  const rawHallBreakdown = useMemo(
+    () => buildHallBreakdown(filteredPlaySessions, profitBasis),
+    [filteredPlaySessions, profitBasis]
+  );
+
   const machineBreakdown = useMemo(() => {
-    const list = buildMachineBreakdown(filteredPlaySessions, profitBasis);
-    return [...list].sort((a, b) =>
-      sortKey === 'profit'
+    return [...rawMachineBreakdown].sort((a, b) =>
+      sortKey === 'profit_desc'
         ? b.profit - a.profit || b.count - a.count
-        : b.count - a.count || b.profit - a.profit
+        : sortKey === 'profit_asc'
+          ? a.profit - b.profit || b.count - a.count
+          : b.count - a.count || b.profit - a.profit
     );
-  }, [filteredPlaySessions, profitBasis, sortKey]);
+  }, [rawMachineBreakdown, sortKey]);
 
   const hallBreakdown = useMemo(() => {
-    const list = buildHallBreakdown(filteredPlaySessions, profitBasis);
-    return [...list].sort((a, b) =>
-      sortKey === 'profit'
+    return [...rawHallBreakdown].sort((a, b) =>
+      sortKey === 'profit_desc'
         ? b.profit - a.profit || b.count - a.count
-        : b.count - a.count || b.profit - a.profit
+        : sortKey === 'profit_asc'
+          ? a.profit - b.profit || b.count - a.count
+          : b.count - a.count || b.profit - a.profit
     );
-  }, [filteredPlaySessions, profitBasis, sortKey]);
+  }, [rawHallBreakdown, sortKey]);
+
+  const sessionRankings = useMemo(
+    () => buildSessionProfitRankings(filteredPlaySessions, profitBasis),
+    [filteredPlaySessions, profitBasis]
+  );
+
+  const dayRankings = useMemo(
+    () => buildDayProfitRankings(filteredDays, profitBasis),
+    [filteredDays, profitBasis]
+  );
+
+  const machineRankings = useMemo(
+    () => buildBreakdownRankings(rawMachineBreakdown),
+    [rawMachineBreakdown]
+  );
+
+  const hallRankings = useMemo(
+    () => buildBreakdownRankings(rawHallBreakdown),
+    [rawHallBreakdown]
+  );
 
   const weekdayBreakdown = useMemo(
     () => buildWeekdayBreakdownFromDays(filteredDays, profitBasis),
@@ -439,7 +475,9 @@ export function AnalyticsScreen({
         <div className="flex items-center justify-between px-4 pb-2">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ
-            {(breakdownTab === 'machine' || breakdownTab === 'hall') && (
+            {(breakdownTab === 'machine' ||
+              breakdownTab === 'hall' ||
+              breakdownTab === 'ranking') && (
               <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで詳細）</span>
             )}
             {breakdownTab === 'period' && scope === 'month' && onJumpToDate && (
@@ -453,19 +491,30 @@ export function AnalyticsScreen({
             <div className="flex gap-1">
               <button
                 type="button"
-                onClick={() => setSortKey('profit')}
-                className={`h-6 rounded-[5px] border px-2 text-[11px] font-medium ${
-                  sortKey === 'profit'
+                onClick={() => setSortKey('profit_desc')}
+                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium ${
+                  sortKey === 'profit_desc'
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-hairline bg-panel text-pewter'
                 }`}
               >
-                収支順
+                勝ち額順
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortKey('profit_asc')}
+                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium ${
+                  sortKey === 'profit_asc'
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter'
+                }`}
+              >
+                負け額順
               </button>
               <button
                 type="button"
                 onClick={() => setSortKey('count')}
-                className={`h-6 rounded-[5px] border px-2 text-[11px] font-medium ${
+                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium ${
                   sortKey === 'count'
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-hairline bg-panel text-pewter'
@@ -477,11 +526,12 @@ export function AnalyticsScreen({
           )}
         </div>
 
-        {/* 6タブ */}
-        <div className="grid grid-cols-6 border-y border-hairline bg-panel">
+        {/* 7タブ（flex均等＋極小幅でも崩れない横スクロール保護） */}
+        <div className="flex overflow-x-auto border-y border-hairline bg-panel">
           {(
             [
               ['period', scope === 'month' ? '日別' : '月別'],
+              ['ranking', 'ランキング'],
               ['machine', '機種'],
               ['hall', '店舗'],
               ['weekday', '曜日'],
@@ -493,7 +543,7 @@ export function AnalyticsScreen({
               key={key}
               type="button"
               onClick={() => setBreakdownTab(key)}
-              className={`h-10 text-[12px] font-semibold transition-colors ${
+              className={`h-10 flex-1 shrink-0 whitespace-nowrap px-2 text-[11.5px] font-semibold transition-colors ${
                 breakdownTab === key
                   ? 'border-b-2 border-brass text-chalk'
                   : 'text-pewter active:text-chalk'
@@ -517,6 +567,17 @@ export function AnalyticsScreen({
               onSelectMonth={handleJumpToMonth}
             />
           ))}
+        {breakdownTab === 'ranking' && (
+          <AnalyticsRankingPanel
+            sessionRankings={sessionRankings}
+            dayRankings={dayRankings}
+            machineRankings={machineRankings}
+            hallRankings={hallRankings}
+            onSelectSession={(s) => setSelectedSessionId(s.id)}
+            onSelectDate={onJumpToDate}
+            onSelectBreakdown={handleOpenDrilldown}
+          />
+        )}
         {breakdownTab === 'machine' && (
           <BreakdownList
             items={machineBreakdown}

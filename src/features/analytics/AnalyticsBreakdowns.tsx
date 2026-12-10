@@ -41,7 +41,7 @@ export function SessionCompactList({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="shrink-0 font-num text-[11px] text-pewter">{s.dateKey}</span>
-                  <span className="truncate text-[13px] font-semibold text-chalk">
+                  <span className="text-[13px] font-semibold leading-snug text-chalk">
                     {s.machineName}
                   </span>
                   <SettingBadges
@@ -217,7 +217,7 @@ export function BreakdownList({
           <>
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[14px] font-medium text-chalk">{item.label}</div>
+                <div className="text-[14px] font-medium leading-snug text-chalk">{item.label}</div>
                 <div className="mt-0.5 font-num text-[11px] text-pewter">
                   {item.count > 0
                     ? `${item.count}${unitLabel}（${item.wins}勝${item.losses}敗 / 勝率${item.winRate}%）`

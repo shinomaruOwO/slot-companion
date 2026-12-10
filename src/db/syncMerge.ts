@@ -1,3 +1,4 @@
+import { normalizeBackupPayload } from './normalize';
 import type {
   BackupPayload,
   CounterRecord,
@@ -270,17 +271,55 @@ export function reconcilePayloads(
     .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key))
     .slice(-MAX_TOMBSTONES);
 
-  const localTombNormalized = [...(local.data.tombstones ?? [])].sort(
-    (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
-  );
-  const remoteTombNormalized = [...(remote.data.tombstones ?? [])].sort(
-    (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
-  );
+  const exportedAt = new Date().toISOString();
 
-  const tombChangedLocal =
-    stableStringify(localTombNormalized) !== stableStringify(mergedTombstones);
-  const tombChangedRemote =
-    stableStringify(remoteTombNormalized) !== stableStringify(mergedTombstones);
+  // マージ後のペイロードに対して正式名称統一・重複統合・v5スキーマ正規化を適用する
+  const rawMergedLocal: BackupPayload = {
+    app: 'slot-companion',
+    schemaVersion: 5,
+    exportedAt,
+    data: {
+      halls: hallsRes.mergedLocal,
+      machines: machinesRes.mergedLocal,
+      members: membersRes.mergedLocal,
+      sessions: sessionsRes.mergedLocal,
+      counterRecords: countersRes.mergedLocal,
+      dayGroupSettlements: settlementsRes.mergedLocal,
+      tombstones: mergedTombstones,
+    },
+  };
+
+  const normalized = normalizeBackupPayload(rawMergedLocal);
+  const finalLocalPayload = normalized.payload;
+
+  // リモート送信ペイロードからは進行中（active）セッションと紐づくカウンターを除外
+  const finalActiveIds = new Set(
+    finalLocalPayload.data.sessions.filter((s) => s.status === 'active').map((s) => s.id)
+  );
+  const finalRemotePayload: BackupPayload = {
+    ...finalLocalPayload,
+    data: {
+      ...finalLocalPayload.data,
+      sessions: finalLocalPayload.data.sessions.filter((s) => s.status !== 'active'),
+      counterRecords: finalLocalPayload.data.counterRecords.filter(
+        (c) => !finalActiveIds.has(c.sessionId)
+      ),
+    },
+  };
+
+  const canonicalizeDataForDiff = (d: BackupPayload['data']) => ({
+    halls: [...d.halls].sort((a, b) => a.id.localeCompare(b.id)),
+    machines: [...(d.machines ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
+    members: [...(d.members ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
+    sessions: [...d.sessions].sort((a, b) => a.id.localeCompare(b.id)),
+    counterRecords: [...d.counterRecords].sort((a, b) => a.id.localeCompare(b.id)),
+    dayGroupSettlements: [...(d.dayGroupSettlements ?? [])].sort((a, b) =>
+      a.dateKey.localeCompare(b.dateKey)
+    ),
+    tombstones: [...(d.tombstones ?? [])].sort(
+      (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
+    ),
+  });
 
   const localChanged =
     hallsRes.localChanged ||
@@ -289,7 +328,8 @@ export function reconcilePayloads(
     sessionsRes.localChanged ||
     countersRes.localChanged ||
     settlementsRes.localChanged ||
-    tombChangedLocal;
+    stableStringify(canonicalizeDataForDiff(local.data)) !==
+      stableStringify(canonicalizeDataForDiff(finalLocalPayload.data));
 
   const remoteChanged =
     hallsRes.remoteChanged ||
@@ -298,7 +338,8 @@ export function reconcilePayloads(
     sessionsRes.remoteChanged ||
     countersRes.remoteChanged ||
     settlementsRes.remoteChanged ||
-    tombChangedRemote;
+    stableStringify(canonicalizeDataForDiff(remote.data)) !==
+      stableStringify(canonicalizeDataForDiff(finalRemotePayload.data));
 
   const pulledCount =
     hallsRes.pulledCount +
@@ -316,37 +357,9 @@ export function reconcilePayloads(
     countersRes.pushedCount +
     settlementsRes.pushedCount;
 
-  const exportedAt = new Date().toISOString();
-
   return {
-    mergedPayload: {
-      app: 'slot-companion',
-      schemaVersion: 4,
-      exportedAt,
-      data: {
-        halls: hallsRes.mergedLocal,
-        machines: machinesRes.mergedLocal,
-        members: membersRes.mergedLocal,
-        sessions: sessionsRes.mergedLocal,
-        counterRecords: countersRes.mergedLocal,
-        dayGroupSettlements: settlementsRes.mergedLocal,
-        tombstones: mergedTombstones,
-      },
-    },
-    remotePayload: {
-      app: 'slot-companion',
-      schemaVersion: 4,
-      exportedAt,
-      data: {
-        halls: hallsRes.mergedRemote,
-        machines: machinesRes.mergedRemote,
-        members: membersRes.mergedRemote,
-        sessions: sessionsRes.mergedRemote,
-        counterRecords: countersRes.mergedRemote,
-        dayGroupSettlements: settlementsRes.mergedRemote,
-        tombstones: mergedTombstones,
-      },
-    },
+    mergedPayload: finalLocalPayload,
+    remotePayload: finalRemotePayload,
     localChanged,
     remoteChanged,
     pulledCount,

@@ -17,6 +17,11 @@ import {
   canonicalizeHallName,
   canonicalizeMachineName,
 } from '../src/db/seed';
+import {
+  formatStructuredExchangeRateLabel,
+  normalizeExchangeRateFields,
+  resolveExchangeMedalsPerThousand,
+} from '../src/db/normalize';
 import { getHitSuggestionsForMachine } from '../src/features/counter/counterHelpers';
 
 function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
@@ -45,19 +50,43 @@ function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
 }
 
 describe('calculations', () => {
-  it('交換率パースと枚数→円換算が正しく計算される', () => {
+  it('交換率パース・構造化フォーマットと枚数→円換算が正しく計算される', () => {
     assert.equal(parseMedalsPerThousandYen('等価'), 50);
-    assert.equal(parseMedalsPerThousandYen('5.6枚'), 56);
+    assert.equal(parseMedalsPerThousandYen('等価（46枚貸し）'), 46);
+    assert.equal(parseMedalsPerThousandYen('46枚貸し52枚回収'), 52);
+    assert.equal(parseMedalsPerThousandYen('非等価（52枚回収）'), 52);
     assert.equal(parseMedalsPerThousandYen('46枚貸し'), 46);
     assert.equal(parseMedalsPerThousandYen('46枚貸し 5.2枚交換'), 52);
-    assert.equal(parseMedalsPerThousandYen('非等価 5.6枚'), 56);
     assert.equal(parseMedalsPerThousandYen('50枚/1000円'), 50);
     assert.equal(parseMedalsPerThousandYen(''), null);
 
+    // 新構造ラベル生成と旧 '5.6' / 'custom' マイグレーション
+    assert.equal(formatStructuredExchangeRateLabel('equal', null, null), '等価');
+    assert.equal(formatStructuredExchangeRateLabel('equal', 46, 46), '等価（46枚貸し）');
+    assert.equal(formatStructuredExchangeRateLabel('non_equal', 46, 52), '46枚貸し52枚回収');
+    assert.equal(formatStructuredExchangeRateLabel('non_equal', null, null), '非等価');
+
+    const migrated56 = normalizeExchangeRateFields({
+      exchangeRateType: '5.6',
+      exchangeRateLabel: '5.6枚',
+    });
+    assert.equal(migrated56.exchangeRateType, 'non_equal');
+    assert.equal(migrated56.exchangeRateLabel, '非等価');
+
+    const migratedCustom = normalizeExchangeRateFields({
+      exchangeRateType: 'custom',
+      exchangeRateLabel: '46枚貸し 52枚交換',
+    });
+    assert.equal(migratedCustom.exchangeRateType, 'non_equal');
+    assert.equal(migratedCustom.loanMedals, 46);
+    assert.equal(migratedCustom.exchangeMedals, 52);
+    assert.equal(migratedCustom.exchangeRateLabel, '46枚貸し52枚回収');
+    assert.equal(resolveExchangeMedalsPerThousand(migratedCustom), 52);
+
     // 500枚 / 50枚 * 1000 = 10,000円
     assert.equal(convertMedalsToYen(500, 50, 500), 10000);
-    // 560枚 / 56枚 * 1000 = 10,000円
-    assert.equal(convertMedalsToYen(560, 56, 500), 10000);
+    // 520枚 / 52枚 * 1000 = 10,000円
+    assert.equal(convertMedalsToYen(520, 52, 500), 10000);
     // 500円単位切り捨て
     assert.equal(convertMedalsToYen(520, 50, 500), 10000);
     assert.equal(convertMedalsToYen(520, 50, 100), 10400);
@@ -127,18 +156,34 @@ describe('calculations', () => {
     assert.equal(matchesSettingSearchQuery(s3, '4以上'), false);
   });
 
-  it('店舗名・機種名の表記ゆれ統一とSAOⅡの当たり履歴サジェストが動作する', () => {
+  it('店舗名・機種名の正式名称への表記ゆれ統一とSAOⅡの当たり履歴サジェストが動作する', () => {
     assert.equal(canonicalizeHallName('スパークルファイブ'), 'スパークルⅤ');
     assert.equal(canonicalizeHallName('スパークル5'), 'スパークルⅤ');
     assert.equal(canonicalizeHallName('Sparkle V'), 'スパークルⅤ');
-    assert.equal(canonicalizeHallName('アイランド秋葉原'), 'アイランド秋葉原');
+    assert.equal(canonicalizeHallName('アイランド秋葉原'), 'アイランド秋葉原店');
+    assert.equal(canonicalizeHallName('ISLAND秋葉原店'), 'アイランド秋葉原店');
+    assert.equal(canonicalizeHallName('秋葉原アイランド'), 'アイランド秋葉原店');
 
-    assert.equal(canonicalizeMachineName('モンキーターンⅤ'), 'モンキーターンV');
-    assert.equal(canonicalizeMachineName('スマスロ モンキーターン5'), 'モンキーターンV');
-    assert.equal(canonicalizeMachineName('ソードアート・オンライン2'), 'ソードアート・オンラインⅡ');
-    assert.equal(canonicalizeMachineName('SAO2'), 'ソードアート・オンラインⅡ');
+    assert.equal(canonicalizeMachineName('モンキーターンV'), 'スマスロモンキーターンV');
+    assert.equal(canonicalizeMachineName('モンキーターンⅤ'), 'スマスロモンキーターンV');
+    assert.equal(canonicalizeMachineName('スマスロ モンキーターン5'), 'スマスロモンキーターンV');
+    assert.equal(canonicalizeMachineName('戦国乙女5'), 'L戦国乙女5 業火を穿つ宿焔の双刃');
+    assert.equal(
+      canonicalizeMachineName('甲鉄城のカバネリ 海門決戦'),
+      'スマスロ 甲鉄城のカバネリ 海門決戦'
+    );
+    assert.equal(
+      canonicalizeMachineName('マギアレコード'),
+      'スマスロ マギアレコード 魔法少女まどか☆マギカ外伝'
+    );
+    assert.equal(canonicalizeMachineName('東京喰種'), 'L 東京喰種');
+    assert.equal(
+      canonicalizeMachineName('ソードアート・オンラインⅡ'),
+      'スロット ソードアート・オンラインⅡ'
+    );
+    assert.equal(canonicalizeMachineName('SAO2'), 'スロット ソードアート・オンラインⅡ');
 
-    const saoSug = getHitSuggestionsForMachine('ソードアート・オンラインⅡ');
+    const saoSug = getHitSuggestionsForMachine('スロット ソードアート・オンラインⅡ');
     assert.equal(saoSug.hitTypes.includes('確定CZ'), true);
     assert.equal(saoSug.triggers.includes('CZ逆転'), true);
   });

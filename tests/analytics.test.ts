@@ -2,12 +2,16 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DayGroupSettlement, MemberPreset, SessionRecord } from '../src/db/types';
 import {
+  buildBreakdownRankings,
   buildCumulativeSeriesFromDays,
   buildDailyBucketsFromDays,
+  buildDayProfitRankings,
   buildGroupAffinityAnalytics,
   buildInvestmentBandStats,
+  buildMachineBreakdown,
   buildMonthlyBucketsFromDays,
   buildProfitDistribution,
+  buildSessionProfitRankings,
   calcAnalyticsSummaryFromDays,
   calcBestWorstRecords,
   calcSessionBestWorst,
@@ -307,5 +311,55 @@ describe('analytics', () => {
     const karakuriBw = calcSessionBestWorst(karakuriOnly, 'personal');
     assert.equal(karakuriBw.bestSessionWin?.profit, 50000);
     assert.equal(karakuriBw.worstSessionLoss, null);
+  });
+
+  it('勝ち額順ランキング・負け額順ランキング（1台・1日・機種別）が正しく順位付けされる', () => {
+    const allParams: AnalyticsScopeParams = {
+      scope: 'all',
+      selectedMonthKey: '2026-05',
+      rangeStartMonthKey: '2025-11',
+      rangeEndMonthKey: '2026-05',
+      selectedYear: 2026,
+    };
+    const days = filterEffectiveDays(sessions, settlements, allParams, 'all', 'personal');
+
+    const sessionRanks = buildSessionProfitRankings(sessions, 'personal');
+    assert.deepEqual(
+      sessionRanks.wins.map((r) => [r.rank, r.session.id, r.profit]),
+      [
+        [1, 's-mar10', 50000],
+        [2, 's-may05', 30000],
+        [3, 's-nov15', 5000],
+      ]
+    );
+    assert.deepEqual(
+      sessionRanks.losses.map((r) => [r.rank, r.session.id, r.profit]),
+      [[1, 's-mar20', -15000]]
+    );
+
+    const dayRanks = buildDayProfitRankings(days, 'personal');
+    assert.equal(dayRanks.wins[0].profit, 50000);
+    assert.equal(dayRanks.wins[1].profit, 30000);
+    assert.equal(dayRanks.losses[0].profit, -15000);
+
+    const machineList = buildMachineBreakdown(
+      [
+        ...sessions,
+        makeSession({
+          id: 's-loss-heavy',
+          dateKey: '2026-05-10',
+          machineName: 'L 東京喰種',
+          myInvestment: 60000,
+          myRecovery: 0,
+          netProfit: -60000,
+        }),
+      ],
+      'personal'
+    );
+    const machineRanks = buildBreakdownRankings(machineList);
+    assert.equal(machineRanks.wins[0].item.label, 'からくりサーカス');
+    assert.equal(machineRanks.wins[0].item.profit, 50000);
+    assert.equal(machineRanks.losses[0].item.label, 'L 東京喰種');
+    assert.equal(machineRanks.losses[0].item.profit, -60000);
   });
 });

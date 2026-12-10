@@ -4,6 +4,7 @@ import {
   recordLastBackupNow,
   validateBackupJson,
 } from './backup';
+import { normalizeBackupPayload } from './normalize';
 import { reconcilePayloads } from './syncMerge';
 import type { BackupPayload } from './types';
 
@@ -273,7 +274,8 @@ let inFlight = false;
 let pendingSaveSync = false;
 let lastAttemptMs = 0;
 
-function stripActiveForRemote(payload: BackupPayload): BackupPayload {
+function stripActiveForRemote(rawPayload: BackupPayload): BackupPayload {
+  const payload = normalizeBackupPayload(rawPayload).payload;
   const activeIds = new Set(
     payload.data.sessions.filter((s) => s.status === 'active').map((s) => s.id)
   );

@@ -1,4 +1,15 @@
 import { db, createId } from './database';
+import {
+  buildHallSnapshotFromPreset,
+  canonicalizeHallName,
+  canonicalizeMachineName,
+  DEFAULT_HALLS,
+  DEFAULT_MACHINES,
+  formatStructuredExchangeRateLabel,
+  mergeCounterDefLists,
+  normalizeCompareKey,
+  normalizeExchangeRateFields,
+} from './normalize';
 import { clearTombstone, recordTombstone } from './syncMerge';
 import { scheduleAutoRepoSync } from './cloudSync';
 import type {
@@ -24,32 +35,99 @@ import {
   parseSessionCounterPayload,
 } from '../features/counter/counterHelpers';
 
-export function formatExchangeRateLabel(type: ExchangeRateType, customLabel: string): string {
-  if (type === 'none') return '';
-  if (type === 'equal') return '等価';
-  if (type === '5.6') return '5.6枚';
-  return customLabel.trim() || '自由設定';
+export function formatExchangeRateLabel(
+  type: ExchangeRateType,
+  loanMedals?: number | null,
+  exchangeMedals?: number | null
+): string {
+  return formatStructuredExchangeRateLabel(type, loanMedals, exchangeMedals);
 }
 
 export async function createHallPreset(input: {
   name: string;
   exchangeRateType: ExchangeRateType;
-  customExchangeRate?: string;
+  loanMedals?: number | null;
+  exchangeMedals?: number | null;
   replayMemo: string;
 }): Promise<HallPreset> {
   const now = Date.now();
-  const hall: HallPreset = {
-    id: createId(),
-    name: input.name.trim(),
+  const canonicalName = canonicalizeHallName(input.name) || input.name.trim();
+  const compareKey = normalizeCompareKey(canonicalName);
+  const rate = normalizeExchangeRateFields({
     exchangeRateType: input.exchangeRateType,
-    exchangeRateLabel: formatExchangeRateLabel(input.exchangeRateType, input.customExchangeRate ?? ''),
-    replayMemo: input.replayMemo.trim(),
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.halls.add(hall);
+    loanMedals: input.loanMedals,
+    exchangeMedals: input.exchangeMedals,
+  });
+
+  const saved = await db.transaction('rw', [db.halls, db.sessions], async () => {
+    const existingList = await db.halls.toArray();
+    const matched = existingList.find((h) => normalizeCompareKey(h.name) === compareKey);
+    if (matched) {
+      const updated: HallPreset = {
+        ...matched,
+        name: canonicalName,
+        exchangeRateType:
+          rate.exchangeRateType !== 'none' ? rate.exchangeRateType : matched.exchangeRateType,
+        loanMedals: rate.exchangeRateType !== 'none' ? rate.loanMedals : (matched.loanMedals ?? null),
+        exchangeMedals:
+          rate.exchangeRateType !== 'none' ? rate.exchangeMedals : (matched.exchangeMedals ?? null),
+        exchangeRateLabel:
+          rate.exchangeRateType !== 'none' ? rate.exchangeRateLabel : matched.exchangeRateLabel,
+        replayMemo: input.replayMemo.trim() || matched.replayMemo,
+        updatedAt: now,
+      };
+      await db.halls.put(updated);
+      const snap = buildHallSnapshotFromPreset(updated);
+      const related = await db.sessions
+        .filter(
+          (s) =>
+            s.hallId === updated.id ||
+            normalizeCompareKey(canonicalizeHallName(s.hallSnapshot.name)) === compareKey
+        )
+        .toArray();
+      for (const s of related) {
+        await db.sessions.update(s.id, {
+          hallId: updated.id,
+          hallSnapshot: snap,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        });
+      }
+      return updated;
+    }
+
+    const seedMatch = DEFAULT_HALLS.find((h) => normalizeCompareKey(h.name) === compareKey);
+    const newId =
+      seedMatch && !existingList.some((h) => h.id === seedMatch.id) ? seedMatch.id : createId();
+    const hall: HallPreset = {
+      id: newId,
+      name: canonicalName,
+      exchangeRateType: rate.exchangeRateType,
+      loanMedals: rate.loanMedals,
+      exchangeMedals: rate.exchangeMedals,
+      exchangeRateLabel: rate.exchangeRateLabel,
+      replayMemo: input.replayMemo.trim(),
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.halls.add(hall);
+    clearTombstone('halls', newId);
+
+    const snap = buildHallSnapshotFromPreset(hall);
+    const related = await db.sessions
+      .filter((s) => normalizeCompareKey(canonicalizeHallName(s.hallSnapshot.name)) === compareKey)
+      .toArray();
+    for (const s of related) {
+      await db.sessions.update(s.id, {
+        hallId: hall.id,
+        hallSnapshot: snap,
+        updatedAt: s.status === 'active' ? s.updatedAt : now,
+      });
+    }
+    return hall;
+  });
+
   scheduleAutoRepoSync();
-  return hall;
+  return saved;
 }
 
 export async function updateHallPreset(
@@ -57,17 +135,82 @@ export async function updateHallPreset(
   input: {
     name: string;
     exchangeRateType: ExchangeRateType;
-    customExchangeRate?: string;
+    loanMedals?: number | null;
+    exchangeMedals?: number | null;
     replayMemo: string;
   }
 ): Promise<void> {
-  await db.halls.update(id, {
-    name: input.name.trim(),
+  const now = Date.now();
+  const canonicalName = canonicalizeHallName(input.name) || input.name.trim();
+  const compareKey = normalizeCompareKey(canonicalName);
+  const rate = normalizeExchangeRateFields({
     exchangeRateType: input.exchangeRateType,
-    exchangeRateLabel: formatExchangeRateLabel(input.exchangeRateType, input.customExchangeRate ?? ''),
-    replayMemo: input.replayMemo.trim(),
-    updatedAt: Date.now(),
+    loanMedals: input.loanMedals,
+    exchangeMedals: input.exchangeMedals,
   });
+
+  let deletedDupId: { id: string; updatedAt: number } | null = null;
+
+  await db.transaction('rw', [db.halls, db.sessions], async () => {
+    const prev = await db.halls.get(id);
+    const oldCompareKey = prev ? normalizeCompareKey(canonicalizeHallName(prev.name)) : '';
+    const allHalls = await db.halls.toArray();
+    const otherSameName = allHalls.find(
+      (h) => h.id !== id && normalizeCompareKey(canonicalizeHallName(h.name)) === compareKey
+    );
+
+    let targetHall: HallPreset;
+    if (otherSameName) {
+      // 同名の別店舗が既にあればそちらへ統合して重複を防ぐ
+      targetHall = {
+        ...otherSameName,
+        name: canonicalName,
+        exchangeRateType: rate.exchangeRateType,
+        loanMedals: rate.loanMedals,
+        exchangeMedals: rate.exchangeMedals,
+        exchangeRateLabel: rate.exchangeRateLabel,
+        replayMemo: input.replayMemo.trim() || otherSameName.replayMemo,
+        updatedAt: now,
+      };
+      await db.halls.put(targetHall);
+      await db.halls.delete(id);
+      deletedDupId = { id, updatedAt: prev?.updatedAt ?? 0 };
+    } else {
+      targetHall = {
+        id,
+        name: canonicalName,
+        exchangeRateType: rate.exchangeRateType,
+        loanMedals: rate.loanMedals,
+        exchangeMedals: rate.exchangeMedals,
+        exchangeRateLabel: rate.exchangeRateLabel,
+        replayMemo: input.replayMemo.trim(),
+        createdAt: prev?.createdAt ?? now,
+        updatedAt: now,
+      };
+      await db.halls.put(targetHall);
+    }
+
+    const snap = buildHallSnapshotFromPreset(targetHall);
+    const sessions = await db.sessions.toArray();
+    for (const s of sessions) {
+      const sKey = normalizeCompareKey(canonicalizeHallName(s.hallSnapshot.name));
+      if (
+        s.hallId === id ||
+        s.hallId === targetHall.id ||
+        (sKey && (sKey === compareKey || (oldCompareKey && sKey === oldCompareKey)))
+      ) {
+        await db.sessions.update(s.id, {
+          hallId: targetHall.id,
+          hallSnapshot: snap,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        });
+      }
+    }
+  });
+
+  if (deletedDupId) {
+    recordTombstone('halls', (deletedDupId as { id: string; updatedAt: number }).id, (deletedDupId as { id: string; updatedAt: number }).updatedAt);
+  }
   scheduleAutoRepoSync();
 }
 
@@ -84,17 +227,74 @@ export async function createMachinePreset(input: {
   counterDefs?: MachineCounterDef[];
 }): Promise<MachinePreset> {
   const now = Date.now();
-  const machine: MachinePreset = {
-    id: createId(),
-    name: input.name.trim(),
-    memo: (input.memo ?? '').trim(),
-    counterDefs: input.counterDefs ?? [],
-    createdAt: now,
-    updatedAt: now,
-  };
-  await db.machines.add(machine);
+  const canonicalName = canonicalizeMachineName(input.name) || input.name.trim();
+  const compareKey = normalizeCompareKey(canonicalName);
+
+  const saved = await db.transaction('rw', [db.machines, db.sessions], async () => {
+    const existingList = await db.machines.toArray();
+    const matched = existingList.find(
+      (m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === compareKey
+    );
+    if (matched) {
+      const mergedDefs = mergeCounterDefLists(matched.counterDefs ?? [], input.counterDefs ?? []);
+      const updated: MachinePreset = {
+        ...matched,
+        name: canonicalName,
+        memo: (input.memo ?? '').trim() || matched.memo,
+        counterDefs: mergedDefs,
+        updatedAt: now,
+      };
+      await db.machines.put(updated);
+      const related = await db.sessions
+        .filter(
+          (s) =>
+            s.machineId === updated.id ||
+            normalizeCompareKey(canonicalizeMachineName(s.machineName)) === compareKey
+        )
+        .toArray();
+      for (const s of related) {
+        await db.sessions.update(s.id, {
+          machineId: updated.id,
+          machineName: updated.name,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        });
+      }
+      return updated;
+    }
+
+    const seedMatch = DEFAULT_MACHINES.find((m) => normalizeCompareKey(m.name) === compareKey);
+    const newId =
+      seedMatch && !existingList.some((m) => m.id === seedMatch.id) ? seedMatch.id : createId();
+    const initialDefs =
+      (input.counterDefs && input.counterDefs.length > 0
+        ? input.counterDefs
+        : seedMatch?.counterDefs.map((d) => ({ ...d }))) ?? [];
+    const machine: MachinePreset = {
+      id: newId,
+      name: canonicalName,
+      memo: (input.memo ?? '').trim() || (seedMatch?.memo ?? ''),
+      counterDefs: initialDefs,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await db.machines.add(machine);
+    clearTombstone('machines', newId);
+
+    const related = await db.sessions
+      .filter((s) => normalizeCompareKey(canonicalizeMachineName(s.machineName)) === compareKey)
+      .toArray();
+    for (const s of related) {
+      await db.sessions.update(s.id, {
+        machineId: machine.id,
+        machineName: machine.name,
+        updatedAt: s.status === 'active' ? s.updatedAt : now,
+      });
+    }
+    return machine;
+  });
+
   scheduleAutoRepoSync();
-  return machine;
+  return saved;
 }
 
 export async function updateMachinePreset(
@@ -105,15 +305,68 @@ export async function updateMachinePreset(
     counterDefs?: MachineCounterDef[];
   }
 ): Promise<void> {
-  const patch: Partial<MachinePreset> = {
-    name: input.name.trim(),
-    memo: (input.memo ?? '').trim(),
-    updatedAt: Date.now(),
-  };
-  if (input.counterDefs !== undefined) {
-    patch.counterDefs = input.counterDefs;
+  const now = Date.now();
+  const canonicalName = canonicalizeMachineName(input.name) || input.name.trim();
+  const compareKey = normalizeCompareKey(canonicalName);
+  let deletedDup: { id: string; updatedAt: number } | null = null;
+
+  await db.transaction('rw', [db.machines, db.sessions], async () => {
+    const prev = await db.machines.get(id);
+    const oldCompareKey = prev ? normalizeCompareKey(canonicalizeMachineName(prev.name)) : '';
+    const allMachines = await db.machines.toArray();
+    const otherSameName = allMachines.find(
+      (m) => m.id !== id && normalizeCompareKey(canonicalizeMachineName(m.name)) === compareKey
+    );
+
+    let targetMachine: MachinePreset;
+    if (otherSameName) {
+      const mergedDefs = mergeCounterDefLists(
+        input.counterDefs ?? prev?.counterDefs ?? [],
+        otherSameName.counterDefs ?? []
+      );
+      targetMachine = {
+        ...otherSameName,
+        name: canonicalName,
+        memo: (input.memo ?? '').trim() || otherSameName.memo,
+        counterDefs: mergedDefs,
+        updatedAt: now,
+      };
+      await db.machines.put(targetMachine);
+      await db.machines.delete(id);
+      deletedDup = { id, updatedAt: prev?.updatedAt ?? 0 };
+    } else {
+      targetMachine = {
+        id,
+        name: canonicalName,
+        memo: (input.memo ?? '').trim(),
+        counterDefs: input.counterDefs !== undefined ? input.counterDefs : prev?.counterDefs,
+        createdAt: prev?.createdAt ?? now,
+        updatedAt: now,
+      };
+      await db.machines.put(targetMachine);
+    }
+
+    const sessions = await db.sessions.toArray();
+    for (const s of sessions) {
+      const sKey = normalizeCompareKey(canonicalizeMachineName(s.machineName));
+      if (
+        s.machineId === id ||
+        s.machineId === targetMachine.id ||
+        (sKey && (sKey === compareKey || (oldCompareKey && sKey === oldCompareKey)))
+      ) {
+        await db.sessions.update(s.id, {
+          machineId: targetMachine.id,
+          machineName: targetMachine.name,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        });
+      }
+    }
+  });
+
+  if (deletedDup) {
+    const d = deletedDup as { id: string; updatedAt: number };
+    recordTombstone('machines', d.id, d.updatedAt);
   }
-  await db.machines.update(id, patch);
   scheduleAutoRepoSync();
 }
 
@@ -259,23 +512,95 @@ export async function mutateSessionCounterPayload(
   });
 }
 
+async function resolveSessionHallAndMachine(input: {
+  hallId: string | null;
+  hallSnapshot: HallSnapshot;
+  machineId?: string | null;
+  machineName: string;
+}): Promise<{
+  hallId: string | null;
+  hallSnapshot: HallSnapshot;
+  machineId: string | null;
+  machineName: string;
+}> {
+  const [halls, machines] = await Promise.all([db.halls.toArray(), db.machines.toArray()]);
+
+  const rawHallName = input.hallSnapshot.name?.trim() ?? '';
+  const isUnsetHall = !rawHallName || rawHallName === '店舗未設定';
+  const canonicalSnapHall = isUnsetHall ? rawHallName : canonicalizeHallName(rawHallName);
+  const matchedHall =
+    (input.hallId ? halls.find((h) => h.id === input.hallId) : undefined) ??
+    (!isUnsetHall
+      ? halls.find(
+          (h) =>
+            normalizeCompareKey(canonicalizeHallName(h.name)) ===
+            normalizeCompareKey(canonicalSnapHall)
+        )
+      : undefined);
+
+  let hallId: string | null = null;
+  let hallSnapshot: HallSnapshot;
+  if (matchedHall) {
+    hallId = matchedHall.id;
+    hallSnapshot = buildHallSnapshotFromPreset(matchedHall);
+  } else if (isUnsetHall) {
+    hallSnapshot = {
+      name: rawHallName || '店舗未設定',
+      exchangeRateType: 'none',
+      loanMedals: null,
+      exchangeMedals: null,
+      exchangeRateLabel: '',
+      replayMemo: '',
+    };
+  } else {
+    const rate = normalizeExchangeRateFields(input.hallSnapshot);
+    hallSnapshot = {
+      name: canonicalSnapHall,
+      exchangeRateType: rate.exchangeRateType,
+      loanMedals: rate.loanMedals,
+      exchangeMedals: rate.exchangeMedals,
+      exchangeRateLabel: rate.exchangeRateLabel,
+      replayMemo: input.hallSnapshot.replayMemo?.trim() ?? '',
+    };
+  }
+
+  const canonicalMachine = canonicalizeMachineName(input.machineName) || input.machineName.trim();
+  const matchedMachine =
+    (input.machineId ? machines.find((m) => m.id === input.machineId) : undefined) ??
+    machines.find(
+      (m) =>
+        normalizeCompareKey(canonicalizeMachineName(m.name)) ===
+        normalizeCompareKey(canonicalMachine)
+    );
+
+  return {
+    hallId,
+    hallSnapshot,
+    machineId: matchedMachine ? matchedMachine.id : null,
+    machineName: matchedMachine ? matchedMachine.name : canonicalMachine,
+  };
+}
+
 export async function startNewSession(input: {
   hallId: string | null;
   hallSnapshot: HallSnapshot;
+  machineId?: string | null;
   machineName: string;
   playStyle: PlayStyle;
   dateKey?: string;
 }): Promise<SessionRecord> {
   const now = Date.now();
+  const resolved = await resolveSessionHallAndMachine(input);
   const session: SessionRecord = {
     id: createId(),
     status: 'active',
     dateKey: input.dateKey ?? toDateKey(new Date(now)),
     startedAt: now,
     endedAt: null,
-    hallId: input.hallId,
-    hallSnapshot: input.hallSnapshot,
-    machineName: input.machineName.trim(),
+    hallId: resolved.hallId,
+    hallSnapshot: resolved.hallSnapshot,
+    machineId: resolved.machineId,
+    machineName: resolved.machineName,
     playStyle: input.playStyle,
     myInvestment: 0,
     investmentLogs: [],
@@ -361,12 +686,22 @@ export async function updateActiveSessionMeta(
   patch: Partial<
     Pick<
       SessionRecord,
-      'machineName' | 'playStyle' | 'memo' | 'confirmedSetting' | 'estimatedSetting'
+      'machineId' | 'machineName' | 'playStyle' | 'memo' | 'confirmedSetting' | 'estimatedSetting'
     >
   >
 ): Promise<void> {
+  const nextPatch = { ...patch };
+  if (typeof nextPatch.machineName === 'string') {
+    const canonical = canonicalizeMachineName(nextPatch.machineName) || nextPatch.machineName.trim();
+    const machines = await db.machines.toArray();
+    const matched = machines.find(
+      (m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === normalizeCompareKey(canonical)
+    );
+    nextPatch.machineName = matched ? matched.name : canonical;
+    nextPatch.machineId = matched ? matched.id : null;
+  }
   await db.sessions.update(sessionId, {
-    ...patch,
+    ...nextPatch,
     updatedAt: Date.now(),
   });
 }
@@ -407,6 +742,7 @@ export async function updateCompletedSession(
     dateKey: string;
     hallId: string | null;
     hallSnapshot: HallSnapshot;
+    machineId?: string | null;
     machineName: string;
     playStyle: PlayStyle;
     myInvestment: number;
@@ -418,9 +754,13 @@ export async function updateCompletedSession(
     memo: string;
   }
 ): Promise<void> {
+  const resolved = await resolveSessionHallAndMachine(patch);
   await db.sessions.update(sessionId, {
     ...patch,
-    machineName: patch.machineName.trim(),
+    hallId: resolved.hallId,
+    hallSnapshot: resolved.hallSnapshot,
+    machineId: resolved.machineId,
+    machineName: resolved.machineName,
     confirmedSetting: patch.confirmedSetting ?? null,
     estimatedSetting: patch.estimatedSetting ?? null,
     memo: patch.memo.trim(),
@@ -433,6 +773,7 @@ export async function createCompletedSession(input: {
   dateKey: string;
   hallId: string | null;
   hallSnapshot: HallSnapshot;
+  machineId?: string | null;
   machineName: string;
   playStyle: PlayStyle;
   myInvestment: number;
@@ -447,6 +788,7 @@ export async function createCompletedSession(input: {
   const [y, m, d] = input.dateKey.split('-').map(Number);
   const baseDate = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
   const sessionTimestamp = Number.isNaN(baseDate.getTime()) ? now : baseDate.getTime() + (now % 60000);
+  const resolved = await resolveSessionHallAndMachine(input);
 
   const session: SessionRecord = {
     id: createId(),
@@ -454,9 +796,10 @@ export async function createCompletedSession(input: {
     dateKey: input.dateKey,
     startedAt: sessionTimestamp,
     endedAt: sessionTimestamp,
-    hallId: input.hallId,
-    hallSnapshot: input.hallSnapshot,
-    machineName: input.machineName.trim(),
+    hallId: resolved.hallId,
+    hallSnapshot: resolved.hallSnapshot,
+    machineId: resolved.machineId,
+    machineName: resolved.machineName,
     playStyle: input.playStyle,
     myInvestment: input.myInvestment,
     investmentLogs: [],
@@ -556,24 +899,56 @@ export async function renameMachineAcrossSessions(
   toName: string
 ): Promise<number> {
   const src = fromName.trim();
-  const dst = toName.trim();
-  if (!src || !dst || src === dst) return 0;
+  const dst = canonicalizeMachineName(toName) || toName.trim();
+  if (!src || !dst) return 0;
 
   let count = 0;
+  let removedDup: { id: string; updatedAt: number } | null = null;
   const now = Date.now();
+  const dstKey = normalizeCompareKey(dst);
+
   await db.transaction('rw', [db.sessions, db.machines], async () => {
-    const targets = await db.sessions.filter((s) => s.machineName.trim() === src).toArray();
+    const allMachines = await db.machines.toArray();
+    const srcPreset = allMachines.find((m) => m.name.trim() === src);
+    let dstPreset = allMachines.find(
+      (m) => m.id !== srcPreset?.id && normalizeCompareKey(canonicalizeMachineName(m.name)) === dstKey
+    );
+
+    if (srcPreset && dstPreset) {
+      const mergedDefs = mergeCounterDefLists(dstPreset.counterDefs ?? [], srcPreset.counterDefs ?? []);
+      dstPreset = {
+        ...dstPreset,
+        name: dst,
+        memo: dstPreset.memo || srcPreset.memo,
+        counterDefs: mergedDefs,
+        updatedAt: now,
+      };
+      await db.machines.put(dstPreset);
+      await db.machines.delete(srcPreset.id);
+      removedDup = { id: srcPreset.id, updatedAt: srcPreset.updatedAt };
+    } else if (srcPreset && !dstPreset) {
+      dstPreset = { ...srcPreset, name: dst, updatedAt: now };
+      await db.machines.put(dstPreset);
+    }
+
+    const targets = await db.sessions
+      .filter((s) => s.machineName.trim() === src || (Boolean(srcPreset) && s.machineId === srcPreset!.id))
+      .toArray();
     for (const s of targets) {
-      await db.sessions.update(s.id, { machineName: dst, updatedAt: now });
+      await db.sessions.update(s.id, {
+        machineId: dstPreset ? dstPreset.id : (s.machineId ?? null),
+        machineName: dstPreset ? dstPreset.name : dst,
+        updatedAt: now,
+      });
       count += 1;
     }
-    const existingPreset = await db.machines.filter((m) => m.name.trim() === src).first();
-    const dstPreset = await db.machines.filter((m) => m.name.trim() === dst).first();
-    if (existingPreset && !dstPreset) {
-      await db.machines.update(existingPreset.id, { name: dst, updatedAt: now });
-    }
   });
-  if (count > 0) scheduleAutoRepoSync();
+
+  if (removedDup) {
+    const d = removedDup as { id: string; updatedAt: number };
+    recordTombstone('machines', d.id, d.updatedAt);
+  }
+  if (count > 0 || removedDup) scheduleAutoRepoSync();
   return count;
 }
 
@@ -582,34 +957,71 @@ export async function renameHallAcrossSessions(
   toName: string
 ): Promise<number> {
   const src = fromName.trim();
-  const dst = toName.trim();
-  if (!src || !dst || src === dst) return 0;
+  const dst = canonicalizeHallName(toName) || toName.trim();
+  if (!src || !dst) return 0;
 
   let count = 0;
+  let removedDup: { id: string; updatedAt: number } | null = null;
   const now = Date.now();
+  const dstKey = normalizeCompareKey(dst);
+
   await db.transaction('rw', [db.sessions, db.halls], async () => {
-    const dstHall = await db.halls.filter((h) => h.name.trim() === dst).first();
+    const allHalls = await db.halls.toArray();
+    const srcHall = allHalls.find((h) => h.name.trim() === src);
+    let dstHall = allHalls.find(
+      (h) => h.id !== srcHall?.id && normalizeCompareKey(canonicalizeHallName(h.name)) === dstKey
+    );
+
+    if (srcHall && dstHall) {
+      const srcRate = normalizeExchangeRateFields(srcHall);
+      const dstRate = normalizeExchangeRateFields(dstHall);
+      const useSrcRate = dstRate.exchangeRateType === 'none' && srcRate.exchangeRateType !== 'none';
+      const chosenRate = useSrcRate ? srcRate : dstRate;
+      dstHall = {
+        ...dstHall,
+        name: dst,
+        exchangeRateType: chosenRate.exchangeRateType,
+        loanMedals: chosenRate.loanMedals,
+        exchangeMedals: chosenRate.exchangeMedals,
+        exchangeRateLabel: chosenRate.exchangeRateLabel,
+        replayMemo: dstHall.replayMemo || srcHall.replayMemo,
+        updatedAt: now,
+      };
+      await db.halls.put(dstHall);
+      await db.halls.delete(srcHall.id);
+      removedDup = { id: srcHall.id, updatedAt: srcHall.updatedAt };
+    } else if (srcHall && !dstHall) {
+      dstHall = { ...srcHall, name: dst, updatedAt: now };
+      await db.halls.put(dstHall);
+    }
+
     const targets = await db.sessions
-      .filter((s) => (s.hallSnapshot.name.trim() || '店舗未設定') === src)
+      .filter(
+        (s) =>
+          (s.hallSnapshot.name.trim() || '店舗未設定') === src ||
+          (Boolean(srcHall) && s.hallId === srcHall!.id)
+      )
       .toArray();
     for (const s of targets) {
+      const nextSnap: HallSnapshot = dstHall
+        ? buildHallSnapshotFromPreset(dstHall)
+        : {
+            ...s.hallSnapshot,
+            name: dst,
+          };
       await db.sessions.update(s.id, {
-        hallId: dstHall ? dstHall.id : s.hallId,
-        hallSnapshot: {
-          ...s.hallSnapshot,
-          name: dst,
-          exchangeRateLabel: dstHall ? dstHall.exchangeRateLabel : s.hallSnapshot.exchangeRateLabel,
-          replayMemo: dstHall ? dstHall.replayMemo : s.hallSnapshot.replayMemo,
-        },
+        hallId: dstHall ? dstHall.id : null,
+        hallSnapshot: nextSnap,
         updatedAt: now,
       });
       count += 1;
     }
-    const existingHall = await db.halls.filter((h) => h.name.trim() === src).first();
-    if (existingHall && !dstHall) {
-      await db.halls.update(existingHall.id, { name: dst, updatedAt: now });
-    }
   });
-  if (count > 0) scheduleAutoRepoSync();
+
+  if (removedDup) {
+    const d = removedDup as { id: string; updatedAt: number };
+    recordTombstone('halls', d.id, d.updatedAt);
+  }
+  if (count > 0 || removedDup) scheduleAutoRepoSync();
   return count;
 }
