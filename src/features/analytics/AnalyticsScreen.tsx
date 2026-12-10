@@ -76,7 +76,7 @@ export function AnalyticsScreen({
   const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
   const allMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
 
-  const [scope, setScope] = useState<AnalyticsScope>('month');
+  const [scope, setScope] = useState<AnalyticsScope>('year');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(currentMonthKey);
   const [rangeStartMonthKey, setRangeStartMonthKey] = useState<string>(() =>
     shiftMonthKey(currentMonthKey, -2)
@@ -84,8 +84,8 @@ export function AnalyticsScreen({
   const [rangeEndMonthKey, setRangeEndMonthKey] = useState<string>(currentMonthKey);
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
-  // デフォルトは「個人実収支（ノリ精算除外）」
-  const [profitBasis, setProfitBasis] = useState<ProfitBasis>('personal');
+  // デフォルトは「精算後（手元収支）」・年別
+  const [profitBasis, setProfitBasis] = useState<ProfitBasis>('settled');
   const [styleFilter, setStyleFilter] = useState<PlayStyleFilter>('all');
   const [chartMode, setChartMode] = useState<ChartMode>('slump');
   const [compareOverlay, setCompareOverlay] = useState<boolean>(false);

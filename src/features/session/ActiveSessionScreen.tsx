@@ -15,6 +15,7 @@ import {
   SettingTagSelector,
   type SettingSelection,
 } from '../../components/SettingTagSelector';
+import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
 import { formatElapsed, formatTimeHM, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { CounterTabPlaceholder } from '../counter/CounterTabPlaceholder';
@@ -22,6 +23,7 @@ import { HitHistoryTab } from '../counter/HitHistoryTab';
 import { parseSessionCounterPayload } from '../counter/counterHelpers';
 
 type ActiveTab = 'investment' | 'history' | 'counter';
+const TAB_ORDER: ActiveTab[] = ['investment', 'history', 'counter'];
 
 interface ActiveSessionScreenProps {
   session: SessionRecord;
@@ -121,6 +123,22 @@ export function ActiveSessionScreen({
 
   const hasHallInfo =
     Boolean(session.hallSnapshot.exchangeRateLabel) || Boolean(session.hallSnapshot.replayMemo);
+
+  const moveTab = (delta: number) => {
+    setActiveTab((prev) => {
+      const idx = TAB_ORDER.indexOf(prev);
+      const next = Math.min(TAB_ORDER.length - 1, Math.max(0, idx + delta));
+      return TAB_ORDER[next];
+    });
+  };
+
+  // 左スワイプで次のタブ（収支→当たり履歴→設定判別）、右スワイプで前のタブ
+  const tabSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => moveTab(1),
+    onSwipeRight: () => moveTab(-1),
+    edgeGuardPx: 16,
+    thresholdPx: 60,
+  });
 
   const handleAdjust = async (delta: number) => {
     await adjustSessionInvestment(session.id, delta);
@@ -312,7 +330,8 @@ export function ActiveSessionScreen({
         </div>
       </header>
 
-      {/* メイン領域 */}
+      {/* メイン領域（左右スワイプでタブ移動） */}
+      <div {...tabSwipe.handlers} className="flex min-h-0 flex-1 flex-col">
       {activeTab === 'investment' ? (
         <>
           <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-4">
@@ -410,6 +429,7 @@ export function ActiveSessionScreen({
       ) : (
         <CounterTabPlaceholder session={session} onNotify={onNotify} />
       )}
+      </div>
     </div>
   );
 }

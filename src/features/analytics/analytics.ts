@@ -1195,7 +1195,10 @@ export function isMachineNameSet(machineName: string | null | undefined): boolea
   if (!machineName) return false;
   const trimmed = machineName.trim();
   if (!trimmed) return false;
-  return !UNSET_MACHINE_LABELS.has(trimmed);
+  if (UNSET_MACHINE_LABELS.has(trimmed)) return false;
+  // 「機種未指定」「未選択」「未登録」「機種不明」などの表記ゆれも除外
+  if (/未(設定|指定|選択|登録|入力)|不明|指定なし|^ノリ打ち精算/.test(trimmed)) return false;
+  return true;
 }
 
 export function buildSessionProfitRankings(
