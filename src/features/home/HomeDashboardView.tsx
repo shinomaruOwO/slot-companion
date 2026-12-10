@@ -86,42 +86,37 @@ export function HomeDashboardView({
         key={s.id}
         type="button"
         onClick={() => onSelectSession(s)}
-        className="relative flex min-h-[112px] flex-col justify-between overflow-hidden rounded-[12px] border border-hairline bg-panel p-3 pt-3.5 text-left active:bg-panel-raised"
+        className="relative flex w-full items-center gap-3 overflow-hidden rounded-[10px] border border-hairline bg-panel py-2.5 pr-3 pl-4 text-left active:bg-panel-raised"
       >
-        <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} />
+        <span
+          aria-hidden="true"
+          className={`absolute inset-y-0 left-0 w-[4px] ${accent}`}
+        />
 
-        <div className="min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <span className={`font-num text-[11px] font-semibold ${weekdayClass(weekdayIndex)}`}>
-              {grouped ? formatTimeHM(s.startedAt) : label}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <span className={`shrink-0 font-num text-[11px] font-semibold ${weekdayClass(weekdayIndex)}`}>
+              {grouped ? formatTimeHM(s.startedAt) : `${label} ${formatTimeHM(s.startedAt)}`}
             </span>
-            {!grouped && (
-              <span className="font-num text-[10px] text-pewter/70">
-                {formatTimeHM(s.startedAt)}
-              </span>
-            )}
-          </div>
-
-          <div className="mt-1 line-clamp-2 text-[13px] font-semibold leading-snug text-chalk">
-            {s.machineName}
-          </div>
-
-          <div className="mt-1 flex flex-wrap items-center gap-1">
             <SettingBadges
               confirmedSetting={s.confirmedSetting}
               estimatedSetting={s.estimatedSetting}
             />
           </div>
 
+          <div className="mt-0.5 truncate text-[14px] font-semibold leading-snug text-chalk">
+            {s.machineName}
+          </div>
+
           {!isLegacyGroupAdjustmentName(s) && s.hallSnapshot.name && (
-            <div className="mt-1 truncate text-[10.5px] text-pewter">{s.hallSnapshot.name}</div>
+            <div className="mt-0.5 truncate text-[10.5px] text-pewter">{s.hallSnapshot.name}</div>
           )}
         </div>
 
-        <div className="mt-2">
+        <div className="shrink-0 text-right">
           <AmountText
             amount={s.netProfit}
-            className="block text-[21px] font-bold leading-none"
+            className="block text-[19px] font-bold leading-none"
           />
           <div className="mt-1 font-num text-[10px] text-pewter">
             投資 {formatYen(s.myInvestment)}
@@ -166,7 +161,7 @@ export function HomeDashboardView({
         segments.map((seg) => {
           if (seg.kind === 'plain') {
             return (
-              <div key={seg.key} className="grid grid-cols-2 gap-2.5">
+              <div key={seg.key} className="space-y-2">
                 {seg.sessions.map((s) => renderTile(s, false))}
               </div>
             );
@@ -209,7 +204,7 @@ export function HomeDashboardView({
               </button>
 
               {seg.sessions.length > 0 && (
-                <div className="grid grid-cols-2 gap-2 p-2">
+                <div className="space-y-1.5 p-2">
                   {seg.sessions.map((s) => renderTile(s, true))}
                 </div>
               )}
