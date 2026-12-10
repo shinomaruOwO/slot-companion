@@ -28,6 +28,7 @@ import {
   formatMonthLabelJa,
   formatScopeTitle,
   getAvailableYears,
+  isMachineNameSet,
   normalizeMonthRange,
   shiftMonthKey,
   type AnalyticsScope,
@@ -203,9 +204,14 @@ export function AnalyticsScreen({
     );
   }, [rawHallBreakdown, sortKey]);
 
+  const rankingPlaySessions = useMemo(
+    () => filteredPlaySessions.filter((s) => isMachineNameSet(s.machineName)),
+    [filteredPlaySessions]
+  );
+
   const sessionRankings = useMemo(
-    () => buildSessionProfitRankings(filteredPlaySessions, profitBasis),
-    [filteredPlaySessions, profitBasis]
+    () => buildSessionProfitRankings(rankingPlaySessions, profitBasis),
+    [rankingPlaySessions, profitBasis]
   );
 
   const dayRankings = useMemo(
@@ -214,13 +220,13 @@ export function AnalyticsScreen({
   );
 
   const machineRankings = useMemo(
-    () => buildBreakdownRankings(rawMachineBreakdown),
+    () => buildBreakdownRankings(rawMachineBreakdown, { excludeUnsetMachine: true }),
     [rawMachineBreakdown]
   );
 
   const hallRankings = useMemo(
-    () => buildBreakdownRankings(rawHallBreakdown),
-    [rawHallBreakdown]
+    () => buildBreakdownRankings(buildHallBreakdown(rankingPlaySessions, profitBasis)),
+    [rankingPlaySessions, profitBasis]
   );
 
   const weekdayBreakdown = useMemo(

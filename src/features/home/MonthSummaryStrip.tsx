@@ -122,49 +122,45 @@ export function MonthSummaryStrip({
         </div>
       </div>
 
-      {/* 合計収支・勝率・総投資/総回収（カレンダーモード時のみここに表示。ボードモード時はカード側で表示） */}
-      {viewMode === 'calendar' && (
-        <>
-          <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2.5">
-            <div>
-              <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
-              <AmountText
-                amount={summary.totalProfit}
-                className="mt-0.5 block text-[34px] font-bold leading-none tracking-tight"
-              />
-            </div>
+      {/* 合計収支・勝率・総投資/総回収（カレンダー / ボード共通で上部に固定表示） */}
+      <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2.5">
+        <div>
+          <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
+          <AmountText
+            amount={summary.totalProfit}
+            className="mt-0.5 block text-[34px] font-bold leading-none tracking-tight"
+          />
+        </div>
 
-            <div className="text-right">
-              <div className="text-[11px] font-medium text-pewter">勝率</div>
-              <div className="mt-0.5 flex items-baseline justify-end gap-1.5">
-                <span className="font-num text-[24px] font-semibold leading-none text-chalk">
-                  {summary.count > 0 ? `${summary.winRate}%` : '—'}
-                </span>
-              </div>
-              <div className="mt-1 font-num text-[11px] text-pewter">
-                {summary.count > 0
-                  ? `${summary.wins}勝 ${summary.losses}敗${summary.draws > 0 ? ` ${summary.draws}分` : ''}`
-                  : '実戦 0件'}
-              </div>
-            </div>
+        <div className="text-right">
+          <div className="text-[11px] font-medium text-pewter">勝率</div>
+          <div className="mt-0.5 flex items-baseline justify-end gap-1.5">
+            <span className="font-num text-[24px] font-semibold leading-none text-chalk">
+              {summary.count > 0 ? `${summary.winRate}%` : '—'}
+            </span>
           </div>
+          <div className="mt-1 font-num text-[11px] text-pewter">
+            {summary.count > 0
+              ? `${summary.wins}勝 ${summary.losses}敗${summary.draws > 0 ? ` ${summary.draws}分` : ''}`
+              : '実戦 0件'}
+          </div>
+        </div>
+      </div>
 
-          <div className="grid grid-cols-2 divide-x divide-hairline border-t border-hairline bg-obsidian/55">
-            <div className="flex items-baseline justify-between px-4 py-2">
-              <span className="text-[11px] text-pewter">総投資</span>
-              <span className="font-num text-[16px] font-semibold text-chalk">
-                {formatYen(summary.totalInvestment)}
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between px-4 py-2">
-              <span className="text-[11px] text-pewter">総回収</span>
-              <span className="font-num text-[16px] font-semibold text-chalk">
-                {formatYen(summary.totalRecovery)}
-              </span>
-            </div>
-          </div>
-        </>
-      )}
+      <div className="grid grid-cols-2 divide-x divide-hairline border-t border-hairline bg-obsidian/55">
+        <div className="flex items-baseline justify-between px-4 py-2">
+          <span className="text-[11px] text-pewter">総投資</span>
+          <span className="font-num text-[16px] font-semibold text-chalk">
+            {formatYen(summary.totalInvestment)}
+          </span>
+        </div>
+        <div className="flex items-baseline justify-between px-4 py-2">
+          <span className="text-[11px] text-pewter">総回収</span>
+          <span className="font-num text-[16px] font-semibold text-chalk">
+            {formatYen(summary.totalRecovery)}
+          </span>
+        </div>
+      </div>
     </section>
   );
 }

@@ -13,6 +13,7 @@ import {
   buildProfitDistribution,
   buildSessionProfitRankings,
   calcAnalyticsSummaryFromDays,
+  isMachineNameSet,
   calcBestWorstRecords,
   calcSessionBestWorst,
   calcStreakAndDrawdown,
@@ -361,5 +362,40 @@ describe('analytics', () => {
     assert.equal(machineRanks.wins[0].item.profit, 50000);
     assert.equal(machineRanks.losses[0].item.label, 'L 東京喰種');
     assert.equal(machineRanks.losses[0].item.profit, -60000);
+  });
+
+  it('機種未設定の実戦はランキングから除外される', () => {
+    assert.equal(isMachineNameSet(''), false);
+    assert.equal(isMachineNameSet('  未設定 '), false);
+    assert.equal(isMachineNameSet('ノリ打ち精算'), false);
+    assert.equal(isMachineNameSet('L 東京喰種'), true);
+
+    const unset = makeSession({
+      id: 's-unset',
+      dateKey: '2026-06-01',
+      machineName: '',
+      myInvestment: 10000,
+      myRecovery: 90000,
+      netProfit: 80000,
+    });
+    const unsetLoss = makeSession({
+      id: 's-unset-loss',
+      dateKey: '2026-06-02',
+      machineName: '未設定',
+      myInvestment: 90000,
+      myRecovery: 0,
+      netProfit: -90000,
+    });
+    const all = [...sessions, unset, unsetLoss];
+    const ranks = buildSessionProfitRankings(all, 'personal');
+    assert.equal(ranks.wins[0].session.id, 's-mar10');
+    assert.ok(!ranks.wins.some((r) => r.session.id === 's-unset'));
+    assert.ok(!ranks.losses.some((r) => r.session.id === 's-unset-loss'));
+
+    const machineRanks = buildBreakdownRankings(buildMachineBreakdown(all, 'personal'), {
+      excludeUnsetMachine: true,
+    });
+    assert.ok(machineRanks.wins.every((r) => isMachineNameSet(r.item.label)));
+    assert.ok(machineRanks.losses.every((r) => isMachineNameSet(r.item.label)));
   });
 });

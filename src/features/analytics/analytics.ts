@@ -1173,6 +1173,31 @@ export interface RankedBreakdownEntry {
   item: BreakdownItem;
 }
 
+const UNSET_MACHINE_LABELS = new Set([
+  '',
+  '未設定',
+  '機種未設定',
+  '機種なし',
+  '指定なし',
+  '不明',
+  '機種不明',
+  'ノリ打ち精算',
+  'ノリ打ち精算のみ',
+  '-',
+  'ー',
+  '―',
+]);
+
+/**
+ * 機種名が有効に設定されているかを判定する（空欄・「未設定」・精算ダミー等を除外）
+ */
+export function isMachineNameSet(machineName: string | null | undefined): boolean {
+  if (!machineName) return false;
+  const trimmed = machineName.trim();
+  if (!trimmed) return false;
+  return !UNSET_MACHINE_LABELS.has(trimmed);
+}
+
 export function buildSessionProfitRankings(
   sessions: SessionRecord[],
   basis: ProfitBasis = 'personal'
@@ -1180,18 +1205,20 @@ export function buildSessionProfitRankings(
   wins: RankedSessionEntry[];
   losses: RankedSessionEntry[];
 } {
-  const entries = sessions.map((s) => {
-    const profit = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
-    return {
-      session: s,
-      dateKey: s.dateKey,
-      machineName: s.machineName.trim() || '未設定',
-      hallName: s.hallSnapshot.name?.trim() || '店舗未設定',
-      investment: s.myInvestment,
-      recovery: s.myInvestment + profit,
-      profit,
-    };
-  });
+  const entries = sessions
+    .filter((s) => isMachineNameSet(s.machineName))
+    .map((s) => {
+      const profit = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+      return {
+        session: s,
+        dateKey: s.dateKey,
+        machineName: s.machineName.trim(),
+        hallName: s.hallSnapshot.name?.trim() || '店舗未設定',
+        investment: s.myInvestment,
+        recovery: s.myInvestment + profit,
+        profit,
+      };
+    });
 
   const wins = entries
     .filter((e) => e.profit > 0)
@@ -1223,28 +1250,47 @@ export function buildDayProfitRankings(
   wins: RankedDayEntry[];
   losses: RankedDayEntry[];
 } {
-  const entries = days.map((d) => {
-    const m = getDayMetricsForBasis(d, basis);
-    const uniqueMachines = Array.from(
-      new Set(d.playSessions.map((s) => s.machineName.trim()).filter(Boolean))
-    );
-    const leadMachineNames =
-      uniqueMachines.length === 0
-        ? 'ノリ打ち精算'
-        : uniqueMachines.length <= 2
-          ? uniqueMachines.join(' / ')
-          : `${uniqueMachines.slice(0, 2).join(' / ')} ほか`;
+  const entries: Omit<RankedDayEntry, 'rank'>[] = [];
 
-    return {
+  for (const d of days) {
+    const validSessions = d.playSessions.filter((s) => isMachineNameSet(s.machineName));
+    // 機種設定された実戦が1件もない日（ノリ打ち精算のみの日や機種未設定データのみの日）はランキング対象外
+    if (validSessions.length === 0) continue;
+
+    const uniqueMachines = Array.from(new Set(validSessions.map((s) => s.machineName.trim())));
+    const leadMachineNames =
+      uniqueMachines.length <= 2
+        ? uniqueMachines.join(' / ')
+        : `${uniqueMachines.slice(0, 2).join(' / ')} ほか`;
+
+    let profit: number;
+    let investment: number;
+    let recovery: number;
+    if (validSessions.length === d.playSessions.length) {
+      const m = getDayMetricsForBasis(d, basis);
+      profit = m.profit;
+      investment = m.investment;
+      recovery = m.recovery;
+    } else {
+      const personalProfit = validSessions.reduce(
+        (sum, s) => sum + getSessionPersonalProfit(s),
+        0
+      );
+      investment = validSessions.reduce((sum, s) => sum + s.myInvestment, 0);
+      profit = basis === 'personal' ? personalProfit : personalProfit + d.transferAmount;
+      recovery = investment + profit;
+    }
+
+    entries.push({
       dateKey: d.dateKey,
-      playCount: d.playCount,
+      playCount: validSessions.length,
       isGroupDay: d.isGroupDay,
       leadMachineNames,
-      investment: m.investment,
-      recovery: m.recovery,
-      profit: m.profit,
-    };
-  });
+      investment,
+      recovery,
+      profit,
+    });
+  }
 
   const wins = entries
     .filter((e) => e.profit > 0)
@@ -1259,16 +1305,23 @@ export function buildDayProfitRankings(
   return { wins, losses };
 }
 
-export function buildBreakdownRankings(items: BreakdownItem[]): {
+export function buildBreakdownRankings(
+  items: BreakdownItem[],
+  options?: { excludeUnsetMachine?: boolean }
+): {
   wins: RankedBreakdownEntry[];
   losses: RankedBreakdownEntry[];
 } {
-  const wins = items
+  const targetItems = options?.excludeUnsetMachine
+    ? items.filter((i) => isMachineNameSet(i.label))
+    : items;
+
+  const wins = targetItems
     .filter((i) => i.count > 0 && i.profit > 0)
     .sort((a, b) => b.profit - a.profit || b.count - a.count)
     .map((item, idx) => ({ rank: idx + 1, item }));
 
-  const losses = items
+  const losses = targetItems
     .filter((i) => i.count > 0 && i.profit < 0)
     .sort((a, b) => a.profit - b.profit || b.count - a.count)
     .map((item, idx) => ({ rank: idx + 1, item }));
