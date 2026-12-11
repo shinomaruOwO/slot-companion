@@ -1,0 +1,286 @@
+import { normalizeCompareKey } from './normalize';
+import type { CounterIconId, CounterRarity, MachineCounterDef } from './types';
+
+export type CatalogMachineCategory = 'smart-slot' | 'normal';
+
+export interface CatalogMachineEntry {
+  catalogId: string;
+  category: CatalogMachineCategory;
+  name: string;
+  aliases: string[];
+  memo: string;
+  counterDefs: MachineCounterDef[];
+}
+
+export interface MachineCatalogPayload {
+  version: number;
+  updatedAt: string;
+  machines: CatalogMachineEntry[];
+}
+
+export interface CounterTemplateDef {
+  id: string;
+  label: string;
+  description: string;
+  createDefs: (makeId: () => string) => MachineCounterDef[];
+}
+
+export const MACHINE_COUNTER_TEMPLATES: readonly CounterTemplateDef[] = [
+  {
+    id: 'smart-slot-standard',
+    label: 'スマスロ定番',
+    description: '弱チェリー・スイカ・CZ当選率・AT直撃',
+    createDefs: (makeId) => [
+      {
+        id: makeId(),
+        label: '弱チェリー',
+        kind: 'count',
+        icon: 'cherry',
+        rarity: 'normal',
+        showPerGame: true,
+        referenceText: '総G数入力で出現率を表示',
+      },
+      {
+        id: makeId(),
+        label: 'スイカ → CZ当選',
+        kind: 'rate',
+        icon: 'watermelon',
+        rarity: 'normal',
+        denomLabel: 'スイカ',
+        numerLabel: '当選',
+        referenceText: '設定差のあるレア役当選率メモ',
+      },
+      {
+        id: makeId(),
+        label: 'AT直撃',
+        kind: 'count',
+        icon: 'star',
+        rarity: 'strong',
+        showPerGame: false,
+        referenceText: '高設定優遇の直撃回数メモ',
+      },
+    ],
+  },
+  {
+    id: 'first-hit-pair',
+    label: 'CZ・AT初当り',
+    description: 'CZ初当り・AT初当りの出現率カウント',
+    createDefs: (makeId) => [
+      {
+        id: makeId(),
+        label: 'CZ初当り',
+        kind: 'count',
+        icon: 'star',
+        rarity: 'normal',
+        showPerGame: true,
+        referenceText: '設定1〜6のCZ初当り目安を記入',
+      },
+      {
+        id: makeId(),
+        label: 'AT初当り',
+        kind: 'count',
+        icon: 'seven',
+        rarity: 'strong',
+        showPerGame: true,
+        referenceText: '設定1〜6のAT初当り目安を記入',
+      },
+    ],
+  },
+  {
+    id: 'normal-a-type',
+    label: 'Aタイプ定番',
+    description: 'ベル/ブドウ・チェリー・REG回数',
+    createDefs: (makeId) => [
+      {
+        id: makeId(),
+        label: 'ベル / ブドウ',
+        kind: 'count',
+        icon: 'grape',
+        rarity: 'normal',
+        showPerGame: true,
+        referenceText: '通常時のメイン小役カウント',
+      },
+      {
+        id: makeId(),
+        label: 'チェリー',
+        kind: 'count',
+        icon: 'cherry',
+        rarity: 'normal',
+        showPerGame: true,
+        referenceText: 'レア役出現率確認用',
+      },
+      {
+        id: makeId(),
+        label: 'REG',
+        kind: 'count',
+        icon: 'star',
+        rarity: 'strong',
+        showPerGame: true,
+        referenceText: '設定差の大きいREG出現率を確認',
+      },
+    ],
+  },
+] as const;
+
+const VALID_ICONS = new Set<CounterIconId>([
+  'cherry',
+  'watermelon',
+  'bell',
+  'grape',
+  'replay',
+  'chance',
+  'seven',
+  'star',
+  'trophy',
+  'medal',
+]);
+
+const FETCH_TIMEOUT_MS = 10000;
+
+let cachedCatalog: MachineCatalogPayload | null = null;
+
+function sanitizeCounterDefs(raw: unknown): MachineCounterDef[] {
+  if (!Array.isArray(raw)) return [];
+  const defs: MachineCounterDef[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const d = item as Record<string, unknown>;
+    const id = typeof d.id === 'string' && d.id.trim() ? d.id.trim() : `cat-def-${i}`;
+    const label = typeof d.label === 'string' ? d.label.trim() : '';
+    if (!label) continue;
+
+    const kind = d.kind === 'rate' ? 'rate' : 'count';
+    const rawIcon = typeof d.icon === 'string' ? (d.icon.trim() as CounterIconId) : undefined;
+    const icon = rawIcon && VALID_ICONS.has(rawIcon) ? rawIcon : undefined;
+    const rarity: CounterRarity = d.rarity === 'strong' ? 'strong' : 'normal';
+    const combineGroup =
+      typeof d.combineGroup === 'string' && d.combineGroup.trim()
+        ? d.combineGroup.trim()
+        : undefined;
+    const referenceText = typeof d.referenceText === 'string' ? d.referenceText.trim() : '';
+
+    if (kind === 'rate') {
+      defs.push({
+        id,
+        label,
+        kind: 'rate',
+        icon,
+        rarity,
+        ...(combineGroup ? { combineGroup } : {}),
+        denomLabel:
+          typeof d.denomLabel === 'string' && d.denomLabel.trim() ? d.denomLabel.trim() : '試行',
+        numerLabel:
+          typeof d.numerLabel === 'string' && d.numerLabel.trim() ? d.numerLabel.trim() : '当選',
+        referenceText,
+      });
+    } else {
+      defs.push({
+        id,
+        label,
+        kind: 'count',
+        icon,
+        rarity,
+        ...(combineGroup ? { combineGroup } : {}),
+        showPerGame: typeof d.showPerGame === 'boolean' ? d.showPerGame : true,
+        referenceText,
+      });
+    }
+  }
+  return defs;
+}
+
+export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('カタログJSONの形式が不正です');
+  }
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.machines)) {
+    throw new Error('カタログJSONに machines 配列がありません');
+  }
+
+  const machines: CatalogMachineEntry[] = [];
+  for (let i = 0; i < obj.machines.length; i += 1) {
+    const entry = obj.machines[i];
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+    const m = entry as Record<string, unknown>;
+    const name = typeof m.name === 'string' ? m.name.trim() : '';
+    if (!name) continue;
+    const catalogId =
+      typeof m.catalogId === 'string' && m.catalogId.trim()
+        ? m.catalogId.trim()
+        : `catalog-${i}`;
+    const category: CatalogMachineCategory = m.category === 'normal' ? 'normal' : 'smart-slot';
+    const aliases = Array.isArray(m.aliases)
+      ? m.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0)
+      : [];
+    const memo = typeof m.memo === 'string' ? m.memo.trim() : '';
+    const counterDefs = sanitizeCounterDefs(m.counterDefs);
+
+    machines.push({
+      catalogId,
+      category,
+      name,
+      aliases,
+      memo,
+      counterDefs,
+    });
+  }
+
+  return {
+    version: typeof obj.version === 'number' ? obj.version : 1,
+    updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : '',
+    machines,
+  };
+}
+
+export function filterCatalogMachines(
+  machines: readonly CatalogMachineEntry[],
+  query: string,
+  category: 'all' | CatalogMachineCategory = 'all'
+): CatalogMachineEntry[] {
+  const qKey = normalizeCompareKey(query.trim());
+  return machines.filter((m) => {
+    if (category !== 'all' && m.category !== category) return false;
+    if (!qKey) return true;
+    if (normalizeCompareKey(m.name).includes(qKey)) return true;
+    return m.aliases.some((alias) => normalizeCompareKey(alias).includes(qKey));
+  });
+}
+
+export async function fetchMachineCatalog(forceReload = false): Promise<MachineCatalogPayload> {
+  if (cachedCatalog && !forceReload) {
+    return cachedCatalog;
+  }
+
+  const base =
+    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
+      ? import.meta.env.BASE_URL
+      : '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const url = `${normalizedBase}presets/machines.json`;
+
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      cache: forceReload ? 'no-cache' : 'default',
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`カタログの読み込みに失敗しました（HTTP ${res.status}）`);
+    }
+    const json: unknown = await res.json();
+    const validated = validateMachineCatalog(json);
+    cachedCatalog = validated;
+    return validated;
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('カタログの読み込みがタイムアウトしました');
+    }
+    throw err instanceof Error ? err : new Error('カタログの読み込みに失敗しました');
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}

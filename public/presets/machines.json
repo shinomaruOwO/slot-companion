@@ -1,0 +1,633 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-11",
+  "machines": [
+    {
+      "catalogId": "monkey-turn-v",
+      "category": "smart-slot",
+      "name": "スマスロモンキーターンV",
+      "aliases": ["モンキーターンV", "モンキーターン5", "モンキー5"],
+      "memo": "5枚役は通常・AT共通で設定差大（設定1: 1/38.15 〜 設定6: 1/22.53）。1000〜2000G目安で総合判断。",
+      "counterDefs": [
+        {
+          "id": "monkey-5mai",
+          "label": "5枚役",
+          "kind": "count",
+          "icon": "bell",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/38.15 / 2: 1/36.86 / 4: 1/30.27 / 5: 1/24.51 / 6: 1/22.53（通常・AT共通）"
+        },
+        {
+          "id": "monkey-gekisou-ex",
+          "label": "激走チャージ中レア役 → EX獲得",
+          "kind": "rate",
+          "icon": "chance",
+          "rarity": "normal",
+          "denomLabel": "レア役",
+          "numerLabel": "EX獲得",
+          "referenceText": "ボート・弱チェ目安：設定1: 25.0% / 2: 26.2%〜 高設定ほど優遇"
+        },
+        {
+          "id": "monkey-direct",
+          "label": "AT直撃",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "レア役からのAT直撃回数メモ（設定4以上で優遇）"
+        }
+      ]
+    },
+    {
+      "catalogId": "otome5",
+      "category": "smart-slot",
+      "name": "L戦国乙女5 業火を穿つ宿焔の双刃",
+      "aliases": ["戦国乙女5", "乙女5"],
+      "memo": "巫女ポイント0ptからの乙女アタック当選率はカンスケ滞在時を除外してカウント。リールロック2段階はAT直撃50% / 乙女アタック50%（設定差なし）。",
+      "counterDefs": [
+        {
+          "id": "otome5-pt-attack",
+          "label": "規定ポイント → 乙女アタック",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "normal",
+          "denomLabel": "0pt到達",
+          "numerLabel": "当選",
+          "referenceText": "設定1: 20.3% / 2: 21.4% / 3: 23.2% / 4: 24.7% / 5: 25.2% / 6: 25.7%（※カンスケ除外）"
+        },
+        {
+          "id": "otome5-lock2",
+          "label": "2段階ロック",
+          "kind": "count",
+          "icon": "chance",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "AT直撃50% / 非当選時50%で乙女アタック（設定差なし・回数メモ）"
+        }
+      ]
+    },
+    {
+      "catalogId": "kabaneri-kaimon",
+      "category": "smart-slot",
+      "name": "スマスロ 甲鉄城のカバネリ 海門決戦",
+      "aliases": ["カバネリ 海門決戦", "海門決戦", "カバネリ2"],
+      "memo": "下段ベルはマイスロ非カウントのため手動カウント。単独チャンス目発光率は非高確・非前兆中を目安に集計。",
+      "counterDefs": [
+        {
+          "id": "kabaneri-mumei-flash",
+          "label": "無名チャンス目 発光率",
+          "kind": "rate",
+          "icon": "chance",
+          "rarity": "normal",
+          "combineGroup": "3チャンス目合算",
+          "denomLabel": "無名チ目",
+          "numerLabel": "発光",
+          "referenceText": "単独チ目発光目安：設定1〜3 約12.6% / 設定4 約17.7% / 設定5・6 約20.0%"
+        },
+        {
+          "id": "kabaneri-ikoma-flash",
+          "label": "生駒チャンス目 発光率",
+          "kind": "rate",
+          "icon": "watermelon",
+          "rarity": "normal",
+          "combineGroup": "3チャンス目合算",
+          "denomLabel": "生駒チ目",
+          "numerLabel": "発光",
+          "referenceText": "単独チ目発光目安：設定1〜3 約12.6% / 設定4 約17.7% / 設定5・6 約20.0%"
+        },
+        {
+          "id": "kabaneri-mima-flash",
+          "label": "美馬チャンス目 発光率",
+          "kind": "rate",
+          "icon": "cherry",
+          "rarity": "normal",
+          "combineGroup": "3チャンス目合算",
+          "denomLabel": "美馬チ目",
+          "numerLabel": "発光",
+          "referenceText": "単独チ目発光目安：設定1〜3 約12.6% / 設定4 約17.7% / 設定5・6 約20.0%"
+        },
+        {
+          "id": "kabaneri-gedan-bell",
+          "label": "下段ベル（共通13枚ベル）",
+          "kind": "count",
+          "icon": "bell",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/121.1 / 2: 1/114.4 / 3: 1/112.8 / 4: 1/106.2 / 5: 1/104.2 / 6: 1/99.1"
+        }
+      ]
+    },
+    {
+      "catalogId": "magireco",
+      "category": "smart-slot",
+      "name": "スマスロ マギアレコード 魔法少女まどか☆マギカ外伝",
+      "aliases": ["マギアレコード", "マギレコ"],
+      "memo": "スイカからのCZ当選率は「さなモード」滞在時が全設定共通50%になるため、さなモード示唆中はサンプルから除外。",
+      "counterDefs": [
+        {
+          "id": "magireco-suika-cz",
+          "label": "スイカ → マギアチャレンジ",
+          "kind": "rate",
+          "icon": "watermelon",
+          "rarity": "normal",
+          "denomLabel": "スイカ",
+          "numerLabel": "当選",
+          "referenceText": "設定1: 20.3% / 2: 22.7% / 3: 25.0% / 4: 28.1% / 5: 30.9% / 6: 33.6%（※黒江含む・さな除外）"
+        },
+        {
+          "id": "magireco-weak-cherry",
+          "label": "弱チェリー",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "小役カウント・確率確認用（総G数入力で確率表示）"
+        }
+      ]
+    },
+    {
+      "catalogId": "tokyo-ghoul",
+      "category": "smart-slot",
+      "name": "L 東京喰種",
+      "aliases": ["東京喰種", "東京グール", "グール"],
+      "memo": "AT初当り（設定1: 1/394.4 〜 設定6: 1/261.3）と100G以内CZ当選率、上位CZ「大喰いの利世」出現率が軸。",
+      "counterDefs": [
+        {
+          "id": "ghoul-cz-100g",
+          "label": "100G以内 CZ当選率",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "normal",
+          "denomLabel": "CZ初当り",
+          "numerLabel": "100G以内",
+          "referenceText": "目安：設定1 約19.5% 〜 設定6 約36.0%（高設定ほど早期CZ優遇）"
+        },
+        {
+          "id": "ghoul-rize-cz",
+          "label": "大喰いの利世（上位CZ）",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/2079.1 〜 設定6: 1/1074.9（約2倍の設定差）"
+        },
+        {
+          "id": "ghoul-direct",
+          "label": "AT直撃",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "設定1: 約1/28460 〜 設定6: 約1/7036（リプレイ等からの直撃）"
+        }
+      ]
+    },
+    {
+      "catalogId": "sao2",
+      "category": "smart-slot",
+      "name": "スロット ソードアート・オンラインII",
+      "aliases": ["SAO2", "SAOII", "ソードアートオンライン2"],
+      "memo": "CZ・AT初当り（設定6はCZ 1/191.7・AT 1/269.6と突出）、CZ前半失敗時の逆転当選率、強チェリーCZ当選率、AT終了画面が軸。",
+      "counterDefs": [
+        {
+          "id": "sao2-cz-reverse",
+          "label": "CZ前半失敗 → 逆転当選率",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "前半失敗",
+          "numerLabel": "逆転当選",
+          "referenceText": "設定1: 約1.6% 〜 設定6: 約15.6%（偶数・高設定ほど逆転当選優遇）"
+        },
+        {
+          "id": "sao2-strong-cherry-cz",
+          "label": "強チェリー → CZ当選",
+          "kind": "rate",
+          "icon": "cherry",
+          "rarity": "strong",
+          "denomLabel": "強チェリー",
+          "numerLabel": "CZ当選",
+          "referenceText": "低確・高確ともに高設定ほどスコードロンバトル（CZ）当選優遇"
+        },
+        {
+          "id": "sao2-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/238.4 / 2: 1/232.3 / 3: 1/232.7 / 4: 1/218.9 / 5: 1/225.2 / 6: 1/191.7"
+        },
+        {
+          "id": "sao2-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/386.2 / 2: 1/364.3 / 3: 1/368.1 / 4: 1/326.8 / 5: 1/340.6 / 6: 1/269.6"
+        },
+        {
+          "id": "sao2-strong-chance-b",
+          "label": "強チャンス目B",
+          "kind": "count",
+          "icon": "chance",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "通常・AT中共通で設定差あり（確定CZ抽選にも注目）"
+        }
+      ]
+    },
+    {
+      "catalogId": "lycoris-recoil",
+      "category": "smart-slot",
+      "name": "スマスロ リコリス・リコイル",
+      "aliases": ["リコリコ", "リコリスリコイル"],
+      "memo": "通常時の共通ベル（右下がりベル）とAT初当り確率、CZ非経由のAT直撃確率、幼少期CZ「ファーストリコリス」出現率が軸。",
+      "counterDefs": [
+        {
+          "id": "lycoris-common-bell",
+          "label": "共通ベル（通常時）",
+          "kind": "count",
+          "icon": "bell",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1〜3: 1/95.8 / 4: 1/87.6 / 5: 1/83.2 / 6: 1/79.1（※通常時カウント）"
+        },
+        {
+          "id": "lycoris-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/328.8 / 2: 1/323.4 / 3: 1/312.1 / 4: 1/288.3 / 5: 1/271.6 / 6: 1/256.7"
+        },
+        {
+          "id": "lycoris-direct",
+          "label": "AT直撃",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "設定1: 約1/22429 〜 設定6: 約1/6263（天井・朝イチ除く）"
+        }
+      ]
+    },
+    {
+      "catalogId": "ghost-in-the-shell",
+      "category": "smart-slot",
+      "name": "スマスロ 攻殻機動隊",
+      "aliases": ["攻殻機動隊", "攻殻"],
+      "memo": "小役確率は全設定共通。AT初当り（1/336.3〜1/278.0）、200G/400GのタチコマS.A.M.当選率、CZ失敗時の視覚HACK発生率と終了画面が軸。",
+      "counterDefs": [
+        {
+          "id": "gits-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/336.3 / 2: 1/332.0 / 3: 1/319.6 / 4: 1/298.7 / 5: 1/285.8 / 6: 1/278.0"
+        },
+        {
+          "id": "gits-tachikoma-sam",
+          "label": "200G/400G → タチコマS.A.M.",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "ゾーン到達",
+          "numerLabel": "当選",
+          "referenceText": "設定1: 30.0% 〜 設定6: 48.3%（AT後などのゾーン当選率優遇）"
+        },
+        {
+          "id": "gits-visual-hack",
+          "label": "CZ失敗時 視覚HACK",
+          "kind": "rate",
+          "icon": "chance",
+          "rarity": "normal",
+          "denomLabel": "CZ失敗",
+          "numerLabel": "視覚HACK",
+          "referenceText": "目安：設定1 約5.7% 〜 設定6 約10.6%"
+        }
+      ]
+    },
+    {
+      "catalogId": "aobuta",
+      "category": "smart-slot",
+      "name": "L青春ブタ野郎はバニーガール先輩の夢を見ない",
+      "aliases": ["青ブタ", "青春ブタ野郎", "バニーガール先輩"],
+      "memo": "小役確率は全設定共通。設定6はボーナス初当り1/207.8と突出（設定1は下パネル消灯）。アオハルチャンス出現率とST終了画面スタンプが軸。",
+      "counterDefs": [
+        {
+          "id": "aobuta-bonus-hit",
+          "label": "青春ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定2: 1/350.8 / 3: 1/336.5 / 4: 1/295.1 / 5: 1/274.6 / 6: 1/207.8"
+        },
+        {
+          "id": "aobuta-aoharu",
+          "label": "アオハルチャンス出現",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定2: 1/63.7 〜 設定6: 1/57.2（高設定ほど優遇）"
+        }
+      ]
+    },
+    {
+      "catalogId": "bakemonogatari",
+      "category": "smart-slot",
+      "name": "スマスロ 化物語",
+      "aliases": ["化物語", "スマスロ化物語"],
+      "memo": "スイカ確率（1/87.4〜1/69.9）とAT初当り（1/265.1〜1/219.6）、弱チェリーからのAT直撃、200GゾーンのCZ当選率が軸。",
+      "counterDefs": [
+        {
+          "id": "bake-suika",
+          "label": "スイカ",
+          "kind": "count",
+          "icon": "watermelon",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/87.4 〜 設定6: 1/69.9（1/80未満が高設定の目安）"
+        },
+        {
+          "id": "bake-at-hit",
+          "label": "AT初当り（倖時間）",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/265.1 / 2: 1/260.7 / 3: 1/252.1 / 4: 1/238.8 / 5: 1/230.8 / 6: 1/219.6"
+        },
+        {
+          "id": "bake-direct",
+          "label": "弱チェリー → AT直撃",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "弱チェリーからの直撃回数メモ（高設定ほど大きく優遇）"
+        }
+      ]
+    },
+    {
+      "catalogId": "enen2",
+      "category": "smart-slot",
+      "name": "Lパチスロ 炎炎ノ消防隊2",
+      "aliases": ["炎炎2", "炎炎ノ消防隊2"],
+      "memo": "ボーナス初当り（1/272〜1/227）・炎炎ループ初当り（1/684〜1/486）、十字目変換時のボーナス当選率、REG中キャラ紹介が軸。",
+      "counterDefs": [
+        {
+          "id": "enen2-bonus-hit",
+          "label": "ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/272 〜 設定6: 約1/227"
+        },
+        {
+          "id": "enen2-loop-hit",
+          "label": "炎炎ループ初当り",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/684 〜 設定6: 約1/486"
+        },
+        {
+          "id": "enen2-cross-conv",
+          "label": "十字目変換 → ボーナス当選",
+          "kind": "rate",
+          "icon": "chance",
+          "rarity": "normal",
+          "denomLabel": "十字目変換",
+          "numerLabel": "当選",
+          "referenceText": "高設定ほど十字目変換からのボーナス当選率が優遇"
+        }
+      ]
+    },
+    {
+      "catalogId": "mh-rise",
+      "category": "smart-slot",
+      "name": "スマスロ モンスターハンターライズ",
+      "aliases": ["モンハンライズ", "モンスターハンターライズ", "モンハン"],
+      "memo": "通常時の小役確率はほぼ全設定共通。AT初当り確率（1/309.5〜1/230.8）、ボーナス確定画面、エンタトロフィーや終了画面示唆が軸。",
+      "counterDefs": [
+        {
+          "id": "mhr-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/309.5 〜 設定6: 約1/230.8"
+        },
+        {
+          "id": "mhr-cz-hit",
+          "label": "CZ初当り（アイルーだるま等）",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "高設定ほどCZ突入・初当り全体が優遇"
+        }
+      ]
+    },
+    {
+      "catalogId": "isekai-quartet-bt",
+      "category": "normal",
+      "name": "A-SLOT+ 異世界かるてっとBT",
+      "aliases": ["異世界かるてっと", "いせかる", "異世界かるてっとBT"],
+      "memo": "ベル（1/7.0〜1/6.4）・スイカ（1/45.0〜1/37.4）・いせかる目（1/107.6〜1/89.2）の小役確率とボーナス合算（1/99.9〜1/82.1）が軸。",
+      "counterDefs": [
+        {
+          "id": "isekaru-bell",
+          "label": "ベル",
+          "kind": "count",
+          "icon": "bell",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/7.0 〜 設定6: 1/6.4"
+        },
+        {
+          "id": "isekaru-suika",
+          "label": "スイカ（強弱合算）",
+          "kind": "count",
+          "icon": "watermelon",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/45.0 〜 設定6: 1/37.4"
+        },
+        {
+          "id": "isekaru-eye",
+          "label": "いせかる目",
+          "kind": "count",
+          "icon": "chance",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/107.6 〜 設定6: 1/89.2"
+        },
+        {
+          "id": "isekaru-bt-7mai",
+          "label": "BT中 特殊7枚役",
+          "kind": "count",
+          "icon": "medal",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "設定1: 1/2259.9 〜 設定6: 1/662.0（大きな設定差）"
+        }
+      ]
+    },
+    {
+      "catalogId": "neo-im-juggler-ex",
+      "category": "normal",
+      "name": "ネオアイムジャグラーEX",
+      "aliases": ["ネオアイム", "アイムジャグラー", "ジャグラー"],
+      "memo": "王道のREG確率（1/439.8〜1/255.0、特に単独REG）とブドウ確率（設定1〜5: 1/6.02 / 設定6: 1/5.78）が設定判別の軸。",
+      "counterDefs": [
+        {
+          "id": "neoim-grape",
+          "label": "ブドウ",
+          "kind": "count",
+          "icon": "grape",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1〜5: 約1/6.02 / 設定6: 約1/5.78"
+        },
+        {
+          "id": "neoim-reg-solo",
+          "label": "単独REG",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/255.0（単独REGに設定差大）"
+        },
+        {
+          "id": "neoim-reg-cherry",
+          "label": "チェリー重複REG",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "単独REGと合わせてREG合算の推移を確認"
+        }
+      ]
+    },
+    {
+      "catalogId": "shin-hanabi",
+      "category": "normal",
+      "name": "新ハナビ",
+      "aliases": ["ハナビ", "新花火"],
+      "memo": "BIG中斜め風鈴（偶数優遇）・BIG中ハズレ（バラケ目）、RT中ハズレ確率（花火チャレンジ・花火ゲーム）、REG中1枚役（氷テンパイハズレ）が軸。",
+      "counterDefs": [
+        {
+          "id": "hanabi-bell",
+          "label": "通常時 風鈴",
+          "kind": "count",
+          "icon": "bell",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "風鈴A・B合算に微差あり（ユニメモ併用推奨）"
+        },
+        {
+          "id": "hanabi-big-slant",
+          "label": "BIG中 斜め風鈴",
+          "kind": "count",
+          "icon": "medal",
+          "rarity": "normal",
+          "showPerGame": false,
+          "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
+        },
+        {
+          "id": "hanabi-rt-hazure",
+          "label": "RT中 ハズレ",
+          "kind": "count",
+          "icon": "chance",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "花火チャレンジ・花火ゲーム中のハズレ出現率に設定差大"
+        }
+      ]
+    },
+    {
+      "catalogId": "hokuto-no-ken",
+      "category": "smart-slot",
+      "name": "スマスロ北斗の拳",
+      "aliases": ["北斗の拳", "北斗", "L北斗の拳"],
+      "memo": "中段チェリー・弱スイカ確率とAT初当り、天国モード移行率、BB終了後ボイス・サミートロフィーを組み合わせて総合判別。",
+      "counterDefs": [
+        {
+          "id": "hokuto-mid-cherry",
+          "label": "中段チェリー",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/210.1 〜 設定6: 約1/190.5（A・B合算）"
+        },
+        {
+          "id": "hokuto-weak-suika",
+          "label": "弱スイカ",
+          "kind": "count",
+          "icon": "watermelon",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/109.0 〜 設定6: 約1/98.3"
+        },
+        {
+          "id": "hokuto-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/383.4 / 2: 1/370.5 / 4: 1/297.8 / 5: 1/258.7 / 6: 1/235.1"
+        }
+      ]
+    },
+    {
+      "catalogId": "karakuri-circus",
+      "category": "smart-slot",
+      "name": "パチスロ からくりサーカス",
+      "aliases": ["からくりサーカス", "からくり"],
+      "memo": "小役確率は全設定共通。CZ・AT初当り確率、幕間チャンス当選率、AT終了画面や幕間チャンス中の示唆を中心に判別。",
+      "counterDefs": [
+        {
+          "id": "karakuri-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/332 〜 設定6: 1/276（高設定ほど優遇）"
+        },
+        {
+          "id": "karakuri-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/564 〜 設定6: 1/441"
+        },
+        {
+          "id": "karakuri-makuai",
+          "label": "幕間チャンス突入",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "スイカからの幕間チャンス当選率に設定差あり"
+        }
+      ]
+    }
+  ]
+}

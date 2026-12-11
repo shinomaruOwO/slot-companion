@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Share2,
   Smartphone,
-  Sparkles,
   Upload,
 } from 'lucide-react';
 import { db } from '../../db/database';
@@ -39,13 +38,6 @@ import {
   syncWithGitHubRepo,
   type GitRepoSyncConfig,
 } from '../../db/cloudSync';
-import {
-  DEFAULT_GEMINI_MODEL,
-  GEMINI_MODEL_OPTIONS,
-  loadGeminiPresetConfig,
-  saveGeminiPresetConfig,
-  type GeminiPresetConfig,
-} from '../../db/geminiPreset';
 import {
   DEFAULT_STANDALONE_TOP_EXTRA_PX,
   getThemePref,
@@ -97,14 +89,6 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   const [showAdvancedSync, setShowAdvancedSync] = useState(false);
   const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | null>(null);
 
-  // Gemini API（機種プリセット自動取得）設定
-  const [geminiConfig, setGeminiConfig] = useState<GeminiPresetConfig>(() =>
-    loadGeminiPresetConfig()
-  );
-  const [showGeminiConfig, setShowGeminiConfig] = useState(
-    () => !loadGeminiPresetConfig().apiKey
-  );
-
   // ローカルリマインド設定
   const [reminderDays, setReminderDaysState] = useState(() => getBackupReminderDays());
   const [lastBackupAt, setLastBackupAt] = useState(() => getLastBackupAt());
@@ -123,14 +107,6 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
     setSyncConfig((prev) => {
       const next = { ...prev, ...patch };
       saveRepoSyncConfig(next);
-      return next;
-    });
-  };
-
-  const updateGeminiConfig = (patch: Partial<GeminiPresetConfig>) => {
-    setGeminiConfig((prev) => {
-      const next = { ...prev, ...patch };
-      saveGeminiPresetConfig(next);
       return next;
     });
   };
@@ -647,116 +623,6 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
                       )}
                     </div>
                   )}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
-        {/* 2.5. AI 機種プリセット自動取得（Gemini API） */}
-        <section>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="flex items-center gap-1.5 text-[13px] font-medium text-pewter">
-              <Sparkles className="h-3.5 w-3.5 text-brass" />
-              <span>AI 機種プリセット自動取得（Gemini）</span>
-            </h2>
-            {geminiConfig.apiKey ? (
-              <span className="rounded-[4px] border border-jade/40 bg-jade/10 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
-                設定済み
-              </span>
-            ) : (
-              <span className="rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] text-pewter">
-                未設定
-              </span>
-            )}
-          </div>
-
-          <div className="mt-2 rounded-[8px] border border-hairline bg-panel p-3.5">
-            <button
-              type="button"
-              onClick={() => setShowGeminiConfig((v) => !v)}
-              className="flex w-full items-center justify-between gap-2 text-left"
-            >
-              <div className="min-w-0">
-                <div className="text-[13px] font-medium text-chalk">
-                  {geminiConfig.apiKey
-                    ? `利用モデル: ${geminiConfig.model}`
-                    : 'Gemini APIキーを登録してWebから自動取得'}
-                </div>
-                <p className="mt-0.5 text-[11px] text-pewter">
-                  機種プリセット作成時にGoogle検索で最新解析・小役項目を自動入力します
-                </p>
-              </div>
-              {showGeminiConfig ? (
-                <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
-              ) : (
-                <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
-              )}
-            </button>
-
-            {showGeminiConfig && (
-              <div className="mt-3 space-y-3 border-t border-hairline pt-3">
-                <div>
-                  <label htmlFor="gemini-api-key" className="block text-[11px] text-pewter">
-                    Gemini APIキー（この端末のブラウザのみ保存）
-                  </label>
-                  <div className="mt-1 flex gap-2">
-                    <input
-                      id="gemini-api-key"
-                      type="password"
-                      autoComplete="off"
-                      value={geminiConfig.apiKey}
-                      onChange={(e) => updateGeminiConfig({ apiKey: e.target.value })}
-                      placeholder="AIza..."
-                      className="h-10 min-w-0 flex-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                    />
-                    {geminiConfig.apiKey && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          updateGeminiConfig({ apiKey: '' });
-                          onNotify('Gemini APIキーを削除しました');
-                        }}
-                        className="h-10 shrink-0 rounded-[6px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter active:text-crimson"
-                      >
-                        クリア
-                      </button>
-                    )}
-                  </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-pewter">
-                    Google AI Studio（
-                    <a
-                      href="https://aistudio.google.com/apikey"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-brass underline underline-offset-2"
-                    >
-                      aistudio.google.com/apikey
-                    </a>
-                    ）で発行したキーを設定してください。バックアップJSONには含まれません。
-                  </p>
-                </div>
-
-                <div>
-                  <label htmlFor="gemini-model" className="block text-[11px] text-pewter">
-                    使用モデル
-                  </label>
-                  <select
-                    id="gemini-model"
-                    value={
-                      GEMINI_MODEL_OPTIONS.some((o) => o.id === geminiConfig.model)
-                        ? geminiConfig.model
-                        : DEFAULT_GEMINI_MODEL
-                    }
-                    onChange={(e) => updateGeminiConfig({ model: e.target.value })}
-                    className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[13px] text-chalk focus:border-brass focus:outline-none"
-                  >
-                    {GEMINI_MODEL_OPTIONS.map((opt) => (
-                      <option key={opt.id} value={opt.id}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
                 </div>
               </div>
             )}

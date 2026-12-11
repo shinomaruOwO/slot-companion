@@ -3,12 +3,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
+  Check,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   Loader2,
   Pencil,
   Plus,
+  Search,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -31,12 +33,15 @@ import type {
   MachinePreset,
   MemberPreset,
 } from '../../db/types';
-import { normalizeExchangeRateFields } from '../../db/normalize';
+import { normalizeCompareKey, normalizeExchangeRateFields } from '../../db/normalize';
 import {
-  fetchMachinePresetFromGemini,
-  hasGeminiApiKey,
-  type GroundingSource,
-} from '../../db/geminiPreset';
+  fetchMachineCatalog,
+  filterCatalogMachines,
+  MACHINE_COUNTER_TEMPLATES,
+  type CatalogMachineCategory,
+  type CatalogMachineEntry,
+  type CounterTemplateDef,
+} from '../../db/presetCatalog';
 import { BottomSheet } from '../../components/BottomSheet';
 import {
   ExchangeRateSelector,
@@ -90,8 +95,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [manualIconIds, setManualIconIds] = useState<Set<string>>(() => new Set());
   const [manualRarityIds, setManualRarityIds] = useState<Set<string>>(() => new Set());
   const [confirmDeleteMachineId, setConfirmDeleteMachineId] = useState<string | null>(null);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiSources, setAiSources] = useState<GroundingSource[]>([]);
+
+  // 共有機種カタログシート
+  const [catalogSheetOpen, setCatalogSheetOpen] = useState(false);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
+  const [catalogUpdatedAt, setCatalogUpdatedAt] = useState('');
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const [catalogCategory, setCatalogCategory] = useState<'all' | CatalogMachineCategory>('all');
+  const [catalogAddingId, setCatalogAddingId] = useState<string | null>(null);
 
   // ノリ打ちメンバーフォーム
   const [memberSheetOpen, setMemberSheetOpen] = useState(false);
@@ -174,7 +187,6 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setManualRarityIds(new Set());
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
-    setAiSources([]);
     setMachineSheetOpen(true);
   };
 
@@ -188,43 +200,78 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setManualRarityIds(new Set(defs.filter((d) => Boolean(d.rarity)).map((d) => d.id)));
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
-    setAiSources([]);
     setMachineSheetOpen(true);
   };
 
-  const handleFetchMachineWithAi = async () => {
-    const query = machineName.trim();
-    if (!query) {
-      onNotify('検索したい機種名を入力してください', 'error');
-      return;
-    }
-    setAiLoading(true);
-    setAiSources([]);
+  const registeredMachineKeys = new Set(machines.map((m) => normalizeCompareKey(m.name)));
+  const filteredCatalog = filterCatalogMachines(catalogItems, catalogQuery, catalogCategory);
+
+  const openCatalogSheet = async (forceReload = false) => {
+    setCatalogSheetOpen(true);
+    if (catalogItems.length > 0 && !forceReload) return;
+    setCatalogLoading(true);
+    setCatalogError(null);
     try {
-      const generated = await fetchMachinePresetFromGemini(query);
-      const nextDefs = generated.counterDefs.map((d) => ({
-        ...d,
-        icon: d.icon ?? inferCounterIcon(d.label),
-        rarity: d.rarity ?? inferCounterRarity(d.label),
-      }));
-      setMachineName(generated.name);
-      setMachineMemo(generated.memo);
-      setCounterDefs(nextDefs);
-      setManualIconIds(new Set(nextDefs.filter((d) => d.icon).map((d) => d.id)));
-      setManualRarityIds(new Set(nextDefs.filter((d) => d.rarity).map((d) => d.id)));
-      setExpandedDefId(nextDefs[0]?.id ?? null);
-      setAiSources(generated.sources);
-      onNotify(
-        `Webから取得しました（判別項目 ${nextDefs.length}件）。内容を確認して保存してください`
-      );
+      const payload = await fetchMachineCatalog(forceReload);
+      setCatalogItems(payload.machines);
+      setCatalogUpdatedAt(payload.updatedAt);
     } catch (err) {
-      onNotify(
-        err instanceof Error ? err.message : 'Webからの機種情報取得に失敗しました',
-        'error'
-      );
+      setCatalogError(err instanceof Error ? err.message : 'カタログの読み込みに失敗しました');
     } finally {
-      setAiLoading(false);
+      setCatalogLoading(false);
     }
+  };
+
+  const handleQuickAddFromCatalog = async (entry: CatalogMachineEntry) => {
+    setCatalogAddingId(entry.catalogId);
+    try {
+      const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
+      await createMachinePreset({
+        name: entry.name,
+        memo: entry.memo,
+        counterDefs: defs,
+      });
+      onNotify(`「${entry.name}」を追加しました（判別 ${defs.length}項目）`);
+    } catch {
+      onNotify('機種の追加に失敗しました', 'error');
+    } finally {
+      setCatalogAddingId(null);
+    }
+  };
+
+  const handleEditFromCatalog = (entry: CatalogMachineEntry) => {
+    const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
+    setEditingMachine(null);
+    setMachineName(entry.name);
+    setMachineMemo(entry.memo);
+    setCounterDefs(defs);
+    setManualIconIds(new Set(defs.filter((d) => Boolean(d.icon)).map((d) => d.id)));
+    setManualRarityIds(new Set(defs.filter((d) => Boolean(d.rarity)).map((d) => d.id)));
+    setExpandedDefId(defs[0]?.id ?? null);
+    setConfirmDeleteMachineId(null);
+    setCatalogSheetOpen(false);
+    setMachineSheetOpen(true);
+  };
+
+  const handleApplyCounterTemplate = (tpl: CounterTemplateDef) => {
+    const added = tpl.createDefs(createId);
+    setCounterDefs((prev) => [...prev, ...added]);
+    setManualIconIds((prev) => {
+      const next = new Set(prev);
+      added.forEach((d) => {
+        if (d.icon) next.add(d.id);
+      });
+      return next;
+    });
+    setManualRarityIds((prev) => {
+      const next = new Set(prev);
+      added.forEach((d) => {
+        if (d.rarity) next.add(d.id);
+      });
+      return next;
+    });
+    setExpandedDefId(added[0]?.id ?? null);
+    onNotify(`「${tpl.label}」テンプレート（${added.length}項目）を挿入しました`);
   };
 
   const handleAddCounterDef = (kind: CounterItemKind) => {
@@ -486,59 +533,84 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             </ul>
           )
         ) : tab === 'machines' ? (
-          machines.length === 0 ? (
-            <div className="px-4 py-12 text-center">
-              <p className="text-[14px] text-chalk">登録済みの機種はまだありません</p>
-              <p className="mt-1.5 text-[12px] text-pewter">
-                よく打つ機種と判別項目を登録しておくと、実戦中にすぐカウントできます。
-              </p>
+          <div>
+            <div className="border-b border-hairline bg-panel/60 px-4 py-3">
               <button
                 type="button"
-                onClick={openCreateMachine}
-                className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
+                onClick={() => void openCatalogSheet()}
+                className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-brass/40 bg-brass/10 px-3.5 py-2.5 text-left active:bg-brass/20"
               >
-                最初の機種を登録
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <BookOpen className="h-4 w-4 shrink-0 text-brass" />
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold text-chalk">
+                      共有カタログから機種を追加
+                    </div>
+                    <p className="mt-0.5 truncate text-[11px] text-pewter">
+                      人気機種の小役カウンター・解析メモを1タップで取り込めます
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-[6px] bg-brass px-2.5 py-1 text-[11.5px] font-semibold text-on-brass">
+                  開く
+                </span>
               </button>
             </div>
-          ) : (
-            <ul className="divide-y divide-hairline border-b border-hairline">
-              {machines.map((machine) => {
-                const defCount = machine.counterDefs?.length ?? 0;
-                return (
-                  <li key={machine.id} className="bg-obsidian">
-                    <button
-                      type="button"
-                      onClick={() => openEditMachine(machine)}
-                      className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[15px] font-medium leading-snug text-chalk">
-                            {machine.name}
-                          </span>
-                          {defCount > 0 && (
-                            <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
-                              判別 {defCount}項目
+
+            {machines.length === 0 ? (
+              <div className="px-4 py-12 text-center">
+                <p className="text-[14px] text-chalk">登録済みの機種はまだありません</p>
+                <p className="mt-1.5 text-[12px] text-pewter">
+                  上の「共有カタログ」から1タップ追加するか、手動で機種を登録できます。
+                </p>
+                <button
+                  type="button"
+                  onClick={openCreateMachine}
+                  className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
+                >
+                  手動で機種を登録
+                </button>
+              </div>
+            ) : (
+              <ul className="divide-y divide-hairline border-b border-hairline">
+                {machines.map((machine) => {
+                  const defCount = machine.counterDefs?.length ?? 0;
+                  return (
+                    <li key={machine.id} className="bg-obsidian">
+                      <button
+                        type="button"
+                        onClick={() => openEditMachine(machine)}
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[15px] font-medium leading-snug text-chalk">
+                              {machine.name}
                             </span>
+                            {defCount > 0 && (
+                              <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
+                                判別 {defCount}項目
+                              </span>
+                            )}
+                          </div>
+                          {machine.counterDefs && machine.counterDefs.length > 0 ? (
+                            <p className="mt-1 truncate text-[12px] text-pewter">
+                              {machine.counterDefs.map((d) => d.label).join(' / ')}
+                            </p>
+                          ) : machine.memo ? (
+                            <p className="mt-1 truncate text-[12px] text-pewter">{machine.memo}</p>
+                          ) : (
+                            <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
                           )}
                         </div>
-                        {machine.counterDefs && machine.counterDefs.length > 0 ? (
-                          <p className="mt-1 truncate text-[12px] text-pewter">
-                            {machine.counterDefs.map((d) => d.label).join(' / ')}
-                          </p>
-                        ) : machine.memo ? (
-                          <p className="mt-1 truncate text-[12px] text-pewter">{machine.memo}</p>
-                        ) : (
-                          <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
-                        )}
-                      </div>
-                      <Pencil className="h-4 w-4 shrink-0 text-pewter" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )
+                        <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         ) : members.length === 0 ? (
           <div className="px-4 py-12 text-center">
             <p className="text-[14px] text-chalk">登録済みのノリ打ちメンバーはまだありません</p>
@@ -702,57 +774,24 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               placeholder="例：スマスロモンキーターンV"
               className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
-            <div className="mt-2 rounded-[8px] border border-brass/30 bg-brass/10 p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-[12px] font-semibold text-chalk">
-                    Webから自動取得（Gemini AI）
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-pewter">
-                    {hasGeminiApiKey()
-                      ? '機種名を入れて押すと、正式名称・解析メモ・小役項目を自動入力します'
-                      : '設定タブの「AI 機種プリセット自動取得」でGemini APIキーを登録すると使えます'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={aiLoading || !machineName.trim() || !hasGeminiApiKey()}
-                  onClick={() => void handleFetchMachineWithAi()}
-                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-[7px] bg-brass px-3 text-[12px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-40"
-                >
-                  {aiLoading ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>検索中…</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>自動取得</span>
-                    </>
-                  )}
-                </button>
+            <div className="mt-2.5">
+              <div className="text-[11px] font-medium text-pewter">
+                定番テンプレートから判別項目を挿入（1タップ）
               </div>
-              {aiSources.length > 0 && (
-                <div className="mt-2 border-t border-brass/20 pt-2">
-                  <div className="text-[10px] font-medium text-pewter">参照元サイト:</div>
-                  <ul className="mt-1 space-y-1">
-                    {aiSources.map((src) => (
-                      <li key={src.url} className="truncate">
-                        <a
-                          href={src.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex max-w-full items-center gap-1 text-[11px] text-brass underline underline-offset-2"
-                        >
-                          <ExternalLink className="h-3 w-3 shrink-0" />
-                          <span className="truncate">{src.title}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => handleApplyCounterTemplate(tpl)}
+                    title={tpl.description}
+                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
+                  >
+                    <Plus className="h-3 w-3 text-brass" />
+                    <span>{tpl.label}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
 
@@ -1137,6 +1176,144 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </div>
+        </div>
+      </BottomSheet>
+
+      {/* 共有機種プリセットカタログシート */}
+      <BottomSheet
+        open={catalogSheetOpen}
+        onClose={() => setCatalogSheetOpen(false)}
+        title="共有機種カタログ"
+        subtitle={
+          catalogUpdatedAt
+            ? `更新日 ${catalogUpdatedAt} / 1タップで小役カウンター付きで追加できます`
+            : '人気機種の小役カウンター・解析メモを1タップで追加できます'
+        }
+      >
+        <div className="space-y-3.5">
+          {/* 検索＆カテゴリフィルタ */}
+          <div className="space-y-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pewter" />
+              <input
+                type="text"
+                value={catalogQuery}
+                onChange={(e) => setCatalogQuery(e.target.value)}
+                placeholder="機種名・略称で検索（例：リコリコ、北斗、SAO2）"
+                className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              />
+            </div>
+            <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+              {(
+                [
+                  ['all', 'すべて'],
+                  ['smart-slot', 'スマスロ'],
+                  ['normal', 'Aタイプ / BT'],
+                ] as const
+              ).map(([cat, label]) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCatalogCategory(cat)}
+                  className={`h-8 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    catalogCategory === cat
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {catalogLoading ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-[13px] text-pewter">
+              <Loader2 className="h-4 w-4 animate-spin text-brass" />
+              <span>カタログを読み込み中…</span>
+            </div>
+          ) : catalogError ? (
+            <div className="rounded-[8px] border border-crimson/40 bg-crimson/10 p-3.5 text-center">
+              <p className="text-[12.5px] text-crimson">{catalogError}</p>
+              <button
+                type="button"
+                onClick={() => void openCatalogSheet(true)}
+                className="mt-2.5 h-9 rounded-[6px] border border-hairline bg-obsidian px-4 text-[12px] font-medium text-chalk"
+              >
+                再読み込み
+              </button>
+            </div>
+          ) : filteredCatalog.length === 0 ? (
+            <div className="py-8 text-center text-[13px] text-pewter">
+              一致する機種が見つかりませんでした
+            </div>
+          ) : (
+            <ul className="space-y-2.5">
+              {filteredCatalog.map((entry) => {
+                const isRegistered = registeredMachineKeys.has(normalizeCompareKey(entry.name));
+                const isAdding = catalogAddingId === entry.catalogId;
+                return (
+                  <li
+                    key={entry.catalogId}
+                    className="rounded-[8px] border border-hairline bg-obsidian p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[14px] font-semibold leading-snug text-chalk">
+                            {entry.name}
+                          </span>
+                          <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[10px] font-medium text-brass">
+                            判別 {entry.counterDefs.length}項目
+                          </span>
+                          {isRegistered && (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border border-jade/40 bg-jade/10 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                              <Check className="h-2.5 w-2.5" />
+                              登録済み
+                            </span>
+                          )}
+                        </div>
+                        {entry.counterDefs.length > 0 && (
+                          <p className="mt-1 text-[11.5px] text-pewter">
+                            {entry.counterDefs.map((d) => d.label).join(' / ')}
+                          </p>
+                        )}
+                        {entry.memo && (
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-pewter/80">
+                            {entry.memo}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2.5 flex gap-2">
+                      <button
+                        type="button"
+                        disabled={isAdding}
+                        onClick={() => void handleQuickAddFromCatalog(entry)}
+                        className="flex h-9 flex-1 items-center justify-center gap-1 rounded-[6px] bg-brass text-[12px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-50"
+                      >
+                        {isAdding ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5" />
+                        )}
+                        <span>{isRegistered ? '最新項目で更新' : '1タップで追加'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleEditFromCatalog(entry)}
+                        className="flex h-9 items-center justify-center gap-1 rounded-[6px] border border-hairline bg-panel px-3 text-[12px] font-medium text-chalk active:bg-panel-raised"
+                      >
+                        <Pencil className="h-3 w-3 text-pewter" />
+                        <span>編集して追加</span>
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </BottomSheet>
     </div>

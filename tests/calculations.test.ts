@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DayGroupSettlement, SessionRecord } from '../src/db/types';
@@ -23,7 +25,11 @@ import {
   resolveExchangeMedalsPerThousand,
 } from '../src/db/normalize';
 import { getHitSuggestionsForMachine } from '../src/features/counter/counterHelpers';
-import { parseGeminiMachinePresetText } from '../src/db/geminiPreset';
+import {
+  filterCatalogMachines,
+  MACHINE_COUNTER_TEMPLATES,
+  validateMachineCatalog,
+} from '../src/db/presetCatalog';
 
 function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
   const myInvestment = overrides.myInvestment ?? 10000;
@@ -166,45 +172,29 @@ describe('calculations', () => {
     assert.equal(saoSug.triggers.includes('CZ逆転'), true);
   });
 
-  it('Gemini応答のJSONコードブロックから機種プリセットを安全にパース・正規化できる', () => {
-    const raw = [
-      '以下が最新解析に基づくプリセットです。',
-      '```json',
-      JSON.stringify({
-        name: 'スマスロ 北斗の拳',
-        memo: '中段チェリー・弱スイカのAT当選率とボイスが軸。',
-        counterDefs: [
-          {
-            label: '弱スイカ → AT当選',
-            kind: 'rate',
-            icon: 'watermelon',
-            rarity: 'normal',
-            denomLabel: '弱スイカ',
-            numerLabel: '当選',
-            referenceText: '設定1: 1.2% 〜 設定6: 4.5%',
-          },
-          {
-            label: '謎当たり',
-            kind: 'count',
-            icon: 'unknown-icon',
-            rarity: 'strong',
-            showPerGame: false,
-            referenceText: '高設定ほど優遇',
-          },
-        ],
-      }),
-      '```',
-    ].join('\n');
+  it('共有機種カタログJSONが正しく検証でき、別名検索・カテゴリ絞り込み・テンプレート生成が動作する', () => {
+    const raw = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/presets/machines.json'), 'utf8')
+    );
+    const catalog = validateMachineCatalog(raw);
+    assert.equal(catalog.machines.length >= 15, true);
+    assert.equal(
+      catalog.machines.every((m) => m.name.length > 0 && m.counterDefs.length > 0),
+      true
+    );
 
-    const parsed = parseGeminiMachinePresetText(raw, '北斗');
-    assert.equal(parsed.name, 'スマスロ 北斗の拳');
-    assert.equal(parsed.counterDefs.length, 2);
-    assert.equal(parsed.counterDefs[0].kind, 'rate');
-    assert.equal(parsed.counterDefs[0].icon, 'watermelon');
-    assert.equal(parsed.counterDefs[0].denomLabel, '弱スイカ');
-    assert.equal(parsed.counterDefs[1].kind, 'count');
-    assert.equal(parsed.counterDefs[1].icon, undefined);
-    assert.equal(parsed.counterDefs[1].rarity, 'strong');
-    assert.equal(parsed.counterDefs[1].showPerGame, false);
+    const byAlias = filterCatalogMachines(catalog.machines, 'リコリコ');
+    assert.equal(byAlias.length, 1);
+    assert.equal(byAlias[0].name, 'スマスロ リコリス・リコイル');
+
+    const normalOnly = filterCatalogMachines(catalog.machines, '', 'normal');
+    assert.equal(normalOnly.length >= 3, true);
+    assert.equal(normalOnly.every((m) => m.category === 'normal'), true);
+
+    assert.equal(MACHINE_COUNTER_TEMPLATES.length, 3);
+    let seq = 0;
+    const defs = MACHINE_COUNTER_TEMPLATES[0].createDefs(() => `tpl-${++seq}`);
+    assert.equal(defs.length, 3);
+    assert.equal(defs[0].id, 'tpl-1');
   });
 });
