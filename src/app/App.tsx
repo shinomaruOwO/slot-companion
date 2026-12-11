@@ -8,12 +8,19 @@ import { applyTopInsetExtraPref, watchSystemTheme } from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import { useTodayDate } from '../components/useTodayDateKey';
 import { HomeScreen } from '../features/home/HomeScreen';
-import { StartSessionSheet } from '../features/session/StartSessionSheet';
-import { FinishSessionSheet, type FinishNextAction } from '../features/session/FinishSessionSheet';
+import type { FinishNextAction } from '../features/session/FinishSessionSheet';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { Toast, type ToastMessage } from '../components/Toast';
 
-// 初回表示（ホーム画面）以外の画面を遅延読み込みして初期バンドルを軽量化
+// 初回表示（ホーム画面）以外の画面・シートを遅延読み込みして初期バンドルを軽量化
+const StartSessionSheet = lazy(() =>
+  import('../features/session/StartSessionSheet').then((m) => ({ default: m.StartSessionSheet }))
+);
+const FinishSessionSheet = lazy(() =>
+  import('../features/session/FinishSessionSheet').then((m) => ({
+    default: m.FinishSessionSheet,
+  }))
+);
 const AnalyticsScreen = lazy(() =>
   import('../features/analytics/AnalyticsScreen').then((m) => ({ default: m.AnalyticsScreen }))
 );
@@ -228,7 +235,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setAppUpdateDismissed(true)}
-                  className="text-pewter"
+                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
                   aria-label="閉じる"
                 >
                   ✕
@@ -255,7 +262,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setReminderDismissed(true)}
-                  className="text-pewter"
+                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
                   aria-label="閉じる"
                 >
                   ✕
@@ -298,32 +305,40 @@ export function App() {
         </div>
       )}
 
-      <StartSessionSheet
-        open={startSheetOpen}
-        onClose={() => setStartSheetOpen(false)}
-        defaultDateKey={todayDateKey}
-        initialHallId={startInitialHallId}
-        onStarted={() => {
-          setStartSheetOpen(false);
-          setStartInitialHallId(null);
-          setActiveMinimized(false);
-          notify('実戦を開始しました');
-        }}
-        onNotify={notify}
-      />
+      {startSheetOpen && (
+        <Suspense fallback={null}>
+          <StartSessionSheet
+            open={startSheetOpen}
+            onClose={() => setStartSheetOpen(false)}
+            defaultDateKey={todayDateKey}
+            initialHallId={startInitialHallId}
+            onStarted={() => {
+              setStartSheetOpen(false);
+              setStartInitialHallId(null);
+              setActiveMinimized(false);
+              notify('実戦を開始しました');
+            }}
+            onNotify={notify}
+          />
+        </Suspense>
+      )}
 
-      <FinishSessionSheet
-        open={finishSheetOpen}
-        session={activeSession}
-        onClose={() => setFinishSheetOpen(false)}
-        onCompleted={handleFinishCompleted}
-        onDiscarded={() => {
-          setFinishSheetOpen(false);
-          setActiveMinimized(false);
-          setRoute('home');
-        }}
-        onNotify={notify}
-      />
+      {finishSheetOpen && (
+        <Suspense fallback={null}>
+          <FinishSessionSheet
+            open={finishSheetOpen}
+            session={activeSession}
+            onClose={() => setFinishSheetOpen(false)}
+            onCompleted={handleFinishCompleted}
+            onDiscarded={() => {
+              setFinishSheetOpen(false);
+              setActiveMinimized(false);
+              setRoute('home');
+            }}
+            onNotify={notify}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -26,6 +26,7 @@ export function BottomNav({
         <button
           type="button"
           onClick={() => onNavigate('home')}
+          aria-current={route === 'home' ? 'page' : undefined}
           className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
             route === 'home' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
           }`}
@@ -37,6 +38,7 @@ export function BottomNav({
         <button
           type="button"
           onClick={() => onNavigate('analytics')}
+          aria-current={route === 'analytics' ? 'page' : undefined}
           className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
             route === 'analytics' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
           }`}
@@ -49,7 +51,7 @@ export function BottomNav({
           <button
             type="button"
             onClick={onStartOrResume}
-            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-[10px] bg-brass px-2.5 text-on-brass transition-colors active:bg-brass-pressed"
+            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] bg-brass px-2.5 text-on-brass transition-colors active:bg-brass-pressed"
           >
             {activeSession ? (
               <>
@@ -73,6 +75,7 @@ export function BottomNav({
         <button
           type="button"
           onClick={() => onNavigate('halls')}
+          aria-current={route === 'halls' ? 'page' : undefined}
           className={`flex h-11 w-13 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
             route === 'halls' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
           }`}
@@ -84,6 +87,7 @@ export function BottomNav({
         <button
           type="button"
           onClick={() => onNavigate('settings')}
+          aria-current={route === 'settings' ? 'page' : undefined}
           className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
             route === 'settings' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
           }`}

@@ -9,6 +9,22 @@ import { reconcilePayloads } from './syncMerge';
 import type { BackupPayload } from './types';
 
 const REPO_SYNC_CONFIG_KEY = 'slot-companion:github-repo-sync-config';
+const FETCH_TIMEOUT_MS = 15000;
+
+async function fetchWithTimeout(input: string, init: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error(`通信がタイムアウトしました（${Math.round(FETCH_TIMEOUT_MS / 1000)}秒）`);
+    }
+    throw err;
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
 
 export type SyncDirection = 'up' | 'down' | 'both' | 'noop';
 
@@ -142,7 +158,7 @@ async function fetchRemoteFile(
     name
   )}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
 
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'GET',
     headers: githubHeaders(token),
     cache: 'no-store',
@@ -177,7 +193,7 @@ async function fetchRemoteFile(
     rawText = decodeBase64ToUtf8(data.content);
   } else {
     // 1MB超ファイル対応：Git Blobs APIから直接取得
-    const blobRes = await fetch(
+    const blobRes = await fetchWithTimeout(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
         name
       )}/git/blobs/${encodeURIComponent(data.sha)}`,
@@ -235,7 +251,7 @@ async function putRemoteFile(
   };
   if (sha) body.sha = sha;
 
-  const res = await fetch(url, {
+  const res = await fetchWithTimeout(url, {
     method: 'PUT',
     headers: githubHeaders(token),
     body: JSON.stringify(body),
@@ -478,32 +494,49 @@ export async function forcePullFromGitHubRepo(
   if (!slug || !config.token.trim()) {
     return { ok: false, error: 'リポジトリとトークンを入力してください' };
   }
-  const remoteRes = await fetchRemoteFile(
-    slug.owner,
-    slug.name,
-    config.branch,
-    config.filePath,
-    config.token
-  );
-  if (!remoteRes.ok) {
-    saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
-    return { ok: false, error: remoteRes.error };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, error: 'オフラインのためリモートから取得できません' };
   }
-  if (!remoteRes.exists) {
-    return { ok: false, error: 'リモートリポジトリにまだデータファイルが存在しません' };
+  if (inFlight) {
+    return { ok: false, error: '別の同期処理が進行中です。少し待ってからお試しください' };
   }
-  await importBackupPayload(remoteRes.payload);
-  const syncedAt = recordLastBackupNow();
-  const summary = 'リモートの内容で端末データを上書き復元しました';
-  saveRepoSyncConfig({
-    ...config,
-    lastSha: remoteRes.sha,
-    lastSyncedAt: syncedAt,
-    lastDirection: 'down',
-    lastSummary: summary,
-    lastError: null,
-  });
-  return { ok: true, direction: 'down', summary };
+
+  inFlight = true;
+  try {
+    const remoteRes = await fetchRemoteFile(
+      slug.owner,
+      slug.name,
+      config.branch,
+      config.filePath,
+      config.token
+    );
+    if (!remoteRes.ok) {
+      saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+      return { ok: false, error: remoteRes.error };
+    }
+    if (!remoteRes.exists) {
+      return { ok: false, error: 'リモートリポジトリにまだデータファイルが存在しません' };
+    }
+    await importBackupPayload(remoteRes.payload);
+    const syncedAt = recordLastBackupNow();
+    const summary = 'リモートの内容で端末データを上書き復元しました';
+    saveRepoSyncConfig({
+      ...config,
+      lastSha: remoteRes.sha,
+      lastSyncedAt: syncedAt,
+      lastDirection: 'down',
+      lastSummary: summary,
+      lastError: null,
+    });
+    return { ok: true, direction: 'down', summary };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
+    const nextErr = `通信エラー: ${msg}`;
+    saveRepoSyncConfig({ ...config, lastError: nextErr });
+    return { ok: false, error: nextErr };
+  } finally {
+    inFlight = false;
+  }
 }
 
 /**
@@ -517,40 +550,57 @@ export async function forcePushToGitHubRepo(
   if (!slug || !config.token.trim()) {
     return { ok: false, error: 'リポジトリとトークンを入力してください' };
   }
-  const [localPayload, remoteRes] = await Promise.all([
-    exportBackupPayload(),
-    fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
-  ]);
-  if (!remoteRes.ok) {
-    saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
-    return { ok: false, error: remoteRes.error };
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, error: 'オフラインのためリモートへ送信できません' };
   }
-  const stamp = new Date().toLocaleString('ja-JP');
-  const putRes = await putRemoteFile(
-    slug.owner,
-    slug.name,
-    config.branch,
-    config.filePath,
-    config.token,
-    stripActiveForRemote(localPayload),
-    remoteRes.exists ? remoteRes.sha : undefined,
-    `chore(sync): force overwrite from device (${stamp})`
-  );
-  if (!putRes.ok) {
-    saveRepoSyncConfig({ ...config, lastError: putRes.error });
-    return { ok: false, error: putRes.error };
+  if (inFlight) {
+    return { ok: false, error: '別の同期処理が進行中です。少し待ってからお試しください' };
   }
-  const syncedAt = recordLastBackupNow();
-  const summary = '端末データでクラウドを上書き保存しました';
-  saveRepoSyncConfig({
-    ...config,
-    lastSha: putRes.sha,
-    lastSyncedAt: syncedAt,
-    lastDirection: 'up',
-    lastSummary: summary,
-    lastError: null,
-  });
-  return { ok: true, direction: 'up', summary };
+
+  inFlight = true;
+  try {
+    const [localPayload, remoteRes] = await Promise.all([
+      exportBackupPayload(),
+      fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
+    ]);
+    if (!remoteRes.ok) {
+      saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+      return { ok: false, error: remoteRes.error };
+    }
+    const stamp = new Date().toLocaleString('ja-JP');
+    const putRes = await putRemoteFile(
+      slug.owner,
+      slug.name,
+      config.branch,
+      config.filePath,
+      config.token,
+      stripActiveForRemote(localPayload),
+      remoteRes.exists ? remoteRes.sha : undefined,
+      `chore(sync): force overwrite from device (${stamp})`
+    );
+    if (!putRes.ok) {
+      saveRepoSyncConfig({ ...config, lastError: putRes.error });
+      return { ok: false, error: putRes.error };
+    }
+    const syncedAt = recordLastBackupNow();
+    const summary = '端末データでクラウドを上書き保存しました';
+    saveRepoSyncConfig({
+      ...config,
+      lastSha: putRes.sha,
+      lastSyncedAt: syncedAt,
+      lastDirection: 'up',
+      lastSummary: summary,
+      lastError: null,
+    });
+    return { ok: true, direction: 'up', summary };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
+    const nextErr = `通信エラー: ${msg}`;
+    saveRepoSyncConfig({ ...config, lastError: nextErr });
+    return { ok: false, error: nextErr };
+  } finally {
+    inFlight = false;
+  }
 }
 
 let debounceTimer: number | null = null;

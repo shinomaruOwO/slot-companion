@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
@@ -19,9 +19,19 @@ import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
 import { HomeDashboardView } from './HomeDashboardView';
 import { DaySessionList } from './DaySessionList';
-import { SessionDetailModal } from '../session/SessionDetailModal';
-import { ManualSessionSheet } from '../session/ManualSessionSheet';
-import { DayGroupSettlementSheet } from '../session/DayGroupSettlementSheet';
+
+// 大型シートは開くタイミングまで遅延読み込みして初回バンドルを軽量化
+const SessionDetailModal = lazy(() =>
+  import('../session/SessionDetailModal').then((m) => ({ default: m.SessionDetailModal }))
+);
+const ManualSessionSheet = lazy(() =>
+  import('../session/ManualSessionSheet').then((m) => ({ default: m.ManualSessionSheet }))
+);
+const DayGroupSettlementSheet = lazy(() =>
+  import('../session/DayGroupSettlementSheet').then((m) => ({
+    default: m.DayGroupSettlementSheet,
+  }))
+);
 
 interface HomeScreenProps {
   selectedDateKey: string;
@@ -392,38 +402,50 @@ export function HomeScreen({
         onSelectMonth={handleSelectPickerMonth}
       />
 
-      <SessionDetailModal
-        session={selectedSession}
-        onClose={() => setSelectedSessionId(null)}
-        onNotify={onNotify}
-      />
+      {selectedSession && (
+        <Suspense fallback={null}>
+          <SessionDetailModal
+            session={selectedSession}
+            onClose={() => setSelectedSessionId(null)}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
 
-      <ManualSessionSheet
-        open={manualSheetOpen}
-        defaultDateKey={selectedDateKey}
-        onClose={() => setManualSheetOpen(false)}
-        onCreated={(createdDateKey, keepOpen) => {
-          const [y, m] = createdDateKey.split('-').map(Number);
-          if (y && m) {
-            setViewYear(y);
-            setViewMonthIndex(m - 1);
-          }
-          onSelectDateKey(createdDateKey);
-          if (!keepOpen) {
-            setManualSheetOpen(false);
-          }
-        }}
-        onNotify={onNotify}
-      />
+      {manualSheetOpen && (
+        <Suspense fallback={null}>
+          <ManualSessionSheet
+            open={manualSheetOpen}
+            defaultDateKey={selectedDateKey}
+            onClose={() => setManualSheetOpen(false)}
+            onCreated={(createdDateKey, keepOpen) => {
+              const [y, m] = createdDateKey.split('-').map(Number);
+              if (y && m) {
+                setViewYear(y);
+                setViewMonthIndex(m - 1);
+              }
+              onSelectDateKey(createdDateKey);
+              if (!keepOpen) {
+                setManualSheetOpen(false);
+              }
+            }}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
 
-      <DayGroupSettlementSheet
-        open={groupSheetOpen}
-        dateKey={selectedDateKey}
-        daySessions={selectedDaySessions}
-        existingSettlement={selectedDaySettlement}
-        onClose={() => setGroupSheetOpen(false)}
-        onNotify={onNotify}
-      />
+      {groupSheetOpen && (
+        <Suspense fallback={null}>
+          <DayGroupSettlementSheet
+            open={groupSheetOpen}
+            dateKey={selectedDateKey}
+            daySessions={selectedDaySessions}
+            existingSettlement={selectedDaySettlement}
+            onClose={() => setGroupSheetOpen(false)}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -122,7 +122,14 @@ export async function shareBackupJson(payload: BackupPayload): Promise<boolean> 
 }
 
 function escapeCsvCell(value: string | number): string {
-  const s = String(value ?? '');
+  if (typeof value === 'number') {
+    return String(value);
+  }
+  let s = String(value ?? '');
+  // Excel/スプレッドシートでの数式誤解釈（CSVインジェクション）を防止
+  if (/^[=+\-@\t\r]/.test(s)) {
+    s = `'${s}`;
+  }
   if (/[",\r\n]/.test(s)) {
     return `"${s.replace(/"/g, '""')}"`;
   }

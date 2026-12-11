@@ -153,7 +153,7 @@ export function FinishSessionSheet({
             type="button"
             disabled={saving}
             onClick={() => handleSave('home')}
-            className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[16px] font-bold text-obsidian active:bg-brass-pressed"
+            className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed"
           >
             {saving ? '保存中…' : '実戦を記録'}
           </button>
@@ -295,7 +295,7 @@ export function FinishSessionSheet({
                 <button
                   type="button"
                   onClick={handleApplyMedalYen}
-                  className="rounded-[6px] bg-brass px-3 py-1.5 text-[12px] font-bold text-obsidian active:bg-brass-pressed"
+                  className="rounded-[6px] bg-brass px-3 py-1.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
                 >
                   回収額に反映
                 </button>
@@ -380,7 +380,7 @@ export function FinishSessionSheet({
                 <button
                   type="button"
                   onClick={handleDiscard}
-                  className="rounded-[6px] bg-crimson px-2.5 py-1 text-[12px] font-semibold text-obsidian"
+                  className="rounded-[6px] bg-crimson px-2.5 py-1 text-[12px] font-semibold text-on-brass"
                 >
                   破棄する
                 </button>

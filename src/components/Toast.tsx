@@ -14,7 +14,8 @@ interface ToastProps {
 export function Toast({ toast, onDismiss }: ToastProps) {
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(onDismiss, 2600);
+    const durationMs = toast.tone === 'error' ? 4200 : 2600;
+    const timer = window.setTimeout(onDismiss, durationMs);
     return () => window.clearTimeout(timer);
   }, [toast, onDismiss]);
 
@@ -23,7 +24,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
   return (
     <div className="pointer-events-none fixed inset-x-0 top-3 z-[60] flex justify-center px-4 safe-top">
       <div
-        role="status"
+        role={toast.tone === 'error' ? 'alert' : 'status'}
         className={`max-w-[440px] rounded-[8px] border px-3.5 py-2 text-[13px] font-medium shadow-lg ${
           toast.tone === 'error'
             ? 'border-crimson/70 bg-panel-raised text-crimson'

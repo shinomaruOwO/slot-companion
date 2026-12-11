@@ -149,7 +149,7 @@ export function BottomSheet({
               type="button"
               onClick={onClose}
               aria-label="閉じる"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
             >
               <X className="h-4 w-4" />
             </button>

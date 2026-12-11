@@ -175,7 +175,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
         <button
           type="button"
           onClick={openAddSheet}
-          className="tactile-brass flex h-12 w-full items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[14px] font-bold text-obsidian active:bg-brass-pressed"
+          className="tactile-brass flex h-12 w-full items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
         >
           <Plus className="h-4 w-4 stroke-[2.5]" />
           <span>当たりを記録する</span>
@@ -259,7 +259,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
                 <button
                   type="button"
                   onClick={handleDelete}
-                  className="h-12 flex-1 rounded-[8px] bg-crimson text-[14px] font-semibold text-obsidian"
+                  className="h-12 flex-1 rounded-[8px] bg-crimson text-[14px] font-semibold text-on-brass"
                 >
                   本当に削除
                 </button>
@@ -283,7 +283,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
             <button
               type="button"
               onClick={handleSave}
-              className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-obsidian active:bg-brass-pressed"
+              className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
             >
               {editingId ? '更新する' : '記録する'}
             </button>

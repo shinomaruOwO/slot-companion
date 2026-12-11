@@ -70,7 +70,7 @@ export function InvestmentKeypad({
         <button
           type="button"
           onClick={onFinish}
-          className="tactile-brass col-span-3 flex h-[54px] items-center justify-center gap-2 rounded-[10px] bg-brass text-[16px] font-bold text-obsidian active:bg-brass-pressed"
+          className="tactile-brass col-span-3 flex h-[54px] items-center justify-center gap-2 rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed"
         >
           <Flag className="h-4 w-4" />
           実戦を終了

@@ -367,7 +367,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
               <button
                 type="button"
                 onClick={handleSaveEdit}
-                className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-obsidian active:bg-brass-pressed"
+                className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
               >
                 変更を保存
               </button>
@@ -379,7 +379,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
               <button
                 type="button"
                 onClick={handleDelete}
-                className="h-12 flex-1 rounded-[8px] bg-crimson text-[14px] font-semibold text-obsidian"
+                className="h-12 flex-1 rounded-[8px] bg-crimson text-[14px] font-semibold text-on-brass"
               >
                 本当に削除する
               </button>
@@ -396,7 +396,7 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
             <button
               type="button"
               onClick={startEditing}
-              className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[15px] font-bold text-obsidian active:bg-brass-pressed"
+              className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
             >
               <Pencil className="h-4 w-4" />
               編集する

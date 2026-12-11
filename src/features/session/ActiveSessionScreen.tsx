@@ -67,7 +67,11 @@ export function ActiveSessionScreen({
         }
         wakeLockRef.current = sentinel ?? null;
       } catch {
-        // 権限やバッテリー節約モード等で取得できない場合は無視
+        // 権限やバッテリー節約モード等で取得できない場合はUI状態もOFFに戻す
+        if (!cancelled) {
+          setWakeLockEnabled(false);
+          onNotify('画面の常時点灯を有効にできませんでした', 'error');
+        }
       }
     };
 
@@ -99,7 +103,7 @@ export function ActiveSessionScreen({
       document.removeEventListener('visibilitychange', handleVisibility);
       void release();
     };
-  }, [wakeLockEnabled, supportsWakeLock]);
+  }, [wakeLockEnabled, supportsWakeLock, onNotify]);
 
   const counterRecord = useLiveQuery(
     () =>
@@ -268,7 +272,7 @@ export function ActiveSessionScreen({
               <button
                 type="button"
                 onClick={() => void handleDiscardNow()}
-                className="h-8 rounded-[6px] bg-crimson px-3 text-[12px] font-bold text-obsidian"
+                className="h-8 rounded-[6px] bg-crimson px-3 text-[12px] font-bold text-on-brass"
               >
                 取り消す
               </button>

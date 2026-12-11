@@ -127,7 +127,7 @@ export function BreakdownDrilldownSheet({
                   <button
                     type="button"
                     onClick={handleRenameSubmit}
-                    className="h-9 flex-1 rounded-[6px] bg-brass text-[12px] font-bold text-obsidian"
+                    className="h-9 flex-1 rounded-[6px] bg-brass text-[12px] font-bold text-on-brass"
                   >
                     一括変更する
                   </button>

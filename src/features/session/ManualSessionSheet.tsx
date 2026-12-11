@@ -282,7 +282,7 @@ export function ManualSessionSheet({
               type="button"
               disabled={saving}
               onClick={() => handleSubmit(false)}
-              className="tactile-brass h-12 flex-[1.4] rounded-[10px] bg-brass text-[15px] font-bold text-obsidian active:bg-brass-pressed"
+              className="tactile-brass h-12 flex-[1.4] rounded-[10px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
             >
               {saving ? '保存中…' : '実戦を記録'}
             </button>
@@ -561,7 +561,7 @@ export function ManualSessionSheet({
                     setRecoveryText(String(convertedMedalYen));
                     setShowMedalCalc(false);
                   }}
-                  className="rounded-[6px] bg-brass px-3 py-1 text-[12px] font-bold text-obsidian"
+                  className="rounded-[6px] bg-brass px-3 py-1 text-[12px] font-bold text-on-brass"
                 >
                   回収額に反映
                 </button>

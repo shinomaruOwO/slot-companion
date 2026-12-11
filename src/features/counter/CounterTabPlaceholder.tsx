@@ -323,7 +323,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
             type="button"
             onClick={() => setTapMode('plus')}
             className={`rounded-[5px] px-2.5 py-1 transition-colors ${
-              !isMinus ? 'bg-brass text-obsidian' : 'text-pewter'
+              !isMinus ? 'bg-brass text-on-brass' : 'text-pewter'
             }`}
           >
             ＋ 加算
@@ -332,7 +332,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
             type="button"
             onClick={() => setTapMode('minus')}
             className={`rounded-[5px] px-2.5 py-1 transition-colors ${
-              isMinus ? 'bg-crimson text-obsidian' : 'text-pewter'
+              isMinus ? 'bg-crimson text-on-brass' : 'text-pewter'
             }`}
           >
             − 修正
@@ -633,7 +633,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                       className={`flex h-11 items-center justify-center rounded-[8px] px-2 text-[12px] font-bold ${
                         isMinus
                           ? 'tactile-key border border-crimson/60 bg-crimson/20 text-crimson'
-                          : 'tactile-brass bg-brass text-obsidian active:bg-brass-pressed'
+                          : 'tactile-brass bg-brass text-on-brass active:bg-brass-pressed'
                       }`}
                     >
                       <span className="truncate">
@@ -994,7 +994,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
               <button
                 type="button"
                 onClick={handleQuickAddItem}
-                className="h-10 flex-1 rounded-[6px] bg-brass text-[13px] font-semibold text-obsidian"
+                className="h-10 flex-1 rounded-[6px] bg-brass text-[13px] font-semibold text-on-brass"
               >
                 追加する
               </button>
@@ -1039,7 +1039,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
           <button
             type="button"
             onClick={() => setShowAllRefSheet(false)}
-            className="h-11 w-full rounded-[8px] bg-brass text-[14px] font-bold text-obsidian active:bg-brass-pressed"
+            className="h-11 w-full rounded-[8px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
           >
             閉じる
           </button>

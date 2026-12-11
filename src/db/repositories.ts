@@ -3,8 +3,6 @@ import {
   buildHallSnapshotFromPreset,
   canonicalizeHallName,
   canonicalizeMachineName,
-  DEFAULT_HALLS,
-  DEFAULT_MACHINES,
   formatStructuredExchangeRateLabel,
   mergeCounterDefLists,
   normalizeCompareKey,
@@ -95,9 +93,7 @@ export async function createHallPreset(input: {
       return updated;
     }
 
-    const seedMatch = DEFAULT_HALLS.find((h) => normalizeCompareKey(h.name) === compareKey);
-    const newId =
-      seedMatch && !existingList.some((h) => h.id === seedMatch.id) ? seedMatch.id : createId();
+    const newId = createId();
     const hall: HallPreset = {
       id: newId,
       name: canonicalName,
@@ -262,17 +258,12 @@ export async function createMachinePreset(input: {
       return updated;
     }
 
-    const seedMatch = DEFAULT_MACHINES.find((m) => normalizeCompareKey(m.name) === compareKey);
-    const newId =
-      seedMatch && !existingList.some((m) => m.id === seedMatch.id) ? seedMatch.id : createId();
-    const initialDefs =
-      (input.counterDefs && input.counterDefs.length > 0
-        ? input.counterDefs
-        : seedMatch?.counterDefs.map((d) => ({ ...d }))) ?? [];
+    const newId = createId();
+    const initialDefs = input.counterDefs ? input.counterDefs.map((d) => ({ ...d })) : [];
     const machine: MachinePreset = {
       id: newId,
       name: canonicalName,
-      memo: (input.memo ?? '').trim() || (seedMatch?.memo ?? ''),
+      memo: (input.memo ?? '').trim(),
       counterDefs: initialDefs,
       createdAt: now,
       updatedAt: now,

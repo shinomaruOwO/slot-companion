@@ -252,7 +252,7 @@ export function CounterIconBadge({
       <CounterIconSvg icon={icon} className={svgClass} />
       {isStrong && (
         <span
-          className="absolute -top-1.5 -right-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-brass px-0.5 text-[8px] font-black leading-none text-obsidian shadow"
+          className="absolute -top-1.5 -right-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-brass px-0.5 text-[8px] font-black leading-none text-on-brass shadow"
           title="強レア役"
         >
           強

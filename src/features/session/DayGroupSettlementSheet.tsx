@@ -341,7 +341,7 @@ export function DayGroupSettlementSheet({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[15px] font-bold text-obsidian active:bg-brass-pressed"
+            className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
           >
             {saving ? '保存中…' : existingSettlement ? 'ノリ打ち精算を更新' : 'ノリ打ち精算を確定'}
           </button>
@@ -450,7 +450,7 @@ export function DayGroupSettlementSheet({
                 <button
                   type="button"
                   onClick={() => void handleQuickCreateMember()}
-                  className="h-9 shrink-0 rounded-[6px] bg-brass px-3 text-[12px] font-bold text-obsidian"
+                  className="h-9 shrink-0 rounded-[6px] bg-brass px-3 text-[12px] font-bold text-on-brass"
                 >
                   登録＆追加
                 </button>
@@ -682,7 +682,7 @@ export function DayGroupSettlementSheet({
                   <button
                     type="button"
                     onClick={handleRemove}
-                    className="rounded-[6px] bg-crimson px-2.5 py-1 text-[12px] font-semibold text-obsidian"
+                    className="rounded-[6px] bg-crimson px-2.5 py-1 text-[12px] font-semibold text-on-brass"
                   >
                     解除する
                   </button>

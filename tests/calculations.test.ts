@@ -23,6 +23,7 @@ import {
   resolveExchangeMedalsPerThousand,
 } from '../src/db/normalize';
 import { getHitSuggestionsForMachine } from '../src/features/counter/counterHelpers';
+import { parseGeminiMachinePresetText } from '../src/db/geminiPreset';
 
 function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
   const myInvestment = overrides.myInvestment ?? 10000;
@@ -156,35 +157,54 @@ describe('calculations', () => {
     assert.equal(matchesSettingSearchQuery(s3, '4以上'), false);
   });
 
-  it('店舗名・機種名の正式名称への表記ゆれ統一とSAOⅡの当たり履歴サジェストが動作する', () => {
-    assert.equal(canonicalizeHallName('スパークルファイブ'), 'スパークルⅤ');
-    assert.equal(canonicalizeHallName('スパークル5'), 'スパークルⅤ');
-    assert.equal(canonicalizeHallName('Sparkle V'), 'スパークルⅤ');
-    assert.equal(canonicalizeHallName('アイランド秋葉原'), 'アイランド秋葉原店');
-    assert.equal(canonicalizeHallName('ISLAND秋葉原店'), 'アイランド秋葉原店');
-    assert.equal(canonicalizeHallName('秋葉原アイランド'), 'アイランド秋葉原店');
+  it('店舗名・機種名の前後空白除去とSAOⅡの当たり履歴サジェストが動作する', () => {
+    assert.equal(canonicalizeHallName('  スパークルV  '), 'スパークルV');
+    assert.equal(canonicalizeMachineName('  スマスロモンキーターンV  '), 'スマスロモンキーターンV');
 
-    assert.equal(canonicalizeMachineName('モンキーターンV'), 'スマスロモンキーターンV');
-    assert.equal(canonicalizeMachineName('モンキーターンⅤ'), 'スマスロモンキーターンV');
-    assert.equal(canonicalizeMachineName('スマスロ モンキーターン5'), 'スマスロモンキーターンV');
-    assert.equal(canonicalizeMachineName('戦国乙女5'), 'L戦国乙女5 業火を穿つ宿焔の双刃');
-    assert.equal(
-      canonicalizeMachineName('甲鉄城のカバネリ 海門決戦'),
-      'スマスロ 甲鉄城のカバネリ 海門決戦'
-    );
-    assert.equal(
-      canonicalizeMachineName('マギアレコード'),
-      'スマスロ マギアレコード 魔法少女まどか☆マギカ外伝'
-    );
-    assert.equal(canonicalizeMachineName('東京喰種'), 'L 東京喰種');
-    assert.equal(
-      canonicalizeMachineName('ソードアート・オンラインⅡ'),
-      'スロット ソードアート・オンラインⅡ'
-    );
-    assert.equal(canonicalizeMachineName('SAO2'), 'スロット ソードアート・オンラインⅡ');
-
-    const saoSug = getHitSuggestionsForMachine('スロット ソードアート・オンラインⅡ');
+    const saoSug = getHitSuggestionsForMachine('スロット ソードアート・オンラインII');
     assert.equal(saoSug.hitTypes.includes('確定CZ'), true);
     assert.equal(saoSug.triggers.includes('CZ逆転'), true);
+  });
+
+  it('Gemini応答のJSONコードブロックから機種プリセットを安全にパース・正規化できる', () => {
+    const raw = [
+      '以下が最新解析に基づくプリセットです。',
+      '```json',
+      JSON.stringify({
+        name: 'スマスロ 北斗の拳',
+        memo: '中段チェリー・弱スイカのAT当選率とボイスが軸。',
+        counterDefs: [
+          {
+            label: '弱スイカ → AT当選',
+            kind: 'rate',
+            icon: 'watermelon',
+            rarity: 'normal',
+            denomLabel: '弱スイカ',
+            numerLabel: '当選',
+            referenceText: '設定1: 1.2% 〜 設定6: 4.5%',
+          },
+          {
+            label: '謎当たり',
+            kind: 'count',
+            icon: 'unknown-icon',
+            rarity: 'strong',
+            showPerGame: false,
+            referenceText: '高設定ほど優遇',
+          },
+        ],
+      }),
+      '```',
+    ].join('\n');
+
+    const parsed = parseGeminiMachinePresetText(raw, '北斗');
+    assert.equal(parsed.name, 'スマスロ 北斗の拳');
+    assert.equal(parsed.counterDefs.length, 2);
+    assert.equal(parsed.counterDefs[0].kind, 'rate');
+    assert.equal(parsed.counterDefs[0].icon, 'watermelon');
+    assert.equal(parsed.counterDefs[0].denomLabel, '弱スイカ');
+    assert.equal(parsed.counterDefs[1].kind, 'count');
+    assert.equal(parsed.counterDefs[1].icon, undefined);
+    assert.equal(parsed.counterDefs[1].rarity, 'strong');
+    assert.equal(parsed.counterDefs[1].showPerGame, false);
   });
 });

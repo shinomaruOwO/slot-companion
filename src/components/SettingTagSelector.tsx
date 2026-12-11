@@ -55,7 +55,7 @@ export function SettingTagSelector({
             onClick={() => setMode('confirmed')}
             className={`h-7 rounded-[5px] px-3 text-[11px] font-bold transition-colors ${
               mode === 'confirmed'
-                ? 'bg-brass text-obsidian'
+                ? 'bg-brass text-on-brass'
                 : 'text-pewter active:text-chalk'
             }`}
           >
@@ -66,7 +66,7 @@ export function SettingTagSelector({
             onClick={() => setMode('estimated')}
             className={`h-7 rounded-[5px] px-3 text-[11px] font-bold transition-colors ${
               mode === 'estimated'
-                ? 'bg-brass text-obsidian'
+                ? 'bg-brass text-on-brass'
                 : 'text-pewter active:text-chalk'
             }`}
           >

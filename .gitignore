@@ -1,5 +1,26 @@
+# Dependencies & build outputs
 node_modules
 dist
 dist-ssr
+.vite
+coverage
+*.tsbuildinfo
+*.log
+
+# Local env & secrets
+.env
+.env.*
+!.env.example
 *.local
+
+# Personal backup / exported data files
+slot-companion-backup*.json
+slot-companion-data*.json
+slot-companion-*.csv
+*バックアップ*.json
+*バックアップ*.txt
+
+# OS generated files
 .DS_Store
+Thumbs.db
+desktop.ini

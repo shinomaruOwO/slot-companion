@@ -1,6 +1,17 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Loader2,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
   createHallPreset,
@@ -21,6 +32,11 @@ import type {
   MemberPreset,
 } from '../../db/types';
 import { normalizeExchangeRateFields } from '../../db/normalize';
+import {
+  fetchMachinePresetFromGemini,
+  hasGeminiApiKey,
+  type GroundingSource,
+} from '../../db/geminiPreset';
 import { BottomSheet } from '../../components/BottomSheet';
 import {
   ExchangeRateSelector,
@@ -74,6 +90,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [manualIconIds, setManualIconIds] = useState<Set<string>>(() => new Set());
   const [manualRarityIds, setManualRarityIds] = useState<Set<string>>(() => new Set());
   const [confirmDeleteMachineId, setConfirmDeleteMachineId] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiSources, setAiSources] = useState<GroundingSource[]>([]);
 
   // ノリ打ちメンバーフォーム
   const [memberSheetOpen, setMemberSheetOpen] = useState(false);
@@ -156,6 +174,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setManualRarityIds(new Set());
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
+    setAiSources([]);
     setMachineSheetOpen(true);
   };
 
@@ -169,7 +188,43 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setManualRarityIds(new Set(defs.filter((d) => Boolean(d.rarity)).map((d) => d.id)));
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
+    setAiSources([]);
     setMachineSheetOpen(true);
+  };
+
+  const handleFetchMachineWithAi = async () => {
+    const query = machineName.trim();
+    if (!query) {
+      onNotify('検索したい機種名を入力してください', 'error');
+      return;
+    }
+    setAiLoading(true);
+    setAiSources([]);
+    try {
+      const generated = await fetchMachinePresetFromGemini(query);
+      const nextDefs = generated.counterDefs.map((d) => ({
+        ...d,
+        icon: d.icon ?? inferCounterIcon(d.label),
+        rarity: d.rarity ?? inferCounterRarity(d.label),
+      }));
+      setMachineName(generated.name);
+      setMachineMemo(generated.memo);
+      setCounterDefs(nextDefs);
+      setManualIconIds(new Set(nextDefs.filter((d) => d.icon).map((d) => d.id)));
+      setManualRarityIds(new Set(nextDefs.filter((d) => d.rarity).map((d) => d.id)));
+      setExpandedDefId(nextDefs[0]?.id ?? null);
+      setAiSources(generated.sources);
+      onNotify(
+        `Webから取得しました（判別項目 ${nextDefs.length}件）。内容を確認して保存してください`
+      );
+    } catch (err) {
+      onNotify(
+        err instanceof Error ? err.message : 'Webからの機種情報取得に失敗しました',
+        'error'
+      );
+    } finally {
+      setAiLoading(false);
+    }
   };
 
   const handleAddCounterDef = (kind: CounterItemKind) => {
@@ -333,7 +388,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                   ? openCreateMachine
                   : openCreateMember
             }
-            className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-obsidian active:bg-brass-pressed"
+            className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
           >
             <Plus className="h-4 w-4" />
             {tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '機種を追加' : 'メンバー追加'}
@@ -537,7 +592,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 <button
                   type="button"
                   onClick={() => handleDeleteHall(editingHall)}
-                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-obsidian"
+                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-on-brass"
                 >
                   本当に削除
                 </button>
@@ -554,7 +609,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             <button
               type="button"
               onClick={handleSaveHall}
-              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-obsidian active:bg-brass-pressed"
+              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
             >
               {editingHall ? '変更を保存' : '店舗を保存'}
             </button>
@@ -610,7 +665,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 <button
                   type="button"
                   onClick={() => handleDeleteMachine(editingMachine)}
-                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-obsidian"
+                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-on-brass"
                 >
                   本当に削除
                 </button>
@@ -627,7 +682,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             <button
               type="button"
               onClick={handleSaveMachine}
-              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-obsidian active:bg-brass-pressed"
+              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
             >
               {editingMachine ? '変更を保存' : '機種を保存'}
             </button>
@@ -647,6 +702,58 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               placeholder="例：スマスロモンキーターンV"
               className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
+            <div className="mt-2 rounded-[8px] border border-brass/30 bg-brass/10 p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[12px] font-semibold text-chalk">
+                    Webから自動取得（Gemini AI）
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-pewter">
+                    {hasGeminiApiKey()
+                      ? '機種名を入れて押すと、正式名称・解析メモ・小役項目を自動入力します'
+                      : '設定タブの「AI 機種プリセット自動取得」でGemini APIキーを登録すると使えます'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  disabled={aiLoading || !machineName.trim() || !hasGeminiApiKey()}
+                  onClick={() => void handleFetchMachineWithAi()}
+                  className="flex h-10 shrink-0 items-center gap-1.5 rounded-[7px] bg-brass px-3 text-[12px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-40"
+                >
+                  {aiLoading ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>検索中…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-3.5 w-3.5" />
+                      <span>自動取得</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              {aiSources.length > 0 && (
+                <div className="mt-2 border-t border-brass/20 pt-2">
+                  <div className="text-[10px] font-medium text-pewter">参照元サイト:</div>
+                  <ul className="mt-1 space-y-1">
+                    {aiSources.map((src) => (
+                      <li key={src.url} className="truncate">
+                        <a
+                          href={src.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex max-w-full items-center gap-1 text-[11px] text-brass underline underline-offset-2"
+                        >
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{src.title}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* 判別・小役カウンター定義 */}
@@ -979,7 +1086,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 <button
                   type="button"
                   onClick={() => void handleDeleteMember(editingMember)}
-                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-obsidian"
+                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-on-brass"
                 >
                   本当に削除
                 </button>
@@ -996,7 +1103,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             <button
               type="button"
               onClick={() => void handleSaveMember()}
-              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-obsidian active:bg-brass-pressed"
+              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
             >
               {editingMember ? '変更を保存' : 'メンバーを保存'}
             </button>
