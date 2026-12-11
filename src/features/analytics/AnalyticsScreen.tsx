@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { GitCompareArrows, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
-import { useTodayDate } from '../../components/useTodayDateKey';
+import { useTodayDate } from '../../hooks/useTodayDate';
 import { getMonthPrefix } from '../session/calculations';
 import { SessionDetailModal } from '../session/SessionDetailModal';
 import {

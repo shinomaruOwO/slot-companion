@@ -4,8 +4,8 @@ import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
 import type { SessionRecord } from '../../db/types';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
-import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
-import { useTodayDate } from '../../components/useTodayDateKey';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { useTodayDate } from '../../hooks/useTodayDate';
 import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settingTags';
 import {
   calcEffectiveDayResult,

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { AmountText } from '../../components/AmountText';
-import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { formatYen } from '../session/calculations';
 import type { AnalyticsScope, AnalyticsSummary, ProfitBasis } from './analytics';
 

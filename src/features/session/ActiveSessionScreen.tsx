@@ -15,7 +15,7 @@ import {
   SettingTagSelector,
   type SettingSelection,
 } from '../../components/SettingTagSelector';
-import { useHorizontalSwipe } from '../../components/useHorizontalSwipe';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { formatElapsed, formatTimeHM, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { CounterTabPlaceholder } from '../counter/CounterTabPlaceholder';

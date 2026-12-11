@@ -6,7 +6,7 @@ import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
 import { applyTopInsetExtraPref, watchSystemTheme } from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
-import { useTodayDate } from '../components/useTodayDateKey';
+import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
 import { BottomNav, type NavRoute } from './BottomNav';
