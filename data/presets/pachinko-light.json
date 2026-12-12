@@ -1,0 +1,151 @@
+[
+  {
+    "catalogId": "e-railgun-phase-next",
+    "category": "pachinko-light",
+    "name": "eとある科学の超電磁砲 PHASE NEXT",
+    "aliases": [
+      "eレールガン",
+      "超電磁砲PHASE NEXT",
+      "レールガン"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "ライトミドル〜LTスペック帯。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "erailgun-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-railgun-2",
+    "category": "pachinko-light",
+    "name": "Pとある科学の超電磁砲2",
+    "aliases": [
+      "レールガン2",
+      "超電磁砲2"
+    ],
+    "memo": "ライトミドル（1/319・1/199系人気タイトル）。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "prailgun2-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "超電磁砲RUSH突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-madoka-3-kyubey",
+    "category": "pachinko-light",
+    "name": "P 魔法少女まどか☆マギカ3 キュゥべえver.",
+    "aliases": [
+      "まどか3キュゥべえ",
+      "まどマギ3 199",
+      "キュゥべえver"
+    ],
+    "tags": [
+      "LT"
+    ],
+    "memo": "ライトミドル（約1/199）・LT搭載機。ボーダー目安：等価約17.0回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "pmadoka3-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "マギカRUSH・アルティメット超RUSH突入を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-gridman-159",
+    "category": "pachinko-light",
+    "name": "スマパチ SSSS.GRIDMAN メガSTART 159ver.",
+    "aliases": [
+      "グリッドマン159",
+      "SSSS.GRIDMAN",
+      "グリッドマン"
+    ],
+    "tags": [
+      "デカヘソ"
+    ],
+    "memo": "ライトミドル（約1/159）・メガSTART（デカヘソ）仕様。通常より高めの回転率を目安にチェック。",
+    "counterDefs": [
+      {
+        "id": "gridman159-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-kanokari-lt-light",
+    "category": "pachinko-light",
+    "name": "Pフィーバー彼女、お借りします LT-Light ver.",
+    "aliases": [
+      "かのかり",
+      "彼女お借りします",
+      "かのかりライト"
+    ],
+    "tags": [
+      "LT"
+    ],
+    "memo": "ライトミドル・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "kanokari-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-bang-dream-light",
+    "category": "pachinko-light",
+    "name": "Pバンドリ！Light ver.",
+    "aliases": [
+      "パチンコバンドリ",
+      "バンドリライト"
+    ],
+    "memo": "ライトミドルスペック。遊びやすい初当り確率とRUSH連チャン性能が魅力。",
+    "counterDefs": [
+      {
+        "id": "pbandori-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH突入率を記録"
+      }
+    ]
+  }
+]

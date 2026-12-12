@@ -491,11 +491,13 @@ export function normalizeBackupPayload(
     }
 
     const existingTargetRecord = group.find((g) => g.id === targetId);
+    const mergedCatalogId = sorted.find((item) => Boolean(item.catalogId))?.catalogId;
     const mergedCategory = sorted.find((item) => Boolean(item.category))?.category;
     const mergedMachineSortOrder =
       sorted.find((item) => typeof item.sortOrder === 'number')?.sortOrder;
     const candidateMachine: MachinePreset = {
       id: targetId,
+      ...(mergedCatalogId ? { catalogId: mergedCatalogId } : {}),
       name: canonicalName,
       ...(mergedCategory ? { category: mergedCategory } : {}),
       memo: mergedMemo,
@@ -508,8 +510,11 @@ export function normalizeBackupPayload(
     const isSameAsExisting =
       group.length === 1 &&
       existingTargetRecord !== undefined &&
+      existingTargetRecord.catalogId === candidateMachine.catalogId &&
       existingTargetRecord.name === candidateMachine.name &&
+      existingTargetRecord.category === candidateMachine.category &&
       existingTargetRecord.memo === candidateMachine.memo &&
+      existingTargetRecord.sortOrder === candidateMachine.sortOrder &&
       shallowStableEqual(existingTargetRecord.counterDefs ?? [], candidateMachine.counterDefs ?? []);
 
     if (!isSameAsExisting) {
@@ -637,6 +642,7 @@ export function normalizeBackupPayload(
 
     const nextMachineId: string | null = matchedMachine ? matchedMachine.id : null;
     const nextMachineName = matchedMachine ? matchedMachine.name : canonicalMachine;
+    const nextMachineCategory = matchedMachine?.category ?? s.machineCategory;
 
     const prevSnap = s.hallSnapshot;
     const snapChanged =
@@ -651,7 +657,8 @@ export function normalizeBackupPayload(
       s.hallId !== nextHallId ||
       snapChanged ||
       s.machineId !== nextMachineId ||
-      s.machineName !== nextMachineName;
+      s.machineName !== nextMachineName ||
+      s.machineCategory !== nextMachineCategory;
 
     if (!sessionDirty) {
       return s;
@@ -665,6 +672,7 @@ export function normalizeBackupPayload(
       hallSnapshot: nextSnapshot,
       machineId: nextMachineId,
       machineName: nextMachineName,
+      ...(nextMachineCategory ? { machineCategory: nextMachineCategory } : {}),
       updatedAt: s.status === 'active' ? s.updatedAt : Math.max(nowMs, s.updatedAt + 1),
     };
   });
@@ -695,8 +703,9 @@ export function normalizeBackupPayload(
         deletedAt,
       };
     })
-    .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key))
-    .slice(-1000);
+    .sort((a, b) => b.deletedAt - a.deletedAt)
+    .slice(0, 1000)
+    .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key));
 
   return {
     payload: {

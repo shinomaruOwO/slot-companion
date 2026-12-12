@@ -1,0 +1,135 @@
+[
+  {
+    "catalogId": "disc-up-2",
+    "category": "normal",
+    "name": "パチスロ ディスクアップ2",
+    "aliases": [
+      "ディスクアップ2",
+      "ディスク2"
+    ],
+    "tags": [
+      "技術介入"
+    ],
+    "memo": "チェリー・スイカ確率、異色BIG、AT中ハズレ・共通10枚役とREG中シナリオ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "disc2-cherry-suika",
+        "label": "チェリー + スイカ合算",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時レア役合算（高設定ほど軽くなりやすい）"
+      },
+      {
+        "id": "disc2-ishoku-big",
+        "label": "異色BIG",
+        "kind": "count",
+        "icon": "seven",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/16384 〜 設定6: 1/1872（複数回確認で高設定期待大）"
+      },
+      {
+        "id": "disc2-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/496.5 〜 設定6: 1/399.6"
+      }
+    ]
+  },
+  {
+    "catalogId": "isekai-quartet-bt",
+    "category": "normal",
+    "name": "A-SLOT+ 異世界かるてっとBT",
+    "aliases": [
+      "異世界かるてっと",
+      "いせかる",
+      "異世界かるてっとBT"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "ベル（1/7.0〜1/6.4）・スイカ（1/45.0〜1/37.4）・いせかる目（1/107.6〜1/89.2）の小役確率とボーナス合算（1/99.9〜1/82.1）が軸。",
+    "counterDefs": [
+      {
+        "id": "isekaru-bell",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/7.0 〜 設定6: 1/6.4"
+      },
+      {
+        "id": "isekaru-suika",
+        "label": "スイカ（強弱合算）",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/45.0 〜 設定6: 1/37.4"
+      },
+      {
+        "id": "isekaru-eye",
+        "label": "いせかる目",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/107.6 〜 設定6: 1/89.2"
+      },
+      {
+        "id": "isekaru-bt-7mai",
+        "label": "BT中 特殊7枚役",
+        "kind": "count",
+        "icon": "medal",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "設定1: 1/2259.9 〜 設定6: 1/662.0（大きな設定差）"
+      }
+    ]
+  },
+  {
+    "catalogId": "shin-hanabi",
+    "category": "normal",
+    "name": "新ハナビ",
+    "aliases": [
+      "ハナビ",
+      "新花火"
+    ],
+    "memo": "BIG中斜め風鈴（偶数優遇）・BIG中ハズレ（バラケ目）、RT中ハズレ確率（花火チャレンジ・花火ゲーム）、REG中1枚役（氷テンパイハズレ）が軸。",
+    "counterDefs": [
+      {
+        "id": "hanabi-bell",
+        "label": "通常時 風鈴",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "風鈴A・B合算に微差あり（ユニメモ併用推奨）"
+      },
+      {
+        "id": "hanabi-big-slant",
+        "label": "BIG中 斜め風鈴",
+        "kind": "count",
+        "icon": "medal",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
+      },
+      {
+        "id": "hanabi-rt-hazure",
+        "label": "RT中 ハズレ",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "花火チャレンジ・花火ゲーム中のハズレ出現率に設定差大"
+      }
+    ]
+  }
+]

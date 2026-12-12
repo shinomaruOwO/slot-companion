@@ -220,6 +220,7 @@ export async function deleteHallPreset(id: string): Promise<void> {
 }
 
 export async function createMachinePreset(input: {
+  catalogId?: string;
   name: string;
   category?: MachineCategory;
   memo?: string;
@@ -231,14 +232,20 @@ export async function createMachinePreset(input: {
 
   const saved = await db.transaction('rw', [db.machines, db.sessions], async () => {
     const existingList = await db.machines.toArray();
-    const matched = existingList.find(
-      (m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === compareKey
-    );
+    const matched =
+      (input.catalogId
+        ? existingList.find((m) => m.catalogId === input.catalogId)
+        : undefined) ??
+      existingList.find(
+        (m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === compareKey
+      );
     if (matched) {
       const mergedDefs = mergeCounterDefLists(matched.counterDefs ?? [], input.counterDefs ?? []);
+      const nextCatalogId = input.catalogId ?? matched.catalogId;
       const nextCategory = input.category ?? matched.category;
       const updated: MachinePreset = {
         ...matched,
+        ...(nextCatalogId ? { catalogId: nextCatalogId } : {}),
         name: canonicalName,
         ...(nextCategory ? { category: nextCategory } : {}),
         memo: (input.memo ?? '').trim() || matched.memo,
@@ -257,6 +264,7 @@ export async function createMachinePreset(input: {
         await db.sessions.update(s.id, {
           machineId: updated.id,
           machineName: updated.name,
+          ...(updated.category ? { machineCategory: updated.category } : {}),
           updatedAt: s.status === 'active' ? s.updatedAt : now,
         });
       }
@@ -267,6 +275,7 @@ export async function createMachinePreset(input: {
     const initialDefs = input.counterDefs ? input.counterDefs.map((d) => ({ ...d })) : [];
     const machine: MachinePreset = {
       id: newId,
+      ...(input.catalogId ? { catalogId: input.catalogId } : {}),
       name: canonicalName,
       ...(input.category ? { category: input.category } : {}),
       memo: (input.memo ?? '').trim(),
@@ -284,6 +293,7 @@ export async function createMachinePreset(input: {
       await db.sessions.update(s.id, {
         machineId: machine.id,
         machineName: machine.name,
+        ...(machine.category ? { machineCategory: machine.category } : {}),
         updatedAt: s.status === 'active' ? s.updatedAt : now,
       });
     }
@@ -329,9 +339,11 @@ export async function updateMachinePreset(
         input.counterDefs ?? prev?.counterDefs ?? [],
         otherSameName.counterDefs ?? []
       );
+      const mergedCatalogId = prev?.catalogId ?? otherSameName.catalogId;
       const mergedCat = resolvedCategory ?? otherSameName.category;
       targetMachine = {
         ...otherSameName,
+        ...(mergedCatalogId ? { catalogId: mergedCatalogId } : {}),
         name: canonicalName,
         ...(mergedCat ? { category: mergedCat } : {}),
         memo: (input.memo ?? '').trim() || otherSameName.memo,
@@ -344,6 +356,7 @@ export async function updateMachinePreset(
     } else {
       targetMachine = {
         id,
+        ...(prev?.catalogId ? { catalogId: prev.catalogId } : {}),
         name: canonicalName,
         ...(resolvedCategory ? { category: resolvedCategory } : {}),
         memo: (input.memo ?? '').trim(),
@@ -366,6 +379,7 @@ export async function updateMachinePreset(
         await db.sessions.update(s.id, {
           machineId: targetMachine.id,
           machineName: targetMachine.name,
+          ...(targetMachine.category ? { machineCategory: targetMachine.category } : {}),
           updatedAt: s.status === 'active' ? s.updatedAt : now,
         });
       }
@@ -540,11 +554,13 @@ async function resolveSessionHallAndMachine(input: {
   hallSnapshot: HallSnapshot;
   machineId?: string | null;
   machineName: string;
+  machineCategory?: MachineCategory;
 }): Promise<{
   hallId: string | null;
   hallSnapshot: HallSnapshot;
   machineId: string | null;
   machineName: string;
+  machineCategory?: MachineCategory;
 }> {
   const [halls, machines] = await Promise.all([db.halls.toArray(), db.machines.toArray()]);
 
@@ -601,6 +617,7 @@ async function resolveSessionHallAndMachine(input: {
     hallSnapshot,
     machineId: matchedMachine ? matchedMachine.id : null,
     machineName: matchedMachine ? matchedMachine.name : canonicalMachine,
+    machineCategory: matchedMachine?.category ?? input.machineCategory,
   };
 }
 
@@ -609,6 +626,7 @@ export async function startNewSession(input: {
   hallSnapshot: HallSnapshot;
   machineId?: string | null;
   machineName: string;
+  machineCategory?: MachineCategory;
   playStyle: PlayStyle;
   dateKey?: string;
 }): Promise<SessionRecord> {
@@ -624,6 +642,7 @@ export async function startNewSession(input: {
     hallSnapshot: resolved.hallSnapshot,
     machineId: resolved.machineId,
     machineName: resolved.machineName,
+    ...(resolved.machineCategory ? { machineCategory: resolved.machineCategory } : {}),
     playStyle: input.playStyle,
     myInvestment: 0,
     investmentLogs: [],
@@ -709,7 +728,13 @@ export async function updateActiveSessionMeta(
   patch: Partial<
     Pick<
       SessionRecord,
-      'machineId' | 'machineName' | 'playStyle' | 'memo' | 'confirmedSetting' | 'estimatedSetting'
+      | 'machineId'
+      | 'machineName'
+      | 'machineCategory'
+      | 'playStyle'
+      | 'memo'
+      | 'confirmedSetting'
+      | 'estimatedSetting'
     >
   >
 ): Promise<void> {
@@ -722,6 +747,9 @@ export async function updateActiveSessionMeta(
     );
     nextPatch.machineName = matched ? matched.name : canonical;
     nextPatch.machineId = matched ? matched.id : null;
+    if (matched?.category) {
+      nextPatch.machineCategory = matched.category;
+    }
   }
   await db.sessions.update(sessionId, {
     ...nextPatch,
@@ -784,6 +812,7 @@ export async function updateCompletedSession(
     hallSnapshot: resolved.hallSnapshot,
     machineId: resolved.machineId,
     machineName: resolved.machineName,
+    ...(resolved.machineCategory ? { machineCategory: resolved.machineCategory } : {}),
     confirmedSetting: patch.confirmedSetting ?? null,
     estimatedSetting: patch.estimatedSetting ?? null,
     memo: patch.memo.trim(),
@@ -823,6 +852,7 @@ export async function createCompletedSession(input: {
     hallSnapshot: resolved.hallSnapshot,
     machineId: resolved.machineId,
     machineName: resolved.machineName,
+    ...(resolved.machineCategory ? { machineCategory: resolved.machineCategory } : {}),
     playStyle: input.playStyle,
     myInvestment: input.myInvestment,
     investmentLogs: [],

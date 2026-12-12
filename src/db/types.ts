@@ -65,6 +65,7 @@ export type MachineCategory =
 
 export interface MachinePreset {
   id: string;
+  catalogId?: string;
   name: string;
   category?: MachineCategory;
   memo: string;
@@ -166,6 +167,7 @@ export interface SessionRecord {
   hallSnapshot: HallSnapshot;
   machineId?: string | null;
   machineName: string;
+  machineCategory?: MachineCategory;
   playStyle: PlayStyle;
   myInvestment: number;
   investmentLogs: InvestmentLog[];

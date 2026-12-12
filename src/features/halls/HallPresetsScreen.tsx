@@ -107,6 +107,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   // 機種フォーム
   const [machineSheetOpen, setMachineSheetOpen] = useState(false);
   const [editingMachine, setEditingMachine] = useState<MachinePreset | null>(null);
+  const [machineCatalogId, setMachineCatalogId] = useState<string | undefined>(undefined);
   const [machineName, setMachineName] = useState('');
   const [machineCategory, setMachineCategory] = useState<MachineCategory | ''>('');
   const [machineMemo, setMachineMemo] = useState('');
@@ -212,6 +213,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             : ''
     );
     setMachineMemo('');
+    setMachineCatalogId(undefined);
     setCounterDefs([]);
     setManualIconIds(new Set());
     setManualRarityIds(new Set());
@@ -222,6 +224,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
 
   const openEditMachine = (machine: MachinePreset) => {
     setEditingMachine(machine);
+    setMachineCatalogId(machine.catalogId);
     setMachineName(machine.name);
     setMachineCategory(machine.category ?? '');
     setMachineMemo(machine.memo);
@@ -269,6 +272,9 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   };
 
   const registeredMachineKeys = new Set(machines.map((m) => normalizeCompareKey(m.name)));
+  const registeredCatalogIds = new Set(
+    machines.map((m) => m.catalogId).filter((id): id is string => Boolean(id))
+  );
   const filteredCatalog = filterCatalogMachines(
     catalogItems,
     catalogQuery,
@@ -301,6 +307,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     try {
       const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
       await createMachinePreset({
+        catalogId: entry.catalogId,
         name: entry.name,
         category: entry.category,
         memo: entry.memo,
@@ -317,6 +324,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const handleEditFromCatalog = (entry: CatalogMachineEntry) => {
     const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
     setEditingMachine(null);
+    setMachineCatalogId(entry.catalogId);
     setMachineName(entry.name);
     setMachineCategory(entry.category);
     setMachineMemo(entry.memo);
@@ -431,6 +439,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
       onNotify('機種プリセットを更新しました');
     } else {
       await createMachinePreset({
+        catalogId: machineCatalogId,
         name: trimmed,
         category: machineCategory || undefined,
         memo: machineMemo,
@@ -1639,7 +1648,9 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           ) : (
             <ul className="space-y-2.5">
               {filteredCatalog.map((entry) => {
-                const isRegistered = registeredMachineKeys.has(normalizeCompareKey(entry.name));
+                const isRegistered =
+                  registeredCatalogIds.has(entry.catalogId) ||
+                  registeredMachineKeys.has(normalizeCompareKey(entry.name));
                 const isAdding = catalogAddingId === entry.catalogId;
                 return (
                   <li
@@ -1661,6 +1672,21 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                           >
                             {getCatalogCategoryLabel(entry.category)}
                           </span>
+                          {entry.releaseMonth && (
+                            <span className="shrink-0 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 font-num text-[10px] font-medium text-brass">
+                              {entry.releaseMonth.replace('-', '/')}
+                            </span>
+                          )}
+                          {(entry.tags ?? [])
+                            .filter((t) => !(t === '新台' && entry.releaseMonth))
+                            .map((tag) => (
+                              <span
+                                key={tag}
+                                className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] text-pewter"
+                              >
+                                {tag}
+                              </span>
+                            ))}
                           {entry.counterDefs.length > 0 && (
                             <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[10px] font-medium text-brass">
                               判別 {entry.counterDefs.length}項目

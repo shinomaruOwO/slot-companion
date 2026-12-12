@@ -1,0 +1,411 @@
+[
+  {
+    "catalogId": "my-juggler-6",
+    "category": "juggler",
+    "name": "マイジャグラーVI",
+    "aliases": [
+      "マイジャグ6",
+      "マイジャグラー6",
+      "ジャグラー"
+    ],
+    "releaseMonth": "2026-11",
+    "tags": [
+      "新台"
+    ],
+    "memo": "ブドウ確率と単独REG・チェリー重複REG確率の合算推移を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "myjug6-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "高設定ほどブドウ出現率が優遇（1/5.7前後が目安）"
+      },
+      {
+        "id": "myjug6-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きい単独REGを最優先でカウント"
+      },
+      {
+        "id": "myjug6-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "単独REGと合わせてREG合算を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "my-juggler-5",
+    "category": "juggler",
+    "name": "マイジャグラーV",
+    "aliases": [
+      "マイジャグ5",
+      "マイジャグラー5",
+      "ジャグラー"
+    ],
+    "memo": "ブドウ確率（1/5.90〜1/5.66）と単独REG確率（1/655.4〜1/327.7）が設定判別の王道。",
+    "counterDefs": [
+      {
+        "id": "myjug5-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/5.90 〜 設定6: 1/5.66"
+      },
+      {
+        "id": "myjug5-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/655.4 〜 設定6: 1/327.7（約2倍の設定差）"
+      },
+      {
+        "id": "myjug5-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/1213.6 〜 設定6: 1/762.0"
+      }
+    ]
+  },
+  {
+    "catalogId": "neo-im-juggler-ex",
+    "category": "juggler",
+    "name": "ネオアイムジャグラーEX",
+    "aliases": [
+      "ネオアイム",
+      "アイムジャグラー",
+      "ジャグラー"
+    ],
+    "memo": "王道のREG確率（1/439.8〜1/255.0、特に単独REG）とブドウ確率（設定1〜5: 1/6.02 / 設定6: 1/5.78）が設定判別の軸。",
+    "counterDefs": [
+      {
+        "id": "neoim-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1〜5: 約1/6.02 / 設定6: 約1/5.78"
+      },
+      {
+        "id": "neoim-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/255.0（単独REGに設定差大）"
+      },
+      {
+        "id": "neoim-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "単独REGと合わせてREG合算の推移を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "im-juggler-ex",
+    "category": "juggler",
+    "name": "アイムジャグラーEX",
+    "aliases": [
+      "アイム",
+      "アイムEX",
+      "6号機アイム",
+      "ジャグラー"
+    ],
+    "memo": "6号機定番アイム。REG確率（1/439.8〜1/255.0）と設定6のみ優遇されるブドウ確率（1/6.02 vs 1/5.78）が軸。",
+    "counterDefs": [
+      {
+        "id": "imex-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1〜5: 1/6.02 / 設定6: 1/5.78"
+      },
+      {
+        "id": "imex-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/630.2 〜 設定6: 1/364.1"
+      },
+      {
+        "id": "imex-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/1456.4 〜 設定6: 1/851.1"
+      }
+    ]
+  },
+  {
+    "catalogId": "funky-juggler-2",
+    "category": "juggler",
+    "name": "ファンキージャグラー2",
+    "aliases": [
+      "ファンキー2",
+      "ファンキージャグラー",
+      "ジャグラー"
+    ],
+    "memo": "BIG確率（1/266.4〜1/219.9）とREG確率（1/439.8〜1/262.1）、ブドウ確率（1/5.94〜1/5.66）で総合判別。",
+    "counterDefs": [
+      {
+        "id": "funky2-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/5.94 〜 設定6: 1/5.66"
+      },
+      {
+        "id": "funky2-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/262.1"
+      },
+      {
+        "id": "funky2-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/1489.5 〜 設定6: 1/993.0"
+      }
+    ]
+  },
+  {
+    "catalogId": "gogo-juggler-3",
+    "category": "juggler",
+    "name": "ゴーゴージャグラー3",
+    "aliases": [
+      "ゴージャグ3",
+      "ゴージャグ",
+      "ゴーゴージャグラー",
+      "ジャグラー"
+    ],
+    "memo": "シリーズ屈指の甘いボーナス合算（1/149.6〜1/117.4）。REG確率（1/354.2〜1/234.9）とブドウ確率（1/6.25〜1/5.92）が軸。",
+    "counterDefs": [
+      {
+        "id": "gogo3-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 約1/6.25 〜 設定6: 約1/5.92"
+      },
+      {
+        "id": "gogo3-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/354.2 〜 設定6: 1/234.9"
+      },
+      {
+        "id": "gogo3-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "単独REGと合わせてREG合算を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "happy-juggler-v3",
+    "category": "juggler",
+    "name": "ハッピージャグラーV III",
+    "aliases": [
+      "ハッピーV3",
+      "ハッピージャグラー",
+      "ハピジャグ",
+      "ジャグラー"
+    ],
+    "memo": "中押し手順でフル攻略可能。ブドウ確率（1/6.04〜1/5.79）とREG確率（1/397.2〜1/256.0、単独＆チェリー重複）が軸。",
+    "counterDefs": [
+      {
+        "id": "happy3-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/6.04 〜 設定6: 1/5.79"
+      },
+      {
+        "id": "happy3-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/397.2 〜 設定6: 1/256.0"
+      },
+      {
+        "id": "happy3-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "高設定ほどチェリー重複REGも優遇"
+      }
+    ]
+  },
+  {
+    "catalogId": "juggler-girls-ss",
+    "category": "juggler",
+    "name": "ジャグラーガールズSS",
+    "aliases": [
+      "ガールズSS",
+      "ジャグラーガールズ",
+      "ジャグラー"
+    ],
+    "memo": "REG確率（1/381.0〜1/252.1）とブドウ確率（1/5.98〜1/5.83）、チェリー重複REGが軸。",
+    "counterDefs": [
+      {
+        "id": "girls-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/5.98 〜 設定6: 1/5.83"
+      },
+      {
+        "id": "girls-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/381.0 〜 設定6: 1/252.1"
+      },
+      {
+        "id": "girls-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "高設定ほどチェリー重複REGが出現しやすい"
+      }
+    ]
+  },
+  {
+    "catalogId": "mr-juggler",
+    "category": "juggler",
+    "name": "ミスタージャグラー",
+    "aliases": [
+      "ミスタージャグラー",
+      "ミスジャグ",
+      "Mrジャグラー",
+      "ジャグラー"
+    ],
+    "memo": "ピエロ重複が特徴の変則ジャグラー。REG確率（1/374.5〜1/237.4）とブドウ確率（1/6.29〜1/6.02）、単独REGが軸。",
+    "counterDefs": [
+      {
+        "id": "mrjug-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 約1/6.29 〜 設定6: 約1/6.02"
+      },
+      {
+        "id": "mrjug-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/374.5 〜 設定6: 1/237.4"
+      },
+      {
+        "id": "mrjug-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "チェリー・ピエロ重複と合わせて確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "ultra-miracle-juggler",
+    "category": "juggler",
+    "name": "ウルトラミラクルジャグラー",
+    "aliases": [
+      "ウルミラ",
+      "ミラクルジャグラー",
+      "ウルトラミラクル",
+      "ジャグラー"
+    ],
+    "memo": "BIG偏向スペック（BIG 1/267.5〜1/216.3）。REG確率（1/425.6〜1/277.7）とブドウ確率（1/5.93〜1/5.81）で総合判別。",
+    "counterDefs": [
+      {
+        "id": "ultramira-grape",
+        "label": "ブドウ",
+        "kind": "count",
+        "icon": "grape",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 約1/5.93 〜 設定6: 約1/5.81"
+      },
+      {
+        "id": "ultramira-reg-solo",
+        "label": "単独REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG合算：設定1: 1/425.6 〜 設定6: 1/277.7"
+      },
+      {
+        "id": "ultramira-reg-cherry",
+        "label": "チェリー重複REG",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "BIGの軽さとREG合算を合わせて確認"
+      }
+    ]
+  }
+]

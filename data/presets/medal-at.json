@@ -1,0 +1,75 @@
+[
+  {
+    "catalogId": "kabaneri-65",
+    "category": "medal-at",
+    "name": "パチスロ甲鉄城のカバネリ",
+    "aliases": [
+      "カバネリ",
+      "6.5号機カバネリ"
+    ],
+    "memo": "6.5号機定番。複合チャンス目・単独チャンス目の発光率、CZ初当り（1/159.4〜1/122.4）、ST初当り（1/407.0〜1/296.0）とサブ液晶おみくじが軸。",
+    "counterDefs": [
+      {
+        "id": "kaba65-flash",
+        "label": "単独チャンス目 発光率",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "単独チ目",
+        "numerLabel": "発光",
+        "referenceText": "目安：設定1 約12.5% 〜 設定6 約20.0%"
+      }
+    ]
+  },
+  {
+    "catalogId": "shin-onimusha-2",
+    "category": "medal-at",
+    "name": "パチスロ 新鬼武者2",
+    "aliases": [
+      "新鬼武者2",
+      "新鬼2"
+    ],
+    "memo": "6.5号機定番。バッサリゾーン（CZ）初当り、AT初当り、共通ベル確率、終了画面・エンタトロフィー示唆が判別の軸。",
+    "counterDefs": [
+      {
+        "id": "oni2-bell",
+        "label": "共通ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/61.2 〜 設定6: 1/52.1（AT中カウント）"
+      }
+    ]
+  },
+  {
+    "catalogId": "granbelm",
+    "category": "medal-at",
+    "name": "回胴式遊技機 グランベルム",
+    "aliases": [
+      "グランベルム"
+    ],
+    "memo": "6.5号機人気機。ボーナス初当り（1/284.7〜1/206.7）、AT初当り、ブラッドムーン状態と終了画面・ボイス示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "granbelm-zone",
+        "label": "規定ゾーン → ボーナス当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "ゾーン当選率・ブラッドムーン挙動を記録"
+      },
+      {
+        "id": "granbelm-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・ボイス等の高設定示唆回数メモ"
+      }
+    ]
+  }
+]

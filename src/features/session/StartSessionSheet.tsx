@@ -257,7 +257,9 @@ export function StartSessionSheet({
       const session = await startNewSession({
         hallId: selectedHall?.id ?? null,
         hallSnapshot,
+        machineId: selectedMachinePreset?.id ?? null,
         machineName: trimmedMachine,
+        machineCategory: selectedMachinePreset?.category ?? (manualMachineCategory || undefined),
         playStyle: 'solo',
         dateKey: targetDateKey,
       });

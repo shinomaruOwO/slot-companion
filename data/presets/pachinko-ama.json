@@ -1,0 +1,156 @@
+[
+  {
+    "catalogId": "p-rezero-s2-129",
+    "category": "pachinko-ama",
+    "name": "P Re:ゼロから始める異世界生活 season2 129ver.",
+    "aliases": [
+      "リゼロ2 129",
+      "リゼロ129",
+      "リゼロ甘"
+    ],
+    "tags": [
+      "LT"
+    ],
+    "memo": "甘デジ/遊パチ上位（1/129.8）・LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "rezero129-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "強欲RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-unicorn-2-129",
+    "category": "pachinko-ama",
+    "name": "Pフィーバー機動戦士ガンダムユニコーン 再来 129ver.",
+    "aliases": [
+      "ユニコーン2 129",
+      "ユニコーン129",
+      "ユニコーン甘"
+    ],
+    "tags": [
+      "LT"
+    ],
+    "memo": "1/129帯のLT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "uc129-rush",
+        "label": "覚醒HYPER / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-enen-2-99",
+    "category": "pachinko-ama",
+    "name": "eフィーバー炎炎ノ消防隊2 99ver.",
+    "aliases": [
+      "炎炎2 99",
+      "炎炎甘",
+      "e炎炎99"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "スマパチ甘デジ（約1/99.9）・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "eenen99-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-otome-7-99",
+    "category": "pachinko-ama",
+    "name": "P戦国乙女7 終焉の関ヶ原 99ver.",
+    "aliases": [
+      "戦国乙女7 99",
+      "乙女7甘",
+      "乙女7 99"
+    ],
+    "tags": [
+      "LT"
+    ],
+    "memo": "甘デジ（約1/99.9）・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "otome799-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "乙女RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "pa-vividred-99",
+    "category": "pachinko-ama",
+    "name": "PAビビッドレッド・オペレーション Sweetもも99ver.",
+    "aliases": [
+      "ビビオペ甘",
+      "ビビッドレッド99",
+      "もも99"
+    ],
+    "memo": "甘デジ（約1/99.9）。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "vivid99-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-steins-gate-mayushi",
+    "category": "pachinko-ama",
+    "name": "デカスタPシュタインズ・ゲート ゼロ まゆしぃば～じょん",
+    "aliases": [
+      "シュタゲ甘",
+      "まゆしぃ",
+      "シュタインズゲートゼロ"
+    ],
+    "tags": [
+      "デカヘソ"
+    ],
+    "memo": "デカスタ（デカヘソ）仕様の甘デジ帯。通常機より高めの回転率を目安にチェック。",
+    "counterDefs": [
+      {
+        "id": "steins-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  }
+]

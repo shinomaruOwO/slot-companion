@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "catalog:build": "node scripts/build-preset-catalog.mjs",
+    "build": "node scripts/build-preset-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "test": "node scripts/run-tests.mjs"
   },

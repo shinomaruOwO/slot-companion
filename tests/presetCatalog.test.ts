@@ -9,7 +9,8 @@ import {
   validateMachineCatalog,
   type CatalogMachineCategory,
 } from '../src/db/presetCatalog';
-import { sortPresetsByOrder } from '../src/db/normalize';
+import { normalizeBackupPayload, sortPresetsByOrder } from '../src/db/normalize';
+import type { BackupPayload } from '../src/db/types';
 
 const catalogPath = join(process.cwd(), 'public', 'presets', 'machines.json');
 const rawCatalog = JSON.parse(readFileSync(catalogPath, 'utf-8')) as unknown;
@@ -94,6 +95,108 @@ test('2段階カテゴリー＋キーワード検索のフィルタリングが�
   const toaruSlot = filterCatalogMachines(catalog.machines, 'とある', 'slot', 'all');
   assert.ok(toaruSlot.some((m) => m.catalogId === 'toaru-index-2'));
   assert.ok(toaruSlot.every((m) => getCatalogCategoryGroup(m.category) === 'slot'));
+
+  // タグ検索・導入月メタデータ
+  const twin2 = catalog.machines.find((m) => m.catalogId === 'twin-angel-2');
+  assert.equal(twin2?.releaseMonth, '2026-12');
+  assert.ok(twin2?.tags?.includes('A+ART'));
+  const dekaheso = filterCatalogMachines(catalog.machines, 'デカヘソ', 'pachinko', 'all');
+  assert.ok(dekaheso.some((m) => m.catalogId === 'e-tokyo-ghoul'));
+});
+
+test('normalizeBackupPayload が catalogId・category・sortOrder・machineCategory・最新tombstones を保持すること', () => {
+  const tombstones = Array.from({ length: 1005 }, (_, i) => ({
+    entity: 'sessions' as const,
+    key: `s-${String(i).padStart(4, '0')}`,
+    deletedAt: i < 5 ? 100 + i : 10000 + i,
+  }));
+
+  const payload: BackupPayload = {
+    app: 'slot-companion',
+    schemaVersion: 5,
+    exportedAt: '2026-12-13T00:00:00.000Z',
+    data: {
+      halls: [
+        {
+          id: 'h1',
+          name: 'テスト店',
+          exchangeRateType: 'equal',
+          loanMedals: 46,
+          exchangeMedals: 46,
+          exchangeRateLabel: '等価（46枚貸し）',
+          replayMemo: '',
+          sortOrder: 0,
+          createdAt: 1000,
+          updatedAt: 1000,
+        },
+      ],
+      machines: [
+        {
+          id: 'm1',
+          catalogId: 'twin-angel-2',
+          name: 'スマスロ 快盗天使ツインエンジェル2',
+          category: 'smart-slot',
+          memo: 'テスト',
+          counterDefs: [],
+          sortOrder: 1,
+          createdAt: 1000,
+          updatedAt: 1000,
+        },
+      ],
+      members: [],
+      sessions: [
+        {
+          id: 'ses1',
+          status: 'completed',
+          dateKey: '2026-12-13',
+          startedAt: 1000,
+          endedAt: 2000,
+          hallId: 'h1',
+          hallSnapshot: {
+            name: 'テスト店',
+            exchangeRateType: 'equal',
+            loanMedals: 46,
+            exchangeMedals: 46,
+            exchangeRateLabel: '等価（46枚貸し）',
+            replayMemo: '',
+          },
+          machineId: 'm1',
+          machineName: 'スマスロ 快盗天使ツインエンジェル2',
+          playStyle: 'solo',
+          myInvestment: 10000,
+          investmentLogs: [],
+          myRecovery: 20000,
+          groupSettlement: null,
+          netProfit: 10000,
+          memo: '',
+          createdAt: 1000,
+          updatedAt: 2000,
+        },
+      ],
+      counterRecords: [],
+      dayGroupSettlements: [],
+      tombstones,
+    },
+  };
+
+  const first = normalizeBackupPayload(payload, 5000);
+  const m1 = first.payload.data.machines?.[0];
+  assert.equal(m1?.catalogId, 'twin-angel-2');
+  assert.equal(m1?.category, 'smart-slot');
+  assert.equal(m1?.sortOrder, 1);
+
+  const ses1 = first.payload.data.sessions[0];
+  assert.equal(ses1.machineCategory, 'smart-slot');
+
+  // 2回目は冪等（changed: false）
+  const second = normalizeBackupPayload(first.payload, 6000);
+  assert.equal(second.changed, false);
+
+  // tombstones は古い5件 (s-0000〜s-0004) が落ち、新しい1000件が残ること
+  const kept = first.payload.data.tombstones ?? [];
+  assert.equal(kept.length, 1000);
+  assert.ok(!kept.some((t) => t.key === 's-0000'));
+  assert.ok(kept.some((t) => t.key === 's-1004'));
 });
 
 test('sortPresetsByOrder が任意順（sortOrder）を優先し未設定項目は更新日降順になること', () => {

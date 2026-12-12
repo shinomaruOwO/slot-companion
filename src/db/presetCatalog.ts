@@ -66,6 +66,8 @@ export interface CatalogMachineEntry {
   category: CatalogMachineCategory;
   name: string;
   aliases: string[];
+  releaseMonth?: string;
+  tags?: string[];
   memo: string;
   counterDefs: MachineCounterDef[];
 }
@@ -306,6 +308,15 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
     const aliases = Array.isArray(m.aliases)
       ? m.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0)
       : [];
+    const rawReleaseMonth =
+      typeof m.releaseMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m.releaseMonth.trim())
+        ? m.releaseMonth.trim()
+        : undefined;
+    const tags = Array.isArray(m.tags)
+      ? m.tags
+          .filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+          .map((t) => t.trim())
+      : [];
     const memo = typeof m.memo === 'string' ? m.memo.trim() : '';
     const counterDefs = sanitizeCounterDefs(m.counterDefs);
 
@@ -314,6 +325,8 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
       category,
       name,
       aliases,
+      ...(rawReleaseMonth ? { releaseMonth: rawReleaseMonth } : {}),
+      ...(tags.length > 0 ? { tags } : {}),
       memo,
       counterDefs,
     });
@@ -338,7 +351,8 @@ export function filterCatalogMachines(
     if (category !== 'all' && m.category !== category) return false;
     if (!qKey) return true;
     if (normalizeCompareKey(m.name).includes(qKey)) return true;
-    return m.aliases.some((alias) => normalizeCompareKey(alias).includes(qKey));
+    if (m.aliases.some((alias) => normalizeCompareKey(alias).includes(qKey))) return true;
+    return (m.tags ?? []).some((tag) => normalizeCompareKey(tag).includes(qKey));
   });
 }
 

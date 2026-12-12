@@ -1,0 +1,296 @@
+[
+  {
+    "catalogId": "e-toaru-index-3",
+    "category": "pachinko-middle",
+    "name": "eとある魔術の禁書目録3",
+    "aliases": [
+      "eとある3",
+      "とある3",
+      "禁書目録3"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "スマパチ・ミドル/LTスペック。ボーダー目安：等価約17〜18回転/1k。",
+    "counterDefs": [
+      {
+        "id": "eindex3-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・ラッキートリガー突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-rezero-onigakari-2",
+    "category": "pachinko-middle",
+    "name": "e Re:ゼロから始める異世界生活 鬼がかり2",
+    "aliases": [
+      "eリゼロ鬼2",
+      "リゼロ鬼がかり2",
+      "鬼がかり2"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "ミドル/LTスペック・先バレ人気機。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "erezero2-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-lycoris-recoil",
+    "category": "pachinko-middle",
+    "name": "eリコリス・リコイル",
+    "aliases": [
+      "eリコリコ",
+      "パチンコリコリコ",
+      "リコリスリコイル"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "ミドル/LTスペック。出玉性能が高くランキング常連。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "elycoris-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-tokyo-ghoul",
+    "category": "pachinko-middle",
+    "name": "e 東京喰種 超デカ 超一撃 ver.",
+    "aliases": [
+      "e東京喰種",
+      "パチンコ東京喰種",
+      "eグール"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT",
+      "デカヘソ"
+    ],
+    "memo": "デカヘソ・LT搭載の高出玉スペック。ボーダー目安はデカヘソ仕様のため通常機より高め（等価約25〜28回転/1k目安）。",
+    "counterDefs": [
+      {
+        "id": "eghoul-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "LT（HYPER喰種RUSH）突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-sao-alicization",
+    "category": "pachinko-middle",
+    "name": "e ソードアート・オンライン アリシゼーション 夜空",
+    "aliases": [
+      "eSAO",
+      "SAO夜空",
+      "パチンコSAO"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "esao-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-eva-hajimari",
+    "category": "pachinko-middle",
+    "name": "e 新世紀エヴァンゲリオン ～はじまりの記憶～",
+    "aliases": [
+      "eエヴァ",
+      "エヴァはじまりの記憶",
+      "エヴァ17"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "エヴァシリーズのミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "eeva-rush",
+        "label": "ST / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "ST・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-eva-15",
+    "category": "pachinko-middle",
+    "name": "新世紀エヴァンゲリオン～未来への咆哮～",
+    "aliases": [
+      "エヴァ15",
+      "未来への咆哮",
+      "エヴァ未来"
+    ],
+    "memo": "不動の定番ミドル（1/319.7）。ST突入率約70%（時短引き戻し込み）・継続率約81%。ボーダー目安：等価約17.3回転/1k。",
+    "counterDefs": [
+      {
+        "id": "eva15-st",
+        "label": "IMPACT MODE突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "ST突入",
+        "referenceText": "直行59% + 時短100回引き戻し込み約70%"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-madoka-3",
+    "category": "pachinko-middle",
+    "name": "e 魔法少女まどか☆マギカ3 時間遡行～始まりの願い～",
+    "aliases": [
+      "eまどマギ3",
+      "まどか3",
+      "まどマギ3"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "emadoka3-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・ワルプルギスの夜（LT）突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-symphogear-4",
+    "category": "pachinko-middle",
+    "name": "eフィーバー戦姫絶唱シンフォギア4 キャロルver.",
+    "aliases": [
+      "eシンフォギア4",
+      "シンフォギア4",
+      "キャロルver"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "約1/399 LT機。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "esympho4-lt",
+        "label": "絶唱RUSH（LT）突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "LT突入",
+        "referenceText": "図柄揃い時のLT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-keiji-kumo",
+    "category": "pachinko-middle",
+    "name": "e花の慶次～雲のかなたに",
+    "aliases": [
+      "e花の慶次",
+      "慶次雲のかなたに",
+      "花の慶次"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "ekeiji-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-million-god-tenkuu",
+    "category": "pachinko-middle",
+    "name": "eミリオンゴッド-天空の雷撃-",
+    "aliases": [
+      "eミリオンゴッド",
+      "パチンコゴッド",
+      "天空の雷撃"
+    ],
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "高出玉LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "egod-rush",
+        "label": "GG / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "GOD GAME・LT突入率を記録"
+      }
+    ]
+  }
+]
