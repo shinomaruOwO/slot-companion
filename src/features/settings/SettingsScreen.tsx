@@ -274,14 +274,17 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex shrink-0 items-baseline justify-between gap-2 border-b border-hairline bg-panel px-4 py-3">
-        <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定</h1>
-        <span className="font-num text-[11px] text-pewter">
-          更新 {__APP_BUILD_TIME__}
-        </span>
+      <header className="shrink-0 border-b border-hairline bg-panel">
+        <div className="mx-auto flex w-full max-w-[860px] items-baseline justify-between gap-2 px-4 py-3 lg:px-6">
+          <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定</h1>
+          <span className="font-num text-[11px] text-pewter">
+            更新 {__APP_BUILD_TIME__}
+          </span>
+        </div>
       </header>
 
-      <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 pb-28">
+      <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
+        <div className="mx-auto w-full max-w-[860px] space-y-5">
         {/* 1. 最上部：アプリ更新・外観・上部余白（よく使う設定） */}
         <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
           <div className="flex items-center justify-between gap-2">
@@ -784,6 +787,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
 
         <div className="pt-1 text-center font-num text-[11px] text-pewter/60">
           スロログ v{__APP_VERSION__}（ビルド {__APP_BUILD_TIME__}）
+        </div>
         </div>
       </div>
 

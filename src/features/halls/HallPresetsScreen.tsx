@@ -433,8 +433,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="border-b border-hairline bg-obsidian">
-        <div className="flex items-center justify-between px-4 py-3.5">
+      <header className="border-b border-hairline bg-obsidian lg:bg-panel">
+        <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between px-4 py-3.5 lg:px-6">
           <div>
             <h1 className="text-[18px] font-semibold tracking-tight text-chalk">プリセット</h1>
             <p className="mt-0.5 text-[12px] text-pewter">
@@ -457,7 +457,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           </button>
         </div>
 
-        <div className="grid grid-cols-3 border-t border-hairline">
+        <div className="border-t border-hairline">
+          <div className="mx-auto grid w-full max-w-[1040px] grid-cols-3 lg:px-6">
           <button
             type="button"
             onClick={() => setTab('halls')}
@@ -494,10 +495,12 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             <span>メンバー</span>
             <span className="font-num text-[12px] text-pewter">{members.length}</span>
           </button>
+          </div>
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto pb-28">
+      <div className="flex-1 overflow-y-auto pb-28 lg:pb-8">
+        <div className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-5">
         {tab === 'halls' ? (
           halls.length === 0 ? (
             <div className="px-4 py-12 text-center">
@@ -514,13 +517,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-hairline border-b border-hairline">
+            <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
               {halls.map((hall) => (
-                <li key={hall.id} className="bg-obsidian">
+                <li
+                  key={hall.id}
+                  className="bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                >
                   <button
                     type="button"
                     onClick={() => openEditHall(hall)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -548,8 +554,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             </ul>
           )
         ) : tab === 'machines' ? (
-          <div>
-            <div className="border-b border-hairline bg-panel/60 px-4 py-3">
+          <div className="lg:space-y-4">
+            <div className="border-b border-hairline bg-panel/60 px-4 py-3 lg:rounded-[10px] lg:border lg:bg-panel/80">
               <button
                 type="button"
                 onClick={() => void openCatalogSheet()}
@@ -587,15 +593,18 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 </button>
               </div>
             ) : (
-              <ul className="divide-y divide-hairline border-b border-hairline">
+              <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
                 {machines.map((machine) => {
                   const defCount = machine.counterDefs?.length ?? 0;
                   return (
-                    <li key={machine.id} className="bg-obsidian">
+                    <li
+                      key={machine.id}
+                      className="bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                    >
                       <button
                         type="button"
                         onClick={() => openEditMachine(machine)}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
@@ -641,13 +650,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             </button>
           </div>
         ) : (
-          <ul className="divide-y divide-hairline border-b border-hairline">
+          <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
             {members.map((member) => (
-              <li key={member.id} className="bg-obsidian">
+              <li
+                key={member.id}
+                className="bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+              >
                 <button
                   type="button"
                   onClick={() => openEditMember(member)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left active:bg-panel"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[15px] font-medium text-chalk">
@@ -665,6 +677,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             ))}
           </ul>
         )}
+        </div>
       </div>
 
       {/* 店舗追加・編集シート */}

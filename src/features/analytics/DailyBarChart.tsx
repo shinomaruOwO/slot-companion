@@ -86,7 +86,7 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
         <svg
           viewBox={`0 0 ${viewW} ${CHART_VIEW_H}`}
           style={isScrollable ? { width: `${viewW}px`, minWidth: '100%' } : undefined}
-          className="h-[198px] w-full select-none"
+          className="h-[198px] w-full select-none lg:h-[260px]"
           role="img"
           aria-label="日別収支グラフ"
         >

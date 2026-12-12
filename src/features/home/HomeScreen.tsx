@@ -298,7 +298,7 @@ export function HomeScreen({
         : '';
 
   return (
-    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28">
+    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8">
       {/* サマリー＋カレンダー（左右スワイプで月移動） */}
       <div {...monthSwipe.handlers} className="overflow-x-clip">
         <div
@@ -327,46 +327,62 @@ export function HomeScreen({
           />
 
           {homeViewMode === 'calendar' ? (
-            <MonthCalendar
-              year={viewYear}
-              monthIndex={viewMonthIndex}
-              selectedDateKey={selectedDateKey}
-              todayDateKey={todayDateKey}
-              dailyTotals={dailyTotals}
-              onSelectDate={handleSelectDateKey}
-            />
+            <div className="lg:mx-auto lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.95fr)] lg:items-start lg:gap-5 lg:px-6 lg:py-5">
+              <MonthCalendar
+                year={viewYear}
+                monthIndex={viewMonthIndex}
+                selectedDateKey={selectedDateKey}
+                todayDateKey={todayDateKey}
+                dailyTotals={dailyTotals}
+                onSelectDate={handleSelectDateKey}
+              />
+
+              {/* PC時はカレンダー右横に選択日の実戦リストを並列表示 */}
+              <div className="hidden lg:block">
+                <DaySessionList
+                  dateKey={selectedDateKey}
+                  sessions={selectedDaySessions}
+                  effectiveDay={selectedEffectiveDay}
+                  onSelectSession={handleSelectSession}
+                  onAddPastSession={() => setManualSheetOpen(true)}
+                  onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+                />
+              </div>
+            </div>
           ) : (
-            <HomeDashboardView
-              monthIndex={viewMonthIndex}
-              isCurrentMonth={isCurrentMonth}
-              summary={summary}
-              effectiveDays={effectiveDays}
-              onSelectSession={handleSelectSession}
-              onAddPastSession={(targetDateKey) => {
-                if (targetDateKey) {
+            <div className="lg:mx-auto lg:max-w-[1120px] lg:px-6 lg:py-4">
+              <HomeDashboardView
+                monthIndex={viewMonthIndex}
+                isCurrentMonth={isCurrentMonth}
+                summary={summary}
+                effectiveDays={effectiveDays}
+                onSelectSession={handleSelectSession}
+                onAddPastSession={(targetDateKey) => {
+                  if (targetDateKey) {
+                    handleSelectDateKey(targetDateKey);
+                  } else if (isCurrentMonth) {
+                    handleSelectDateKey(todayDateKey);
+                  } else if (!selectedDateKey.startsWith(monthPrefix)) {
+                    const latestInMonth = [...effectiveDays].sort((a, b) =>
+                      b.dateKey.localeCompare(a.dateKey)
+                    )[0]?.dateKey;
+                    handleSelectDateKey(latestInMonth ?? `${monthPrefix}-01`);
+                  }
+                  setManualSheetOpen(true);
+                }}
+                onOpenGroupSettlement={(targetDateKey) => {
                   handleSelectDateKey(targetDateKey);
-                } else if (isCurrentMonth) {
-                  handleSelectDateKey(todayDateKey);
-                } else if (!selectedDateKey.startsWith(monthPrefix)) {
-                  const latestInMonth = [...effectiveDays].sort((a, b) =>
-                    b.dateKey.localeCompare(a.dateKey)
-                  )[0]?.dateKey;
-                  handleSelectDateKey(latestInMonth ?? `${monthPrefix}-01`);
-                }
-                setManualSheetOpen(true);
-              }}
-              onOpenGroupSettlement={(targetDateKey) => {
-                handleSelectDateKey(targetDateKey);
-                setGroupSheetOpen(true);
-              }}
-            />
+                  setGroupSheetOpen(true);
+                }}
+              />
+            </div>
           )}
         </div>
       </div>
 
-      {/* カレンダー表示時のみ、選択日の実戦リスト（左右スワイプで前日・翌日移動）を下部に表示 */}
+      {/* モバイル・タブレットのカレンダー表示時のみ、選択日の実戦リスト（左右スワイプで前日・翌日移動）を下部に表示 */}
       {homeViewMode === 'calendar' && (
-        <div {...daySwipe.handlers} className="overflow-x-clip">
+        <div {...daySwipe.handlers} className="overflow-x-clip lg:hidden">
           <div
             key={daySlide?.key ?? 'day-init'}
             className={dayAnimClass}

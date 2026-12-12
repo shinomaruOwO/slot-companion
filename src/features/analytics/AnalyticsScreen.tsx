@@ -358,7 +358,7 @@ export function AnalyticsScreen({
   );
 
   return (
-    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28">
+    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8">
       <AnalyticsHeader
         scope={scope}
         scopeTitle={scopeTitle}
@@ -388,6 +388,7 @@ export function AnalyticsScreen({
         onOpenSearch={() => setSearchOpen(true)}
       />
 
+      <div className="lg:mx-auto lg:w-full lg:max-w-[1160px] lg:space-y-5 lg:px-6 lg:py-5">
       <AnalyticsSummaryCard
         scope={scope}
         scopeTitle={scopeTitle}
@@ -477,8 +478,8 @@ export function AnalyticsScreen({
       />
 
       {/* 内訳分析セクション */}
-      <section className="mt-4">
-        <div className="flex items-center justify-between px-4 pb-2">
+      <section className="mt-4 lg:mt-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-obsidian">
+        <div className="flex items-center justify-between px-4 pb-2 lg:bg-panel/60 lg:py-2.5">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ
             {(breakdownTab === 'machine' ||
@@ -621,6 +622,7 @@ export function AnalyticsScreen({
         )}
         {breakdownTab === 'group' && <GroupAffinityPanel affinity={groupAffinity} />}
       </section>
+      </div>
 
       <MonthPickerSheet
         open={pickerTarget !== null}

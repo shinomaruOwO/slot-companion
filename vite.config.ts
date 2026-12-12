@@ -27,15 +27,14 @@ export default defineConfig(({ mode }) => {
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
+      includeAssets: ['favicon.ico', 'favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'],
       manifest: {
         name: 'スロログ',
         short_name: 'スロログ',
-        description: '暗いホール内で片手操作できるパチスロ収支管理・設定判別アプリ',
+        description: '暗いホール内で片手操作でき、PCの大画面でも使えるパチスロ収支管理・設定判別アプリ',
         theme_color: '#141619',
         background_color: '#141619',
         display: 'standalone',
-        orientation: 'portrait',
         start_url: '.',
         scope: '.',
         lang: 'ja',
@@ -44,11 +43,13 @@ export default defineConfig(({ mode }) => {
             src: 'icons/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: 'icons/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
           },
           {
             src: 'icons/icon-512.png',

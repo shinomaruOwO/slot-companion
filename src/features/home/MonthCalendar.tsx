@@ -48,13 +48,13 @@ export function MonthCalendar({
   }, [year, monthIndex]);
 
   return (
-    <section className="border-b border-hairline bg-obsidian px-2 pt-2 pb-2.5">
+    <section className="border-b border-hairline bg-obsidian px-2 pt-2 pb-2.5 lg:rounded-[10px] lg:border lg:bg-panel/35 lg:p-3.5">
       {/* 曜日ヘッダー */}
-      <div className="grid grid-cols-7 pb-1 text-center">
+      <div className="grid grid-cols-7 pb-1 text-center lg:pb-2">
         {WEEKDAYS.map((w, idx) => (
           <div
             key={w}
-            className={`text-[11px] font-medium ${
+            className={`text-[11px] font-medium lg:text-[12px] ${
               idx === 0 ? 'text-crimson/80' : idx === 6 ? 'text-[#6c9bd2]' : 'text-pewter'
             }`}
           >
@@ -64,10 +64,10 @@ export function MonthCalendar({
       </div>
 
       {/* 日付グリッド */}
-      <div className="grid grid-cols-7 gap-[3px]">
+      <div className="grid grid-cols-7 gap-[3px] lg:gap-1.5">
         {cells.map((cell, idx) => {
           if (!cell) {
-            return <div key={`empty-${idx}`} className="h-[52px]" />;
+            return <div key={`empty-${idx}`} className="h-[52px] lg:h-[76px]" />;
           }
 
           const stat = dailyTotals.get(cell.dateKey);
@@ -88,12 +88,12 @@ export function MonthCalendar({
               key={cell.dateKey}
               type="button"
               onClick={() => onSelectDate(cell.dateKey)}
-              className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors ${
+              className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors lg:h-[76px] lg:rounded-[8px] lg:px-1.5 lg:py-2 ${
                 isSelected
                   ? 'border-brass bg-brass/12'
                   : stat
-                    ? 'border-hairline/70 bg-panel active:bg-panel-raised'
-                    : 'border-transparent bg-obsidian active:bg-panel'
+                    ? 'border-hairline/70 bg-panel hover:bg-panel-raised active:bg-panel-raised'
+                    : 'border-transparent bg-obsidian hover:border-hairline/60 hover:bg-panel/60 active:bg-panel'
               }`}
             >
               <div className="flex items-center gap-1">

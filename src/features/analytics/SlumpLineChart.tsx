@@ -183,7 +183,7 @@ export function SlumpLineChart({
       <div className="px-2 pt-2 pb-1">
         <svg
           viewBox={`0 0 ${CHART_BASE_VIEW_W} ${CHART_VIEW_H}`}
-          className="h-[198px] w-full touch-pan-y select-none"
+          className="h-[198px] w-full touch-pan-y select-none lg:h-[260px]"
           role="img"
           aria-label="累計収支推移グラフ"
           onPointerDown={handlePointer}

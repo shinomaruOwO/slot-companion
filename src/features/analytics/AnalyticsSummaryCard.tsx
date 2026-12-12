@@ -47,7 +47,7 @@ export function AnalyticsSummaryCard({
         : '';
 
   return (
-    <section className="overflow-x-clip border-b border-hairline bg-panel">
+    <section className="overflow-x-clip border-b border-hairline bg-panel lg:rounded-[10px] lg:border">
       <div
         key={slideAnim?.key ?? 'init'}
         className={slideAnimClass}
@@ -91,8 +91,8 @@ export function AnalyticsSummaryCard({
         {/* 主役：収支推移グラフ（スランプ / 日別棒 / 月別棒） */}
         {chartContent && <div>{chartContent}</div>}
 
-        {/* 6指標コンパクトグリッド（3列×2行） */}
-        <div className="grid grid-cols-3 gap-px border-t border-hairline bg-hairline">
+        {/* 6指標コンパクトグリッド（モバイル3列×2行 / PC6列×1行） */}
+        <div className="grid grid-cols-3 gap-px border-t border-hairline bg-hairline lg:grid-cols-6">
           <div className="bg-panel px-3 py-2">
             <div className="text-[10px] text-pewter">総投資</div>
             <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk">

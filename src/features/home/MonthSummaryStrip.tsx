@@ -37,7 +37,7 @@ export function MonthSummaryStrip({
   return (
     <section className="border-b border-hairline bg-panel">
       {/* 年月ナビ（今月ボタン表示時でも年月が絶対に途中改行しないよう空白・幅を最適化） */}
-      <div className="flex items-center justify-between gap-1 border-b border-hairline px-2 py-2">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-1 border-b border-hairline px-2 py-2 lg:border-b-0 lg:px-6 lg:py-2.5">
         <div className="flex shrink-0 items-center">
           <button
             type="button"
@@ -123,42 +123,46 @@ export function MonthSummaryStrip({
       </div>
 
       {/* 合計収支・勝率・総投資/総回収（カレンダー / ボード共通で上部に固定表示） */}
-      <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2.5">
-        <div>
-          <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
-          <AmountText
-            amount={summary.totalProfit}
-            className="mt-0.5 block text-[34px] font-bold leading-none tracking-tight"
-          />
-        </div>
+      <div className="lg:border-t lg:border-hairline">
+        <div className="mx-auto max-w-[1200px] lg:flex lg:items-center lg:justify-between lg:px-6">
+          <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2.5 lg:flex-1 lg:justify-start lg:gap-10 lg:px-0 lg:py-3.5">
+            <div>
+              <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
+              <AmountText
+                amount={summary.totalProfit}
+                className="mt-0.5 block text-[34px] font-bold leading-none tracking-tight lg:text-[36px]"
+              />
+            </div>
 
-        <div className="text-right">
-          <div className="text-[11px] font-medium text-pewter">勝率</div>
-          <div className="mt-0.5 flex items-baseline justify-end gap-1.5">
-            <span className="font-num text-[24px] font-semibold leading-none text-chalk">
-              {summary.count > 0 ? `${summary.winRate}%` : '—'}
-            </span>
+            <div className="text-right lg:text-left">
+              <div className="text-[11px] font-medium text-pewter">勝率</div>
+              <div className="mt-0.5 flex items-baseline justify-end gap-1.5 lg:justify-start">
+                <span className="font-num text-[24px] font-semibold leading-none text-chalk">
+                  {summary.count > 0 ? `${summary.winRate}%` : '—'}
+                </span>
+              </div>
+              <div className="mt-1 font-num text-[11px] text-pewter">
+                {summary.count > 0
+                  ? `${summary.wins}勝 ${summary.losses}敗${summary.draws > 0 ? ` ${summary.draws}分` : ''}`
+                  : '実戦 0件'}
+              </div>
+            </div>
           </div>
-          <div className="mt-1 font-num text-[11px] text-pewter">
-            {summary.count > 0
-              ? `${summary.wins}勝 ${summary.losses}敗${summary.draws > 0 ? ` ${summary.draws}分` : ''}`
-              : '実戦 0件'}
-          </div>
-        </div>
-      </div>
 
-      <div className="grid grid-cols-2 divide-x divide-hairline border-t border-hairline bg-obsidian/55">
-        <div className="flex items-baseline justify-between px-4 py-2">
-          <span className="text-[11px] text-pewter">総投資</span>
-          <span className="font-num text-[16px] font-semibold text-chalk">
-            {formatYen(summary.totalInvestment)}
-          </span>
-        </div>
-        <div className="flex items-baseline justify-between px-4 py-2">
-          <span className="text-[11px] text-pewter">総回収</span>
-          <span className="font-num text-[16px] font-semibold text-chalk">
-            {formatYen(summary.totalRecovery)}
-          </span>
+          <div className="grid grid-cols-2 divide-x divide-hairline border-t border-hairline bg-obsidian/55 lg:min-w-[360px] lg:rounded-[8px] lg:border lg:bg-obsidian/70">
+            <div className="flex items-baseline justify-between gap-3 px-4 py-2">
+              <span className="text-[11px] text-pewter">総投資</span>
+              <span className="font-num text-[16px] font-semibold text-chalk">
+                {formatYen(summary.totalInvestment)}
+              </span>
+            </div>
+            <div className="flex items-baseline justify-between gap-3 px-4 py-2">
+              <span className="text-[11px] text-pewter">総回収</span>
+              <span className="font-num text-[16px] font-semibold text-chalk">
+                {formatYen(summary.totalRecovery)}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

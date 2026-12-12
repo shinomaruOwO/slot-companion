@@ -19,7 +19,7 @@
       <stop offset="100%" stop-color="#3CC27E" stop-opacity="0" />
     </radialGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)" />
+  <rect width="512" height="512" rx="96" fill="url(#bg)" />
   <rect x="28" y="28" width="456" height="456" rx="96" fill="none" stroke="#2B3038" stroke-width="5" />
   <g stroke="#2B3038" stroke-width="3" opacity="0.55">
     <line x1="72" y1="136" x2="440" y2="136" />

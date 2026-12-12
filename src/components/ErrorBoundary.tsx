@@ -50,7 +50,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
 
     return (
-      <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col items-center justify-center bg-obsidian px-6 text-chalk">
+      <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col items-center justify-center bg-obsidian px-6 text-chalk lg:max-w-[540px]">
         <div className="w-full space-y-4 rounded-[12px] border border-hairline bg-panel p-5 shadow-xl">
           <div className="space-y-1">
             <h1 className="text-[17px] font-bold text-chalk">画面の表示中にエラーが発生しました</h1>

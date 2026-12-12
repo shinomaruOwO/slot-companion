@@ -20,9 +20,9 @@ export function BottomNav({
   return (
     <nav
       aria-label="メインナビゲーション"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-hairline bg-panel/95 backdrop-blur-sm"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-hairline bg-panel/95 backdrop-blur-sm lg:hidden"
     >
-      <div className="flex w-full max-w-[480px] items-center gap-1 px-2 py-1.5">
+      <div className="flex w-full max-w-[480px] items-center gap-1 px-2 py-1.5 md:max-w-[640px]">
         <button
           type="button"
           onClick={() => onNavigate('home')}

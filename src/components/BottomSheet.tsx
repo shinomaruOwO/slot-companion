@@ -109,7 +109,7 @@ export function BottomSheet({
 
   return (
     <div
-      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center"
+      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
       style={{ backgroundColor: `rgba(0, 0, 0, ${backdropOpacity.toFixed(3)})` }}
       role="dialog"
       aria-modal="true"
@@ -117,7 +117,7 @@ export function BottomSheet({
       onClick={onClose}
     >
       <div
-        className="sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[16px] border-t border-hairline bg-panel text-chalk shadow-2xl"
+        className="sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[16px] border-t border-hairline bg-panel text-chalk shadow-2xl md:max-h-[86dvh] md:max-w-[540px] md:overflow-hidden md:rounded-[14px] md:border"
         style={{
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? 'none' : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
@@ -130,15 +130,15 @@ export function BottomSheet({
         {/* ドラッグハンドル＋ヘッダー（下スワイプで閉じる） */}
         <div
           onTouchStart={(e) => beginTouch(e, true)}
-          className="cursor-grab touch-none border-b border-hairline active:cursor-grabbing"
+          className="cursor-grab touch-none border-b border-hairline active:cursor-grabbing md:cursor-default"
         >
-          <div className="flex justify-center pt-2 pb-1">
+          <div className="flex justify-center pt-2 pb-1 md:hidden">
             <span
               aria-hidden="true"
               className="h-1 w-10 rounded-full bg-pewter/35"
             />
           </div>
-          <div className="flex items-start justify-between gap-3 px-4 pt-1 pb-3">
+          <div className="flex items-start justify-between gap-3 px-4 pt-1 pb-3 md:pt-3.5">
             <div className="min-w-0">
               <h2 className="text-[17px] font-semibold tracking-tight text-chalk">{title}</h2>
               {subtitle && (

@@ -161,7 +161,7 @@ export function HomeDashboardView({
         segments.map((seg) => {
           if (seg.kind === 'plain') {
             return (
-              <div key={seg.key} className="space-y-2">
+              <div key={seg.key} className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-2.5">
                 {seg.sessions.map((s) => renderTile(s, false))}
               </div>
             );
@@ -204,7 +204,7 @@ export function HomeDashboardView({
               </button>
 
               {seg.sessions.length > 0 && (
-                <div className="space-y-1.5 p-2">
+                <div className="grid grid-cols-1 gap-1.5 p-2 lg:grid-cols-2 lg:gap-2">
                   {seg.sessions.map((s) => renderTile(s, true))}
                 </div>
               )}

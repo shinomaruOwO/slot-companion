@@ -88,6 +88,7 @@ export function AnalyticsHeader({
 
   return (
     <header className="border-b border-hairline bg-panel">
+      <div className="lg:mx-auto lg:max-w-[1160px] lg:px-3.5">
       {/* 1行目：期間ナビ ＋ フィルタチップ ＋ 検索 */}
       <div className="flex items-center justify-between gap-1.5 px-2.5 py-2">
         {scope === 'month' ? (
@@ -311,6 +312,7 @@ export function AnalyticsHeader({
           </div>
         </div>
       )}
+      </div>
     </header>
   );
 }

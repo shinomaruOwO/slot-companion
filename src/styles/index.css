@@ -102,9 +102,39 @@
   padding-top: calc(env(safe-area-inset-top, 0px) + var(--safe-top-extra, 0px));
 }
 
-@media (display-mode: standalone) {
+@media (display-mode: standalone) and (max-width: 1023px) {
   :root {
     --safe-top-extra: 22px;
+  }
+}
+
+/* PCマウス環境での操作性とスクロールバー調整 */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-hairline) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-hairline);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-pewter);
   }
 }
 

@@ -41,7 +41,7 @@ export function DaySessionList({
   const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
 
   return (
-    <section className="flex-1">
+    <section className="flex-1 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel/35">
       <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-4 py-2">
         <div className="flex min-w-0 items-baseline gap-2">
           <h2 className="shrink-0 text-[13px] font-semibold text-chalk">

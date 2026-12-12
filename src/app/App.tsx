@@ -10,6 +10,7 @@ import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
 import { BottomNav, type NavRoute } from './BottomNav';
+import { SideNav } from './SideNav';
 import { Toast, type ToastMessage } from '../components/Toast';
 
 // 初回表示（ホーム画面）以外の画面・シートを遅延読み込みして初期バンドルを軽量化
@@ -196,27 +197,38 @@ export function App() {
   const topSafeBgClass = route === 'home' || route === 'analytics' ? 'bg-panel' : 'bg-obsidian';
 
   return (
-    <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl">
+    <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl md:max-w-[640px] lg:max-w-none lg:flex-row lg:shadow-none">
       <Toast toast={toast} onDismiss={() => setToast(null)} />
 
       {showActiveFullscreen && activeSession ? (
-        <Suspense fallback={<ScreenLoadingFallback />}>
-          <ActiveSessionScreen
-            session={activeSession}
-            onMinimize={() => setActiveMinimized(true)}
-            onOpenFinish={() => setFinishSheetOpen(true)}
-            onDiscarded={() => {
-              setFinishSheetOpen(false);
-              setActiveMinimized(false);
-              setRoute('home');
-            }}
-            onNotify={notify}
-          />
-        </Suspense>
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:items-center lg:justify-center lg:bg-obsidian lg:p-4">
+          <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden lg:max-h-[900px] lg:max-w-[680px] lg:rounded-[14px] lg:border lg:border-hairline lg:shadow-2xl">
+            <Suspense fallback={<ScreenLoadingFallback />}>
+              <ActiveSessionScreen
+                session={activeSession}
+                onMinimize={() => setActiveMinimized(true)}
+                onOpenFinish={() => setFinishSheetOpen(true)}
+                onDiscarded={() => {
+                  setFinishSheetOpen(false);
+                  setActiveMinimized(false);
+                  setRoute('home');
+                }}
+                onNotify={notify}
+              />
+            </Suspense>
+          </div>
+        </div>
       ) : (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
-          <div aria-hidden="true" className={`safe-top shrink-0 ${topSafeBgClass}`} />
+        <>
+          <SideNav
+            route={route}
+            activeSession={activeSession}
+            onNavigate={handleNavigate}
+            onStartOrResume={handleStartOrResume}
+          />
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+            {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
+            <div aria-hidden="true" className={`safe-top shrink-0 lg:hidden ${topSafeBgClass}`} />
 
           {appUpdateAvailable && !appUpdateDismissed && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/15 px-3.5 py-2 text-[11px]">
@@ -302,7 +314,8 @@ export function App() {
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
           />
-        </div>
+          </div>
+        </>
       )}
 
       {startSheetOpen && (
