@@ -9,6 +9,7 @@ import {
   validateMachineCatalog,
   type CatalogMachineCategory,
 } from '../src/db/presetCatalog';
+import { sortPresetsByOrder } from '../src/db/normalize';
 
 const catalogPath = join(process.cwd(), 'public', 'presets', 'machines.json');
 const rawCatalog = JSON.parse(readFileSync(catalogPath, 'utf-8')) as unknown;
@@ -31,6 +32,7 @@ test('全サブカテゴリーに機種が存在し、大分類との対応が�
   const catalog = validateMachineCatalog(rawCatalog);
   const expectedCategories: CatalogMachineCategory[] = [
     'smart-slot',
+    'juggler',
     'normal',
     'medal-at',
     'pachinko-middle',
@@ -45,11 +47,30 @@ test('全サブカテゴリーに機種が存在し、大分類との対応が�
   }
 
   assert.equal(getCatalogCategoryGroup('smart-slot'), 'slot');
+  assert.equal(getCatalogCategoryGroup('juggler'), 'slot');
   assert.equal(getCatalogCategoryGroup('normal'), 'slot');
   assert.equal(getCatalogCategoryGroup('medal-at'), 'slot');
   assert.equal(getCatalogCategoryGroup('pachinko-middle'), 'pachinko');
   assert.equal(getCatalogCategoryGroup('pachinko-light'), 'pachinko');
   assert.equal(getCatalogCategoryGroup('pachinko-ama'), 'pachinko');
+
+  const jugglers = catalog.machines.filter((m) => m.category === 'juggler');
+  assert.ok(jugglers.length >= 10, `Expected >= 10 jugglers, got ${jugglers.length}`);
+  assert.ok(catalog.machines.some((m) => m.catalogId === 'twin-angel-2'));
+  assert.ok(catalog.machines.some((m) => m.catalogId === 'assault-lily'));
+
+  // 初当り系は履歴タブ管理のためカウンターボタンに含めない
+  for (const m of catalog.machines) {
+    for (const d of m.counterDefs) {
+      assert.ok(!/初当り/.test(d.label), `Unexpected first-hit counter in ${m.catalogId}: ${d.label}`);
+    }
+  }
+
+  // カバネリ海門決戦は「カバネチャンス目」（美馬ではない）
+  const kaimon = catalog.machines.find((m) => m.catalogId === 'kabaneri-kaimon');
+  assert.ok(kaimon);
+  assert.ok(kaimon.counterDefs.some((d) => d.label.includes('カバネチャンス目')));
+  assert.ok(kaimon.counterDefs.every((d) => !d.label.includes('美馬')));
 });
 
 test('2段階カテゴリー＋キーワード検索のフィルタリングが正しく動作すること', () => {
@@ -73,4 +94,19 @@ test('2段階カテゴリー＋キーワード検索のフィルタリングが�
   const toaruSlot = filterCatalogMachines(catalog.machines, 'とある', 'slot', 'all');
   assert.ok(toaruSlot.some((m) => m.catalogId === 'toaru-index-2'));
   assert.ok(toaruSlot.every((m) => getCatalogCategoryGroup(m.category) === 'slot'));
+});
+
+test('sortPresetsByOrder が任意順（sortOrder）を優先し未設定項目は更新日降順になること', () => {
+  const items = [
+    { id: 'unranked-old', updatedAt: 100 },
+    { id: 'rank-2', sortOrder: 2, updatedAt: 50 },
+    { id: 'unranked-new', updatedAt: 300 },
+    { id: 'rank-0', sortOrder: 0, updatedAt: 10 },
+    { id: 'rank-1', sortOrder: 1, updatedAt: 20 },
+  ];
+  const sorted = sortPresetsByOrder(items);
+  assert.deepEqual(
+    sorted.map((x) => x.id),
+    ['rank-0', 'rank-1', 'rank-2', 'unranked-new', 'unranked-old']
+  );
 });

@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpDown,
   BookOpen,
   Check,
   ChevronDown,
@@ -22,6 +23,7 @@ import {
   deleteHallPreset,
   deleteMachinePreset,
   deleteMemberPreset,
+  reorderPresets,
   updateHallPreset,
   updateMachinePreset,
   updateMemberPreset,
@@ -29,11 +31,16 @@ import {
 import type {
   CounterItemKind,
   HallPreset,
+  MachineCategory,
   MachineCounterDef,
   MachinePreset,
   MemberPreset,
 } from '../../db/types';
-import { normalizeCompareKey, normalizeExchangeRateFields } from '../../db/normalize';
+import {
+  normalizeCompareKey,
+  normalizeExchangeRateFields,
+  sortPresetsByOrder,
+} from '../../db/normalize';
 import {
   CATALOG_GROUP_OPTIONS,
   CATALOG_SUBCATEGORY_OPTIONS,
@@ -74,13 +81,20 @@ const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
 };
 
 export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
-  const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
-  const machines =
-    useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
-  const members =
-    useLiveQuery(() => db.members.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
+  const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
+  const rawMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
+
+  const halls = sortPresetsByOrder(rawHalls);
+  const machines = sortPresetsByOrder(rawMachines);
+  const members = sortPresetsByOrder(rawMembers);
 
   const [tab, setTab] = useState<PresetTab>('halls');
+  const [reorderMode, setReorderMode] = useState(false);
+  const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | CatalogMachineGroup>('all');
+  const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
+    'all'
+  );
 
   // 店舗フォーム
   const [hallSheetOpen, setHallSheetOpen] = useState(false);
@@ -94,6 +108,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [machineSheetOpen, setMachineSheetOpen] = useState(false);
   const [editingMachine, setEditingMachine] = useState<MachinePreset | null>(null);
   const [machineName, setMachineName] = useState('');
+  const [machineCategory, setMachineCategory] = useState<MachineCategory | ''>('');
   const [machineMemo, setMachineMemo] = useState('');
   const [counterDefs, setCounterDefs] = useState<MachineCounterDef[]>([]);
   const [expandedDefId, setExpandedDefId] = useState<string | null>(null);
@@ -187,6 +202,15 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const openCreateMachine = () => {
     setEditingMachine(null);
     setMachineName('');
+    setMachineCategory(
+      machineFilterCategory !== 'all'
+        ? machineFilterCategory
+        : machineFilterGroup === 'pachinko'
+          ? 'pachinko-middle'
+          : machineFilterGroup === 'slot'
+            ? 'smart-slot'
+            : ''
+    );
     setMachineMemo('');
     setCounterDefs([]);
     setManualIconIds(new Set());
@@ -199,6 +223,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const openEditMachine = (machine: MachinePreset) => {
     setEditingMachine(machine);
     setMachineName(machine.name);
+    setMachineCategory(machine.category ?? '');
     setMachineMemo(machine.memo);
     const defs = (machine.counterDefs ?? []).map((d) => ({ ...d }));
     setCounterDefs(defs);
@@ -207,6 +232,40 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setExpandedDefId(null);
     setConfirmDeleteMachineId(null);
     setMachineSheetOpen(true);
+  };
+
+  const filteredMachines = machines.filter((m) => {
+    if (machineFilterGroup === 'all') return true;
+    if (!m.category) return false;
+    if (getCatalogCategoryGroup(m.category) !== machineFilterGroup) return false;
+    if (machineFilterCategory !== 'all' && m.category !== machineFilterCategory) return false;
+    return true;
+  });
+  const mySlotMachineCount = machines.filter(
+    (m) => m.category && getCatalogCategoryGroup(m.category) === 'slot'
+  ).length;
+  const myPachinkoMachineCount = machines.filter(
+    (m) => m.category && getCatalogCategoryGroup(m.category) === 'pachinko'
+  ).length;
+
+  const handleMovePreset = async (
+    entity: 'halls' | 'machines' | 'members',
+    visibleIds: string[],
+    allIds: string[],
+    visibleIndex: number,
+    delta: -1 | 1
+  ) => {
+    const targetVisibleIndex = visibleIndex + delta;
+    if (targetVisibleIndex < 0 || targetVisibleIndex >= visibleIds.length) return;
+    const idA = visibleIds[visibleIndex];
+    const idB = visibleIds[targetVisibleIndex];
+    const idxA = allIds.indexOf(idA);
+    const idxB = allIds.indexOf(idB);
+    if (idxA < 0 || idxB < 0) return;
+    const next = [...allIds];
+    next[idxA] = idB;
+    next[idxB] = idA;
+    await reorderPresets(entity, next);
   };
 
   const registeredMachineKeys = new Set(machines.map((m) => normalizeCompareKey(m.name)));
@@ -243,6 +302,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
       const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
       await createMachinePreset({
         name: entry.name,
+        category: entry.category,
         memo: entry.memo,
         counterDefs: defs,
       });
@@ -258,6 +318,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
     setEditingMachine(null);
     setMachineName(entry.name);
+    setMachineCategory(entry.category);
     setMachineMemo(entry.memo);
     setCounterDefs(defs);
     setManualIconIds(new Set(defs.filter((d) => Boolean(d.icon)).map((d) => d.id)));
@@ -363,6 +424,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     if (editingMachine) {
       await updateMachinePreset(editingMachine.id, {
         name: trimmed,
+        category: machineCategory || null,
         memo: machineMemo,
         counterDefs: cleanedDefs,
       });
@@ -370,6 +432,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     } else {
       await createMachinePreset({
         name: trimmed,
+        category: machineCategory || undefined,
         memo: machineMemo,
         counterDefs: cleanedDefs,
       });
@@ -441,27 +504,48 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               店舗・機種・ノリ打ちメンバーを管理
             </p>
           </div>
-          <button
-            type="button"
-            onClick={
-              tab === 'halls'
-                ? openCreateHall
-                : tab === 'machines'
-                  ? openCreateMachine
-                  : openCreateMember
-            }
-            className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-          >
-            <Plus className="h-4 w-4" />
-            {tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '機種を追加' : 'メンバー追加'}
-          </button>
+          <div className="flex items-center gap-2">
+            {((tab === 'halls' && halls.length > 1) ||
+              (tab === 'machines' && filteredMachines.length > 1) ||
+              (tab === 'members' && members.length > 1)) && (
+              <button
+                type="button"
+                onClick={() => setReorderMode((v) => !v)}
+                className={`flex h-10 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors ${
+                  reorderMode
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                <ArrowUpDown className="h-3.5 w-3.5" />
+                <span>{reorderMode ? '完了' : '並替'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={
+                tab === 'halls'
+                  ? openCreateHall
+                  : tab === 'machines'
+                    ? openCreateMachine
+                    : openCreateMember
+              }
+              className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
+            >
+              <Plus className="h-4 w-4" />
+              {tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '機種を追加' : 'メンバー追加'}
+            </button>
+          </div>
         </div>
 
         <div className="border-t border-hairline">
           <div className="mx-auto grid w-full max-w-[1040px] grid-cols-3 lg:px-6">
           <button
             type="button"
-            onClick={() => setTab('halls')}
+            onClick={() => {
+              setTab('halls');
+              setReorderMode(false);
+            }}
             className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
               tab === 'halls'
                 ? 'border-b-2 border-brass text-chalk'
@@ -473,7 +557,10 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           </button>
           <button
             type="button"
-            onClick={() => setTab('machines')}
+            onClick={() => {
+              setTab('machines');
+              setReorderMode(false);
+            }}
             className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
               tab === 'machines'
                 ? 'border-b-2 border-brass text-chalk'
@@ -485,7 +572,10 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           </button>
           <button
             type="button"
-            onClick={() => setTab('members')}
+            onClick={() => {
+              setTab('members');
+              setReorderMode(false);
+            }}
             className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
               tab === 'members'
                 ? 'border-b-2 border-brass text-chalk'
@@ -518,15 +608,15 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
             </div>
           ) : (
             <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
-              {halls.map((hall) => (
+              {halls.map((hall, idx) => (
                 <li
                   key={hall.id}
-                  className="bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                  className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
                 >
                   <button
                     type="button"
                     onClick={() => openEditHall(hall)}
-                    className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
@@ -547,15 +637,53 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                         </p>
                       )}
                     </div>
-                    <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                    {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
                   </button>
+                  {reorderMode && (
+                    <div className="flex shrink-0 items-center gap-1 pr-3">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() =>
+                          void handleMovePreset(
+                            'halls',
+                            halls.map((h) => h.id),
+                            halls.map((h) => h.id),
+                            idx,
+                            -1
+                          )
+                        }
+                        aria-label="上へ移動"
+                        className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                      >
+                        <ArrowUp className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === halls.length - 1}
+                        onClick={() =>
+                          void handleMovePreset(
+                            'halls',
+                            halls.map((h) => h.id),
+                            halls.map((h) => h.id),
+                            idx,
+                            1
+                          )
+                        }
+                        aria-label="下へ移動"
+                        className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                      >
+                        <ArrowDown className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           )
         ) : tab === 'machines' ? (
           <div className="lg:space-y-4">
-            <div className="border-b border-hairline bg-panel/60 px-4 py-3 lg:rounded-[10px] lg:border lg:bg-panel/80">
+            <div className="space-y-2.5 border-b border-hairline bg-panel/60 px-4 py-3 lg:rounded-[10px] lg:border lg:bg-panel/80">
               <button
                 type="button"
                 onClick={() => void openCatalogSheet()}
@@ -576,6 +704,73 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                   開く
                 </span>
               </button>
+
+              {machines.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+                    {CATALOG_GROUP_OPTIONS.map((opt) => {
+                      const count =
+                        opt.id === 'all'
+                          ? machines.length
+                          : opt.id === 'slot'
+                            ? mySlotMachineCount
+                            : myPachinkoMachineCount;
+                      const active = machineFilterGroup === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => {
+                            setMachineFilterGroup(opt.id);
+                            setMachineFilterCategory('all');
+                          }}
+                          className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                            active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                          }`}
+                        >
+                          <span>{opt.label}</span>
+                          <span
+                            className={`font-num text-[10px] ${
+                              active ? 'text-on-brass/80' : 'text-pewter/70'
+                            }`}
+                          >
+                            {count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {machineFilterGroup !== 'all' && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
+                        const subCount =
+                          sub.id === 'all'
+                            ? machineFilterGroup === 'slot'
+                              ? mySlotMachineCount
+                              : myPachinkoMachineCount
+                            : machines.filter((m) => m.category === sub.id).length;
+                        const active = machineFilterCategory === sub.id;
+                        return (
+                          <button
+                            key={sub.id}
+                            type="button"
+                            onClick={() => setMachineFilterCategory(sub.id)}
+                            className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                              active
+                                ? 'border-brass bg-brass/15 text-brass'
+                                : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                            }`}
+                          >
+                            <span>{sub.label}</span>
+                            <span className="font-num text-[10px] opacity-75">{subCount}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {machines.length === 0 ? (
@@ -592,25 +787,40 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                   手動で機種を登録
                 </button>
               </div>
+            ) : filteredMachines.length === 0 ? (
+              <div className="px-4 py-10 text-center text-[13px] text-pewter">
+                このカテゴリーに登録済みの機種はありません
+              </div>
             ) : (
               <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
-                {machines.map((machine) => {
+                {filteredMachines.map((machine, idx) => {
                   const defCount = machine.counterDefs?.length ?? 0;
                   return (
                     <li
                       key={machine.id}
-                      className="bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                      className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
                     >
                       <button
                         type="button"
                         onClick={() => openEditMachine(machine)}
-                        className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
+                        className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-[15px] font-medium leading-snug text-chalk">
                               {machine.name}
                             </span>
+                            {machine.category && (
+                              <span
+                                className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
+                                  getCatalogCategoryGroup(machine.category) === 'pachinko'
+                                    ? 'border-jade/35 bg-jade/10 text-jade'
+                                    : 'border-hairline bg-panel text-pewter'
+                                }`}
+                              >
+                                {getCatalogCategoryLabel(machine.category)}
+                              </span>
+                            )}
                             {defCount > 0 && (
                               <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
                                 判別 {defCount}項目
@@ -627,8 +837,46 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                             <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
                           )}
                         </div>
-                        <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                        {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
                       </button>
+                      {reorderMode && (
+                        <div className="flex shrink-0 items-center gap-1 pr-3">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() =>
+                              void handleMovePreset(
+                                'machines',
+                                filteredMachines.map((m) => m.id),
+                                machines.map((m) => m.id),
+                                idx,
+                                -1
+                              )
+                            }
+                            aria-label="上へ移動"
+                            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === filteredMachines.length - 1}
+                            onClick={() =>
+                              void handleMovePreset(
+                                'machines',
+                                filteredMachines.map((m) => m.id),
+                                machines.map((m) => m.id),
+                                idx,
+                                1
+                              )
+                            }
+                            aria-label="下へ移動"
+                            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
                     </li>
                   );
                 })}
@@ -651,15 +899,15 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
           </div>
         ) : (
           <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
-            {members.map((member) => (
+            {members.map((member, idx) => (
               <li
                 key={member.id}
-                className="bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
               >
                 <button
                   type="button"
                   onClick={() => openEditMember(member)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[15px] font-medium text-chalk">
@@ -671,8 +919,46 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                       <p className="mt-1 text-[12px] text-pewter/50">メモなし</p>
                     )}
                   </div>
-                  <Pencil className="h-4 w-4 shrink-0 text-pewter" />
+                  {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
                 </button>
+                {reorderMode && (
+                  <div className="flex shrink-0 items-center gap-1 pr-3">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() =>
+                        void handleMovePreset(
+                          'members',
+                          members.map((m) => m.id),
+                          members.map((m) => m.id),
+                          idx,
+                          -1
+                        )
+                      }
+                      aria-label="上へ移動"
+                      className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === members.length - 1}
+                      onClick={() =>
+                        void handleMovePreset(
+                          'members',
+                          members.map((m) => m.id),
+                          members.map((m) => m.id),
+                          idx,
+                          1
+                        )
+                      }
+                      aria-label="下へ移動"
+                      className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -802,6 +1088,34 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               placeholder="例：スマスロモンキーターンV"
               className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
+
+            <div className="mt-3">
+              <label
+                htmlFor="machine-category"
+                className="block text-[12px] font-medium text-pewter"
+              >
+                カテゴリー（任意）
+              </label>
+              <select
+                id="machine-category"
+                value={machineCategory}
+                onChange={(e) => setMachineCategory(e.target.value as MachineCategory | '')}
+                className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
+              >
+                <option value="">未分類</option>
+                <optgroup label="スロット">
+                  <option value="smart-slot">スマスロ</option>
+                  <option value="juggler">ジャグラー</option>
+                  <option value="normal">Aタイプ・BT</option>
+                  <option value="medal-at">メダルAT</option>
+                </optgroup>
+                <optgroup label="パチンコ">
+                  <option value="pachinko-middle">ミドル・LT</option>
+                  <option value="pachinko-light">ライトミドル</option>
+                  <option value="pachinko-ama">甘デジ・遊パチ</option>
+                </optgroup>
+              </select>
+            </div>
             <div className="mt-2.5">
               <div className="text-[11px] font-medium text-pewter">
                 定番テンプレートから判別項目を挿入（1タップ）

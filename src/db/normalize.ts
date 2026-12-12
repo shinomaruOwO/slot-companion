@@ -223,6 +223,21 @@ export function normalizeExchangeRateFields(input: {
   };
 }
 
+export function sortPresetsByOrder<T extends { sortOrder?: number; updatedAt: number }>(
+  items: readonly T[]
+): T[] {
+  return [...items].sort((a, b) => {
+    const aHas = typeof a.sortOrder === 'number' && Number.isFinite(a.sortOrder);
+    const bHas = typeof b.sortOrder === 'number' && Number.isFinite(b.sortOrder);
+    if (aHas && bHas && a.sortOrder !== b.sortOrder) {
+      return (a.sortOrder as number) - (b.sortOrder as number);
+    }
+    if (aHas && !bHas) return -1;
+    if (!aHas && bHas) return 1;
+    return b.updatedAt - a.updatedAt;
+  });
+}
+
 export function buildHallSnapshotFromPreset(hall: HallPreset): HallSnapshot {
   const rate = normalizeExchangeRateFields(hall);
   return {
@@ -388,6 +403,8 @@ export function normalizeBackupPayload(
     }
 
     const existingTargetRecord = group.find((g) => g.id === targetId);
+    const mergedHallSortOrder =
+      sorted.find((item) => typeof item.sortOrder === 'number')?.sortOrder;
     const candidateHall: HallPreset = {
       id: targetId,
       name: canonicalName,
@@ -396,6 +413,7 @@ export function normalizeBackupPayload(
       exchangeMedals: mergedRate.exchangeMedals,
       exchangeRateLabel: mergedRate.exchangeRateLabel,
       replayMemo: mergedMemo,
+      ...(mergedHallSortOrder !== undefined ? { sortOrder: mergedHallSortOrder } : {}),
       createdAt: earliestCreatedAt,
       updatedAt: maxUpdatedAt,
     };
@@ -408,7 +426,8 @@ export function normalizeBackupPayload(
       existingTargetRecord.loanMedals === candidateHall.loanMedals &&
       existingTargetRecord.exchangeMedals === candidateHall.exchangeMedals &&
       existingTargetRecord.exchangeRateLabel === candidateHall.exchangeRateLabel &&
-      existingTargetRecord.replayMemo === candidateHall.replayMemo;
+      existingTargetRecord.replayMemo === candidateHall.replayMemo &&
+      existingTargetRecord.sortOrder === candidateHall.sortOrder;
 
     if (!isSameAsExisting) {
       candidateHall.updatedAt = Math.max(nowMs, maxUpdatedAt + 1);
@@ -472,11 +491,16 @@ export function normalizeBackupPayload(
     }
 
     const existingTargetRecord = group.find((g) => g.id === targetId);
+    const mergedCategory = sorted.find((item) => Boolean(item.category))?.category;
+    const mergedMachineSortOrder =
+      sorted.find((item) => typeof item.sortOrder === 'number')?.sortOrder;
     const candidateMachine: MachinePreset = {
       id: targetId,
       name: canonicalName,
+      ...(mergedCategory ? { category: mergedCategory } : {}),
       memo: mergedMemo,
       counterDefs: mergedDefs,
+      ...(mergedMachineSortOrder !== undefined ? { sortOrder: mergedMachineSortOrder } : {}),
       createdAt: earliestCreatedAt,
       updatedAt: maxUpdatedAt,
     };

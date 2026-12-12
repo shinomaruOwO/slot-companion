@@ -2,16 +2,22 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus } from 'lucide-react';
 import { db } from '../../db/database';
-import { buildHallSnapshotFromPreset } from '../../db/normalize';
+import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
+import {
+  CATALOG_GROUP_OPTIONS,
+  getCatalogCategoryGroup,
+  getCatalogCategoryLabel,
+  type CatalogMachineGroup,
+} from '../../db/presetCatalog';
 import { createHallPreset, createMachinePreset, startNewSession } from '../../db/repositories';
-import type { SessionRecord } from '../../db/types';
+import type { MachineCategory, MachinePreset, SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import {
   ExchangeRateSelector,
   parseMedalInputText,
   type ExchangeRateDraft,
 } from '../../components/ExchangeRateSelector';
-import { buildMachineSuggestions, toDateKey } from './calculations';
+import { toDateKey } from './calculations';
 
 interface StartSessionSheetProps {
   open: boolean;
@@ -28,6 +34,23 @@ const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
   exchangeText: '',
 };
 
+const MACHINE_GROUP_ORDER: readonly (MachineCategory | 'uncategorized')[] = [
+  'smart-slot',
+  'juggler',
+  'normal',
+  'medal-at',
+  'pachinko-middle',
+  'pachinko-light',
+  'pachinko-ama',
+  'uncategorized',
+];
+
+function getMachineOptgroupLabel(key: MachineCategory | 'uncategorized'): string {
+  if (key === 'uncategorized') return '未分類';
+  const groupPrefix = getCatalogCategoryGroup(key) === 'pachinko' ? 'パチンコ：' : 'スロット：';
+  return `${groupPrefix}${getCatalogCategoryLabel(key)}`;
+}
+
 export function StartSessionSheet({
   open,
   onClose,
@@ -36,10 +59,12 @@ export function StartSessionSheet({
   onStarted,
   onNotify,
 }: StartSessionSheetProps) {
-  const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
-  const machines =
-    useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
+  const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
+
+  const halls = useMemo(() => sortPresetsByOrder(rawHalls), [rawHalls]);
+  const machines = useMemo(() => sortPresetsByOrder(rawMachines), [rawMachines]);
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
   const [creatingHall, setCreatingHall] = useState(false);
@@ -47,9 +72,13 @@ export function StartSessionSheet({
   const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
   const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
 
-  const [machineName, setMachineName] = useState('');
+  const [machineGroupFilter, setMachineGroupFilter] = useState<'all' | CatalogMachineGroup>('all');
+  const [selectedMachineChoice, setSelectedMachineChoice] = useState<string>('');
+  const [manualMachineName, setManualMachineName] = useState('');
+  const [manualMachineCategory, setManualMachineCategory] = useState<MachineCategory | ''>('');
   const [creatingMachine, setCreatingMachine] = useState(false);
   const [newMachineName, setNewMachineName] = useState('');
+  const [newMachineCategory, setNewMachineCategory] = useState<MachineCategory | ''>('');
   const [newMachineMemo, setNewMachineMemo] = useState('');
   const [saveUnregisteredMachine, setSaveUnregisteredMachine] = useState(false);
 
@@ -82,30 +111,58 @@ export function StartSessionSheet({
     setSelectedHallId(defaultHallId);
     setCreatingHall(false);
     setCreatingMachine(false);
-    setMachineName('');
+    setMachineGroupFilter('all');
+    setSelectedMachineChoice('');
+    setManualMachineName('');
+    setManualMachineCategory('');
     setNewMachineName('');
+    setNewMachineCategory('');
     setNewMachineMemo('');
     setSaveUnregisteredMachine(false);
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
 
-  const suggestions = useMemo(
-    () => buildMachineSuggestions(allSessions, machines),
-    [allSessions, machines]
-  );
-  const filteredSuggestions = useMemo(() => {
-    const q = machineName.trim().toLowerCase();
-    if (!q) return suggestions.slice(0, 14);
-    return suggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 14);
-  }, [suggestions, machineName]);
+  const filteredMachines = useMemo(() => {
+    if (machineGroupFilter === 'all') return machines;
+    return machines.filter(
+      (m) => m.category && getCatalogCategoryGroup(m.category) === machineGroupFilter
+    );
+  }, [machines, machineGroupFilter]);
+
+  const groupedMachines = useMemo(() => {
+    const map = new Map<MachineCategory | 'uncategorized', MachinePreset[]>();
+    for (const m of filteredMachines) {
+      const key: MachineCategory | 'uncategorized' = m.category ?? 'uncategorized';
+      const list = map.get(key);
+      if (list) list.push(m);
+      else map.set(key, [m]);
+    }
+    return MACHINE_GROUP_ORDER.filter((k) => (map.get(k)?.length ?? 0) > 0).map((k) => ({
+      key: k,
+      label: getMachineOptgroupLabel(k),
+      items: map.get(k)!,
+    }));
+  }, [filteredMachines]);
+
+  const selectedMachinePreset = useMemo(() => {
+    if (!selectedMachineChoice.startsWith('preset:')) return null;
+    const id = selectedMachineChoice.slice('preset:'.length);
+    return machines.find((m) => m.id === id) ?? null;
+  }, [selectedMachineChoice, machines]);
 
   const presetNameSet = useMemo(
     () => new Set(machines.map((m) => m.name.trim().toLowerCase())),
     [machines]
   );
+  const isManualOther = selectedMachineChoice === 'other';
+  const resolvedMachineName = isManualOther
+    ? manualMachineName.trim()
+    : (selectedMachinePreset?.name ?? '');
   const isUnregisteredMachine =
-    machineName.trim().length > 0 && !presetNameSet.has(machineName.trim().toLowerCase());
+    isManualOther &&
+    manualMachineName.trim().length > 0 &&
+    !presetNameSet.has(manualMachineName.trim().toLowerCase());
 
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? null,
@@ -143,28 +200,36 @@ export function StartSessionSheet({
       onNotify('機種名を入力してください', 'error');
       return;
     }
-    if (presetNameSet.has(trimmed.toLowerCase())) {
-      setMachineName(trimmed);
+    const existing = machines.find((m) => m.name.trim().toLowerCase() === trimmed.toLowerCase());
+    if (existing) {
+      setMachineGroupFilter('all');
+      setSelectedMachineChoice(`preset:${existing.id}`);
       setCreatingMachine(false);
-      onNotify(`「${trimmed}」は登録済みのため選択しました`);
+      onNotify(`「${existing.name}」は登録済みのため選択しました`);
       return;
     }
     const created = await createMachinePreset({
       name: trimmed,
+      category: newMachineCategory || undefined,
       memo: newMachineMemo,
       counterDefs: [],
     });
-    setMachineName(created.name);
+    setMachineGroupFilter('all');
+    setSelectedMachineChoice(`preset:${created.id}`);
     setCreatingMachine(false);
     setNewMachineName('');
+    setNewMachineCategory('');
     setNewMachineMemo('');
     onNotify(`「${created.name}」を機種プリセットに追加しました`);
   };
 
   const handleStart = async () => {
-    const trimmedMachine = machineName.trim();
+    const trimmedMachine = resolvedMachineName.trim();
     if (!trimmedMachine) {
-      onNotify('機種名を入力してください', 'error');
+      onNotify(
+        isManualOther ? '機種名を入力してください' : '機種を選択してください',
+        'error'
+      );
       return;
     }
     setSubmitting(true);
@@ -172,6 +237,7 @@ export function StartSessionSheet({
       if (saveUnregisteredMachine && isUnregisteredMachine) {
         await createMachinePreset({
           name: trimmedMachine,
+          category: manualMachineCategory || undefined,
           memo: '',
           counterDefs: [],
         });
@@ -195,7 +261,8 @@ export function StartSessionSheet({
         playStyle: 'solo',
         dateKey: targetDateKey,
       });
-      setMachineName('');
+      setSelectedMachineChoice('');
+      setManualMachineName('');
       onStarted(session);
     } finally {
       setSubmitting(false);
@@ -308,19 +375,19 @@ export function StartSessionSheet({
           )}
         </div>
 
-        {/* 機種名 ＋ その場でプリセット登録 */}
+        {/* 機種選択（カテゴリー別グループ＋その他手動入力） */}
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="start-machine" className="text-[13px] font-medium text-pewter">
-              機種名
+            <label htmlFor="start-machine-select" className="text-[13px] font-medium text-pewter">
+              機種
             </label>
             <button
               type="button"
               onClick={() => {
                 setCreatingMachine((v) => {
                   const next = !v;
-                  if (next && !newMachineName && machineName.trim()) {
-                    setNewMachineName(machineName.trim());
+                  if (next && !newMachineName && manualMachineName.trim()) {
+                    setNewMachineName(manualMachineName.trim());
                   }
                   return next;
                 });
@@ -328,54 +395,120 @@ export function StartSessionSheet({
               className="flex items-center gap-1 text-[12px] font-medium text-brass"
             >
               <Plus className="h-3.5 w-3.5" />
-              {creatingMachine ? '候補から選ぶ' : '新規機種を登録'}
+              {creatingMachine ? '一覧から選ぶ' : '新規機種を登録'}
             </button>
           </div>
 
           {!creatingMachine ? (
             <>
-              <input
-                id="start-machine"
-                type="text"
-                value={machineName}
-                onChange={(e) => setMachineName(e.target.value)}
-                placeholder="下の候補から選ぶか、機種名を入力"
-                className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-
-              {isUnregisteredMachine && (
-                <label className="mt-2 flex items-center gap-2 rounded-[6px] border border-brass/30 bg-brass/10 px-3 py-2 text-[12px] text-chalk">
-                  <input
-                    type="checkbox"
-                    checked={saveUnregisteredMachine}
-                    onChange={(e) => setSaveUnregisteredMachine(e.target.checked)}
-                    className="h-4 w-4 accent-[var(--color-brass)]"
-                  />
-                  <span>「{machineName.trim()}」を機種プリセットにも保存する</span>
-                </label>
-              )}
-
-              {filteredSuggestions.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {filteredSuggestions.map((name) => {
-                    const selected = machineName.trim() === name;
-                    const isPreset = presetNameSet.has(name.trim().toLowerCase());
+              {machines.length > 0 && (
+                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+                  {CATALOG_GROUP_OPTIONS.map((opt) => {
+                    const active = machineGroupFilter === opt.id;
                     return (
                       <button
-                        key={name}
+                        key={opt.id}
                         type="button"
-                        onClick={() => setMachineName(name)}
-                        className={`rounded-[6px] border px-2.5 py-1.5 text-[12px] ${
-                          selected
-                            ? 'border-brass bg-brass/15 font-medium text-brass'
-                            : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
+                        onClick={() => {
+                          setMachineGroupFilter(opt.id);
+                          if (
+                            selectedMachinePreset &&
+                            opt.id !== 'all' &&
+                            (!selectedMachinePreset.category ||
+                              getCatalogCategoryGroup(selectedMachinePreset.category) !== opt.id)
+                          ) {
+                            setSelectedMachineChoice('');
+                          }
+                        }}
+                        className={`h-7 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                          active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
                         }`}
                       >
-                        {isPreset && <span className="mr-1 text-brass">★</span>}
-                        {name}
+                        {opt.label}
                       </button>
                     );
                   })}
+                </div>
+              )}
+
+              <select
+                id="start-machine-select"
+                value={selectedMachineChoice}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSelectedMachineChoice(val);
+                  if (val !== 'other') {
+                    setSaveUnregisteredMachine(false);
+                  }
+                }}
+                className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
+              >
+                <option value="">以下から機種を選択</option>
+                {groupedMachines.map((group) => (
+                  <optgroup key={group.key} label={group.label}>
+                    {group.items.map((m) => (
+                      <option key={m.id} value={`preset:${m.id}`}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+                <option value="other">その他（手動で入力）</option>
+              </select>
+
+              {selectedMachinePreset && selectedMachinePreset.memo && (
+                <div className="mt-2 rounded-[6px] border border-hairline bg-obsidian px-3 py-2 text-[12px] text-pewter">
+                  {selectedMachinePreset.memo}
+                </div>
+              )}
+
+              {isManualOther && (
+                <div className="mt-2.5 space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+                  <input
+                    id="start-machine-manual"
+                    type="text"
+                    value={manualMachineName}
+                    onChange={(e) => setManualMachineName(e.target.value)}
+                    placeholder="機種名を入力（例：スマスロ リコリス・リコイル）"
+                    className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                  />
+
+                  {isUnregisteredMachine && (
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-2 rounded-[6px] border border-brass/30 bg-brass/10 px-3 py-2 text-[12px] text-chalk">
+                        <input
+                          type="checkbox"
+                          checked={saveUnregisteredMachine}
+                          onChange={(e) => setSaveUnregisteredMachine(e.target.checked)}
+                          className="h-4 w-4 accent-[var(--color-brass)]"
+                        />
+                        <span>「{manualMachineName.trim()}」を機種プリセットにも保存する</span>
+                      </label>
+
+                      {saveUnregisteredMachine && (
+                        <select
+                          value={manualMachineCategory}
+                          onChange={(e) =>
+                            setManualMachineCategory(e.target.value as MachineCategory | '')
+                          }
+                          className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[12.5px] text-chalk focus:border-brass focus:outline-none"
+                        >
+                          <option value="">カテゴリー：未分類</option>
+                          <optgroup label="スロット">
+                            <option value="smart-slot">スマスロ</option>
+                            <option value="juggler">ジャグラー</option>
+                            <option value="normal">Aタイプ・BT</option>
+                            <option value="medal-at">メダルAT</option>
+                          </optgroup>
+                          <optgroup label="パチンコ">
+                            <option value="pachinko-middle">ミドル・LT</option>
+                            <option value="pachinko-light">ライトミドル</option>
+                            <option value="pachinko-ama">甘デジ・遊パチ</option>
+                          </optgroup>
+                        </select>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </>
@@ -388,6 +521,24 @@ export function StartSessionSheet({
                 placeholder="機種名（例：スマスロ リコリス・リコイル）"
                 className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
+              <select
+                value={newMachineCategory}
+                onChange={(e) => setNewMachineCategory(e.target.value as MachineCategory | '')}
+                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
+              >
+                <option value="">カテゴリー：未分類</option>
+                <optgroup label="スロット">
+                  <option value="smart-slot">スマスロ</option>
+                  <option value="juggler">ジャグラー</option>
+                  <option value="normal">Aタイプ・BT</option>
+                  <option value="medal-at">メダルAT</option>
+                </optgroup>
+                <optgroup label="パチンコ">
+                  <option value="pachinko-middle">ミドル・LT</option>
+                  <option value="pachinko-light">ライトミドル</option>
+                  <option value="pachinko-ama">甘デジ・遊パチ</option>
+                </optgroup>
+              </select>
               <textarea
                 rows={2}
                 value={newMachineMemo}

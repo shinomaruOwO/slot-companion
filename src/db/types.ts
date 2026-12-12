@@ -11,6 +11,7 @@ export interface HallPreset {
   exchangeMedals?: number | null; // 1,000円あたりの回収・交換枚数（例: 52, 46）
   exchangeRateLabel: string;
   replayMemo: string;
+  sortOrder?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -53,11 +54,22 @@ export interface MachineCounterDef {
   referenceText: string; // 参考解析値メモ（スマホから自由に書き換え可能）
 }
 
+export type MachineCategory =
+  | 'smart-slot'
+  | 'juggler'
+  | 'normal'
+  | 'medal-at'
+  | 'pachinko-middle'
+  | 'pachinko-light'
+  | 'pachinko-ama';
+
 export interface MachinePreset {
   id: string;
   name: string;
+  category?: MachineCategory;
   memo: string;
   counterDefs?: MachineCounterDef[];
+  sortOrder?: number;
   createdAt: number;
   updatedAt: number;
 }
@@ -66,6 +78,7 @@ export interface MemberPreset {
   id: string;
   name: string;
   memo: string;
+  sortOrder?: number;
   createdAt: number;
   updatedAt: number;
 }

@@ -20,6 +20,7 @@ import type {
   GroupSettlement,
   HallPreset,
   HallSnapshot,
+  MachineCategory,
   MachineCounterDef,
   MachinePreset,
   MemberPreset,
@@ -180,6 +181,7 @@ export async function updateHallPreset(
         exchangeMedals: rate.exchangeMedals,
         exchangeRateLabel: rate.exchangeRateLabel,
         replayMemo: input.replayMemo.trim(),
+        ...(prev?.sortOrder !== undefined ? { sortOrder: prev.sortOrder } : {}),
         createdAt: prev?.createdAt ?? now,
         updatedAt: now,
       };
@@ -219,6 +221,7 @@ export async function deleteHallPreset(id: string): Promise<void> {
 
 export async function createMachinePreset(input: {
   name: string;
+  category?: MachineCategory;
   memo?: string;
   counterDefs?: MachineCounterDef[];
 }): Promise<MachinePreset> {
@@ -233,9 +236,11 @@ export async function createMachinePreset(input: {
     );
     if (matched) {
       const mergedDefs = mergeCounterDefLists(matched.counterDefs ?? [], input.counterDefs ?? []);
+      const nextCategory = input.category ?? matched.category;
       const updated: MachinePreset = {
         ...matched,
         name: canonicalName,
+        ...(nextCategory ? { category: nextCategory } : {}),
         memo: (input.memo ?? '').trim() || matched.memo,
         counterDefs: mergedDefs,
         updatedAt: now,
@@ -263,6 +268,7 @@ export async function createMachinePreset(input: {
     const machine: MachinePreset = {
       id: newId,
       name: canonicalName,
+      ...(input.category ? { category: input.category } : {}),
       memo: (input.memo ?? '').trim(),
       counterDefs: initialDefs,
       createdAt: now,
@@ -292,6 +298,7 @@ export async function updateMachinePreset(
   id: string,
   input: {
     name: string;
+    category?: MachineCategory | null;
     memo?: string;
     counterDefs?: MachineCounterDef[];
   }
@@ -309,15 +316,24 @@ export async function updateMachinePreset(
       (m) => m.id !== id && normalizeCompareKey(canonicalizeMachineName(m.name)) === compareKey
     );
 
+    const resolvedCategory =
+      input.category === null
+        ? undefined
+        : input.category !== undefined
+          ? input.category
+          : prev?.category;
+
     let targetMachine: MachinePreset;
     if (otherSameName) {
       const mergedDefs = mergeCounterDefLists(
         input.counterDefs ?? prev?.counterDefs ?? [],
         otherSameName.counterDefs ?? []
       );
+      const mergedCat = resolvedCategory ?? otherSameName.category;
       targetMachine = {
         ...otherSameName,
         name: canonicalName,
+        ...(mergedCat ? { category: mergedCat } : {}),
         memo: (input.memo ?? '').trim() || otherSameName.memo,
         counterDefs: mergedDefs,
         updatedAt: now,
@@ -329,8 +345,10 @@ export async function updateMachinePreset(
       targetMachine = {
         id,
         name: canonicalName,
+        ...(resolvedCategory ? { category: resolvedCategory } : {}),
         memo: (input.memo ?? '').trim(),
         counterDefs: input.counterDefs !== undefined ? input.counterDefs : prev?.counterDefs,
+        ...(prev?.sortOrder !== undefined ? { sortOrder: prev.sortOrder } : {}),
         createdAt: prev?.createdAt ?? now,
         updatedAt: now,
       };
@@ -430,6 +448,20 @@ export async function deleteMemberPreset(id: string): Promise<void> {
   const existing = await db.members.get(id);
   await db.members.delete(id);
   recordTombstone('members', id, existing?.updatedAt ?? 0);
+  scheduleAutoRepoSync();
+}
+
+export async function reorderPresets(
+  entity: 'halls' | 'machines' | 'members',
+  orderedIds: string[]
+): Promise<void> {
+  const now = Date.now();
+  const table = entity === 'halls' ? db.halls : entity === 'machines' ? db.machines : db.members;
+  await db.transaction('rw', table, async () => {
+    for (let i = 0; i < orderedIds.length; i += 1) {
+      await table.update(orderedIds[i], { sortOrder: i, updatedAt: now });
+    }
+  });
   scheduleAutoRepoSync();
 }
 

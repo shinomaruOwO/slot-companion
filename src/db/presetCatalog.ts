@@ -1,11 +1,11 @@
 import { normalizeCompareKey } from './normalize';
-import type { CounterIconId, CounterRarity, MachineCounterDef } from './types';
+import type { CounterIconId, CounterRarity, MachineCategory, MachineCounterDef } from './types';
 
 export type CatalogMachineGroup = 'slot' | 'pachinko';
 
-export type SlotCatalogCategory = 'smart-slot' | 'normal' | 'medal-at';
+export type SlotCatalogCategory = 'smart-slot' | 'juggler' | 'normal' | 'medal-at';
 export type PachinkoCatalogCategory = 'pachinko-middle' | 'pachinko-light' | 'pachinko-ama';
-export type CatalogMachineCategory = SlotCatalogCategory | PachinkoCatalogCategory;
+export type CatalogMachineCategory = MachineCategory;
 
 export const CATALOG_GROUP_OPTIONS: readonly { id: 'all' | CatalogMachineGroup; label: string }[] =
   [
@@ -21,6 +21,7 @@ export const CATALOG_SUBCATEGORY_OPTIONS: Record<
   slot: [
     { id: 'all', label: 'すべて' },
     { id: 'smart-slot', label: 'スマスロ' },
+    { id: 'juggler', label: 'ジャグラー' },
     { id: 'normal', label: 'Aタイプ・BT' },
     { id: 'medal-at', label: 'メダルAT' },
   ],
@@ -34,6 +35,7 @@ export const CATALOG_SUBCATEGORY_OPTIONS: Record<
 
 const VALID_CATEGORIES = new Set<CatalogMachineCategory>([
   'smart-slot',
+  'juggler',
   'normal',
   'medal-at',
   'pachinko-middle',
@@ -43,6 +45,7 @@ const VALID_CATEGORIES = new Set<CatalogMachineCategory>([
 
 const CATEGORY_LABELS: Record<CatalogMachineCategory, string> = {
   'smart-slot': 'スマスロ',
+  juggler: 'ジャグラー',
   normal: 'Aタイプ・BT',
   'medal-at': 'メダルAT',
   'pachinko-middle': 'ミドル・LT',
@@ -117,27 +120,29 @@ export const MACHINE_COUNTER_TEMPLATES: readonly CounterTemplateDef[] = [
     ],
   },
   {
-    id: 'first-hit-pair',
-    label: 'CZ・AT初当り',
-    description: 'CZ初当り・AT初当りの出現率カウント',
+    id: 'zone-and-cz-rate',
+    label: 'ゾーン・CZ当選率',
+    description: '規定ゾーン当選率・レア役からのCZ当選率',
     createDefs: (makeId) => [
       {
         id: makeId(),
-        label: 'CZ初当り',
-        kind: 'count',
+        label: '規定ゾーン → 当選',
+        kind: 'rate',
         icon: 'star',
         rarity: 'normal',
-        showPerGame: true,
-        referenceText: '設定1〜6のCZ初当り目安を記入',
+        denomLabel: 'ゾーン到達',
+        numerLabel: '当選',
+        referenceText: '特定G数・周期ゾーンからの当選率を記録',
       },
       {
         id: makeId(),
-        label: 'AT初当り',
-        kind: 'count',
-        icon: 'seven',
+        label: 'レア役 → CZ当選',
+        kind: 'rate',
+        icon: 'trophy',
         rarity: 'strong',
-        showPerGame: true,
-        referenceText: '設定1〜6のAT初当り目安を記入',
+        denomLabel: 'レア役',
+        numerLabel: 'CZ当選',
+        referenceText: '設定差のあるレア役からのCZ当選率を記録',
       },
     ],
   },
@@ -178,17 +183,8 @@ export const MACHINE_COUNTER_TEMPLATES: readonly CounterTemplateDef[] = [
   {
     id: 'pachinko-standard',
     label: 'パチンコ定番',
-    description: '初当り回数・RUSH/LT突入率',
+    description: 'RUSH/LT突入率・カスタム信頼度',
     createDefs: (makeId) => [
-      {
-        id: makeId(),
-        label: '初当り',
-        kind: 'count',
-        icon: 'seven',
-        rarity: 'normal',
-        showPerGame: true,
-        referenceText: '通常回転数を総G数に入力して初当り確率を確認',
-      },
       {
         id: makeId(),
         label: 'RUSH / LT突入',
@@ -198,6 +194,16 @@ export const MACHINE_COUNTER_TEMPLATES: readonly CounterTemplateDef[] = [
         denomLabel: '初当り',
         numerLabel: '突入',
         referenceText: 'RUSH・ラッキートリガー突入率メモ',
+      },
+      {
+        id: makeId(),
+        label: '先バレ / カスタム → 当選',
+        kind: 'rate',
+        icon: 'star',
+        rarity: 'normal',
+        denomLabel: '発生',
+        numerLabel: '大当り',
+        referenceText: '先バレや先読みカスタム発生時の大当り率メモ',
       },
     ],
   },
