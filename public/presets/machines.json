@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-11",
+  "version": 2,
+  "updatedAt": "2026-12-12",
   "machines": [
     {
       "catalogId": "monkey-turn-v",
@@ -276,6 +276,528 @@
       ]
     },
     {
+      "catalogId": "toaru-index-2",
+      "category": "smart-slot",
+      "name": "スマスロ とある魔術の禁書目録2",
+      "aliases": ["とある2", "禁書目録2", "インデックス2"],
+      "memo": "アイランド秋葉原・スパークルV主力。AT初当り確率とCZ当選率、異能目からの展開・終了画面示唆を軸に判別。",
+      "counterDefs": [
+        {
+          "id": "index2-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "高設定ほどCZ突入・突破が軽くなりやすい"
+        },
+        {
+          "id": "index2-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り確率と規定G数・ゾーン当選率を重視"
+        },
+        {
+          "id": "index2-direct",
+          "label": "AT直撃",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "高設定優遇のAT直撃回数メモ"
+        }
+      ]
+    },
+    {
+      "catalogId": "mahoako",
+      "category": "smart-slot",
+      "name": "L魔法少女にあこがれて",
+      "aliases": ["まほあこ", "魔法少女にあこがれて"],
+      "memo": "アイランド秋葉原・スパークルV主力。CZ・AT初当り確率とレア役からのCZ当選率、終了画面・示唆ボイスを軸に判別。",
+      "counterDefs": [
+        {
+          "id": "mahoako-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常時のCZ初当り推移を確認"
+        },
+        {
+          "id": "mahoako-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り確率と天国・浅いゾーン当選率に注目"
+        }
+      ]
+    },
+    {
+      "catalogId": "bancho-banzuke",
+      "category": "smart-slot",
+      "name": "押忍！番長番付",
+      "aliases": ["番長番付", "番長"],
+      "memo": "アイランド秋葉原主力。番長シリーズ特有のAT直撃・ボーナス初当り・レア役からの対決/CZ発展率と終了画面が判別の軸。",
+      "counterDefs": [
+        {
+          "id": "banzuke-bonus-hit",
+          "label": "ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常時からのボーナス初当り確率を確認"
+        },
+        {
+          "id": "banzuke-at-direct",
+          "label": "AT直撃",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "高設定ほど優遇されやすいAT直撃回数を記録"
+        },
+        {
+          "id": "banzuke-chance",
+          "label": "レア役 → 対決・CZ当選",
+          "kind": "rate",
+          "icon": "chance",
+          "rarity": "normal",
+          "denomLabel": "レア役",
+          "numerLabel": "当選",
+          "referenceText": "弱レア役からの発展・当選率メモ"
+        }
+      ]
+    },
+    {
+      "catalogId": "sao-ggo",
+      "category": "smart-slot",
+      "name": "L ソードアート・オンライン オルタナティブ ガンゲイル・オンライン",
+      "aliases": ["GGO", "ガンゲイルオンライン", "SAO GGO"],
+      "memo": "アイランド秋葉原・スパークルV設置。CZ初当り・AT初当りとレア役からのCZ当選率、終了画面示唆を軸に判別。",
+      "counterDefs": [
+        {
+          "id": "ggo-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "CZ初当り確率の推移を確認"
+        },
+        {
+          "id": "ggo-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り確率と上位移行率に注目"
+        }
+      ]
+    },
+    {
+      "catalogId": "valvrave-2",
+      "category": "smart-slot",
+      "name": "Lパチスロ 革命機ヴァルヴレイヴ2",
+      "aliases": ["ヴヴヴ2", "ヴァルヴレイヴ2", "VVV2"],
+      "memo": "両店舗主力。CZ初当り・ボーナス比率（革命ボーナス比率）とAT（革命RUSH）突入率、ハラキリドライブ発生率を軸に総合判断。",
+      "counterDefs": [
+        {
+          "id": "vvv2-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "高設定ほど浅い規定pt・CZ初当りが軽くなりやすい"
+        },
+        {
+          "id": "vvv2-bonus-ratio",
+          "label": "革命ボーナス比率",
+          "kind": "rate",
+          "icon": "seven",
+          "rarity": "strong",
+          "denomLabel": "ボーナス計",
+          "numerLabel": "革命BB",
+          "referenceText": "決戦ボーナスとの振り分け比率を記録"
+        },
+        {
+          "id": "vvv2-drive",
+          "label": "ハラキリドライブ",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "超革命RUSH中のドライブ発生回数メモ"
+        }
+      ]
+    },
+    {
+      "catalogId": "valvrave",
+      "category": "smart-slot",
+      "name": "パチスロ 革命機ヴァルヴレイヴ",
+      "aliases": ["ヴヴヴ", "ヴァルヴレイヴ", "VVV"],
+      "memo": "高設定ほど革命ボーナス比率優遇・超革命RUSH中のハラキリドライブ発生率が大幅アップ。終了画面・ラウンド開始画面示唆も重要。",
+      "counterDefs": [
+        {
+          "id": "vvv-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/277 〜 設定6: 約1/258（モード移行と合わせて確認）"
+        },
+        {
+          "id": "vvv-bonus-ratio",
+          "label": "革命ボーナス比率",
+          "kind": "rate",
+          "icon": "seven",
+          "rarity": "strong",
+          "denomLabel": "ボーナス計",
+          "numerLabel": "革命BB",
+          "referenceText": "目安：設定1 約55% 〜 設定6 約63%（革命BB優遇）"
+        },
+        {
+          "id": "vvv-drive",
+          "label": "ハラキリドライブ率",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "超革命継続",
+          "numerLabel": "ドライブ",
+          "referenceText": "設定6は超革命継続時のドライブ発生率が突出"
+        }
+      ]
+    },
+    {
+      "catalogId": "toloveru-darkness",
+      "category": "smart-slot",
+      "name": "L ToLOVEるダークネス",
+      "aliases": ["ToLOVEる", "とらぶる", "トラブルダークネス"],
+      "memo": "アイランド秋葉原定番主力。CZ初当り（特にきゅんきゅんバルーン・ときめきスイート）、ST初当り確率、250Gゾーン当選率、終了画面が軸。",
+      "counterDefs": [
+        {
+          "id": "toloveru-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/177.8 〜 設定6: 1/139.0"
+        },
+        {
+          "id": "toloveru-st-hit",
+          "label": "ST初当り（楽園計画）",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/355.0 〜 設定6: 1/296.0"
+        },
+        {
+          "id": "toloveru-zone-250",
+          "label": "250Gゾーン当選率",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "normal",
+          "denomLabel": "250G到達",
+          "numerLabel": "当選",
+          "referenceText": "高設定ほど250Gゾーンからの当選率が優遇"
+        }
+      ]
+    },
+    {
+      "catalogId": "bang-dream",
+      "category": "smart-slot",
+      "name": "Lバンドリ！",
+      "aliases": ["バンドリ", "Lバンドリ"],
+      "memo": "アイランド秋葉原設置。初当り（ST）確率・周期到達時の当選率・ピコアタック発生率、終了画面やスタンプ示唆を軸に判別。",
+      "counterDefs": [
+        {
+          "id": "bandori-st-hit",
+          "label": "ST初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/329.8 〜 設定6: 1/255.1"
+        },
+        {
+          "id": "bandori-cycle-hit",
+          "label": "周期到達 → 当選率",
+          "kind": "rate",
+          "icon": "star",
+          "rarity": "normal",
+          "denomLabel": "周期到達",
+          "numerLabel": "当選",
+          "referenceText": "浅い周期での当選率・黒ディスク出現に注目"
+        }
+      ]
+    },
+    {
+      "catalogId": "world-dai-star",
+      "category": "smart-slot",
+      "name": "スロット ワールドダイスター",
+      "aliases": ["ワールドダイスター", "ワルダイ"],
+      "memo": "アイランド秋葉原主力。CZ・AT初当り確率、レア役からのCZ当選率、終了画面や演出示唆を中心に判別。",
+      "counterDefs": [
+        {
+          "id": "wds-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常時のCZ初当り推移を確認"
+        },
+        {
+          "id": "wds-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り確率と終了画面示唆を重視"
+        }
+      ]
+    },
+    {
+      "catalogId": "godzilla-eva-2",
+      "category": "smart-slot",
+      "name": "Lパチスロ ゴジラ対エヴァンゲリオン 2",
+      "aliases": ["ゴジエヴァ2", "ゴジラ対エヴァ2"],
+      "memo": "アイランド秋葉原主力。ボーナス初当り・AT初当り確率と小役からのCZ/ボーナス当選率、終了画面示唆が軸。",
+      "counterDefs": [
+        {
+          "id": "gojieva2-bonus-hit",
+          "label": "ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "ボーナス初当り確率の推移を確認"
+        },
+        {
+          "id": "gojieva2-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り・直撃や上位AT突入に注目"
+        }
+      ]
+    },
+    {
+      "catalogId": "jashin-chan",
+      "category": "smart-slot",
+      "name": "L邪神ちゃんドロップキック",
+      "aliases": ["邪神ちゃん", "邪神ちゃんドロップキック"],
+      "memo": "アイランド秋葉原主力。CZ・AT初当り確率と弱レア役からの当選率、終了画面示唆を軸に判別。",
+      "counterDefs": [
+        {
+          "id": "jashin-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常時のCZ初当り推移を確認"
+        },
+        {
+          "id": "jashin-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り確率と終了画面示唆を確認"
+        }
+      ]
+    },
+    {
+      "catalogId": "kaguya-sama",
+      "category": "smart-slot",
+      "name": "パチスロ かぐや様は告らせたい",
+      "aliases": ["かぐや様", "かぐや様は告らせたい"],
+      "memo": "スパークルV主力。CZ初当り・ボーナス初当り、引き戻し当選率、BIG比率と終了画面・ミニ藤原示唆が判別の軸。",
+      "counterDefs": [
+        {
+          "id": "kaguya-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/357 〜 設定6: 1/282"
+        },
+        {
+          "id": "kaguya-bonus-hit",
+          "label": "ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/349 〜 設定6: 1/309（BB比率・引き戻しと総合判断）"
+        },
+        {
+          "id": "kaguya-hikimodoshi",
+          "label": "ボーナス後 引き戻し",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "ボナ終了",
+          "numerLabel": "引き戻し",
+          "referenceText": "100G以内の引き戻し率に設定差あり"
+        }
+      ]
+    },
+    {
+      "catalogId": "god-eater-resurrection",
+      "category": "smart-slot",
+      "name": "スマスロ ゴッドイーター リザレクション",
+      "aliases": ["ゴッドイーター", "GE", "ゴッドイーターリザレクション"],
+      "memo": "スパークルV主力。100G・300Gゾーン当選率、CZ初当り、AT初当り、ケロットトロフィーやリザルト画面ボイスが軸。",
+      "counterDefs": [
+        {
+          "id": "ge-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/351.9 〜 設定6: 1/290.3"
+        },
+        {
+          "id": "ge-zone-100",
+          "label": "100G / 300Gゾーン当選",
+          "kind": "rate",
+          "icon": "star",
+          "rarity": "normal",
+          "denomLabel": "ゾーン到達",
+          "numerLabel": "当選",
+          "referenceText": "高設定ほど100G・300Gのゾーン当選率が優遇"
+        },
+        {
+          "id": "ge-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "chance",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "アラガミ防衛戦・殲滅モードの出現率を確認"
+        }
+      ]
+    },
+    {
+      "catalogId": "otome4",
+      "category": "smart-slot",
+      "name": "L戦国乙女4 戦乱に閃く炯眼の軍師",
+      "aliases": ["戦国乙女4", "乙女4"],
+      "memo": "定番人気スマスロ。初当り（ボーナス・AT直撃）、巫女ポイントからの乙女アタック当選率、モード移行（天国ループ）と終了画面が軸。",
+      "counterDefs": [
+        {
+          "id": "otome4-bonus-hit",
+          "label": "ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/272.7 〜 設定6: 1/201.8"
+        },
+        {
+          "id": "otome4-at-direct",
+          "label": "AT直撃（強カワRUSH）",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": false,
+          "referenceText": "設定1: 1/8192 〜 設定6: 1/1700（複数回確認で高設定濃厚級）"
+        },
+        {
+          "id": "otome4-pt-attack",
+          "label": "巫女pt → 乙女アタック",
+          "kind": "rate",
+          "icon": "star",
+          "rarity": "normal",
+          "denomLabel": "pt到達",
+          "numerLabel": "当選",
+          "referenceText": "高設定ほど乙女アタック当選率が優遇"
+        }
+      ]
+    },
+    {
+      "catalogId": "kizuna2-tenzen",
+      "category": "smart-slot",
+      "name": "スマスロ バジリスク～甲賀忍法帖～絆2 天膳 BLACK EDITION",
+      "aliases": ["天膳", "バジ絆2天膳", "絆2天膳"],
+      "memo": "スパークルV定番。BC色比率（赤頭/青頭で偶奇判別）、弱チェリー確率、同色BC・弦之介BC撃破人数、BT初当りが判別の軸。",
+      "counterDefs": [
+        {
+          "id": "tenzen-weak-cherry",
+          "label": "弱チェリー",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/44.5 〜 設定6: 1/39.5"
+        },
+        {
+          "id": "tenzen-bc-hit",
+          "label": "BC初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/134.8 〜 設定6: 1/114.4"
+        },
+        {
+          "id": "tenzen-bt-hit",
+          "label": "BT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/432.2 〜 設定6: 1/295.0"
+        }
+      ]
+    },
+    {
+      "catalogId": "super-rio-ace-2",
+      "category": "smart-slot",
+      "name": "スマスロ スーパーリオエース2",
+      "aliases": ["リオエース2", "スーパーリオエース2"],
+      "memo": "スパークルV設置。CZ・AT初当り確率、レア役からのCZ当選率、終了画面・トロフィー示唆を中心に判別。",
+      "counterDefs": [
+        {
+          "id": "rio2-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常時のCZ初当り推移を確認"
+        },
+        {
+          "id": "rio2-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "AT初当り確率と終了画面示唆を確認"
+        }
+      ]
+    },
+    {
       "catalogId": "ghost-in-the-shell",
       "category": "smart-slot",
       "name": "スマスロ 攻殻機動隊",
@@ -441,6 +963,258 @@
       ]
     },
     {
+      "catalogId": "hokuto-no-ken",
+      "category": "smart-slot",
+      "name": "スマスロ北斗の拳",
+      "aliases": ["北斗の拳", "北斗", "L北斗の拳"],
+      "memo": "中段チェリー・弱スイカ確率とAT初当り、天国モード移行率、BB終了後ボイス・サミートロフィーを組み合わせて総合判別。",
+      "counterDefs": [
+        {
+          "id": "hokuto-mid-cherry",
+          "label": "中段チェリー",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/210.1 〜 設定6: 約1/190.5（A・B合算）"
+        },
+        {
+          "id": "hokuto-weak-suika",
+          "label": "弱スイカ",
+          "kind": "count",
+          "icon": "watermelon",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 約1/109.0 〜 設定6: 約1/98.3"
+        },
+        {
+          "id": "hokuto-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/383.4 / 2: 1/370.5 / 4: 1/297.8 / 5: 1/258.7 / 6: 1/235.1"
+        }
+      ]
+    },
+    {
+      "catalogId": "karakuri-circus",
+      "category": "smart-slot",
+      "name": "パチスロ からくりサーカス",
+      "aliases": ["からくりサーカス", "からくり"],
+      "memo": "小役確率は全設定共通。CZ・AT初当り確率、幕間チャンス当選率、AT終了画面や幕間チャンス中の示唆を中心に判別。",
+      "counterDefs": [
+        {
+          "id": "karakuri-cz-hit",
+          "label": "CZ初当り",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/332 〜 設定6: 1/276（高設定ほど優遇）"
+        },
+        {
+          "id": "karakuri-at-hit",
+          "label": "AT初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/564 〜 設定6: 1/441"
+        },
+        {
+          "id": "karakuri-makuai",
+          "label": "幕間チャンス突入",
+          "kind": "count",
+          "icon": "trophy",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "スイカからの幕間チャンス当選率に設定差あり"
+        }
+      ]
+    },
+    {
+      "catalogId": "my-juggler-6",
+      "category": "normal",
+      "name": "マイジャグラーVI",
+      "aliases": ["マイジャグ6", "マイジャグラー6", "ジャグラー"],
+      "memo": "アイランド秋葉原主力ノーマル。ブドウ確率と単独REG・チェリー重複REG確率の合算推移を軸に判別。",
+      "counterDefs": [
+        {
+          "id": "myjug6-grape",
+          "label": "ブドウ",
+          "kind": "count",
+          "icon": "grape",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "高設定ほどブドウ出現率が優遇（1/5.7前後が目安）"
+        },
+        {
+          "id": "myjug6-reg-solo",
+          "label": "単独REG",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定差の大きい単独REGを最優先でカウント"
+        },
+        {
+          "id": "myjug6-reg-cherry",
+          "label": "チェリー重複REG",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "単独REGと合わせてREG合算を確認"
+        }
+      ]
+    },
+    {
+      "catalogId": "my-juggler-5",
+      "category": "normal",
+      "name": "マイジャグラーV",
+      "aliases": ["マイジャグ5", "マイジャグラー5", "ジャグラー"],
+      "memo": "スパークルV定番。ブドウ確率（1/5.90〜1/5.66）と単独REG確率（1/655.4〜1/327.7）が設定判別の王道。",
+      "counterDefs": [
+        {
+          "id": "myjug5-grape",
+          "label": "ブドウ",
+          "kind": "count",
+          "icon": "grape",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/5.90 〜 設定6: 1/5.66"
+        },
+        {
+          "id": "myjug5-reg-solo",
+          "label": "単独REG",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/655.4 〜 設定6: 1/327.7（約2倍の設定差）"
+        },
+        {
+          "id": "myjug5-reg-cherry",
+          "label": "チェリー重複REG",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/1213.6 〜 設定6: 1/762.0"
+        }
+      ]
+    },
+    {
+      "catalogId": "funky-juggler-2",
+      "category": "normal",
+      "name": "ファンキージャグラー2",
+      "aliases": ["ファンキー2", "ファンキージャグラー", "ジャグラー"],
+      "memo": "スパークルV定番。BIG確率（1/266.4〜1/219.9）とREG確率（1/439.8〜1/262.1）、ブドウ確率（1/5.94〜1/5.66）で総合判別。",
+      "counterDefs": [
+        {
+          "id": "funky2-grape",
+          "label": "ブドウ",
+          "kind": "count",
+          "icon": "grape",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/5.94 〜 設定6: 1/5.66"
+        },
+        {
+          "id": "funky2-reg-solo",
+          "label": "単独REG",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/262.1"
+        },
+        {
+          "id": "funky2-reg-cherry",
+          "label": "チェリー重複REG",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/1489.5 〜 設定6: 1/993.0"
+        }
+      ]
+    },
+    {
+      "catalogId": "juggler-girls-ss",
+      "category": "normal",
+      "name": "ジャグラーガールズSS",
+      "aliases": ["ガールズSS", "ジャグラーガールズ", "ジャグラー"],
+      "memo": "スパークルV定番。REG確率（1/381.0〜1/252.1）とブドウ確率（1/5.98〜1/5.83）、チェリー重複REGが軸。",
+      "counterDefs": [
+        {
+          "id": "girls-grape",
+          "label": "ブドウ",
+          "kind": "count",
+          "icon": "grape",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/5.98 〜 設定6: 1/5.83"
+        },
+        {
+          "id": "girls-reg-solo",
+          "label": "単独REG",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "REG合算：設定1: 1/381.0 〜 設定6: 1/252.1"
+        },
+        {
+          "id": "girls-reg-cherry",
+          "label": "チェリー重複REG",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "高設定ほどチェリー重複REGが出現しやすい"
+        }
+      ]
+    },
+    {
+      "catalogId": "disc-up-2",
+      "category": "normal",
+      "name": "パチスロ ディスクアップ2",
+      "aliases": ["ディスクアップ2", "ディスク2"],
+      "memo": "スパークルV定番技術介入機。チェリー・スイカ確率、異色BIG、AT中ハズレ・共通10枚役とREG中シナリオ示唆が軸。",
+      "counterDefs": [
+        {
+          "id": "disc2-cherry-suika",
+          "label": "チェリー + スイカ合算",
+          "kind": "count",
+          "icon": "cherry",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常時レア役合算（高設定ほど軽くなりやすい）"
+        },
+        {
+          "id": "disc2-ishoku-big",
+          "label": "異色BIG",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/16384 〜 設定6: 1/1872（複数回確認で高設定期待大）"
+        },
+        {
+          "id": "disc2-reg",
+          "label": "REG",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/496.5 〜 設定6: 1/399.6"
+        }
+      ]
+    },
+    {
       "catalogId": "isekai-quartet-bt",
       "category": "normal",
       "name": "A-SLOT+ 異世界かるてっとBT",
@@ -558,74 +1332,746 @@
       ]
     },
     {
-      "catalogId": "hokuto-no-ken",
-      "category": "smart-slot",
-      "name": "スマスロ北斗の拳",
-      "aliases": ["北斗の拳", "北斗", "L北斗の拳"],
-      "memo": "中段チェリー・弱スイカ確率とAT初当り、天国モード移行率、BB終了後ボイス・サミートロフィーを組み合わせて総合判別。",
+      "catalogId": "kabaneri-65",
+      "category": "medal-at",
+      "name": "パチスロ甲鉄城のカバネリ",
+      "aliases": ["カバネリ", "6.5号機カバネリ"],
+      "memo": "6.5号機定番。複合チャンス目・単独チャンス目の発光率、CZ初当り（1/159.4〜1/122.4）、ST初当り（1/407.0〜1/296.0）とサブ液晶おみくじが軸。",
       "counterDefs": [
         {
-          "id": "hokuto-mid-cherry",
-          "label": "中段チェリー",
-          "kind": "count",
-          "icon": "cherry",
-          "rarity": "strong",
-          "showPerGame": true,
-          "referenceText": "設定1: 約1/210.1 〜 設定6: 約1/190.5（A・B合算）"
-        },
-        {
-          "id": "hokuto-weak-suika",
-          "label": "弱スイカ",
-          "kind": "count",
-          "icon": "watermelon",
-          "rarity": "normal",
-          "showPerGame": true,
-          "referenceText": "設定1: 約1/109.0 〜 設定6: 約1/98.3"
-        },
-        {
-          "id": "hokuto-at-hit",
-          "label": "AT初当り",
-          "kind": "count",
-          "icon": "seven",
-          "rarity": "strong",
-          "showPerGame": true,
-          "referenceText": "設定1: 1/383.4 / 2: 1/370.5 / 4: 1/297.8 / 5: 1/258.7 / 6: 1/235.1"
-        }
-      ]
-    },
-    {
-      "catalogId": "karakuri-circus",
-      "category": "smart-slot",
-      "name": "パチスロ からくりサーカス",
-      "aliases": ["からくりサーカス", "からくり"],
-      "memo": "小役確率は全設定共通。CZ・AT初当り確率、幕間チャンス当選率、AT終了画面や幕間チャンス中の示唆を中心に判別。",
-      "counterDefs": [
-        {
-          "id": "karakuri-cz-hit",
+          "id": "kaba65-cz-hit",
           "label": "CZ初当り",
           "kind": "count",
           "icon": "star",
           "rarity": "normal",
           "showPerGame": true,
-          "referenceText": "設定1: 1/332 〜 設定6: 1/276（高設定ほど優遇）"
+          "referenceText": "設定1: 1/159.4 〜 設定6: 1/122.4"
         },
         {
-          "id": "karakuri-at-hit",
+          "id": "kaba65-st-hit",
+          "label": "ST初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "strong",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/407.0 〜 設定6: 1/296.0"
+        },
+        {
+          "id": "kaba65-flash",
+          "label": "単独チャンス目 発光率",
+          "kind": "rate",
+          "icon": "chance",
+          "rarity": "normal",
+          "denomLabel": "単独チ目",
+          "numerLabel": "発光",
+          "referenceText": "目安：設定1 約12.5% 〜 設定6 約20.0%"
+        }
+      ]
+    },
+    {
+      "catalogId": "shin-onimusha-2",
+      "category": "medal-at",
+      "name": "パチスロ 新鬼武者2",
+      "aliases": ["新鬼武者2", "新鬼2"],
+      "memo": "6.5号機定番。バッサリゾーン（CZ）初当り、AT初当り、共通ベル確率、終了画面・エンタトロフィー示唆が判別の軸。",
+      "counterDefs": [
+        {
+          "id": "oni2-bz-hit",
+          "label": "バッサリゾーン（CZ）",
+          "kind": "count",
+          "icon": "star",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/140.4 〜 設定6: 1/114.6"
+        },
+        {
+          "id": "oni2-at-hit",
           "label": "AT初当り",
           "kind": "count",
           "icon": "seven",
           "rarity": "strong",
           "showPerGame": true,
-          "referenceText": "設定1: 1/564 〜 設定6: 1/441"
+          "referenceText": "設定1: 1/372.4 〜 設定6: 1/249.6"
         },
         {
-          "id": "karakuri-makuai",
-          "label": "幕間チャンス突入",
+          "id": "oni2-bell",
+          "label": "共通ベル",
+          "kind": "count",
+          "icon": "bell",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/61.2 〜 設定6: 1/52.1（AT中カウント）"
+        }
+      ]
+    },
+    {
+      "catalogId": "granbelm",
+      "category": "medal-at",
+      "name": "回胴式遊技機 グランベルム",
+      "aliases": ["グランベルム"],
+      "memo": "6.5号機人気機。ボーナス初当り（1/284.7〜1/206.7）、AT初当り、ブラッドムーン状態と終了画面・ボイス示唆が軸。",
+      "counterDefs": [
+        {
+          "id": "granbelm-bonus-hit",
+          "label": "ボーナス初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "設定1: 1/284.7 〜 設定6: 1/206.7"
+        },
+        {
+          "id": "granbelm-at-hit",
+          "label": "AT初当り（ザ・ウィッチバトル）",
           "kind": "count",
           "icon": "trophy",
           "rarity": "strong",
           "showPerGame": true,
-          "referenceText": "スイカからの幕間チャンス当選率に設定差あり"
+          "referenceText": "設定1: 1/574.1 〜 設定6: 1/379.0"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-toaru-index-3",
+      "category": "pachinko-middle",
+      "name": "eとある魔術の禁書目録3",
+      "aliases": ["eとある3", "とある3", "禁書目録3"],
+      "memo": "アイランド秋葉原パチンコ超主力（約21台）。スマパチ・ミドル/LTスペック。ボーダー目安：等価約17〜18回転/1k。通常回転数を総G数欄に入れると初当り確率を算出できます。",
+      "counterDefs": [
+        {
+          "id": "eindex3-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数を入力して初当り確率の推移を確認"
+        },
+        {
+          "id": "eindex3-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・ラッキートリガー突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-rezero-onigakari-2",
+      "category": "pachinko-middle",
+      "name": "e Re:ゼロから始める異世界生活 鬼がかり2",
+      "aliases": ["eリゼロ鬼2", "リゼロ鬼がかり2", "鬼がかり2"],
+      "memo": "アイランド秋葉原主力スマパチ。ミドル/LTスペック・先バレ人気機。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "erezero2-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "erezero2-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-lycoris-recoil",
+      "category": "pachinko-middle",
+      "name": "eリコリス・リコイル",
+      "aliases": ["eリコリコ", "パチンコリコリコ", "リコリスリコイル"],
+      "memo": "アイランド秋葉原主力スマパチ。ミドル/LTスペック。出玉性能が高くランキング常連。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "elycoris-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "elycoris-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-tokyo-ghoul",
+      "category": "pachinko-middle",
+      "name": "e 東京喰種 超デカ 超一撃 ver.",
+      "aliases": ["e東京喰種", "パチンコ東京喰種", "eグール"],
+      "memo": "アイランド秋葉原主力スマパチ。デカヘソ・LT搭載の高出玉スペック。ボーダー目安はデカヘソ仕様のため通常機より高め（等価約25〜28回転/1k目安）。",
+      "counterDefs": [
+        {
+          "id": "eghoul-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "デカヘソ仕様・通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "eghoul-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "LT（HYPER喰種RUSH）突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-sao-alicization",
+      "category": "pachinko-middle",
+      "name": "e ソードアート・オンライン アリシゼーション 夜空",
+      "aliases": ["eSAO", "SAO夜空", "パチンコSAO"],
+      "memo": "アイランド秋葉原人気スマパチ。ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "esao-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "esao-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-eva-hajimari",
+      "category": "pachinko-middle",
+      "name": "e 新世紀エヴァンゲリオン ～はじまりの記憶～",
+      "aliases": ["eエヴァ", "エヴァはじまりの記憶", "エヴァ17"],
+      "memo": "アイランド秋葉原主力スマパチ。エヴァシリーズのミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "eeva-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "eeva-rush",
+          "label": "ST / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "ST・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-eva-15",
+      "category": "pachinko-middle",
+      "name": "新世紀エヴァンゲリオン～未来への咆哮～",
+      "aliases": ["エヴァ15", "未来への咆哮", "エヴァ未来"],
+      "memo": "不動の定番ミドル（1/319.7）。ST突入率約70%（時短引き戻し込み）・継続率約81%。ボーダー目安：等価約17.3回転/1k。",
+      "counterDefs": [
+        {
+          "id": "eva15-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 1/319.7"
+        },
+        {
+          "id": "eva15-st",
+          "label": "IMPACT MODE突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "ST突入",
+          "referenceText": "直行59% + 時短100回引き戻し込み約70%"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-madoka-3",
+      "category": "pachinko-middle",
+      "name": "e 魔法少女まどか☆マギカ3 時間遡行～始まりの願い～",
+      "aliases": ["eまどマギ3", "まどか3", "まどマギ3"],
+      "memo": "アイランド秋葉原設置スマパチ。LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "emadoka3-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "emadoka3-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・ワルプルギスの夜（LT）突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-symphogear-4",
+      "category": "pachinko-middle",
+      "name": "eフィーバー戦姫絶唱シンフォギア4 キャロルver.",
+      "aliases": ["eシンフォギア4", "シンフォギア4", "キャロルver"],
+      "memo": "アイランド秋葉原設置スマパチ（約1/399 LT機）。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "esympho4-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "図柄揃い約1/399.7"
+        },
+        {
+          "id": "esympho4-lt",
+          "label": "絶唱RUSH（LT）突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "LT突入",
+          "referenceText": "図柄揃い時のLT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-keiji-kumo",
+      "category": "pachinko-middle",
+      "name": "e花の慶次～雲のかなたに",
+      "aliases": ["e花の慶次", "慶次雲のかなたに", "花の慶次"],
+      "memo": "アイランド秋葉原導入スマパチ。ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "ekeiji-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "ekeiji-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-million-god-tenkuu",
+      "category": "pachinko-middle",
+      "name": "eミリオンゴッド-天空の雷撃-",
+      "aliases": ["eミリオンゴッド", "パチンコゴッド", "天空の雷撃"],
+      "memo": "アイランド秋葉原導入スマパチ。高出玉LTスペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "egod-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "egod-rush",
+          "label": "GG / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "GOD GAME・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-railgun-phase-next",
+      "category": "pachinko-light",
+      "name": "eとある科学の超電磁砲 PHASE NEXT",
+      "aliases": ["eレールガン", "超電磁砲PHASE NEXT", "レールガン"],
+      "memo": "アイランド秋葉原設置スマパチ。ライトミドル〜LTスペック帯。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "erailgun-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "erailgun-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-railgun-2",
+      "category": "pachinko-light",
+      "name": "Pとある科学の超電磁砲2",
+      "aliases": ["レールガン2", "超電磁砲2"],
+      "memo": "アイランド秋葉原設置。ライトミドル（1/319・1/199系人気タイトル）。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "prailgun2-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "prailgun2-rush",
+          "label": "RUSH突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "超電磁砲RUSH突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-madoka-3-kyubey",
+      "category": "pachinko-light",
+      "name": "P 魔法少女まどか☆マギカ3 キュゥべえver.",
+      "aliases": ["まどか3キュゥべえ", "まどマギ3 199", "キュゥべえver"],
+      "memo": "アイランド秋葉原設置。ライトミドル（約1/199）・LT搭載機。ボーダー目安：等価約17.0回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "pmadoka3-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/199.9"
+        },
+        {
+          "id": "pmadoka3-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "マギカRUSH・アルティメット超RUSH突入を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-gridman-159",
+      "category": "pachinko-light",
+      "name": "スマパチ SSSS.GRIDMAN メガSTART 159ver.",
+      "aliases": ["グリッドマン159", "SSSS.GRIDMAN", "グリッドマン"],
+      "memo": "アイランド秋葉原設置。ライトミドル（約1/159）・メガSTART（デカヘソ）仕様。通常より高めの回転率を目安にチェック。",
+      "counterDefs": [
+        {
+          "id": "gridman159-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/159"
+        },
+        {
+          "id": "gridman159-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-kanokari-lt-light",
+      "category": "pachinko-light",
+      "name": "Pフィーバー彼女、お借りします LT-Light ver.",
+      "aliases": ["かのかり", "彼女お借りします", "かのかりライト"],
+      "memo": "アイランド秋葉原設置。ライトミドル・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "kanokari-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "kanokari-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-bang-dream-light",
+      "category": "pachinko-light",
+      "name": "Pバンドリ！Light ver.",
+      "aliases": ["パチンコバンドリ", "バンドリライト"],
+      "memo": "アイランド秋葉原設置。ライトミドルスペック。遊びやすい初当り確率とRUSH連チャン性能が魅力。",
+      "counterDefs": [
+        {
+          "id": "pbandori-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "pbandori-rush",
+          "label": "RUSH突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-rezero-s2-129",
+      "category": "pachinko-ama",
+      "name": "P Re:ゼロから始める異世界生活 season2 129ver.",
+      "aliases": ["リゼロ2 129", "リゼロ129", "リゼロ甘"],
+      "memo": "アイランド秋葉原設置。甘デジ/遊パチ上位（1/129.8）・LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "rezero129-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/129.8"
+        },
+        {
+          "id": "rezero129-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "強欲RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-unicorn-2-129",
+      "category": "pachinko-ama",
+      "name": "Pフィーバー機動戦士ガンダムユニコーン 再来 129ver.",
+      "aliases": ["ユニコーン2 129", "ユニコーン129", "ユニコーン甘"],
+      "memo": "アイランド秋葉原設置。1/129帯のLT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "uc129-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/129.8"
+        },
+        {
+          "id": "uc129-rush",
+          "label": "覚醒HYPER / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "e-enen-2-99",
+      "category": "pachinko-ama",
+      "name": "eフィーバー炎炎ノ消防隊2 99ver.",
+      "aliases": ["炎炎2 99", "炎炎甘", "e炎炎99"],
+      "memo": "アイランド秋葉原設置。スマパチ甘デジ（約1/99.9）・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "eenen99-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/99.9"
+        },
+        {
+          "id": "eenen99-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-otome-7-99",
+      "category": "pachinko-ama",
+      "name": "P戦国乙女7 終焉の関ヶ原 99ver.",
+      "aliases": ["戦国乙女7 99", "乙女7甘", "乙女7 99"],
+      "memo": "アイランド秋葉原設置。甘デジ（約1/99.9）・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "otome799-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/99.9"
+        },
+        {
+          "id": "otome799-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "乙女RUSH・LT突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "pa-vividred-99",
+      "category": "pachinko-ama",
+      "name": "PAビビッドレッド・オペレーション Sweetもも99ver.",
+      "aliases": ["ビビオペ甘", "ビビッドレッド99", "もも99"],
+      "memo": "アイランド秋葉原設置。甘デジ（約1/99.9）。ボーダー目安：等価約17回転/1k前後。",
+      "counterDefs": [
+        {
+          "id": "vivid99-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "大当り確率 約1/99.9"
+        },
+        {
+          "id": "vivid99-rush",
+          "label": "RUSH突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH突入率を記録"
+        }
+      ]
+    },
+    {
+      "catalogId": "p-steins-gate-mayushi",
+      "category": "pachinko-ama",
+      "name": "デカスタPシュタインズ・ゲート ゼロ まゆしぃば～じょん",
+      "aliases": ["シュタゲ甘", "まゆしぃ", "シュタインズゲートゼロ"],
+      "memo": "アイランド秋葉原設置。デカスタ（デカヘソ）仕様の甘デジ帯。通常機より高めの回転率を目安にチェック。",
+      "counterDefs": [
+        {
+          "id": "steins-hit",
+          "label": "初当り",
+          "kind": "count",
+          "icon": "seven",
+          "rarity": "normal",
+          "showPerGame": true,
+          "referenceText": "デカスタ仕様・通常回転数からの初当り確率を確認"
+        },
+        {
+          "id": "steins-rush",
+          "label": "RUSH / LT突入",
+          "kind": "rate",
+          "icon": "trophy",
+          "rarity": "strong",
+          "denomLabel": "初当り",
+          "numerLabel": "突入",
+          "referenceText": "RUSH・LT突入率を記録"
         }
       ]
     }

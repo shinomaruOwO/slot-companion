@@ -1,7 +1,62 @@
 import { normalizeCompareKey } from './normalize';
 import type { CounterIconId, CounterRarity, MachineCounterDef } from './types';
 
-export type CatalogMachineCategory = 'smart-slot' | 'normal';
+export type CatalogMachineGroup = 'slot' | 'pachinko';
+
+export type SlotCatalogCategory = 'smart-slot' | 'normal' | 'medal-at';
+export type PachinkoCatalogCategory = 'pachinko-middle' | 'pachinko-light' | 'pachinko-ama';
+export type CatalogMachineCategory = SlotCatalogCategory | PachinkoCatalogCategory;
+
+export const CATALOG_GROUP_OPTIONS: readonly { id: 'all' | CatalogMachineGroup; label: string }[] =
+  [
+    { id: 'all', label: 'すべて' },
+    { id: 'slot', label: 'スロット' },
+    { id: 'pachinko', label: 'パチンコ' },
+  ] as const;
+
+export const CATALOG_SUBCATEGORY_OPTIONS: Record<
+  CatalogMachineGroup,
+  readonly { id: 'all' | CatalogMachineCategory; label: string }[]
+> = {
+  slot: [
+    { id: 'all', label: 'すべて' },
+    { id: 'smart-slot', label: 'スマスロ' },
+    { id: 'normal', label: 'Aタイプ・BT' },
+    { id: 'medal-at', label: 'メダルAT' },
+  ],
+  pachinko: [
+    { id: 'all', label: 'すべて' },
+    { id: 'pachinko-middle', label: 'ミドル・LT' },
+    { id: 'pachinko-light', label: 'ライトミドル' },
+    { id: 'pachinko-ama', label: '甘デジ・遊パチ' },
+  ],
+} as const;
+
+const VALID_CATEGORIES = new Set<CatalogMachineCategory>([
+  'smart-slot',
+  'normal',
+  'medal-at',
+  'pachinko-middle',
+  'pachinko-light',
+  'pachinko-ama',
+]);
+
+const CATEGORY_LABELS: Record<CatalogMachineCategory, string> = {
+  'smart-slot': 'スマスロ',
+  normal: 'Aタイプ・BT',
+  'medal-at': 'メダルAT',
+  'pachinko-middle': 'ミドル・LT',
+  'pachinko-light': 'ライトミドル',
+  'pachinko-ama': '甘デジ・遊パチ',
+};
+
+export function getCatalogCategoryGroup(category: CatalogMachineCategory): CatalogMachineGroup {
+  return category.startsWith('pachinko-') ? 'pachinko' : 'slot';
+}
+
+export function getCatalogCategoryLabel(category: CatalogMachineCategory): string {
+  return CATEGORY_LABELS[category] ?? 'スマスロ';
+}
 
 export interface CatalogMachineEntry {
   catalogId: string;
@@ -120,6 +175,32 @@ export const MACHINE_COUNTER_TEMPLATES: readonly CounterTemplateDef[] = [
       },
     ],
   },
+  {
+    id: 'pachinko-standard',
+    label: 'パチンコ定番',
+    description: '初当り回数・RUSH/LT突入率',
+    createDefs: (makeId) => [
+      {
+        id: makeId(),
+        label: '初当り',
+        kind: 'count',
+        icon: 'seven',
+        rarity: 'normal',
+        showPerGame: true,
+        referenceText: '通常回転数を総G数に入力して初当り確率を確認',
+      },
+      {
+        id: makeId(),
+        label: 'RUSH / LT突入',
+        kind: 'rate',
+        icon: 'trophy',
+        rarity: 'strong',
+        denomLabel: '初当り',
+        numerLabel: '突入',
+        referenceText: 'RUSH・ラッキートリガー突入率メモ',
+      },
+    ],
+  },
 ] as const;
 
 const VALID_ICONS = new Set<CounterIconId>([
@@ -210,7 +291,12 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
       typeof m.catalogId === 'string' && m.catalogId.trim()
         ? m.catalogId.trim()
         : `catalog-${i}`;
-    const category: CatalogMachineCategory = m.category === 'normal' ? 'normal' : 'smart-slot';
+    const rawCategory = typeof m.category === 'string' ? m.category.trim() : '';
+    const category: CatalogMachineCategory = VALID_CATEGORIES.has(
+      rawCategory as CatalogMachineCategory
+    )
+      ? (rawCategory as CatalogMachineCategory)
+      : 'smart-slot';
     const aliases = Array.isArray(m.aliases)
       ? m.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0)
       : [];
@@ -237,10 +323,12 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
 export function filterCatalogMachines(
   machines: readonly CatalogMachineEntry[],
   query: string,
+  group: 'all' | CatalogMachineGroup = 'all',
   category: 'all' | CatalogMachineCategory = 'all'
 ): CatalogMachineEntry[] {
   const qKey = normalizeCompareKey(query.trim());
   return machines.filter((m) => {
+    if (group !== 'all' && getCatalogCategoryGroup(m.category) !== group) return false;
     if (category !== 'all' && m.category !== category) return false;
     if (!qKey) return true;
     if (normalizeCompareKey(m.name).includes(qKey)) return true;

@@ -35,11 +35,16 @@ import type {
 } from '../../db/types';
 import { normalizeCompareKey, normalizeExchangeRateFields } from '../../db/normalize';
 import {
+  CATALOG_GROUP_OPTIONS,
+  CATALOG_SUBCATEGORY_OPTIONS,
   fetchMachineCatalog,
   filterCatalogMachines,
+  getCatalogCategoryGroup,
+  getCatalogCategoryLabel,
   MACHINE_COUNTER_TEMPLATES,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
+  type CatalogMachineGroup,
   type CounterTemplateDef,
 } from '../../db/presetCatalog';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -103,6 +108,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
   const [catalogUpdatedAt, setCatalogUpdatedAt] = useState('');
   const [catalogQuery, setCatalogQuery] = useState('');
+  const [catalogGroup, setCatalogGroup] = useState<'all' | CatalogMachineGroup>('all');
   const [catalogCategory, setCatalogCategory] = useState<'all' | CatalogMachineCategory>('all');
   const [catalogAddingId, setCatalogAddingId] = useState<string | null>(null);
 
@@ -204,7 +210,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   };
 
   const registeredMachineKeys = new Set(machines.map((m) => normalizeCompareKey(m.name)));
-  const filteredCatalog = filterCatalogMachines(catalogItems, catalogQuery, catalogCategory);
+  const filteredCatalog = filterCatalogMachines(
+    catalogItems,
+    catalogQuery,
+    catalogGroup,
+    catalogCategory
+  );
+  const slotCatalogCount = catalogItems.filter(
+    (m) => getCatalogCategoryGroup(m.category) === 'slot'
+  ).length;
+  const pachinkoCatalogCount = catalogItems.length - slotCatalogCount;
 
   const openCatalogSheet = async (forceReload = false) => {
     setCatalogSheetOpen(true);
@@ -1199,32 +1214,79 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 type="text"
                 value={catalogQuery}
                 onChange={(e) => setCatalogQuery(e.target.value)}
-                placeholder="機種名・略称で検索（例：リコリコ、北斗、SAO2）"
+                placeholder="機種名・略称で検索（例：リコリコ、とある、エヴァ、ジャグラー）"
                 className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
             </div>
+
+            {/* 大分類：すべて / スロット / パチンコ */}
             <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
-              {(
-                [
-                  ['all', 'すべて'],
-                  ['smart-slot', 'スマスロ'],
-                  ['normal', 'Aタイプ / BT'],
-                ] as const
-              ).map(([cat, label]) => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCatalogCategory(cat)}
-                  className={`h-8 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    catalogCategory === cat
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
+              {CATALOG_GROUP_OPTIONS.map((opt) => {
+                const count =
+                  opt.id === 'all'
+                    ? catalogItems.length
+                    : opt.id === 'slot'
+                      ? slotCatalogCount
+                      : pachinkoCatalogCount;
+                const active = catalogGroup === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => {
+                      setCatalogGroup(opt.id);
+                      setCatalogCategory('all');
+                    }}
+                    className={`flex h-8 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                      active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {catalogItems.length > 0 && (
+                      <span
+                        className={`font-num text-[10.5px] ${
+                          active ? 'text-on-brass/80' : 'text-pewter/70'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
+
+            {/* サブ分類（スロットまたはパチンコ選択時に表示） */}
+            {catalogGroup !== 'all' && (
+              <div className="flex flex-wrap gap-1.5">
+                {CATALOG_SUBCATEGORY_OPTIONS[catalogGroup].map((sub) => {
+                  const subCount =
+                    sub.id === 'all'
+                      ? catalogGroup === 'slot'
+                        ? slotCatalogCount
+                        : pachinkoCatalogCount
+                      : catalogItems.filter((m) => m.category === sub.id).length;
+                  const active = catalogCategory === sub.id;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      onClick={() => setCatalogCategory(sub.id)}
+                      className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[11.5px] font-medium transition-colors ${
+                        active
+                          ? 'border-brass bg-brass/15 text-brass'
+                          : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                      }`}
+                    >
+                      <span>{sub.label}</span>
+                      {catalogItems.length > 0 && (
+                        <span className="font-num text-[10px] opacity-75">{subCount}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           {catalogLoading ? (
@@ -1263,9 +1325,20 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                           <span className="text-[14px] font-semibold leading-snug text-chalk">
                             {entry.name}
                           </span>
-                          <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[10px] font-medium text-brass">
-                            判別 {entry.counterDefs.length}項目
+                          <span
+                            className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
+                              getCatalogCategoryGroup(entry.category) === 'pachinko'
+                                ? 'border-jade/35 bg-jade/10 text-jade'
+                                : 'border-hairline bg-panel text-pewter'
+                            }`}
+                          >
+                            {getCatalogCategoryLabel(entry.category)}
                           </span>
+                          {entry.counterDefs.length > 0 && (
+                            <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[10px] font-medium text-brass">
+                              判別 {entry.counterDefs.length}項目
+                            </span>
+                          )}
                           {isRegistered && (
                             <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border border-jade/40 bg-jade/10 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
                               <Check className="h-2.5 w-2.5" />

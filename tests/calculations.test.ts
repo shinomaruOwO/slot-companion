@@ -183,15 +183,17 @@ describe('calculations', () => {
       true
     );
 
-    const byAlias = filterCatalogMachines(catalog.machines, 'リコリコ');
-    assert.equal(byAlias.length, 1);
-    assert.equal(byAlias[0].name, 'スマスロ リコリス・リコイル');
+    const byAliasAll = filterCatalogMachines(catalog.machines, 'リコリコ');
+    assert.equal(byAliasAll.length, 2);
+    const byAliasSlot = filterCatalogMachines(catalog.machines, 'リコリコ', 'slot');
+    assert.equal(byAliasSlot.length, 1);
+    assert.equal(byAliasSlot[0].name, 'スマスロ リコリス・リコイル');
 
-    const normalOnly = filterCatalogMachines(catalog.machines, '', 'normal');
+    const normalOnly = filterCatalogMachines(catalog.machines, '', 'slot', 'normal');
     assert.equal(normalOnly.length >= 3, true);
     assert.equal(normalOnly.every((m) => m.category === 'normal'), true);
 
-    assert.equal(MACHINE_COUNTER_TEMPLATES.length, 3);
+    assert.equal(MACHINE_COUNTER_TEMPLATES.length, 4);
     let seq = 0;
     const defs = MACHINE_COUNTER_TEMPLATES[0].createDefs(() => `tpl-${++seq}`);
     assert.equal(defs.length, 3);
