@@ -7,6 +7,12 @@ coverage
 *.tsbuildinfo
 *.log
 
+# Generated preset catalog (built from data/presets/* via scripts/build-preset-catalog.mjs)
+public/presets/
+
+# Local AI agent tooling
+.agents/
+
 # Local env & secrets
 .env
 .env.*
@@ -14,6 +20,7 @@ coverage
 *.local
 
 # Personal backup / exported data files
+backups/
 slot-companion-backup*.json
 slot-companion-data*.json
 slot-companion-*.csv

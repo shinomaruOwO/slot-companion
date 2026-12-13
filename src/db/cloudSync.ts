@@ -6,9 +6,10 @@ import {
 } from './backup';
 import { normalizeBackupPayload } from './normalize';
 import { reconcilePayloads } from './syncMerge';
+import { STORAGE_KEYS } from './storageKeys';
 import type { BackupPayload } from './types';
 
-const REPO_SYNC_CONFIG_KEY = 'slot-companion:github-repo-sync-config';
+const REPO_SYNC_CONFIG_KEY = STORAGE_KEYS.GITHUB_REPO_SYNC_CONFIG;
 const FETCH_TIMEOUT_MS = 15000;
 
 async function fetchWithTimeout(input: string, init: RequestInit): Promise<Response> {

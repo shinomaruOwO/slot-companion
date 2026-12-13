@@ -53,7 +53,10 @@ import { MonthlyBarChart } from './MonthlyBarChart';
 import { DailyBarChart } from './DailyBarChart';
 
 type ChartMode = 'slump' | 'bar';
-type BreakdownTab = 'period' | 'ranking' | 'machine' | 'hall' | 'weekday' | 'trends' | 'group';
+type BreakdownGroup = 'timeline' | 'entity' | 'insights' | 'group';
+type TimelineSubTab = 'period' | 'weekday';
+type EntitySubTab = 'machine' | 'hall';
+type InsightsSubTab = 'ranking' | 'trends';
 type SortKey = 'profit_desc' | 'profit_asc' | 'count';
 type PickerTarget = null | 'single_month' | 'range_start' | 'range_end';
 
@@ -90,8 +93,20 @@ export function AnalyticsScreen({
   const [chartMode, setChartMode] = useState<ChartMode>('slump');
   const [compareOverlay, setCompareOverlay] = useState<boolean>(false);
   const [barCumOverlay, setBarCumOverlay] = useState<boolean>(false);
-  const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('period');
+  const [breakdownGroup, setBreakdownGroup] = useState<BreakdownGroup>('timeline');
+  const [timelineSubTab, setTimelineSubTab] = useState<TimelineSubTab>('period');
+  const [entitySubTab, setEntitySubTab] = useState<EntitySubTab>('machine');
+  const [insightsSubTab, setInsightsSubTab] = useState<InsightsSubTab>('ranking');
   const [sortKey, setSortKey] = useState<SortKey>('profit_desc');
+
+  const activeBreakdownView =
+    breakdownGroup === 'timeline'
+      ? timelineSubTab
+      : breakdownGroup === 'entity'
+        ? entitySubTab
+        : breakdownGroup === 'insights'
+          ? insightsSubTab
+          : 'group';
 
   const [pickerTarget, setPickerTarget] = useState<PickerTarget>(null);
   const [slideAnim, setSlideAnim] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
@@ -482,19 +497,19 @@ export function AnalyticsScreen({
         <div className="flex items-center justify-between px-4 pb-2 lg:bg-panel/60 lg:py-2.5">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ
-            {(breakdownTab === 'machine' ||
-              breakdownTab === 'hall' ||
-              breakdownTab === 'ranking') && (
+            {(activeBreakdownView === 'machine' ||
+              activeBreakdownView === 'hall' ||
+              activeBreakdownView === 'ranking') && (
               <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで詳細）</span>
             )}
-            {breakdownTab === 'period' && scope === 'month' && onJumpToDate && (
+            {activeBreakdownView === 'period' && scope === 'month' && onJumpToDate && (
               <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで当日へ）</span>
             )}
-            {breakdownTab === 'period' && scope !== 'month' && (
+            {activeBreakdownView === 'period' && scope !== 'month' && (
               <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで月別へ）</span>
             )}
           </h2>
-          {(breakdownTab === 'machine' || breakdownTab === 'hall') && (
+          {(activeBreakdownView === 'machine' || activeBreakdownView === 'hall') && (
             <div className="flex gap-1">
               <button
                 type="button"
@@ -533,25 +548,22 @@ export function AnalyticsScreen({
           )}
         </div>
 
-        {/* 7タブ（flex均等＋極小幅でも崩れない横スクロール保護） */}
-        <div className="flex overflow-x-auto border-y border-hairline bg-panel">
+        {/* 4大タブ（推移 / 機種・店舗 / ランキング・傾向 / ノリ打ち） */}
+        <div className="grid grid-cols-4 border-y border-hairline bg-panel">
           {(
             [
-              ['period', scope === 'month' ? '日別' : '月別'],
-              ['ranking', 'ランキング'],
-              ['machine', '機種'],
-              ['hall', '店舗'],
-              ['weekday', '曜日'],
-              ['trends', '傾向'],
-              ['group', 'ノリ'],
+              ['timeline', '推移'],
+              ['entity', '機種・店舗'],
+              ['insights', 'ランク・傾向'],
+              ['group', 'ノリ打ち'],
             ] as const
           ).map(([key, label]) => (
             <button
               key={key}
               type="button"
-              onClick={() => setBreakdownTab(key)}
-              className={`h-10 flex-1 shrink-0 whitespace-nowrap px-2 text-[11.5px] font-semibold transition-colors ${
-                breakdownTab === key
+              onClick={() => setBreakdownGroup(key)}
+              className={`h-10 whitespace-nowrap px-1.5 text-[12px] font-semibold transition-colors ${
+                breakdownGroup === key
                   ? 'border-b-2 border-brass text-chalk'
                   : 'text-pewter active:text-chalk'
               }`}
@@ -561,7 +573,80 @@ export function AnalyticsScreen({
           ))}
         </div>
 
-        {breakdownTab === 'period' &&
+        {/* サブ切替バー（グループ内の切替） */}
+        {breakdownGroup === 'timeline' && (
+          <div className="flex items-center gap-1.5 border-b border-hairline bg-obsidian/70 px-4 py-2">
+            {(
+              [
+                ['period', scope === 'month' ? '日別推移' : '月別推移'],
+                ['weekday', '曜日別'],
+              ] as const
+            ).map(([subKey, subLabel]) => (
+              <button
+                key={subKey}
+                type="button"
+                onClick={() => setTimelineSubTab(subKey)}
+                className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                  timelineSubTab === subKey
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                {subLabel}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {breakdownGroup === 'entity' && (
+          <div className="flex items-center gap-1.5 border-b border-hairline bg-obsidian/70 px-4 py-2">
+            {(
+              [
+                ['machine', '機種別'],
+                ['hall', '店舗別'],
+              ] as const
+            ).map(([subKey, subLabel]) => (
+              <button
+                key={subKey}
+                type="button"
+                onClick={() => setEntitySubTab(subKey)}
+                className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                  entitySubTab === subKey
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                {subLabel}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {breakdownGroup === 'insights' && (
+          <div className="flex items-center gap-1.5 border-b border-hairline bg-obsidian/70 px-4 py-2">
+            {(
+              [
+                ['ranking', '収支ランキング'],
+                ['trends', '立ち回り傾向'],
+              ] as const
+            ).map(([subKey, subLabel]) => (
+              <button
+                key={subKey}
+                type="button"
+                onClick={() => setInsightsSubTab(subKey)}
+                className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                  insightsSubTab === subKey
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                {subLabel}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {activeBreakdownView === 'period' &&
           (scope === 'month' ? (
             <DailyTable buckets={[...dailyBuckets].reverse()} onSelectDate={onJumpToDate} />
           ) : (
@@ -574,7 +659,7 @@ export function AnalyticsScreen({
               onSelectMonth={handleJumpToMonth}
             />
           ))}
-        {breakdownTab === 'ranking' && (
+        {activeBreakdownView === 'ranking' && (
           <AnalyticsRankingPanel
             sessionRankings={sessionRankings}
             dayRankings={dayRankings}
@@ -585,7 +670,7 @@ export function AnalyticsScreen({
             onSelectBreakdown={handleOpenDrilldown}
           />
         )}
-        {breakdownTab === 'machine' && (
+        {activeBreakdownView === 'machine' && (
           <BreakdownList
             items={machineBreakdown}
             emptyLabel="この期間の機種別データはありません"
@@ -593,7 +678,7 @@ export function AnalyticsScreen({
             onSelectItem={(item) => handleOpenDrilldown('machine', item)}
           />
         )}
-        {breakdownTab === 'hall' && (
+        {activeBreakdownView === 'hall' && (
           <BreakdownList
             items={hallBreakdown}
             emptyLabel="この期間の店舗別データはありません"
@@ -601,7 +686,7 @@ export function AnalyticsScreen({
             onSelectItem={(item) => handleOpenDrilldown('hall', item)}
           />
         )}
-        {breakdownTab === 'weekday' && (
+        {activeBreakdownView === 'weekday' && (
           <BreakdownList
             items={weekdayBreakdown}
             emptyLabel="この期間の曜日別データはありません"
@@ -609,7 +694,7 @@ export function AnalyticsScreen({
             showZeroRows
           />
         )}
-        {breakdownTab === 'trends' && (
+        {activeBreakdownView === 'trends' && (
           <AnalyticsTrendsPanel
             bestWorst={bestWorst}
             streaks={streaks}
@@ -620,7 +705,7 @@ export function AnalyticsScreen({
             onSelectSession={(s) => setSelectedSessionId(s.id)}
           />
         )}
-        {breakdownTab === 'group' && <GroupAffinityPanel affinity={groupAffinity} />}
+        {activeBreakdownView === 'group' && <GroupAffinityPanel affinity={groupAffinity} />}
       </section>
       </div>
 

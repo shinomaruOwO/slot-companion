@@ -25,8 +25,8 @@ const FinishSessionSheet = lazy(() =>
 const AnalyticsScreen = lazy(() =>
   import('../features/analytics/AnalyticsScreen').then((m) => ({ default: m.AnalyticsScreen }))
 );
-const HallPresetsScreen = lazy(() =>
-  import('../features/halls/HallPresetsScreen').then((m) => ({ default: m.HallPresetsScreen }))
+const MyListScreen = lazy(() =>
+  import('../features/mylist/MyListScreen').then((m) => ({ default: m.MyListScreen }))
 );
 const SettingsScreen = lazy(() =>
   import('../features/settings/SettingsScreen').then((m) => ({ default: m.SettingsScreen }))
@@ -303,7 +303,7 @@ export function App() {
                   onJumpToDate={handleJumpHomeToDate}
                 />
               )}
-              {route === 'halls' && <HallPresetsScreen onNotify={notify} />}
+              {route === 'halls' && <MyListScreen onNotify={notify} />}
               {route === 'settings' && <SettingsScreen onNotify={notify} />}
             </Suspense>
           </div>

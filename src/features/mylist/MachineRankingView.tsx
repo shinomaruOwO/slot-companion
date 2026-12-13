@@ -452,7 +452,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
         memo: cat?.memo ?? '',
         counterDefs: cat?.counterDefs,
       });
-      onNotify(`「${item.machineName}」をマイ機種プリセットに追加しました`);
+      onNotify(`「${item.machineName}」をマイリストの機種に追加しました`);
     } finally {
       setAddingPreset(false);
     }
@@ -963,7 +963,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
             <div className="rounded-[10px] border border-hairline bg-obsidian/70 p-3">
               <div className="flex items-center justify-between gap-2">
                 <div className="text-[12px] text-pewter">
-                  この機種はまだマイ機種プリセットに未登録です
+                  この機種はまだマイリストに未登録です
                 </div>
                 <button
                   type="button"
@@ -972,7 +972,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
                   className="flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-brass/50 bg-brass/15 px-2.5 text-[11.5px] font-semibold text-brass disabled:opacity-50"
                 >
                   <BookmarkPlus className="h-3.5 w-3.5" />
-                  <span>プリセットに追加</span>
+                  <span>マイリストに追加</span>
                 </button>
               </div>
             </div>

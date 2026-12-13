@@ -171,7 +171,7 @@ export function ManualSessionSheet({
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    onNotify(`「${created.name}」をプリセットに追加しました`);
+    onNotify(`「${created.name}」をマイリストに追加しました`);
   };
 
   const handleQuickCreateMachine = async () => {
@@ -195,7 +195,7 @@ export function ManualSessionSheet({
     setCreatingMachine(false);
     setNewMachineName('');
     setNewMachineMemo('');
-    onNotify(`「${created.name}」を機種プリセットに追加しました`);
+    onNotify(`「${created.name}」をマイリストに追加しました`);
   };
 
   const resetInputsForNext = () => {

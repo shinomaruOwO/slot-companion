@@ -13,7 +13,7 @@ export function GroupAffinityPanel({ affinity }: GroupAffinityPanelProps) {
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center">
         <p className="text-[13px] text-pewter">この期間のノリ打ちデータはまだありません</p>
         <p className="mt-1 text-[11px] text-pewter/70">
-          プリセット画面でメンバー登録し、当日リストの「ノリ精算」から記録すると相性が集計されます
+          マイリスト画面でメンバー登録し、当日リストの「ノリ精算」から記録すると相性が集計されます
         </p>
       </div>
     );

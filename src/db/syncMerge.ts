@@ -1,4 +1,5 @@
 import { normalizeBackupPayload } from './normalize';
+import { STORAGE_KEYS } from './storageKeys';
 import type {
   BackupPayload,
   CounterRecord,
@@ -12,7 +13,7 @@ import type {
   SyncTombstone,
 } from './types';
 
-const TOMBSTONES_KEY = 'slot-companion:sync-tombstones';
+const TOMBSTONES_KEY = STORAGE_KEYS.SYNC_TOMBSTONES;
 const MAX_TOMBSTONES = 1000;
 const TOMBSTONE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 

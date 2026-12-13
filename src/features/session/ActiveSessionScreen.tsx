@@ -18,7 +18,7 @@ import {
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { formatElapsed, formatTimeHM, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
-import { CounterTabPlaceholder } from '../counter/CounterTabPlaceholder';
+import { CounterTab } from '../counter/CounterTab';
 import { HitHistoryTab } from '../counter/HitHistoryTab';
 import { parseSessionCounterPayload } from '../counter/counterHelpers';
 
@@ -431,7 +431,7 @@ export function ActiveSessionScreen({
       ) : activeTab === 'history' ? (
         <HitHistoryTab session={session} onNotify={onNotify} />
       ) : (
-        <CounterTabPlaceholder session={session} onNotify={onNotify} />
+        <CounterTab session={session} onNotify={onNotify} />
       )}
       </div>
     </div>

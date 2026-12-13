@@ -1,6 +1,8 @@
-const TOP_INSET_PREF_KEY = 'slot-companion:top-inset-extra';
-const THEME_PREF_KEY = 'slot-companion:theme-pref';
-const HOME_VIEW_PREF_KEY = 'slot-companion:home-view-mode';
+import { STORAGE_KEYS } from './storageKeys';
+
+const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
+const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
+const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
 export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;

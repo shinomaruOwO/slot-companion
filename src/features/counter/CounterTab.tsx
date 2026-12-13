@@ -50,12 +50,12 @@ function readStoredViewMode(): CountViewMode {
   }
 }
 
-interface CounterTabPlaceholderProps {
+interface CounterTabProps {
   session: SessionRecord;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlaceholderProps) {
+export function CounterTab({ session, onNotify }: CounterTabProps) {
   const matchedPlugin = findCounterPluginForMachine(session.machineName);
 
   const matchedMachine = useLiveQuery(async () => {
@@ -979,7 +979,7 @@ export function CounterTabPlaceholder({ session, onNotify }: CounterTabPlacehold
                   onChange={(e) => setSaveToPreset(e.target.checked)}
                   className="h-4 w-4 accent-[var(--color-brass)]"
                 />
-                <span>「{matchedMachine.name}」のプリセットにも保存する</span>
+                <span>「{matchedMachine.name}」のマイリストにも保存する</span>
               </label>
             )}
 

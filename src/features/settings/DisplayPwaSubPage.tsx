@@ -1,0 +1,178 @@
+import { useState } from 'react';
+import { RefreshCw, Smartphone } from 'lucide-react';
+import {
+  DEFAULT_STANDALONE_TOP_EXTRA_PX,
+  getThemePref,
+  getTopInsetExtraPref,
+  isStandalonePwa,
+  setThemePref,
+  setTopInsetExtraPref,
+  type ThemePref,
+  type TopInsetExtraOption,
+} from '../../db/uiPrefs';
+import { updateAndReloadApp } from '../../pwa/updater';
+import { SubPageHeader } from '../../components/SubPageHeader';
+
+interface DisplayPwaSubPageProps {
+  onBack: () => void;
+  onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+}
+
+export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) {
+  const [topInsetPref, setTopInsetPref] = useState<TopInsetExtraOption>(() =>
+    getTopInsetExtraPref()
+  );
+  const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
+  const [updatingApp, setUpdatingApp] = useState(false);
+
+  const isStandalone = isStandalonePwa();
+
+  const handleTopInsetChange = (opt: TopInsetExtraOption) => {
+    setTopInsetPref(opt);
+    setTopInsetExtraPref(opt);
+    onNotify(
+      opt === 'auto'
+        ? `画面上部余白を自動（PWA時 +${DEFAULT_STANDALONE_TOP_EXTRA_PX}px）にしました`
+        : `画面上部余白を +${opt}px に変更しました`
+    );
+  };
+
+  const handleThemeChange = (pref: ThemePref) => {
+    setThemePrefState(pref);
+    setThemePref(pref);
+    onNotify(
+      pref === 'system'
+        ? '外観テーマを「端末に合わせる」にしました'
+        : pref === 'dark'
+          ? '外観テーマを「ダーク」にしました'
+          : '外観テーマを「ライト」にしました'
+    );
+  };
+
+  const handleUpdateApp = async () => {
+    setUpdatingApp(true);
+    const res = await updateAndReloadApp();
+    if (!res.ok) {
+      setUpdatingApp(false);
+      onNotify(res.error ?? '更新に失敗しました', 'error');
+    }
+  };
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <SubPageHeader
+        title="表示・アプリ更新"
+        subtitle={`v${__APP_VERSION__}（ビルド ${__APP_BUILD_TIME__}）`}
+        onBack={onBack}
+      />
+
+      <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
+        <div className="mx-auto w-full max-w-[860px] space-y-4">
+          <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-chalk">
+                <Smartphone className="h-4 w-4 text-brass" />
+                <h2 className="text-[14px] font-semibold">アプリの更新</h2>
+              </div>
+              {isStandalone && (
+                <span className="rounded-[4px] bg-jade/12 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                  PWA起動中
+                </span>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-[13px] font-semibold text-chalk">アプリを最新版へ更新</div>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-pewter">
+                  ホームに追加し直さずに最新版を取得（データは消えません）
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={updatingApp}
+                onClick={() => void handleUpdateApp()}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[7px] bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${updatingApp ? 'animate-spin' : ''}`} />
+                <span>{updatingApp ? '更新中' : '更新'}</span>
+              </button>
+            </div>
+
+            {!isStandalone && (
+              <p className="text-[11px] leading-relaxed text-pewter">
+                Safariの共有ボタンから「ホーム画面に追加」すると、全画面アプリとしてオフライン動作します。
+              </p>
+            )}
+          </section>
+
+          <section className="space-y-3.5 rounded-[10px] border border-hairline bg-panel p-4">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-medium text-chalk">外観テーマ</span>
+                <span className="text-[11px] font-medium text-brass">
+                  {themePref === 'system'
+                    ? '端末に合わせる'
+                    : themePref === 'dark'
+                      ? 'ダーク固定'
+                      : 'ライト固定'}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+                {(
+                  [
+                    ['system', '端末に合わせる'],
+                    ['dark', 'ダーク'],
+                    ['light', 'ライト'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => handleThemeChange(val)}
+                    className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                      themePref === val
+                        ? 'bg-brass text-on-brass'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5 border-t border-hairline pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-medium text-chalk">
+                  上部余白（iOSステータスバー避け）
+                </span>
+                <span className="font-num text-[11px] text-brass">
+                  {topInsetPref === 'auto'
+                    ? `自動(+${DEFAULT_STANDALONE_TOP_EXTRA_PX}px)`
+                    : `+${topInsetPref}px`}
+                </span>
+              </div>
+              <div className="grid grid-cols-5 gap-1">
+                {(['auto', 0, 16, 24, 36] as const).map((opt) => (
+                  <button
+                    key={String(opt)}
+                    type="button"
+                    onClick={() => handleTopInsetChange(opt)}
+                    className={`h-8 rounded-[6px] border font-num text-[11px] font-semibold transition-colors ${
+                      topInsetPref === opt
+                        ? 'border-brass bg-brass text-on-brass'
+                        : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {opt === 'auto' ? '自動' : `${opt}px`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}

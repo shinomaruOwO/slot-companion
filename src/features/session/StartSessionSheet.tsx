@@ -198,7 +198,7 @@ export function StartSessionSheet({
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    onNotify(`「${created.name}」をプリセットに追加しました`);
+    onNotify(`「${created.name}」をマイリストに追加しました`);
   };
 
   const handleQuickCreateMachine = async () => {
@@ -227,7 +227,7 @@ export function StartSessionSheet({
     setNewMachineName('');
     setNewMachineCategory('');
     setNewMachineMemo('');
-    onNotify(`「${created.name}」を機種プリセットに追加しました`);
+    onNotify(`「${created.name}」をマイリストに追加しました`);
   };
 
   const handleStart = async () => {
@@ -378,7 +378,7 @@ export function StartSessionSheet({
                 onClick={handleQuickCreateHall}
                 className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
               >
-                この店舗をプリセット保存して選択
+                この店舗をマイリスト保存して選択
               </button>
             </div>
           )}
@@ -491,7 +491,7 @@ export function StartSessionSheet({
                           onChange={(e) => setSaveUnregisteredMachine(e.target.checked)}
                           className="h-4 w-4 accent-[var(--color-brass)]"
                         />
-                        <span>「{manualMachineName.trim()}」を機種プリセットにも保存する</span>
+                        <span>「{manualMachineName.trim()}」をマイリストにも保存する</span>
                       </label>
 
                       {saveUnregisteredMachine && (
@@ -564,14 +564,14 @@ export function StartSessionSheet({
                 className="w-full rounded-[6px] border border-hairline bg-panel px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
               <p className="text-[11px] text-pewter">
-                ※小役カウンター項目は実戦中の「設定判別」タブやプリセット画面からいつでも追加できます。
+                ※小役カウンター項目は実戦中の「設定判別」タブやマイリスト画面からいつでも追加できます。
               </p>
               <button
                 type="button"
                 onClick={handleQuickCreateMachine}
                 className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
               >
-                この機種をプリセット保存して選択
+                この機種をマイリスト保存して選択
               </button>
             </div>
           )}
