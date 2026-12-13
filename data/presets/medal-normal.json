@@ -1,0 +1,165 @@
+[
+  {
+    "catalogId": "konosuba-a-slot",
+    "category": "medal-normal",
+    "maker": "サミー",
+    "releaseMonth": "2024-09",
+    "name": "A-SLOT+ この素晴らしい世界に祝福を！",
+    "aliases": [
+      "Aこのすば",
+      "このすばA",
+      "この素晴らしい世界に祝福を"
+    ],
+    "tags": [
+      "A-SLOT+",
+      "A+AT"
+    ],
+    "memo": "遊びやすいA-SLOT+シリーズ。ベル・チェリー・スイカ確率、ボーナス＋AT推移、サミートロフィーが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "konosubaa-koyaku",
+        "label": "ベル / 弱キャラ役",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時の小役出現率を確認"
+      },
+      {
+        "id": "konosubaa-reg",
+        "label": "REG / 異色ボーナス",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "versus-revise",
+    "category": "medal-normal",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2022-02",
+    "name": "バーサスリヴァイズ",
+    "aliases": [
+      "バーサス",
+      "バーサスリヴァイズ",
+      "VS"
+    ],
+    "tags": [
+      "A+RT",
+      "技術介入"
+    ],
+    "memo": "アクロス定番A+RT機（設定1・2・5・6）。通常時ベル・チェリー、BIG中V揃い・中段ベル、RT中ハズレが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "vs-bell",
+        "label": "通常時 ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時ベルA・B合算の推移を確認"
+      },
+      {
+        "id": "vs-rt-hazure",
+        "label": "RT中 ハズレ",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "VSチャンス・VSゲーム中のハズレ出現率に設定差大"
+      }
+    ]
+  },
+  {
+    "catalogId": "disc-up-2",
+    "category": "medal-normal",
+    "name": "パチスロ ディスクアップ2",
+    "aliases": [
+      "ディスクアップ2",
+      "ディスク2"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2022-01",
+    "tags": [
+      "技術介入"
+    ],
+    "memo": "チェリー・スイカ確率、異色BIG、AT中ハズレ・共通10枚役とREG中シナリオ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "disc2-cherry-suika",
+        "label": "チェリー + スイカ合算",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時レア役合算（高設定ほど軽くなりやすい）"
+      },
+      {
+        "id": "disc2-ishoku-big",
+        "label": "異色BIG",
+        "kind": "count",
+        "icon": "seven",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/16384 〜 設定6: 1/1872（複数回確認で高設定期待大）"
+      },
+      {
+        "id": "disc2-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/496.5 〜 設定6: 1/399.6"
+      }
+    ]
+  },
+  {
+    "catalogId": "shin-hanabi",
+    "category": "medal-normal",
+    "name": "新ハナビ",
+    "aliases": [
+      "ハナビ",
+      "新花火"
+    ],
+    "maker": "ユニバーサル",
+    "releaseMonth": "2021-07",
+    "tags": [
+      "A+RT",
+      "技術介入"
+    ],
+    "memo": "BIG中斜め風鈴（偶数優遇）・BIG中ハズレ（バラケ目）、RT中ハズレ確率（花火チャレンジ・花火ゲーム）、REG中1枚役（氷テンパイハズレ）が軸。",
+    "counterDefs": [
+      {
+        "id": "hanabi-bell",
+        "label": "通常時 風鈴",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "風鈴A・B合算に微差あり（ユニメモ併用推奨）"
+      },
+      {
+        "id": "hanabi-big-slant",
+        "label": "BIG中 斜め風鈴",
+        "kind": "count",
+        "icon": "medal",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
+      },
+      {
+        "id": "hanabi-rt-hazure",
+        "label": "RT中 ハズレ",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "花火チャレンジ・花火ゲーム中のハズレ出現率に設定差大"
+      }
+    ]
+  }
+]

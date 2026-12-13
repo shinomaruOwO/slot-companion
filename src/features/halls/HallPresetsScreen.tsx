@@ -42,13 +42,18 @@ import {
   sortPresetsByOrder,
 } from '../../db/normalize';
 import {
+  CATALOG_ERA_OPTIONS,
   CATALOG_GROUP_OPTIONS,
   CATALOG_SUBCATEGORY_OPTIONS,
+  extractCatalogMakers,
   fetchMachineCatalog,
   filterCatalogMachines,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
+  isRecentNewMachine,
   MACHINE_COUNTER_TEMPLATES,
+  normalizeMachineCategory,
+  type CatalogEraFilter,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
   type CatalogMachineGroup,
@@ -126,6 +131,8 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const [catalogQuery, setCatalogQuery] = useState('');
   const [catalogGroup, setCatalogGroup] = useState<'all' | CatalogMachineGroup>('all');
   const [catalogCategory, setCatalogCategory] = useState<'all' | CatalogMachineCategory>('all');
+  const [catalogEra, setCatalogEra] = useState<CatalogEraFilter>('all');
+  const [catalogMaker, setCatalogMaker] = useState<string>('all');
   const [catalogAddingId, setCatalogAddingId] = useState<string | null>(null);
 
   // ノリ打ちメンバーフォーム
@@ -205,12 +212,14 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setMachineName('');
     setMachineCategory(
       machineFilterCategory !== 'all'
-        ? machineFilterCategory
+        ? normalizeMachineCategory(machineFilterCategory)
         : machineFilterGroup === 'pachinko'
           ? 'pachinko-middle'
-          : machineFilterGroup === 'slot'
-            ? 'smart-slot'
-            : ''
+          : machineFilterGroup === 'smart'
+            ? 'smart-at'
+            : machineFilterGroup === 'medal'
+              ? 'juggler'
+              : ''
     );
     setMachineMemo('');
     setMachineCatalogId(undefined);
@@ -226,7 +235,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     setEditingMachine(machine);
     setMachineCatalogId(machine.catalogId);
     setMachineName(machine.name);
-    setMachineCategory(machine.category ?? '');
+    setMachineCategory(machine.category ? normalizeMachineCategory(machine.category) : '');
     setMachineMemo(machine.memo);
     const defs = (machine.counterDefs ?? []).map((d) => ({ ...d }));
     setCounterDefs(defs);
@@ -241,11 +250,19 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     if (machineFilterGroup === 'all') return true;
     if (!m.category) return false;
     if (getCatalogCategoryGroup(m.category) !== machineFilterGroup) return false;
-    if (machineFilterCategory !== 'all' && m.category !== machineFilterCategory) return false;
+    if (
+      machineFilterCategory !== 'all' &&
+      normalizeMachineCategory(m.category) !== normalizeMachineCategory(machineFilterCategory)
+    ) {
+      return false;
+    }
     return true;
   });
-  const mySlotMachineCount = machines.filter(
-    (m) => m.category && getCatalogCategoryGroup(m.category) === 'slot'
+  const mySmartMachineCount = machines.filter(
+    (m) => m.category && getCatalogCategoryGroup(m.category) === 'smart'
+  ).length;
+  const myMedalMachineCount = machines.filter(
+    (m) => m.category && getCatalogCategoryGroup(m.category) === 'medal'
   ).length;
   const myPachinkoMachineCount = machines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'pachinko'
@@ -275,16 +292,25 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const registeredCatalogIds = new Set(
     machines.map((m) => m.catalogId).filter((id): id is string => Boolean(id))
   );
+  const catalogMakers = extractCatalogMakers(catalogItems);
   const filteredCatalog = filterCatalogMachines(
     catalogItems,
     catalogQuery,
     catalogGroup,
-    catalogCategory
+    catalogCategory,
+    catalogEra,
+    catalogMaker
   );
-  const slotCatalogCount = catalogItems.filter(
-    (m) => getCatalogCategoryGroup(m.category) === 'slot'
+  const smartCatalogCount = catalogItems.filter(
+    (m) => getCatalogCategoryGroup(m.category) === 'smart'
   ).length;
-  const pachinkoCatalogCount = catalogItems.length - slotCatalogCount;
+  const medalCatalogCount = catalogItems.filter(
+    (m) => getCatalogCategoryGroup(m.category) === 'medal'
+  ).length;
+  const pachinkoCatalogCount = catalogItems.filter(
+    (m) => getCatalogCategoryGroup(m.category) === 'pachinko'
+  ).length;
+  const newCatalogCount = catalogItems.filter((m) => isRecentNewMachine(m.releaseMonth)).length;
 
   const openCatalogSheet = async (forceReload = false) => {
     setCatalogSheetOpen(true);
@@ -716,14 +742,16 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
 
               {machines.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+                  <div className="grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
                     {CATALOG_GROUP_OPTIONS.map((opt) => {
                       const count =
                         opt.id === 'all'
                           ? machines.length
-                          : opt.id === 'slot'
-                            ? mySlotMachineCount
-                            : myPachinkoMachineCount;
+                          : opt.id === 'smart'
+                            ? mySmartMachineCount
+                            : opt.id === 'medal'
+                              ? myMedalMachineCount
+                              : myPachinkoMachineCount;
                       const active = machineFilterGroup === opt.id;
                       return (
                         <button
@@ -733,7 +761,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                             setMachineFilterGroup(opt.id);
                             setMachineFilterCategory('all');
                           }}
-                          className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                          className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11px] font-semibold transition-colors ${
                             active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
                           }`}
                         >
@@ -755,10 +783,14 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                       {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
                         const subCount =
                           sub.id === 'all'
-                            ? machineFilterGroup === 'slot'
-                              ? mySlotMachineCount
-                              : myPachinkoMachineCount
-                            : machines.filter((m) => m.category === sub.id).length;
+                            ? machineFilterGroup === 'smart'
+                              ? mySmartMachineCount
+                              : machineFilterGroup === 'medal'
+                                ? myMedalMachineCount
+                                : myPachinkoMachineCount
+                            : machines.filter(
+                                (m) => m.category && normalizeMachineCategory(m.category) === sub.id
+                              ).length;
                         const active = machineFilterCategory === sub.id;
                         return (
                           <button
@@ -1112,10 +1144,14 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
               >
                 <option value="">未分類</option>
-                <optgroup label="スロット">
-                  <option value="smart-slot">スマスロ</option>
+                <optgroup label="スマスロ">
+                  <option value="smart-at">スマスロ AT</option>
+                  <option value="smart-bt">スマスロ BT</option>
+                  <option value="smart-a-art">スマスロ A+ART・介入</option>
+                </optgroup>
+                <optgroup label="メダル機">
                   <option value="juggler">ジャグラー</option>
-                  <option value="normal">Aタイプ・BT</option>
+                  <option value="medal-normal">メダル Aタイプ・介入</option>
                   <option value="medal-at">メダルAT</option>
                 </optgroup>
                 <optgroup label="パチンコ">
@@ -1550,20 +1586,22 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 type="text"
                 value={catalogQuery}
                 onChange={(e) => setCatalogQuery(e.target.value)}
-                placeholder="機種名・略称で検索（例：リコリコ、とある、エヴァ、ジャグラー）"
+                placeholder="機種名・略称・メーカーで検索（例：サミー、ハナビ、リコリコ）"
                 className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
             </div>
 
-            {/* 大分類：すべて / スロット / パチンコ */}
-            <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+            {/* 大分類：すべて / スマスロ / メダル機 / パチンコ */}
+            <div className="grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
               {CATALOG_GROUP_OPTIONS.map((opt) => {
                 const count =
                   opt.id === 'all'
                     ? catalogItems.length
-                    : opt.id === 'slot'
-                      ? slotCatalogCount
-                      : pachinkoCatalogCount;
+                    : opt.id === 'smart'
+                      ? smartCatalogCount
+                      : opt.id === 'medal'
+                        ? medalCatalogCount
+                        : pachinkoCatalogCount;
                 const active = catalogGroup === opt.id;
                 return (
                   <button
@@ -1573,14 +1611,14 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                       setCatalogGroup(opt.id);
                       setCatalogCategory('all');
                     }}
-                    className={`flex h-8 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    className={`flex h-8 items-center justify-center gap-1 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
                       active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
                     }`}
                   >
                     <span>{opt.label}</span>
                     {catalogItems.length > 0 && (
                       <span
-                        className={`font-num text-[10.5px] ${
+                        className={`font-num text-[10px] ${
                           active ? 'text-on-brass/80' : 'text-pewter/70'
                         }`}
                       >
@@ -1592,15 +1630,17 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
               })}
             </div>
 
-            {/* サブ分類（スロットまたはパチンコ選択時に表示） */}
+            {/* サブ分類（スマスロ / メダル機 / パチンコ選択時に表示） */}
             {catalogGroup !== 'all' && (
               <div className="flex flex-wrap gap-1.5">
                 {CATALOG_SUBCATEGORY_OPTIONS[catalogGroup].map((sub) => {
                   const subCount =
                     sub.id === 'all'
-                      ? catalogGroup === 'slot'
-                        ? slotCatalogCount
-                        : pachinkoCatalogCount
+                      ? catalogGroup === 'smart'
+                        ? smartCatalogCount
+                        : catalogGroup === 'medal'
+                          ? medalCatalogCount
+                          : pachinkoCatalogCount
                       : catalogItems.filter((m) => m.category === sub.id).length;
                   const active = catalogCategory === sub.id;
                   return (
@@ -1623,6 +1663,53 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                 })}
               </div>
             )}
+
+            {/* 年代別（直近3ヶ月自動新台含む）＆メーカー絞り込み */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+                {CATALOG_ERA_OPTIONS.map((era) => {
+                  const active = catalogEra === era.id;
+                  return (
+                    <button
+                      key={era.id}
+                      type="button"
+                      onClick={() => setCatalogEra(era.id)}
+                      className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                        active
+                          ? 'border-brass bg-brass/15 text-brass'
+                          : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                      }`}
+                    >
+                      <span>{era.label}</span>
+                      {era.id === 'new' && newCatalogCount > 0 && (
+                        <span className="font-num text-[10px] opacity-80">{newCatalogCount}</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {catalogMakers.length > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <select
+                    aria-label="メーカー絞り込み"
+                    value={catalogMaker}
+                    onChange={(e) => setCatalogMaker(e.target.value)}
+                    className="h-8 flex-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] text-chalk focus:border-brass focus:outline-none"
+                  >
+                    <option value="all">すべてのメーカー</option>
+                    {catalogMakers.map((mk) => (
+                      <option key={mk} value={mk}>
+                        {mk}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="shrink-0 font-num text-[11px] text-pewter">
+                    {filteredCatalog.length} / {catalogItems.length}件
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           {catalogLoading ? (
@@ -1672,8 +1759,28 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                           >
                             {getCatalogCategoryLabel(entry.category)}
                           </span>
+                          {entry.maker && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCatalogMaker((prev) => (prev === entry.maker ? 'all' : entry.maker!))
+                              }
+                              className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] transition-colors ${
+                                catalogMaker === entry.maker
+                                  ? 'border-brass bg-brass/15 text-brass'
+                                  : 'border-hairline bg-panel text-pewter'
+                              }`}
+                            >
+                              {entry.maker}
+                            </button>
+                          )}
+                          {isRecentNewMachine(entry.releaseMonth) && (
+                            <span className="shrink-0 rounded-[4px] border border-brass/50 bg-brass/20 px-1.5 py-0.5 text-[10px] font-semibold text-brass">
+                              新台
+                            </span>
+                          )}
                           {entry.releaseMonth && (
-                            <span className="shrink-0 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 font-num text-[10px] font-medium text-brass">
+                            <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[10px] font-medium text-pewter">
                               {entry.releaseMonth.replace('-', '/')}
                             </span>
                           )}

@@ -1,0 +1,231 @@
+[
+  {
+    "catalogId": "twin-angel-2",
+    "category": "smart-a-art",
+    "name": "スマスロ 快盗天使ツインエンジェル2",
+    "aliases": [
+      "ツインエンジェル2",
+      "ツイン2",
+      "快盗天使ツインエンジェル2"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-12",
+    "tags": [
+      "A+ART",
+      "技術介入"
+    ],
+    "memo": "A+ART・完全攻略時99.4%〜110.8%。MB確率に設定3→4で大きな段差（1/425.6→1/344.9）があり最重要判別要素。",
+    "counterDefs": [
+      {
+        "id": "twin2-kaban",
+        "label": "カバン",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1目安: 1/71.6（チェリー・ボーナス同時当選も合わせて確認）"
+      },
+      {
+        "id": "twin2-cherry",
+        "label": "チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1目安: 1/83.6（終了画面・マイスロ示唆も要確認）"
+      }
+    ]
+  },
+  {
+    "catalogId": "hanabi-smart",
+    "category": "smart-a-art",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-02",
+    "name": "スマスロ ハナビ",
+    "aliases": [
+      "スマスロハナビ",
+      "Lハナビ",
+      "ハナビ",
+      "花火"
+    ],
+    "tags": [
+      "A+RT",
+      "技術介入"
+    ],
+    "memo": "アクロス初のスマスロハナビ（設定1・2・5・6の4段階）。BB最大239枚・完全攻略100.2%〜108.0%。風鈴・BIG中斜め風鈴・RT中ハズレが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "shanabi-bell",
+        "label": "通常時 風鈴",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時風鈴の出現率を確認（ユニメモ併用推奨）"
+      },
+      {
+        "id": "shanabi-big-slant",
+        "label": "BIG中 斜め風鈴",
+        "kind": "count",
+        "icon": "medal",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
+      },
+      {
+        "id": "shanabi-rt-hazure",
+        "label": "RT中 ハズレ",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "花火チャレンジ・花火GAME中のハズレ確率に設定差大"
+      }
+    ]
+  },
+  {
+    "catalogId": "umineko-2-smart",
+    "category": "smart-a-art",
+    "maker": "オーイズミ",
+    "releaseMonth": "2026-02",
+    "name": "Lパチスロ うみねこのなく頃に2",
+    "aliases": [
+      "うみねこ2",
+      "うみねこのなく頃に2"
+    ],
+    "tags": [
+      "A+ART",
+      "技術介入"
+    ],
+    "memo": "ビタ押し技術介入特化A+ARTの正統後継機。通常時共通ベル・レア役確率、ボーナス確率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "umineko2-koyaku",
+        "label": "共通ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時の小役出現率を確認"
+      },
+      {
+        "id": "umineko2-reg",
+        "label": "REG / 異色ボーナス",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "zettai-shougeki-l",
+    "category": "smart-a-art",
+    "maker": "スパイキー",
+    "releaseMonth": "2025-06",
+    "name": "L 絶対衝激～PLATONIC HEART～",
+    "aliases": [
+      "絶対衝激",
+      "L絶対衝激"
+    ],
+    "tags": [
+      "A+AT"
+    ],
+    "memo": "コイン単価を抑えた遊びやすいA+AT機。軽いリアルボーナスと小役確率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "zettai-koyaku",
+        "label": "ベル / スイカ",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時の小役出現率を確認"
+      },
+      {
+        "id": "zettai-reg",
+        "label": "REG / 異色ボーナス",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "disc-up-ultraremix",
+    "category": "smart-a-art",
+    "maker": "サミー",
+    "releaseMonth": "2025-01",
+    "name": "A-SLOT+ ディスクアップ ULTRAREMIX",
+    "aliases": [
+      "ディスクUR",
+      "ディスクアップUR",
+      "ウルトラリミックス"
+    ],
+    "tags": [
+      "A-SLOT+",
+      "技術介入"
+    ],
+    "memo": "ディスクアップのスマスロ版。共通10枚役・チェリー・スイカ確率、異色BIG、サミートロフィーとビタ押し技術介入が軸。",
+    "counterDefs": [
+      {
+        "id": "discur-cherry-suika",
+        "label": "チェリー + スイカ合算",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時レア役合算の推移を確認"
+      },
+      {
+        "id": "discur-ishoku",
+        "label": "異色BIG",
+        "kind": "count",
+        "icon": "seven",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "高設定ほど優遇される異色BIG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "initial-d-2nd",
+    "category": "smart-a-art",
+    "maker": "サミー",
+    "releaseMonth": "2024-10",
+    "name": "スマスロ 頭文字D 2nd",
+    "aliases": [
+      "頭文字D2",
+      "イニD2",
+      "イニシャルD2"
+    ],
+    "tags": [
+      "A+AT"
+    ],
+    "memo": "リアルボーナス＋ATの人気続編。レジェンドボーナス出現率、弱レア役からのCZ当選率、サミートロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "inid2-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "inid2-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  }
+]

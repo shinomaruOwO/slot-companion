@@ -1,10 +1,12 @@
 {
-  "version": 2,
+  "version": 3,
   "updatedAt": "2026-12-13",
   "files": [
-    "smart-slot.json",
+    "smart-at.json",
+    "smart-bt.json",
+    "smart-a-art.json",
     "juggler.json",
-    "normal.json",
+    "medal-normal.json",
     "medal-at.json",
     "pachinko-middle.json",
     "pachinko-light.json",

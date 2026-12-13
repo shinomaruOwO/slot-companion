@@ -7,6 +7,9 @@ import {
   CATALOG_GROUP_OPTIONS,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
+  getCatalogGroupLabel,
+  normalizeMachineCategory,
+  type CanonicalMachineCategory,
   type CatalogMachineGroup,
 } from '../../db/presetCatalog';
 import { createHallPreset, createMachinePreset, startNewSession } from '../../db/repositories';
@@ -34,10 +37,12 @@ const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
   exchangeText: '',
 };
 
-const MACHINE_GROUP_ORDER: readonly (MachineCategory | 'uncategorized')[] = [
-  'smart-slot',
+const MACHINE_GROUP_ORDER: readonly (CanonicalMachineCategory | 'uncategorized')[] = [
+  'smart-at',
+  'smart-bt',
+  'smart-a-art',
   'juggler',
-  'normal',
+  'medal-normal',
   'medal-at',
   'pachinko-middle',
   'pachinko-light',
@@ -45,9 +50,9 @@ const MACHINE_GROUP_ORDER: readonly (MachineCategory | 'uncategorized')[] = [
   'uncategorized',
 ];
 
-function getMachineOptgroupLabel(key: MachineCategory | 'uncategorized'): string {
+function getMachineOptgroupLabel(key: CanonicalMachineCategory | 'uncategorized'): string {
   if (key === 'uncategorized') return '未分類';
-  const groupPrefix = getCatalogCategoryGroup(key) === 'pachinko' ? 'パチンコ：' : 'スロット：';
+  const groupPrefix = `${getCatalogGroupLabel(getCatalogCategoryGroup(key))}：`;
   return `${groupPrefix}${getCatalogCategoryLabel(key)}`;
 }
 
@@ -131,9 +136,11 @@ export function StartSessionSheet({
   }, [machines, machineGroupFilter]);
 
   const groupedMachines = useMemo(() => {
-    const map = new Map<MachineCategory | 'uncategorized', MachinePreset[]>();
+    const map = new Map<CanonicalMachineCategory | 'uncategorized', MachinePreset[]>();
     for (const m of filteredMachines) {
-      const key: MachineCategory | 'uncategorized' = m.category ?? 'uncategorized';
+      const key: CanonicalMachineCategory | 'uncategorized' = m.category
+        ? normalizeMachineCategory(m.category)
+        : 'uncategorized';
       const list = map.get(key);
       if (list) list.push(m);
       else map.set(key, [m]);
@@ -404,7 +411,7 @@ export function StartSessionSheet({
           {!creatingMachine ? (
             <>
               {machines.length > 0 && (
-                <div className="mt-1.5 grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+                <div className="mt-1.5 grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
                   {CATALOG_GROUP_OPTIONS.map((opt) => {
                     const active = machineGroupFilter === opt.id;
                     return (
@@ -496,10 +503,14 @@ export function StartSessionSheet({
                           className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-[12.5px] text-chalk focus:border-brass focus:outline-none"
                         >
                           <option value="">カテゴリー：未分類</option>
-                          <optgroup label="スロット">
-                            <option value="smart-slot">スマスロ</option>
+                          <optgroup label="スマスロ">
+                            <option value="smart-at">スマスロ AT</option>
+                            <option value="smart-bt">スマスロ BT</option>
+                            <option value="smart-a-art">スマスロ A+ART・介入</option>
+                          </optgroup>
+                          <optgroup label="メダル機">
                             <option value="juggler">ジャグラー</option>
-                            <option value="normal">Aタイプ・BT</option>
+                            <option value="medal-normal">メダル Aタイプ・介入</option>
                             <option value="medal-at">メダルAT</option>
                           </optgroup>
                           <optgroup label="パチンコ">
@@ -529,10 +540,14 @@ export function StartSessionSheet({
                 className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
               >
                 <option value="">カテゴリー：未分類</option>
-                <optgroup label="スロット">
-                  <option value="smart-slot">スマスロ</option>
+                <optgroup label="スマスロ">
+                  <option value="smart-at">スマスロ AT</option>
+                  <option value="smart-bt">スマスロ BT</option>
+                  <option value="smart-a-art">スマスロ A+ART・介入</option>
+                </optgroup>
+                <optgroup label="メダル機">
                   <option value="juggler">ジャグラー</option>
-                  <option value="normal">Aタイプ・BT</option>
+                  <option value="medal-normal">メダル Aタイプ・介入</option>
                   <option value="medal-at">メダルAT</option>
                 </optgroup>
                 <optgroup label="パチンコ">

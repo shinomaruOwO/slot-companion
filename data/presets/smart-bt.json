@@ -1,0 +1,596 @@
+[
+  {
+    "catalogId": "tacoslo-bt",
+    "category": "smart-bt",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-09",
+    "name": "スマスロ タコスロ（LBタコスロ）",
+    "aliases": [
+      "タコスロ",
+      "LBタコスロ"
+    ],
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "memo": "名機タコスロのスマスロBT復活。通常時小役確率・REG確率・ビタ押し技術介入が軸。",
+    "counterDefs": [
+      {
+        "id": "tacoslo-koyaku",
+        "label": "メイン小役",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "tacoslo-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "kerotto-5-bt",
+    "category": "smart-bt",
+    "maker": "山佐",
+    "releaseMonth": "2026-07",
+    "name": "スマスロ ケロット5BT",
+    "aliases": [
+      "ケロット5",
+      "ケロット5BT"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "ケロットシリーズのBT機。オレンジ・チェリー確率、REG確率、ケロットトロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "kerotto5-koyaku",
+        "label": "オレンジ（メイン小役）",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "kerotto5-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "galfy-bt",
+    "category": "smart-bt",
+    "maker": "オーイズミ",
+    "releaseMonth": "2026-05",
+    "name": "LB スロット GALFY",
+    "aliases": [
+      "GALFY",
+      "ガルフィー"
+    ],
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "memo": "完全攻略で甘いオーイズミのLB/BT機。通常時小役確率とREG出現率を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "galfy-koyaku",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "galfy-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "isekai-quartet-bt",
+    "category": "smart-bt",
+    "name": "A-SLOT+ 異世界かるてっとBT",
+    "aliases": [
+      "異世界かるてっと",
+      "いせかる",
+      "異世界かるてっとBT"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-04",
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "memo": "ベル（1/7.0〜1/6.4）・スイカ（1/45.0〜1/37.4）・いせかる目（1/107.6〜1/89.2）の小役確率とボーナス合算（1/99.9〜1/82.1）が軸。",
+    "counterDefs": [
+      {
+        "id": "isekaru-bell",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/7.0 〜 設定6: 1/6.4"
+      },
+      {
+        "id": "isekaru-suika",
+        "label": "スイカ（強弱合算）",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/45.0 〜 設定6: 1/37.4"
+      },
+      {
+        "id": "isekaru-eye",
+        "label": "いせかる目",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/107.6 〜 設定6: 1/89.2"
+      },
+      {
+        "id": "isekaru-bt-7mai",
+        "label": "BT中 特殊7枚役",
+        "kind": "count",
+        "icon": "medal",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "設定1: 1/2259.9 〜 設定6: 1/662.0（大きな設定差）"
+      }
+    ]
+  },
+  {
+    "catalogId": "thunder-v-bt",
+    "category": "smart-bt",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-03",
+    "name": "スマスロ サンダーV",
+    "aliases": [
+      "サンダーV",
+      "スマスロサンダーV",
+      "LサンダーV"
+    ],
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "memo": "サンダーVのスマスロBT機。完全攻略時100.5%〜。ベル・チェリー・スイカ確率とREG確率が軸。",
+    "counterDefs": [
+      {
+        "id": "thunder-bell",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時ベル出現率を確認"
+      },
+      {
+        "id": "thunder-cherry",
+        "label": "チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "チェリー出現率を確認"
+      },
+      {
+        "id": "thunder-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差のあるREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "newking-hanahana-v",
+    "category": "smart-bt",
+    "maker": "パイオニア",
+    "releaseMonth": "2026-01",
+    "name": "スマート沖スロ ニューキングハナハナV",
+    "aliases": [
+      "ニューキングハナハナ",
+      "ハナハナV",
+      "ハナハナ"
+    ],
+    "tags": [
+      "BT",
+      "沖スロ"
+    ],
+    "memo": "ハナハナシリーズのスマスロBT機。通常時ベル確率、BIG中スイカ、REGサイドランプ・フェザーランプが判別の王道。",
+    "counterDefs": [
+      {
+        "id": "nkhh-bell",
+        "label": "通常時 ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時ベル確率の推移を確認"
+      },
+      {
+        "id": "nkhh-big-suika",
+        "label": "BIG中 スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "高設定ほどBIG中スイカが出現しやすい"
+      },
+      {
+        "id": "nkhh-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG確率とサイドランプ色（偶奇示唆）を合わせて確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "fujiko-bt",
+    "category": "smart-bt",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2025-12",
+    "name": "L 不二子BT",
+    "aliases": [
+      "不二子BT",
+      "L不二子"
+    ],
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "memo": "完全攻略で設定1でも100.2%超の甘いBT技術介入機。通常時小役確率・REG確率・スタンプ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "fujikobt-koyaku",
+        "label": "プラム（ベル）",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "fujikobt-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "shake-bt",
+    "category": "smart-bt",
+    "maker": "大都技研",
+    "releaseMonth": "2025-10",
+    "name": "SHAKE BONUS TRIGGER（LBシェイク）",
+    "aliases": [
+      "シェイクBT",
+      "LBシェイク",
+      "SHAKE"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "大都のボーナストリガー機。ベル確率・REG確率・ボーナス終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "shakebt-koyaku",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "shakebt-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "crea-bt",
+    "category": "smart-bt",
+    "maker": "大都技研",
+    "releaseMonth": "2025-09",
+    "name": "クレアの秘宝伝 ～はじまりの扉と太陽の石～ BT",
+    "aliases": [
+      "クレアBT",
+      "クレアの秘宝伝BT",
+      "クレア"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "人気Aタイプ「クレア」のBT機。ベル・チェリー・スイカ確率とREG中カード・終了画面示唆が判別の王道。",
+    "counterDefs": [
+      {
+        "id": "creabt-bell",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時ベル出現率を確認"
+      },
+      {
+        "id": "creabt-cherry",
+        "label": "チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "チェリー出現率・重複を確認"
+      },
+      {
+        "id": "creabt-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "REG確率とREG中カード示唆を合わせて確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "magical-halloween-bt",
+    "category": "smart-bt",
+    "maker": "コナミ",
+    "releaseMonth": "2025-09",
+    "name": "マジカルハロウィン ボーナストリガー",
+    "aliases": [
+      "マジハロBT",
+      "マジカルハロウィンBT"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "マジハロシリーズのBT機。通常時小役確率・REG確率・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "magihalobt-koyaku",
+        "label": "カボチャ / ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "magihalobt-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "alex-bright",
+    "category": "smart-bt",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2025-07",
+    "name": "アレックス ブライト",
+    "aliases": [
+      "アレックス",
+      "アレックスブライト",
+      "LBアレックス"
+    ],
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "memo": "アクロス系BT機の人気モデル。羽・チェリー・ブドウ確率とREG確率、ボーナス中示唆が判別の軸。",
+    "counterDefs": [
+      {
+        "id": "alex-feather",
+        "label": "羽（ベル）",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時の羽出現率を確認"
+      },
+      {
+        "id": "alex-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差のあるREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "eva-yakusoku-bt",
+    "category": "smart-bt",
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2025-07",
+    "name": "LBパチスロ ヱヴァンゲリヲン ～約束の扉～",
+    "aliases": [
+      "エヴァBT",
+      "約束の扉",
+      "LBエヴァ"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "エヴァAタイプ路線の人気BT機。ベル・弱スイカ・チェリー確率とREG中キャラ紹介・終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "evabt-bell",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時ベル出現率を確認"
+      },
+      {
+        "id": "evabt-cherry",
+        "label": "チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "チェリー出現率を確認"
+      },
+      {
+        "id": "evabt-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率とキャラ紹介を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "new-pulsar-bt",
+    "category": "smart-bt",
+    "maker": "山佐",
+    "releaseMonth": "2025-06",
+    "name": "スマスロ ニューパルサーBT",
+    "aliases": [
+      "ニューパルBT",
+      "ニューパルサーBT",
+      "ニューパル"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "BT機第1弾の定番ニューパルサー。ベル・チェリー・オレンジ確率、REG確率、ケロットトロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "newpulbt-koyaku",
+        "label": "ベル / オレンジ",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "newpulbt-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "1000chan-bt",
+    "category": "smart-bt",
+    "maker": "オーイズミ",
+    "releaseMonth": "2025-06",
+    "name": "LB パチスロ1000ちゃんA",
+    "aliases": [
+      "1000ちゃん",
+      "1000ちゃんA"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "1000ちゃんのBT機。通常時ベル・レア役確率とREG出現率を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "1000chan-koyaku",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "1000chan-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "harlem-ace-bt",
+    "category": "smart-bt",
+    "maker": "その他",
+    "releaseMonth": "2025-06",
+    "name": "翔べ！ハーレムエース",
+    "aliases": [
+      "ハーレムエース",
+      "翔べハーレムエース"
+    ],
+    "tags": [
+      "BT"
+    ],
+    "memo": "カルミナのBT機初期ラインナップ。通常時小役確率とREG出現率、ボーナス終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "harlem-koyaku",
+        "label": "ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+      },
+      {
+        "id": "harlem-reg",
+        "label": "REG",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定差の大きいREG出現率を確認"
+      }
+    ]
+  }
+]

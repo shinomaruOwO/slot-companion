@@ -1,28 +1,41 @@
 import { normalizeCompareKey } from './normalize';
 import type { CounterIconId, CounterRarity, MachineCategory, MachineCounterDef } from './types';
 
-export type CatalogMachineGroup = 'slot' | 'pachinko';
+export type CatalogMachineGroup = 'smart' | 'medal' | 'pachinko';
 
-export type SlotCatalogCategory = 'smart-slot' | 'juggler' | 'normal' | 'medal-at';
+export type SmartSlotCatalogCategory = 'smart-at' | 'smart-bt' | 'smart-a-art';
+export type MedalSlotCatalogCategory = 'juggler' | 'medal-normal' | 'medal-at';
 export type PachinkoCatalogCategory = 'pachinko-middle' | 'pachinko-light' | 'pachinko-ama';
+export type CanonicalMachineCategory =
+  | SmartSlotCatalogCategory
+  | MedalSlotCatalogCategory
+  | PachinkoCatalogCategory;
 export type CatalogMachineCategory = MachineCategory;
+
+export type CatalogEraFilter = 'all' | 'new' | '2026' | '2025' | '2024' | '2023-old';
 
 export const CATALOG_GROUP_OPTIONS: readonly { id: 'all' | CatalogMachineGroup; label: string }[] =
   [
     { id: 'all', label: 'すべて' },
-    { id: 'slot', label: 'スロット' },
+    { id: 'smart', label: 'スマスロ' },
+    { id: 'medal', label: 'メダル機' },
     { id: 'pachinko', label: 'パチンコ' },
   ] as const;
 
 export const CATALOG_SUBCATEGORY_OPTIONS: Record<
   CatalogMachineGroup,
-  readonly { id: 'all' | CatalogMachineCategory; label: string }[]
+  readonly { id: 'all' | CanonicalMachineCategory; label: string }[]
 > = {
-  slot: [
+  smart: [
     { id: 'all', label: 'すべて' },
-    { id: 'smart-slot', label: 'スマスロ' },
+    { id: 'smart-at', label: 'AT' },
+    { id: 'smart-bt', label: 'BT' },
+    { id: 'smart-a-art', label: 'A+ART・介入' },
+  ],
+  medal: [
+    { id: 'all', label: 'すべて' },
     { id: 'juggler', label: 'ジャグラー' },
-    { id: 'normal', label: 'Aタイプ・BT' },
+    { id: 'medal-normal', label: 'Aタイプ・介入' },
     { id: 'medal-at', label: 'メダルAT' },
   ],
   pachinko: [
@@ -33,39 +46,106 @@ export const CATALOG_SUBCATEGORY_OPTIONS: Record<
   ],
 } as const;
 
-const VALID_CATEGORIES = new Set<CatalogMachineCategory>([
-  'smart-slot',
+export const CATALOG_ERA_OPTIONS: readonly { id: CatalogEraFilter; label: string }[] = [
+  { id: 'all', label: '全年代' },
+  { id: 'new', label: '新台' },
+  { id: '2026', label: '2026年' },
+  { id: '2025', label: '2025年' },
+  { id: '2024', label: '2024年' },
+  { id: '2023-old', label: '2023年以前' },
+] as const;
+
+export const NEW_MACHINE_WINDOW_MONTHS = 3;
+
+const VALID_CANONICAL_CATEGORIES = new Set<CanonicalMachineCategory>([
+  'smart-at',
+  'smart-bt',
+  'smart-a-art',
   'juggler',
-  'normal',
+  'medal-normal',
   'medal-at',
   'pachinko-middle',
   'pachinko-light',
   'pachinko-ama',
 ]);
 
-const CATEGORY_LABELS: Record<CatalogMachineCategory, string> = {
-  'smart-slot': 'スマスロ',
+const CATEGORY_LABELS: Record<CanonicalMachineCategory, string> = {
+  'smart-at': 'スマスロ AT',
+  'smart-bt': 'スマスロ BT',
+  'smart-a-art': 'スマスロ A+ART・介入',
   juggler: 'ジャグラー',
-  normal: 'Aタイプ・BT',
+  'medal-normal': 'メダル Aタイプ・介入',
   'medal-at': 'メダルAT',
   'pachinko-middle': 'ミドル・LT',
   'pachinko-light': 'ライトミドル',
   'pachinko-ama': '甘デジ・遊パチ',
 };
 
+/** 旧カテゴリーIDを現行の正規カテゴリーへマップする */
+export function normalizeMachineCategory(
+  category: string | undefined | null
+): CanonicalMachineCategory {
+  if (!category) return 'smart-at';
+  if (category === 'smart-slot') return 'smart-at';
+  if (category === 'normal') return 'medal-normal';
+  if (VALID_CANONICAL_CATEGORIES.has(category as CanonicalMachineCategory)) {
+    return category as CanonicalMachineCategory;
+  }
+  return 'smart-at';
+}
+
 export function getCatalogCategoryGroup(category: CatalogMachineCategory): CatalogMachineGroup {
-  return category.startsWith('pachinko-') ? 'pachinko' : 'slot';
+  const normalized = normalizeMachineCategory(category);
+  if (normalized.startsWith('pachinko-')) return 'pachinko';
+  if (normalized.startsWith('smart-')) return 'smart';
+  return 'medal';
 }
 
 export function getCatalogCategoryLabel(category: CatalogMachineCategory): string {
-  return CATEGORY_LABELS[category] ?? 'スマスロ';
+  const normalized = normalizeMachineCategory(category);
+  return CATEGORY_LABELS[normalized] ?? 'スマスロ AT';
+}
+
+export function getCatalogGroupLabel(group: CatalogMachineGroup): string {
+  switch (group) {
+    case 'smart':
+      return 'スマスロ';
+    case 'medal':
+      return 'メダル機';
+    case 'pachinko':
+      return 'パチンコ';
+  }
+}
+
+/** 導入月（YYYY-MM）が基準日から直近Nヶ月以内（当月含む・先行導入含む）かを判定 */
+export function isRecentNewMachine(
+  releaseMonth: string | undefined,
+  referenceDate: Date = new Date(),
+  windowMonths: number = NEW_MACHINE_WINDOW_MONTHS
+): boolean {
+  if (!releaseMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(releaseMonth)) return false;
+  const [yStr, mStr] = releaseMonth.split('-');
+  const releaseIndex = Number(yStr) * 12 + (Number(mStr) - 1);
+  const refIndex = referenceDate.getFullYear() * 12 + referenceDate.getMonth();
+  const diffMonths = refIndex - releaseIndex;
+  return diffMonths < windowMonths;
+}
+
+export function getCatalogReleaseEra(releaseMonth: string | undefined): Exclude<CatalogEraFilter, 'all' | 'new'> {
+  if (!releaseMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(releaseMonth)) return '2023-old';
+  const year = Number(releaseMonth.slice(0, 4));
+  if (year >= 2026) return '2026';
+  if (year === 2025) return '2025';
+  if (year === 2024) return '2024';
+  return '2023-old';
 }
 
 export interface CatalogMachineEntry {
   catalogId: string;
-  category: CatalogMachineCategory;
+  category: CanonicalMachineCategory;
   name: string;
   aliases: string[];
+  maker?: string;
   releaseMonth?: string;
   tags?: string[];
   memo: string;
@@ -300,14 +380,11 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
         ? m.catalogId.trim()
         : `catalog-${i}`;
     const rawCategory = typeof m.category === 'string' ? m.category.trim() : '';
-    const category: CatalogMachineCategory = VALID_CATEGORIES.has(
-      rawCategory as CatalogMachineCategory
-    )
-      ? (rawCategory as CatalogMachineCategory)
-      : 'smart-slot';
+    const category = normalizeMachineCategory(rawCategory);
     const aliases = Array.isArray(m.aliases)
       ? m.aliases.filter((a): a is string => typeof a === 'string' && a.trim().length > 0)
       : [];
+    const maker = typeof m.maker === 'string' && m.maker.trim() ? m.maker.trim() : undefined;
     const rawReleaseMonth =
       typeof m.releaseMonth === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(m.releaseMonth.trim())
         ? m.releaseMonth.trim()
@@ -325,6 +402,7 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
       category,
       name,
       aliases,
+      ...(maker ? { maker } : {}),
       ...(rawReleaseMonth ? { releaseMonth: rawReleaseMonth } : {}),
       ...(tags.length > 0 ? { tags } : {}),
       memo,
@@ -339,18 +417,47 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
   };
 }
 
+export function extractCatalogMakers(machines: readonly CatalogMachineEntry[]): string[] {
+  const set = new Set<string>();
+  for (const m of machines) {
+    if (m.maker) set.add(m.maker);
+  }
+  return Array.from(set).sort((a, b) => {
+    if (a === 'その他') return 1;
+    if (b === 'その他') return -1;
+    return a.localeCompare(b, 'ja');
+  });
+}
+
 export function filterCatalogMachines(
   machines: readonly CatalogMachineEntry[],
   query: string,
   group: 'all' | CatalogMachineGroup = 'all',
-  category: 'all' | CatalogMachineCategory = 'all'
+  category: 'all' | CatalogMachineCategory = 'all',
+  era: CatalogEraFilter = 'all',
+  maker: string = 'all',
+  referenceDate: Date = new Date()
 ): CatalogMachineEntry[] {
   const qKey = normalizeCompareKey(query.trim());
+  const normalizedTargetCategory =
+    category === 'all' ? 'all' : normalizeMachineCategory(category);
   return machines.filter((m) => {
     if (group !== 'all' && getCatalogCategoryGroup(m.category) !== group) return false;
-    if (category !== 'all' && m.category !== category) return false;
+    if (
+      normalizedTargetCategory !== 'all' &&
+      normalizeMachineCategory(m.category) !== normalizedTargetCategory
+    ) {
+      return false;
+    }
+    if (era === 'new') {
+      if (!isRecentNewMachine(m.releaseMonth, referenceDate)) return false;
+    } else if (era !== 'all') {
+      if (getCatalogReleaseEra(m.releaseMonth) !== era) return false;
+    }
+    if (maker !== 'all' && (m.maker ?? 'その他') !== maker) return false;
     if (!qKey) return true;
     if (normalizeCompareKey(m.name).includes(qKey)) return true;
+    if (m.maker && normalizeCompareKey(m.maker).includes(qKey)) return true;
     if (m.aliases.some((alias) => normalizeCompareKey(alias).includes(qKey))) return true;
     return (m.tags ?? []).some((tag) => normalizeCompareKey(tag).includes(qKey));
   });

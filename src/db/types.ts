@@ -55,13 +55,18 @@ export interface MachineCounterDef {
 }
 
 export type MachineCategory =
-  | 'smart-slot'
+  | 'smart-at'
+  | 'smart-bt'
+  | 'smart-a-art'
   | 'juggler'
-  | 'normal'
+  | 'medal-normal'
   | 'medal-at'
   | 'pachinko-middle'
   | 'pachinko-light'
-  | 'pachinko-ama';
+  | 'pachinko-ama'
+  // 旧スキーマ互換用（既存DB・バックアップ読込用）
+  | 'smart-slot'
+  | 'normal';
 
 export interface MachinePreset {
   id: string;

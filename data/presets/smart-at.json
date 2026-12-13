@@ -1,0 +1,3143 @@
+[
+  {
+    "catalogId": "assault-lily",
+    "category": "smart-at",
+    "name": "L アサルトリリィ",
+    "aliases": [
+      "アサルトリリィ",
+      "アサリリ",
+      "スマスロアサルトリリィ"
+    ],
+    "maker": "スパイキー",
+    "releaseMonth": "2026-12",
+    "memo": "純増3.5枚・枚数管理AT（機械割97.5%〜112.5%）。初当り合算・AT初当り確率、ナミちゃんトロフィー・終了画面・ラムネ予告が軸。",
+    "counterDefs": [
+      {
+        "id": "alily-cz",
+        "label": "CZ（リリィチャレンジ）",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "normal",
+        "denomLabel": "CZ突入",
+        "numerLabel": "成功",
+        "referenceText": "梨璃CZ約44% / 夢結CZ約43% / シュッツエンゲルCZ約69%"
+      }
+    ]
+  },
+  {
+    "catalogId": "zegapain-etr",
+    "category": "smart-at",
+    "name": "スマスロ ゼーガペインETR",
+    "aliases": [
+      "ゼーガペインETR",
+      "ゼーガETR",
+      "ゼーガペイン"
+    ],
+    "maker": "山佐",
+    "releaseMonth": "2026-12",
+    "memo": "ボーナス・AT初当り確率、CZ突入率とケロットトロフィー・終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "zega-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "zega-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "basilisk-4",
+    "category": "smart-at",
+    "name": "L バジリスク4",
+    "aliases": [
+      "バジリスク4",
+      "バジ4"
+    ],
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-12",
+    "tags": [
+      "BT"
+    ],
+    "memo": "BC・BT初当り確率、弱チェリー確率、終了画面・ユニメモ示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "basi4-weak-cherry",
+        "label": "弱チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常・AT中の弱チェリー出現率を確認"
+      }
+    ]
+  },
+  {
+    "catalogId": "blue-reflection-tie",
+    "category": "smart-at",
+    "name": "L ブルーリフレクション帝",
+    "aliases": [
+      "ブルリフ",
+      "ブルーリフレクション",
+      "ブルリフ帝"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-12",
+    "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "bluref-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "bluref-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "majo-to-yaju",
+    "category": "smart-at",
+    "name": "L 魔女と野獣",
+    "aliases": [
+      "魔女と野獣",
+      "魔女野獣"
+    ],
+    "maker": "その他",
+    "releaseMonth": "2026-12",
+    "memo": "CZ・AT初当り確率とレア役からの当選率、終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "majoyaju-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "majoyaju-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "bancho-banzuke",
+    "category": "smart-at",
+    "name": "押忍！番長番付",
+    "aliases": [
+      "番長番付",
+      "番長"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2026-12",
+    "memo": "番長シリーズ特有のAT直撃・ボーナス初当り・レア役からの対決/CZ発展率と終了画面が判別の軸。",
+    "counterDefs": [
+      {
+        "id": "banzuke-at-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定ほど優遇されやすいAT直撃回数を記録"
+      },
+      {
+        "id": "banzuke-chance",
+        "label": "レア役 → 対決・CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "弱レア役からの発展・当選率メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "seiya-juunikyu",
+    "category": "smart-at",
+    "name": "スマスロ 聖闘士星矢 黄金十二宮",
+    "aliases": [
+      "聖闘士星矢",
+      "星矢黄金十二宮",
+      "星矢"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2026-11",
+    "memo": "GB（CZ）・AT初当り確率、GBレベル優遇や直撃AT、終了画面・ラウンド画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "seiya-gb-clear",
+        "label": "GB突破率",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "GB突入",
+        "numerLabel": "突破",
+        "referenceText": "GBレベル優遇・突破率の推移を記録"
+      },
+      {
+        "id": "seiya-direct",
+        "label": "AT直撃（聖闘士RUSH）",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定優遇のRUSH直撃回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "garo-yami",
+    "category": "smart-at",
+    "name": "L 牙狼 闇を照らす者",
+    "aliases": [
+      "牙狼",
+      "L牙狼",
+      "闇を照らす者"
+    ],
+    "maker": "サンセイ",
+    "releaseMonth": "2026-11",
+    "memo": "CZ・AT初当り確率と規定G数・ゾーン当選率、終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "garo-zone",
+        "label": "規定ゾーン → 当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "規定G数ゾーンからの当選率を記録"
+      },
+      {
+        "id": "garo-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "sao-ggo",
+    "category": "smart-at",
+    "name": "L ソードアート・オンライン オルタナティブ ガンゲイル・オンライン",
+    "aliases": [
+      "GGO",
+      "ガンゲイルオンライン",
+      "SAO GGO"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2026-11",
+    "memo": "CZ初当り・AT初当りとレア役からのCZ当選率、終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "ggo-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "ggo-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "vivy-slot",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2026-11",
+    "name": "スロット Vivy -Fluorite Eye's Song-",
+    "aliases": [
+      "Vivy",
+      "ヴィヴィ"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "2026年11月導入。レア役からのCZ当選率、終了画面・演出示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "vivy-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "vivy-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "mh-sunbreak",
+    "category": "smart-at",
+    "name": "スマスロ モンスターハンターライズ：サンブレイク",
+    "aliases": [
+      "モンハンサンブレイク",
+      "サンブレイク",
+      "モンハンSB"
+    ],
+    "maker": "エンターライズ",
+    "releaseMonth": "2026-10",
+    "memo": "AT初当り確率・CZ突入率、確定画面・エンタトロフィー・終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "mhsb-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "mhsb-hint",
+        "label": "エンタトロフィー・確定画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "確定画面・終了画面示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "paripi-koumei",
+    "category": "smart-at",
+    "name": "スマスロ パリピ孔明",
+    "aliases": [
+      "パリピ孔明",
+      "孔明"
+    ],
+    "maker": "山佐",
+    "releaseMonth": "2026-10",
+    "memo": "CZ・AT初当り確率、規定G数ゾーン当選率とケロットトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "koumei-zone",
+        "label": "規定ゾーン → 当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "規定G数ゾーンからの当選率を記録"
+      },
+      {
+        "id": "koumei-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "tenten-maho",
+    "category": "smart-at",
+    "name": "L 転生王女と天才令嬢の魔法革命",
+    "aliases": [
+      "転天",
+      "転生王女",
+      "魔法革命"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-10",
+    "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "tenten-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "tenten-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "juoh-smart",
+    "category": "smart-at",
+    "name": "スマスロ 獣王",
+    "aliases": [
+      "獣王",
+      "スマスロ獣王"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-10",
+    "memo": "CZ（獣王モード）・AT（サバンナチャンス）初当り確率、サミートロフィー・終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "juoh-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からの獣王モード（CZ）当選率を記録"
+      },
+      {
+        "id": "juoh-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "トロフィー・終了画面示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "lycoris-recoil",
+    "category": "smart-at",
+    "name": "スマスロ リコリス・リコイル",
+    "aliases": [
+      "リコリコ",
+      "リコリスリコイル"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-09",
+    "memo": "通常時の共通ベル（右下がりベル）とAT初当り確率、CZ非経由のAT直撃確率、幼少期CZ「ファーストリコリス」出現率が軸。",
+    "counterDefs": [
+      {
+        "id": "lycoris-common-bell",
+        "label": "共通ベル（通常時）",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1〜3: 1/95.8 / 4: 1/87.6 / 5: 1/83.2 / 6: 1/79.1（※通常時カウント）"
+      },
+      {
+        "id": "lycoris-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "設定1: 約1/22429 〜 設定6: 約1/6263（天井・朝イチ除く）"
+      }
+    ]
+  },
+  {
+    "catalogId": "world-dai-star",
+    "category": "smart-at",
+    "name": "スロット ワールドダイスター",
+    "aliases": [
+      "ワールドダイスター",
+      "ワルダイ"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2026-08",
+    "memo": "CZ・AT初当り確率、レア役からのCZ当選率、終了画面や演出示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "wds-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "wds-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "yajikita-mairu",
+    "category": "smart-at",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-08",
+    "name": "スマスロ やじきた道中記参る！",
+    "aliases": [
+      "やじきた",
+      "やじきた参る"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "やじきたシリーズ最新スマスロ。周期到達時の当選率・終了画面・ユニメモ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "yajikita-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "yajikita-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "takt-op-destiny",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-08",
+    "name": "L タクトオーパスデスティニー",
+    "aliases": [
+      "タクトオーパス",
+      "タクト"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "2026年導入オリンピアAT機。レア役からのCZ当選率とスタンプ・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "taktop-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "taktop-hint",
+        "label": "スタンプ・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "street-fighter-6",
+    "category": "smart-at",
+    "maker": "エンターライズ",
+    "releaseMonth": "2026-08",
+    "name": "スマスロ ストリートファイター6",
+    "aliases": [
+      "スト6",
+      "ストリートファイター6"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "スト6タイアップスマスロ。レア役からのCZ当選率、エンタトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "sf6-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "sf6-hint",
+        "label": "エンタトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "tondemo-skill-meshi",
+    "category": "smart-at",
+    "maker": "コナミ",
+    "releaseMonth": "2026-08",
+    "name": "スマスロ とんでもスキルで異世界放浪メシ",
+    "aliases": [
+      "とんでもスキル",
+      "異世界放浪メシ"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "2026年8月導入タイアップ機。レア役からのCZ当選率とコナミコマンド・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "tondemo-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "tondemo-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "garupan-mata-aetane",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-07",
+    "name": "L ガールズ＆パンツァー また、会えたね！",
+    "aliases": [
+      "ガルパン2026",
+      "また会えたね",
+      "ガルパン新作"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ガルパンシリーズ2026年新作。CZ当選率・AT直撃・スタンプ・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "garupan26-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "garupan26-hint",
+        "label": "スタンプ・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "sengoku-collection-6",
+    "category": "smart-at",
+    "maker": "コナミ",
+    "releaseMonth": "2026-07",
+    "name": "戦国コレクション6",
+    "aliases": [
+      "戦コレ6",
+      "戦国コレクション6"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "戦コレシリーズ最新作。規定コレ数振り分けとコナミコマンド・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "sencolle6-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "sencolle6-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "otome5",
+    "category": "smart-at",
+    "name": "L戦国乙女5 業火を穿つ宿焔の双刃",
+    "aliases": [
+      "戦国乙女5",
+      "乙女5"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-06",
+    "memo": "巫女ポイント0ptからの乙女アタック当選率はカンスケ滞在時を除外してカウント。リールロック2段階はAT直撃50% / 乙女アタック50%（設定差なし）。",
+    "counterDefs": [
+      {
+        "id": "otome5-pt-attack",
+        "label": "規定ポイント → 乙女アタック",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "normal",
+        "denomLabel": "0pt到達",
+        "numerLabel": "当選",
+        "referenceText": "設定1: 20.3% / 2: 21.4% / 3: 23.2% / 4: 24.7% / 5: 25.2% / 6: 25.7%（※カンスケ除外）"
+      },
+      {
+        "id": "otome5-lock2",
+        "label": "2段階ロック",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "AT直撃50% / 非当選時50%で乙女アタック（設定差なし・回数メモ）"
+      }
+    ]
+  },
+  {
+    "catalogId": "sao2",
+    "category": "smart-at",
+    "name": "スロット ソードアート・オンラインII",
+    "aliases": [
+      "SAO2",
+      "SAOII",
+      "ソードアートオンライン2"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2026-06",
+    "memo": "CZ・AT初当り（設定6はCZ 1/191.7・AT 1/269.6と突出）、CZ前半失敗時の逆転当選率、強チェリーCZ当選率、AT終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "sao2-cz-reverse",
+        "label": "CZ前半失敗 → 逆転当選率",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "前半失敗",
+        "numerLabel": "逆転当選",
+        "referenceText": "設定1: 約1.6% 〜 設定6: 約15.6%（偶数・高設定ほど逆転当選優遇）"
+      },
+      {
+        "id": "sao2-strong-cherry-cz",
+        "label": "強チェリー → CZ当選",
+        "kind": "rate",
+        "icon": "cherry",
+        "rarity": "strong",
+        "denomLabel": "強チェリー",
+        "numerLabel": "CZ当選",
+        "referenceText": "低確・高確ともに高設定ほどスコードロンバトル（CZ）当選優遇"
+      },
+      {
+        "id": "sao2-strong-chance-b",
+        "label": "強チャンス目B",
+        "kind": "count",
+        "icon": "chance",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "通常・AT中共通で設定差あり（確定CZ抽選にも注目）"
+      }
+    ]
+  },
+  {
+    "catalogId": "birdie-wing",
+    "category": "smart-at",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-06",
+    "name": "スマスロ BIRDIE WING",
+    "aliases": [
+      "バーディーウイング",
+      "BIRDIE WING"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "2026年6月導入タイアップAT機。レア役からのCZ当選率と終了画面・ユニメモ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "birdie-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "birdie-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "nangoku-sodachi-sp",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-06",
+    "name": "L 南国育ちSPECIAL",
+    "aliases": [
+      "南国育ちSP",
+      "南国育ちSPECIAL",
+      "南国"
+    ],
+    "tags": [
+      "AT",
+      "沖スロ"
+    ],
+    "memo": "2026年6月導入のスマート沖スロAT機。飛翔モード移行率・モード挙動を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "nangokusp-fly",
+        "label": "ボーナス後 飛翔（蝶飛び）",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "strong",
+        "denomLabel": "ボーナス",
+        "numerLabel": "飛翔",
+        "referenceText": "ボーナス後の蝶飛び・連チャン移行率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "godzilla-eva-2",
+    "category": "smart-at",
+    "name": "Lパチスロ ゴジラ対エヴァンゲリオン 2",
+    "aliases": [
+      "ゴジエヴァ2",
+      "ゴジラ対エヴァ2"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2026-05",
+    "memo": "ボーナス初当り・AT初当り確率と小役からのCZ/ボーナス当選率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "gojieva2-rare-hit",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "gojieva2-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "super-rio-ace-2",
+    "category": "smart-at",
+    "name": "スマスロ スーパーリオエース2",
+    "aliases": [
+      "リオエース2",
+      "スーパーリオエース2"
+    ],
+    "maker": "山佐",
+    "releaseMonth": "2026-05",
+    "memo": "CZ・AT初当り確率、レア役からのCZ当選率、終了画面・トロフィー示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "rio2-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "rio2-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "big-dream-pusher",
+    "category": "smart-at",
+    "maker": "サミー",
+    "releaseMonth": "2026-05",
+    "name": "スマスロ ビッグドリーム THE GOLDEN PUSHER",
+    "aliases": [
+      "ビッグドリーム",
+      "ゴールデンパッシャー"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "一撃特化型スマスロAT。CZ当選率・サミートロフィー・終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "bigdream-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "bigdream-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "biohazard-re3",
+    "category": "smart-at",
+    "maker": "エンターライズ",
+    "releaseMonth": "2026-05",
+    "name": "スマスロ バイオハザードRE:3",
+    "aliases": [
+      "バイオRE3",
+      "バイオハザードRE3"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "バイオシリーズ2026年作。レア役からのCZ当選率、エンタトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "biore3-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "biore3-hint",
+        "label": "エンタトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "aobuta",
+    "category": "smart-at",
+    "name": "L青春ブタ野郎はバニーガール先輩の夢を見ない",
+    "aliases": [
+      "青ブタ",
+      "青春ブタ野郎",
+      "バニーガール先輩"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-04",
+    "memo": "小役確率は全設定共通。設定6はボーナス初当り1/207.8と突出（設定1は下パネル消灯）。アオハルチャンス出現率とST終了画面スタンプが軸。",
+    "counterDefs": [
+      {
+        "id": "aobuta-aoharu",
+        "label": "アオハルチャンス出現",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "設定2: 1/63.7 〜 設定6: 1/57.2（高設定ほど優遇）"
+      }
+    ]
+  },
+  {
+    "catalogId": "shinuchi-yoshimune",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2026-04",
+    "name": "真打 吉宗",
+    "aliases": [
+      "真打吉宗",
+      "吉宗2026"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "2026年登場の吉宗シリーズ最新作。規定G数ゾーン当選率・鷹狩り移行率・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "syoshi-zone",
+        "label": "規定ゾーン → 当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "規定G数ゾーンからの当選率を記録"
+      },
+      {
+        "id": "syoshi-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・ボイス示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "kabaneri-kaimon",
+    "category": "smart-at",
+    "name": "スマスロ 甲鉄城のカバネリ 海門決戦",
+    "aliases": [
+      "カバネリ 海門決戦",
+      "海門決戦",
+      "カバネリ2"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-03",
+    "memo": "下段ベルはマイスロ非カウントのため手動カウント。単独チャンス目発光率は非高確・非前兆中を目安に集計。",
+    "counterDefs": [
+      {
+        "id": "kabaneri-mumei-flash",
+        "label": "無名チャンス目 発光率",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "combineGroup": "3チャンス目合算",
+        "denomLabel": "無名チ目",
+        "numerLabel": "発光",
+        "referenceText": "単独チ目発光目安：設定1〜3 約12.6% / 設定4 約17.7% / 設定5・6 約20.0%"
+      },
+      {
+        "id": "kabaneri-ikoma-flash",
+        "label": "生駒チャンス目 発光率",
+        "kind": "rate",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "combineGroup": "3チャンス目合算",
+        "denomLabel": "生駒チ目",
+        "numerLabel": "発光",
+        "referenceText": "単独チ目発光目安：設定1〜3 約12.6% / 設定4 約17.7% / 設定5・6 約20.0%"
+      },
+      {
+        "id": "kabaneri-kabane-flash",
+        "label": "カバネチャンス目 発光率",
+        "kind": "rate",
+        "icon": "cherry",
+        "rarity": "normal",
+        "combineGroup": "3チャンス目合算",
+        "denomLabel": "カバネチ目",
+        "numerLabel": "発光",
+        "referenceText": "単独チ目発光目安：設定1〜3 約12.6% / 設定4 約17.7% / 設定5・6 約20.0%"
+      },
+      {
+        "id": "kabaneri-gedan-bell",
+        "label": "下段ベル（共通13枚ベル）",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/121.1 / 2: 1/114.4 / 3: 1/112.8 / 4: 1/106.2 / 5: 1/104.2 / 6: 1/99.1"
+      }
+    ]
+  },
+  {
+    "catalogId": "toaru-index-2",
+    "category": "smart-at",
+    "name": "スマスロ とある魔術の禁書目録2",
+    "aliases": [
+      "とある2",
+      "禁書目録2",
+      "インデックス2"
+    ],
+    "maker": "藤商事",
+    "releaseMonth": "2026-02",
+    "memo": "AT初当り確率とCZ当選率、異能目からの展開・終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "index2-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "通常時レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "index2-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定優遇のAT直撃回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "ghost-in-the-shell",
+    "category": "smart-at",
+    "name": "スマスロ 攻殻機動隊",
+    "aliases": [
+      "攻殻機動隊",
+      "攻殻"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-02",
+    "memo": "小役確率は全設定共通。AT初当り（1/336.3〜1/278.0）、200G/400GのタチコマS.A.M.当選率、CZ失敗時の視覚HACK発生率と終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "gits-tachikoma-sam",
+        "label": "200G/400G → タチコマS.A.M.",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "設定1: 30.0% 〜 設定6: 48.3%（AT後などのゾーン当選率優遇）"
+      },
+      {
+        "id": "gits-visual-hack",
+        "label": "CZ失敗時 視覚HACK",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "CZ失敗",
+        "numerLabel": "視覚HACK",
+        "referenceText": "目安：設定1 約5.7% 〜 設定6 約10.6%"
+      }
+    ]
+  },
+  {
+    "catalogId": "mahoako",
+    "category": "smart-at",
+    "name": "L魔法少女にあこがれて",
+    "aliases": [
+      "まほあこ",
+      "魔法少女にあこがれて"
+    ],
+    "maker": "その他",
+    "releaseMonth": "2026-01",
+    "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面・示唆ボイスを軸に判別。",
+    "counterDefs": [
+      {
+        "id": "mahoako-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "mahoako-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・ボイス等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "jashin-chan",
+    "category": "smart-at",
+    "name": "L邪神ちゃんドロップキック",
+    "aliases": [
+      "邪神ちゃん",
+      "邪神ちゃんドロップキック"
+    ],
+    "maker": "その他",
+    "releaseMonth": "2026-01",
+    "memo": "CZ・AT初当り確率と弱レア役からの当選率、終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "jashin-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "弱レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "jashin-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "hokuto-tensei-2",
+    "category": "smart-at",
+    "maker": "サミー",
+    "releaseMonth": "2026-01",
+    "name": "スマスロ 北斗の拳 転生の章2",
+    "aliases": [
+      "北斗転生2",
+      "転生2",
+      "転生の章2"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "あべしシステム＆神拳勝舞を完全再現。天破の刻突入率・規定あべし振り分け・サミートロフィーが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "tensei2-tenpa",
+        "label": "レア役 → 天破の刻",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "天破当選",
+        "referenceText": "弱チェリー・スイカ等からの天破の刻当選率を記録"
+      },
+      {
+        "id": "tensei2-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "トロフィー・AT終了画面示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "bakemonogatari",
+    "category": "smart-at",
+    "name": "スマスロ 化物語",
+    "aliases": [
+      "化物語",
+      "スマスロ化物語"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2025-12",
+    "memo": "スイカ確率（1/87.4〜1/69.9）とAT初当り（1/265.1〜1/219.6）、弱チェリーからのAT直撃、200GゾーンのCZ当選率が軸。",
+    "counterDefs": [
+      {
+        "id": "bake-suika",
+        "label": "スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/87.4 〜 設定6: 1/69.9（1/80未満が高設定の目安）"
+      },
+      {
+        "id": "bake-direct",
+        "label": "弱チェリー → AT直撃",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "弱チェリーからの直撃回数メモ（高設定ほど大きく優遇）"
+      }
+    ]
+  },
+  {
+    "catalogId": "hihouden-smart",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2025-12",
+    "name": "スマスロ 秘宝伝",
+    "aliases": [
+      "秘宝伝",
+      "L秘宝伝"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "伝説モード＆高確率をスマスロで再現。チャンス目からの高確率当選率と終了画面示唆が判別の軸。",
+    "counterDefs": [
+      {
+        "id": "hihou-chance",
+        "label": "チャンス目 → 高確率当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "strong",
+        "denomLabel": "チャンス目",
+        "numerLabel": "高確率",
+        "referenceText": "チャンス目からの高確率当選率を記録"
+      },
+      {
+        "id": "hihou-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "tekken-6-smart",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2025-12",
+    "name": "スマスロ 鉄拳6",
+    "aliases": [
+      "鉄拳6",
+      "L鉄拳6"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "鉄拳シリーズ最新スマスロ。レア役からのCZ当選率、ケロットトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "tekken6-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "tekken6-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "valvrave-2",
+    "category": "smart-at",
+    "name": "Lパチスロ 革命機ヴァルヴレイヴ2",
+    "aliases": [
+      "ヴヴヴ2",
+      "ヴァルヴレイヴ2",
+      "VVV2"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2025-11",
+    "memo": "両店舗主力。CZ初当り・ボーナス比率（革命ボーナス比率）とAT（革命RUSH）突入率、ハラキリドライブ発生率を軸に総合判断。",
+    "counterDefs": [
+      {
+        "id": "vvv2-bonus-ratio",
+        "label": "革命ボーナス比率",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "strong",
+        "denomLabel": "ボーナス計",
+        "numerLabel": "革命BB",
+        "referenceText": "決戦ボーナスとの振り分け比率を記録"
+      },
+      {
+        "id": "vvv2-drive",
+        "label": "ハラキリドライブ",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "超革命RUSH中のドライブ発生回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "neo-planet-smart",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2025-11",
+    "name": "スマスロ ネオプラネット",
+    "aliases": [
+      "ネオプラ",
+      "ネオプラネット"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ELビジョン復刻のネオプラ。ボーナス連チャン挙動とケロットトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "neopla-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "neopla-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "babel-smart",
+    "category": "smart-at",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2025-10",
+    "name": "スマスロ バベル",
+    "aliases": [
+      "バベル",
+      "Lバベル"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "往年の名機バベルのリバイバル。規定ゾーン当選率と終了画面・演出示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "babel-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "babel-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "zenigata-5",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2025-10",
+    "name": "L 主役は銭形5",
+    "aliases": [
+      "銭形5",
+      "主役は銭形5"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "銭形シリーズのスマスロ続編。規定ガッツ到達時の当選率・終了画面・スタンプ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "zenigata5-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "zenigata5-hint",
+        "label": "スタンプ・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "shin-onimusha-3",
+    "category": "smart-at",
+    "maker": "エンターライズ",
+    "releaseMonth": "2025-10",
+    "name": "スマスロ 新鬼武者3",
+    "aliases": [
+      "新鬼武者3",
+      "新鬼3",
+      "L新鬼武者3"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "新鬼武者シリーズのスマスロ最新作。バッサリゾーン当選率、エンタトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "shinoni3-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "shinoni3-hint",
+        "label": "エンタトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "kotobuki-hikoutai",
+    "category": "smart-at",
+    "maker": "スパイキー",
+    "releaseMonth": "2025-10",
+    "name": "L 荒野のコトブキ飛行隊",
+    "aliases": [
+      "コトブキ",
+      "コトブキ飛行隊"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "2025年秋導入AT機。レア役からのCZ当選率と終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "kotobuki-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "kotobuki-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "tokyo-revengers",
+    "category": "smart-at",
+    "maker": "サミー",
+    "releaseMonth": "2025-09",
+    "name": "スマスロ 東京リベンジャーズ",
+    "aliases": [
+      "東リベ",
+      "東京リベンジャーズ",
+      "スマスロ東リベ"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "差枚数管理型AT「東卍ラッシュ」搭載。レア役からのCZ当選率、AT直撃、サミートロフィーが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "toribe-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "通常時レア役からのCZ当選率を記録"
+      },
+      {
+        "id": "toribe-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定優遇のAT直撃回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "darling-in-the-franxx",
+    "category": "smart-at",
+    "maker": "スパイキー",
+    "releaseMonth": "2025-08",
+    "name": "L ダーリン・イン・ザ・フランキス",
+    "aliases": [
+      "ダリフラ",
+      "ダーリンインザフランキス"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ダリフラのスマスロ。レア役からのCZ当選率と終了画面・ボイス示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "darifura-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "darifura-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "azur-lane-smart",
+    "category": "smart-at",
+    "maker": "京楽",
+    "releaseMonth": "2025-08",
+    "name": "スマスロ アズールレーン THE ANIMATION",
+    "aliases": [
+      "アズレン",
+      "アズールレーン"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "アズレンのスマスロAT機。レア役からのCZ・ボーナス当選率と玉ちゃんトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "azurlane-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "azurlane-hint",
+        "label": "玉ちゃんトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "tensei-ken",
+    "category": "smart-at",
+    "maker": "コナミ",
+    "releaseMonth": "2025-08",
+    "name": "パチスロ 転生したら剣でした",
+    "aliases": [
+      "転剣",
+      "転生したら剣でした"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "転剣タイアップスマスロ。レア役からのCZ当選率と終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "tenken-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "tenken-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "enen2",
+    "category": "smart-at",
+    "name": "Lパチスロ 炎炎ノ消防隊2",
+    "aliases": [
+      "炎炎2",
+      "炎炎ノ消防隊2"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2025-07",
+    "memo": "ボーナス初当り（1/272〜1/227）・炎炎ループ初当り（1/684〜1/486）、十字目変換時のボーナス当選率、REG中キャラ紹介が軸。",
+    "counterDefs": [
+      {
+        "id": "enen2-cross-conv",
+        "label": "十字目変換 → ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "十字目変換",
+        "numerLabel": "当選",
+        "referenceText": "高設定ほど十字目変換からのボーナス当選率が優遇"
+      }
+    ]
+  },
+  {
+    "catalogId": "iza-bancho",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2025-06",
+    "name": "スマスロ いざ！番長",
+    "aliases": [
+      "いざ番長",
+      "いざ！番長"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "番長シリーズ2025年作。AT直撃・規定ゾーン当選率・終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "izaban-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定優遇のAT直撃回数メモ"
+      },
+      {
+        "id": "izaban-rare",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からの当選率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "dmc-5-smart",
+    "category": "smart-at",
+    "maker": "エンターライズ",
+    "releaseMonth": "2025-06",
+    "name": "スマスロ デビル メイ クライ 5 スタイリッシュトライブ",
+    "aliases": [
+      "DMC5",
+      "デビルメイクライ5"
+    ],
+    "tags": [
+      "ST/AT"
+    ],
+    "memo": "ST型ATのDMC5スマスロ。レア役からのCZ当選率、エンタトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "dmc5-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "dmc5-hint",
+        "label": "エンタトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "midoridon-revival",
+    "category": "smart-at",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2025-05",
+    "name": "スマスロ 緑ドン VIVA!情熱南米編 REVIVAL",
+    "aliases": [
+      "緑ドン",
+      "緑ドンVIVA",
+      "VIVAドン"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "XTREME RUSH＆ロケットモード復活。弱レア役からのCZ当選率、BIG比率、終了画面・ユニメモ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "midoridon-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "midoridon-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "magireco",
+    "category": "smart-at",
+    "name": "スマスロ マギアレコード 魔法少女まどか☆マギカ外伝",
+    "aliases": [
+      "マギアレコード",
+      "マギレコ"
+    ],
+    "maker": "ユニバーサル",
+    "releaseMonth": "2025-04",
+    "memo": "スイカからのCZ当選率は「さなモード」滞在時が全設定共通50%になるため、さなモード示唆中はサンプルから除外。",
+    "counterDefs": [
+      {
+        "id": "magireco-suika-cz",
+        "label": "スイカ → マギアチャレンジ",
+        "kind": "rate",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "denomLabel": "スイカ",
+        "numerLabel": "当選",
+        "referenceText": "設定1: 20.3% / 2: 22.7% / 3: 25.0% / 4: 28.1% / 5: 30.9% / 6: 33.6%（※黒江含む・さな除外）"
+      },
+      {
+        "id": "magireco-weak-cherry",
+        "label": "弱チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "小役カウント・確率確認用（総G数入力で確率表示）"
+      }
+    ]
+  },
+  {
+    "catalogId": "yoshimune-smart-2025",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2025-04",
+    "name": "吉宗（スマスロ）",
+    "aliases": [
+      "スマスロ吉宗",
+      "L吉宗",
+      "吉宗"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "BIG約711枚＆1G連・鷹狩りを完全復刻。規定G数振り分け・鷹狩り移行率・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "yoshi25-zone",
+        "label": "規定ゾーン → 当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "規定G数ゾーンからの当選率を記録"
+      },
+      {
+        "id": "yoshi25-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・演出示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "imas-million-live",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2025-04",
+    "name": "スマスロ アイドルマスター ミリオンライブ！ ネクストプロローグ",
+    "aliases": [
+      "ミリマス",
+      "アイマス",
+      "ミリオンライブ"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ミリオンライブのスマスロAT。レア役からのCZ当選率、ケロットトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "imas-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "imas-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "mahjong-story-l",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2025-04",
+    "name": "L 麻雀物語",
+    "aliases": [
+      "麻雀物語",
+      "L麻雀物語"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "麻雀物語のスマスロ版。ピンズカウンタからのCZ当選率、AT直撃、終了画面・スタンプ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "mahjongl-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "mahjongl-hint",
+        "label": "スタンプ・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "revue-starlight",
+    "category": "smart-at",
+    "name": "L少女☆歌劇 レヴュースタァライト ‐The SLOT‐",
+    "aliases": [
+      "スタァライト",
+      "レヴュースタァライト",
+      "少女歌劇"
+    ],
+    "maker": "オーイズミ",
+    "releaseMonth": "2025-03",
+    "memo": "ボーナス・AT初当り確率、レア役からのボーナス/CZ当選率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "revue-rare-hit",
+        "label": "レア役 → ボーナス・CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "レア役からのボーナス・CZ当選率を記録"
+      },
+      {
+        "id": "revue-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "biohazard-5-smart",
+    "category": "smart-at",
+    "maker": "エンターライズ",
+    "releaseMonth": "2025-03",
+    "name": "スマスロ バイオハザード5",
+    "aliases": [
+      "バイオ5",
+      "Lバイオ5",
+      "バイオハザード5"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "5号機名機バイオ5の完全復刻。パニックゾーン（CZ）当選率、AT直撃、エンタトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "bio5-rare-cz",
+        "label": "レア役 → パニックゾーン",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "PZ当選",
+        "referenceText": "小役履歴・レア役からのPZ当選率を記録"
+      },
+      {
+        "id": "bio5-hint",
+        "label": "エンタトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "tokyo-ghoul",
+    "category": "smart-at",
+    "name": "L 東京喰種",
+    "aliases": [
+      "東京喰種",
+      "東京グール",
+      "グール"
+    ],
+    "maker": "スパイキー",
+    "releaseMonth": "2025-02",
+    "memo": "AT初当り（設定1: 1/394.4 〜 設定6: 1/261.3）と100G以内CZ当選率、上位CZ「大喰いの利世」出現率が軸。",
+    "counterDefs": [
+      {
+        "id": "ghoul-cz-100g",
+        "label": "100G以内 CZ当選率",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "normal",
+        "denomLabel": "CZ初当り",
+        "numerLabel": "100G以内",
+        "referenceText": "目安：設定1 約19.5% 〜 設定6 約36.0%（高設定ほど早期CZ優遇）"
+      },
+      {
+        "id": "ghoul-rize-cz",
+        "label": "大喰いの利世（上位CZ）",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "設定1: 1/2079.1 〜 設定6: 1/1074.9（約2倍の設定差）"
+      },
+      {
+        "id": "ghoul-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "設定1: 約1/28460 〜 設定6: 約1/7036（リプレイ等からの直撃）"
+      }
+    ]
+  },
+  {
+    "catalogId": "super-blackjack",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2025-02",
+    "name": "スマスロ スーパーブラックジャック",
+    "aliases": [
+      "SBJ",
+      "スーパーブラックジャック",
+      "ブラックジャック"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "リオチャンス＆ストックタイム人気機。スイカ規定回数・スイカからのCZ当選率、ケロットトロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "sbj-suika",
+        "label": "スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "スイカ出現率・規定回数到達を確認"
+      },
+      {
+        "id": "sbj-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "トロフィー・終了画面示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "nyanko-choushinsoku",
+    "category": "smart-at",
+    "maker": "京楽",
+    "releaseMonth": "2025-01",
+    "name": "スマスロ にゃんこ大戦争 超神速",
+    "aliases": [
+      "にゃんこ超神速",
+      "にゃんこ大戦争"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "にゃんこ大戦争の超神速スペック。規定G数・履歴からの当選と玉ちゃんトロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "nyanko-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "nyanko-hint",
+        "label": "玉ちゃんトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "dunbine-smart",
+    "category": "smart-at",
+    "maker": "サミー",
+    "releaseMonth": "2024-12",
+    "name": "スマスロ 聖戦士ダンバイン",
+    "aliases": [
+      "ダンバイン",
+      "聖戦士ダンバイン"
+    ],
+    "tags": [
+      "ST/AT"
+    ],
+    "memo": "オーラアタック＆高継続ST。オーラカウンターからのCZ当選率、サミートロフィー、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "dunbine-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "dunbine-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "lupin-daikoukai",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2024-12",
+    "name": "L ルパン三世 大航海者の秘宝",
+    "aliases": [
+      "ルパン",
+      "ルパン大航海者",
+      "Lルパン"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ルパン三世スマスロ人気作。CZ（ICPO）当選率、AT直撃、終了画面・スタンプ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "lupind-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "lupind-hint",
+        "label": "スタンプ・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "bang-dream",
+    "category": "smart-at",
+    "name": "Lバンドリ！",
+    "aliases": [
+      "バンドリ",
+      "Lバンドリ"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2024-11",
+    "memo": "初当り（ST）確率・周期到達時の当選率・ピコアタック発生率、終了画面やスタンプ示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "bandori-cycle-hit",
+        "label": "周期到達 → 当選率",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "周期到達",
+        "numerLabel": "当選",
+        "referenceText": "浅い周期での当選率・黒ディスク出現に注目"
+      }
+    ]
+  },
+  {
+    "catalogId": "mh-rise",
+    "category": "smart-at",
+    "name": "スマスロ モンスターハンターライズ",
+    "aliases": [
+      "モンハンライズ",
+      "モンスターハンターライズ",
+      "モンハン"
+    ],
+    "maker": "エンターライズ",
+    "releaseMonth": "2024-11",
+    "memo": "通常時の小役確率はほぼ全設定共通。AT初当り確率（1/309.5〜1/230.8）、ボーナス確定画面、エンタトロフィーや終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "mhr-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "レア役からのアイルーだるま等CZ当選率を記録"
+      },
+      {
+        "id": "mhr-hint",
+        "label": "エンタトロフィー・確定画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "ボーナス確定画面・終了画面示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "inuyasha-2",
+    "category": "smart-at",
+    "maker": "スパイキー",
+    "releaseMonth": "2024-11",
+    "name": "L 犬夜叉2",
+    "aliases": [
+      "犬夜叉2",
+      "L犬夜叉2"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ぶった斬りZONEの続編。月下ステージ移行・レア役からのCZ当選率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "inuyasha2-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "inuyasha2-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "rezero-season2",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2024-10",
+    "name": "スマスロ Re:ゼロから始める異世界生活 season2",
+    "aliases": [
+      "リゼロ2",
+      "リゼロseason2",
+      "Lリゼロ2"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "高純増ATのリゼロ2。規定ポイント到達時の当選率、チキチキ雪合戦突入率、終了画面が判別の軸。",
+    "counterDefs": [
+      {
+        "id": "rezero2-pt",
+        "label": "規定ポイント → AT当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "pt到達",
+        "numerLabel": "当選",
+        "referenceText": "規定ポイントからの当選率を記録"
+      },
+      {
+        "id": "rezero2-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・ボイス示唆の回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "kaguya-sama",
+    "category": "smart-at",
+    "name": "パチスロ かぐや様は告らせたい",
+    "aliases": [
+      "かぐや様",
+      "かぐや様は告らせたい"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2024-09",
+    "memo": "CZ初当り・ボーナス初当り、引き戻し当選率、BIG比率と終了画面・ミニ藤原示唆が判別の軸。",
+    "counterDefs": [
+      {
+        "id": "kaguya-hikimodoshi",
+        "label": "ボーナス後 引き戻し",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "ボナ終了",
+        "numerLabel": "引き戻し",
+        "referenceText": "100G以内の引き戻し率に設定差あり"
+      }
+    ]
+  },
+  {
+    "catalogId": "god-eater-resurrection",
+    "category": "smart-at",
+    "name": "スマスロ ゴッドイーター リザレクション",
+    "aliases": [
+      "ゴッドイーター",
+      "GE",
+      "ゴッドイーターリザレクション"
+    ],
+    "maker": "山佐",
+    "releaseMonth": "2024-07",
+    "memo": "100G・300Gゾーン当選率、CZ初当り、AT初当り、ケロットトロフィーやリザルト画面ボイスが軸。",
+    "counterDefs": [
+      {
+        "id": "ge-zone-100",
+        "label": "100G / 300Gゾーン当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "高設定ほど100G・300Gのゾーン当選率が優遇"
+      }
+    ]
+  },
+  {
+    "catalogId": "hokuto-musou",
+    "category": "smart-at",
+    "maker": "サミー",
+    "releaseMonth": "2024-07",
+    "name": "スマスロ 真・北斗無双",
+    "aliases": [
+      "北斗無双",
+      "真北斗無双"
+    ],
+    "tags": [
+      "ST/AT"
+    ],
+    "memo": "幻闘RUSH搭載のSTタイプ。宿命ゾーン当選率、サミートロフィー・終了画面示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "hmusou-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "hmusou-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "zombieland-saga",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2024-07",
+    "name": "スロット ゾンビランドサガ",
+    "aliases": [
+      "ゾンサガ",
+      "ゾンビランドサガ"
+    ],
+    "tags": [
+      "ST/AT"
+    ],
+    "memo": "ST型AT・設定判別要素が豊富。SAGA揃い確率、徒花クラッシュ突入率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "zls-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "zls-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "symphogear-seigi",
+    "category": "smart-at",
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2024-07",
+    "name": "L パチスロ戦姫絶唱シンフォギア 正義の歌",
+    "aliases": [
+      "シンフォギア正義の歌",
+      "Lシンフォギア",
+      "シンフォギア"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "シンフォギアのスマスロAT。フォニックゲインからのCZ当選率、天国移行率、終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "symphoseigi-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "symphoseigi-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "toloveru-darkness",
+    "category": "smart-at",
+    "name": "L ToLOVEるダークネス",
+    "aliases": [
+      "ToLOVEる",
+      "とらぶる",
+      "トラブルダークネス"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2024-06",
+    "memo": "CZ初当り（特にきゅんきゅんバルーン・ときめきスイート）、ST初当り確率、250Gゾーン当選率、終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "toloveru-zone-250",
+        "label": "250Gゾーン当選率",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "normal",
+        "denomLabel": "250G到達",
+        "numerLabel": "当選",
+        "referenceText": "高設定ほど250Gゾーンからの当選率が優遇"
+      }
+    ]
+  },
+  {
+    "catalogId": "bofuri-smart",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2024-06",
+    "name": "スマスロ 痛いのは嫌なので防御力に極振りしたいと思います。",
+    "aliases": [
+      "防振り",
+      "ぼうふり"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "高確率ゾーン連打の人気機。ヒドラ目・スイカからの高確率当選率、150G/300Gゾーン当選率、終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "bofuri-zone",
+        "label": "150G/300Gゾーン当選",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ゾーン到達",
+        "numerLabel": "当選",
+        "referenceText": "高設定ほど150G・300Gゾーン当選率が優遇"
+      },
+      {
+        "id": "bofuri-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定示唆画面・トロフィー回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "enen-smart-1",
+    "category": "smart-at",
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2024-05",
+    "name": "L パチスロ炎炎ノ消防隊",
+    "aliases": [
+      "L炎炎",
+      "スマスロ炎炎",
+      "炎炎ノ消防隊"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "スマスロ版初代炎炎。十字目変換からのボーナス当選率、REG中キャラ紹介、終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "enen1-cross",
+        "label": "十字目変換 → ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "十字目変換",
+        "numerLabel": "当選",
+        "referenceText": "高設定ほど十字目変換からのボーナス当選率が優遇"
+      },
+      {
+        "id": "enen1-hint",
+        "label": "REG中キャラ紹介・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定示唆の出現回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "bancho-4",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2024-04",
+    "name": "スマスロ 押忍！番長4",
+    "aliases": [
+      "番長4",
+      "押忍番長4"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "AT直撃（頂RISE直撃）、押忍モード移行率、弱レア役からの対決発展率と終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "ban4-direct",
+        "label": "AT直撃（頂RISE）",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "高設定ほど優遇されるAT直撃回数を記録"
+      },
+      {
+        "id": "ban4-rare",
+        "label": "レア役 → 対決発展",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "対決",
+        "referenceText": "弱レア役からの対決発展率を記録"
+      }
+    ]
+  },
+  {
+    "catalogId": "shinobidama-3",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2024-03",
+    "name": "スマスロ 忍魂参 ～奥義皆伝ノ章～",
+    "aliases": [
+      "忍魂参",
+      "忍魂3"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "月光ノ刻のゲーム性継承。レア役からのCZ当選率、AT直撃、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "shinobi3-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "shinobi3-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "king-pulsar-smart",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2024-03",
+    "name": "スマスロ キングパルサー",
+    "aliases": [
+      "キンパル",
+      "キングパルサー"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ストック機キンパルのスマスロ版。オレンジ・チェリー確率、規定ゲーム数当選、ケロットトロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "kinpal-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "kinpal-hint",
+        "label": "ケロットトロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "code-geass-fukkatsu",
+    "category": "smart-at",
+    "maker": "サミー",
+    "releaseMonth": "2024-02",
+    "name": "スマスロ コードギアス 反逆のルルーシュ／復活のルルーシュ",
+    "aliases": [
+      "ギアス復活",
+      "コードギアス",
+      "Lギアス"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "規定G数ゾーン当選率、AT直撃、ボーナス終了画面・サミートロフィーが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "geassf-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "geassf-hint",
+        "label": "サミートロフィー・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "saekano-smart",
+    "category": "smart-at",
+    "maker": "大都技研",
+    "releaseMonth": "2024-02",
+    "name": "スマスロ 冴えない彼女の育てかた",
+    "aliases": [
+      "冴えカノ",
+      "冴えない彼女の育てかた"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "遊びやすい疑似ボーナス連打機。弱レア役からのCZ当選率、育てるボーナス比率、終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "saekano-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "saekano-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "garupan-final",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2024-02",
+    "name": "L パチスロガールズ＆パンツァー 最終章",
+    "aliases": [
+      "ガルパン最終章",
+      "ガルパン"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "戦車道AT搭載の人気機。CZ当選率、AT直撃、終了画面・スタンプ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "garupanf-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "garupanf-hint",
+        "label": "スタンプ・終了画面示唆",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "godzilla-eva-1",
+    "category": "smart-at",
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2024-02",
+    "name": "L ゴジラ対エヴァンゲリオン",
+    "aliases": [
+      "ゴジエヴァ",
+      "ゴジラ対エヴァ"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "memo": "ゴジエヴァ初代スマスロ。小役からのボーナス当選率、ボーナス終了画面・ボイス示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "gojieva1-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "当選",
+        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+      },
+      {
+        "id": "gojieva1-hint",
+        "label": "高設定示唆・終了画面",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+      }
+    ]
+  },
+  {
+    "catalogId": "monkey-turn-v",
+    "category": "smart-at",
+    "name": "スマスロモンキーターンV",
+    "aliases": [
+      "モンキーターンV",
+      "モンキーターン5",
+      "モンキー5"
+    ],
+    "maker": "山佐",
+    "releaseMonth": "2023-12",
+    "memo": "5枚役は通常・AT共通で設定差大（設定1: 1/38.15 〜 設定6: 1/22.53）。1000〜2000G目安で総合判断。",
+    "counterDefs": [
+      {
+        "id": "monkey-5mai",
+        "label": "5枚役",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/38.15 / 2: 1/36.86 / 4: 1/30.27 / 5: 1/24.51 / 6: 1/22.53（通常・AT共通）"
+      },
+      {
+        "id": "monkey-gekisou-ex",
+        "label": "激走チャージ中レア役 → EX獲得",
+        "kind": "rate",
+        "icon": "chance",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "EX獲得",
+        "referenceText": "ボート・弱チェ目安：設定1: 25.0% / 2: 26.2%〜 高設定ほど優遇"
+      },
+      {
+        "id": "monkey-direct",
+        "label": "AT直撃",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "レア役からのAT直撃回数メモ（設定4以上で優遇）"
+      }
+    ]
+  },
+  {
+    "catalogId": "kizuna2-tenzen",
+    "category": "smart-at",
+    "name": "スマスロ バジリスク～甲賀忍法帖～絆2 天膳 BLACK EDITION",
+    "aliases": [
+      "天膳",
+      "バジ絆2天膳",
+      "絆2天膳"
+    ],
+    "maker": "ユニバーサル",
+    "releaseMonth": "2023-12",
+    "tags": [
+      "BT"
+    ],
+    "memo": "BC色比率（赤頭/青頭で偶奇判別）、弱チェリー確率、同色BC・弦之介BC撃破人数、BT初当りが判別の軸。",
+    "counterDefs": [
+      {
+        "id": "tenzen-weak-cherry",
+        "label": "弱チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 1/44.5 〜 設定6: 1/39.5"
+      }
+    ]
+  },
+  {
+    "catalogId": "otome4",
+    "category": "smart-at",
+    "name": "L戦国乙女4 戦乱に閃く炯眼の軍師",
+    "aliases": [
+      "戦国乙女4",
+      "乙女4"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2023-09",
+    "memo": "定番人気スマスロ。初当り（ボーナス・AT直撃）、巫女ポイントからの乙女アタック当選率、モード移行（天国ループ）と終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "otome4-at-direct",
+        "label": "AT直撃（強カワRUSH）",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "設定1: 1/8192 〜 設定6: 1/1700（複数回確認で高設定濃厚級）"
+      },
+      {
+        "id": "otome4-pt-attack",
+        "label": "巫女pt → 乙女アタック",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "pt到達",
+        "numerLabel": "当選",
+        "referenceText": "高設定ほど乙女アタック当選率が優遇"
+      }
+    ]
+  },
+  {
+    "catalogId": "karakuri-circus",
+    "category": "smart-at",
+    "name": "パチスロ からくりサーカス",
+    "aliases": [
+      "からくりサーカス",
+      "からくり"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2023-07",
+    "memo": "小役確率は全設定共通。CZ・AT初当り確率、幕間チャンス当選率、AT終了画面や幕間チャンス中の示唆を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "karakuri-makuai",
+        "label": "スイカ → 幕間チャンス",
+        "kind": "rate",
+        "icon": "watermelon",
+        "rarity": "strong",
+        "denomLabel": "スイカ",
+        "numerLabel": "幕間当選",
+        "referenceText": "スイカからの幕間チャンス当選率に設定差あり"
+      }
+    ]
+  },
+  {
+    "catalogId": "hokuto-no-ken",
+    "category": "smart-at",
+    "name": "スマスロ北斗の拳",
+    "aliases": [
+      "北斗の拳",
+      "北斗",
+      "L北斗の拳"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2023-04",
+    "memo": "中段チェリー・弱スイカ確率とAT初当り、天国モード移行率、BB終了後ボイス・サミートロフィーを組み合わせて総合判別。",
+    "counterDefs": [
+      {
+        "id": "hokuto-mid-cherry",
+        "label": "中段チェリー",
+        "kind": "count",
+        "icon": "cherry",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定1: 約1/210.1 〜 設定6: 約1/190.5（A・B合算）"
+      },
+      {
+        "id": "hokuto-weak-suika",
+        "label": "弱スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "設定1: 約1/109.0 〜 設定6: 約1/98.3"
+      }
+    ]
+  },
+  {
+    "catalogId": "valvrave",
+    "category": "smart-at",
+    "name": "パチスロ 革命機ヴァルヴレイヴ",
+    "aliases": [
+      "ヴヴヴ",
+      "ヴァルヴレイヴ",
+      "VVV"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2022-11",
+    "memo": "高設定ほど革命ボーナス比率優遇・超革命RUSH中のハラキリドライブ発生率が大幅アップ。終了画面・ラウンド開始画面示唆も重要。",
+    "counterDefs": [
+      {
+        "id": "vvv-bonus-ratio",
+        "label": "革命ボーナス比率",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "strong",
+        "denomLabel": "ボーナス計",
+        "numerLabel": "革命BB",
+        "referenceText": "目安：設定1 約55% 〜 設定6 約63%（革命BB優遇）"
+      },
+      {
+        "id": "vvv-drive",
+        "label": "ハラキリドライブ率",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "超革命継続",
+        "numerLabel": "ドライブ",
+        "referenceText": "設定6は超革命継続時のドライブ発生率が突出"
+      }
+    ]
+  }
+]

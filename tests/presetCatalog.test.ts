@@ -3,11 +3,14 @@ import { join } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  extractCatalogMakers,
   filterCatalogMachines,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
+  isRecentNewMachine,
+  normalizeMachineCategory,
   validateMachineCatalog,
-  type CatalogMachineCategory,
+  type CanonicalMachineCategory,
 } from '../src/db/presetCatalog';
 import { normalizeBackupPayload, sortPresetsByOrder } from '../src/db/normalize';
 import type { BackupPayload } from '../src/db/types';
@@ -17,24 +20,28 @@ const rawCatalog = JSON.parse(readFileSync(catalogPath, 'utf-8')) as unknown;
 
 test('machines.json が正常にバリデーションされ重複がないこと', () => {
   const catalog = validateMachineCatalog(rawCatalog);
-  assert.ok(catalog.machines.length >= 50, `Expected >= 50 machines, got ${catalog.machines.length}`);
+  assert.ok(catalog.machines.length >= 150, `Expected >= 150 machines, got ${catalog.machines.length}`);
 
   const idSet = new Set<string>();
   const nameSet = new Set<string>();
   for (const m of catalog.machines) {
     assert.ok(!idSet.has(m.catalogId), `Duplicate catalogId: ${m.catalogId}`);
     assert.ok(!nameSet.has(m.name), `Duplicate machine name: ${m.name}`);
+    assert.ok(m.maker && m.maker.length > 0, `Missing maker for ${m.catalogId}`);
+    assert.ok(m.releaseMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(m.releaseMonth), `Missing releaseMonth for ${m.catalogId}`);
     idSet.add(m.catalogId);
     nameSet.add(m.name);
   }
 });
 
-test('全サブカテゴリーに機種が存在し、大分類との対応が正しいこと', () => {
+test('全サブカテゴリーに機種が存在し、スマスロ・メダル機・パチンコの大分類との対応が正しいこと', () => {
   const catalog = validateMachineCatalog(rawCatalog);
-  const expectedCategories: CatalogMachineCategory[] = [
-    'smart-slot',
+  const expectedCategories: CanonicalMachineCategory[] = [
+    'smart-at',
+    'smart-bt',
+    'smart-a-art',
     'juggler',
-    'normal',
+    'medal-normal',
     'medal-at',
     'pachinko-middle',
     'pachinko-light',
@@ -47,17 +54,26 @@ test('全サブカテゴリーに機種が存在し、大分類との対応が�
     assert.ok(getCatalogCategoryLabel(cat).length > 0);
   }
 
-  assert.equal(getCatalogCategoryGroup('smart-slot'), 'slot');
-  assert.equal(getCatalogCategoryGroup('juggler'), 'slot');
-  assert.equal(getCatalogCategoryGroup('normal'), 'slot');
-  assert.equal(getCatalogCategoryGroup('medal-at'), 'slot');
+  assert.equal(getCatalogCategoryGroup('smart-at'), 'smart');
+  assert.equal(getCatalogCategoryGroup('smart-bt'), 'smart');
+  assert.equal(getCatalogCategoryGroup('smart-a-art'), 'smart');
+  assert.equal(getCatalogCategoryGroup('juggler'), 'medal');
+  assert.equal(getCatalogCategoryGroup('medal-normal'), 'medal');
+  assert.equal(getCatalogCategoryGroup('medal-at'), 'medal');
   assert.equal(getCatalogCategoryGroup('pachinko-middle'), 'pachinko');
   assert.equal(getCatalogCategoryGroup('pachinko-light'), 'pachinko');
   assert.equal(getCatalogCategoryGroup('pachinko-ama'), 'pachinko');
 
+  // 旧カテゴリー互換
+  assert.equal(normalizeMachineCategory('smart-slot'), 'smart-at');
+  assert.equal(normalizeMachineCategory('normal'), 'medal-normal');
+  assert.equal(getCatalogCategoryGroup('smart-slot'), 'smart');
+  assert.equal(getCatalogCategoryGroup('normal'), 'medal');
+
   const jugglers = catalog.machines.filter((m) => m.category === 'juggler');
   assert.ok(jugglers.length >= 10, `Expected >= 10 jugglers, got ${jugglers.length}`);
   assert.ok(catalog.machines.some((m) => m.catalogId === 'twin-angel-2'));
+  assert.ok(catalog.machines.some((m) => m.catalogId === 'hanabi-smart'));
   assert.ok(catalog.machines.some((m) => m.catalogId === 'assault-lily'));
 
   // 初当り系は履歴タブ管理のためカウンターボタンに含めない
@@ -74,27 +90,53 @@ test('全サブカテゴリーに機種が存在し、大分類との対応が�
   assert.ok(kaimon.counterDefs.every((d) => !d.label.includes('美馬')));
 });
 
-test('2段階カテゴリー＋キーワード検索のフィルタリングが正しく動作すること', () => {
+test('3大分類・年代別（直近3ヶ月自動新台）・メーカー別・キーワード検索のフィルタリングが正しく動作すること', () => {
   const catalog = validateMachineCatalog(rawCatalog);
-  const slots = filterCatalogMachines(catalog.machines, '', 'slot', 'all');
+  const refDate = new Date('2026-12-13T00:00:00+09:00');
+
+  const smarts = filterCatalogMachines(catalog.machines, '', 'smart', 'all');
+  const medals = filterCatalogMachines(catalog.machines, '', 'medal', 'all');
   const pachinkos = filterCatalogMachines(catalog.machines, '', 'pachinko', 'all');
 
-  assert.equal(slots.length + pachinkos.length, catalog.machines.length);
-  assert.ok(slots.every((m) => getCatalogCategoryGroup(m.category) === 'slot'));
+  assert.equal(smarts.length + medals.length + pachinkos.length, catalog.machines.length);
+  assert.ok(smarts.every((m) => getCatalogCategoryGroup(m.category) === 'smart'));
+  assert.ok(medals.every((m) => getCatalogCategoryGroup(m.category) === 'medal'));
   assert.ok(pachinkos.every((m) => getCatalogCategoryGroup(m.category) === 'pachinko'));
 
-  const pachinkoAma = filterCatalogMachines(catalog.machines, '', 'pachinko', 'pachinko-ama');
-  assert.ok(pachinkoAma.length > 0);
-  assert.ok(pachinkoAma.every((m) => m.category === 'pachinko-ama'));
+  const smartBts = filterCatalogMachines(catalog.machines, '', 'smart', 'smart-bt');
+  assert.ok(smartBts.length >= 10);
+  assert.ok(smartBts.every((m) => m.category === 'smart-bt'));
+
+  // 直近3ヶ月自動新台判定（2026-12基準で 2026-10〜12 が新台、2026-09以前は対象外）
+  assert.equal(isRecentNewMachine('2026-12', refDate), true);
+  assert.equal(isRecentNewMachine('2026-10', refDate), true);
+  assert.equal(isRecentNewMachine('2026-09', refDate), false);
+
+  const newMachines = filterCatalogMachines(catalog.machines, '', 'all', 'all', 'new', 'all', refDate);
+  assert.ok(newMachines.length > 0);
+  assert.ok(newMachines.every((m) => isRecentNewMachine(m.releaseMonth, refDate)));
+
+  // 年代別フィルター
+  const y2025 = filterCatalogMachines(catalog.machines, '', 'all', 'all', '2025', 'all', refDate);
+  assert.ok(y2025.length > 0);
+  assert.ok(y2025.every((m) => m.releaseMonth?.startsWith('2025-')));
+
+  // メーカー別フィルター
+  const makers = extractCatalogMakers(catalog.machines);
+  assert.ok(makers.includes('サミー'));
+  assert.ok(makers.includes('大都技研'));
+  const sammyMachines = filterCatalogMachines(catalog.machines, '', 'all', 'all', 'all', 'サミー', refDate);
+  assert.ok(sammyMachines.length > 0);
+  assert.ok(sammyMachines.every((m) => m.maker === 'サミー'));
 
   // 略称検索 + 大分類絞り込み
   const toaruPachinko = filterCatalogMachines(catalog.machines, 'とある', 'pachinko', 'all');
   assert.ok(toaruPachinko.some((m) => m.catalogId === 'e-toaru-index-3'));
   assert.ok(toaruPachinko.every((m) => getCatalogCategoryGroup(m.category) === 'pachinko'));
 
-  const toaruSlot = filterCatalogMachines(catalog.machines, 'とある', 'slot', 'all');
-  assert.ok(toaruSlot.some((m) => m.catalogId === 'toaru-index-2'));
-  assert.ok(toaruSlot.every((m) => getCatalogCategoryGroup(m.category) === 'slot'));
+  const toaruSmart = filterCatalogMachines(catalog.machines, 'とある', 'smart', 'all');
+  assert.ok(toaruSmart.some((m) => m.catalogId === 'toaru-index-2'));
+  assert.ok(toaruSmart.every((m) => getCatalogCategoryGroup(m.category) === 'smart'));
 
   // タグ検索・導入月メタデータ
   const twin2 = catalog.machines.find((m) => m.catalogId === 'twin-angel-2');

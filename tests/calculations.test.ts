@@ -185,13 +185,13 @@ describe('calculations', () => {
 
     const byAliasAll = filterCatalogMachines(catalog.machines, 'リコリコ');
     assert.equal(byAliasAll.length, 2);
-    const byAliasSlot = filterCatalogMachines(catalog.machines, 'リコリコ', 'slot');
-    assert.equal(byAliasSlot.length, 1);
-    assert.equal(byAliasSlot[0].name, 'スマスロ リコリス・リコイル');
+    const byAliasSmart = filterCatalogMachines(catalog.machines, 'リコリコ', 'smart');
+    assert.equal(byAliasSmart.length, 1);
+    assert.equal(byAliasSmart[0].name, 'スマスロ リコリス・リコイル');
 
-    const normalOnly = filterCatalogMachines(catalog.machines, '', 'slot', 'normal');
-    assert.equal(normalOnly.length >= 3, true);
-    assert.equal(normalOnly.every((m) => m.category === 'normal'), true);
+    const medalNormalOnly = filterCatalogMachines(catalog.machines, '', 'medal', 'medal-normal');
+    assert.equal(medalNormalOnly.length >= 3, true);
+    assert.equal(medalNormalOnly.every((m) => m.category === 'medal-normal'), true);
 
     assert.equal(MACHINE_COUNTER_TEMPLATES.length, 4);
     let seq = 0;

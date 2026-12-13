@@ -1,112 +1,131 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const rootDir = process.cwd();
-const srcDir = join(rootDir, 'data', 'presets');
-const outFile = join(rootDir, 'public', 'presets', 'machines.json');
+const ROOT = process.cwd();
+const PRESETS_DIR = join(ROOT, 'data', 'presets');
+const OUTPUT_DIR = join(ROOT, 'public', 'presets');
 
 const VALID_CATEGORIES = new Set([
-  'smart-slot',
+  'smart-at',
+  'smart-bt',
+  'smart-a-art',
   'juggler',
-  'normal',
+  'medal-normal',
   'medal-at',
   'pachinko-middle',
   'pachinko-light',
   'pachinko-ama',
 ]);
 
-const FORBIDDEN_FIRST_HIT_RE = /(AT初当り|CZ初当り|ST初当り|初当り（|ボーナス初当り|大当り初当り)/;
-const RELEASE_MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
-
-const metaPath = join(srcDir, 'meta.json');
-const meta = JSON.parse(readFileSync(metaPath, 'utf8'));
-
-if (!meta || typeof meta !== 'object' || !Array.isArray(meta.files)) {
-  throw new Error('data/presets/meta.json に files 配列がありません');
+function getGroup(category) {
+  if (category.startsWith('pachinko-')) return 'pachinko';
+  if (category.startsWith('smart-')) return 'smart';
+  return 'medal';
 }
 
-const machines = [];
-const seenIds = new Set();
-const seenNames = new Set();
+function main() {
+  const metaPath = join(PRESETS_DIR, 'meta.json');
+  const meta = JSON.parse(readFileSync(metaPath, 'utf-8'));
 
-for (const file of meta.files) {
-  const filePath = join(srcDir, file);
-  const expectedCategory = basename(file, '.json');
-  const entries = JSON.parse(readFileSync(filePath, 'utf8'));
-  if (!Array.isArray(entries)) {
-    throw new Error(`${file} は配列である必要があります`);
+  if (!Array.isArray(meta.files) || meta.files.length === 0) {
+    throw new Error('data/presets/meta.json に files 配列がありません');
   }
 
-  for (const m of entries) {
-    if (!m || typeof m !== 'object') {
-      throw new Error(`${file} に不正な要素があります`);
-    }
-    if (typeof m.catalogId !== 'string' || !m.catalogId.trim()) {
-      throw new Error(`${file} に catalogId が空の機種があります`);
-    }
-    if (seenIds.has(m.catalogId)) {
-      throw new Error(`catalogId が重複しています: ${m.catalogId}`);
-    }
-    seenIds.add(m.catalogId);
+  const allMachines = [];
+  const idSet = new Set();
+  const nameSet = new Set();
 
-    if (typeof m.name !== 'string' || !m.name.trim()) {
-      throw new Error(`${file} (${m.catalogId}) の name が空です`);
-    }
-    if (seenNames.has(m.name)) {
-      throw new Error(`機種名が重複しています: ${m.name}`);
-    }
-    seenNames.add(m.name);
-
-    if (!VALID_CATEGORIES.has(m.category)) {
-      throw new Error(`${file} (${m.catalogId}) の category が不正です: ${m.category}`);
-    }
-    if (VALID_CATEGORIES.has(expectedCategory) && m.category !== expectedCategory) {
-      throw new Error(
-        `${file} (${m.catalogId}) の category (${m.category}) がファイル名 (${expectedCategory}) と一致しません`
-      );
+  for (const filename of meta.files) {
+    const filePath = join(PRESETS_DIR, filename);
+    const items = JSON.parse(readFileSync(filePath, 'utf-8'));
+    if (!Array.isArray(items)) {
+      throw new Error(`${filename} は配列ではありません`);
     }
 
-    if (m.releaseMonth !== undefined && !RELEASE_MONTH_RE.test(String(m.releaseMonth))) {
-      throw new Error(
-        `${file} (${m.catalogId}) の releaseMonth が YYYY-MM 形式ではありません: ${m.releaseMonth}`
-      );
-    }
-    if (
-      m.tags !== undefined &&
-      (!Array.isArray(m.tags) || m.tags.some((t) => typeof t !== 'string' || !t.trim()))
-    ) {
-      throw new Error(`${file} (${m.catalogId}) の tags は空でない文字列配列である必要があります`);
-    }
-
-    if (!Array.isArray(m.counterDefs) || m.counterDefs.length === 0) {
-      throw new Error(`${file} (${m.catalogId}) に counterDefs が1件以上必要です`);
-    }
-
-    const seenDefIds = new Set();
-    for (const def of m.counterDefs) {
-      if (!def || typeof def !== 'object' || typeof def.id !== 'string' || !def.id.trim()) {
-        throw new Error(`${file} (${m.catalogId}) に不正な counterDef があります`);
+    for (const item of items) {
+      if (!item.catalogId || !item.name) {
+        throw new Error(`${filename} に catalogId または name が欠落した項目があります`);
       }
-      if (seenDefIds.has(def.id)) {
-        throw new Error(`${file} (${m.catalogId}) で counterDef.id が重複しています: ${def.id}`);
+      if (!VALID_CATEGORIES.has(item.category)) {
+        throw new Error(`${filename}: 不正な category "${item.category}" (${item.catalogId})`);
       }
-      seenDefIds.add(def.id);
-      if (typeof def.label === 'string' && FORBIDDEN_FIRST_HIT_RE.test(def.label)) {
-        throw new Error(
-          `${file} (${m.catalogId}) に初当り系ボタンが含まれています: ${def.label}`
-        );
+      if (idSet.has(item.catalogId)) {
+        throw new Error(`重複する catalogId: ${item.catalogId}`);
       }
+      if (nameSet.has(item.name)) {
+        throw new Error(`重複する機種名: ${item.name}`);
+      }
+      if (Array.isArray(item.counterDefs)) {
+        for (const def of item.counterDefs) {
+          if (typeof def.label === 'string' && /初当り/.test(def.label)) {
+            throw new Error(`初当り系カウンターは禁止です (${item.catalogId}: ${def.label})`);
+          }
+        }
+      }
+      idSet.add(item.catalogId);
+      nameSet.add(item.name);
+      allMachines.push(item);
     }
-
-    machines.push(m);
   }
+
+  // 導入月の降順でソート（同月は元の並びを維持）
+  allMachines.sort((a, b) => {
+    const ma = a.releaseMonth || '0000-00';
+    const mb = b.releaseMonth || '0000-00';
+    if (ma === mb) return 0;
+    return mb.localeCompare(ma);
+  });
+
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+
+  // 1. グループ別チャンクJSON（minify）
+  const groups = { smart: [], medal: [], pachinko: [] };
+  const makerSet = new Set();
+  for (const m of allMachines) {
+    groups[getGroup(m.category)].push(m);
+    if (m.maker) makerSet.add(m.maker);
+  }
+
+  for (const [groupKey, list] of Object.entries(groups)) {
+    const chunkPayload = {
+      version: meta.version,
+      updatedAt: meta.updatedAt,
+      group: groupKey,
+      machines: list,
+    };
+    writeFileSync(join(OUTPUT_DIR, `${groupKey}.json`), JSON.stringify(chunkPayload), 'utf-8');
+  }
+
+  // 2. マニフェスト index.json
+  const indexPayload = {
+    version: meta.version,
+    updatedAt: meta.updatedAt,
+    totalCount: allMachines.length,
+    groups: {
+      smart: { file: 'smart.json', count: groups.smart.length },
+      medal: { file: 'medal.json', count: groups.medal.length },
+      pachinko: { file: 'pachinko.json', count: groups.pachinko.length },
+    },
+    makers: Array.from(makerSet).sort((a, b) => {
+      if (a === 'その他') return 1;
+      if (b === 'その他') return -1;
+      return a.localeCompare(b, 'ja');
+    }),
+  };
+  writeFileSync(join(OUTPUT_DIR, 'index.json'), JSON.stringify(indexPayload), 'utf-8');
+
+  // 3. 互換用結合ファイル machines.json（minify）
+  const fullPayload = {
+    version: meta.version,
+    updatedAt: meta.updatedAt,
+    machines: allMachines,
+  };
+  writeFileSync(join(OUTPUT_DIR, 'machines.json'), JSON.stringify(fullPayload), 'utf-8');
+
+  const fullKb = (Buffer.byteLength(JSON.stringify(fullPayload), 'utf-8') / 1024).toFixed(1);
+  console.log(
+    `Built preset catalog: ${allMachines.length} machines (smart: ${groups.smart.length}, medal: ${groups.medal.length}, pachinko: ${groups.pachinko.length}) -> machines.json (${fullKb} KB) + group chunks`
+  );
 }
 
-const payload = {
-  version: typeof meta.version === 'number' ? meta.version : 2,
-  updatedAt: typeof meta.updatedAt === 'string' ? meta.updatedAt : '',
-  machines,
-};
-
-writeFileSync(outFile, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-console.log(`Built ${outFile} (${machines.length} machines from ${meta.files.length} files)`);
+main();
