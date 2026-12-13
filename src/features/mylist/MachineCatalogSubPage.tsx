@@ -399,7 +399,7 @@ export function MachineCatalogSubPage({
       </div>
 
       {/* カタログ一覧 */}
-      <div className="flex-1 overflow-y-auto pb-28 lg:px-6 lg:py-5 lg:pb-8">
+      <div className="flex-1 overflow-y-auto px-3 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[1040px]">
           {catalogLoading ? (
             <div className="flex items-center justify-center gap-2 px-4 py-12 text-[13px] text-pewter">
@@ -407,7 +407,7 @@ export function MachineCatalogSubPage({
               <span>カタログを読み込み中…</span>
             </div>
           ) : catalogError ? (
-            <div className="m-4 rounded-[8px] border border-crimson/40 bg-crimson/10 p-4 text-center">
+            <div className="rounded-[8px] border border-crimson/40 bg-crimson/10 p-4 text-center">
               <p className="text-[12.5px] text-crimson">{catalogError}</p>
               <button
                 type="button"
@@ -422,57 +422,91 @@ export function MachineCatalogSubPage({
               一致する機種が見つかりませんでした
             </div>
           ) : (
-            <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-2.5 lg:divide-y-0 lg:border-b-0">
+            <ul className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
               {filteredCatalog.map((entry) => {
                 const isRegistered =
                   registeredCatalogIds.has(entry.catalogId) ||
                   registeredMachineKeys.has(normalizeCompareKey(entry.name));
                 const isAdding = catalogAddingId === entry.catalogId;
+                const group = getCatalogCategoryGroup(entry.category);
                 return (
                   <li
                     key={entry.catalogId}
-                    className="flex items-center gap-2 bg-obsidian px-4 py-2.5 lg:rounded-[9px] lg:border lg:border-hairline lg:bg-panel lg:px-3.5"
+                    className="flex flex-col justify-between space-y-2.5 rounded-[11px] border border-hairline bg-panel p-3"
                   >
+                    {/* 上段：機種名（1行省略）＋ 極小サブ情報 */}
                     <button
                       type="button"
                       onClick={() => setDetailEntry(entry)}
-                      className="flex min-w-0 flex-1 items-center gap-1.5 py-0.5 text-left"
+                      className="min-w-0 space-y-1 text-left"
                     >
-                      {isRegistered && (
-                        <Check
-                          className="h-3.5 w-3.5 shrink-0 text-jade"
-                          aria-label="登録済み"
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`h-4 w-1 shrink-0 rounded-full ${
+                            group === 'pachinko' ? 'bg-jade' : 'bg-brass'
+                          }`}
                         />
-                      )}
-                      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-chalk">
-                        {entry.name}
-                      </span>
+                        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-chalk">
+                          {entry.name}
+                        </span>
+                        {isRecentNewMachine(entry.releaseMonth) && (
+                          <span className="shrink-0 rounded-[4px] border border-brass/50 bg-brass/15 px-1.5 py-0.5 text-[10px] font-semibold text-brass">
+                            新台
+                          </span>
+                        )}
+                        {isRegistered && (
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border border-jade/40 bg-jade/10 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                            <Check className="h-2.5 w-2.5" />
+                            済
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5 truncate pl-2.5 text-[11px] text-pewter">
+                        {entry.maker && (
+                          <>
+                            <span className="truncate">{entry.maker}</span>
+                            <span className="opacity-50">·</span>
+                          </>
+                        )}
+                        <span className="shrink-0">{getCatalogCategoryLabel(entry.category)}</span>
+                        {entry.counterDefs.length > 0 && (
+                          <>
+                            <span className="opacity-50">·</span>
+                            <span className="shrink-0 font-num font-medium text-brass">
+                              判別 {entry.counterDefs.length}項目
+                            </span>
+                          </>
+                        )}
+                      </div>
                     </button>
 
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    {/* 下段：押しやすい2ボタン */}
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setDetailEntry(entry)}
-                        className="flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel px-2.5 text-[11.5px] font-medium text-pewter active:bg-panel-raised active:text-chalk lg:bg-obsidian"
+                        className="flex h-9 flex-1 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-[12px] font-medium text-chalk active:bg-panel-raised"
                       >
-                        詳細
+                        詳細を見る
                       </button>
                       <button
                         type="button"
                         disabled={isAdding}
                         onClick={() => void handleQuickAdd(entry)}
-                        className={`flex h-7 items-center justify-center gap-0.5 rounded-[6px] px-2.5 text-[11.5px] font-semibold transition-colors disabled:opacity-50 ${
+                        className={`flex h-9 flex-[1.2] items-center justify-center gap-1 rounded-[7px] text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                           isRegistered
-                            ? 'border border-jade/40 bg-jade/10 text-jade active:bg-jade/20'
+                            ? 'border border-jade/45 bg-jade/10 text-jade active:bg-jade/20'
                             : 'bg-brass text-on-brass active:bg-brass-pressed'
                         }`}
                       >
                         {isAdding ? (
-                          <Loader2 className="h-3 w-3 animate-spin" />
-                        ) : !isRegistered ? (
-                          <Plus className="h-3 w-3" />
-                        ) : null}
-                        <span>{isRegistered ? '更新' : '追加'}</span>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : isRegistered ? (
+                          <RefreshCw className="h-3.5 w-3.5" />
+                        ) : (
+                          <Plus className="h-3.5 w-3.5" />
+                        )}
+                        <span>{isRegistered ? '最新に更新' : '1タップ追加'}</span>
                       </button>
                     </div>
                   </li>

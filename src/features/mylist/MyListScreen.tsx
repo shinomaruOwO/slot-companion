@@ -20,6 +20,7 @@ import {
   CATALOG_SUBCATEGORY_OPTIONS,
   fetchMachineCatalog,
   getCatalogCategoryGroup,
+  getCatalogCategoryLabel,
   normalizeMachineCategory,
   planCatalogSync,
   type CatalogMachineCategory,
@@ -437,35 +438,35 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 </button>
               </div>
             ) : (
-              <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
+              <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
                 {halls.map((hall, idx) => (
                   <li
                     key={hall.id}
-                    className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                    className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
                   >
                     <button
                       type="button"
                       onClick={() => openEditHall(hall)}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
+                      className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="truncate text-[15px] font-medium text-chalk">
-                            {hall.name}
-                          </span>
+                        <div className="truncate text-[14.5px] font-semibold text-chalk">
+                          {hall.name}
+                        </div>
+                        <div className="mt-1 flex items-center gap-1.5">
                           {hall.exchangeRateLabel && (
-                            <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-2 py-0.5 text-[11px] font-medium text-brass">
+                            <span className="shrink-0 rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10.5px] font-medium text-brass">
                               {hall.exchangeRateLabel}
                             </span>
                           )}
+                          {hall.replayMemo ? (
+                            <span className="min-w-0 truncate text-[11.5px] text-pewter">
+                              {hall.replayMemo}
+                            </span>
+                          ) : !hall.exchangeRateLabel ? (
+                            <span className="text-[11px] text-pewter/55">交換率・メモ未設定</span>
+                          ) : null}
                         </div>
-                        {hall.replayMemo ? (
-                          <p className="mt-1 truncate text-[12px] text-pewter">{hall.replayMemo}</p>
-                        ) : (
-                          <p className="mt-1 text-[12px] text-pewter/50">
-                            {hall.exchangeRateLabel ? 'メモなし' : '交換率・メモ未設定'}
-                          </p>
-                        )}
                       </div>
                       {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
                     </button>
@@ -653,62 +654,87 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   このカテゴリーに登録済みの機種はありません
                 </div>
               ) : (
-                <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-2.5 lg:divide-y-0 lg:border-b-0">
-                  {filteredMachines.map((machine, idx) => (
-                    <li
-                      key={machine.id}
-                      className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => openEditMachine(machine)}
-                        className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left hover:bg-panel-raised/60 active:bg-panel"
+                <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
+                  {filteredMachines.map((machine, idx) => {
+                    const defCount = machine.counterDefs?.length ?? 0;
+                    return (
+                      <li
+                        key={machine.id}
+                        className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
                       >
-                        <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-chalk">
-                          {machine.name}
-                        </span>
-                        {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
-                      </button>
-                      {reorderMode && (
-                        <div className="flex shrink-0 items-center gap-1 pr-3">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() =>
-                              void handleMovePreset(
-                                'machines',
-                                filteredMachines.map((m) => m.id),
-                                machines.map((m) => m.id),
-                                idx,
-                                -1
-                              )
-                            }
-                            aria-label="上へ移動"
-                            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                          >
-                            <ArrowUp className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === filteredMachines.length - 1}
-                            onClick={() =>
-                              void handleMovePreset(
-                                'machines',
-                                filteredMachines.map((m) => m.id),
-                                machines.map((m) => m.id),
-                                idx,
-                                1
-                              )
-                            }
-                            aria-label="下へ移動"
-                            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                          >
-                            <ArrowDown className="h-4 w-4" />
-                          </button>
-                        </div>
-                      )}
-                    </li>
-                  ))}
+                        <button
+                          type="button"
+                          onClick={() => openEditMachine(machine)}
+                          className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="truncate text-[14.5px] font-semibold text-chalk">
+                              {machine.name}
+                            </div>
+                            <div className="mt-1 flex items-center gap-1.5">
+                              {machine.category && (
+                                <span
+                                  className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
+                                    getCatalogCategoryGroup(machine.category) === 'pachinko'
+                                      ? 'border-jade/35 bg-jade/10 text-jade'
+                                      : 'border-hairline bg-obsidian text-pewter'
+                                  }`}
+                                >
+                                  {getCatalogCategoryLabel(machine.category)}
+                                </span>
+                              )}
+                              {defCount > 0 ? (
+                                <span className="font-num text-[11px] font-medium text-brass">
+                                  判別 {defCount}項目
+                                </span>
+                              ) : (
+                                <span className="text-[11px] text-pewter/55">判別未設定</span>
+                              )}
+                            </div>
+                          </div>
+                          {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
+                        </button>
+                        {reorderMode && (
+                          <div className="flex shrink-0 items-center gap-1 pr-3">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              onClick={() =>
+                                void handleMovePreset(
+                                  'machines',
+                                  filteredMachines.map((m) => m.id),
+                                  machines.map((m) => m.id),
+                                  idx,
+                                  -1
+                                )
+                              }
+                              aria-label="上へ移動"
+                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-chalk active:border-brass disabled:opacity-30"
+                            >
+                              <ArrowUp className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === filteredMachines.length - 1}
+                              onClick={() =>
+                                void handleMovePreset(
+                                  'machines',
+                                  filteredMachines.map((m) => m.id),
+                                  machines.map((m) => m.id),
+                                  idx,
+                                  1
+                                )
+                              }
+                              aria-label="下へ移動"
+                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-chalk active:border-brass disabled:opacity-30"
+                            >
+                              <ArrowDown className="h-4 w-4" />
+                            </button>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -727,25 +753,25 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
               </button>
             </div>
           ) : (
-            <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
+            <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
               {members.map((member, idx) => (
                 <li
                   key={member.id}
-                  className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                  className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
                 >
                   <button
                     type="button"
                     onClick={() => openEditMember(member)}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[15px] font-medium text-chalk">
+                      <div className="truncate text-[14.5px] font-semibold text-chalk">
                         {member.name}
                       </div>
                       {member.memo ? (
-                        <p className="mt-1 truncate text-[12px] text-pewter">{member.memo}</p>
+                        <p className="mt-1 truncate text-[11.5px] text-pewter">{member.memo}</p>
                       ) : (
-                        <p className="mt-1 text-[12px] text-pewter/50">メモなし</p>
+                        <p className="mt-1 text-[11px] text-pewter/55">メモなし</p>
                       )}
                     </div>
                     {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
