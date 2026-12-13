@@ -1,19 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
+import { useElementWidth } from '../../hooks/useElementSize';
 import { formatYen } from '../session/calculations';
 import type { MonthlyBucket } from './analytics';
 import { ChartAxisGrid } from './ChartAxisGrid';
-import {
-  buildChartYScale,
-  CHART_BASE_VIEW_W,
-  CHART_PAD_BOTTOM,
-  CHART_PAD_LEFT,
-  CHART_PAD_RIGHT,
-  CHART_PAD_TOP,
-  CHART_PLOT_H,
-  CHART_VIEW_H,
-} from './chartUtils';
+import { buildChartYScale, getChartDimensions } from './chartUtils';
 
 interface MonthlyBarChartProps {
   buckets: MonthlyBucket[];
@@ -27,6 +19,9 @@ export function MonthlyBarChart({
   onJumpToMonth,
 }: MonthlyBarChartProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>(360);
+
+  const dims = useMemo(() => getChartDimensions(containerWidth), [containerWidth]);
 
   const defaultIdx = useMemo(() => {
     for (let i = buckets.length - 1; i >= 0; i -= 1) {
@@ -45,7 +40,8 @@ export function MonthlyBarChart({
     return defaultIdx;
   }, [buckets, selectedKey, defaultIdx]);
 
-  const isScrollable = buckets.length > 12;
+  const maxFitBars = dims.isWide ? Math.max(12, Math.floor(dims.plotW / 44)) : 12;
+  const isScrollable = buckets.length > maxFitBars;
 
   useEffect(() => {
     if (isScrollable && scrollRef.current) {
@@ -68,14 +64,21 @@ export function MonthlyBarChart({
     if (showCumulativeOverlay) {
       allVals.push(...cumulativeValues);
     }
-    return buildChartYScale(allVals, { padRatio: 0.16 });
-  }, [buckets, cumulativeValues, showCumulativeOverlay]);
+    return buildChartYScale(allVals, {
+      padRatio: 0.16,
+      padTop: dims.padTop,
+      plotH: dims.plotH,
+    });
+  }, [buckets, cumulativeValues, showCumulativeOverlay, dims.padTop, dims.plotH]);
 
   if (!hasAnyData || buckets.length === 0) {
     return (
-      <div className="flex h-[210px] flex-col items-center justify-center border-y border-hairline bg-obsidian px-4 text-center">
-        <p className="text-[13px] text-pewter">この期間の実戦データはまだありません</p>
-        <p className="mt-1 text-[11px] text-pewter/65">
+      <div
+        ref={containerRef}
+        className="flex h-[210px] flex-col items-center justify-center border-y border-hairline bg-obsidian px-4 text-center lg:h-[360px]"
+      >
+        <p className="text-[13px] text-pewter lg:text-[14px]">この期間の実戦データはまだありません</p>
+        <p className="mt-1 text-[11px] text-pewter/65 lg:text-[12px]">
           実戦を記録すると月別収支の棒グラフが表示されます
         </p>
       </div>
@@ -85,45 +88,51 @@ export function MonthlyBarChart({
   const active = buckets[activeIndex] ?? buckets[0];
   const activeCum = cumulativeValues[activeIndex] ?? 0;
 
+  const minSlotW = dims.isWide ? 48 : 32;
   const viewW = isScrollable
-    ? Math.max(CHART_BASE_VIEW_W, CHART_PAD_LEFT + CHART_PAD_RIGHT + buckets.length * 32)
-    : CHART_BASE_VIEW_W;
-  const plotW = viewW - CHART_PAD_LEFT - CHART_PAD_RIGHT;
+    ? Math.max(dims.viewW, dims.padLeft + dims.padRight + buckets.length * minSlotW)
+    : dims.viewW;
+  const plotW = viewW - dims.padLeft - dims.padRight;
   const slotW = plotW / buckets.length;
-  const barW = Math.max(10, Math.min(28, slotW * 0.56));
+  const barW = dims.isWide
+    ? Math.max(16, Math.min(54, slotW * 0.54))
+    : Math.max(10, Math.min(28, slotW * 0.56));
 
   const cumLinePath =
     showCumulativeOverlay && buckets.length >= 2
       ? buckets
           .map((_, idx) => {
-            const x = CHART_PAD_LEFT + slotW * idx + slotW / 2;
+            const x = dims.padLeft + slotW * idx + slotW / 2;
             const y = scale.toY(cumulativeValues[idx]);
             return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
           })
           .join(' ')
       : null;
 
+  const xLabelY = dims.viewH - (dims.isWide ? 10 : 6);
+  const xLabelClass = dims.isWide ? 'font-num text-[11.5px]' : 'font-num text-[9.5px]';
+
   return (
-    <div className="border-y border-hairline bg-obsidian">
+    <div ref={containerRef} className="border-y border-hairline bg-obsidian">
       {/* 選択月の詳細バー */}
-      <div className="flex items-center justify-between gap-2 border-b border-hairline/70 px-4 py-2 text-[12px]">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span className="shrink-0 font-num text-[13px] font-semibold text-chalk">
+      <div className="flex items-center justify-between gap-2 border-b border-hairline/70 px-4 py-2 text-[12px] lg:px-5 lg:py-2.5">
+        <div className="flex min-w-0 items-baseline gap-2 lg:gap-3">
+          <span className="shrink-0 font-num text-[13px] font-semibold text-chalk lg:text-[15px]">
             {active.label}
           </span>
-          <span className="truncate font-num text-[11px] text-pewter">
+          <span className="truncate font-num text-[11px] text-pewter lg:text-[12px]">
             {active.count > 0
               ? `${active.wins}勝${active.losses}敗（${active.winRate}%）`
               : '稼働なし'}
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <AmountText amount={active.profit} className="text-[15px] font-bold" />
+        <div className="flex shrink-0 items-center gap-2 lg:gap-3">
+          <AmountText amount={active.profit} className="text-[15px] font-bold lg:text-[18px]" />
           {onJumpToMonth && (
             <button
               type="button"
               onClick={() => onJumpToMonth(active.monthKey)}
-              className="inline-flex h-6 items-center gap-0.5 rounded-[5px] border border-brass/45 bg-brass/12 px-2 text-[10px] font-semibold text-brass active:bg-brass/20"
+              className="inline-flex h-6 items-center gap-0.5 rounded-[5px] border border-brass/45 bg-brass/12 px-2 text-[10px] font-semibold text-brass transition-colors hover:bg-brass/20 active:bg-brass/25 lg:h-7 lg:px-2.5 lg:text-[11px]"
             >
               <span>月別へ</span>
               <ArrowUpRight className="h-3 w-3" />
@@ -132,23 +141,29 @@ export function MonthlyBarChart({
         </div>
       </div>
 
-      {/* SVG 棒グラフ（13ヶ月以上は横スクロール対応） */}
+      {/* SVG 棒グラフ */}
       <div
         ref={scrollRef}
-        className={`px-2 pt-2 pb-1 ${isScrollable ? 'overflow-x-auto' : ''}`}
+        className={`px-2 pt-2 pb-1 lg:px-4 lg:pt-3 lg:pb-2 ${isScrollable ? 'overflow-x-auto' : ''}`}
       >
         <svg
-          viewBox={`0 0 ${viewW} ${CHART_VIEW_H}`}
-          style={isScrollable ? { width: `${viewW}px`, minWidth: '100%' } : undefined}
-          className="h-[198px] w-full select-none lg:h-[260px]"
+          viewBox={`0 0 ${viewW} ${dims.viewH}`}
+          style={
+            isScrollable
+              ? { width: `${viewW}px`, minWidth: '100%', ...(dims.isWide ? { height: `${dims.viewH}px` } : {}) }
+              : dims.isWide
+                ? { height: `${dims.viewH}px` }
+                : undefined
+          }
+          className={dims.isWide ? 'w-full select-none' : 'h-[198px] w-full select-none'}
           role="img"
           aria-label="月別収支グラフ"
         >
-          <ChartAxisGrid viewW={viewW} scale={scale} />
+          <ChartAxisGrid viewW={viewW} scale={scale} dims={dims} />
 
           {/* 各月の棒 */}
           {buckets.map((b, idx) => {
-            const centerX = CHART_PAD_LEFT + slotW * idx + slotW / 2;
+            const centerX = dims.padLeft + slotW * idx + slotW / 2;
             const valY = scale.toY(b.profit);
             const y = Math.min(valY, scale.zeroY);
             const rawH = Math.abs(valY - scale.zeroY);
@@ -165,13 +180,14 @@ export function MonthlyBarChart({
               <g
                 key={b.monthKey}
                 onClick={() => setSelectedKey(b.monthKey)}
+                onMouseEnter={() => setSelectedKey(b.monthKey)}
                 className="cursor-pointer"
               >
                 <rect
-                  x={CHART_PAD_LEFT + slotW * idx}
-                  y={CHART_PAD_TOP}
+                  x={dims.padLeft + slotW * idx}
+                  y={dims.padTop}
                   width={slotW}
-                  height={CHART_PLOT_H + CHART_PAD_BOTTOM}
+                  height={dims.plotH + dims.padBottom}
                   fill={isSelected ? 'rgba(223, 169, 75, 0.08)' : 'transparent'}
                 />
                 {h > 0 && (
@@ -180,22 +196,28 @@ export function MonthlyBarChart({
                     y={y}
                     width={barW}
                     height={h}
-                    rx="2"
+                    rx={dims.isWide ? '3' : '2'}
                     fill={fill}
-                    fillOpacity={isSelected ? 1 : 0.72}
+                    fillOpacity={isSelected ? 1 : 0.74}
                     stroke={isSelected ? 'var(--color-brass)' : 'none'}
-                    strokeWidth={isSelected ? '1.2' : '0'}
+                    strokeWidth={isSelected ? '1.3' : '0'}
                   />
                 )}
                 <text
                   x={centerX}
-                  y={CHART_VIEW_H - 6}
+                  y={xLabelY}
                   textAnchor="middle"
-                  className={`font-num text-[9.5px] ${
+                  className={`${xLabelClass} ${
                     isSelected ? 'fill-brass font-semibold' : 'fill-pewter'
                   }`}
                 >
-                  {buckets.length <= 6 ? b.label : b.label.replace('月', '')}
+                  {dims.isWide
+                    ? buckets.length <= 14
+                      ? b.label
+                      : b.label.replace('月', '')
+                    : buckets.length <= 6
+                      ? b.label
+                      : b.label.replace('月', '')}
                 </text>
               </g>
             );
@@ -208,12 +230,12 @@ export function MonthlyBarChart({
                 d={cumLinePath}
                 fill="none"
                 stroke="var(--color-brass)"
-                strokeWidth="1.8"
+                strokeWidth={dims.isWide ? '2.2' : '1.8'}
                 strokeLinejoin="round"
                 strokeLinecap="round"
               />
               {buckets.map((b, idx) => {
-                const cx = CHART_PAD_LEFT + slotW * idx + slotW / 2;
+                const cx = dims.padLeft + slotW * idx + slotW / 2;
                 const cy = scale.toY(cumulativeValues[idx]);
                 const isSelected = idx === activeIndex;
                 return (
@@ -221,10 +243,10 @@ export function MonthlyBarChart({
                     key={`cum-${b.monthKey}`}
                     cx={cx}
                     cy={cy}
-                    r={isSelected ? 3.8 : 2.3}
+                    r={isSelected ? (dims.isWide ? 4.8 : 3.8) : dims.isWide ? 3 : 2.3}
                     fill="var(--color-brass)"
                     stroke="var(--color-obsidian)"
-                    strokeWidth={isSelected ? 1.5 : 1}
+                    strokeWidth={isSelected ? 1.8 : 1}
                     className="pointer-events-none"
                   />
                 );
@@ -235,23 +257,23 @@ export function MonthlyBarChart({
       </div>
 
       {/* 選択月の投資・回収・累計フッター */}
-      <div className="flex items-center justify-between border-t border-hairline/70 px-4 py-1.5 text-[11px] text-pewter">
+      <div className="flex items-center justify-between border-t border-hairline/70 px-4 py-1.5 text-[11px] text-pewter lg:px-5 lg:py-2 lg:text-[12px]">
         <div className="flex items-baseline gap-1.5">
           <span>投資</span>
-          <span className="font-num text-[12px] font-semibold text-chalk">
+          <span className="font-num text-[12px] font-semibold text-chalk lg:text-[13px]">
             {formatYen(active.investment)}
           </span>
         </div>
         <div className="flex items-baseline gap-1.5">
           <span>回収</span>
-          <span className="font-num text-[12px] font-semibold text-chalk">
+          <span className="font-num text-[12px] font-semibold text-chalk lg:text-[13px]">
             {formatYen(active.recovery)}
           </span>
         </div>
         {showCumulativeOverlay && (
           <div className="flex items-baseline gap-1">
             <span>期間累計</span>
-            <AmountText amount={activeCum} className="text-[12px] font-semibold" />
+            <AmountText amount={activeCum} className="text-[12px] font-semibold lg:text-[13px]" />
           </div>
         )}
       </div>

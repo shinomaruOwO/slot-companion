@@ -37,7 +37,7 @@ export function MonthSummaryStrip({
   return (
     <section className="border-b border-hairline bg-panel">
       {/* 年月ナビ（今月ボタン表示時でも年月が絶対に途中改行しないよう空白・幅を最適化） */}
-      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-1 border-b border-hairline px-2 py-2 lg:border-b-0 lg:px-6 lg:py-2.5">
+      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-1 border-b border-hairline px-2 py-2 lg:border-b-0 lg:px-6 lg:py-2.5">
         <div className="flex shrink-0 items-center">
           <button
             type="button"
@@ -124,7 +124,7 @@ export function MonthSummaryStrip({
 
       {/* 合計収支・勝率・総投資/総回収（カレンダー / ボード共通で上部に固定表示） */}
       <div className="lg:border-t lg:border-hairline">
-        <div className="mx-auto max-w-[1200px] lg:flex lg:items-center lg:justify-between lg:px-6">
+        <div className="mx-auto max-w-[1360px] lg:flex lg:items-center lg:justify-between lg:px-6">
           <div className="flex items-end justify-between gap-3 px-4 pt-3 pb-2.5 lg:flex-1 lg:justify-start lg:gap-10 lg:px-0 lg:py-3.5">
             <div>
               <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>

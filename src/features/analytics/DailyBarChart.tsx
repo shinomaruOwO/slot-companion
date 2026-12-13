@@ -1,18 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AmountText } from '../../components/AmountText';
+import { useElementWidth } from '../../hooks/useElementSize';
 import { formatYen } from '../session/calculations';
 import type { DailyBucket } from './analytics';
 import { ChartAxisGrid } from './ChartAxisGrid';
-import {
-  buildChartYScale,
-  CHART_BASE_VIEW_W,
-  CHART_PAD_BOTTOM,
-  CHART_PAD_LEFT,
-  CHART_PAD_RIGHT,
-  CHART_PAD_TOP,
-  CHART_PLOT_H,
-  CHART_VIEW_H,
-} from './chartUtils';
+import { buildChartYScale, getChartDimensions } from './chartUtils';
 
 interface DailyBarChartProps {
   buckets: DailyBucket[];
@@ -20,7 +12,10 @@ interface DailyBarChartProps {
 
 export function DailyBarChart({ buckets }: DailyBarChartProps) {
   const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>(360);
   const [selectedDateKey, setSelectedDateKey] = useState<string | null>(null);
+
+  const dims = useMemo(() => getChartDimensions(containerWidth), [containerWidth]);
 
   const activeIndex = useMemo(() => {
     if (selectedDateKey) {
@@ -30,7 +25,8 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
     return Math.max(0, buckets.length - 1);
   }, [buckets, selectedDateKey]);
 
-  const isScrollable = buckets.length > 14;
+  const maxFitBars = dims.isWide ? Math.max(14, Math.floor(dims.plotW / 28)) : 14;
+  const isScrollable = buckets.length > maxFitBars;
 
   useEffect(() => {
     if (isScrollable && scrollRef.current) {
@@ -39,15 +35,23 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
   }, [isScrollable, buckets.length]);
 
   const scale = useMemo(
-    () => buildChartYScale([0, ...buckets.map((b) => b.profit)], { padRatio: 0.16 }),
-    [buckets]
+    () =>
+      buildChartYScale([0, ...buckets.map((b) => b.profit)], {
+        padRatio: 0.16,
+        padTop: dims.padTop,
+        plotH: dims.plotH,
+      }),
+    [buckets, dims.padTop, dims.plotH]
   );
 
   if (buckets.length === 0) {
     return (
-      <div className="flex h-[210px] flex-col items-center justify-center border-y border-hairline bg-obsidian px-4 text-center">
-        <p className="text-[13px] text-pewter">この月の実戦データはまだありません</p>
-        <p className="mt-1 text-[11px] text-pewter/65">
+      <div
+        ref={containerRef}
+        className="flex h-[210px] flex-col items-center justify-center border-y border-hairline bg-obsidian px-4 text-center lg:h-[360px]"
+      >
+        <p className="text-[13px] text-pewter lg:text-[14px]">この月の実戦データはまだありません</p>
+        <p className="mt-1 text-[11px] text-pewter/65 lg:text-[12px]">
           実戦を記録すると日別収支の棒グラフが表示されます
         </p>
       </div>
@@ -55,45 +59,61 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
   }
 
   const active = buckets[activeIndex] ?? buckets[0];
+  const minSlotW = dims.isWide ? 32 : 26;
   const viewW = isScrollable
-    ? Math.max(CHART_BASE_VIEW_W, CHART_PAD_LEFT + CHART_PAD_RIGHT + buckets.length * 26)
-    : CHART_BASE_VIEW_W;
-  const plotW = viewW - CHART_PAD_LEFT - CHART_PAD_RIGHT;
+    ? Math.max(dims.viewW, dims.padLeft + dims.padRight + buckets.length * minSlotW)
+    : dims.viewW;
+  const plotW = viewW - dims.padLeft - dims.padRight;
   const slotW = plotW / buckets.length;
-  const barW = Math.max(8, Math.min(26, slotW * 0.58));
+  const barW = dims.isWide
+    ? Math.max(12, Math.min(44, slotW * 0.56))
+    : Math.max(8, Math.min(26, slotW * 0.58));
+
+  const xLabelY = dims.viewH - (dims.isWide ? 10 : 6);
+  const xLabelClass = dims.isWide ? 'font-num text-[11.5px]' : 'font-num text-[9.5px]';
 
   return (
-    <div className="border-y border-hairline bg-obsidian">
+    <div ref={containerRef} className="border-y border-hairline bg-obsidian">
       {/* 選択日の詳細バー */}
-      <div className="flex items-center justify-between gap-2 border-b border-hairline/70 px-4 py-2 text-[12px]">
-        <div className="flex items-center gap-2">
-          <span className="font-num text-[13px] font-semibold text-chalk">{active.fullLabel}</span>
-          <span className="font-num text-[11px] text-pewter">{active.playCount}台稼働</span>
+      <div className="flex items-center justify-between gap-2 border-b border-hairline/70 px-4 py-2 text-[12px] lg:px-5 lg:py-2.5">
+        <div className="flex items-center gap-2 lg:gap-2.5">
+          <span className="font-num text-[13px] font-semibold text-chalk lg:text-[15px]">
+            {active.fullLabel}
+          </span>
+          <span className="font-num text-[11px] text-pewter lg:text-[12px]">
+            {active.playCount}台稼働
+          </span>
           {active.isGroupDay && (
-            <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[9px] font-bold text-brass">
+            <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[9px] font-bold text-brass lg:text-[10px]">
               ノリ日
             </span>
           )}
         </div>
-        <AmountText amount={active.profit} className="text-[15px] font-bold" />
+        <AmountText amount={active.profit} className="text-[15px] font-bold lg:text-[18px]" />
       </div>
 
       {/* SVG 日別棒グラフ */}
       <div
         ref={scrollRef}
-        className={`px-2 pt-2 pb-1 ${isScrollable ? 'overflow-x-auto' : ''}`}
+        className={`px-2 pt-2 pb-1 lg:px-4 lg:pt-3 lg:pb-2 ${isScrollable ? 'overflow-x-auto' : ''}`}
       >
         <svg
-          viewBox={`0 0 ${viewW} ${CHART_VIEW_H}`}
-          style={isScrollable ? { width: `${viewW}px`, minWidth: '100%' } : undefined}
-          className="h-[198px] w-full select-none lg:h-[260px]"
+          viewBox={`0 0 ${viewW} ${dims.viewH}`}
+          style={
+            isScrollable
+              ? { width: `${viewW}px`, minWidth: '100%', ...(dims.isWide ? { height: `${dims.viewH}px` } : {}) }
+              : dims.isWide
+                ? { height: `${dims.viewH}px` }
+                : undefined
+          }
+          className={dims.isWide ? 'w-full select-none' : 'h-[198px] w-full select-none'}
           role="img"
           aria-label="日別収支グラフ"
         >
-          <ChartAxisGrid viewW={viewW} scale={scale} />
+          <ChartAxisGrid viewW={viewW} scale={scale} dims={dims} />
 
           {buckets.map((b, idx) => {
-            const centerX = CHART_PAD_LEFT + slotW * idx + slotW / 2;
+            const centerX = dims.padLeft + slotW * idx + slotW / 2;
             const valY = scale.toY(b.profit);
             const y = Math.min(valY, scale.zeroY);
             const h = Math.max(2, Math.abs(valY - scale.zeroY));
@@ -109,13 +129,14 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
               <g
                 key={b.dateKey}
                 onClick={() => setSelectedDateKey(b.dateKey)}
+                onMouseEnter={() => setSelectedDateKey(b.dateKey)}
                 className="cursor-pointer"
               >
                 <rect
-                  x={CHART_PAD_LEFT + slotW * idx}
-                  y={CHART_PAD_TOP}
+                  x={dims.padLeft + slotW * idx}
+                  y={dims.padTop}
                   width={slotW}
-                  height={CHART_PLOT_H + CHART_PAD_BOTTOM}
+                  height={dims.plotH + dims.padBottom}
                   fill={isSelected ? 'rgba(223, 169, 75, 0.08)' : 'transparent'}
                 />
                 <rect
@@ -123,21 +144,21 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
                   y={y}
                   width={barW}
                   height={h}
-                  rx="2"
+                  rx={dims.isWide ? '3' : '2'}
                   fill={fill}
-                  fillOpacity={isSelected ? 1 : 0.72}
+                  fillOpacity={isSelected ? 1 : 0.74}
                   stroke={isSelected ? 'var(--color-brass)' : 'none'}
-                  strokeWidth={isSelected ? '1.2' : '0'}
+                  strokeWidth={isSelected ? '1.3' : '0'}
                 />
                 <text
                   x={centerX}
-                  y={CHART_VIEW_H - 6}
+                  y={xLabelY}
                   textAnchor="middle"
-                  className={`font-num text-[9.5px] ${
+                  className={`${xLabelClass} ${
                     isSelected ? 'fill-brass font-semibold' : 'fill-pewter'
                   }`}
                 >
-                  {b.day}
+                  {dims.isWide && buckets.length <= 16 ? `${b.day}日` : b.day}
                 </text>
               </g>
             );
@@ -146,16 +167,16 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
       </div>
 
       {/* 選択日の投資・回収フッター */}
-      <div className="flex items-center justify-between border-t border-hairline/70 px-4 py-1.5 text-[11px] text-pewter">
+      <div className="flex items-center justify-between border-t border-hairline/70 px-4 py-1.5 text-[11px] text-pewter lg:px-5 lg:py-2 lg:text-[12px]">
         <div className="flex items-baseline gap-1.5">
           <span>投資</span>
-          <span className="font-num text-[12px] font-semibold text-chalk">
+          <span className="font-num text-[12px] font-semibold text-chalk lg:text-[13px]">
             {formatYen(active.investment)}
           </span>
         </div>
         <div className="flex items-baseline gap-1.5">
           <span>回収</span>
-          <span className="font-num text-[12px] font-semibold text-chalk">
+          <span className="font-num text-[12px] font-semibold text-chalk lg:text-[13px]">
             {formatYen(active.recovery)}
           </span>
         </div>

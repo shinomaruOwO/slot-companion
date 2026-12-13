@@ -67,7 +67,7 @@ export function MonthCalendar({
       <div className="grid grid-cols-7 gap-[3px] lg:gap-1.5">
         {cells.map((cell, idx) => {
           if (!cell) {
-            return <div key={`empty-${idx}`} className="h-[52px] lg:h-[76px]" />;
+            return <div key={`empty-${idx}`} className="h-[52px] lg:h-[88px]" />;
           }
 
           const stat = dailyTotals.get(cell.dateKey);
@@ -88,7 +88,7 @@ export function MonthCalendar({
               key={cell.dateKey}
               type="button"
               onClick={() => onSelectDate(cell.dateKey)}
-              className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors lg:h-[76px] lg:rounded-[8px] lg:px-1.5 lg:py-2 ${
+              className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors lg:h-[88px] lg:rounded-[8px] lg:px-2 lg:py-2.5 ${
                 isSelected
                   ? 'border-brass bg-brass/12'
                   : stat
@@ -98,7 +98,7 @@ export function MonthCalendar({
             >
               <div className="flex items-center gap-1">
                 <span
-                  className={`font-num text-[13px] leading-none ${
+                  className={`font-num text-[13px] leading-none lg:text-[14.5px] ${
                     isSelected
                       ? 'font-bold text-brass'
                       : isToday
@@ -133,7 +133,7 @@ export function MonthCalendar({
                 )}
               </div>
 
-              <div className={`w-full truncate text-center font-num text-[12px] font-semibold leading-none ${profitColor}`}>
+              <div className={`w-full truncate text-center font-num text-[12px] font-semibold leading-none lg:text-[14px] ${profitColor}`}>
                 {stat ? formatCompactCalendarYen(stat.profit) : ''}
               </div>
             </button>

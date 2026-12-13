@@ -82,48 +82,89 @@ export function DailyTable({
   }
 
   return (
-    <ul className="divide-y divide-hairline border-b border-hairline bg-obsidian">
-      {buckets.map((b) => {
-        const inner = (
-          <>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
+    <div className="border-b border-hairline bg-obsidian lg:border-b-0">
+      {/* PC向けテーブルヘッダー */}
+      <div className="hidden border-b border-hairline bg-panel/45 px-5 py-2 text-[11px] font-semibold text-pewter lg:grid lg:grid-cols-[minmax(160px,1.4fr)_100px_130px_130px_150px_24px] lg:items-center lg:gap-3">
+        <span>日付</span>
+        <span className="text-right">稼働</span>
+        <span className="text-right">投資</span>
+        <span className="text-right">回収</span>
+        <span className="text-right">収支</span>
+        <span />
+      </div>
+      <ul className="divide-y divide-hairline">
+        {buckets.map((b) => {
+          const mobileInner = (
+            <div className="flex w-full items-center justify-between gap-3 lg:hidden">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="font-num text-[14px] font-semibold text-chalk">{b.fullLabel}</span>
+                  <span className="font-num text-[11px] text-pewter">{b.playCount}台稼働</span>
+                  {b.isGroupDay && (
+                    <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[9px] font-bold text-brass">
+                      ノリ日
+                    </span>
+                  )}
+                </div>
+                <div className="mt-0.5 font-num text-[11px] text-pewter">
+                  投資 {formatYen(b.investment)} / 回収 {formatYen(b.recovery)}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <AmountText amount={b.profit} className="text-[16px] font-bold" />
+                {onSelectDate && <ChevronRight className="h-4 w-4 text-pewter/60" />}
+              </div>
+            </div>
+          );
+
+          const desktopInner = (
+            <div className="hidden w-full lg:grid lg:grid-cols-[minmax(160px,1.4fr)_100px_130px_130px_150px_24px] lg:items-center lg:gap-3">
+              <div className="flex min-w-0 items-center gap-2">
                 <span className="font-num text-[14px] font-semibold text-chalk">{b.fullLabel}</span>
-                <span className="font-num text-[11px] text-pewter">{b.playCount}台稼働</span>
                 {b.isGroupDay && (
-                  <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[9px] font-bold text-brass">
+                  <span className="rounded-[4px] bg-brass/18 px-1.5 py-0.5 text-[10px] font-bold text-brass">
                     ノリ日
                   </span>
                 )}
               </div>
-              <div className="mt-0.5 font-num text-[11px] text-pewter">
-                投資 {formatYen(b.investment)} / 回収 {formatYen(b.recovery)}
+              <span className="text-right font-num text-[12.5px] text-pewter">{b.playCount}台</span>
+              <span className="text-right font-num text-[13px] text-chalk/85">
+                {formatYen(b.investment)}
+              </span>
+              <span className="text-right font-num text-[13px] text-chalk/85">
+                {formatYen(b.recovery)}
+              </span>
+              <div className="text-right">
+                <AmountText amount={b.profit} className="text-[16px] font-bold" />
+              </div>
+              <div className="flex justify-end">
+                {onSelectDate && <ChevronRight className="h-4 w-4 text-pewter/60" />}
               </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <AmountText amount={b.profit} className="text-[16px] font-bold" />
-              {onSelectDate && <ChevronRight className="h-4 w-4 text-pewter/60" />}
-            </div>
-          </>
-        );
+          );
 
-        return (
-          <li key={b.dateKey}>
-            {onSelectDate ? (
-              <button
-                type="button"
-                onClick={() => onSelectDate(b.dateKey)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left active:bg-panel"
-              >
-                {inner}
-              </button>
-            ) : (
-              <div className="flex items-center justify-between gap-3 px-4 py-2.5">{inner}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+          return (
+            <li key={b.dateKey}>
+              {onSelectDate ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectDate(b.dateKey)}
+                  className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
+                >
+                  {mobileInner}
+                  {desktopInner}
+                </button>
+              ) : (
+                <div className="px-4 py-2.5 lg:px-5 lg:py-3">
+                  {mobileInner}
+                  {desktopInner}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -137,46 +178,84 @@ export function MonthlyTable({
   const hasAny = buckets.some((b) => b.count > 0);
   if (!hasAny) {
     return (
-      <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
+      <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter lg:border-b-0">
         この期間の月別データはまだありません
       </div>
     );
   }
 
   return (
-    <ul className="divide-y divide-hairline border-b border-hairline bg-obsidian">
-      {buckets.map((b) => (
-        <li key={b.monthKey} className={b.count === 0 ? 'opacity-45' : ''}>
-          <button
-            type="button"
-            onClick={() => onSelectMonth(b.monthKey)}
-            className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left active:bg-panel"
-          >
-            <div className="min-w-0">
-              <div className="flex items-baseline gap-2">
-                <span className="font-num text-[14px] font-semibold text-chalk">{b.label}</span>
-                <span className="font-num text-[11px] text-pewter">
-                  {b.count > 0 ? `${b.wins}勝${b.losses}敗（日別${b.winRate}%）` : '稼働なし'}
-                </span>
-              </div>
-              {b.count > 0 && (
-                <div className="mt-0.5 font-num text-[11px] text-pewter">
-                  投資 {formatYen(b.investment)} / 回収 {formatYen(b.recovery)}
+    <div className="border-b border-hairline bg-obsidian lg:border-b-0">
+      {/* PC向けテーブルヘッダー */}
+      <div className="hidden border-b border-hairline bg-panel/45 px-5 py-2 text-[11px] font-semibold text-pewter lg:grid lg:grid-cols-[120px_minmax(150px,1.2fr)_130px_130px_150px_24px] lg:items-center lg:gap-3">
+        <span>年月</span>
+        <span>日別戦績</span>
+        <span className="text-right">投資</span>
+        <span className="text-right">回収</span>
+        <span className="text-right">収支</span>
+        <span />
+      </div>
+      <ul className="divide-y divide-hairline">
+        {buckets.map((b) => (
+          <li key={b.monthKey} className={b.count === 0 ? 'opacity-45' : ''}>
+            <button
+              type="button"
+              onClick={() => onSelectMonth(b.monthKey)}
+              className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
+            >
+              {/* モバイル表示 */}
+              <div className="flex w-full items-center justify-between gap-3 lg:hidden">
+                <div className="min-w-0">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-num text-[14px] font-semibold text-chalk">{b.label}</span>
+                    <span className="font-num text-[11px] text-pewter">
+                      {b.count > 0 ? `${b.wins}勝${b.losses}敗（日別${b.winRate}%）` : '稼働なし'}
+                    </span>
+                  </div>
+                  {b.count > 0 && (
+                    <div className="mt-0.5 font-num text-[11px] text-pewter">
+                      投資 {formatYen(b.investment)} / 回収 {formatYen(b.recovery)}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {b.count > 0 ? (
-                <AmountText amount={b.profit} className="text-[16px] font-bold" />
-              ) : (
-                <span className="font-num text-[13px] text-pewter">—</span>
-              )}
-              <ChevronRight className="h-4 w-4 text-pewter/60" />
-            </div>
-          </button>
-        </li>
-      ))}
-    </ul>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {b.count > 0 ? (
+                    <AmountText amount={b.profit} className="text-[16px] font-bold" />
+                  ) : (
+                    <span className="font-num text-[13px] text-pewter">—</span>
+                  )}
+                  <ChevronRight className="h-4 w-4 text-pewter/60" />
+                </div>
+              </div>
+
+              {/* PCテーブル表示 */}
+              <div className="hidden w-full lg:grid lg:grid-cols-[120px_minmax(150px,1.2fr)_130px_130px_150px_24px] lg:items-center lg:gap-3">
+                <span className="font-num text-[14px] font-semibold text-chalk">{b.label}</span>
+                <span className="font-num text-[12.5px] text-pewter">
+                  {b.count > 0 ? `${b.wins}勝${b.losses}敗（勝率 ${b.winRate}%）` : '稼働なし'}
+                </span>
+                <span className="text-right font-num text-[13px] text-chalk/85">
+                  {b.count > 0 ? formatYen(b.investment) : '—'}
+                </span>
+                <span className="text-right font-num text-[13px] text-chalk/85">
+                  {b.count > 0 ? formatYen(b.recovery) : '—'}
+                </span>
+                <div className="text-right">
+                  {b.count > 0 ? (
+                    <AmountText amount={b.profit} className="text-[16px] font-bold" />
+                  ) : (
+                    <span className="font-num text-[13px] text-pewter">—</span>
+                  )}
+                </div>
+                <div className="flex justify-end">
+                  <ChevronRight className="h-4 w-4 text-pewter/60" />
+                </div>
+              </div>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -198,7 +277,7 @@ export function BreakdownList({
 
   if (!hasData || visible.length === 0) {
     return (
-      <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
+      <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter lg:border-b-0">
         {emptyLabel}
       </div>
     );
@@ -207,65 +286,108 @@ export function BreakdownList({
   const maxAbs = Math.max(1, ...visible.map((i) => Math.abs(i.profit)));
 
   return (
-    <ul className="divide-y divide-hairline border-b border-hairline bg-obsidian">
-      {visible.map((item) => {
-        const barPct = item.count > 0 ? Math.min(100, (Math.abs(item.profit) / maxAbs) * 100) : 0;
-        const barColor =
-          item.profit > 0 ? 'bg-jade' : item.profit < 0 ? 'bg-crimson' : 'bg-pewter/50';
+    <div className="border-b border-hairline bg-obsidian lg:border-b-0">
+      {/* PC向けテーブルヘッダー */}
+      <div className="hidden border-b border-hairline bg-panel/45 px-5 py-2 text-[11px] font-semibold text-pewter lg:grid lg:grid-cols-[minmax(180px,1.5fr)_170px_minmax(120px,1fr)_120px_140px] lg:items-center lg:gap-4">
+        <span>項目</span>
+        <span>戦績 / 勝率</span>
+        <span>収支バランス</span>
+        <span className="text-right">平均収支</span>
+        <span className="text-right">合計収支</span>
+      </div>
+      <ul className="divide-y divide-hairline">
+        {visible.map((item) => {
+          const barPct = item.count > 0 ? Math.min(100, (Math.abs(item.profit) / maxAbs) * 100) : 0;
+          const barColor =
+            item.profit > 0 ? 'bg-jade' : item.profit < 0 ? 'bg-crimson' : 'bg-pewter/50';
 
-        const inner = (
-          <>
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0 flex-1">
-                <div className="text-[14px] font-medium leading-snug text-chalk">{item.label}</div>
-                <div className="mt-0.5 font-num text-[11px] text-pewter">
-                  {item.count > 0
-                    ? `${item.count}${unitLabel}（${item.wins}勝${item.losses}敗 / 勝率${item.winRate}%）`
-                    : '稼働なし'}
+          const mobileInner = (
+            <div className="lg:hidden">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="text-[14px] font-medium leading-snug text-chalk">{item.label}</div>
+                  <div className="mt-0.5 font-num text-[11px] text-pewter">
+                    {item.count > 0
+                      ? `${item.count}${unitLabel}（${item.wins}勝${item.losses}敗 / 勝率${item.winRate}%）`
+                      : '稼働なし'}
+                  </div>
+                </div>
+
+                <div className="shrink-0 text-right">
+                  {item.count > 0 ? (
+                    <>
+                      <AmountText amount={item.profit} className="block text-[16px] font-bold" />
+                      <div className="mt-0.5 font-num text-[11px] text-pewter">
+                        平均 {formatYen(item.avgProfit, { showSign: true })}
+                      </div>
+                    </>
+                  ) : (
+                    <span className="font-num text-[13px] text-pewter">—</span>
+                  )}
                 </div>
               </div>
 
-              <div className="shrink-0 text-right">
+              {item.count > 0 && (
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-panel">
+                  <div
+                    className={`h-full rounded-full ${barColor}`}
+                    style={{ width: `${Math.max(4, barPct)}%` }}
+                  />
+                </div>
+              )}
+            </div>
+          );
+
+          const desktopInner = (
+            <div className="hidden lg:grid lg:grid-cols-[minmax(180px,1.5fr)_170px_minmax(120px,1fr)_120px_140px] lg:items-center lg:gap-4">
+              <div className="truncate text-[14px] font-semibold text-chalk">{item.label}</div>
+              <div className="font-num text-[12.5px] text-pewter">
+                {item.count > 0
+                  ? `${item.count}${unitLabel} · ${item.wins}勝${item.losses}敗 (${item.winRate}%)`
+                  : '稼働なし'}
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-panel">
+                {item.count > 0 && (
+                  <div
+                    className={`h-full rounded-full ${barColor}`}
+                    style={{ width: `${Math.max(4, barPct)}%` }}
+                  />
+                )}
+              </div>
+              <div className="text-right font-num text-[12.5px] text-pewter">
+                {item.count > 0 ? formatYen(item.avgProfit, { showSign: true }) : '—'}
+              </div>
+              <div className="text-right">
                 {item.count > 0 ? (
-                  <>
-                    <AmountText amount={item.profit} className="block text-[16px] font-bold" />
-                    <div className="mt-0.5 font-num text-[11px] text-pewter">
-                      平均 {formatYen(item.avgProfit, { showSign: true })}
-                    </div>
-                  </>
+                  <AmountText amount={item.profit} className="text-[16px] font-bold" />
                 ) : (
                   <span className="font-num text-[13px] text-pewter">—</span>
                 )}
               </div>
             </div>
+          );
 
-            {item.count > 0 && (
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-panel">
-                <div
-                  className={`h-full rounded-full ${barColor}`}
-                  style={{ width: `${Math.max(4, barPct)}%` }}
-                />
-              </div>
-            )}
-          </>
-        );
-
-        return (
-          <li key={item.key} className={item.count === 0 ? 'opacity-45' : ''}>
-            {onSelectItem && item.count > 0 ? (
-              <button
-                type="button"
-                onClick={() => onSelectItem(item)}
-                className="w-full px-4 py-3 text-left active:bg-panel"
-              >
-                {inner}
-              </button>
-            ) : (
-              <div className="px-4 py-3">{inner}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
+          return (
+            <li key={item.key} className={item.count === 0 ? 'opacity-45' : ''}>
+              {onSelectItem && item.count > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => onSelectItem(item)}
+                  className="block w-full px-4 py-3 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
+                >
+                  {mobileInner}
+                  {desktopInner}
+                </button>
+              ) : (
+                <div className="px-4 py-3 lg:px-5 lg:py-3">
+                  {mobileInner}
+                  {desktopInner}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }

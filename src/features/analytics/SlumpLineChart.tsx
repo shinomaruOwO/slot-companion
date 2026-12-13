@@ -1,16 +1,9 @@
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 import { AmountText } from '../../components/AmountText';
+import { useElementWidth } from '../../hooks/useElementSize';
 import type { CumulativePoint } from './analytics';
 import { ChartAxisGrid } from './ChartAxisGrid';
-import {
-  buildChartYScale,
-  CHART_BASE_VIEW_W,
-  CHART_PAD_LEFT,
-  CHART_PAD_RIGHT,
-  CHART_PAD_TOP,
-  CHART_PLOT_H,
-  CHART_VIEW_H,
-} from './chartUtils';
+import { buildChartYScale, getChartDimensions } from './chartUtils';
 
 interface SlumpLineChartProps {
   points: CumulativePoint[];
@@ -18,15 +11,16 @@ interface SlumpLineChartProps {
   comparisonLabel?: string;
 }
 
-const PLOT_W = CHART_BASE_VIEW_W - CHART_PAD_LEFT - CHART_PAD_RIGHT;
-
 export function SlumpLineChart({
   points,
   primaryLabel = '累計',
   comparisonLabel,
 }: SlumpLineChartProps) {
   const uid = useId().replace(/:/g, '');
+  const [containerRef, containerWidth] = useElementWidth<HTMLDivElement>(360);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+  const dims = useMemo(() => getChartDimensions(containerWidth), [containerWidth]);
 
   const clampedIndex =
     selectedIndex !== null && selectedIndex < points.length ? selectedIndex : null;
@@ -50,13 +44,18 @@ export function SlumpLineChart({
       }
     }
 
-    const scale = buildChartYScale(values, { padRatio: 0.14, useSpanForPad: true });
+    const scale = buildChartYScale(values, {
+      padRatio: 0.14,
+      useSpanForPad: true,
+      padTop: dims.padTop,
+      plotH: dims.plotH,
+    });
 
     const coords = points.map((p, idx) => {
       const x =
         points.length === 1
-          ? CHART_PAD_LEFT + PLOT_W
-          : CHART_PAD_LEFT + ((idx + 1) / points.length) * PLOT_W;
+          ? dims.padLeft + dims.plotW
+          : dims.padLeft + ((idx + 1) / points.length) * dims.plotW;
       const y = scale.toY(p.cumulativeProfit);
       const compY =
         typeof p.comparisonCumulativeProfit === 'number'
@@ -65,7 +64,7 @@ export function SlumpLineChart({
       return { x, y, compY, point: p };
     });
 
-    const startX = CHART_PAD_LEFT;
+    const startX = dims.padLeft;
     const startY = scale.zeroY;
 
     const linePath = [
@@ -97,13 +96,16 @@ export function SlumpLineChart({
       peakVal,
       troughVal,
     };
-  }, [points, hasComparison]);
+  }, [points, hasComparison, dims]);
 
   if (!chart || points.length === 0) {
     return (
-      <div className="flex h-[210px] flex-col items-center justify-center border-y border-hairline bg-obsidian px-4 text-center">
-        <p className="text-[13px] text-pewter">この期間の実戦データはまだありません</p>
-        <p className="mt-1 text-[11px] text-pewter/65">
+      <div
+        ref={containerRef}
+        className="flex h-[210px] flex-col items-center justify-center border-y border-hairline bg-obsidian px-4 text-center lg:h-[360px]"
+      >
+        <p className="text-[13px] text-pewter lg:text-[14px]">この期間の実戦データはまだありません</p>
+        <p className="mt-1 text-[11px] text-pewter/65 lg:text-[12px]">
           実戦を記録すると累計収支のスランプグラフが表示されます
         </p>
       </div>
@@ -117,7 +119,7 @@ export function SlumpLineChart({
   const handlePointer = (e: PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width <= 0) return;
-    const relX = ((e.clientX - rect.left) / rect.width) * CHART_BASE_VIEW_W;
+    const relX = ((e.clientX - rect.left) / rect.width) * dims.viewW;
     let nearestIdx = 0;
     let bestDist = Number.POSITIVE_INFINITY;
     chart.coords.forEach((c, idx) => {
@@ -130,31 +132,59 @@ export function SlumpLineChart({
     setSelectedIndex(nearestIdx);
   };
 
-  const firstCoord = chart.coords[0];
-  const midIdx = points.length >= 3 ? Math.floor((points.length - 1) / 2) : -1;
-  const midCoord = midIdx > 0 && midIdx < points.length - 1 ? chart.coords[midIdx] : null;
+  // X軸ラベル（PC広幅時は最大5点、モバイル時は最大3点を重ならない間隔で表示）
+  const xLabels: { x: number; label: string; anchor: 'start' | 'middle' | 'end' }[] = [];
   const lastCoord = chart.coords[chart.coords.length - 1];
+  const minLabelGap = dims.isWide ? 72 : 42;
+  const targetSteps = dims.isWide ? 5 : 2;
+
+  if (points.length >= 2) {
+    const candidateIndices = new Set<number>();
+    for (let s = 0; s < targetSteps; s += 1) {
+      const idx = Math.round((s / targetSteps) * (points.length - 1));
+      candidateIndices.add(idx);
+    }
+    const sorted = [...candidateIndices].sort((a, b) => a - b);
+    let prevX = dims.padLeft + (dims.isWide ? 42 : 34);
+    for (const idx of sorted) {
+      const c = chart.coords[idx];
+      if (!c || idx === points.length - 1) continue;
+      if (c.x >= prevX && lastCoord.x - c.x >= minLabelGap) {
+        xLabels.push({ x: c.x, label: c.point.label, anchor: 'middle' });
+        prevX = c.x + minLabelGap;
+      }
+    }
+  }
+
+  const xLabelY = dims.viewH - (dims.isWide ? 10 : 6);
+  const xLabelClass = dims.isWide ? 'font-num text-[11.5px]' : 'font-num text-[10px]';
 
   return (
     <div className="border-y border-hairline bg-obsidian">
       {/* 選択中ポイントの計器ヘッダー */}
-      <div className="space-y-1 border-b border-hairline/70 px-4 py-2 text-[12px]">
+      <div className="space-y-1 border-b border-hairline/70 px-4 py-2 text-[12px] lg:px-5 lg:py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-baseline gap-2">
-            <span className="font-num text-[13px] font-semibold text-chalk">
+          <div className="flex items-baseline gap-2 lg:gap-3">
+            <span className="font-num text-[13px] font-semibold text-chalk lg:text-[15px]">
               {activePoint.label}
             </span>
-            <span className="text-[11px] text-pewter">当日</span>
-            <AmountText amount={activePoint.dailyProfit} className="text-[13px] font-semibold" />
+            <span className="text-[11px] text-pewter lg:text-[12px]">当日</span>
+            <AmountText
+              amount={activePoint.dailyProfit}
+              className="text-[13px] font-semibold lg:text-[15px]"
+            />
           </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-[11px] text-pewter">{primaryLabel}</span>
-            <AmountText amount={activePoint.cumulativeProfit} className="text-[15px] font-bold" />
+          <div className="flex items-baseline gap-1.5 lg:gap-2">
+            <span className="text-[11px] text-pewter lg:text-[12px]">{primaryLabel}</span>
+            <AmountText
+              amount={activePoint.cumulativeProfit}
+              className="text-[15px] font-bold lg:text-[18px]"
+            />
           </div>
         </div>
 
         {hasComparison && typeof activePoint.comparisonCumulativeProfit === 'number' && (
-          <div className="flex items-center justify-between text-[11px] text-pewter">
+          <div className="flex items-center justify-between text-[11px] text-pewter lg:text-[12px]">
             <span className="inline-flex items-center gap-1.5">
               <span
                 aria-hidden="true"
@@ -165,13 +195,13 @@ export function SlumpLineChart({
             <div className="flex items-baseline gap-2">
               <AmountText
                 amount={activePoint.comparisonCumulativeProfit}
-                className="text-[12px] font-semibold"
+                className="text-[12px] font-semibold lg:text-[13px]"
               />
-              <span className="font-num text-[10px] text-pewter">
+              <span className="font-num text-[10px] text-pewter lg:text-[11px]">
                 差{' '}
                 <AmountText
                   amount={activePoint.cumulativeProfit - activePoint.comparisonCumulativeProfit}
-                  className="text-[11px] font-semibold"
+                  className="text-[11px] font-semibold lg:text-[12px]"
                 />
               </span>
             </div>
@@ -180,24 +210,31 @@ export function SlumpLineChart({
       </div>
 
       {/* SVG スランプグラフ */}
-      <div className="px-2 pt-2 pb-1">
+      <div ref={containerRef} className="px-2 pt-2 pb-1 lg:px-4 lg:pt-3 lg:pb-2">
         <svg
-          viewBox={`0 0 ${CHART_BASE_VIEW_W} ${CHART_VIEW_H}`}
-          className="h-[198px] w-full touch-pan-y select-none lg:h-[260px]"
+          viewBox={`0 0 ${dims.viewW} ${dims.viewH}`}
+          style={dims.isWide ? { height: `${dims.viewH}px` } : undefined}
+          className={
+            dims.isWide
+              ? 'w-full cursor-crosshair touch-pan-y select-none'
+              : 'h-[198px] w-full touch-pan-y select-none'
+          }
           role="img"
           aria-label="累計収支推移グラフ"
           onPointerDown={handlePointer}
           onPointerMove={(e) => {
-            if (e.buttons === 1) handlePointer(e);
+            if (e.pointerType === 'mouse' || e.buttons === 1) {
+              handlePointer(e);
+            }
           }}
         >
           <defs>
             <linearGradient
               id={`line-${uid}`}
               x1="0"
-              y1={CHART_PAD_TOP}
+              y1={dims.padTop}
               x2="0"
-              y2={CHART_PAD_TOP + CHART_PLOT_H}
+              y2={dims.padTop + dims.plotH}
               gradientUnits="userSpaceOnUse"
             >
               <stop offset="0%" stopColor="var(--color-jade)" />
@@ -209,9 +246,9 @@ export function SlumpLineChart({
             <linearGradient
               id={`area-${uid}`}
               x1="0"
-              y1={CHART_PAD_TOP}
+              y1={dims.padTop}
               x2="0"
-              y2={CHART_PAD_TOP + CHART_PLOT_H}
+              y2={dims.padTop + dims.plotH}
               gradientUnits="userSpaceOnUse"
             >
               <stop offset="0%" stopColor="var(--color-jade)" stopOpacity="0.22" />
@@ -229,7 +266,7 @@ export function SlumpLineChart({
             </linearGradient>
           </defs>
 
-          <ChartAxisGrid viewW={CHART_BASE_VIEW_W} scale={chart.scale} />
+          <ChartAxisGrid viewW={dims.viewW} scale={chart.scale} dims={dims} />
 
           {/* 塗りエリアとメイン推移線 */}
           <path d={chart.areaPath} fill={`url(#area-${uid})`} />
@@ -240,7 +277,7 @@ export function SlumpLineChart({
               d={chart.compPath}
               fill="none"
               stroke="var(--color-brass)"
-              strokeWidth="1.6"
+              strokeWidth={dims.isWide ? '1.8' : '1.6'}
               strokeDasharray="4 3"
               strokeOpacity="0.85"
               strokeLinejoin="round"
@@ -252,7 +289,7 @@ export function SlumpLineChart({
             d={chart.linePath}
             fill="none"
             stroke={`url(#line-${uid})`}
-            strokeWidth="2.3"
+            strokeWidth={dims.isWide ? '2.6' : '2.3'}
             strokeLinejoin="round"
             strokeLinecap="round"
           />
@@ -260,19 +297,19 @@ export function SlumpLineChart({
           {/* 選択ポイントのクロスヘア */}
           <line
             x1={activeCoord.x}
-            y1={CHART_PAD_TOP}
+            y1={dims.padTop}
             x2={activeCoord.x}
-            y2={CHART_PAD_TOP + CHART_PLOT_H}
+            y2={dims.padTop + dims.plotH}
             stroke="var(--color-brass)"
             strokeWidth="1"
-            strokeOpacity="0.65"
+            strokeOpacity="0.7"
           />
 
           {activeCoord.compY !== null && (
             <circle
               cx={activeCoord.x}
               cy={activeCoord.compY}
-              r="3.5"
+              r={dims.isWide ? '4' : '3.5'}
               fill="var(--color-brass)"
               stroke="var(--color-obsidian)"
               strokeWidth="1.5"
@@ -282,7 +319,7 @@ export function SlumpLineChart({
           <circle
             cx={activeCoord.x}
             cy={activeCoord.y}
-            r="4.5"
+            r={dims.isWide ? '5.5' : '4.5'}
             fill={activePoint.cumulativeProfit >= 0 ? 'var(--color-jade)' : 'var(--color-crimson)'}
             stroke="var(--color-obsidian)"
             strokeWidth="2"
@@ -290,41 +327,30 @@ export function SlumpLineChart({
 
           {/* X軸ラベル */}
           <text
-            x={CHART_PAD_LEFT}
-            y={CHART_VIEW_H - 6}
+            x={dims.padLeft}
+            y={xLabelY}
             textAnchor="start"
-            className="fill-pewter/70 font-num text-[10px]"
+            className={`fill-pewter/70 ${xLabelClass}`}
           >
             開始
           </text>
-          {firstCoord && points.length >= 2 && firstCoord.x > CHART_PAD_LEFT + 34 && (
+          {xLabels.map((lbl) => (
             <text
-              x={firstCoord.x}
-              y={CHART_VIEW_H - 6}
-              textAnchor="middle"
-              className="fill-pewter font-num text-[10px]"
+              key={`${lbl.x}-${lbl.label}`}
+              x={lbl.x}
+              y={xLabelY}
+              textAnchor={lbl.anchor}
+              className={`fill-pewter ${xLabelClass}`}
             >
-              {firstCoord.point.label}
+              {lbl.label}
             </text>
-          )}
-          {midCoord &&
-            midCoord.x - (firstCoord?.x ?? CHART_PAD_LEFT) > 36 &&
-            (lastCoord?.x ?? CHART_BASE_VIEW_W) - midCoord.x > 36 && (
-              <text
-                x={midCoord.x}
-                y={CHART_VIEW_H - 6}
-                textAnchor="middle"
-                className="fill-pewter font-num text-[10px]"
-              >
-                {midCoord.point.label}
-              </text>
-            )}
+          ))}
           {lastCoord && (
             <text
               x={lastCoord.x}
-              y={CHART_VIEW_H - 6}
+              y={xLabelY}
               textAnchor="end"
-              className="fill-pewter font-num text-[10px]"
+              className={`fill-pewter ${xLabelClass}`}
             >
               {lastCoord.point.label}
             </text>
@@ -333,14 +359,14 @@ export function SlumpLineChart({
       </div>
 
       {/* 最高値・最低値フッター */}
-      <div className="flex items-center justify-between border-t border-hairline/70 px-4 py-1.5 text-[11px] text-pewter">
+      <div className="flex items-center justify-between border-t border-hairline/70 px-4 py-1.5 text-[11px] text-pewter lg:px-5 lg:py-2 lg:text-[12px]">
         <div className="flex items-baseline gap-1.5">
           <span>最高到達</span>
-          <AmountText amount={chart.peakVal} className="text-[12px] font-semibold" />
+          <AmountText amount={chart.peakVal} className="text-[12px] font-semibold lg:text-[13px]" />
         </div>
         <div className="flex items-baseline gap-1.5">
           <span>最大凹み</span>
-          <AmountText amount={chart.troughVal} className="text-[12px] font-semibold" />
+          <AmountText amount={chart.troughVal} className="text-[12px] font-semibold lg:text-[13px]" />
         </div>
       </div>
     </div>

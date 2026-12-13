@@ -20,7 +20,7 @@ export function GroupAffinityPanel({ affinity }: GroupAffinityPanelProps) {
   }
 
   return (
-    <div className="space-y-4 border-b border-hairline bg-obsidian px-4 py-4">
+    <div className="space-y-4 border-b border-hairline bg-obsidian px-4 py-4 lg:grid lg:grid-cols-[minmax(320px,0.9fr)_minmax(0,1.4fr)] lg:items-start lg:gap-4 lg:space-y-0 lg:border-b-0 lg:p-5">
       {/* ノリ打ち累計精算バランス */}
       <div className="overflow-hidden rounded-[8px] border border-hairline bg-panel">
         <div className="flex items-center justify-between border-b border-hairline px-3.5 py-2.5">

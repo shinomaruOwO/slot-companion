@@ -388,7 +388,7 @@ export function AnalyticsScreen({
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      <div className="lg:mx-auto lg:w-full lg:max-w-[1160px] lg:space-y-5 lg:px-6 lg:py-5">
+      <div className="lg:mx-auto lg:w-full lg:max-w-[1360px] lg:space-y-5 lg:px-6 lg:py-5">
       <AnalyticsSummaryCard
         scope={scope}
         scopeTitle={scopeTitle}

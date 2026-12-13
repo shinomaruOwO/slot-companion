@@ -327,7 +327,7 @@ export function HomeScreen({
           />
 
           {homeViewMode === 'calendar' ? (
-            <div className="lg:mx-auto lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,1.35fr)_minmax(340px,0.95fr)] lg:items-start lg:gap-5 lg:px-6 lg:py-5">
+            <div className="lg:mx-auto lg:grid lg:max-w-[1360px] lg:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-6 lg:px-6 lg:py-5">
               <MonthCalendar
                 year={viewYear}
                 monthIndex={viewMonthIndex}
@@ -337,8 +337,8 @@ export function HomeScreen({
                 onSelectDate={handleSelectDateKey}
               />
 
-              {/* PC時はカレンダー右横に選択日の実戦リストを並列表示 */}
-              <div className="hidden lg:block">
+              {/* PC時はカレンダー右横に選択日の実戦リストを並列・追従表示 */}
+              <div className="hidden lg:sticky lg:top-5 lg:block">
                 <DaySessionList
                   dateKey={selectedDateKey}
                   sessions={selectedDaySessions}
@@ -350,7 +350,7 @@ export function HomeScreen({
               </div>
             </div>
           ) : (
-            <div className="lg:mx-auto lg:max-w-[1120px] lg:px-6 lg:py-4">
+            <div className="lg:mx-auto lg:max-w-[1360px] lg:px-6 lg:py-4">
               <HomeDashboardView
                 monthIndex={viewMonthIndex}
                 isCurrentMonth={isCurrentMonth}

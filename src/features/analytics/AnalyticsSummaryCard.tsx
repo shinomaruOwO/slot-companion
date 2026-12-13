@@ -64,28 +64,29 @@ export function AnalyticsSummaryCard({
         {/* 合計収支＋グラフ切替（左右スワイプで月/年切替対応） */}
         <div
           {...summarySwipe.handlers}
-          className="px-4 pt-3 pb-2.5"
+          className="px-4 pt-3 pb-2.5 lg:flex lg:items-center lg:justify-between lg:gap-4 lg:px-5 lg:py-3.5"
         >
-          <div className="flex items-end justify-between gap-2">
+          <div className="flex items-end justify-between gap-2 lg:flex-1 lg:items-center">
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-pewter">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-pewter lg:text-[12px]">
                 <span>{scopeTitle}</span>
-                <span className="rounded-[4px] bg-obsidian px-1.5 py-0.5 text-[10px] font-semibold text-brass">
+                <span className="rounded-[4px] bg-obsidian px-1.5 py-0.5 text-[10px] font-semibold text-brass lg:text-[11px]">
                   {basisLabel}
                 </span>
               </div>
               <AmountText
                 amount={summary.totalProfit}
-                className="mt-1 block text-[34px] font-bold leading-none tracking-tight"
+                className="mt-1 block text-[34px] font-bold leading-none tracking-tight lg:text-[40px]"
               />
             </div>
 
-            {chartModeControls && <div className="shrink-0">{chartModeControls}</div>}
+            {chartModeControls && <div className="shrink-0 lg:hidden">{chartModeControls}</div>}
           </div>
 
-          {chartExtraControls && (
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">{chartExtraControls}</div>
-          )}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 lg:mt-0 lg:shrink-0 lg:gap-2.5">
+            {chartExtraControls}
+            {chartModeControls && <div className="hidden shrink-0 lg:block">{chartModeControls}</div>}
+          </div>
         </div>
 
         {/* 主役：収支推移グラフ（スランプ / 日別棒 / 月別棒） */}
@@ -93,22 +94,22 @@ export function AnalyticsSummaryCard({
 
         {/* 6指標コンパクトグリッド（モバイル3列×2行 / PC6列×1行） */}
         <div className="grid grid-cols-3 gap-px border-t border-hairline bg-hairline lg:grid-cols-6">
-          <div className="bg-panel px-3 py-2">
-            <div className="text-[10px] text-pewter">総投資</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk">
+          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
+            <div className="text-[10px] text-pewter lg:text-[11px]">総投資</div>
+            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
               {formatYen(summary.totalInvestment)}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2">
-            <div className="text-[10px] text-pewter">総回収</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk">
+          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
+            <div className="text-[10px] text-pewter lg:text-[11px]">総回収</div>
+            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
               {formatYen(summary.totalRecovery)}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2">
-            <div className="text-[10px] text-pewter">回収率</div>
+          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
+            <div className="text-[10px] text-pewter lg:text-[11px]">回収率</div>
             <div
-              className={`mt-0.5 font-num text-[14px] font-semibold ${
+              className={`mt-0.5 font-num text-[14px] font-semibold lg:text-[16px] ${
                 summary.returnRate === null
                   ? 'text-pewter'
                   : summary.returnRate >= 100
@@ -120,13 +121,13 @@ export function AnalyticsSummaryCard({
             </div>
           </div>
 
-          <div className="bg-panel px-3 py-2">
-            <div className="text-[10px] text-pewter">日別勝率</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk">
+          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
+            <div className="text-[10px] text-pewter lg:text-[11px]">日別勝率</div>
+            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
               {summary.activeDays > 0 ? (
                 <>
                   {summary.dayWinRate}%
-                  <span className="ml-1 text-[10px] font-normal text-pewter">
+                  <span className="ml-1 text-[10px] font-normal text-pewter lg:text-[11px]">
                     {summary.dayWins}-{summary.dayLosses}
                     {summary.dayDraws > 0 ? `-${summary.dayDraws}` : ''}
                   </span>
@@ -136,24 +137,24 @@ export function AnalyticsSummaryCard({
               )}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2">
-            <div className="text-[10px] text-pewter">1日平均</div>
+          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
+            <div className="text-[10px] text-pewter lg:text-[11px]">1日平均</div>
             <div className="mt-0.5">
               {summary.activeDays > 0 ? (
                 <AmountText
                   amount={summary.avgProfitPerDay}
-                  className="text-[14px] font-semibold"
+                  className="text-[14px] font-semibold lg:text-[16px]"
                 />
               ) : (
-                <span className="font-num text-[14px] text-pewter">—</span>
+                <span className="font-num text-[14px] text-pewter lg:text-[16px]">—</span>
               )}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2">
-            <div className="text-[10px] text-pewter">稼働 / 台数</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk">
+          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
+            <div className="text-[10px] text-pewter lg:text-[11px]">稼働 / 台数</div>
+            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
               {summary.activeDays}日
-              <span className="ml-1 text-[10.5px] font-normal text-pewter">
+              <span className="ml-1 text-[10.5px] font-normal text-pewter lg:text-[11.5px]">
                 / {summary.count}台
               </span>
             </div>
@@ -161,8 +162,8 @@ export function AnalyticsSummaryCard({
         </div>
 
         {/* 補助指標（台別勝率・1台平均・最高/最低・ノリ精算参考） */}
-        <div className="space-y-1 border-t border-hairline bg-obsidian/55 px-3.5 py-2 text-[11px] text-pewter">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <div className="space-y-1 border-t border-hairline bg-obsidian/55 px-3.5 py-2 text-[11px] text-pewter lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1 lg:space-y-0 lg:px-5 lg:py-2.5 lg:text-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:gap-x-5">
             <span className="font-num">
               台別勝率{' '}
               <strong className="font-semibold text-chalk">
@@ -176,7 +177,7 @@ export function AnalyticsSummaryCard({
               {summary.count > 0 ? (
                 <AmountText
                   amount={summary.avgProfitPerSession}
-                  className="text-[12px] font-semibold"
+                  className="text-[12px] font-semibold lg:text-[13px]"
                 />
               ) : (
                 <strong className="font-semibold text-pewter">—</strong>
@@ -185,30 +186,30 @@ export function AnalyticsSummaryCard({
           </div>
 
           {summary.bestSession && summary.worstSession && (
-            <div className="flex items-center justify-between border-t border-hairline/60 pt-1">
+            <div className="flex items-center justify-between border-t border-hairline/60 pt-1 lg:gap-5 lg:border-t-0 lg:pt-0">
               <span>
                 1台最高{' '}
                 <AmountText
                   amount={summary.bestSession.profit}
-                  className="text-[12px] font-semibold"
+                  className="text-[12px] font-semibold lg:text-[13px]"
                 />
               </span>
               <span>
                 1台最低{' '}
                 <AmountText
                   amount={summary.worstSession.profit}
-                  className="text-[12px] font-semibold"
+                  className="text-[12px] font-semibold lg:text-[13px]"
                 />
               </span>
             </div>
           )}
 
           {summary.hasGroupAdjustment && (
-            <div className="flex items-center justify-between border-t border-hairline/60 pt-1">
+            <div className="flex items-center justify-between border-t border-hairline/60 pt-1 lg:gap-3 lg:border-t-0 lg:pt-0">
               <span>
                 {profitBasis === 'personal'
-                  ? '参考：ノリ精算込みの手元収支'
-                  : '参考：ノリ精算除外の個人実収支'}
+                  ? '参考：精算込み手元収支'
+                  : '参考：精算除外個人実収支'}
               </span>
               <div className="flex items-baseline gap-2">
                 <AmountText
@@ -217,9 +218,9 @@ export function AnalyticsSummaryCard({
                       ? summary.settledTotalProfit
                       : summary.personalTotalProfit
                   }
-                  className="text-[12px] font-semibold"
+                  className="text-[12px] font-semibold lg:text-[13px]"
                 />
-                <span className="font-num text-[10px] text-pewter">
+                <span className="font-num text-[10px] text-pewter lg:text-[11px]">
                   （精算 {formatYen(summary.totalTransferAmount, { showSign: true })}）
                 </span>
               </div>
