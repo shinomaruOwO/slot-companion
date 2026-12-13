@@ -9,7 +9,7 @@ export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
 export type HomeViewMode = 'calendar' | 'board';
-export type MachineInfoSite = 'chonborista' | 'dmm';
+export type MachineInfoSite = 'chonborista' | 'google';
 
 export function isStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
@@ -129,7 +129,8 @@ export function setHomeViewMode(mode: HomeViewMode): void {
 export function getMachineInfoSite(): MachineInfoSite {
   try {
     const raw = window.localStorage.getItem(MACHINE_INFO_SITE_KEY);
-    if (raw === 'chonborista' || raw === 'dmm') return raw;
+    if (raw === 'chonborista') return 'chonborista';
+    if (raw === 'google' || raw === 'dmm') return 'google';
     return 'chonborista';
   } catch {
     return 'chonborista';
@@ -145,7 +146,7 @@ export function setMachineInfoSite(site: MachineInfoSite): void {
 }
 
 export function getMachineInfoSiteLabel(site: MachineInfoSite = getMachineInfoSite()): string {
-  return site === 'dmm' ? 'DMMぱちタウン' : 'ちょんぼりすた';
+  return site === 'google' ? 'Google検索' : 'ちょんぼりすた';
 }
 
 export function buildMachineInfoUrl(
@@ -153,9 +154,9 @@ export function buildMachineInfoUrl(
   site: MachineInfoSite = getMachineInfoSite()
 ): string {
   const trimmed = machineName.trim();
-  if (site === 'dmm') {
-    if (!trimmed) return 'https://p-town.dmm.com/machines';
-    return `https://www.google.com/search?q=${encodeURIComponent(`site:p-town.dmm.com/machines ${trimmed}`)}`;
+  if (site === 'google') {
+    if (!trimmed) return 'https://www.google.com/';
+    return `https://www.google.com/search?q=${encodeURIComponent(`${trimmed} 解析`)}`;
   }
   if (!trimmed) return 'https://chonborista.com/';
   return `https://chonborista.com/?s=${encodeURIComponent(trimmed)}`;

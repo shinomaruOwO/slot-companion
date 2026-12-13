@@ -12,6 +12,7 @@
   --color-on-brass: #141619;
   --color-jade: #3CC27E;
   --color-crimson: #E05E5E;
+  --color-saturday: #6C9BD2;
 
   --font-sans: 'IBM Plex Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
   --font-num: 'Barlow Semi Condensed', 'IBM Plex Sans JP', -apple-system, sans-serif;
@@ -43,6 +44,7 @@
   --color-on-brass: #FFFFFF;
   --color-jade: #1D6CE0;
   --color-crimson: #C81E32;
+  --color-saturday: #2558B0;
   --tactile-key-shadow: #C7D0DC;
   --tactile-key-highlight: rgba(255, 255, 255, 0.9);
   --tactile-brass-shadow: #863A00;

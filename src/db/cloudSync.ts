@@ -1,11 +1,11 @@
 import {
   exportBackupPayload,
   importBackupPayload,
+  reconcileAndApplyRemotePayload,
   recordLastBackupNow,
   validateBackupJson,
 } from './backup';
 import { normalizeBackupPayload } from './normalize';
-import { reconcilePayloads } from './syncMerge';
 import { STORAGE_KEYS } from './storageKeys';
 import type { BackupPayload } from './types';
 
@@ -289,7 +289,49 @@ export interface RepoSyncResult {
 
 let inFlight = false;
 let pendingSaveSync = false;
+let pendingOfflineSync = false;
+let onlineListenerAttached = false;
 let lastAttemptMs = 0;
+
+function ensureOnlineRetryListener(): void {
+  if (onlineListenerAttached || typeof window === 'undefined') return;
+  onlineListenerAttached = true;
+  window.addEventListener('online', () => {
+    if (!pendingOfflineSync) return;
+    pendingOfflineSync = false;
+    scheduleAutoRepoSync();
+  });
+}
+
+function patchRepoSyncStatus(
+  fallbackConfig: GitRepoSyncConfig,
+  patch: Partial<GitRepoSyncConfig>
+): void {
+  const latest = loadRepoSyncConfig();
+  const base = latest.repo || latest.token ? latest : fallbackConfig;
+  saveRepoSyncConfig({
+    ...base,
+    ...patch,
+  });
+}
+
+export function clearRepoSyncConfig(): GitRepoSyncConfig {
+  const cleared: GitRepoSyncConfig = {
+    enabled: false,
+    repo: '',
+    branch: 'main',
+    filePath: 'slot-companion-data.json',
+    token: '',
+    autoSync: true,
+    lastSha: null,
+    lastSyncedAt: null,
+    lastDirection: null,
+    lastSummary: null,
+    lastError: null,
+  };
+  saveRepoSyncConfig(cleared);
+  return cleared;
+}
 
 function stripActiveForRemote(rawPayload: BackupPayload): BackupPayload {
   const payload = normalizeBackupPayload(rawPayload).payload;
@@ -341,6 +383,10 @@ export async function syncWithGitHubRepo(
     return { ok: false, error: err };
   }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (trigger === 'save') {
+      pendingOfflineSync = true;
+      ensureOnlineRetryListener();
+    }
     return { ok: false, skipped: trigger !== 'manual', error: 'オフラインのため同期を保留しました' };
   }
   if (inFlight) {
@@ -355,18 +401,22 @@ export async function syncWithGitHubRepo(
 
   try {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      const [localPayload, remoteRes] = await Promise.all([
-        exportBackupPayload(),
-        fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
-      ]);
+      const remoteRes = await fetchRemoteFile(
+        slug.owner,
+        slug.name,
+        config.branch,
+        config.filePath,
+        config.token
+      );
 
       if (!remoteRes.ok) {
-        saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+        patchRepoSyncStatus(config, { lastError: remoteRes.error });
         return { ok: false, error: remoteRes.error };
       }
 
       // リモートにファイルがまだ無い場合 → 初回コミット作成（進行中セッションは送信しない）
       if (!remoteRes.exists) {
+        const localPayload = await exportBackupPayload();
         const stamp = new Date().toLocaleString('ja-JP');
         const initialRemotePayload = stripActiveForRemote(localPayload);
         const putRes = await putRemoteFile(
@@ -381,14 +431,13 @@ export async function syncWithGitHubRepo(
         );
         if (!putRes.ok) {
           if (putRes.conflict && attempt === 0) continue;
-          saveRepoSyncConfig({ ...config, lastError: putRes.error });
+          patchRepoSyncStatus(config, { lastError: putRes.error });
           return { ok: false, error: putRes.error };
         }
         const syncedAt = recordLastBackupNow();
         const summary = '初回データをクラウドへ作成しました';
         const autoEnableOnFirst = trigger === 'manual' && !config.lastSyncedAt;
-        saveRepoSyncConfig({
-          ...config,
+        patchRepoSyncStatus(config, {
           ...(autoEnableOnFirst ? { enabled: true, autoSync: true } : {}),
           lastSha: putRes.sha,
           lastSyncedAt: syncedAt,
@@ -399,13 +448,8 @@ export async function syncWithGitHubRepo(
         return { ok: true, direction: 'up', pushedCount: localPayload.data.sessions.length, summary };
       }
 
-      // 双方向マージ
-      const reconciled = reconcilePayloads(localPayload, remoteRes.payload);
-
-      // リモート側に変化があればローカルを更新
-      if (reconciled.localChanged) {
-        await importBackupPayload(reconciled.mergedPayload);
-      }
+      // Dexie トランザクション内で最新ローカルを再読込して原子的に双方向マージ＆適用
+      const reconciled = await reconcileAndApplyRemotePayload(remoteRes.payload);
 
       let finalSha = remoteRes.sha;
       if (reconciled.remoteChanged) {
@@ -424,7 +468,7 @@ export async function syncWithGitHubRepo(
           if (putRes.conflict && attempt === 0) {
             continue;
           }
-          saveRepoSyncConfig({ ...config, lastError: putRes.error });
+          patchRepoSyncStatus(config, { lastError: putRes.error });
           return { ok: false, error: putRes.error };
         }
         finalSha = putRes.sha;
@@ -450,8 +494,7 @@ export async function syncWithGitHubRepo(
 
       const syncedAt = recordLastBackupNow();
       const autoEnableOnFirst = trigger === 'manual' && !config.lastSyncedAt;
-      saveRepoSyncConfig({
-        ...config,
+      patchRepoSyncStatus(config, {
         ...(autoEnableOnFirst ? { enabled: true, autoSync: true } : {}),
         lastSha: finalSha,
         lastSyncedAt: syncedAt,
@@ -473,7 +516,7 @@ export async function syncWithGitHubRepo(
   } catch (err) {
     const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
     const nextErr = `通信エラー: ${msg}`;
-    saveRepoSyncConfig({ ...config, lastError: nextErr });
+    patchRepoSyncStatus(config, { lastError: nextErr });
     return { ok: false, error: nextErr };
   } finally {
     inFlight = false;

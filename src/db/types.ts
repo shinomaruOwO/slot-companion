@@ -35,8 +35,12 @@ export type CounterIconId =
   | 'replay'
   | 'chance'
   | 'seven'
+  | 'bar'
+  | 'cz'
+  | 'screen'
   | 'star'
   | 'trophy'
+  | 'miss'
   | 'medal';
 
 export type CounterRarity = 'normal' | 'strong';

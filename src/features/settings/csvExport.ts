@@ -62,9 +62,11 @@ export function buildSessionsCsvString(
     }
 
     plays.forEach((s, idx) => {
-      const transferCell: string | number =
-        idx === 0 && day.daySettlement ? day.transferAmount : '';
       const personalProfit = s.groupSettlement ? s.myRecovery - s.myInvestment : s.netProfit;
+      const legacyTransfer =
+        !day.daySettlement && s.groupSettlement ? s.netProfit - personalProfit : '';
+      const transferCell: string | number =
+        idx === 0 && day.daySettlement ? day.transferAmount : legacyTransfer;
       rows.push(
         [
           escapeCsvCell(s.dateKey),

@@ -24,6 +24,7 @@ import {
 import type { BackupPayload } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import { scheduleAutoRepoSync } from '../../db/cloudSync';
 import { downloadSessionsCsv } from './csvExport';
 
 interface BackupSubPageProps {
@@ -34,16 +35,26 @@ interface BackupSubPageProps {
 export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
   const counts =
     useLiveQuery(async () => {
-      const [halls, machines, members, sessions, counters, settlements] = await Promise.all([
-        db.halls.count(),
-        db.machines.count(),
-        db.members.count(),
-        db.sessions.count(),
-        db.counterRecords.count(),
-        db.dayGroupSettlements.count(),
-      ]);
-      return { halls, machines, members, sessions, counters, settlements };
-    }, []) ?? { halls: 0, machines: 0, members: 0, sessions: 0, counters: 0, settlements: 0 };
+      const [halls, machines, members, sessions, counters, settlements, rankings] =
+        await Promise.all([
+          db.halls.count(),
+          db.machines.count(),
+          db.members.count(),
+          db.sessions.count(),
+          db.counterRecords.count(),
+          db.dayGroupSettlements.count(),
+          db.machineRankings.count(),
+        ]);
+      return { halls, machines, members, sessions, counters, settlements, rankings };
+    }, []) ?? {
+      halls: 0,
+      machines: 0,
+      members: 0,
+      sessions: 0,
+      counters: 0,
+      settlements: 0,
+      rankings: 0,
+    };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [pendingImport, setPendingImport] = useState<{
@@ -122,10 +133,12 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
       if (importMode === 'overwrite') {
         await importBackupPayload(pendingImport.payload);
         await dedupePresetsAndNormalize();
+        scheduleAutoRepoSync();
         onNotify('バックアップを上書き復元しました');
       } else {
         const res = await mergeBackupPayload(pendingImport.payload);
         await dedupePresetsAndNormalize();
+        scheduleAutoRepoSync();
         onNotify(
           `追記マージ完了（新規 ${res.addedSessions}件 / 更新 ${res.updatedSessions}件）`
         );
@@ -309,15 +322,18 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
       {/* 復元・マージ確認シート */}
       <BottomSheet
         open={pendingImport !== null}
-        onClose={() => setPendingImport(null)}
+        onClose={() => {
+          if (!importing) setPendingImport(null);
+        }}
         title="バックアップを取り込みますか？"
         subtitle={pendingImport?.sourceLabel}
         footer={
           <div className="flex gap-2.5">
             <button
               type="button"
+              disabled={importing}
               onClick={() => setPendingImport(null)}
-              className="h-12 flex-1 rounded-[8px] border border-hairline bg-panel text-[14px] font-medium text-chalk"
+              className="h-12 flex-1 rounded-[8px] border border-hairline bg-panel text-[14px] font-medium text-chalk disabled:opacity-50"
             >
               キャンセル
             </button>
@@ -404,9 +420,10 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
                 </span>
               </div>
               <div className="flex justify-between px-3.5 py-2.5">
-                <span className="text-pewter">判別ログ</span>
+                <span className="text-pewter">判別ログ / マイランキング</span>
                 <span className="font-num text-chalk">
-                  {pendingImport.payload.data.counterRecords.length}件
+                  {pendingImport.payload.data.counterRecords.length} /{' '}
+                  {(pendingImport.payload.data.machineRankings ?? []).length}件
                 </span>
               </div>
             </div>

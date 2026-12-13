@@ -54,8 +54,14 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
 
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonthIndex, setViewMonthIndex] = useState(today.getMonth());
+  const [viewYear, setViewYear] = useState(() => {
+    const [y] = selectedDateKey.split('-').map(Number);
+    return Number.isFinite(y) && y > 1990 ? y : today.getFullYear();
+  });
+  const [viewMonthIndex, setViewMonthIndex] = useState(() => {
+    const [, m] = selectedDateKey.split('-').map(Number);
+    return Number.isFinite(m) && m >= 1 && m <= 12 ? m - 1 : today.getMonth();
+  });
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [groupSheetOpen, setGroupSheetOpen] = useState(false);

@@ -1,5 +1,6 @@
 import type { MemberPreset } from '../../../db/types';
 import type { EffectiveDayResult } from '../../session/calculations';
+import { getDayMetricsForBasis } from './summary';
 
 export interface GroupAffinityMemberStat {
   key: string;
@@ -51,13 +52,18 @@ export function buildGroupAffinityAnalytics(
   const memberMap = new Map<string, GroupAffinityMemberStat>();
 
   for (const d of groupDays) {
-    totalFinalProfit += d.finalProfit;
-    totalRawProfit += d.rawProfit;
-    if (d.transferAmount > 0) totalReceived += d.transferAmount;
-    else if (d.transferAmount < 0) totalPaid += Math.abs(d.transferAmount);
+    const metrics = getDayMetricsForBasis(d, 'settled');
+    const dayRawProfit = metrics.personalProfit;
+    const dayTransfer = metrics.transferAmount;
+    const dayFinalProfit = metrics.settledProfit;
 
-    if (d.finalProfit > 0) wins += 1;
-    else if (d.finalProfit < 0) losses += 1;
+    totalFinalProfit += dayFinalProfit;
+    totalRawProfit += dayRawProfit;
+    if (dayTransfer > 0) totalReceived += dayTransfer;
+    else if (dayTransfer < 0) totalPaid += Math.abs(dayTransfer);
+
+    if (dayFinalProfit > 0) wins += 1;
+    else if (dayFinalProfit < 0) losses += 1;
     else draws += 1;
 
     const dayMembers = d.daySettlement?.mode === 'detailed'
@@ -74,8 +80,6 @@ export function buildGroupAffinityAnalytics(
         (m.memberId ? presetById.get(m.memberId) : undefined) ??
         presetByLowerName.get(trimmed.toLowerCase());
       const key = preset ? `id:${preset.id}` : `name:${trimmed.toLowerCase()}`;
-      if (seenInDay.has(key)) continue;
-      seenInDay.add(key);
 
       let agg = memberMap.get(key);
       if (!agg) {
@@ -98,12 +102,17 @@ export function buildGroupAffinityAnalytics(
         memberMap.set(key, agg);
       }
 
-      agg.days += 1;
-      agg.totalFinalProfit += d.finalProfit;
+      // 同日に複数台で登場した旧方式レコードでも相手収支は合算する
       agg.totalMemberOwnProfit += m.netProfit;
-      agg.totalTransfer += d.transferAmount;
-      if (d.finalProfit > 0) agg.wins += 1;
-      else if (d.finalProfit < 0) agg.losses += 1;
+
+      if (seenInDay.has(key)) continue;
+      seenInDay.add(key);
+
+      agg.days += 1;
+      agg.totalFinalProfit += dayFinalProfit;
+      agg.totalTransfer += dayTransfer;
+      if (dayFinalProfit > 0) agg.wins += 1;
+      else if (dayFinalProfit < 0) agg.losses += 1;
       else agg.draws += 1;
     }
   }

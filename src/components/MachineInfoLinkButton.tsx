@@ -12,7 +12,7 @@ interface MachineInfoLinkButtonProps {
 }
 
 /**
- * 設定で選んだ台情報サイト（ちょんぼりすた / DMMぱちタウン）へ
+ * 設定で選んだ台情報サイト（ちょんぼりすた / Google検索）へ
  * 機種名検索で直接ジャンプする外部リンクボタン
  */
 export function MachineInfoLinkButton({

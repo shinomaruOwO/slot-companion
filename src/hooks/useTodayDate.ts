@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toDateKey } from '../features/session/calculations';
 
 /**
@@ -43,7 +43,9 @@ export function useTodayDate(): { today: Date; todayDateKey: string } {
     };
   }, [todayDateKey]);
 
-  const [y, m, d] = todayDateKey.split('-').map(Number);
-  const today = new Date(y, (m || 1) - 1, d || 1);
+  const today = useMemo(() => {
+    const [y, m, d] = todayDateKey.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }, [todayDateKey]);
   return { today, todayDateKey };
 }

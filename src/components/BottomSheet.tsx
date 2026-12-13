@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { X } from 'lucide-react';
 
+// 複数シートが重なった際に最前面シートだけ Escape で閉じるためのスタック
+const openSheetStack: symbol[] = [];
+
 interface BottomSheetProps {
   open: boolean;
   onClose: () => void;
@@ -23,6 +26,9 @@ export function BottomSheet({
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
 
+  const sheetTokenRef = useRef<symbol>(Symbol('sheet'));
+  const dragYRef = useRef(0);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const touchStartRef = useRef<{
     y: number;
@@ -34,17 +40,31 @@ export function BottomSheet({
 
   useEffect(() => {
     if (!open) return;
+    dragYRef.current = 0;
     setDragY(0);
     setDragging(false);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+
+    const token = sheetTokenRef.current;
+    openSheetStack.push(token);
+
+    const previouslyFocused =
+      typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    panelRef.current?.focus({ preventScroll: true });
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && openSheetStack[openSheetStack.length - 1] === token) {
+        e.stopPropagation();
+        onClose();
+      }
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      const idx = openSheetStack.lastIndexOf(token);
+      if (idx >= 0) openSheetStack.splice(idx, 1);
       window.removeEventListener('keydown', handleKey);
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open, onClose]);
 
@@ -83,6 +103,7 @@ export function BottomSheet({
 
     if (start.locked === 'drag') {
       const nextY = Math.max(0, dy);
+      dragYRef.current = nextY;
       setDragY(nextY);
     }
   };
@@ -91,15 +112,18 @@ export function BottomSheet({
     const start = touchStartRef.current;
     touchStartRef.current = null;
     if (!start || start.locked !== 'drag') {
+      dragYRef.current = 0;
       setDragging(false);
       setDragY(0);
       return;
     }
 
+    const latestDragY = dragYRef.current;
     const elapsed = Math.max(1, Date.now() - start.time);
-    const velocity = dragY / elapsed; // px/ms
-    const shouldClose = dragY >= 96 || (dragY >= 40 && velocity >= 0.45);
+    const velocity = latestDragY / elapsed; // px/ms
+    const shouldClose = latestDragY >= 96 || (latestDragY >= 40 && velocity >= 0.45);
 
+    dragYRef.current = 0;
     setDragging(false);
     setDragY(0);
     if (shouldClose) {
@@ -119,7 +143,9 @@ export function BottomSheet({
       onClick={onClose}
     >
       <div
-        className="sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[16px] border-t border-hairline bg-panel text-chalk shadow-2xl md:max-h-[86dvh] md:max-w-[540px] md:overflow-hidden md:rounded-[14px] md:border"
+        ref={panelRef}
+        tabIndex={-1}
+        className="sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[16px] border-t border-hairline bg-panel text-chalk shadow-2xl focus:outline-none md:max-h-[86dvh] md:max-w-[540px] md:overflow-hidden md:rounded-[14px] md:border"
         style={{
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
           transition: dragging ? 'none' : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',

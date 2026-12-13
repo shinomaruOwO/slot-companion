@@ -143,7 +143,10 @@ export function MachineEditorSubPage({
     });
   };
 
+  const [saving, setSaving] = useState(false);
+
   const handleSave = async () => {
+    if (saving) return;
     const trimmed = machineName.trim();
     if (!trimmed) {
       onNotify('機種名を入力してください', 'error');
@@ -158,8 +161,16 @@ export function MachineEditorSubPage({
       return;
     }
 
-    const cleanedDefs = counterDefs
-      .map((d) => ({
+    const emptyLabelDef = counterDefs.find((d) => !d.label.trim());
+    if (emptyLabelDef) {
+      setExpandedDefId(emptyLabelDef.id);
+      onNotify('項目名が未入力の判別項目があります（不要な場合は削除してください）', 'error');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const cleanedDefs = counterDefs.map((d) => ({
         ...d,
         label: d.label.trim(),
         icon: d.icon ?? inferCounterIcon(d.label),
@@ -169,28 +180,30 @@ export function MachineEditorSubPage({
         numerLabel: d.kind === 'rate' ? d.numerLabel?.trim() || '当選' : undefined,
         showPerGame: d.kind === 'count' ? Boolean(d.showPerGame) : undefined,
         referenceText: d.referenceText.trim(),
-      }))
-      .filter((d) => d.label.length > 0);
+      }));
 
-    if (editingMachine) {
-      await updateMachinePreset(editingMachine.id, {
-        name: trimmed,
-        category: machineCategory || null,
-        memo: machineMemo,
-        counterDefs: cleanedDefs,
-      });
-      onNotify('機種を更新しました');
-    } else {
-      await createMachinePreset({
-        catalogId: draft.catalogId,
-        name: trimmed,
-        category: machineCategory || undefined,
-        memo: machineMemo,
-        counterDefs: cleanedDefs,
-      });
-      onNotify('マイリストに機種を追加しました');
+      if (editingMachine) {
+        await updateMachinePreset(editingMachine.id, {
+          name: trimmed,
+          category: machineCategory || null,
+          memo: machineMemo,
+          counterDefs: cleanedDefs,
+        });
+        onNotify('機種を更新しました');
+      } else {
+        await createMachinePreset({
+          catalogId: draft.catalogId,
+          name: trimmed,
+          category: machineCategory || undefined,
+          memo: machineMemo,
+          counterDefs: cleanedDefs,
+        });
+        onNotify('マイリストに機種を追加しました');
+      }
+      onSaved();
+    } finally {
+      setSaving(false);
     }
-    onSaved();
   };
 
   const handleDelete = async () => {

@@ -271,18 +271,18 @@ test('sortPresetsByOrder が任意順（sortOrder）を優先し未設定項目�
   );
 });
 
-test('buildMachineInfoUrl がちょんぼりすた・DMMぱちタウンの検索URLを正しく生成すること', () => {
+test('buildMachineInfoUrl がちょんぼりすた・Google検索のURLを正しく生成すること', () => {
   assert.equal(getMachineInfoSiteLabel('chonborista'), 'ちょんぼりすた');
-  assert.equal(getMachineInfoSiteLabel('dmm'), 'DMMぱちタウン');
+  assert.equal(getMachineInfoSiteLabel('google'), 'Google検索');
 
   assert.equal(
     buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'chonborista'),
     `https://chonborista.com/?s=${encodeURIComponent('スマスロ バジリスク～甲賀忍法帖～IV')}`
   );
   assert.equal(
-    buildMachineInfoUrl('  スマスロ北斗の拳  ', 'dmm'),
-    `https://www.google.com/search?q=${encodeURIComponent('site:p-town.dmm.com/machines スマスロ北斗の拳')}`
+    buildMachineInfoUrl('  スマスロ北斗の拳  ', 'google'),
+    `https://www.google.com/search?q=${encodeURIComponent('スマスロ北斗の拳 解析')}`
   );
   assert.equal(buildMachineInfoUrl('   ', 'chonborista'), 'https://chonborista.com/');
-  assert.equal(buildMachineInfoUrl('', 'dmm'), 'https://p-town.dmm.com/machines');
+  assert.equal(buildMachineInfoUrl('', 'google'), 'https://www.google.com/');
 });

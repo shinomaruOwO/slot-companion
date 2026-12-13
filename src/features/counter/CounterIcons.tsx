@@ -14,9 +14,13 @@ export const COUNTER_ICON_LIST: readonly CounterIconMeta[] = [
   { id: 'grape', label: 'ブドウ', color: '#A78BFA', bg: 'rgba(167,139,250,0.16)' },
   { id: 'replay', label: 'リプレイ', color: '#38BDF8', bg: 'rgba(56,189,248,0.16)' },
   { id: 'chance', label: 'チャンス目', color: '#F59E0B', bg: 'rgba(245,158,11,0.16)' },
-  { id: 'seven', label: '7・ボナ', color: '#EF4444', bg: 'rgba(239,68,68,0.16)' },
+  { id: 'seven', label: '7・BIG', color: '#EF4444', bg: 'rgba(239,68,68,0.16)' },
+  { id: 'bar', label: 'BAR・REG', color: '#FB7185', bg: 'rgba(251,113,133,0.16)' },
+  { id: 'cz', label: 'CZ', color: '#22D3EE', bg: 'rgba(34,211,238,0.16)' },
+  { id: 'screen', label: '画面・示唆', color: '#F472B6', bg: 'rgba(244,114,182,0.16)' },
   { id: 'star', label: 'AT・直撃', color: '#FACC15', bg: 'rgba(250,204,21,0.16)' },
-  { id: 'trophy', label: 'CZ・示唆', color: '#34D399', bg: 'rgba(52,211,153,0.16)' },
+  { id: 'trophy', label: 'トロフィー', color: '#34D399', bg: 'rgba(52,211,153,0.16)' },
+  { id: 'miss', label: 'ハズレ・特殊', color: '#94A3B8', bg: 'rgba(148,163,184,0.16)' },
   { id: 'medal', label: 'メダル', color: '#CBD5E1', bg: 'rgba(203,213,225,0.15)' },
 ] as const;
 
@@ -31,20 +35,24 @@ export function getCounterIconMeta(id?: CounterIconId): CounterIconMeta {
 export function inferCounterIcon(label: string): CounterIconId {
   const s = label.trim();
   if (/チェリー|弱チェ|強チェ|中段チェ/.test(s)) return 'cherry';
-  if (/スイカ|西瓜/.test(s)) return 'watermelon';
-  if (/ベル|5枚役|共通ベル|下段ベル/.test(s)) return 'bell';
+  if (/スイカ|西瓜|カバン/.test(s)) return 'watermelon';
+  if (/ベル|5枚役|共通ベル|下段ベル|風鈴|プラム|オレンジ/.test(s)) return 'bell';
   if (/ブドウ|ぶどう/.test(s)) return 'grape';
   if (/リプレイ|リプ/.test(s)) return 'replay';
+  if (/ハズレ|はずれ|リーチ目|特殊役/.test(s)) return 'miss';
   if (/チャンス目|チ目|レア役|ロック|巻物|強役|チャ目/.test(s)) return 'chance';
-  if (/BIG|REG|ボーナス|ボナ|7揃い|赤7|青7|白7/i.test(s)) return 'seven';
-  if (/AT|直撃|ラッシュ|RUSH|ST|プレミアム/i.test(s)) return 'star';
-  if (/CZ|トロフィー|示唆|確定|画面|セリフ|利世|乙女アタック|マギア/.test(s)) return 'trophy';
+  if (/REG|バケ|BAR|バー揃い/i.test(s)) return 'bar';
+  if (/BIG|ボーナス|ボナ|7揃い|赤7|青7|白7|異色/i.test(s)) return 'seven';
+  if (/トロフィー|確定|サミートロフィー|ケロット|コングラ/.test(s)) return 'trophy';
+  if (/画面|セリフ|ボイス|示唆|カード|アイキャッチ|ステチェン/.test(s)) return 'screen';
+  if (/CZ|チャンスゾーン|チャレンジ|アタック/i.test(s)) return 'cz';
+  if (/AT|直撃|ラッシュ|RUSH|ST|プレミアム|引き戻し|規定|ゾーン/i.test(s)) return 'star';
   return 'medal';
 }
 
 export function inferCounterRarity(label: string): CounterRarity {
   const s = label.trim();
-  if (/強チェ|強スイカ|強チャンス|強チ目|強レア|強ベル|中段チェ|リーチ目|確定役|上位|直撃|プレミア/.test(s)) {
+  if (/強チェ|強スイカ|強チャンス|強チ目|強レア|強ベル|中段チェ|リーチ目|確定役|プレミア/.test(s)) {
     return 'strong';
   }
   return 'normal';
@@ -177,6 +185,88 @@ export function CounterIconSvg({
           />
         </svg>
       );
+    case 'bar':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none">
+          <rect
+            x="2.5"
+            y="6.5"
+            width="19"
+            height="11"
+            rx="2.5"
+            fill="#1F2430"
+            stroke="#FB7185"
+            strokeWidth="1.7"
+          />
+          <text
+            x="12"
+            y="14.5"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="7.4"
+            fontWeight="900"
+            letterSpacing="0.4"
+            fontFamily="system-ui, sans-serif"
+          >
+            BAR
+          </text>
+        </svg>
+      );
+    case 'cz':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none">
+          <circle cx="12" cy="12" r="8" stroke="#22D3EE" strokeWidth="1.9" />
+          <circle cx="12" cy="12" r="4" stroke="#22D3EE" strokeWidth="1.6" opacity="0.85" />
+          <circle cx="12" cy="12" r="1.6" fill="#22D3EE" />
+          <path
+            d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"
+            stroke="#22D3EE"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
+    case 'screen':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none">
+          <rect
+            x="3"
+            y="5"
+            width="18"
+            height="13"
+            rx="2.2"
+            stroke="#F472B6"
+            strokeWidth="1.8"
+            fill="rgba(244,114,182,0.14)"
+          />
+          <path
+            d="M7 14.5l3-3.2 2.4 2.2 2.6-3 2 2.2"
+            stroke="#F472B6"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="8.2" cy="9" r="1.2" fill="#FBCFE8" />
+          <path d="M9 20.5h6" stroke="#F472B6" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+    case 'miss':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none">
+          <path
+            d="M12 3.5 20.5 12 12 20.5 3.5 12 12 3.5Z"
+            stroke="#94A3B8"
+            strokeWidth="1.9"
+            fill="rgba(148,163,184,0.16)"
+          />
+          <path
+            d="M9.2 9.2 14.8 14.8M14.8 9.2 9.2 14.8"
+            stroke="#CBD5E1"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+          />
+        </svg>
+      );
     case 'star':
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
@@ -206,16 +296,23 @@ export function CounterIconSvg({
     default:
       return (
         <svg viewBox="0 0 24 24" className={className} fill="none">
-          <circle cx="12" cy="12" r="8.5" stroke="#DFA94B" strokeWidth="2" fill="#242830" />
+          <circle
+            cx="12"
+            cy="12"
+            r="8.5"
+            stroke="#CBD5E1"
+            strokeWidth="2"
+            fill="rgba(148,163,184,0.18)"
+          />
           <circle
             cx="12"
             cy="12"
             r="5"
-            stroke="#DFA94B"
+            stroke="#CBD5E1"
             strokeWidth="1.2"
             strokeDasharray="2 2"
           />
-          <circle cx="12" cy="12" r="2" fill="#DFA94B" />
+          <circle cx="12" cy="12" r="2" fill="#CBD5E1" />
         </svg>
       );
   }

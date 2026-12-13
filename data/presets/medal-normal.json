@@ -30,7 +30,7 @@
         "label": "REG / 異色ボーナス",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
       }
@@ -66,8 +66,8 @@
         "id": "vs-rt-hazure",
         "label": "RT中 ハズレ",
         "kind": "count",
-        "icon": "chance",
-        "rarity": "strong",
+        "icon": "miss",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "VSチャンス・VSゲーム中のハズレ出現率に設定差大"
       }
@@ -102,7 +102,7 @@
         "label": "異色BIG",
         "kind": "count",
         "icon": "seven",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定1: 1/16384 〜 設定6: 1/1872（複数回確認で高設定期待大）"
       },
@@ -110,7 +110,7 @@
         "id": "disc2-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
+        "icon": "bar",
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定1: 1/496.5 〜 設定6: 1/399.6"
@@ -146,7 +146,7 @@
         "id": "hanabi-big-slant",
         "label": "BIG中 斜め風鈴",
         "kind": "count",
-        "icon": "medal",
+        "icon": "bell",
         "rarity": "normal",
         "showPerGame": false,
         "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
@@ -155,8 +155,8 @@
         "id": "hanabi-rt-hazure",
         "label": "RT中 ハズレ",
         "kind": "count",
-        "icon": "chance",
-        "rarity": "strong",
+        "icon": "miss",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "花火チャレンジ・花火ゲーム中のハズレ出現率に設定差大"
       }

@@ -21,7 +21,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -50,7 +50,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -78,7 +78,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -106,7 +106,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -130,7 +130,7 @@
         "label": "RUSH突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH突入率を記録"
@@ -158,7 +158,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "マギカRUSH・アルティメット超RUSH突入を記録"

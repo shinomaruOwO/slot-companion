@@ -13,6 +13,7 @@ import {
   type ProfitBasis,
 } from '../features/analytics/analytics';
 import type { DayGroupSettlement, SessionRecord } from '../db/types';
+import { useTodayDate } from '../hooks/useTodayDate';
 
 interface MonthPickerSheetProps {
   open: boolean;
@@ -39,7 +40,7 @@ export function MonthPickerSheet({
   basis = 'settled',
   onSelectMonth,
 }: MonthPickerSheetProps) {
-  const now = useMemo(() => new Date(), []);
+  const { today: now } = useTodayDate();
   const currentMonthKey = getMonthPrefix(now.getFullYear(), now.getMonth());
   const initialYear = parseMonthKey(selectedMonthKey).year;
 
@@ -61,7 +62,14 @@ export function MonthPickerSheet({
     return normalizeMonthRange(rangeHighlight.startKey, rangeHighlight.endKey);
   }, [rangeHighlight]);
 
-  const minYear = 2020;
+  const minYear = useMemo(() => {
+    let earliest = 2020;
+    for (const s of sessions) {
+      const y = Number.parseInt(s.dateKey.slice(0, 4), 10);
+      if (Number.isFinite(y) && y > 1990 && y < earliest) earliest = y;
+    }
+    return earliest;
+  }, [sessions]);
   const maxYear = now.getFullYear() + 1;
 
   return (
@@ -178,8 +186,15 @@ export function MonthPickerSheet({
 
         {/* 今月へワンタップ */}
         <div className="flex items-center justify-between border-t border-hairline pt-3">
-          <span className="text-[11px] text-pewter">
-            ドット色：緑＝プラス / 赤＝マイナス
+          <span className="inline-flex items-center gap-2.5 text-[11px] text-pewter">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-jade" aria-hidden="true" />
+              プラス
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-2 w-2 rounded-full bg-crimson" aria-hidden="true" />
+              マイナス
+            </span>
           </span>
           <button
             type="button"

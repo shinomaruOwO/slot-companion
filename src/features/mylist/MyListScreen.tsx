@@ -119,6 +119,15 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   };
 
   const handleEditFromCatalog = (entry: CatalogMachineEntry) => {
+    const existing = machines.find(
+      (m) =>
+        (entry.catalogId && m.catalogId === entry.catalogId) ||
+        m.name.trim().toLowerCase() === entry.name.trim().toLowerCase()
+    );
+    if (existing) {
+      openEditMachine(existing);
+      return;
+    }
     const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
     setMachineEditorDraft({
       editingMachine: null,

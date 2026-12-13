@@ -110,15 +110,28 @@ export function App() {
       setAppUpdateAvailable(true);
     });
 
+    let disposed = false;
+
     const runBgSync = async (trigger: 'startup' | 'resume') => {
-      const res = await syncWithGitHubRepo(trigger);
-      if (res.ok && !res.skipped && (res.direction === 'down' || res.direction === 'both')) {
-        await dedupePresetsAndNormalize();
-        notify('GitHubから最新データを同期しました');
+      try {
+        const res = await syncWithGitHubRepo(trigger);
+        if (disposed) return;
+        if (res.ok && !res.skipped && (res.direction === 'down' || res.direction === 'both')) {
+          await dedupePresetsAndNormalize();
+          if (!disposed) notify('GitHubから最新データを同期しました');
+        }
+      } catch {
+        // バックグラウンド同期エラーはサイレント無視
       }
     };
 
-    void ensureInitialPresets().then(() => runBgSync('startup'));
+    void ensureInitialPresets()
+      .then(() => {
+        if (!disposed) return runBgSync('startup');
+      })
+      .catch(() => {
+        // 初期化エラーは無視
+      });
 
     const handleOnline = () => {
       void runBgSync('resume');
@@ -132,6 +145,7 @@ export function App() {
     window.addEventListener('online', handleOnline);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      disposed = true;
       stopThemeWatcher();
       stopUpdateWatcher();
       window.removeEventListener('online', handleOnline);
@@ -162,6 +176,8 @@ export function App() {
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
   const showBackupReminder =
+    !appUpdateAvailable &&
+    !whatsNewBannerVisible &&
     !reminderDismissed &&
     route === 'home' &&
     reminderDays > 0 &&
@@ -199,11 +215,19 @@ export function App() {
     }
   };
 
+  const clearSubRouteHash = () => {
+    if (typeof window !== 'undefined' && window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
+
   const handleNavigate = (nextRoute: NavRoute) => {
     if (nextRoute === 'home' && route === 'home') {
+      clearSubRouteHash();
       setHomeResetNonce((n) => n + 1);
       return;
     }
+    clearSubRouteHash();
     setRoute(nextRoute);
   };
 

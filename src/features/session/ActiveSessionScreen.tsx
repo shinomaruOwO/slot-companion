@@ -39,7 +39,13 @@ export function ActiveSessionScreen({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [wakeLockEnabled, setWakeLockEnabled] = useState(false);
+  const [wakeLockEnabled, setWakeLockEnabled] = useState(() => {
+    try {
+      return window.localStorage.getItem('slot-companion-wakelock') === '1';
+    } catch {
+      return false;
+    }
+  });
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
   const supportsWakeLock =
@@ -195,6 +201,11 @@ export function ActiveSessionScreen({
               onClick={() => {
                 const next = !wakeLockEnabled;
                 setWakeLockEnabled(next);
+                try {
+                  window.localStorage.setItem('slot-companion-wakelock', next ? '1' : '0');
+                } catch {
+                  // 無視
+                }
                 onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
               }}
               aria-label="画面スリープ防止の切替"

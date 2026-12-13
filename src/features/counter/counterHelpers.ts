@@ -183,7 +183,10 @@ export interface HitSuggestions {
   triggers: string[];
 }
 
-export function getHitSuggestionsForMachine(machineName: string): HitSuggestions {
+export function getHitSuggestionsForMachine(
+  machineName: string,
+  category?: string
+): HitSuggestions {
   const name = machineName.trim();
   if (name.includes('モンキーターン')) {
     return {
@@ -219,6 +222,24 @@ export function getHitSuggestionsForMachine(machineName: string): HitSuggestions
     return {
       hitTypes: ['AT', 'CZ', '確定CZ', 'マザーズ・ロザリオ'],
       triggers: ['CZ成功', 'CZ逆転', '強チェリー', '強チャンス目', '規定G数', '天井', '直撃'],
+    };
+  }
+  if (category === 'juggler' || name.includes('ジャグラー')) {
+    return {
+      hitTypes: ['BIG', 'REG'],
+      triggers: ['単独', 'チェリー重複', '先ペカ', '中段チェリー'],
+    };
+  }
+  if (category === 'medal-normal' || category === 'smart-bt' || category === 'normal') {
+    return {
+      hitTypes: ['BIG', 'REG', '同色BIG', '異色BIG'],
+      triggers: ['単独', 'チェリー', 'スイカ', 'リーチ目', '1枚役'],
+    };
+  }
+  if (category?.startsWith('pachinko-')) {
+    return {
+      hitTypes: ['初当り', 'RUSH', 'LT', 'チャージ'],
+      triggers: ['通常', '先バレ', '遊タイム'],
     };
   }
   return {

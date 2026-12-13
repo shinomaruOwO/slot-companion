@@ -152,11 +152,12 @@ export function calcAnalyticsSummaryFromDays(
     }
   }
 
+  const safeTotalRecovery = Math.max(0, totalRecovery);
   const activeDays = days.length;
   const winRate = count > 0 ? Math.round((wins / count) * 100) : 0;
   const dayWinRate = activeDays > 0 ? Math.round((dayWins / activeDays) * 100) : 0;
   const returnRate =
-    totalInvestment > 0 ? Math.round((totalRecovery / totalInvestment) * 1000) / 10 : null;
+    totalInvestment > 0 ? Math.round((safeTotalRecovery / totalInvestment) * 1000) / 10 : null;
 
   return {
     totalProfit,
@@ -165,7 +166,7 @@ export function calcAnalyticsSummaryFromDays(
     totalRawPlayProfit: personalTotalProfit,
     totalTransferAmount,
     totalInvestment,
-    totalRecovery,
+    totalRecovery: safeTotalRecovery,
     returnRate,
     avgProfitPerSession: count > 0 ? Math.round(personalTotalProfit / count) : 0,
     avgProfitPerDay: activeDays > 0 ? Math.round(totalProfit / activeDays) : 0,

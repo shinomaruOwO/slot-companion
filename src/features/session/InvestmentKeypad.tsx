@@ -43,9 +43,9 @@ export function InvestmentKeypad({
           vibrateMs={12}
           ariaLabel="10,000円追加"
           onTap={() => onAdjust(10000)}
-          className="tactile-key flex h-[52px] flex-col items-center justify-center rounded-[9px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
+          className="tactile-key flex h-[52px] flex-col items-center justify-center rounded-[9px] border border-crimson/40 bg-crimson/10 text-chalk active:bg-crimson/20"
         >
-          <span className="font-num text-[18px] font-bold leading-none">+10k</span>
+          <span className="font-num text-[18px] font-bold leading-none text-crimson">+10k</span>
           <span className="mt-0.5 font-num text-[10px] text-pewter">10,000円</span>
         </HapticTapControl>
 

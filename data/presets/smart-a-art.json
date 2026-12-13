@@ -67,7 +67,7 @@
         "id": "shanabi-big-slant",
         "label": "BIG中 斜め風鈴",
         "kind": "count",
-        "icon": "medal",
+        "icon": "bell",
         "rarity": "normal",
         "showPerGame": false,
         "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
@@ -76,8 +76,8 @@
         "id": "shanabi-rt-hazure",
         "label": "RT中 ハズレ",
         "kind": "count",
-        "icon": "chance",
-        "rarity": "strong",
+        "icon": "miss",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "花火チャレンジ・花火GAME中のハズレ確率に設定差大"
       }
@@ -113,7 +113,7 @@
         "label": "REG / 異色ボーナス",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
       }
@@ -148,7 +148,7 @@
         "label": "REG / 異色ボーナス",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
       }
@@ -185,7 +185,7 @@
         "label": "異色BIG",
         "kind": "count",
         "icon": "seven",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "高設定ほど優遇される異色BIG出現率を確認"
       }
@@ -222,7 +222,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }

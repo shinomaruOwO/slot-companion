@@ -14,6 +14,7 @@ import {
   formatRatePercent,
   parseSessionCounterPayload,
 } from '../counter/counterHelpers';
+import { CounterIconBadge, inferCounterIcon, inferCounterRarity } from '../counter/CounterIcons';
 import { formatTimeHM, formatYen, isLegacyGroupAdjustmentName } from './calculations';
 import { SessionEditScreen } from './SessionEditScreen';
 
@@ -23,7 +24,17 @@ interface SessionDetailModalProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-export function SessionDetailModal({ session, onClose, onNotify }: SessionDetailModalProps) {
+export function SessionDetailModal({
+  session: initialSession,
+  onClose,
+  onNotify,
+}: SessionDetailModalProps) {
+  const liveSession = useLiveQuery(
+    () => (initialSession ? db.sessions.get(initialSession.id) : undefined),
+    [initialSession?.id]
+  );
+  const session = liveSession ?? initialSession;
+
   const counterRecord = useLiveQuery(
     () =>
       session
@@ -63,7 +74,6 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
         onBack={() => setEditing(false)}
         onSaved={() => {
           setEditing(false);
-          onClose();
         }}
         onNotify={onNotify}
       />
@@ -331,7 +341,14 @@ export function SessionDetailModal({ session, onClose, onNotify }: SessionDetail
                       key={item.defId}
                       className="flex items-center justify-between gap-2 px-3.5 py-2.5"
                     >
-                      <span className="min-w-0 truncate text-pewter">{item.label}</span>
+                      <div className="flex min-w-0 items-center gap-2">
+                        <CounterIconBadge
+                          icon={item.icon ?? inferCounterIcon(item.label)}
+                          rarity={item.rarity ?? inferCounterRarity(item.label)}
+                          size="sm"
+                        />
+                        <span className="min-w-0 truncate text-pewter">{item.label}</span>
+                      </div>
                       {item.kind === 'rate' ? (
                         <span className="shrink-0 font-num text-[14px] font-semibold text-chalk">
                           {item.hits}/{item.count}{' '}

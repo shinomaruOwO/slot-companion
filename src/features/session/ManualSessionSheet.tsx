@@ -104,7 +104,13 @@ export function ManualSessionSheet({
     setWasOpen(true);
     setDateKey(defaultDateKey);
     setSelectedHallId(defaultHallId);
+    const defaultHall = halls.find((h) => h.id === defaultHallId);
+    const defaultRate = defaultHall ? resolveExchangeMedalsPerThousand(defaultHall) : 50;
+    setRatePer1000Text(String(defaultRate));
     setCreatingHall(false);
+    setNewHallName('');
+    setNewHallRateDraft(EMPTY_RATE_DRAFT);
+    setNewHallReplayMemo('');
     setCreatingMachine(false);
     setMachineName('');
     setNewMachineName('');

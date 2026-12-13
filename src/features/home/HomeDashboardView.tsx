@@ -34,7 +34,7 @@ function weekdayClass(weekdayIndex: number): string {
   return weekdayIndex === 0
     ? 'text-crimson/90'
     : weekdayIndex === 6
-      ? 'text-[#6c9bd2]'
+      ? 'text-saturday'
       : 'text-pewter';
 }
 

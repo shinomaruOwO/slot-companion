@@ -84,7 +84,7 @@ export function AnalyticsHeader({
   const basisShort = profitBasis === 'personal' ? '個人' : '精算後';
   const styleShort =
     styleFilter === 'all' ? 'すべて' : styleFilter === 'solo' ? 'ピン' : 'ノリ';
-  const hasCustomFilter = profitBasis !== 'personal' || styleFilter !== 'all';
+  const hasCustomFilter = profitBasis !== 'settled' || styleFilter !== 'all';
 
   return (
     <header className="border-b border-hairline bg-panel">
@@ -290,17 +290,6 @@ export function AnalyticsHeader({
               <div className="grid grid-cols-2 gap-1 rounded-[7px] border border-hairline bg-panel p-0.5">
                 <button
                   type="button"
-                  onClick={() => onChangeProfitBasis('personal')}
-                  className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
-                    profitBasis === 'personal'
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  個人実収支
-                </button>
-                <button
-                  type="button"
                   onClick={() => onChangeProfitBasis('settled')}
                   className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
                     profitBasis === 'settled'
@@ -309,6 +298,17 @@ export function AnalyticsHeader({
                   }`}
                 >
                   精算後（手元）
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeProfitBasis('personal')}
+                  className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+                    profitBasis === 'personal'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  個人実収支
                 </button>
               </div>
             </div>

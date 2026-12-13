@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Info, LayoutGrid, List, Plus, Sparkles } from 'lucide-react';
+import { BookOpen, Info, LayoutGrid, List, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import type {
   CounterIconId,
@@ -82,6 +82,11 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   // 操作モード・表示モード・発光フィードバック（DOM再マウントせずタイマーでクラス付与/解除）
   const [tapMode, setTapMode] = useState<TapMode>('plus');
   const [viewMode, setViewMode] = useState<CountViewMode>(readStoredViewMode);
+  const [undoStack, setUndoStack] = useState<
+    { defId: string; deltaCount: number; deltaHits: number }[]
+  >([]);
+  const [startGamesText, setStartGamesText] = useState('0');
+  const [currentGamesText, setCurrentGamesText] = useState('');
   const [flashState, setFlashState] = useState<{
     id: string;
     tone: TapMode;
@@ -166,6 +171,14 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
         ? effectiveStartGames + payload.totalGames
         : null;
 
+  useEffect(() => {
+    setStartGamesText(String(effectiveStartGames));
+  }, [effectiveStartGames, gamesEditorOpen]);
+
+  useEffect(() => {
+    setCurrentGamesText(effectiveCurrentGames === null ? '' : String(effectiveCurrentGames));
+  }, [effectiveCurrentGames, gamesEditorOpen]);
+
   const updateGameRange = async (nextStart: number | null, nextCurrent: number | null) => {
     const safeStart = nextStart !== null ? Math.max(0, nextStart) : null;
     const safeCurrent = nextCurrent !== null ? Math.max(0, nextCurrent) : null;
@@ -201,9 +214,13 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   const handleAdjustRate = async (
     defId: string,
     deltaTrials: number,
-    deltaHits: number
+    deltaHits: number,
+    recordUndo = true
   ) => {
     triggerFlash(defId, deltaTrials < 0 || deltaHits < 0 ? 'minus' : 'plus');
+    if (recordUndo) {
+      setUndoStack((prev) => [...prev.slice(-19), { defId, deltaCount: deltaTrials, deltaHits }]);
+    }
     await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => {
       const nextItems: SessionCounterItem[] = cur.items.map((item) => {
         if (item.defId !== defId) return item;
@@ -219,6 +236,11 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   const handleTapCountItem = async (defId: string) => {
     const delta = tapMode === 'minus' ? -1 : 1;
     triggerFlash(defId, tapMode);
+    setUndoStack((prev) => [...prev.slice(-19), { defId, deltaCount: delta, deltaHits: 0 }]);
+    if (tapMode === 'minus') {
+      // 暗いホールでの戻し忘れ連打を防ぐため、1回減算したら自動で +1 に戻す
+      setTapMode('plus');
+    }
     await mutateSessionCounterPayload(session.id, fallbackDefs, (cur) => {
       const nextItems: SessionCounterItem[] = cur.items.map((item) => {
         if (item.defId !== defId) return item;
@@ -226,6 +248,13 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
       });
       return { ...cur, items: nextItems };
     });
+  };
+
+  const handleUndoCounter = async () => {
+    const last = undoStack[undoStack.length - 1];
+    if (!last) return;
+    setUndoStack((prev) => prev.slice(0, -1));
+    await handleAdjustRate(last.defId, -last.deltaCount, -last.deltaHits, false);
   };
 
   const handleQuickAddItem = async () => {
@@ -353,9 +382,25 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
             </button>
           </div>
 
-          {/* ツール行（G数クイック加算 / −1モード / タイル・リスト / 解析 / 投資ログ） */}
+          {/* ツール行（G数クイック加算 / −1モード / 戻す / タイル・リスト / 解析 / 投資ログ） */}
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-hairline pt-2">
             <div className="flex items-center gap-1">
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gを100減算"
+                onTap={() => void incrementCurrentGames(-100)}
+                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-1.5 font-num text-[11px] font-semibold text-pewter active:text-chalk"
+              >
+                -100
+              </HapticTapControl>
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gに50加算"
+                onTap={() => void incrementCurrentGames(50)}
+                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised px-1.5 font-num text-[11px] font-semibold text-chalk"
+              >
+                +50
+              </HapticTapControl>
               <HapticTapControl
                 vibrateMs={10}
                 ariaLabel="現在Gに100加算"
@@ -375,6 +420,17 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
             </div>
 
             <div className="flex items-center gap-1">
+              {undoStack.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void handleUndoCounter()}
+                  aria-label="直前のカウントを取り消す"
+                  className="inline-flex h-7 items-center gap-0.5 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-pewter active:text-chalk"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>戻す</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setTapMode(isMinus ? 'plus' : 'minus')}
@@ -428,7 +484,7 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
             </div>
           </div>
 
-          {/* 展開：開始G → 現在G の直接入力 */}
+          {/* 展開：開始G → 現在G の直接入力（ローカルstate保持＋blur/Enter確定で入力安定化） */}
           {gamesEditorOpen && (
             <div className="mt-2 grid grid-cols-11 items-end gap-1.5 border-t border-hairline pt-2">
               <div className="col-span-5">
@@ -437,17 +493,26 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
                 </label>
                 <input
                   id="counter-start-games"
-                  type="number"
+                  type="text"
                   inputMode="numeric"
-                  value={
-                    payload.startGames === null || payload.startGames === undefined
-                      ? '0'
-                      : String(payload.startGames)
-                  }
+                  value={startGamesText}
+                  onFocus={() => {
+                    setStartGamesText(
+                      payload.startGames === null || payload.startGames === undefined
+                        ? '0'
+                        : String(payload.startGames)
+                    );
+                  }}
                   onChange={(e) => {
-                    const raw = e.target.value.replace(/[^\d]/g, '');
-                    const nextStart = raw === '' ? 0 : Number.parseInt(raw, 10);
+                    setStartGamesText(e.target.value.replace(/[^\d]/g, ''));
+                  }}
+                  onBlur={() => {
+                    const nextStart = startGamesText === '' ? 0 : Number.parseInt(startGamesText, 10);
+                    setStartGamesText(String(nextStart));
                     void updateGameRange(nextStart, effectiveCurrentGames);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                   }}
                   className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] font-semibold text-chalk focus:border-brass focus:outline-none"
                 />
@@ -459,13 +524,24 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
                 </label>
                 <input
                   id="counter-current-games"
-                  type="number"
+                  type="text"
                   inputMode="numeric"
-                  value={effectiveCurrentGames === null ? '' : String(effectiveCurrentGames)}
+                  value={currentGamesText}
+                  onFocus={() => {
+                    setCurrentGamesText(
+                      effectiveCurrentGames === null ? '' : String(effectiveCurrentGames)
+                    );
+                  }}
                   onChange={(e) => {
-                    const raw = e.target.value.replace(/[^\d]/g, '');
-                    const nextCur = raw === '' ? null : Number.parseInt(raw, 10);
+                    setCurrentGamesText(e.target.value.replace(/[^\d]/g, ''));
+                  }}
+                  onBlur={() => {
+                    const nextCur =
+                      currentGamesText === '' ? null : Number.parseInt(currentGamesText, 10);
                     void updateGameRange(effectiveStartGames, nextCur);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                   }}
                   placeholder="現在G"
                   className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"

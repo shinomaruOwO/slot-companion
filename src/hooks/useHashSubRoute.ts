@@ -22,14 +22,16 @@ export function useHashSubRoute<T extends string>(
   }, [prefix, allowedSubPages]);
 
   const [subPage, setSubPage] = useState<T | null>(() => readFromHash());
-  const pushedBySelfRef = useRef(false);
+  const pushDepthRef = useRef(0);
 
   useEffect(() => {
     const sync = () => {
       const next = readFromHash();
       setSubPage(next);
       if (next === null) {
-        pushedBySelfRef.current = false;
+        pushDepthRef.current = 0;
+      } else if (pushDepthRef.current > 0) {
+        pushDepthRef.current = Math.max(0, pushDepthRef.current - 1);
       }
     };
     window.addEventListener('hashchange', sync);
@@ -47,7 +49,7 @@ export function useHashSubRoute<T extends string>(
         const nextHash = `#/${prefix}/${page}`;
         if (window.location.hash !== nextHash) {
           window.history.pushState(null, '', nextHash);
-          pushedBySelfRef.current = true;
+          pushDepthRef.current += 1;
         }
       }
     },
@@ -56,8 +58,7 @@ export function useHashSubRoute<T extends string>(
 
   const closeSubPage = useCallback(() => {
     if (typeof window !== 'undefined') {
-      if (pushedBySelfRef.current) {
-        pushedBySelfRef.current = false;
+      if (pushDepthRef.current > 0) {
         window.history.back();
         return;
       }

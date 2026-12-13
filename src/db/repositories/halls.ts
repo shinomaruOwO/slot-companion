@@ -83,22 +83,25 @@ export async function createHallPreset(input: {
       updatedAt: now,
     };
     await db.halls.add(hall);
-    clearTombstone('halls', newId);
 
     const snap = buildHallSnapshotFromPreset(hall);
     const related = await db.sessions
       .filter((s) => normalizeCompareKey(canonicalizeHallName(s.hallSnapshot.name)) === compareKey)
       .toArray();
-    for (const s of related) {
-      await db.sessions.update(s.id, {
-        hallId: hall.id,
-        hallSnapshot: snap,
-        updatedAt: s.status === 'active' ? s.updatedAt : now,
-      });
+    if (related.length > 0) {
+      await db.sessions.bulkPut(
+        related.map((s) => ({
+          ...s,
+          hallId: hall.id,
+          hallSnapshot: snap,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        }))
+      );
     }
     return hall;
   });
 
+  clearTombstone('halls', saved.id);
   scheduleAutoRepoSync();
   return saved;
 }
@@ -190,9 +193,25 @@ export async function updateHallPreset(
 }
 
 export async function deleteHallPreset(id: string): Promise<void> {
-  const existing = await db.halls.get(id);
-  await db.halls.delete(id);
-  recordTombstone('halls', id, existing?.updatedAt ?? 0);
+  const now = Date.now();
+  let existingUpdatedAt = 0;
+  await db.transaction('rw', [db.halls, db.sessions], async () => {
+    const existing = await db.halls.get(id);
+    existingUpdatedAt = existing?.updatedAt ?? 0;
+    await db.halls.delete(id);
+
+    const related = await db.sessions.where('hallId').equals(id).toArray();
+    if (related.length > 0) {
+      await db.sessions.bulkPut(
+        related.map((s) => ({
+          ...s,
+          hallId: null,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        }))
+      );
+    }
+  });
+  recordTombstone('halls', id, existingUpdatedAt);
   scheduleAutoRepoSync();
 }
 

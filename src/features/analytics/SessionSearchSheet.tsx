@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { normalizeSearchKey } from '../../db/normalize';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -24,22 +24,21 @@ export function SessionSearchSheet({
 }: SessionSearchSheetProps) {
   const [searchQuery, setSearchQuery] = useState('');
 
-  const searchResults = useMemo(() => {
+  const { results: searchResults, totalMatched } = useMemo(() => {
     const q = normalizeSearchKey(searchQuery.trim());
     const completed = allSessions
       .filter((s) => s.status === 'completed')
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.startedAt - a.startedAt);
-    if (!q) return completed.slice(0, 30);
-    return completed
-      .filter(
-        (s) =>
-          normalizeSearchKey(s.machineName).includes(q) ||
-          normalizeSearchKey(s.hallSnapshot.name).includes(q) ||
-          normalizeSearchKey(s.memo).includes(q) ||
-          normalizeSearchKey(s.dateKey).includes(q) ||
-          matchesSettingSearchQuery(s, q)
-      )
-      .slice(0, 80);
+    if (!q) return { results: completed.slice(0, 30), totalMatched: completed.length };
+    const matched = completed.filter(
+      (s) =>
+        normalizeSearchKey(s.machineName).includes(q) ||
+        normalizeSearchKey(s.hallSnapshot.name).includes(q) ||
+        normalizeSearchKey(s.memo).includes(q) ||
+        normalizeSearchKey(s.dateKey).includes(q) ||
+        matchesSettingSearchQuery(s, q)
+    );
+    return { results: matched.slice(0, 80), totalMatched: matched.length };
   }, [allSessions, searchQuery]);
 
   return (
@@ -57,13 +56,25 @@ export function SessionSearchSheet({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="キーワードを入力…"
-            className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian pr-3 pl-9 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian pr-10 pl-9 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
           />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="検索をクリア"
+              className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-pewter hover:bg-panel-raised hover:text-chalk"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <div className="text-[11px] text-pewter">
           {searchQuery.trim()
-            ? `一致 ${searchResults.length}件`
-            : `最新 ${searchResults.length}件を表示`}
+            ? totalMatched > searchResults.length
+              ? `一致 ${totalMatched}件（最新 ${searchResults.length}件を表示）`
+              : `一致 ${totalMatched}件`
+            : `最新 ${searchResults.length}件を表示（全 ${totalMatched}件）`}
         </div>
         <SessionCompactList
           sessions={searchResults}

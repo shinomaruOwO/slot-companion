@@ -21,7 +21,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -50,7 +50,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -79,7 +79,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・ラッキートリガー突入率を記録"
@@ -108,7 +108,7 @@
         "label": "ST / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "ST・LT突入率を記録"
@@ -137,7 +137,7 @@
         "label": "GG / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "GOD GAME・LT突入率を記録"
@@ -166,7 +166,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・ワルプルギスの夜（LT）突入率を記録"
@@ -195,7 +195,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・LT突入率を記録"
@@ -225,7 +225,7 @@
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "LT（HYPER喰種RUSH）突入率を記録"
@@ -254,7 +254,7 @@
         "label": "絶唱RUSH（LT）突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "LT突入",
         "referenceText": "図柄揃い時のLT突入率を記録"
@@ -279,7 +279,7 @@
         "label": "IMPACT MODE突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "ST突入",
         "referenceText": "直行59% + 時短100回引き戻し込み約70%"
@@ -303,7 +303,7 @@
         "label": "RUSH突入",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "超電磁砲RUSH突入率を記録"

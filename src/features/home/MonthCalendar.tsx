@@ -55,7 +55,7 @@ export function MonthCalendar({
           <div
             key={w}
             className={`text-[11px] font-medium lg:text-[12px] ${
-              idx === 0 ? 'text-crimson/80' : idx === 6 ? 'text-[#6c9bd2]' : 'text-pewter'
+              idx === 0 ? 'text-crimson/80' : idx === 6 ? 'text-saturday' : 'text-pewter'
             }`}
           >
             {w}
@@ -88,6 +88,11 @@ export function MonthCalendar({
               key={cell.dateKey}
               type="button"
               onClick={() => onSelectDate(cell.dateKey)}
+              aria-current={isToday ? 'date' : undefined}
+              aria-pressed={isSelected}
+              aria-label={`${cell.dateKey}${isToday ? ' 今日' : ''}${
+                stat ? ` 収支 ${formatCompactCalendarYen(stat.profit)}` : ' 稼働なし'
+              }`}
               className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors lg:h-[88px] lg:rounded-[8px] lg:px-2 lg:py-2.5 ${
                 isSelected
                   ? 'border-brass bg-brass/12'

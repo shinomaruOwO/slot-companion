@@ -21,6 +21,7 @@ import { AmountText } from '../../components/AmountText';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { mergeCounterDefsWithPayload } from '../counter/counterHelpers';
+import { CounterIconBadge, inferCounterIcon, inferCounterRarity } from '../counter/CounterIcons';
 import {
   buildMachineSuggestions,
   calcDetailedGroupSettlement,
@@ -193,11 +194,16 @@ export function SessionEditScreen({
   const isEditGroupAdjustment =
     playStyle === 'group' && machineName.trim() === 'ノリ打ち精算';
 
+  const [saving, setSaving] = useState(false);
+
   const handleSaveEdit = async () => {
+    if (saving) return;
     if (!machineName.trim()) {
       onNotify('機種名を入力してください', 'error');
       return;
     }
+    setSaving(true);
+    try {
 
     let nextHallId = session.hallId;
     let nextSnapshot = session.hallSnapshot;
@@ -303,6 +309,9 @@ export function SessionEditScreen({
 
     onNotify('実戦記録を更新しました');
     onSaved();
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -326,10 +335,11 @@ export function SessionEditScreen({
         rightSlot={
           <button
             type="button"
+            disabled={saving}
             onClick={() => void handleSaveEdit()}
-            className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
+            className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
           >
-            保存
+            {saving ? '保存中…' : '保存'}
           </button>
         }
       />
@@ -798,7 +808,16 @@ export function SessionEditScreen({
                     key={item.defId}
                     className="rounded-[6px] border border-hairline bg-obsidian px-2.5 py-2"
                   >
-                    <div className="text-[12px] font-medium text-chalk">{item.label}</div>
+                    <div className="flex items-center gap-2">
+                      <CounterIconBadge
+                        icon={item.icon ?? inferCounterIcon(item.label)}
+                        rarity={item.rarity ?? inferCounterRarity(item.label)}
+                        size="sm"
+                      />
+                      <span className="min-w-0 truncate text-[12px] font-medium text-chalk">
+                        {item.label}
+                      </span>
+                    </div>
                     {item.kind === 'rate' ? (
                       <div className="mt-1.5 grid grid-cols-2 gap-2">
                         <label className="flex items-center justify-between gap-1 text-[11px] text-pewter">
@@ -907,10 +926,11 @@ export function SessionEditScreen({
             </button>
             <button
               type="button"
+              disabled={saving}
               onClick={() => void handleSaveEdit()}
-              className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
+              className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
             >
-              変更を保存
+              {saving ? '保存中…' : '変更を保存'}
             </button>
           </div>
         </div>

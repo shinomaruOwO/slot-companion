@@ -404,6 +404,8 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
     await saveMachineRankingList(mediaKind, era, next);
   };
 
+  const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
+
   const handleRemoveItem = async (index: number) => {
     const target = currentItems[index];
     if (!target) return;
@@ -412,6 +414,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
     if (editingIndex === index) {
       setEditingIndex(null);
     }
+    setConfirmRemoveIdx(null);
     onNotify(`「${target.machineName}」をランキングから外しました`);
   };
 
@@ -450,7 +453,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
         name: cat?.name ?? item.machineName,
         category: cat?.category ?? item.category ?? (mediaKind === 'pachinko' ? 'pachinko-middle' : 'smart-at'),
         memo: cat?.memo ?? '',
-        counterDefs: cat?.counterDefs,
+        counterDefs: cat?.counterDefs?.map((d) => ({ ...d, id: d.id || createId() })),
       });
       onNotify(`「${item.machineName}」をマイリストの機種に追加しました`);
     } finally {
@@ -725,14 +728,33 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
                           <RefreshCw className="h-3.5 w-3.5" />
                           <span>差替</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => void handleRemoveItem(idx)}
-                          aria-label="ランキングから外す"
-                          className="ml-auto flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-pewter hover:text-crimson active:bg-panel-raised"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        {confirmRemoveIdx === idx ? (
+                          <div className="ml-auto flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRemoveIdx(null)}
+                              className="h-8 rounded-[7px] border border-hairline bg-obsidian px-2 text-[11px] text-pewter"
+                            >
+                              戻る
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveItem(idx)}
+                              className="h-8 rounded-[7px] bg-crimson px-2.5 text-[11px] font-semibold text-white"
+                            >
+                              外す
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmRemoveIdx(idx)}
+                            aria-label="ランキングから外す"
+                            className="ml-auto flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-pewter hover:text-crimson active:bg-panel-raised"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
                       </div>
                     </div>
                   </div>

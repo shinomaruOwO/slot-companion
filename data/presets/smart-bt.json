@@ -28,8 +28,8 @@
         "id": "tacoslo-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -63,8 +63,8 @@
         "id": "kerotto5-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -99,8 +99,8 @@
         "id": "galfy-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -146,7 +146,7 @@
         "label": "いせかる目",
         "kind": "count",
         "icon": "chance",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定1: 1/107.6 〜 設定6: 1/89.2"
       },
@@ -155,7 +155,7 @@
         "label": "BT中 特殊7枚役",
         "kind": "count",
         "icon": "medal",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "設定1: 1/2259.9 〜 設定6: 1/662.0（大きな設定差）"
       }
@@ -200,8 +200,8 @@
         "id": "thunder-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差のあるREG出現率を確認"
       }
@@ -246,8 +246,8 @@
         "id": "nkhh-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "REG確率とサイドランプ色（偶奇示唆）を合わせて確認"
       }
@@ -282,8 +282,8 @@
         "id": "fujikobt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -318,8 +318,8 @@
         "id": "shakebt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -363,8 +363,8 @@
         "id": "creabt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "REG確率とREG中カード示唆を合わせて確認"
       }
@@ -398,8 +398,8 @@
         "id": "magihalobt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -435,8 +435,8 @@
         "id": "alex-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差のあるREG出現率を確認"
       }
@@ -480,8 +480,8 @@
         "id": "evabt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率とキャラ紹介を確認"
       }
@@ -516,8 +516,8 @@
         "id": "newpulbt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -551,8 +551,8 @@
         "id": "1000chan-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }
@@ -586,8 +586,8 @@
         "id": "harlem-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定差の大きいREG出現率を確認"
       }

@@ -282,7 +282,7 @@ export async function updateCompletedSession(
     hallSnapshot: resolved.hallSnapshot,
     machineId: resolved.machineId,
     machineName: resolved.machineName,
-    ...(resolved.machineCategory ? { machineCategory: resolved.machineCategory } : {}),
+    machineCategory: resolved.machineCategory,
     confirmedSetting: patch.confirmedSetting ?? null,
     estimatedSetting: patch.estimatedSetting ?? null,
     memo: patch.memo.trim(),

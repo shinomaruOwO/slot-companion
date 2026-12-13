@@ -264,4 +264,43 @@ describe('syncMerge.reconcilePayloads', () => {
     assert.equal(pachi2026?.items.length, 5);
     assert.equal(pachi2026?.items[0].machineName, 'eリコリス・リコイル');
   });
+
+  it('トゥームストーンが1000件を超えても deletedAt が新しい削除記録を優先保持する', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+    const now = Date.now();
+
+    // 古いセッション系トゥームストーンを1005件作成し、先頭アルファベットの最新削除を1件混ぜる
+    local.data.tombstones = [
+      ...Array.from({ length: 1005 }, (_, i) => ({
+        entity: 'sessions' as const,
+        key: `old-${String(i).padStart(4, '0')}`,
+        deletedAt: now - 10_000 - i,
+      })),
+      {
+        entity: 'counterRecords' as const,
+        key: 'aaa-newest',
+        deletedAt: now,
+      },
+    ];
+
+    const res = reconcilePayloads(local, remote);
+    const kept = res.mergedPayload.data.tombstones ?? [];
+    assert.equal(kept.length, 1000);
+    assert.equal(
+      kept.some((t) => t.entity === 'counterRecords' && t.key === 'aaa-newest'),
+      true
+    );
+  });
+
+  it('ローカルactiveと同IDのcompletedセッションがリモートにある場合、リモート側から消えない', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+    local.data.sessions = [makeSession({ id: 's-same', status: 'active', updatedAt: 1000 })];
+    remote.data.sessions = [makeSession({ id: 's-same', status: 'completed', updatedAt: 2000 })];
+
+    const res = reconcilePayloads(local, remote);
+    assert.equal(res.mergedPayload.data.sessions.find((s) => s.id === 's-same')?.status, 'active');
+    assert.equal(res.remotePayload.data.sessions.find((s) => s.id === 's-same')?.status, 'completed');
+  });
 });

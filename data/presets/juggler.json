@@ -25,10 +25,11 @@
         "id": "myjug6-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きい単独REGを最優先でカウント"
+        "referenceText": "設定差の大きい単独REGを最優先でカウント",
+        "combineGroup": "REG合算"
       },
       {
         "id": "myjug6-reg-cherry",
@@ -37,7 +38,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "単独REGと合わせてREG合算を確認"
+        "referenceText": "単独REGと合わせてREG合算を確認",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -67,10 +69,11 @@
         "id": "neoim-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/255.0（単独REGに設定差大）"
+        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/255.0（単独REGに設定差大）",
+        "combineGroup": "REG合算"
       },
       {
         "id": "neoim-reg-cherry",
@@ -79,7 +82,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "単独REGと合わせてREG合算の推移を確認"
+        "referenceText": "単独REGと合わせてREG合算の推移を確認",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -110,10 +114,11 @@
         "id": "ultramira-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/425.6 〜 設定6: 1/277.7"
+        "referenceText": "REG合算：設定1: 1/425.6 〜 設定6: 1/277.7",
+        "combineGroup": "REG合算"
       },
       {
         "id": "ultramira-reg-cherry",
@@ -122,7 +127,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "BIGの軽さとREG合算を合わせて確認"
+        "referenceText": "BIGの軽さとREG合算を合わせて確認",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -153,10 +159,11 @@
         "id": "mrjug-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/374.5 〜 設定6: 1/237.4"
+        "referenceText": "REG合算：設定1: 1/374.5 〜 設定6: 1/237.4",
+        "combineGroup": "REG合算"
       },
       {
         "id": "mrjug-reg-cherry",
@@ -165,7 +172,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "チェリー・ピエロ重複と合わせて確認"
+        "referenceText": "チェリー・ピエロ重複と合わせて確認",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -195,10 +203,11 @@
         "id": "girls-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/381.0 〜 設定6: 1/252.1"
+        "referenceText": "REG合算：設定1: 1/381.0 〜 設定6: 1/252.1",
+        "combineGroup": "REG合算"
       },
       {
         "id": "girls-reg-cherry",
@@ -207,7 +216,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "高設定ほどチェリー重複REGが出現しやすい"
+        "referenceText": "高設定ほどチェリー重複REGが出現しやすい",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -238,10 +248,11 @@
         "id": "gogo3-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/354.2 〜 設定6: 1/234.9"
+        "referenceText": "REG合算：設定1: 1/354.2 〜 設定6: 1/234.9",
+        "combineGroup": "REG合算"
       },
       {
         "id": "gogo3-reg-cherry",
@@ -250,7 +261,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "単独REGと合わせてREG合算を確認"
+        "referenceText": "単独REGと合わせてREG合算を確認",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -281,10 +293,11 @@
         "id": "happy3-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/397.2 〜 設定6: 1/256.0"
+        "referenceText": "REG合算：設定1: 1/397.2 〜 設定6: 1/256.0",
+        "combineGroup": "REG合算"
       },
       {
         "id": "happy3-reg-cherry",
@@ -293,7 +306,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "高設定ほどチェリー重複REGも優遇"
+        "referenceText": "高設定ほどチェリー重複REGも優遇",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -323,10 +337,11 @@
         "id": "myjug5-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/655.4 〜 設定6: 1/327.7（約2倍の設定差）"
+        "referenceText": "設定1: 1/655.4 〜 設定6: 1/327.7（約2倍の設定差）",
+        "combineGroup": "REG合算"
       },
       {
         "id": "myjug5-reg-cherry",
@@ -335,7 +350,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/1213.6 〜 設定6: 1/762.0"
+        "referenceText": "設定1: 1/1213.6 〜 設定6: 1/762.0",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -365,10 +381,11 @@
         "id": "funky2-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/262.1"
+        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/262.1",
+        "combineGroup": "REG合算"
       },
       {
         "id": "funky2-reg-cherry",
@@ -377,7 +394,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/1489.5 〜 設定6: 1/993.0"
+        "referenceText": "設定1: 1/1489.5 〜 設定6: 1/993.0",
+        "combineGroup": "REG合算"
       }
     ]
   },
@@ -408,10 +426,11 @@
         "id": "imex-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/630.2 〜 設定6: 1/364.1"
+        "referenceText": "設定1: 1/630.2 〜 設定6: 1/364.1",
+        "combineGroup": "REG合算"
       },
       {
         "id": "imex-reg-cherry",
@@ -420,7 +439,8 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/1456.4 〜 設定6: 1/851.1"
+        "referenceText": "設定1: 1/1456.4 〜 設定6: 1/851.1",
+        "combineGroup": "REG合算"
       }
     ]
   }

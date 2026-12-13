@@ -108,7 +108,10 @@ export function SettingsScreen({
   if (subPage === 'display') {
     return (
       <DisplayPwaSubPage
-        onBack={closeSubPage}
+        onBack={() => {
+          setThemePrefState(getThemePref());
+          closeSubPage();
+        }}
         onNotify={onNotify}
         onOpenChangelog={() => openSubPage('changelog')}
       />
@@ -191,7 +194,7 @@ export function SettingsScreen({
               {(
                 [
                   ['chonborista', 'ちょんぼりすた'],
-                  ['dmm', 'DMMぱちタウン'],
+                  ['google', 'Google検索'],
                 ] as const
               ).map(([val, label]) => (
                 <button

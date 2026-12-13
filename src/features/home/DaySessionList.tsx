@@ -113,10 +113,16 @@ export function DaySessionList({
       )}
 
       {sessions.length === 0 ? (
-        <div className="px-4 py-7 text-center">
-          <p className="text-[13px] text-pewter">
-            この日は稼働なし — 過去分は「追加」から直接登録できます
-          </p>
+        <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center">
+          <p className="text-[13px] text-pewter">この日はまだ稼働記録がありません</p>
+          <button
+            type="button"
+            onClick={onAddPastSession}
+            className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-brass/50 bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:bg-brass/20"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            この日に実戦を追加
+          </button>
         </div>
       ) : (
         <ul className="divide-y divide-hairline border-b border-hairline">

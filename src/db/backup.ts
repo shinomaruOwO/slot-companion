@@ -2,7 +2,12 @@ import { db } from './database';
 import { normalizeBackupPayload } from './normalize';
 import { STORAGE_KEYS } from './storageKeys';
 import type { BackupPayload } from './types';
-import { loadLocalTombstones, saveLocalTombstones } from './syncMerge';
+import {
+  loadLocalTombstones,
+  reconcilePayloads,
+  saveLocalTombstones,
+  type ReconcileResult,
+} from './syncMerge';
 
 const LAST_BACKUP_AT_KEY = STORAGE_KEYS.LAST_BACKUP_AT;
 const REMINDER_DAYS_KEY = STORAGE_KEYS.BACKUP_REMINDER_DAYS;
@@ -179,9 +184,57 @@ export function validateBackupJson(rawText: string):
     (candidate.data.dayGroupSettlements !== undefined &&
       !Array.isArray(candidate.data.dayGroupSettlements)) ||
     (candidate.data.machineRankings !== undefined &&
-      !Array.isArray(candidate.data.machineRankings))
+      !Array.isArray(candidate.data.machineRankings)) ||
+    (candidate.data.tombstones !== undefined && !Array.isArray(candidate.data.tombstones))
   ) {
     return { ok: false, error: '店舗・機種・実戦履歴・判別データの配列が揃っていません。' };
+  }
+
+  const isRecord = (v: unknown): v is Record<string, unknown> =>
+    Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+
+  const hasValidId = (list: unknown[] | undefined): boolean =>
+    !list || list.every((item) => isRecord(item) && typeof item.id === 'string' && item.id.length > 0);
+
+  if (
+    !hasValidId(candidate.data.halls) ||
+    !hasValidId(candidate.data.machines) ||
+    !hasValidId(candidate.data.members) ||
+    !hasValidId(candidate.data.sessions) ||
+    !hasValidId(candidate.data.counterRecords) ||
+    !hasValidId(candidate.data.machineRankings)
+  ) {
+    return { ok: false, error: '一部のレコードに必須のIDが欠損しているため読み込めません。' };
+  }
+
+  if (
+    candidate.data.sessions.some(
+      (s) => !isRecord(s) || !isRecord((s as Record<string, unknown>).hallSnapshot)
+    )
+  ) {
+    return { ok: false, error: '実戦履歴データの構造が破損しています。' };
+  }
+
+  if (
+    candidate.data.dayGroupSettlements &&
+    candidate.data.dayGroupSettlements.some(
+      (d) => !isRecord(d) || typeof d.dateKey !== 'string' || d.dateKey.length === 0
+    )
+  ) {
+    return { ok: false, error: 'ノリ打ち精算データの日付キーが破損しています。' };
+  }
+
+  if (
+    candidate.data.tombstones &&
+    candidate.data.tombstones.some(
+      (t) =>
+        !isRecord(t) ||
+        typeof t.entity !== 'string' ||
+        typeof t.key !== 'string' ||
+        typeof t.deletedAt !== 'number'
+    )
+  ) {
+    return { ok: false, error: '削除履歴（tombstones）の形式が正しくありません。' };
   }
 
   return {
@@ -245,19 +298,13 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
 }
 
 /**
- * 既存データを消さずに追記マージする（同IDは updatedAt が新しい方を採用し、重複店舗・機種も自動統合）
+ * Dexie トランザクション内で最新ローカルDBを再読込してリモート/バックアップと双方向マージし、
+ * 差分レコードのみを原子的に適用する（通信中のローカル更新の消失を防止）。
  */
-export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
-  addedSessions: number;
-  updatedSessions: number;
-}> {
-  const { payload } = normalizeBackupPayload(rawPayload);
-  const machines = payload.data.machines ?? [];
-  const members = payload.data.members ?? [];
-  const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
-  const machineRankings = payload.data.machineRankings ?? [];
-  let addedSessions = 0;
-  let updatedSessions = 0;
+export async function reconcileAndApplyRemotePayload(
+  remotePayload: BackupPayload
+): Promise<ReconcileResult> {
+  let result!: ReconcileResult;
 
   await db.transaction(
     'rw',
@@ -289,69 +336,78 @@ export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
         db.machineRankings.toArray(),
       ]);
 
-      const hallMap = new Map(existingHalls.map((x) => [x.id, x]));
-      for (const item of payload.data.halls) {
-        const prev = hallMap.get(item.id);
-        if (!prev || item.updatedAt > prev.updatedAt) {
-          await db.halls.put(item);
-        }
-      }
+      const latestLocal: BackupPayload = {
+        app: 'slot-companion',
+        schemaVersion: 6,
+        exportedAt: new Date().toISOString(),
+        data: {
+          halls: existingHalls,
+          machines: existingMachines,
+          members: existingMembers,
+          sessions: existingSessions,
+          counterRecords: existingCounters,
+          dayGroupSettlements: existingSettlements,
+          machineRankings: existingRankings,
+          tombstones: loadLocalTombstones(),
+        },
+      };
 
-      const machineMap = new Map(existingMachines.map((x) => [x.id, x]));
-      for (const item of machines) {
-        const prev = machineMap.get(item.id);
-        if (!prev || item.updatedAt > prev.updatedAt) {
-          await db.machines.put(item);
-        }
-      }
+      result = reconcilePayloads(latestLocal, remotePayload);
+      if (!result.localChanged) return;
 
-      const memberMap = new Map(existingMembers.map((x) => [x.id, x]));
-      for (const item of members) {
-        const prev = memberMap.get(item.id);
-        if (!prev || item.updatedAt > prev.updatedAt) {
-          await db.members.put(item);
-        }
-      }
+      const next = result.mergedPayload.data;
 
-      const sessionMap = new Map(existingSessions.map((x) => [x.id, x]));
-      for (const item of payload.data.sessions) {
-        const prev = sessionMap.get(item.id);
-        if (!prev) {
-          await db.sessions.put(item);
-          addedSessions += 1;
-        } else if (item.updatedAt > prev.updatedAt) {
-          await db.sessions.put(item);
-          updatedSessions += 1;
-        }
-      }
+      const applyDiff = async <T extends { id: string }>(
+        table: { bulkPut: (items: T[]) => Promise<unknown>; bulkDelete: (keys: string[]) => Promise<unknown> },
+        prevItems: T[],
+        nextItems: T[]
+      ) => {
+        const nextIds = new Set(nextItems.map((x) => x.id));
+        const toDelete = prevItems.filter((x) => !nextIds.has(x.id)).map((x) => x.id);
+        if (toDelete.length > 0) await table.bulkDelete(toDelete);
+        if (nextItems.length > 0) await table.bulkPut(nextItems);
+      };
 
-      const counterMap = new Map(existingCounters.map((x) => [x.id, x]));
-      for (const item of payload.data.counterRecords) {
-        const prev = counterMap.get(item.id);
-        if (!prev || item.updatedAt > prev.updatedAt) {
-          await db.counterRecords.put(item);
-        }
-      }
-
-      const settlementByDate = new Map(existingSettlements.map((x) => [x.dateKey, x]));
-      for (const item of dayGroupSettlements) {
-        const prev = settlementByDate.get(item.dateKey);
-        if (!prev) {
-          await db.dayGroupSettlements.put(item);
-        } else if (item.updatedAt > prev.updatedAt) {
-          await db.dayGroupSettlements.put({ ...item, id: prev.id });
-        }
-      }
-
-      const rankingMap = new Map(existingRankings.map((x) => [x.id, x]));
-      for (const item of machineRankings) {
-        const prev = rankingMap.get(item.id);
-        if (!prev || item.updatedAt > prev.updatedAt) {
-          await db.machineRankings.put(item);
-        }
-      }
+      await applyDiff(db.halls, existingHalls, next.halls);
+      await applyDiff(db.machines, existingMachines, next.machines ?? []);
+      await applyDiff(db.members, existingMembers, next.members ?? []);
+      await applyDiff(db.sessions, existingSessions, next.sessions);
+      await applyDiff(db.counterRecords, existingCounters, next.counterRecords);
+      await applyDiff(db.dayGroupSettlements, existingSettlements, next.dayGroupSettlements ?? []);
+      await applyDiff(db.machineRankings, existingRankings, next.machineRankings ?? []);
     }
   );
+
+  if (result.localChanged) {
+    saveLocalTombstones(result.mergedPayload.data.tombstones ?? []);
+  }
+
+  return result;
+}
+
+/**
+ * 既存データを消さずに追記マージする（トゥームストーン尊重・updatedAt優先・重複店舗/機種自動統合）
+ */
+export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
+  addedSessions: number;
+  updatedSessions: number;
+}> {
+  const beforeSessions = await db.sessions.toArray();
+  const beforeMap = new Map(beforeSessions.map((s) => [s.id, s]));
+
+  const reconciled = await reconcileAndApplyRemotePayload(rawPayload);
+  const afterSessions = reconciled.mergedPayload.data.sessions;
+
+  let addedSessions = 0;
+  let updatedSessions = 0;
+  for (const s of afterSessions) {
+    const prev = beforeMap.get(s.id);
+    if (!prev) {
+      addedSessions += 1;
+    } else if (s.updatedAt > prev.updatedAt) {
+      updatedSessions += 1;
+    }
+  }
 
   return { addedSessions, updatedSessions };
 }

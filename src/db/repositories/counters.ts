@@ -1,4 +1,5 @@
 import { db, createId } from '../database';
+import { scheduleAutoRepoSync } from '../cloudSync';
 import type { CounterRecord, MachineCounterDef, SessionCounterPayload } from '../types';
 import {
   mergeCounterDefsWithPayload,
@@ -12,11 +13,16 @@ export async function saveSessionCounterPayload(
   payload: SessionCounterPayload
 ): Promise<void> {
   const now = Date.now();
-  await db.transaction('rw', db.counterRecords, async () => {
-    const existing = await db.counterRecords
-      .where('[sessionId+pluginId]')
-      .equals([sessionId, CUSTOM_COUNTER_PLUGIN_ID])
-      .first();
+  let isCompleted = false;
+  await db.transaction('rw', [db.counterRecords, db.sessions], async () => {
+    const [existing, session] = await Promise.all([
+      db.counterRecords
+        .where('[sessionId+pluginId]')
+        .equals([sessionId, CUSTOM_COUNTER_PLUGIN_ID])
+        .first(),
+      db.sessions.get(sessionId),
+    ]);
+    isCompleted = session?.status === 'completed';
 
     if (existing) {
       await db.counterRecords.update(existing.id, {
@@ -35,6 +41,9 @@ export async function saveSessionCounterPayload(
       await db.counterRecords.add(record);
     }
   });
+  if (isCompleted) {
+    scheduleAutoRepoSync();
+  }
 }
 
 /**
@@ -46,11 +55,16 @@ export async function mutateSessionCounterPayload(
   mutator: (current: SessionCounterPayload) => SessionCounterPayload
 ): Promise<void> {
   const now = Date.now();
-  await db.transaction('rw', db.counterRecords, async () => {
-    const existing = await db.counterRecords
-      .where('[sessionId+pluginId]')
-      .equals([sessionId, CUSTOM_COUNTER_PLUGIN_ID])
-      .first();
+  let isCompleted = false;
+  await db.transaction('rw', [db.counterRecords, db.sessions], async () => {
+    const [existing, session] = await Promise.all([
+      db.counterRecords
+        .where('[sessionId+pluginId]')
+        .equals([sessionId, CUSTOM_COUNTER_PLUGIN_ID])
+        .first(),
+      db.sessions.get(sessionId),
+    ]);
+    isCompleted = session?.status === 'completed';
 
     const parsed = parseSessionCounterPayload(existing);
     const current = mergeCounterDefsWithPayload(fallbackDefs, parsed);
@@ -73,4 +87,7 @@ export async function mutateSessionCounterPayload(
       await db.counterRecords.add(record);
     }
   });
+  if (isCompleted) {
+    scheduleAutoRepoSync();
+  }
 }

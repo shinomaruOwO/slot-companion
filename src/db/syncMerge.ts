@@ -198,13 +198,15 @@ export function reconcilePayloads(
   local: BackupPayload,
   remote: BackupPayload
 ): ReconcileResult {
-  // トゥームストーンを統合
+  // トゥームストーンを統合（実時刻タイムスタンプかつ期限切れは除外）
+  const cutoff = Date.now() - TOMBSTONE_TTL_MS;
   const tombstoneMap = new Map<string, number>();
   const allTombstones = [
     ...(local.data.tombstones ?? []),
     ...(remote.data.tombstones ?? []),
   ];
   for (const t of allTombstones) {
+    if (t.deletedAt > 1_000_000_000_000 && t.deletedAt < cutoff) continue;
     const k = `${t.entity}:${t.key}`;
     const prev = tombstoneMap.get(k);
     if (prev === undefined || t.deletedAt > prev) {
@@ -267,7 +269,7 @@ export function reconcilePayloads(
     tombstoneMap
   );
 
-  // 統合済みトゥームストーン配列（ソート済みで安定比較）
+  // 統合済みトゥームストーン配列（新しい順に上限件数へ絞った上で決定論的ソート）
   const mergedTombstones: SyncTombstone[] = Array.from(tombstoneMap.entries())
     .map(([composite, deletedAt]) => {
       const idx = composite.indexOf(':');
@@ -277,8 +279,9 @@ export function reconcilePayloads(
         deletedAt,
       };
     })
-    .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key))
-    .slice(-MAX_TOMBSTONES);
+    .sort((a, b) => b.deletedAt - a.deletedAt)
+    .slice(0, MAX_TOMBSTONES)
+    .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key));
 
   const exportedAt = new Date().toISOString();
 
@@ -302,18 +305,29 @@ export function reconcilePayloads(
   const normalized = normalizeBackupPayload(rawMergedLocal);
   const finalLocalPayload = normalized.payload;
 
-  // リモート送信ペイロードからは進行中（active）セッションと紐づくカウンターを除外
+  // リモート送信ペイロードからは進行中（active）セッションと紐づくカウンターを除外。
+  // ローカルactiveと同IDのリモートcompletedセッションが存在する場合は mergedRemote 側から復元保持する。
   const finalActiveIds = new Set(
     finalLocalPayload.data.sessions.filter((s) => s.status === 'active').map((s) => s.id)
+  );
+  const remoteCompletedOverlappingLocalActive = sessionsRes.mergedRemote.filter(
+    (s) => s.status !== 'active' && finalActiveIds.has(s.id)
+  );
+  const remoteCountersOverlappingLocalActive = countersRes.mergedRemote.filter((c) =>
+    remoteCompletedOverlappingLocalActive.some((s) => s.id === c.sessionId)
   );
   const finalRemotePayload: BackupPayload = {
     ...finalLocalPayload,
     data: {
       ...finalLocalPayload.data,
-      sessions: finalLocalPayload.data.sessions.filter((s) => s.status !== 'active'),
-      counterRecords: finalLocalPayload.data.counterRecords.filter(
-        (c) => !finalActiveIds.has(c.sessionId)
-      ),
+      sessions: [
+        ...finalLocalPayload.data.sessions.filter((s) => s.status !== 'active'),
+        ...remoteCompletedOverlappingLocalActive,
+      ],
+      counterRecords: [
+        ...finalLocalPayload.data.counterRecords.filter((c) => !finalActiveIds.has(c.sessionId)),
+        ...remoteCountersOverlappingLocalActive,
+      ],
     },
   };
 

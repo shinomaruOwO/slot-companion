@@ -73,22 +73,25 @@ export async function createMachinePreset(input: {
       updatedAt: now,
     };
     await db.machines.add(machine);
-    clearTombstone('machines', newId);
 
     const related = await db.sessions
       .filter((s) => normalizeCompareKey(canonicalizeMachineName(s.machineName)) === compareKey)
       .toArray();
-    for (const s of related) {
-      await db.sessions.update(s.id, {
-        machineId: machine.id,
-        machineName: machine.name,
-        ...(machine.category ? { machineCategory: machine.category } : {}),
-        updatedAt: s.status === 'active' ? s.updatedAt : now,
-      });
+    if (related.length > 0) {
+      await db.sessions.bulkPut(
+        related.map((s) => ({
+          ...s,
+          machineId: machine.id,
+          machineName: machine.name,
+          ...(machine.category ? { machineCategory: machine.category } : {}),
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        }))
+      );
     }
     return machine;
   });
 
+  clearTombstone('machines', saved.id);
   scheduleAutoRepoSync();
   return saved;
 }
@@ -107,7 +110,7 @@ export async function updateMachinePreset(
   const compareKey = normalizeCompareKey(canonicalName);
   let deletedDup: { id: string; updatedAt: number } | null = null;
 
-  await db.transaction('rw', [db.machines, db.sessions], async () => {
+  await db.transaction('rw', [db.machines, db.sessions, db.machineRankings], async () => {
     const prev = await db.machines.get(id);
     const oldCompareKey = prev ? normalizeCompareKey(canonicalizeMachineName(prev.name)) : '';
     const allMachines = await db.machines.toArray();
@@ -157,7 +160,11 @@ export async function updateMachinePreset(
       await db.machines.put(targetMachine);
     }
 
-    const sessions = await db.sessions.toArray();
+    const [sessions, rankings] = await Promise.all([
+      db.sessions.toArray(),
+      db.machineRankings.toArray(),
+    ]);
+    const updatedSessions = [];
     for (const s of sessions) {
       const sKey = normalizeCompareKey(canonicalizeMachineName(s.machineName));
       if (
@@ -165,13 +172,45 @@ export async function updateMachinePreset(
         s.machineId === targetMachine.id ||
         (sKey && (sKey === compareKey || (oldCompareKey && sKey === oldCompareKey)))
       ) {
-        await db.sessions.update(s.id, {
+        updatedSessions.push({
+          ...s,
           machineId: targetMachine.id,
           machineName: targetMachine.name,
-          ...(targetMachine.category ? { machineCategory: targetMachine.category } : {}),
+          machineCategory: targetMachine.category,
           updatedAt: s.status === 'active' ? s.updatedAt : now,
         });
       }
+    }
+    if (updatedSessions.length > 0) {
+      await db.sessions.bulkPut(updatedSessions);
+    }
+
+    const updatedRankings = [];
+    for (const rk of rankings) {
+      let changed = false;
+      const nextItems = rk.items.map((item) => {
+        const iKey = normalizeCompareKey(canonicalizeMachineName(item.machineName));
+        if (
+          item.machineId === id ||
+          item.machineId === targetMachine.id ||
+          (iKey && (iKey === compareKey || (oldCompareKey && iKey === oldCompareKey)))
+        ) {
+          changed = true;
+          return {
+            ...item,
+            machineId: targetMachine.id,
+            machineName: targetMachine.name,
+            category: targetMachine.category,
+          };
+        }
+        return item;
+      });
+      if (changed) {
+        updatedRankings.push({ ...rk, items: nextItems, updatedAt: now });
+      }
+    }
+    if (updatedRankings.length > 0) {
+      await db.machineRankings.bulkPut(updatedRankings);
     }
   });
 
@@ -183,9 +222,43 @@ export async function updateMachinePreset(
 }
 
 export async function deleteMachinePreset(id: string): Promise<void> {
-  const existing = await db.machines.get(id);
-  await db.machines.delete(id);
-  recordTombstone('machines', id, existing?.updatedAt ?? 0);
+  const now = Date.now();
+  let existingUpdatedAt = 0;
+  await db.transaction('rw', [db.machines, db.sessions, db.machineRankings], async () => {
+    const existing = await db.machines.get(id);
+    existingUpdatedAt = existing?.updatedAt ?? 0;
+    await db.machines.delete(id);
+
+    const [relatedSessions, rankings] = await Promise.all([
+      db.sessions.where('machineId').equals(id).toArray(),
+      db.machineRankings.toArray(),
+    ]);
+    if (relatedSessions.length > 0) {
+      await db.sessions.bulkPut(
+        relatedSessions.map((s) => ({
+          ...s,
+          machineId: null,
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        }))
+      );
+    }
+
+    const updatedRankings = [];
+    for (const rk of rankings) {
+      if (!rk.items.some((item) => item.machineId === id)) continue;
+      updatedRankings.push({
+        ...rk,
+        items: rk.items.map((item) =>
+          item.machineId === id ? { ...item, machineId: undefined } : item
+        ),
+        updatedAt: now,
+      });
+    }
+    if (updatedRankings.length > 0) {
+      await db.machineRankings.bulkPut(updatedRankings);
+    }
+  });
+  recordTombstone('machines', id, existingUpdatedAt);
   scheduleAutoRepoSync();
 }
 

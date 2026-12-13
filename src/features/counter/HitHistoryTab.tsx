@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import type { HitLogEntry, SessionCounterPayload, SessionRecord } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
-  saveSessionCounterPayload,
+  mutateSessionCounterPayload,
   updateActiveSessionMeta,
 } from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -35,13 +35,15 @@ function parseOptionalInt(text: string): number | null {
 }
 
 export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
-  const matchedMachine = useLiveQuery(
-    () =>
-      db.machines
-        .filter((m) => m.name.trim() === session.machineName.trim())
-        .first(),
-    [session.machineName]
-  );
+  const matchedMachine = useLiveQuery(async () => {
+    if (session.machineId) {
+      const byId = await db.machines.get(session.machineId);
+      if (byId) return byId;
+    }
+    return db.machines
+      .filter((m) => m.name.trim() === session.machineName.trim())
+      .first();
+  }, [session.machineId, session.machineName]);
 
   const counterRecord = useLiveQuery(
     () =>
@@ -61,8 +63,8 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   const hitLogs = payload.hitLogs ?? [];
   const avgGames = useMemo(() => calcAverageHitGames(hitLogs), [hitLogs]);
   const suggestions = useMemo(
-    () => getHitSuggestionsForMachine(session.machineName),
-    [session.machineName]
+    () => getHitSuggestionsForMachine(session.machineName, session.machineCategory ?? matchedMachine?.category),
+    [session.machineName, session.machineCategory, matchedMachine?.category]
   );
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -74,7 +76,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   const [memo, setMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  // 実戦中の挙動・示唆メモ
+  // 実戦中の挙動・示唆メモ（タブ切替・スワイプ離脱でも消失しないよう自動保存）
   const [sessionMemo, setSessionMemo] = useState(session.memo);
   const [savingSessionMemo, setSavingSessionMemo] = useState(false);
   const [syncedSessionId, setSyncedSessionId] = useState(session.id);
@@ -82,6 +84,28 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
     setSyncedSessionId(session.id);
     setSessionMemo(session.memo);
   }
+
+  const latestMemoRef = useRef({ sessionId: session.id, draft: sessionMemo, saved: session.memo });
+  latestMemoRef.current = { sessionId: session.id, draft: sessionMemo, saved: session.memo };
+
+  // デバウンス自動保存（入力停止後 600ms）
+  useEffect(() => {
+    if (sessionMemo === session.memo) return;
+    const timer = window.setTimeout(() => {
+      void updateActiveSessionMeta(session.id, { memo: sessionMemo });
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [session.id, session.memo, sessionMemo]);
+
+  // タブ切替等でアンマウントされる直前に未保存分を即フラッシュ
+  useEffect(() => {
+    return () => {
+      const { sessionId, draft, saved } = latestMemoRef.current;
+      if (draft !== saved) {
+        void updateActiveSessionMeta(sessionId, { memo: draft });
+      }
+    };
+  }, []);
 
   const handleChangeSetting = async (next: SettingSelection) => {
     await updateActiveSessionMeta(session.id, {
@@ -123,10 +147,11 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   };
 
   const persistHitLogs = async (nextLogs: HitLogEntry[]) => {
-    await saveSessionCounterPayload(session.id, {
-      ...payload,
+    const fallbackDefs = matchedMachine?.counterDefs ?? [];
+    await mutateSessionCounterPayload(session.id, fallbackDefs, (current) => ({
+      ...current,
       hitLogs: nextLogs,
-    });
+    }));
   };
 
   const handleSave = async () => {

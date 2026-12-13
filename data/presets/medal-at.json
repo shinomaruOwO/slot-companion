@@ -27,8 +27,8 @@
         "id": "granbelm-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・ボイス等の高設定示唆回数メモ"
       }

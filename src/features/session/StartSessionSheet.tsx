@@ -129,6 +129,9 @@ export function StartSessionSheet({
     setWasOpen(true);
     setSelectedHallId(defaultHallId);
     setCreatingHall(false);
+    setNewHallName('');
+    setNewHallRateDraft(EMPTY_RATE_DRAFT);
+    setNewHallReplayMemo('');
     setCreatingMachine(false);
     setMachineCreateTab('catalog');
     setCatalogQuery('');

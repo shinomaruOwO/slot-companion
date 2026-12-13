@@ -118,7 +118,11 @@ export function DayGroupSettlementSheet({
   }
 
   const myRawProfit = useMemo(
-    () => daySessions.reduce((sum, s) => sum + s.netProfit, 0),
+    () =>
+      daySessions.reduce(
+        (sum, s) => sum + (s.groupSettlement ? s.myRecovery - s.myInvestment : s.netProfit),
+        0
+      ),
     [daySessions]
   );
   const myTotalInvestment = useMemo(

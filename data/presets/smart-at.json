@@ -16,7 +16,7 @@
         "id": "alily-cz",
         "label": "CZ（リリィチャレンジ）",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "cz",
         "rarity": "normal",
         "denomLabel": "CZ突入",
         "numerLabel": "成功",
@@ -52,7 +52,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー示唆回数メモ"
       }
@@ -113,8 +113,8 @@
         "id": "bluref-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -146,8 +146,8 @@
         "id": "majoyaju-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -170,7 +170,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定ほど優遇されやすいAT直撃回数を記録"
       },
@@ -204,7 +204,7 @@
         "label": "GB突破率",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "GB突入",
         "numerLabel": "突破",
         "referenceText": "GBレベル優遇・突破率の推移を記録"
@@ -214,7 +214,7 @@
         "label": "AT直撃（聖闘士RUSH）",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定優遇のRUSH直撃回数メモ"
       }
@@ -247,8 +247,8 @@
         "id": "garo-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -281,8 +281,8 @@
         "id": "ggo-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -317,8 +317,8 @@
         "id": "vivy-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -352,7 +352,7 @@
         "label": "エンタトロフィー・確定画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "確定画面・終了画面示唆の回数メモ"
       }
@@ -385,7 +385,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー示唆回数メモ"
       }
@@ -418,8 +418,8 @@
         "id": "tenten-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -452,7 +452,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "トロフィー・終了画面示唆の回数メモ"
       }
@@ -484,7 +484,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "設定1: 約1/22429 〜 設定6: 約1/6263（天井・朝イチ除く）"
       }
@@ -516,8 +516,8 @@
         "id": "wds-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -552,8 +552,8 @@
         "id": "yajikita-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -588,8 +588,8 @@
         "id": "taktop-hint",
         "label": "スタンプ・終了画面示唆",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -625,7 +625,7 @@
         "label": "エンタトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -660,8 +660,8 @@
         "id": "tondemo-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -698,8 +698,8 @@
         "id": "garupan26-hint",
         "label": "スタンプ・終了画面示唆",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -734,8 +734,8 @@
         "id": "sencolle6-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -757,7 +757,7 @@
         "id": "otome5-pt-attack",
         "label": "規定ポイント → 乙女アタック",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "cz",
         "rarity": "normal",
         "denomLabel": "0pt到達",
         "numerLabel": "当選",
@@ -768,7 +768,7 @@
         "label": "2段階ロック",
         "kind": "count",
         "icon": "chance",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "AT直撃50% / 非当選時50%で乙女アタック（設定差なし・回数メモ）"
       }
@@ -791,8 +791,8 @@
         "id": "sao2-cz-reverse",
         "label": "CZ前半失敗 → 逆転当選率",
         "kind": "rate",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "cz",
+        "rarity": "normal",
         "denomLabel": "前半失敗",
         "numerLabel": "逆転当選",
         "referenceText": "設定1: 約1.6% 〜 設定6: 約15.6%（偶数・高設定ほど逆転当選優遇）"
@@ -847,8 +847,8 @@
         "id": "birdie-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -876,7 +876,7 @@
         "label": "ボーナス後 飛翔（蝶飛び）",
         "kind": "rate",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "ボーナス",
         "numerLabel": "飛翔",
         "referenceText": "ボーナス後の蝶飛び・連チャン移行率を記録"
@@ -909,8 +909,8 @@
         "id": "gojieva2-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -942,8 +942,8 @@
         "id": "rio2-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー示唆回数メモ"
       }
@@ -979,7 +979,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1015,7 +1015,7 @@
         "label": "エンタトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1074,8 +1074,8 @@
         "id": "syoshi-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・ボイス示唆の回数メモ"
       }
@@ -1166,7 +1166,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定優遇のAT直撃回数メモ"
       }
@@ -1189,7 +1189,7 @@
         "label": "200G/400G → タチコマS.A.M.",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "ゾーン到達",
         "numerLabel": "当選",
         "referenceText": "設定1: 30.0% 〜 設定6: 48.3%（AT後などのゾーン当選率優遇）"
@@ -1232,8 +1232,8 @@
         "id": "mahoako-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・ボイス等の高設定示唆回数メモ"
       }
@@ -1265,8 +1265,8 @@
         "id": "jashin-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -1303,7 +1303,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "トロフィー・AT終了画面示唆の回数メモ"
       }
@@ -1335,7 +1335,7 @@
         "label": "弱チェリー → AT直撃",
         "kind": "count",
         "icon": "cherry",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "弱チェリーからの直撃回数メモ（高設定ほど大きく優遇）"
       }
@@ -1361,7 +1361,7 @@
         "label": "チャンス目 → 高確率当選",
         "kind": "rate",
         "icon": "chance",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "チャンス目",
         "numerLabel": "高確率",
         "referenceText": "チャンス目からの高確率当選率を記録"
@@ -1370,8 +1370,8 @@
         "id": "hihou-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -1407,7 +1407,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1431,7 +1431,7 @@
         "label": "革命ボーナス比率",
         "kind": "rate",
         "icon": "seven",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "ボーナス計",
         "numerLabel": "革命BB",
         "referenceText": "決戦ボーナスとの振り分け比率を記録"
@@ -1441,7 +1441,7 @@
         "label": "ハラキリドライブ",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "超革命RUSH中のドライブ発生回数メモ"
       }
@@ -1477,7 +1477,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1512,8 +1512,8 @@
         "id": "babel-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1548,8 +1548,8 @@
         "id": "zenigata5-hint",
         "label": "スタンプ・終了画面示唆",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1586,7 +1586,7 @@
         "label": "エンタトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1621,8 +1621,8 @@
         "id": "kotobuki-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1659,7 +1659,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定優遇のAT直撃回数メモ"
       }
@@ -1694,8 +1694,8 @@
         "id": "darifura-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1731,7 +1731,7 @@
         "label": "玉ちゃんトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1766,8 +1766,8 @@
         "id": "tenken-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1817,7 +1817,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定優遇のAT直撃回数メモ"
       },
@@ -1863,7 +1863,7 @@
         "label": "エンタトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1899,8 +1899,8 @@
         "id": "midoridon-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -1970,8 +1970,8 @@
         "id": "yoshi25-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・演出示唆回数メモ"
       }
@@ -2008,7 +2008,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2043,8 +2043,8 @@
         "id": "mahjongl-hint",
         "label": "スタンプ・終了画面示唆",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2077,8 +2077,8 @@
         "id": "revue-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面等の高設定示唆回数メモ"
       }
@@ -2115,7 +2115,7 @@
         "label": "エンタトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー示唆回数メモ"
       }
@@ -2138,7 +2138,7 @@
         "id": "ghoul-cz-100g",
         "label": "100G以内 CZ当選率",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "cz",
         "rarity": "normal",
         "denomLabel": "CZ初当り",
         "numerLabel": "100G以内",
@@ -2148,8 +2148,8 @@
         "id": "ghoul-rize-cz",
         "label": "大喰いの利世（上位CZ）",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "cz",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "設定1: 1/2079.1 〜 設定6: 1/1074.9（約2倍の設定差）"
       },
@@ -2158,7 +2158,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "設定1: 約1/28460 〜 設定6: 約1/7036（リプレイ等からの直撃）"
       }
@@ -2194,7 +2194,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "トロフィー・終了画面示唆の回数メモ"
       }
@@ -2230,7 +2230,7 @@
         "label": "玉ちゃんトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2266,7 +2266,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2302,8 +2302,8 @@
         "id": "lupind-hint",
         "label": "スタンプ・終了画面示唆",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2361,7 +2361,7 @@
         "label": "エンタトロフィー・確定画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "ボーナス確定画面・終了画面示唆の回数メモ"
       }
@@ -2396,8 +2396,8 @@
         "id": "inuyasha2-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2433,8 +2433,8 @@
         "id": "rezero2-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・ボイス示唆の回数メモ"
       }
@@ -2457,7 +2457,7 @@
         "label": "ボーナス後 引き戻し",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "ボナ終了",
         "numerLabel": "引き戻し",
         "referenceText": "100G以内の引き戻し率に設定差あり"
@@ -2519,7 +2519,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2554,8 +2554,8 @@
         "id": "zls-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2591,8 +2591,8 @@
         "id": "symphoseigi-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2653,7 +2653,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定示唆画面・トロフィー回数メモ"
       }
@@ -2689,8 +2689,8 @@
         "id": "enen1-hint",
         "label": "REG中キャラ紹介・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "bar",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定示唆の出現回数メモ"
       }
@@ -2716,7 +2716,7 @@
         "label": "AT直撃（頂RISE）",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "高設定ほど優遇されるAT直撃回数を記録"
       },
@@ -2761,8 +2761,8 @@
         "id": "shinobi3-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2798,7 +2798,7 @@
         "label": "ケロットトロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2835,7 +2835,7 @@
         "label": "サミートロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2870,8 +2870,8 @@
         "id": "saekano-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2906,8 +2906,8 @@
         "id": "garupanf-hint",
         "label": "スタンプ・終了画面示唆",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2942,8 +2942,8 @@
         "id": "gojieva1-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
+        "icon": "screen",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
       }
@@ -2986,7 +2986,7 @@
         "label": "AT直撃",
         "kind": "count",
         "icon": "star",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "レア役からのAT直撃回数メモ（設定4以上で優遇）"
       }
@@ -3036,7 +3036,7 @@
         "label": "AT直撃（強カワRUSH）",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "showPerGame": false,
         "referenceText": "設定1: 1/8192 〜 設定6: 1/1700（複数回確認で高設定濃厚級）"
       },
@@ -3069,7 +3069,7 @@
         "label": "スイカ → 幕間チャンス",
         "kind": "rate",
         "icon": "watermelon",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "スイカ",
         "numerLabel": "幕間当選",
         "referenceText": "スイカからの幕間チャンス当選率に設定差あり"
@@ -3127,7 +3127,7 @@
         "label": "革命ボーナス比率",
         "kind": "rate",
         "icon": "seven",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "ボーナス計",
         "numerLabel": "革命BB",
         "referenceText": "目安：設定1 約55% 〜 設定6 約63%（革命BB優遇）"
@@ -3137,7 +3137,7 @@
         "label": "ハラキリドライブ率",
         "kind": "rate",
         "icon": "trophy",
-        "rarity": "strong",
+        "rarity": "normal",
         "denomLabel": "超革命継続",
         "numerLabel": "ドライブ",
         "referenceText": "設定6は超革命継続時のドライブ発生率が突出"

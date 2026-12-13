@@ -84,8 +84,8 @@ export function SlumpLineChart({
     const last = coords[coords.length - 1];
     const areaPath = `${linePath} L ${last.x.toFixed(1)} ${scale.zeroY.toFixed(1)} L ${startX.toFixed(1)} ${scale.zeroY.toFixed(1)} Z`;
 
-    const peakVal = Math.max(...points.map((p) => p.cumulativeProfit));
-    const troughVal = Math.min(...points.map((p) => p.cumulativeProfit));
+    const peakVal = Math.max(0, ...points.map((p) => p.cumulativeProfit));
+    const troughVal = Math.min(0, ...points.map((p) => p.cumulativeProfit));
 
     return {
       scale,

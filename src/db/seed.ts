@@ -21,20 +21,28 @@ export async function dedupePresetsAndNormalize(): Promise<{
   removedMachines: number;
   updatedSessions: number;
 }> {
-  const [halls, machines, members, sessions, counterRecords, dayGroupSettlements] =
-    await Promise.all([
-      db.halls.toArray(),
-      db.machines.toArray(),
-      db.members.toArray(),
-      db.sessions.toArray(),
-      db.counterRecords.toArray(),
-      db.dayGroupSettlements.toArray(),
-    ]);
+  const [
+    halls,
+    machines,
+    members,
+    sessions,
+    counterRecords,
+    dayGroupSettlements,
+    machineRankings,
+  ] = await Promise.all([
+    db.halls.toArray(),
+    db.machines.toArray(),
+    db.members.toArray(),
+    db.sessions.toArray(),
+    db.counterRecords.toArray(),
+    db.dayGroupSettlements.toArray(),
+    db.machineRankings.toArray(),
+  ]);
 
   const currentTombstones = loadLocalTombstones();
   const currentPayload: BackupPayload = {
     app: 'slot-companion',
-    schemaVersion: 5,
+    schemaVersion: 6,
     exportedAt: new Date().toISOString(),
     data: {
       halls,
@@ -43,6 +51,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
       sessions,
       counterRecords,
       dayGroupSettlements,
+      machineRankings,
       tombstones: currentTombstones,
     },
   };
@@ -60,7 +69,15 @@ export async function dedupePresetsAndNormalize(): Promise<{
   const next = result.payload.data;
   await db.transaction(
     'rw',
-    [db.halls, db.machines, db.members, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    [
+      db.halls,
+      db.machines,
+      db.members,
+      db.sessions,
+      db.counterRecords,
+      db.dayGroupSettlements,
+      db.machineRankings,
+    ],
     async () => {
       await Promise.all([
         db.halls.clear(),
@@ -69,6 +86,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
         db.sessions.clear(),
         db.counterRecords.clear(),
         db.dayGroupSettlements.clear(),
+        db.machineRankings.clear(),
       ]);
 
       if (next.halls.length > 0) await db.halls.bulkPut(next.halls);
@@ -78,6 +96,9 @@ export async function dedupePresetsAndNormalize(): Promise<{
       if (next.counterRecords.length > 0) await db.counterRecords.bulkPut(next.counterRecords);
       if ((next.dayGroupSettlements ?? []).length > 0) {
         await db.dayGroupSettlements.bulkPut(next.dayGroupSettlements!);
+      }
+      if ((next.machineRankings ?? []).length > 0) {
+        await db.machineRankings.bulkPut(next.machineRankings!);
       }
     }
   );

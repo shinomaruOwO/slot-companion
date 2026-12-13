@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { dedupePresetsAndNormalize } from '../../db/seed';
 import {
+  clearRepoSyncConfig,
   forcePullFromGitHubRepo,
   forcePushToGitHubRepo,
   loadRepoSyncConfig,
@@ -30,15 +31,21 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
   const [syncing, setSyncing] = useState(false);
   const [showRepoHelp, setShowRepoHelp] = useState(false);
   const [showAdvancedSync, setShowAdvancedSync] = useState(false);
-  const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | null>(null);
+  const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | 'disconnect' | null>(null);
 
   const updateSyncConfig = (patch: Partial<GitRepoSyncConfig>) => {
-    setSyncConfig((prev) => {
-      const next = { ...prev, ...patch };
-      saveRepoSyncConfig(next);
-      return next;
-    });
+    const next = { ...syncConfig, ...patch };
+    saveRepoSyncConfig(next);
+    setSyncConfig(next);
     onSyncUpdated?.();
+  };
+
+  const handleDisconnect = () => {
+    const cleared = clearRepoSyncConfig();
+    setSyncConfig(cleared);
+    setConfirmForceAction(null);
+    onSyncUpdated?.();
+    onNotify('GitHub連携を解除し、保存済みトークンを削除しました');
   };
 
   const handleSyncNow = async () => {
@@ -263,7 +270,9 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                     <p className="text-chalk">
                       {confirmForceAction === 'pull'
                         ? '端末内データを消して、GitHub上のデータで完全に上書きしますか？'
-                        : 'GitHub上のデータを、この端末のデータで完全に上書きしますか？'}
+                        : confirmForceAction === 'push'
+                          ? 'GitHub上のデータを、この端末のデータで完全に上書きしますか？'
+                          : 'GitHub連携を解除し、この端末に保存されているリポジトリ情報とトークンを削除しますか？（実戦データは消えません）'}
                     </p>
                     <div className="flex gap-2">
                       <button
@@ -276,33 +285,51 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                       <button
                         type="button"
                         disabled={syncing}
-                        onClick={() => void handleForceAction(confirmForceAction)}
+                        onClick={() => {
+                          if (confirmForceAction === 'disconnect') {
+                            handleDisconnect();
+                          } else {
+                            void handleForceAction(confirmForceAction);
+                          }
+                        }}
                         className="h-9 flex-1 rounded-[5px] bg-crimson font-semibold text-white"
                       >
-                        上書き実行
+                        {confirmForceAction === 'disconnect' ? '連携解除する' : '上書き実行'}
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      disabled={syncing}
-                      onClick={() => setConfirmForceAction('pull')}
-                      className="flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian text-[11.5px] font-medium text-chalk"
-                    >
-                      <CloudDownload className="h-3.5 w-3.5 text-brass" />
-                      <span>Git側で端末を上書き</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={syncing}
-                      onClick={() => setConfirmForceAction('push')}
-                      className="flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian text-[11.5px] font-medium text-chalk"
-                    >
-                      <CloudUpload className="h-3.5 w-3.5 text-pewter" />
-                      <span>端末側でGitを上書き</span>
-                    </button>
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={syncing}
+                        onClick={() => setConfirmForceAction('pull')}
+                        className="flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian text-[11.5px] font-medium text-chalk"
+                      >
+                        <CloudDownload className="h-3.5 w-3.5 text-brass" />
+                        <span>Git側で端末を上書き</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={syncing}
+                        onClick={() => setConfirmForceAction('push')}
+                        className="flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian text-[11.5px] font-medium text-chalk"
+                      >
+                        <CloudUpload className="h-3.5 w-3.5 text-pewter" />
+                        <span>端末側でGitを上書き</span>
+                      </button>
+                    </div>
+                    {(syncConfig.repo.trim() || syncConfig.token.trim()) && (
+                      <button
+                        type="button"
+                        disabled={syncing}
+                        onClick={() => setConfirmForceAction('disconnect')}
+                        className="flex h-9 w-full items-center justify-center rounded-[6px] border border-crimson/40 bg-crimson/10 text-[11.5px] font-medium text-crimson"
+                      >
+                        連携を解除してトークンを削除
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, Pencil, Plus, Search } from 'lucide-react';
 import { createId } from '../../db/database';
 import { createMachinePreset } from '../../db/repositories';
@@ -64,31 +64,49 @@ export function MachineCatalogSubPage({
     void loadCatalog(false);
   }, []);
 
-  const registeredMachineKeys = new Set(
-    registeredMachines.map((m) => normalizeCompareKey(m.name))
+  const registeredMachineKeys = useMemo(
+    () => new Set(registeredMachines.map((m) => normalizeCompareKey(m.name))),
+    [registeredMachines]
   );
-  const registeredCatalogIds = new Set(
-    registeredMachines.map((m) => m.catalogId).filter((id): id is string => Boolean(id))
+  const registeredCatalogIds = useMemo(
+    () =>
+      new Set(
+        registeredMachines.map((m) => m.catalogId).filter((id): id is string => Boolean(id))
+      ),
+    [registeredMachines]
   );
-  const catalogMakers = extractCatalogMakers(catalogItems);
-  const filteredCatalog = filterCatalogMachines(
-    catalogItems,
-    catalogQuery,
-    catalogGroup,
-    catalogCategory,
-    catalogEra,
-    catalogMaker
+  const catalogMakers = useMemo(() => extractCatalogMakers(catalogItems), [catalogItems]);
+  const filteredCatalog = useMemo(
+    () =>
+      filterCatalogMachines(
+        catalogItems,
+        catalogQuery,
+        catalogGroup,
+        catalogCategory,
+        catalogEra,
+        catalogMaker
+      ),
+    [catalogItems, catalogQuery, catalogGroup, catalogCategory, catalogEra, catalogMaker]
   );
-  const smartCatalogCount = catalogItems.filter(
-    (m) => getCatalogCategoryGroup(m.category) === 'smart'
-  ).length;
-  const medalCatalogCount = catalogItems.filter(
-    (m) => getCatalogCategoryGroup(m.category) === 'medal'
-  ).length;
-  const pachinkoCatalogCount = catalogItems.filter(
-    (m) => getCatalogCategoryGroup(m.category) === 'pachinko'
-  ).length;
-  const newCatalogCount = catalogItems.filter((m) => isRecentNewMachine(m.releaseMonth)).length;
+  const { smartCatalogCount, medalCatalogCount, pachinkoCatalogCount, newCatalogCount } = useMemo(() => {
+    let smart = 0;
+    let medal = 0;
+    let pachinko = 0;
+    let recent = 0;
+    for (const m of catalogItems) {
+      const g = getCatalogCategoryGroup(m.category);
+      if (g === 'smart') smart += 1;
+      else if (g === 'medal') medal += 1;
+      else if (g === 'pachinko') pachinko += 1;
+      if (isRecentNewMachine(m.releaseMonth)) recent += 1;
+    }
+    return {
+      smartCatalogCount: smart,
+      medalCatalogCount: medal,
+      pachinkoCatalogCount: pachinko,
+      newCatalogCount: recent,
+    };
+  }, [catalogItems]);
 
   const handleQuickAdd = async (entry: CatalogMachineEntry) => {
     setCatalogAddingId(entry.catalogId);

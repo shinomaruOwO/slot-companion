@@ -55,35 +55,43 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
     }
   }, [open, editingHall]);
 
+  const [saving, setSaving] = useState(false);
+
   const handleSave = async () => {
+    if (saving) return;
     if (!hallName.trim()) {
       onNotify('店舗名を入力してください', 'error');
       return;
     }
-    const loanMedals = parseMedalInputText(rateDraft.loanText);
-    const exchangeMedals =
-      rateDraft.type === 'equal' ? loanMedals : parseMedalInputText(rateDraft.exchangeText);
+    setSaving(true);
+    try {
+      const loanMedals = parseMedalInputText(rateDraft.loanText);
+      const exchangeMedals =
+        rateDraft.type === 'equal' ? loanMedals : parseMedalInputText(rateDraft.exchangeText);
 
-    if (editingHall) {
-      await updateHallPreset(editingHall.id, {
-        name: hallName,
-        exchangeRateType: rateDraft.type,
-        loanMedals,
-        exchangeMedals,
-        replayMemo,
-      });
-      onNotify('店舗を更新しました');
-    } else {
-      await createHallPreset({
-        name: hallName,
-        exchangeRateType: rateDraft.type,
-        loanMedals,
-        exchangeMedals,
-        replayMemo,
-      });
-      onNotify('マイリストに店舗を追加しました');
+      if (editingHall) {
+        await updateHallPreset(editingHall.id, {
+          name: hallName,
+          exchangeRateType: rateDraft.type,
+          loanMedals,
+          exchangeMedals,
+          replayMemo,
+        });
+        onNotify('店舗を更新しました');
+      } else {
+        await createHallPreset({
+          name: hallName,
+          exchangeRateType: rateDraft.type,
+          loanMedals,
+          exchangeMedals,
+          replayMemo,
+        });
+        onNotify('マイリストに店舗を追加しました');
+      }
+      onClose();
+    } finally {
+      setSaving(false);
     }
-    onClose();
   };
 
   const handleDelete = async () => {

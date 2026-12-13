@@ -299,8 +299,12 @@ const VALID_ICONS = new Set<CounterIconId>([
   'replay',
   'chance',
   'seven',
+  'bar',
+  'cz',
+  'screen',
   'star',
   'trophy',
+  'miss',
   'medal',
 ]);
 

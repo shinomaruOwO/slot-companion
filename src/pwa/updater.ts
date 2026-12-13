@@ -1,4 +1,5 @@
 let lastUpdateCheckMs = 0;
+const watchedRegistrations = new WeakSet<ServiceWorkerRegistration>();
 
 /**
  * PWA の Service Worker 更新を起動時・画面復帰時に監視し、
@@ -15,6 +16,8 @@ export function initPwaUpdateWatcher(onUpdateAvailable: () => void): () => void 
     if (reg.waiting && navigator.serviceWorker.controller) {
       if (!disposed) onUpdateAvailable();
     }
+    if (watchedRegistrations.has(reg)) return;
+    watchedRegistrations.add(reg);
     reg.addEventListener('updatefound', () => {
       const installing = reg.installing;
       if (!installing) return;
@@ -81,10 +84,29 @@ export async function updateAndReloadApp(): Promise<{ ok: boolean; error?: strin
   try {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       const regs = await navigator.serviceWorker.getRegistrations();
+      const waitingReg = regs.find((r) => r.waiting);
+      if (waitingReg?.waiting) {
+        // 待機中の新SWがある場合は安全に SKIP_WAITING で切り替える（オフライン時の白画面防止）
+        await new Promise<void>((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            resolve();
+          };
+          navigator.serviceWorker.addEventListener('controllerchange', finish, { once: true });
+          waitingReg.waiting?.postMessage({ type: 'SKIP_WAITING' });
+          window.setTimeout(finish, 2500);
+        });
+        window.location.reload();
+        return { ok: true };
+      }
+
+      // 待機中SWがない手動強制更新時のみ最新チェック＋アプリ本体キャッシュをクリア
       await Promise.all(
         regs.map(async (reg) => {
           try {
-            await reg.unregister();
+            await reg.update();
           } catch {
             // 無視
           }
@@ -95,13 +117,15 @@ export async function updateAndReloadApp(): Promise<{ ok: boolean; error?: strin
     if (typeof caches !== 'undefined') {
       const keys = await caches.keys();
       await Promise.all(
-        keys.map(async (key) => {
-          try {
-            await caches.delete(key);
-          } catch {
-            // 無視
-          }
-        })
+        keys
+          .filter((key) => !key.includes('google-fonts') && !key.includes('preset-catalog'))
+          .map(async (key) => {
+            try {
+              await caches.delete(key);
+            } catch {
+              // 無視
+            }
+          })
       );
     }
 

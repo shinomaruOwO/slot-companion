@@ -240,8 +240,8 @@ export function AnalyticsScreen({
   );
 
   const hallRankings = useMemo(
-    () => buildBreakdownRankings(buildHallBreakdown(rankingPlaySessions, profitBasis)),
-    [rankingPlaySessions, profitBasis]
+    () => buildBreakdownRankings(rawHallBreakdown),
+    [rawHallBreakdown]
   );
 
   const weekdayBreakdown = useMemo(
