@@ -521,36 +521,30 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
             })}
           </div>
 
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {ERA_OPTIONS.map((opt) => {
-              const active = era === opt.id;
-              const count = rankingMap.get(makeMachineRankingListId(mediaKind, opt.id))?.length ?? 0;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setEra(opt.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
-                    active
-                      ? 'border-brass bg-brass/15 text-brass'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
-                  }`}
-                >
-                  <span>{opt.shortLabel}</span>
-                  <span
-                    className={`font-num text-[10.5px] ${
-                      count > 0
-                        ? active
-                          ? 'font-bold text-brass'
-                          : 'font-semibold text-chalk/80'
-                        : 'text-pewter/60'
-                    }`}
-                  >
-                    {count}/5
-                  </span>
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="ranking-era-select"
+              className="shrink-0 text-[12px] font-medium text-pewter"
+            >
+              年代
+            </label>
+            <select
+              id="ranking-era-select"
+              aria-label="年代を選択"
+              value={era}
+              onChange={(e) => setEra(e.target.value as RankingEraKey)}
+              className="h-9 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 text-[13px] font-semibold text-chalk focus:border-brass focus:outline-none"
+            >
+              {ERA_OPTIONS.map((opt) => {
+                const count =
+                  rankingMap.get(makeMachineRankingListId(mediaKind, opt.id))?.length ?? 0;
+                return (
+                  <option key={opt.id} value={opt.id}>
+                    {opt.label}（{count}/{MACHINE_RANKING_MAX_ITEMS}）
+                  </option>
+                );
+              })}
+            </select>
           </div>
         </div>
       </div>

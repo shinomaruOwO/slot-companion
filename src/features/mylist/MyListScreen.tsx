@@ -20,7 +20,6 @@ import {
   CATALOG_SUBCATEGORY_OPTIONS,
   fetchMachineCatalog,
   getCatalogCategoryGroup,
-  getCatalogCategoryLabel,
   normalizeMachineCategory,
   planCatalogSync,
   type CatalogMachineCategory,
@@ -111,7 +110,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
       const totalUpdates = plan.autoUpdate.length + plan.needsConfirm.length;
 
       if (totalUpdates === 0) {
-        onNotify('登録済みの機種はすべて最新の共通カタログと一致しています');
+        onNotify('登録済みの機種はすべて最新の共有カタログと一致しています');
         return;
       }
 
@@ -119,14 +118,14 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         const count = await applyCatalogSyncToMachines(
           plan.autoUpdate.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
         );
-        onNotify(`${count}件の機種を最新の共通カタログに反映しました`);
+        onNotify(`${count}件の機種を最新の共有カタログに反映しました`);
         return;
       }
 
       setSyncConfirmPlan(plan);
     } catch (err) {
       onNotify(
-        err instanceof Error ? err.message : '共通カタログの読み込みに失敗しました',
+        err instanceof Error ? err.message : '共有カタログの読み込みに失敗しました',
         'error'
       );
     } finally {
@@ -145,9 +144,9 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         selected.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
       );
       setSyncConfirmPlan(null);
-      onNotify(`${count}件の機種を最新の共通カタログに反映しました`);
+      onNotify(`${count}件の機種を最新の共有カタログに反映しました`);
     } catch {
-      onNotify('共通カタログの反映に失敗しました', 'error');
+      onNotify('共有カタログの反映に失敗しました', 'error');
     } finally {
       setApplyingSyncConfirm(false);
     }
@@ -294,6 +293,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         registeredMachines={machines}
         onBack={closeSubPage}
         onEditFromCatalog={handleEditFromCatalog}
+        onCatalogLoaded={setCatalogEntries}
         onNotify={onNotify}
       />
     );
@@ -535,57 +535,27 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   </span>
                 </button>
 
-                {machines.length > 0 && (
+                {machines.length > 0 && pendingCatalogUpdateCount > 0 && (
                   <button
                     type="button"
                     disabled={catalogSyncing}
                     onClick={() => void handleOneTapCatalogSync()}
-                    className={`flex w-full items-center justify-between gap-3 rounded-[8px] border px-3.5 py-2.5 text-left transition-colors disabled:opacity-60 ${
-                      pendingCatalogUpdateCount > 0
-                        ? 'border-jade/45 bg-jade/10 active:bg-jade/20'
-                        : 'border-hairline bg-obsidian active:bg-panel-raised'
-                    }`}
+                    className="flex w-full items-center justify-between gap-2 rounded-[8px] border border-jade/45 bg-jade/10 px-3 py-2 text-left transition-colors active:bg-jade/20 disabled:opacity-60"
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 items-center gap-2">
                       {catalogSyncing ? (
-                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brass" />
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-jade" />
                       ) : (
-                        <RefreshCw
-                          className={`h-4 w-4 shrink-0 ${
-                            pendingCatalogUpdateCount > 0 ? 'text-jade' : 'text-pewter'
-                          }`}
-                        />
+                        <RefreshCw className="h-3.5 w-3.5 shrink-0 text-jade" />
                       )}
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-[13px] font-semibold text-chalk">
-                            共通カタログの最新内容を反映
-                          </span>
-                          {pendingCatalogUpdateCount > 0 && (
-                            <span className="shrink-0 rounded-[4px] border border-jade/45 bg-jade/15 px-1.5 py-0.5 font-num text-[10px] font-semibold text-jade">
-                              更新あり {pendingCatalogUpdateCount}件
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-pewter">
-                          {catalogSyncing
-                            ? '最新の共通カタログを取得しています…'
-                            : pendingCatalogUpdateCount > 0
-                              ? previewSyncPlan && previewSyncPlan.needsConfirm.length > 0
-                                ? `変更済み ${previewSyncPlan.needsConfirm.length}件は上書き前に確認できます`
-                                : '未編集の機種をワンタップで最新カタログへ反映します'
-                              : 'カタログ更新後にワンタップで登録済み機種へ反映'}
-                        </p>
-                      </div>
+                      <span className="truncate text-[12px] font-semibold text-chalk">
+                        {catalogSyncing
+                          ? '最新の共有カタログを確認中…'
+                          : `共有カタログに更新あり（${pendingCatalogUpdateCount}件）`}
+                      </span>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-[6px] px-2.5 py-1 text-[11.5px] font-semibold ${
-                        pendingCatalogUpdateCount > 0
-                          ? 'bg-jade text-obsidian'
-                          : 'border border-hairline bg-panel text-chalk'
-                      }`}
-                    >
-                      {catalogSyncing ? '確認中' : pendingCatalogUpdateCount > 0 ? '反映' : '同期'}
+                    <span className="shrink-0 rounded-[5px] bg-jade px-2.5 py-0.5 text-[11px] font-semibold text-obsidian">
+                      {catalogSyncing ? '確認中' : '反映'}
                     </span>
                   </button>
                 )}
@@ -683,94 +653,62 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   このカテゴリーに登録済みの機種はありません
                 </div>
               ) : (
-                <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:border-b-0">
-                  {filteredMachines.map((machine, idx) => {
-                    const defCount = machine.counterDefs?.length ?? 0;
-                    return (
-                      <li
-                        key={machine.id}
-                        className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                <ul className="divide-y divide-hairline border-b border-hairline lg:grid lg:grid-cols-2 lg:gap-2.5 lg:divide-y-0 lg:border-b-0">
+                  {filteredMachines.map((machine, idx) => (
+                    <li
+                      key={machine.id}
+                      className="flex items-center bg-obsidian lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openEditMachine(machine)}
+                        className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left hover:bg-panel-raised/60 active:bg-panel"
                       >
-                        <button
-                          type="button"
-                          onClick={() => openEditMachine(machine)}
-                          className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-panel-raised/60 active:bg-panel"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-[15px] font-medium leading-snug text-chalk">
-                                {machine.name}
-                              </span>
-                              {machine.category && (
-                                <span
-                                  className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
-                                    getCatalogCategoryGroup(machine.category) === 'pachinko'
-                                      ? 'border-jade/35 bg-jade/10 text-jade'
-                                      : 'border-hairline bg-panel text-pewter'
-                                  }`}
-                                >
-                                  {getCatalogCategoryLabel(machine.category)}
-                                </span>
-                              )}
-                              {defCount > 0 && (
-                                <span className="shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[11px] font-medium text-brass">
-                                  判別 {defCount}項目
-                                </span>
-                              )}
-                            </div>
-                            {machine.counterDefs && machine.counterDefs.length > 0 ? (
-                              <p className="mt-1 truncate text-[12px] text-pewter">
-                                {machine.counterDefs.map((d) => d.label).join(' / ')}
-                              </p>
-                            ) : machine.memo ? (
-                              <p className="mt-1 truncate text-[12px] text-pewter">{machine.memo}</p>
-                            ) : (
-                              <p className="mt-1 text-[12px] text-pewter/50">判別項目未設定</p>
-                            )}
-                          </div>
-                          {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
-                        </button>
-                        {reorderMode && (
-                          <div className="flex shrink-0 items-center gap-1 pr-3">
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() =>
-                                void handleMovePreset(
-                                  'machines',
-                                  filteredMachines.map((m) => m.id),
-                                  machines.map((m) => m.id),
-                                  idx,
-                                  -1
-                                )
-                              }
-                              aria-label="上へ移動"
-                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                            >
-                              <ArrowUp className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === filteredMachines.length - 1}
-                              onClick={() =>
-                                void handleMovePreset(
-                                  'machines',
-                                  filteredMachines.map((m) => m.id),
-                                  machines.map((m) => m.id),
-                                  idx,
-                                  1
-                                )
-                              }
-                              aria-label="下へ移動"
-                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                            >
-                              <ArrowDown className="h-4 w-4" />
-                            </button>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
+                        <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium text-chalk">
+                          {machine.name}
+                        </span>
+                        {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
+                      </button>
+                      {reorderMode && (
+                        <div className="flex shrink-0 items-center gap-1 pr-3">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() =>
+                              void handleMovePreset(
+                                'machines',
+                                filteredMachines.map((m) => m.id),
+                                machines.map((m) => m.id),
+                                idx,
+                                -1
+                              )
+                            }
+                            aria-label="上へ移動"
+                            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === filteredMachines.length - 1}
+                            onClick={() =>
+                              void handleMovePreset(
+                                'machines',
+                                filteredMachines.map((m) => m.id),
+                                machines.map((m) => m.id),
+                                idx,
+                                1
+                              )
+                            }
+                            aria-label="下へ移動"
+                            className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
                 </ul>
               )}
             </div>

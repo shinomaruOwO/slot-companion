@@ -127,7 +127,7 @@ export function CatalogSyncConfirmSheet({
     <BottomSheet
       open={open}
       onClose={applying ? () => {} : onClose}
-      title="共通カタログの反映確認"
+      title="共有カタログの反映確認"
       subtitle="上書きする機種を選んで反映できます"
       footer={
         <div className="flex items-center gap-2">
