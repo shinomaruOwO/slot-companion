@@ -1,5 +1,11 @@
-import { normalizeSearchKey } from './normalize';
-import type { CounterIconId, CounterRarity, MachineCategory, MachineCounterDef } from './types';
+import { normalizeCompareKey, normalizeSearchKey } from './normalize';
+import type {
+  CounterIconId,
+  CounterRarity,
+  MachineCategory,
+  MachineCounterDef,
+  MachinePreset,
+} from './types';
 
 export type CatalogMachineGroup = 'smart' | 'medal' | 'pachinko';
 
@@ -477,7 +483,9 @@ export async function fetchMachineCatalog(forceReload = false): Promise<MachineC
       ? import.meta.env.BASE_URL
       : '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const url = `${normalizedBase}presets/machines.json`;
+  const url = forceReload
+    ? `${normalizedBase}presets/machines.json?t=${Date.now()}`
+    : `${normalizedBase}presets/machines.json`;
 
   const controller = new AbortController();
   const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -502,4 +510,186 @@ export async function fetchMachineCatalog(forceReload = false): Promise<MachineC
   } finally {
     globalThis.clearTimeout(timer);
   }
+}
+
+export type CatalogDiffKind = 'name' | 'category' | 'memo' | 'counterDefs';
+
+export interface CatalogSyncCandidate {
+  machine: MachinePreset;
+  catalogEntry: CatalogMachineEntry;
+  changes: CatalogDiffKind[];
+  needsConfirmation: boolean;
+  confirmationReason: 'customized' | 'legacy' | null;
+  summaryLabels: string[];
+}
+
+export interface CatalogSyncPlan {
+  autoUpdate: CatalogSyncCandidate[];
+  needsConfirm: CatalogSyncCandidate[];
+  upToDateCount: number;
+  unmatchedCount: number;
+}
+
+function normalizeCounterDefForCompare(d: MachineCounterDef) {
+  const kind = d.kind === 'rate' ? 'rate' : 'count';
+  return {
+    id: (d.id ?? '').trim(),
+    label: (d.label ?? '').trim(),
+    kind,
+    icon: d.icon ?? '',
+    rarity: d.rarity ?? 'normal',
+    combineGroup: (d.combineGroup ?? '').trim(),
+    denomLabel: kind === 'rate' ? (d.denomLabel ?? '').trim() || '試行' : '',
+    numerLabel: kind === 'rate' ? (d.numerLabel ?? '').trim() || '当選' : '',
+    showPerGame: kind === 'count' ? d.showPerGame !== false : false,
+    referenceText: (d.referenceText ?? '').trim(),
+  };
+}
+
+function areCounterDefsEqual(
+  a: readonly MachineCounterDef[] | undefined,
+  b: readonly MachineCounterDef[] | undefined
+): boolean {
+  const listA = a ?? [];
+  const listB = b ?? [];
+  if (listA.length !== listB.length) return false;
+  for (let i = 0; i < listA.length; i += 1) {
+    const na = normalizeCounterDefForCompare(listA[i]);
+    const nb = normalizeCounterDefForCompare(listB[i]);
+    if (
+      na.id !== nb.id ||
+      na.label !== nb.label ||
+      na.kind !== nb.kind ||
+      na.icon !== nb.icon ||
+      na.rarity !== nb.rarity ||
+      na.combineGroup !== nb.combineGroup ||
+      na.denomLabel !== nb.denomLabel ||
+      na.numerLabel !== nb.numerLabel ||
+      na.showPerGame !== nb.showPerGame ||
+      na.referenceText !== nb.referenceText
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * マイリスト機種に対応する共通カタログエントリを検索する
+ * 1) catalogId 一致を最優先
+ * 2) 機種名の正規化キー一致（カタログの正式名または略称）
+ */
+export function findMatchingCatalogEntry(
+  machine: Pick<MachinePreset, 'catalogId' | 'name'>,
+  catalogMachines: readonly CatalogMachineEntry[]
+): CatalogMachineEntry | null {
+  if (machine.catalogId) {
+    const byId = catalogMachines.find((c) => c.catalogId === machine.catalogId);
+    if (byId) return byId;
+  }
+  const key = normalizeCompareKey(machine.name);
+  if (!key) return null;
+  const byName = catalogMachines.find((c) => normalizeCompareKey(c.name) === key);
+  if (byName) return byName;
+  const byAlias = catalogMachines.find((c) =>
+    c.aliases.some((alias) => normalizeCompareKey(alias) === key)
+  );
+  return byAlias ?? null;
+}
+
+/**
+ * マイリスト機種と共通カタログエントリの差分を抽出する
+ */
+export function diffMachineWithCatalogEntry(
+  machine: Pick<MachinePreset, 'name' | 'category' | 'memo' | 'counterDefs'>,
+  entry: CatalogMachineEntry
+): { changes: CatalogDiffKind[]; summaryLabels: string[] } {
+  const changes: CatalogDiffKind[] = [];
+  const summaryLabels: string[] = [];
+
+  if (machine.name.trim() !== entry.name.trim()) {
+    changes.push('name');
+    summaryLabels.push('機種名');
+  }
+
+  const prevCat = machine.category ? normalizeMachineCategory(machine.category) : null;
+  const nextCat = normalizeMachineCategory(entry.category);
+  if (prevCat !== nextCat) {
+    changes.push('category');
+    summaryLabels.push('カテゴリー');
+  }
+
+  if ((machine.memo ?? '').trim() !== (entry.memo ?? '').trim()) {
+    changes.push('memo');
+    summaryLabels.push('解析メモ');
+  }
+
+  if (!areCounterDefsEqual(machine.counterDefs, entry.counterDefs)) {
+    changes.push('counterDefs');
+    const prevLen = machine.counterDefs?.length ?? 0;
+    const nextLen = entry.counterDefs.length;
+    if (prevLen !== nextLen) {
+      summaryLabels.push(`判別項目 (${prevLen}→${nextLen}件)`);
+    } else {
+      summaryLabels.push('判別項目');
+    }
+  }
+
+  return { changes, summaryLabels };
+}
+
+/**
+ * マイリスト全機種と共通カタログを比較し、自動反映対象と要確認対象に分類する
+ */
+export function planCatalogSync(
+  machines: readonly MachinePreset[],
+  catalogMachines: readonly CatalogMachineEntry[]
+): CatalogSyncPlan {
+  const autoUpdate: CatalogSyncCandidate[] = [];
+  const needsConfirm: CatalogSyncCandidate[] = [];
+  let upToDateCount = 0;
+  let unmatchedCount = 0;
+
+  for (const machine of machines) {
+    const entry = findMatchingCatalogEntry(machine, catalogMachines);
+    if (!entry) {
+      unmatchedCount += 1;
+      continue;
+    }
+
+    const { changes, summaryLabels } = diffMachineWithCatalogEntry(machine, entry);
+    if (changes.length === 0) {
+      upToDateCount += 1;
+      continue;
+    }
+
+    const needsConfirmation = machine.catalogCustomized !== false;
+    const confirmationReason = needsConfirmation
+      ? machine.catalogCustomized === true
+        ? 'customized'
+        : 'legacy'
+      : null;
+
+    const candidate: CatalogSyncCandidate = {
+      machine,
+      catalogEntry: entry,
+      changes,
+      needsConfirmation,
+      confirmationReason,
+      summaryLabels,
+    };
+
+    if (needsConfirmation) {
+      needsConfirm.push(candidate);
+    } else {
+      autoUpdate.push(candidate);
+    }
+  }
+
+  return {
+    autoUpdate,
+    needsConfirm,
+    upToDateCount,
+    unmatchedCount,
+  };
 }

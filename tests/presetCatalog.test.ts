@@ -3,18 +3,22 @@ import { join } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  diffMachineWithCatalogEntry,
   extractCatalogMakers,
   filterCatalogMachines,
+  findMatchingCatalogEntry,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
   isRecentNewMachine,
   normalizeMachineCategory,
+  planCatalogSync,
   validateMachineCatalog,
   type CanonicalMachineCategory,
+  type CatalogMachineEntry,
 } from '../src/db/presetCatalog';
 import { normalizeBackupPayload, normalizeSearchKey, sortPresetsByOrder } from '../src/db/normalize';
 import { buildMachineInfoUrl, getMachineInfoSiteLabel } from '../src/db/uiPrefs';
-import type { BackupPayload } from '../src/db/types';
+import type { BackupPayload, MachinePreset } from '../src/db/types';
 
 const catalogPath = join(process.cwd(), 'public', 'presets', 'machines.json');
 const rawCatalog = JSON.parse(readFileSync(catalogPath, 'utf-8')) as unknown;
@@ -285,4 +289,167 @@ test('buildMachineInfoUrl がちょんぼりすた・Google検索のURLを正し
   );
   assert.equal(buildMachineInfoUrl('   ', 'chonborista'), 'https://chonborista.com/');
   assert.equal(buildMachineInfoUrl('', 'google'), 'https://www.google.com/');
+});
+
+test('planCatalogSync が未編集・独自編集済み・旧データ・最新済み・未登録を正しく分類すること', () => {
+  const catalogEntries: CatalogMachineEntry[] = [
+    {
+      catalogId: 'cat-a',
+      category: 'smart-at',
+      name: 'スマスロ 機種A',
+      aliases: ['機種A略称'],
+      memo: '最新メモA',
+      counterDefs: [
+        {
+          id: 'def-a1',
+          label: '弱チェリー',
+          kind: 'count',
+          icon: 'cherry',
+          rarity: 'normal',
+          showPerGame: true,
+          referenceText: '最新解析値',
+        },
+        {
+          id: 'def-a2',
+          label: 'スイカ → CZ',
+          kind: 'rate',
+          icon: 'watermelon',
+          rarity: 'normal',
+          denomLabel: 'スイカ',
+          numerLabel: '当選',
+          referenceText: '設定6: 30%',
+        },
+      ],
+    },
+    {
+      catalogId: 'cat-b',
+      category: 'juggler',
+      name: '機種B',
+      aliases: [],
+      memo: '最新メモB',
+      counterDefs: [
+        {
+          id: 'def-b1',
+          label: 'ブドウ',
+          kind: 'count',
+          icon: 'grape',
+          rarity: 'normal',
+          showPerGame: true,
+          referenceText: '1/5.7',
+        },
+      ],
+    },
+    {
+      catalogId: 'cat-c',
+      category: 'smart-bt',
+      name: '機種C',
+      aliases: [],
+      memo: '最新メモC',
+      counterDefs: [],
+    },
+    {
+      catalogId: 'cat-d',
+      category: 'medal-normal',
+      name: '機種D',
+      aliases: [],
+      memo: '最新メモD',
+      counterDefs: [],
+    },
+  ];
+
+  const myMachines: MachinePreset[] = [
+    // 1. 未編集（catalogCustomized: false）かつ差分あり -> autoUpdate
+    {
+      id: 'm-auto',
+      catalogId: 'cat-a',
+      name: 'スマスロ 機種A',
+      category: 'smart-at',
+      memo: '旧メモA',
+      counterDefs: [
+        {
+          id: 'def-a1',
+          label: '弱チェリー',
+          kind: 'count',
+          icon: 'cherry',
+          rarity: 'normal',
+          showPerGame: true,
+          referenceText: '旧解析値',
+        },
+      ],
+      catalogCustomized: false,
+      createdAt: 1000,
+      updatedAt: 1000,
+    },
+    // 2. 独自編集済み（catalogCustomized: true）かつ差分あり -> needsConfirm (customized)
+    {
+      id: 'm-custom',
+      catalogId: 'cat-b',
+      name: '機種B',
+      category: 'juggler',
+      memo: '自分用メモB',
+      counterDefs: catalogEntries[1].counterDefs,
+      catalogCustomized: true,
+      createdAt: 1000,
+      updatedAt: 1000,
+    },
+    // 3. 旧データ（catalogCustomized: undefined）かつ略称マッチで差分あり -> needsConfirm (legacy)
+    {
+      id: 'm-legacy',
+      name: '機種A略称',
+      category: 'smart-slot',
+      memo: '旧データメモ',
+      counterDefs: [],
+      createdAt: 1000,
+      updatedAt: 1000,
+    },
+    // 4. すでに最新と完全一致 -> upToDateCount
+    {
+      id: 'm-uptodate',
+      catalogId: 'cat-c',
+      name: '機種C',
+      category: 'smart-bt',
+      memo: '最新メモC',
+      counterDefs: [],
+      catalogCustomized: false,
+      createdAt: 1000,
+      updatedAt: 1000,
+    },
+    // 5. カタログに存在しない独自登録機種 -> unmatchedCount
+    {
+      id: 'm-original',
+      name: '完全オリジナル機種',
+      category: 'smart-at',
+      memo: '',
+      counterDefs: [],
+      createdAt: 1000,
+      updatedAt: 1000,
+    },
+  ];
+
+  // 略称マッチの単体確認
+  assert.equal(findMatchingCatalogEntry(myMachines[2], catalogEntries)?.catalogId, 'cat-a');
+
+  // 差分サマリーの単体確認
+  const diffAuto = diffMachineWithCatalogEntry(myMachines[0], catalogEntries[0]);
+  assert.deepEqual(diffAuto.changes, ['memo', 'counterDefs']);
+  assert.deepEqual(diffAuto.summaryLabels, ['解析メモ', '判別項目 (1→2件)']);
+
+  // 全体の同期計画
+  const plan = planCatalogSync(myMachines, catalogEntries);
+  assert.equal(plan.autoUpdate.length, 1);
+  assert.equal(plan.autoUpdate[0].machine.id, 'm-auto');
+  assert.equal(plan.autoUpdate[0].needsConfirmation, false);
+  assert.equal(plan.autoUpdate[0].confirmationReason, null);
+
+  assert.equal(plan.needsConfirm.length, 2);
+  const customItem = plan.needsConfirm.find((c) => c.machine.id === 'm-custom');
+  const legacyItem = plan.needsConfirm.find((c) => c.machine.id === 'm-legacy');
+  assert.equal(customItem?.confirmationReason, 'customized');
+  assert.deepEqual(customItem?.changes, ['memo']);
+  assert.equal(legacyItem?.confirmationReason, 'legacy');
+  assert.ok(legacyItem?.changes.includes('name'));
+  assert.ok(legacyItem?.changes.includes('memo'));
+
+  assert.equal(plan.upToDateCount, 1);
+  assert.equal(plan.unmatchedCount, 1);
 });

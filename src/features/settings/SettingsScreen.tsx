@@ -24,6 +24,7 @@ import {
   type ThemePref,
 } from '../../db/uiPrefs';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
+import { updateAndReloadApp } from '../../pwa/updater';
 import { CloudSyncSubPage } from './CloudSyncSubPage';
 import { BackupSubPage } from './BackupSubPage';
 import { DisplayPwaSubPage } from './DisplayPwaSubPage';
@@ -47,6 +48,7 @@ export function SettingsScreen({
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
   const [syncConfig, setSyncConfig] = useState(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
+  const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
   const [machineInfoSite, setMachineInfoSiteState] = useState<MachineInfoSite>(() =>
     getMachineInfoSite()
@@ -70,6 +72,15 @@ export function SettingsScreen({
       }
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const handleQuickUpdateApp = async () => {
+    setUpdatingApp(true);
+    const res = await updateAndReloadApp();
+    if (!res.ok) {
+      setUpdatingApp(false);
+      onNotify(res.error ?? '更新に失敗しました', 'error');
     }
   };
 
@@ -297,16 +308,16 @@ export function SettingsScreen({
           <section className="space-y-2">
             <h2 className="px-0.5 text-[12px] font-medium text-pewter">アプリ設定</h2>
             <div className="overflow-hidden rounded-[10px] border border-hairline bg-panel divide-y divide-hairline">
-              <button
-                type="button"
-                onClick={() => openSubPage('display')}
-                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-obsidian text-brass border border-hairline">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+                <button
+                  type="button"
+                  onClick={() => openSubPage('display')}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-80"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-brass">
                     <Smartphone className="h-4.5 w-4.5" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[14px] font-semibold text-chalk">
                         表示・アプリ更新
@@ -321,9 +332,29 @@ export function SettingsScreen({
                       最新版への更新・iOS上部余白の調整
                     </div>
                   </div>
+                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={updatingApp}
+                    onClick={() => void handleQuickUpdateApp()}
+                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3 w-3 text-brass ${updatingApp ? 'animate-spin' : ''}`}
+                    />
+                    <span>{updatingApp ? '更新中' : '更新'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openSubPage('display')}
+                    aria-label="表示・アプリ更新を開く"
+                    className="flex h-8 w-7 items-center justify-center text-pewter"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
-              </button>
+              </div>
 
               <button
                 type="button"

@@ -505,6 +505,9 @@ export function normalizeBackupPayload(
     const mergedCategory = sorted.find((item) => Boolean(item.category))?.category;
     const mergedMachineSortOrder =
       sorted.find((item) => typeof item.sortOrder === 'number')?.sortOrder;
+    const mergedCatalogCustomized = sorted.some((item) => item.catalogCustomized === true)
+      ? true
+      : sorted.find((item) => item.catalogCustomized !== undefined)?.catalogCustomized;
     const candidateMachine: MachinePreset = {
       id: targetId,
       ...(mergedCatalogId ? { catalogId: mergedCatalogId } : {}),
@@ -513,6 +516,9 @@ export function normalizeBackupPayload(
       memo: mergedMemo,
       counterDefs: mergedDefs,
       ...(mergedMachineSortOrder !== undefined ? { sortOrder: mergedMachineSortOrder } : {}),
+      ...(mergedCatalogCustomized !== undefined
+        ? { catalogCustomized: mergedCatalogCustomized }
+        : {}),
       createdAt: earliestCreatedAt,
       updatedAt: maxUpdatedAt,
     };
@@ -525,6 +531,7 @@ export function normalizeBackupPayload(
       existingTargetRecord.category === candidateMachine.category &&
       existingTargetRecord.memo === candidateMachine.memo &&
       existingTargetRecord.sortOrder === candidateMachine.sortOrder &&
+      existingTargetRecord.catalogCustomized === candidateMachine.catalogCustomized &&
       shallowStableEqual(existingTargetRecord.counterDefs ?? [], candidateMachine.counterDefs ?? []);
 
     if (!isSameAsExisting) {

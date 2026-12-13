@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Loader2, Pencil, Plus, Search } from 'lucide-react';
 import { createId } from '../../db/database';
-import { createMachinePreset } from '../../db/repositories';
+import { applyCatalogSyncToMachines, createMachinePreset } from '../../db/repositories';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { MachinePreset } from '../../db/types';
 import {
@@ -14,13 +14,17 @@ import {
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
   isRecentNewMachine,
+  planCatalogSync,
   type CatalogEraFilter,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
   type CatalogMachineGroup,
+  type CatalogSyncCandidate,
+  type CatalogSyncPlan,
 } from '../../db/presetCatalog';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
+import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 
 interface MachineCatalogSubPageProps {
   registeredMachines: MachinePreset[];
@@ -45,6 +49,8 @@ export function MachineCatalogSubPage({
   const [catalogEra, setCatalogEra] = useState<CatalogEraFilter>('all');
   const [catalogMaker, setCatalogMaker] = useState<string>('all');
   const [catalogAddingId, setCatalogAddingId] = useState<string | null>(null);
+  const [confirmPlan, setConfirmPlan] = useState<CatalogSyncPlan | null>(null);
+  const [applyingConfirm, setApplyingConfirm] = useState(false);
 
   const loadCatalog = async (forceReload = false) => {
     setCatalogLoading(true);
@@ -111,6 +117,27 @@ export function MachineCatalogSubPage({
   const handleQuickAdd = async (entry: CatalogMachineEntry) => {
     setCatalogAddingId(entry.catalogId);
     try {
+      const existing = registeredMachines.find(
+        (m) =>
+          (entry.catalogId && m.catalogId === entry.catalogId) ||
+          normalizeCompareKey(m.name) === normalizeCompareKey(entry.name)
+      );
+
+      if (existing) {
+        const plan = planCatalogSync([existing], [entry]);
+        if (plan.autoUpdate.length === 0 && plan.needsConfirm.length === 0) {
+          onNotify(`「${entry.name}」はすでに最新の内容です`);
+          return;
+        }
+        if (plan.needsConfirm.length > 0) {
+          setConfirmPlan(plan);
+          return;
+        }
+        await applyCatalogSyncToMachines([{ machineId: existing.id, entry }]);
+        onNotify(`「${entry.name}」を最新カタログの内容に更新しました`);
+        return;
+      }
+
       const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
       await createMachinePreset({
         catalogId: entry.catalogId,
@@ -118,12 +145,36 @@ export function MachineCatalogSubPage({
         category: entry.category,
         memo: entry.memo,
         counterDefs: defs,
+        catalogCustomized: false,
       });
       onNotify(`「${entry.name}」を追加しました（判別 ${defs.length}項目）`);
     } catch {
-      onNotify('機種の追加に失敗しました', 'error');
+      onNotify('機種の追加・更新に失敗しました', 'error');
     } finally {
       setCatalogAddingId(null);
+    }
+  };
+
+  const handleApplyConfirm = async (selected: CatalogSyncCandidate[]) => {
+    if (selected.length === 0) {
+      setConfirmPlan(null);
+      return;
+    }
+    setApplyingConfirm(true);
+    try {
+      const count = await applyCatalogSyncToMachines(
+        selected.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
+      );
+      setConfirmPlan(null);
+      onNotify(
+        count === 1
+          ? `「${selected[0].catalogEntry.name}」を最新カタログの内容に更新しました`
+          : `${count}件の機種を最新カタログの内容に更新しました`
+      );
+    } catch {
+      onNotify('最新カタログの反映に失敗しました', 'error');
+    } finally {
+      setApplyingConfirm(false);
     }
   };
 
@@ -418,6 +469,14 @@ export function MachineCatalogSubPage({
           )}
         </div>
       </div>
+
+      <CatalogSyncConfirmSheet
+        open={confirmPlan !== null}
+        plan={confirmPlan}
+        applying={applyingConfirm}
+        onClose={() => setConfirmPlan(null)}
+        onApply={handleApplyConfirm}
+      />
     </div>
   );
 }

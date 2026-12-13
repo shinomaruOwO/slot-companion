@@ -80,6 +80,13 @@ export interface MachinePreset {
   memo: string;
   counterDefs?: MachineCounterDef[];
   sortOrder?: number;
+  /**
+   * 共有カタログから取り込んだ後にユーザーが手動編集したか
+   * - false: 未編集（ワンボタン同期でそのまま自動反映）
+   * - true: 独自編集済み（同期時に上書き確認を表示）
+   * - undefined: 旧データ（初回同期時に確認を表示し、同期後は false へ）
+   */
+  catalogCustomized?: boolean;
   createdAt: number;
   updatedAt: number;
 }

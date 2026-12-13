@@ -1,27 +1,33 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
   BookOpen,
+  Loader2,
   Pencil,
   Plus,
+  RefreshCw,
   Trophy,
 } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { reorderPresets } from '../../db/repositories';
+import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
   CATALOG_GROUP_OPTIONS,
   CATALOG_SUBCATEGORY_OPTIONS,
+  fetchMachineCatalog,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
   normalizeMachineCategory,
+  planCatalogSync,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
   type CatalogMachineGroup,
+  type CatalogSyncCandidate,
+  type CatalogSyncPlan,
 } from '../../db/presetCatalog';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { SubPageHeader } from '../../components/SubPageHeader';
@@ -30,6 +36,7 @@ import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import { MachineCatalogSubPage } from './MachineCatalogSubPage';
 import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSubPage';
+import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 
 type MyListTab = 'halls' | 'machines' | 'members';
 const MYLIST_SUB_PAGES = ['ranking', 'catalog', 'machine-edit'] as const;
@@ -64,6 +71,87 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
 
   // 機種エディタサブ画面ドラフト
   const [machineEditorDraft, setMachineEditorDraft] = useState<MachineEditorDraft | null>(null);
+
+  // 共通カタログ同期状態
+  const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(null);
+  const [catalogSyncing, setCatalogSyncing] = useState(false);
+  const [syncConfirmPlan, setSyncConfirmPlan] = useState<CatalogSyncPlan | null>(null);
+  const [applyingSyncConfirm, setApplyingSyncConfirm] = useState(false);
+
+  useEffect(() => {
+    if (tab !== 'machines' || catalogEntries !== null) return;
+    let cancelled = false;
+    void fetchMachineCatalog(false)
+      .then((payload) => {
+        if (!cancelled) setCatalogEntries(payload.machines);
+      })
+      .catch(() => {
+        // バックグラウンド確認の失敗は無視（手動ボタン押下時にエラー表示）
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, catalogEntries]);
+
+  const previewSyncPlan = useMemo(
+    () => (catalogEntries ? planCatalogSync(machines, catalogEntries) : null),
+    [machines, catalogEntries]
+  );
+  const pendingCatalogUpdateCount = previewSyncPlan
+    ? previewSyncPlan.autoUpdate.length + previewSyncPlan.needsConfirm.length
+    : 0;
+
+  const handleOneTapCatalogSync = async () => {
+    if (catalogSyncing) return;
+    setCatalogSyncing(true);
+    try {
+      const payload = await fetchMachineCatalog(true);
+      setCatalogEntries(payload.machines);
+      const plan = planCatalogSync(machines, payload.machines);
+      const totalUpdates = plan.autoUpdate.length + plan.needsConfirm.length;
+
+      if (totalUpdates === 0) {
+        onNotify('登録済みの機種はすべて最新の共通カタログと一致しています');
+        return;
+      }
+
+      if (plan.needsConfirm.length === 0) {
+        const count = await applyCatalogSyncToMachines(
+          plan.autoUpdate.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
+        );
+        onNotify(`${count}件の機種を最新の共通カタログに反映しました`);
+        return;
+      }
+
+      setSyncConfirmPlan(plan);
+    } catch (err) {
+      onNotify(
+        err instanceof Error ? err.message : '共通カタログの読み込みに失敗しました',
+        'error'
+      );
+    } finally {
+      setCatalogSyncing(false);
+    }
+  };
+
+  const handleApplySyncConfirm = async (selected: CatalogSyncCandidate[]) => {
+    if (selected.length === 0) {
+      setSyncConfirmPlan(null);
+      return;
+    }
+    setApplyingSyncConfirm(true);
+    try {
+      const count = await applyCatalogSyncToMachines(
+        selected.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
+      );
+      setSyncConfirmPlan(null);
+      onNotify(`${count}件の機種を最新の共通カタログに反映しました`);
+    } catch {
+      onNotify('共通カタログの反映に失敗しました', 'error');
+    } finally {
+      setApplyingSyncConfirm(false);
+    }
+  };
 
   const openCreateHall = () => {
     setEditingHall(null);
@@ -448,6 +536,61 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 </button>
 
                 {machines.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={catalogSyncing}
+                    onClick={() => void handleOneTapCatalogSync()}
+                    className={`flex w-full items-center justify-between gap-3 rounded-[8px] border px-3.5 py-2.5 text-left transition-colors disabled:opacity-60 ${
+                      pendingCatalogUpdateCount > 0
+                        ? 'border-jade/45 bg-jade/10 active:bg-jade/20'
+                        : 'border-hairline bg-obsidian active:bg-panel-raised'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      {catalogSyncing ? (
+                        <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brass" />
+                      ) : (
+                        <RefreshCw
+                          className={`h-4 w-4 shrink-0 ${
+                            pendingCatalogUpdateCount > 0 ? 'text-jade' : 'text-pewter'
+                          }`}
+                        />
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-[13px] font-semibold text-chalk">
+                            共通カタログの最新内容を反映
+                          </span>
+                          {pendingCatalogUpdateCount > 0 && (
+                            <span className="shrink-0 rounded-[4px] border border-jade/45 bg-jade/15 px-1.5 py-0.5 font-num text-[10px] font-semibold text-jade">
+                              更新あり {pendingCatalogUpdateCount}件
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-0.5 truncate text-[11px] text-pewter">
+                          {catalogSyncing
+                            ? '最新の共通カタログを取得しています…'
+                            : pendingCatalogUpdateCount > 0
+                              ? previewSyncPlan && previewSyncPlan.needsConfirm.length > 0
+                                ? `変更済み ${previewSyncPlan.needsConfirm.length}件は上書き前に確認できます`
+                                : '未編集の機種をワンタップで最新カタログへ反映します'
+                              : 'カタログ更新後にワンタップで登録済み機種へ反映'}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-[6px] px-2.5 py-1 text-[11.5px] font-semibold ${
+                        pendingCatalogUpdateCount > 0
+                          ? 'bg-jade text-obsidian'
+                          : 'border border-hairline bg-panel text-chalk'
+                      }`}
+                    >
+                      {catalogSyncing ? '確認中' : pendingCatalogUpdateCount > 0 ? '反映' : '同期'}
+                    </span>
+                  </button>
+                )}
+
+                {machines.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
                       {CATALOG_GROUP_OPTIONS.map((opt) => {
@@ -727,6 +870,14 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         existingMembers={members}
         onClose={() => setMemberSheetOpen(false)}
         onNotify={onNotify}
+      />
+
+      <CatalogSyncConfirmSheet
+        open={syncConfirmPlan !== null}
+        plan={syncConfirmPlan}
+        applying={applyingSyncConfirm}
+        onClose={() => setSyncConfirmPlan(null)}
+        onApply={handleApplySyncConfirm}
       />
     </div>
   );

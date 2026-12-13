@@ -6,6 +6,7 @@ import {
 } from '../normalize';
 import { clearTombstone, recordTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSync';
+import type { CatalogMachineEntry } from '../presetCatalog';
 import type { MachineCategory, MachineCounterDef, MachinePreset } from '../types';
 
 export async function createMachinePreset(input: {
@@ -14,6 +15,7 @@ export async function createMachinePreset(input: {
   category?: MachineCategory;
   memo?: string;
   counterDefs?: MachineCounterDef[];
+  catalogCustomized?: boolean;
 }): Promise<MachinePreset> {
   const now = Date.now();
   const canonicalName = canonicalizeMachineName(input.name) || input.name.trim();
@@ -32,6 +34,10 @@ export async function createMachinePreset(input: {
       const mergedDefs = mergeCounterDefLists(matched.counterDefs ?? [], input.counterDefs ?? []);
       const nextCatalogId = input.catalogId ?? matched.catalogId;
       const nextCategory = input.category ?? matched.category;
+      const nextCustomized =
+        input.catalogCustomized !== undefined
+          ? input.catalogCustomized
+          : matched.catalogCustomized;
       const updated: MachinePreset = {
         ...matched,
         ...(nextCatalogId ? { catalogId: nextCatalogId } : {}),
@@ -39,6 +45,7 @@ export async function createMachinePreset(input: {
         ...(nextCategory ? { category: nextCategory } : {}),
         memo: (input.memo ?? '').trim() || matched.memo,
         counterDefs: mergedDefs,
+        ...(nextCustomized !== undefined ? { catalogCustomized: nextCustomized } : {}),
         updatedAt: now,
       };
       await db.machines.put(updated);
@@ -69,6 +76,9 @@ export async function createMachinePreset(input: {
       ...(input.category ? { category: input.category } : {}),
       memo: (input.memo ?? '').trim(),
       counterDefs: initialDefs,
+      ...(input.catalogCustomized !== undefined
+        ? { catalogCustomized: input.catalogCustomized }
+        : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -103,6 +113,7 @@ export async function updateMachinePreset(
     category?: MachineCategory | null;
     memo?: string;
     counterDefs?: MachineCounterDef[];
+    catalogCustomized?: boolean;
   }
 ): Promise<void> {
   const now = Date.now();
@@ -133,6 +144,10 @@ export async function updateMachinePreset(
       );
       const mergedCatalogId = prev?.catalogId ?? otherSameName.catalogId;
       const mergedCat = resolvedCategory ?? otherSameName.category;
+      const resolvedCustomized =
+        input.catalogCustomized !== undefined
+          ? input.catalogCustomized
+          : prev?.catalogCustomized ?? otherSameName.catalogCustomized;
       targetMachine = {
         ...otherSameName,
         ...(mergedCatalogId ? { catalogId: mergedCatalogId } : {}),
@@ -140,12 +155,17 @@ export async function updateMachinePreset(
         ...(mergedCat ? { category: mergedCat } : {}),
         memo: (input.memo ?? '').trim() || otherSameName.memo,
         counterDefs: mergedDefs,
+        ...(resolvedCustomized !== undefined ? { catalogCustomized: resolvedCustomized } : {}),
         updatedAt: now,
       };
       await db.machines.put(targetMachine);
       await db.machines.delete(id);
       deletedDup = { id, updatedAt: prev?.updatedAt ?? 0 };
     } else {
+      const resolvedCustomized =
+        input.catalogCustomized !== undefined
+          ? input.catalogCustomized
+          : prev?.catalogCustomized;
       targetMachine = {
         id,
         ...(prev?.catalogId ? { catalogId: prev.catalogId } : {}),
@@ -154,6 +174,7 @@ export async function updateMachinePreset(
         memo: (input.memo ?? '').trim(),
         counterDefs: input.counterDefs !== undefined ? input.counterDefs : prev?.counterDefs,
         ...(prev?.sortOrder !== undefined ? { sortOrder: prev.sortOrder } : {}),
+        ...(resolvedCustomized !== undefined ? { catalogCustomized: resolvedCustomized } : {}),
         createdAt: prev?.createdAt ?? now,
         updatedAt: now,
       };
@@ -318,4 +339,136 @@ export async function renameMachineAcrossSessions(
   }
   if (count > 0 || removedDup) scheduleAutoRepoSync();
   return count;
+}
+
+/**
+ * 指定したマイリスト機種を最新の共通カタログ内容で上書き同期し、
+ * 機種名・カテゴリーが変わった場合は紐づく実戦記録・ランキングも連動更新する。
+ */
+export async function applyCatalogSyncToMachines(
+  targets: readonly { machineId: string; entry: CatalogMachineEntry }[]
+): Promise<number> {
+  if (targets.length === 0) return 0;
+
+  const now = Date.now();
+  let updatedCount = 0;
+
+  await db.transaction('rw', [db.machines, db.sessions, db.machineRankings], async () => {
+    const updatedMap = new Map<
+      string,
+      { machine: MachinePreset; oldCompareKey: string; newCompareKey: string }
+    >();
+
+    for (const { machineId, entry } of targets) {
+      const prev = await db.machines.get(machineId);
+      if (!prev) continue;
+
+      const canonicalName = canonicalizeMachineName(entry.name) || entry.name.trim();
+      const oldCompareKey = normalizeCompareKey(canonicalizeMachineName(prev.name));
+      const newCompareKey = normalizeCompareKey(canonicalName);
+
+      const nextMachine: MachinePreset = {
+        ...prev,
+        catalogId: entry.catalogId,
+        name: canonicalName,
+        category: entry.category,
+        memo: entry.memo.trim(),
+        counterDefs: entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() })),
+        catalogCustomized: false,
+        updatedAt: now,
+      };
+
+      await db.machines.put(nextMachine);
+      updatedMap.set(machineId, { machine: nextMachine, oldCompareKey, newCompareKey });
+      updatedCount += 1;
+    }
+
+    if (updatedMap.size === 0) return;
+
+    const [sessions, rankings] = await Promise.all([
+      db.sessions.toArray(),
+      db.machineRankings.toArray(),
+    ]);
+
+    const updatedSessions = [];
+    for (const s of sessions) {
+      const sKey = normalizeCompareKey(canonicalizeMachineName(s.machineName));
+      let matched: MachinePreset | null = null;
+      if (s.machineId && updatedMap.has(s.machineId)) {
+        matched = updatedMap.get(s.machineId)!.machine;
+      } else if (sKey) {
+        for (const info of updatedMap.values()) {
+          if (sKey === info.oldCompareKey || sKey === info.newCompareKey) {
+            matched = info.machine;
+            break;
+          }
+        }
+      }
+      if (!matched) continue;
+
+      const needsSessionUpdate =
+        s.machineId !== matched.id ||
+        s.machineName !== matched.name ||
+        s.machineCategory !== matched.category;
+      if (needsSessionUpdate) {
+        updatedSessions.push({
+          ...s,
+          machineId: matched.id,
+          machineName: matched.name,
+          ...(matched.category ? { machineCategory: matched.category } : {}),
+          updatedAt: s.status === 'active' ? s.updatedAt : now,
+        });
+      }
+    }
+    if (updatedSessions.length > 0) {
+      await db.sessions.bulkPut(updatedSessions);
+    }
+
+    const updatedRankings = [];
+    for (const rk of rankings) {
+      let changed = false;
+      const nextItems = rk.items.map((item) => {
+        const iKey = normalizeCompareKey(canonicalizeMachineName(item.machineName));
+        let matched: MachinePreset | null = null;
+        if (item.machineId && updatedMap.has(item.machineId)) {
+          matched = updatedMap.get(item.machineId)!.machine;
+        } else if (iKey) {
+          for (const info of updatedMap.values()) {
+            if (iKey === info.oldCompareKey || iKey === info.newCompareKey) {
+              matched = info.machine;
+              break;
+            }
+          }
+        }
+        if (!matched) return item;
+        if (
+          item.machineId === matched.id &&
+          item.machineName === matched.name &&
+          item.category === matched.category &&
+          item.catalogId === matched.catalogId
+        ) {
+          return item;
+        }
+        changed = true;
+        return {
+          ...item,
+          catalogId: matched.catalogId,
+          machineId: matched.id,
+          machineName: matched.name,
+          category: matched.category,
+        };
+      });
+      if (changed) {
+        updatedRankings.push({ ...rk, items: nextItems, updatedAt: now });
+      }
+    }
+    if (updatedRankings.length > 0) {
+      await db.machineRankings.bulkPut(updatedRankings);
+    }
+  });
+
+  if (updatedCount > 0) {
+    scheduleAutoRepoSync();
+  }
+  return updatedCount;
 }

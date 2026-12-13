@@ -188,6 +188,7 @@ export function MachineEditorSubPage({
           category: machineCategory || null,
           memo: machineMemo,
           counterDefs: cleanedDefs,
+          catalogCustomized: true,
         });
         onNotify('機種を更新しました');
       } else {
@@ -197,6 +198,7 @@ export function MachineEditorSubPage({
           category: machineCategory || undefined,
           memo: machineMemo,
           counterDefs: cleanedDefs,
+          catalogCustomized: true,
         });
         onNotify('マイリストに機種を追加しました');
       }
