@@ -1,5 +1,34 @@
 [
   {
+    "catalogId": "e-sao-alicization",
+    "category": "pachinko-light",
+    "name": "e ソードアート・オンライン アリシゼーション 夜空",
+    "aliases": [
+      "eSAO",
+      "SAO夜空",
+      "パチンコSAO"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2026-08",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "memo": "ライトミドル（約1/199.9）/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "esao-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH・LT突入率を記録"
+      }
+    ]
+  },
+  {
     "catalogId": "e-railgun-phase-next",
     "category": "pachinko-light",
     "name": "eとある科学の超電磁砲 PHASE NEXT",
@@ -38,7 +67,7 @@
       "グリッドマン"
     ],
     "maker": "その他",
-    "releaseMonth": "2025-07",
+    "releaseMonth": "2026-03",
     "tags": [
       "デカヘソ"
     ],
@@ -66,7 +95,7 @@
       "かのかりライト"
     ],
     "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2025-05",
+    "releaseMonth": "2026-01",
     "tags": [
       "LT"
     ],
@@ -109,37 +138,13 @@
     ]
   },
   {
-    "catalogId": "p-railgun-2",
-    "category": "pachinko-light",
-    "name": "Pとある科学の超電磁砲2",
-    "aliases": [
-      "レールガン2",
-      "超電磁砲2"
-    ],
-    "maker": "藤商事",
-    "releaseMonth": "2024-09",
-    "memo": "ライトミドル（1/319・1/199系人気タイトル）。ボーダー目安：等価約17回転/1k前後。",
-    "counterDefs": [
-      {
-        "id": "prailgun2-rush",
-        "label": "RUSH突入",
-        "kind": "rate",
-        "icon": "trophy",
-        "rarity": "strong",
-        "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "超電磁砲RUSH突入率を記録"
-      }
-    ]
-  },
-  {
     "catalogId": "p-madoka-3-kyubey",
     "category": "pachinko-light",
-    "name": "P 魔法少女まどか☆マギカ3 キュゥべえver.",
+    "name": "P 魔法少女まどか☆マギカ3",
     "aliases": [
-      "まどか3キュゥべえ",
+      "まどか3",
       "まどマギ3 199",
-      "キュゥべえver"
+      "Pまどマギ3"
     ],
     "maker": "京楽",
     "releaseMonth": "2024-06",

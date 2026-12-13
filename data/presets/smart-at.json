@@ -27,7 +27,7 @@
   {
     "catalogId": "zegapain-etr",
     "category": "smart-at",
-    "name": "スマスロ ゼーガペインETR",
+    "name": "スマスロゼーガペインETR",
     "aliases": [
       "ゼーガペインETR",
       "ゼーガETR",
@@ -61,10 +61,12 @@
   {
     "catalogId": "basilisk-4",
     "category": "smart-at",
-    "name": "L バジリスク4",
+    "name": "スマスロ バジリスク～甲賀忍法帖～IV",
     "aliases": [
       "バジリスク4",
-      "バジ4"
+      "バジ4",
+      "L バジリスク4",
+      "バジリスクⅣ"
     ],
     "maker": "ユニバーサル",
     "releaseMonth": "2026-12",
@@ -87,7 +89,7 @@
   {
     "catalogId": "blue-reflection-tie",
     "category": "smart-at",
-    "name": "L ブルーリフレクション帝",
+    "name": "Lブルーリフレクション帝",
     "aliases": [
       "ブルリフ",
       "ブルーリフレクション",
@@ -121,12 +123,12 @@
   {
     "catalogId": "majo-to-yaju",
     "category": "smart-at",
-    "name": "L 魔女と野獣",
+    "name": "スマスロ 魔女と野獣",
     "aliases": [
       "魔女と野獣",
       "魔女野獣"
     ],
-    "maker": "その他",
+    "maker": "藤商事",
     "releaseMonth": "2026-12",
     "memo": "CZ・AT初当り確率とレア役からの当選率、終了画面示唆を軸に判別。",
     "counterDefs": [
@@ -187,7 +189,7 @@
   {
     "catalogId": "seiya-juunikyu",
     "category": "smart-at",
-    "name": "スマスロ 聖闘士星矢 黄金十二宮",
+    "name": "L聖闘士星矢 黄金十二宮",
     "aliases": [
       "聖闘士星矢",
       "星矢黄金十二宮",
@@ -221,7 +223,7 @@
   {
     "catalogId": "garo-yami",
     "category": "smart-at",
-    "name": "L 牙狼 闇を照らす者",
+    "name": "L牙狼 闇を照らす者",
     "aliases": [
       "牙狼",
       "L牙狼",
@@ -392,7 +394,7 @@
   {
     "catalogId": "tenten-maho",
     "category": "smart-at",
-    "name": "L 転生王女と天才令嬢の魔法革命",
+    "name": "L転生王女と天才令嬢の魔法革命",
     "aliases": [
       "転天",
       "転生王女",
@@ -561,8 +563,8 @@
     "catalogId": "takt-op-destiny",
     "category": "smart-at",
     "maker": "平和・オリンピア",
-    "releaseMonth": "2026-08",
-    "name": "L タクトオーパスデスティニー",
+    "releaseMonth": "2026-05",
+    "name": "Lタクトオーパスデスティニー",
     "aliases": [
       "タクトオーパス",
       "タクト"
@@ -669,12 +671,13 @@
     "catalogId": "garupan-mata-aetane",
     "category": "smart-at",
     "maker": "平和・オリンピア",
-    "releaseMonth": "2026-07",
-    "name": "L ガールズ＆パンツァー また、会えたね！",
+    "releaseMonth": "2027-01",
+    "name": "Lガールズ＆パンツァー",
     "aliases": [
       "ガルパン2026",
       "また会えたね",
-      "ガルパン新作"
+      "ガルパン新作",
+      "ガルパン また会えたね"
     ],
     "tags": [
       "AT"
@@ -820,7 +823,7 @@
     "category": "smart-at",
     "maker": "ユニバーサル",
     "releaseMonth": "2026-06",
-    "name": "スマスロ BIRDIE WING",
+    "name": "スマスロ BIRDIE WING ‐Golf Girls' Story‐",
     "aliases": [
       "バーディーウイング",
       "BIRDIE WING"
@@ -855,8 +858,8 @@
     "catalogId": "nangoku-sodachi-sp",
     "category": "smart-at",
     "maker": "平和・オリンピア",
-    "releaseMonth": "2026-06",
-    "name": "L 南国育ちSPECIAL",
+    "releaseMonth": "2026-07",
+    "name": "L南国育ち SPECIAL",
     "aliases": [
       "南国育ちSP",
       "南国育ちSPECIAL",
@@ -889,7 +892,7 @@
       "ゴジラ対エヴァ2"
     ],
     "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2026-05",
+    "releaseMonth": "2026-11",
     "memo": "ボーナス初当り・AT初当り確率と小役からのCZ/ボーナス当選率、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -916,7 +919,7 @@
   {
     "catalogId": "super-rio-ace-2",
     "category": "smart-at",
-    "name": "スマスロ スーパーリオエース2",
+    "name": "スマスロスーパーリオエース2",
     "aliases": [
       "リオエース2",
       "スーパーリオエース2"
@@ -1028,7 +1031,7 @@
       "バニーガール先輩"
     ],
     "maker": "平和・オリンピア",
-    "releaseMonth": "2026-04",
+    "releaseMonth": "2026-09",
     "memo": "小役確率は全設定共通。設定6はボーナス初当り1/207.8と突出（設定1は下パネル消灯）。アオハルチャンス出現率とST終了画面スタンプが軸。",
     "counterDefs": [
       {
@@ -1145,7 +1148,7 @@
       "インデックス2"
     ],
     "maker": "藤商事",
-    "releaseMonth": "2026-02",
+    "releaseMonth": "2026-08",
     "memo": "AT初当り確率とCZ当選率、異能目からの展開・終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -1206,13 +1209,13 @@
   {
     "catalogId": "mahoako",
     "category": "smart-at",
-    "name": "L魔法少女にあこがれて",
+    "name": "L 魔法少女にあこがれて",
     "aliases": [
       "まほあこ",
       "魔法少女にあこがれて"
     ],
-    "maker": "その他",
-    "releaseMonth": "2026-01",
+    "maker": "ニューギン",
+    "releaseMonth": "2026-10",
     "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面・示唆ボイスを軸に判別。",
     "counterDefs": [
       {
@@ -1244,8 +1247,8 @@
       "邪神ちゃん",
       "邪神ちゃんドロップキック"
     ],
-    "maker": "その他",
-    "releaseMonth": "2026-01",
+    "maker": "三洋",
+    "releaseMonth": "2026-08",
     "memo": "CZ・AT初当り確率と弱レア役からの当選率、終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -1378,8 +1381,8 @@
     "catalogId": "tekken-6-smart",
     "category": "smart-at",
     "maker": "山佐",
-    "releaseMonth": "2025-12",
-    "name": "スマスロ 鉄拳6",
+    "releaseMonth": "2026-01",
+    "name": "スマスロ鉄拳6",
     "aliases": [
       "鉄拳6",
       "L鉄拳6"
@@ -1449,7 +1452,7 @@
     "category": "smart-at",
     "maker": "山佐",
     "releaseMonth": "2025-11",
-    "name": "スマスロ ネオプラネット",
+    "name": "スマスロネオプラネット",
     "aliases": [
       "ネオプラ",
       "ネオプラネット"
@@ -1521,7 +1524,7 @@
     "category": "smart-at",
     "maker": "平和・オリンピア",
     "releaseMonth": "2025-10",
-    "name": "L 主役は銭形5",
+    "name": "L主役は銭形5",
     "aliases": [
       "銭形5",
       "主役は銭形5"
@@ -1703,7 +1706,7 @@
     "category": "smart-at",
     "maker": "京楽",
     "releaseMonth": "2025-08",
-    "name": "スマスロ アズールレーン THE ANIMATION",
+    "name": "L アズールレーン THE ANIMATION",
     "aliases": [
       "アズレン",
       "アズールレーン"
@@ -1779,7 +1782,7 @@
       "炎炎ノ消防隊2"
     ],
     "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2025-07",
+    "releaseMonth": "2026-02",
     "memo": "ボーナス初当り（1/272〜1/227）・炎炎ループ初当り（1/684〜1/486）、十字目変換時のボーナス当選率、REG中キャラ紹介が軸。",
     "counterDefs": [
       {
@@ -1799,7 +1802,7 @@
     "category": "smart-at",
     "maker": "大都技研",
     "releaseMonth": "2025-06",
-    "name": "スマスロ いざ！番長",
+    "name": "いざ！番長",
     "aliases": [
       "いざ番長",
       "いざ！番長"
@@ -1835,7 +1838,7 @@
     "category": "smart-at",
     "maker": "エンターライズ",
     "releaseMonth": "2025-06",
-    "name": "スマスロ デビル メイ クライ 5 スタイリッシュトライブ",
+    "name": "スマスロ デビル メイ クライ5 スタイリッシュトライブ",
     "aliases": [
       "DMC5",
       "デビルメイクライ5"
@@ -1941,11 +1944,12 @@
     "category": "smart-at",
     "maker": "大都技研",
     "releaseMonth": "2025-04",
-    "name": "吉宗（スマスロ）",
+    "name": "吉宗",
     "aliases": [
       "スマスロ吉宗",
       "L吉宗",
-      "吉宗"
+      "吉宗",
+      "吉宗（スマスロ）"
     ],
     "tags": [
       "AT"
@@ -2015,7 +2019,7 @@
     "category": "smart-at",
     "maker": "平和・オリンピア",
     "releaseMonth": "2025-04",
-    "name": "L 麻雀物語",
+    "name": "L麻雀物語",
     "aliases": [
       "麻雀物語",
       "L麻雀物語"
@@ -2049,7 +2053,7 @@
   {
     "catalogId": "revue-starlight",
     "category": "smart-at",
-    "name": "L少女☆歌劇 レヴュースタァライト ‐The SLOT‐",
+    "name": "L 少女☆歌劇 レヴュースタァライト -The SLOT-",
     "aliases": [
       "スタァライト",
       "レヴュースタァライト",
@@ -2165,7 +2169,7 @@
     "category": "smart-at",
     "maker": "山佐",
     "releaseMonth": "2025-02",
-    "name": "スマスロ スーパーブラックジャック",
+    "name": "スマスロスーパーブラックジャック",
     "aliases": [
       "SBJ",
       "スーパーブラックジャック",
@@ -2201,7 +2205,7 @@
     "category": "smart-at",
     "maker": "京楽",
     "releaseMonth": "2025-01",
-    "name": "スマスロ にゃんこ大戦争 超神速",
+    "name": "L にゃんこ大戦争 超神速",
     "aliases": [
       "にゃんこ超神速",
       "にゃんこ大戦争"
@@ -2273,7 +2277,7 @@
     "category": "smart-at",
     "maker": "平和・オリンピア",
     "releaseMonth": "2024-12",
-    "name": "L ルパン三世 大航海者の秘宝",
+    "name": "Lルパン三世 大航海者の秘宝",
     "aliases": [
       "ルパン",
       "ルパン大航海者",
@@ -2404,7 +2408,7 @@
     "category": "smart-at",
     "maker": "大都技研",
     "releaseMonth": "2024-10",
-    "name": "スマスロ Re:ゼロから始める異世界生活 season2",
+    "name": "スロット Re:ゼロから始める異世界生活 season2",
     "aliases": [
       "リゼロ2",
       "リゼロseason2",
@@ -2490,7 +2494,7 @@
     "category": "smart-at",
     "maker": "サミー",
     "releaseMonth": "2024-07",
-    "name": "スマスロ 真・北斗無双",
+    "name": "スマスロ真・北斗無双",
     "aliases": [
       "北斗無双",
       "真北斗無双"
@@ -2562,7 +2566,7 @@
     "category": "smart-at",
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2024-07",
-    "name": "L パチスロ戦姫絶唱シンフォギア 正義の歌",
+    "name": "Lパチスロ 戦姫絶唱シンフォギア 正義の歌",
     "aliases": [
       "シンフォギア正義の歌",
       "Lシンフォギア",
@@ -2622,7 +2626,7 @@
   {
     "catalogId": "bofuri-smart",
     "category": "smart-at",
-    "maker": "山佐",
+    "maker": "サミー",
     "releaseMonth": "2024-06",
     "name": "スマスロ 痛いのは嫌なので防御力に極振りしたいと思います。",
     "aliases": [
@@ -2660,7 +2664,7 @@
     "category": "smart-at",
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2024-05",
-    "name": "L パチスロ炎炎ノ消防隊",
+    "name": "Lパチスロ 炎炎ノ消防隊",
     "aliases": [
       "L炎炎",
       "スマスロ炎炎",
@@ -2697,7 +2701,7 @@
     "category": "smart-at",
     "maker": "大都技研",
     "releaseMonth": "2024-04",
-    "name": "スマスロ 押忍！番長4",
+    "name": "押忍！番長4",
     "aliases": [
       "番長4",
       "押忍番長4"
@@ -2733,7 +2737,7 @@
     "category": "smart-at",
     "maker": "大都技研",
     "releaseMonth": "2024-03",
-    "name": "スマスロ 忍魂参 ～奥義皆伝ノ章～",
+    "name": "忍魂参 ～奥義皆伝ノ章～",
     "aliases": [
       "忍魂参",
       "忍魂3"
@@ -2769,7 +2773,7 @@
     "category": "smart-at",
     "maker": "山佐",
     "releaseMonth": "2024-03",
-    "name": "スマスロ キングパルサー",
+    "name": "スマスロキングパルサー",
     "aliases": [
       "キンパル",
       "キングパルサー"
@@ -2842,7 +2846,7 @@
     "category": "smart-at",
     "maker": "大都技研",
     "releaseMonth": "2024-02",
-    "name": "スマスロ 冴えない彼女の育てかた",
+    "name": "スロット 冴えない彼女の育てかた",
     "aliases": [
       "冴えカノ",
       "冴えない彼女の育てかた"
@@ -2878,7 +2882,7 @@
     "category": "smart-at",
     "maker": "平和・オリンピア",
     "releaseMonth": "2024-02",
-    "name": "L パチスロガールズ＆パンツァー 最終章",
+    "name": "Lパチスロガールズ＆パンツァー 最終章",
     "aliases": [
       "ガルパン最終章",
       "ガルパン"
@@ -2991,7 +2995,7 @@
   {
     "catalogId": "kizuna2-tenzen",
     "category": "smart-at",
-    "name": "スマスロ バジリスク～甲賀忍法帖～絆2 天膳 BLACK EDITION",
+    "name": "スマスロバジリスク～甲賀忍法帖～絆2 天膳 BLACK EDITION",
     "aliases": [
       "天膳",
       "バジ絆2天膳",

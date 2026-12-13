@@ -8,8 +8,8 @@
       "パチンコリコリコ",
       "リコリスリコイル"
     ],
-    "maker": "サミー",
-    "releaseMonth": "2026-05",
+    "maker": "ニューギン",
+    "releaseMonth": "2026-04",
     "tags": [
       "スマパチ",
       "LT"
@@ -38,7 +38,7 @@
       "鬼がかり2"
     ],
     "maker": "大都技研",
-    "releaseMonth": "2026-04",
+    "releaseMonth": "2026-10",
     "tags": [
       "スマパチ",
       "LT"
@@ -67,7 +67,7 @@
       "禁書目録3"
     ],
     "maker": "藤商事",
-    "releaseMonth": "2026-03",
+    "releaseMonth": "2026-11",
     "tags": [
       "スマパチ",
       "LT"
@@ -83,35 +83,6 @@
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "RUSH・ラッキートリガー突入率を記録"
-      }
-    ]
-  },
-  {
-    "catalogId": "e-sao-alicization",
-    "category": "pachinko-middle",
-    "name": "e ソードアート・オンライン アリシゼーション 夜空",
-    "aliases": [
-      "eSAO",
-      "SAO夜空",
-      "パチンコSAO"
-    ],
-    "maker": "京楽",
-    "releaseMonth": "2026-02",
-    "tags": [
-      "スマパチ",
-      "LT"
-    ],
-    "memo": "ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
-    "counterDefs": [
-      {
-        "id": "esao-rush",
-        "label": "RUSH / LT突入",
-        "kind": "rate",
-        "icon": "trophy",
-        "rarity": "strong",
-        "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
       }
     ]
   },
@@ -154,7 +125,7 @@
       "天空の雷撃"
     ],
     "maker": "ユニバーサル",
-    "releaseMonth": "2025-10",
+    "releaseMonth": "2026-12",
     "tags": [
       "スマパチ",
       "LT"
@@ -183,7 +154,7 @@
       "まどマギ3"
     ],
     "maker": "京楽",
-    "releaseMonth": "2025-08",
+    "releaseMonth": "2026-03",
     "tags": [
       "スマパチ",
       "LT"
@@ -211,8 +182,8 @@
       "慶次雲のかなたに",
       "花の慶次"
     ],
-    "maker": "その他",
-    "releaseMonth": "2025-06",
+    "maker": "ニューギン",
+    "releaseMonth": "2026-12",
     "tags": [
       "スマパチ",
       "LT"
@@ -234,14 +205,14 @@
   {
     "catalogId": "e-tokyo-ghoul",
     "category": "pachinko-middle",
-    "name": "e 東京喰種 超デカ 超一撃 ver.",
+    "name": "e 東京喰種 超デカ超一撃ver.",
     "aliases": [
       "e東京喰種",
       "パチンコ東京喰種",
       "eグール"
     ],
     "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2025-04",
+    "releaseMonth": "2026-06",
     "tags": [
       "スマパチ",
       "LT",
@@ -293,7 +264,7 @@
   {
     "catalogId": "p-eva-15",
     "category": "pachinko-middle",
-    "name": "新世紀エヴァンゲリオン～未来への咆哮～",
+    "name": "新世紀エヴァンゲリオン ～未来への咆哮～",
     "aliases": [
       "エヴァ15",
       "未来への咆哮",
@@ -312,6 +283,30 @@
         "denomLabel": "初当り",
         "numerLabel": "ST突入",
         "referenceText": "直行59% + 時短100回引き戻し込み約70%"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-railgun-2",
+    "category": "pachinko-middle",
+    "name": "Pとある科学の超電磁砲2",
+    "aliases": [
+      "レールガン2",
+      "超電磁砲2"
+    ],
+    "maker": "藤商事",
+    "releaseMonth": "2024-09",
+    "memo": "ミドル（1/319.6）スペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "prailgun2-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "trophy",
+        "rarity": "strong",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "超電磁砲RUSH突入率を記録"
       }
     ]
   }

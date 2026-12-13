@@ -20,6 +20,21 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.3.1',
+    date: '2026.12.13',
+    title: '共有カタログの機種名・メーカー・導入月を正式表記に統一',
+    items: [
+      {
+        category: 'fix',
+        text: '共有カタログの機種名をメーカー公式・P-WORLD基準の正式名称へ統一しました（バジリスクIV・ガールズ＆パンツァー・吉宗・クレアの秘宝伝など）',
+      },
+      {
+        category: 'fix',
+        text: '一部機種のメーカー・パチンコのスペック区分・導入月の誤りを修正しました',
+      },
+    ],
+  },
+  {
     version: 'v1.3.0',
     date: '2026.12.13',
     title: '更新履歴（パッチノート）とお知らせバナーを追加',
