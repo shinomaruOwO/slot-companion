@@ -16,9 +16,28 @@ export interface ChangelogEntry {
 
 /**
  * アプリの更新履歴（新しいバージョンを先頭に追加）
- * 友達にも伝わるよう、新機能・操作変更・大きな修正を中心に記載する。
+ * バージョン番号は package.json の version と揃える（vX.Y.Z）。
  */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: 'v1.3.0',
+    date: '2026.12.13',
+    title: '更新履歴（パッチノート）とお知らせバナーを追加',
+    items: [
+      {
+        category: 'new',
+        text: '設定画面からこれまでのアップデート内容を確認できる「更新履歴（パッチノート）」を追加しました',
+      },
+      {
+        category: 'new',
+        text: 'アプリが新しいバージョンへ更新された際、上部のお知らせバナーからそのまま変更内容を確認できるようになりました',
+      },
+      {
+        category: 'improve',
+        text: 'アプリ内のバージョン表記を vX.Y.Z 形式に統一しました',
+      },
+    ],
+  },
   {
     version: 'v1.2.1',
     date: '2026.12.13',
@@ -38,7 +57,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       },
       {
         category: 'fix',
-        text: '細かな表示崩れや設定画面のバージョン表記を整理しました',
+        text: '細かな表示崩れを修正しました',
       },
     ],
   },
@@ -73,57 +92,28 @@ export const CHANGELOG: ChangelogEntry[] = [
     ],
   },
   {
-    version: 'v1.0.7',
-    date: '2026.12.13',
-    title: '機種プリセットカタログを大幅拡充',
-    items: [
-      {
-        category: 'new',
-        text: 'スマスロ（AT / A+ART / BT）・ジャグラー・メダル機・パチンコのプリセット機種データを大幅に追加しました',
-      },
-      {
-        category: 'improve',
-        text: 'カタログデータをカテゴリ別に分割し、読み込みを高速化しました',
-      },
-    ],
-  },
-  {
-    version: 'v1.0.6',
-    date: '2026.12.13',
-    title: 'データ分析グラフの見やすさを改善',
-    items: [
-      {
-        category: 'improve',
-        text: 'スランプグラフ・日別／月別棒グラフ・ランキングパネルのレイアウトとレスポンシブ表示を調整しました',
-      },
-    ],
-  },
-  {
-    version: 'v1.0.3',
-    date: '2026.12.12',
-    title: 'PC・タブレットの大画面レイアウトに対応',
-    items: [
-      {
-        category: 'new',
-        text: 'PCやタブレットなど横幅の広い画面向けにサイドナビゲーションを追加し、大画面でも快適に閲覧・入力できるようになりました',
-      },
-    ],
-  },
-  {
-    version: 'v1.0.1',
+    version: 'v1.0.0',
     date: '2026.12.11',
-    title: '内蔵機種プリセットカタログを導入',
+    title: '正式版リリース・機種プリセットカタログとPC大画面対応',
     items: [
       {
         category: 'new',
-        text: 'アプリ内蔵のプリセット一覧から機種をワンタップで登録できるようになりました',
+        text: 'スマスロ（AT / A+ART / BT）・ジャグラー・メダル機・パチンコの内蔵機種プリセットカタログを導入・拡充しました',
+      },
+      {
+        category: 'new',
+        text: 'PCやタブレットなど横幅の広い画面向けにサイドナビゲーションを追加しました',
+      },
+      {
+        category: 'improve',
+        text: 'スランプグラフ・日別／月別棒グラフ・ランキングパネルのレイアウトと視認性を改善しました',
       },
     ],
   },
   {
-    version: 'v0.9.x',
+    version: 'v0.9.0',
     date: '2026.12.09',
-    title: '「スロログ」正式名称化・ライトモード・PWA更新機能',
+    title: '「スロログ」名称変更・ライトモード・PWA更新機能',
     items: [
       {
         category: 'new',

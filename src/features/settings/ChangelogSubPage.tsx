@@ -18,7 +18,7 @@ export function ChangelogSubPage({ onBack, onSeen }: ChangelogSubPageProps) {
     <div className="flex min-h-0 flex-1 flex-col">
       <SubPageHeader
         title="更新履歴"
-        subtitle={`現在 ${LATEST_CHANGELOG.version}（更新 ${__APP_VERSION__}）`}
+        subtitle={`現在 ${__APP_VERSION__}（更新 ${__APP_BUILD_TIME__}）`}
         onBack={onBack}
       />
 
