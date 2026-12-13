@@ -18,7 +18,7 @@ export type CanonicalMachineCategory =
   | PachinkoCatalogCategory;
 export type CatalogMachineCategory = MachineCategory;
 
-export type CatalogEraFilter = 'all' | 'new' | '2026' | '2025' | '2024' | '2023-old';
+export type CatalogEraFilter = 'all' | 'new' | '2027' | '2026' | '2025' | '2024' | '2023-old';
 
 export const CATALOG_GROUP_OPTIONS: readonly { id: 'all' | CatalogMachineGroup; label: string }[] =
   [
@@ -55,6 +55,7 @@ export const CATALOG_SUBCATEGORY_OPTIONS: Record<
 export const CATALOG_ERA_OPTIONS: readonly { id: CatalogEraFilter; label: string }[] = [
   { id: 'all', label: '全年代' },
   { id: 'new', label: '新台' },
+  { id: '2027', label: '2027年' },
   { id: '2026', label: '2026年' },
   { id: '2025', label: '2025年' },
   { id: '2024', label: '2024年' },
@@ -140,7 +141,8 @@ export function isRecentNewMachine(
 export function getCatalogReleaseEra(releaseMonth: string | undefined): Exclude<CatalogEraFilter, 'all' | 'new'> {
   if (!releaseMonth || !/^\d{4}-(0[1-9]|1[0-2])$/.test(releaseMonth)) return '2023-old';
   const year = Number(releaseMonth.slice(0, 4));
-  if (year >= 2026) return '2026';
+  if (year >= 2027) return '2027';
+  if (year === 2026) return '2026';
   if (year === 2025) return '2025';
   if (year === 2024) return '2024';
   return '2023-old';

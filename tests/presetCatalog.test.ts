@@ -9,6 +9,7 @@ import {
   findMatchingCatalogEntry,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
+  getCatalogReleaseEra,
   isRecentNewMachine,
   normalizeMachineCategory,
   planCatalogSync,
@@ -121,7 +122,15 @@ test('3大分類・年代別（直近3ヶ月自動新台）・メーカー別・
   assert.ok(newMachines.length > 0);
   assert.ok(newMachines.every((m) => isRecentNewMachine(m.releaseMonth, refDate)));
 
-  // 年代別フィルター
+  // 年代別フィルター（2027年・2026年・2025年）
+  assert.equal(getCatalogReleaseEra('2027-01'), '2027');
+  assert.equal(getCatalogReleaseEra('2026-12'), '2026');
+  const y2027 = filterCatalogMachines(catalog.machines, '', 'all', 'all', '2027', 'all', refDate);
+  assert.ok(y2027.length > 0);
+  assert.ok(y2027.every((m) => m.releaseMonth?.startsWith('2027-')));
+  const y2026 = filterCatalogMachines(catalog.machines, '', 'all', 'all', '2026', 'all', refDate);
+  assert.ok(y2026.length > 0);
+  assert.ok(y2026.every((m) => m.releaseMonth?.startsWith('2026-')));
   const y2025 = filterCatalogMachines(catalog.machines, '', 'all', 'all', '2025', 'all', refDate);
   assert.ok(y2025.length > 0);
   assert.ok(y2025.every((m) => m.releaseMonth?.startsWith('2025-')));

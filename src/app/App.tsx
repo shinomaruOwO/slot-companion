@@ -72,6 +72,7 @@ export function App() {
     nonce: number;
   } | null>(null);
   const [homeResetNonce, setHomeResetNonce] = useState(0);
+  const [analyticsResetToYearNonce, setAnalyticsResetToYearNonce] = useState(0);
   const [analyticsJumpRequest, setAnalyticsJumpRequest] = useState<{
     monthKey: string;
     nonce: number;
@@ -227,6 +228,14 @@ export function App() {
       setHomeResetNonce((n) => n + 1);
       return;
     }
+    if (nextRoute === 'analytics') {
+      setAnalyticsJumpRequest(null);
+      if (route === 'analytics') {
+        clearSubRouteHash();
+        setAnalyticsResetToYearNonce((n) => n + 1);
+        return;
+      }
+    }
     clearSubRouteHash();
     setRoute(nextRoute);
   };
@@ -374,6 +383,7 @@ export function App() {
                 <AnalyticsScreen
                   onNotify={notify}
                   jumpToMonthRequest={analyticsJumpRequest}
+                  resetToYearNonce={analyticsResetToYearNonce}
                   onJumpToDate={handleJumpHomeToDate}
                 />
               )}

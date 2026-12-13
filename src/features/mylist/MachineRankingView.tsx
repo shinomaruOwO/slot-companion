@@ -52,6 +52,7 @@ const MEDIA_OPTIONS: readonly { id: RankingMediaKind; label: string }[] = [
 
 const ERA_OPTIONS: readonly { id: RankingEraKey; label: string; shortLabel: string }[] = [
   { id: 'all', label: '総合（殿堂入り）', shortLabel: '総合' },
+  { id: '2027', label: '2027年', shortLabel: '2027' },
   { id: '2026', label: '2026年', shortLabel: '2026' },
   { id: '2025', label: '2025年', shortLabel: '2025' },
   { id: '2024', label: '2024年', shortLabel: '2024' },
@@ -129,7 +130,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
 
   const [mediaKind, setMediaKind] = useState<RankingMediaKind>('slot');
-  const [era, setEra] = useState<RankingEraKey>('2026');
+  const [era, setEra] = useState<RankingEraKey>('all');
 
   // 共有カタログ
   const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);

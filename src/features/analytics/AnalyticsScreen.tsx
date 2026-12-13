@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { GitCompareArrows, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
@@ -63,12 +63,14 @@ type PickerTarget = null | 'single_month' | 'range_start' | 'range_end';
 interface AnalyticsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   jumpToMonthRequest?: { monthKey: string; nonce: number } | null;
+  resetToYearNonce?: number;
   onJumpToDate?: (dateKey: string) => void;
 }
 
 export function AnalyticsScreen({
   onNotify,
   jumpToMonthRequest,
+  resetToYearNonce = 0,
   onJumpToDate,
 }: AnalyticsScreenProps) {
   const { today: now } = useTodayDate();
@@ -120,11 +122,20 @@ export function AnalyticsScreen({
       [selectedSessionId]
     ) ?? null;
 
+  const lastHandledResetRef = useRef(resetToYearNonce);
+
   useEffect(() => {
     if (!jumpToMonthRequest) return;
     setScope('month');
     setSelectedMonthKey(jumpToMonthRequest.monthKey);
   }, [jumpToMonthRequest]);
+
+  useEffect(() => {
+    if (resetToYearNonce === lastHandledResetRef.current) return;
+    lastHandledResetRef.current = resetToYearNonce;
+    setScope('year');
+    setSelectedYear(currentYear);
+  }, [resetToYearNonce, currentYear]);
 
   const availableYears = useMemo(
     () => getAvailableYears(allSessions, allSettlements, currentYear),

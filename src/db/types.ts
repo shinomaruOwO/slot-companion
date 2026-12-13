@@ -230,7 +230,7 @@ export interface DayGroupSettlement {
 
 export type RankingMediaKind = 'slot' | 'pachinko';
 
-export type RankingEraKey = 'all' | '2026' | '2025' | '2024' | '2023-old';
+export type RankingEraKey = 'all' | '2027' | '2026' | '2025' | '2024' | '2023-old';
 
 export interface MachineRankingItem {
   id: string;
