@@ -33,6 +33,7 @@ import {
   inferCounterRarity,
 } from '../counter/CounterIcons';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
 
 export interface MachineEditorDraft {
   editingMachine: MachinePreset | null;
@@ -207,13 +208,16 @@ export function MachineEditorSubPage({
         onBack={onBack}
         maxWidthClass="max-w-[860px]"
         rightSlot={
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-          >
-            保存
-          </button>
+          <div className="flex items-center gap-1.5">
+            <MachineInfoLinkButton machineName={machineName} variant="compact" />
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
+            >
+              保存
+            </button>
+          </div>
         }
       />
 

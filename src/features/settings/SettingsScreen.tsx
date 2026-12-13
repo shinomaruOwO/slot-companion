@@ -14,9 +14,13 @@ import { dedupePresetsAndNormalize } from '../../db/seed';
 import { getLastBackupAt } from '../../db/backup';
 import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
 import {
+  getMachineInfoSite,
+  getMachineInfoSiteLabel,
   getThemePref,
   isStandalonePwa,
+  setMachineInfoSite,
   setThemePref,
+  type MachineInfoSite,
   type ThemePref,
 } from '../../db/uiPrefs';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
@@ -44,6 +48,9 @@ export function SettingsScreen({
   const [syncConfig, setSyncConfig] = useState(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
+  const [machineInfoSite, setMachineInfoSiteState] = useState<MachineInfoSite>(() =>
+    getMachineInfoSite()
+  );
 
   const isStandalone = isStandalonePwa();
   const lastBackupAt = getLastBackupAt();
@@ -76,6 +83,12 @@ export function SettingsScreen({
           ? '外観テーマを「ダーク」にしました'
           : '外観テーマを「ライト」にしました'
     );
+  };
+
+  const handleMachineInfoSiteChange = (site: MachineInfoSite) => {
+    setMachineInfoSiteState(site);
+    setMachineInfoSite(site);
+    onNotify(`台情報リンク先を「${getMachineInfoSiteLabel(site)}」にしました`);
   };
 
   if (subPage === 'sync') {
@@ -164,6 +177,40 @@ export function SettingsScreen({
                 </button>
               ))}
             </div>
+          </section>
+
+          {/* クイック操作：台情報リンク先 */}
+          <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[12.5px] font-semibold text-chalk">台情報リンク先</span>
+              <span className="text-[11px] font-medium text-brass">
+                {getMachineInfoSiteLabel(machineInfoSite)}
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+              {(
+                [
+                  ['chonborista', 'ちょんぼりすた'],
+                  ['dmm', 'DMMぱちタウン'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleMachineInfoSiteChange(val)}
+                  className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                    machineInfoSite === val
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[11px] text-pewter">
+              実戦画面・共有カタログ・機種編集から1タップで開く解析サイトを選べます
+            </p>
           </section>
 
           {/* 設定メニュー（サブ画面へ遷移） */}

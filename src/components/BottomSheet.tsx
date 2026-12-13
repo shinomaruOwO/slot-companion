@@ -6,6 +6,7 @@ interface BottomSheetProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  headerAction?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
 }
@@ -15,6 +16,7 @@ export function BottomSheet({
   onClose,
   title,
   subtitle,
+  headerAction,
   children,
   footer,
 }: BottomSheetProps) {
@@ -145,14 +147,17 @@ export function BottomSheet({
                 <p className="mt-0.5 truncate text-[12px] text-pewter">{subtitle}</p>
               )}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="閉じる"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {headerAction}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="閉じる"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
 

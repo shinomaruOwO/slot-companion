@@ -20,6 +20,7 @@ import {
   type CatalogMachineGroup,
 } from '../../db/presetCatalog';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
 
 interface MachineCatalogSubPageProps {
   registeredMachines: MachinePreset[];
@@ -386,6 +387,11 @@ export function MachineCatalogSubPage({
                         <Pencil className="h-3 w-3 text-pewter" />
                         <span>編集して追加</span>
                       </button>
+                      <MachineInfoLinkButton
+                        machineName={entry.name}
+                        variant="icon"
+                        className="h-9 w-9 rounded-[6px]"
+                      />
                     </div>
                   </li>
                 );

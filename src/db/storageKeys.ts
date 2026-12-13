@@ -10,4 +10,5 @@ export const STORAGE_KEYS = {
   GITHUB_REPO_SYNC_CONFIG: 'slot-companion:github-repo-sync-config',
   SYNC_TOMBSTONES: 'slot-companion:sync-tombstones',
   LAST_SEEN_CHANGELOG_VERSION: 'slot-companion:last-seen-changelog-version',
+  MACHINE_INFO_SITE: 'slot-companion:machine-info-site',
 } as const;

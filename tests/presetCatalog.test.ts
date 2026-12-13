@@ -13,6 +13,7 @@ import {
   type CanonicalMachineCategory,
 } from '../src/db/presetCatalog';
 import { normalizeBackupPayload, normalizeSearchKey, sortPresetsByOrder } from '../src/db/normalize';
+import { buildMachineInfoUrl, getMachineInfoSiteLabel } from '../src/db/uiPrefs';
 import type { BackupPayload } from '../src/db/types';
 
 const catalogPath = join(process.cwd(), 'public', 'presets', 'machines.json');
@@ -268,4 +269,20 @@ test('sortPresetsByOrder が任意順（sortOrder）を優先し未設定項目�
     sorted.map((x) => x.id),
     ['rank-0', 'rank-1', 'rank-2', 'unranked-new', 'unranked-old']
   );
+});
+
+test('buildMachineInfoUrl がちょんぼりすた・DMMぱちタウンの検索URLを正しく生成すること', () => {
+  assert.equal(getMachineInfoSiteLabel('chonborista'), 'ちょんぼりすた');
+  assert.equal(getMachineInfoSiteLabel('dmm'), 'DMMぱちタウン');
+
+  assert.equal(
+    buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'chonborista'),
+    `https://chonborista.com/?s=${encodeURIComponent('スマスロ バジリスク～甲賀忍法帖～IV')}`
+  );
+  assert.equal(
+    buildMachineInfoUrl('  スマスロ北斗の拳  ', 'dmm'),
+    `https://www.google.com/search?q=${encodeURIComponent('site:p-town.dmm.com/machines スマスロ北斗の拳')}`
+  );
+  assert.equal(buildMachineInfoUrl('   ', 'chonborista'), 'https://chonborista.com/');
+  assert.equal(buildMachineInfoUrl('', 'dmm'), 'https://p-town.dmm.com/machines');
 });

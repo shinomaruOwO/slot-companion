@@ -20,6 +20,21 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v1.4.0',
+    date: '2026.12.13',
+    title: 'ワンタップで台情報（解析サイト）を開ける機能を追加',
+    items: [
+      {
+        category: 'new',
+        text: '実戦中画面・共有カタログ・機種編集画面・実戦詳細から、ワンタップで解析サイトの台情報へ飛べるようになりました',
+      },
+      {
+        category: 'new',
+        text: '設定画面から台情報のリンク先を「ちょんぼりすた」「DMMぱちタウン」の2種類で切り替えられるようにしました',
+      },
+    ],
+  },
+  {
     version: 'v1.3.1',
     date: '2026.12.13',
     title: '共有カタログの機種名・メーカー・導入月を正式表記に統一',
