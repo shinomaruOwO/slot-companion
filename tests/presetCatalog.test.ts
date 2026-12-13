@@ -12,7 +12,7 @@ import {
   validateMachineCatalog,
   type CanonicalMachineCategory,
 } from '../src/db/presetCatalog';
-import { normalizeBackupPayload, sortPresetsByOrder } from '../src/db/normalize';
+import { normalizeBackupPayload, normalizeSearchKey, sortPresetsByOrder } from '../src/db/normalize';
 import type { BackupPayload } from '../src/db/types';
 
 const catalogPath = join(process.cwd(), 'public', 'presets', 'machines.json');
@@ -144,6 +144,20 @@ test('3大分類・年代別（直近3ヶ月自動新台）・メーカー別・
   assert.ok(twin2?.tags?.includes('A+ART'));
   const dekaheso = filterCatalogMachines(catalog.machines, 'デカヘソ', 'pachinko', 'all');
   assert.ok(dekaheso.some((m) => m.catalogId === 'e-tokyo-ghoul'));
+
+  // カタカナ・ひらがな・半角カナを区別せず検索できること
+  assert.equal(normalizeSearchKey('ジャグラー'), normalizeSearchKey('じゃぐらー'));
+  assert.equal(normalizeSearchKey('ｼﾞｬｸﾞﾗｰ'), normalizeSearchKey('じゃぐらー'));
+  assert.equal(normalizeSearchKey('トアル'), normalizeSearchKey('とある'));
+
+  const toaruKatakana = filterCatalogMachines(catalog.machines, 'トアル', 'smart', 'all');
+  assert.ok(toaruKatakana.some((m) => m.catalogId === 'toaru-index-2'));
+
+  const jugglerHiragana = filterCatalogMachines(catalog.machines, 'じゃぐらー', 'medal', 'all');
+  assert.ok(jugglerHiragana.length >= 10);
+
+  const dekahesoHiragana = filterCatalogMachines(catalog.machines, 'でかへそ', 'pachinko', 'all');
+  assert.ok(dekahesoHiragana.some((m) => m.catalogId === 'e-tokyo-ghoul'));
 });
 
 test('normalizeBackupPayload が catalogId・category・sortOrder・machineCategory・最新tombstones を保持すること', () => {

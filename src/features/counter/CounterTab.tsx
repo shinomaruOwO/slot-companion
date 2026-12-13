@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, ChevronDown, ChevronUp, Info, LayoutGrid, List, Plus, Sparkles } from 'lucide-react';
+import { BookOpen, Info, LayoutGrid, List, Plus, Sparkles } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import type {
   CounterIconId,
@@ -14,11 +14,11 @@ import type {
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
   mutateSessionCounterPayload,
-  updateActiveSessionMeta,
   updateMachinePreset,
 } from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
-import { SettingBadges, SettingTagSelector } from '../../components/SettingTagSelector';
+import { SettingBadges } from '../../components/SettingTagSelector';
+import { formatTimeHM, formatYen } from '../session/calculations';
 import { HapticTapControl } from './haptics';
 import { findCounterPluginForMachine } from './registry';
 import {
@@ -52,10 +52,11 @@ function readStoredViewMode(): CountViewMode {
 
 interface CounterTabProps {
   session: SessionRecord;
+  onOpenRecords?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-export function CounterTab({ session, onNotify }: CounterTabProps) {
+export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps) {
   const matchedPlugin = findCounterPluginForMachine(session.machineName);
 
   const matchedMachine = useLiveQuery(async () => {
@@ -75,16 +76,8 @@ export function CounterTab({ session, onNotify }: CounterTabProps) {
     [session.id]
   );
 
-  const [memo, setMemo] = useState(session.memo);
-  const [savingMemo, setSavingMemo] = useState(false);
-  const [settingOpen, setSettingOpen] = useState(false);
-
-  // 別セッション切替時にメモ欄を同期
-  const [syncedMemoSessionId, setSyncedMemoSessionId] = useState(session.id);
-  if (session.id !== syncedMemoSessionId) {
-    setSyncedMemoSessionId(session.id);
-    setMemo(session.memo);
-  }
+  const [gamesEditorOpen, setGamesEditorOpen] = useState(false);
+  const [logsDrawerOpen, setLogsDrawerOpen] = useState(false);
 
   // 操作モード・表示モード・発光フィードバック（DOM再マウントせずタイマーでクラス付与/解除）
   const [tapMode, setTapMode] = useState<TapMode>('plus');
@@ -294,16 +287,6 @@ export function CounterTab({ session, onNotify }: CounterTabProps) {
     onNotify(`「${trimmed}」をカウンターに追加しました`);
   };
 
-  const handleSaveMemo = async () => {
-    setSavingMemo(true);
-    try {
-      await updateActiveSessionMeta(session.id, { memo });
-      onNotify('実戦メモを保存しました');
-    } finally {
-      setSavingMemo(false);
-    }
-  };
-
   const rateItems = payload.items.filter((i) => i.kind === 'rate');
   const countItems = payload.items.filter((i) => i.kind === 'count');
   const combinedSummaries = useMemo(
@@ -313,73 +296,10 @@ export function CounterTab({ session, onNotify }: CounterTabProps) {
   const itemsWithRef = payload.items.filter((i) => Boolean(i.referenceText));
   const hasAnyGuide = itemsWithRef.length > 0 || Boolean(matchedMachine?.memo);
   const isMinus = tapMode === 'minus';
+  const recentLogs = session.investmentLogs.slice(-6).reverse();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      {/* 上部コントロールバー（±モード切替 / タイル・リスト切替 / 解析） */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-panel px-3 py-2">
-        <div className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5 text-[12px] font-bold">
-          <button
-            type="button"
-            onClick={() => setTapMode('plus')}
-            className={`rounded-[5px] px-2.5 py-1 transition-colors ${
-              !isMinus ? 'bg-brass text-on-brass' : 'text-pewter'
-            }`}
-          >
-            ＋ 加算
-          </button>
-          <button
-            type="button"
-            onClick={() => setTapMode('minus')}
-            className={`rounded-[5px] px-2.5 py-1 transition-colors ${
-              isMinus ? 'bg-crimson text-on-brass' : 'text-pewter'
-            }`}
-          >
-            − 修正
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {countItems.length > 0 && (
-            <div className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5">
-              <button
-                type="button"
-                onClick={() => handleSetViewMode('tile')}
-                aria-label="2列タイル表示"
-                className={`flex h-7 items-center gap-1 rounded-[5px] px-2 text-[11px] font-semibold ${
-                  viewMode === 'tile' ? 'bg-panel-raised text-chalk' : 'text-pewter'
-                }`}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-                <span>タイル</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSetViewMode('list')}
-                aria-label="詳細リスト表示"
-                className={`flex h-7 items-center gap-1 rounded-[5px] px-2 text-[11px] font-semibold ${
-                  viewMode === 'list' ? 'bg-panel-raised text-chalk' : 'text-pewter'
-                }`}
-              >
-                <List className="h-3.5 w-3.5" />
-                <span>リスト</span>
-              </button>
-            </div>
-          )}
-
-          {hasAnyGuide && (
-            <button
-              type="button"
-              onClick={() => setShowAllRefSheet(true)}
-              className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-panel px-2 text-[11px] font-semibold text-brass active:bg-panel-raised"
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>解析</span>
-            </button>
-          )}
-        </div>
-      </div>
-
       {/* 修正モード中の警告帯 */}
       {isMinus && (
         <div className="shrink-0 border-b border-crimson/40 bg-crimson/15 px-3 py-1.5 text-center text-[11px] font-semibold text-crimson">
@@ -388,115 +308,198 @@ export function CounterTab({ session, onNotify }: CounterTabProps) {
       )}
 
       {/* メインスクロール領域 */}
-      <div className="flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5 pb-10">
-        {/* 確定・推定設定のクイック記録パネル */}
-        <section className="rounded-[10px] border border-hairline bg-panel">
-          <button
-            type="button"
-            onClick={() => setSettingOpen((v) => !v)}
-            className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
-          >
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="text-[11px] font-semibold text-pewter">確定・推定設定</span>
-              {session.confirmedSetting || session.estimatedSetting ? (
-                <SettingBadges
-                  confirmedSetting={session.confirmedSetting}
-                  estimatedSetting={session.estimatedSetting}
-                  size="sm"
-                />
-              ) : (
-                <span className="text-[11px] text-pewter/65">タップで記録</span>
-              )}
-            </div>
-            {settingOpen ? (
-              <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
-            ) : (
-              <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
-            )}
-          </button>
-          {settingOpen && (
-            <div className="border-t border-hairline px-3 py-2.5">
-              <SettingTagSelector
-                compact
-                confirmedSetting={session.confirmedSetting}
-                estimatedSetting={session.estimatedSetting}
-                onChange={(next) =>
-                  void updateActiveSessionMeta(session.id, {
-                    confirmedSetting: next.confirmedSetting,
-                    estimatedSetting: next.estimatedSetting,
-                  })
-                }
-              />
-            </div>
-          )}
-        </section>
-
-        {/* 開始G → 現在G → 消化G 自動計算パネル */}
+      <div className="flex-1 space-y-3 overflow-y-auto px-3 py-2.5 pb-6">
+        {/* コンパクト投資＆消化G数サマリーパネル */}
         <section className="rounded-[10px] border border-hairline bg-panel p-2.5">
-          <div className="flex items-center justify-between text-[11px] text-pewter">
-            <span>消化ゲーム数（開始G→現在Gで自動算出）</span>
-            <span className="font-num text-[14px] font-bold text-brass">
-              {payload.totalGames !== null
-                ? `消化 ${payload.totalGames.toLocaleString('ja-JP')}G`
-                : '消化 —G'}
-            </span>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
+                <span>総投資（{formatTimeHM(session.startedAt)}〜）</span>
+                {(session.confirmedSetting || session.estimatedSetting) && (
+                  <button
+                    type="button"
+                    onClick={onOpenRecords}
+                    className="inline-flex items-center"
+                    aria-label="履歴・設定メモを開く"
+                  >
+                    <SettingBadges
+                      confirmedSetting={session.confirmedSetting}
+                      estimatedSetting={session.estimatedSetting}
+                      size="sm"
+                    />
+                  </button>
+                )}
+              </div>
+              <div className="mt-1 font-num text-[26px] font-bold leading-none tracking-tight text-chalk">
+                {formatYen(session.myInvestment)}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setGamesEditorOpen((v) => !v)}
+              className="shrink-0 rounded-[7px] border border-transparent px-1.5 py-0.5 text-right active:border-hairline active:bg-obsidian"
+              aria-label="開始G・現在Gの入力欄を開閉"
+            >
+              <div className="text-[11px] text-pewter">
+                消化G数 <span className="text-[10px] text-brass">{gamesEditorOpen ? '▲' : '編集'}</span>
+              </div>
+              <div className="mt-1 flex items-baseline justify-end gap-1 font-num">
+                <span className="text-[26px] font-bold leading-none text-jade">
+                  {payload.totalGames !== null ? payload.totalGames.toLocaleString('ja-JP') : '—'}
+                </span>
+                <span className="text-[12px] text-pewter">G</span>
+              </div>
+            </button>
           </div>
-          <div className="mt-2 grid grid-cols-12 items-end gap-1.5">
-            <div className="col-span-4">
-              <label htmlFor="counter-start-games" className="block text-[10px] text-pewter">
-                開始G
-              </label>
-              <input
-                id="counter-start-games"
-                type="number"
-                inputMode="numeric"
-                value={payload.startGames === null || payload.startGames === undefined ? '0' : String(payload.startGames)}
-                onChange={(e) => {
-                  const raw = e.target.value.replace(/[^\d]/g, '');
-                  const nextStart = raw === '' ? 0 : Number.parseInt(raw, 10);
-                  void updateGameRange(nextStart, effectiveCurrentGames);
-                }}
-                className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
-              />
-            </div>
-            <div className="col-span-1 pb-2 text-center text-[11px] text-pewter">→</div>
-            <div className="col-span-4">
-              <label htmlFor="counter-current-games" className="block text-[10px] text-pewter">
-                現在G
-              </label>
-              <input
-                id="counter-current-games"
-                type="number"
-                inputMode="numeric"
-                value={effectiveCurrentGames === null ? '' : String(effectiveCurrentGames)}
-                onChange={(e) => {
-                  const raw = e.target.value.replace(/[^\d]/g, '');
-                  const nextCur = raw === '' ? null : Number.parseInt(raw, 10);
-                  void updateGameRange(effectiveStartGames, nextCur);
-                }}
-                placeholder="現在G"
-                className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-            </div>
-            <div className="col-span-3 flex gap-1">
+
+          {/* ツール行（G数クイック加算 / −1モード / タイル・リスト / 解析 / 投資ログ） */}
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-hairline pt-2">
+            <div className="flex items-center gap-1">
               <HapticTapControl
                 vibrateMs={10}
                 ariaLabel="現在Gに100加算"
                 onTap={() => void incrementCurrentGames(100)}
-                className="tactile-key flex h-9 flex-1 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised font-num text-[11px] font-semibold text-chalk"
+                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised px-2 font-num text-[11px] font-semibold text-chalk"
               >
-                +100
+                +100G
               </HapticTapControl>
               <HapticTapControl
                 vibrateMs={10}
                 ariaLabel="現在Gに500加算"
                 onTap={() => void incrementCurrentGames(500)}
-                className="tactile-key flex h-9 flex-1 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised font-num text-[11px] font-semibold text-chalk"
+                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised px-2 font-num text-[11px] font-semibold text-chalk"
               >
-                +500
+                +500G
               </HapticTapControl>
             </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setTapMode(isMinus ? 'plus' : 'minus')}
+                className={`flex h-7 items-center rounded-[6px] border px-2 text-[11px] font-semibold transition-colors ${
+                  isMinus
+                    ? 'border-crimson bg-crimson/20 text-crimson'
+                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                }`}
+              >
+                −1
+              </button>
+
+              {countItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
+                  aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : '2列タイル表示へ切替'}
+                  className="flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-2 text-pewter active:text-chalk"
+                >
+                  {viewMode === 'tile' ? (
+                    <List className="h-3.5 w-3.5" />
+                  ) : (
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              )}
+
+              {hasAnyGuide && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllRefSheet(true)}
+                  className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>解析</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setLogsDrawerOpen((v) => !v)}
+                className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold ${
+                  logsDrawerOpen
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                }`}
+              >
+                <span>ログ</span>
+                <span className="font-num">{session.investmentLogs.length}</span>
+              </button>
+            </div>
           </div>
+
+          {/* 展開：開始G → 現在G の直接入力 */}
+          {gamesEditorOpen && (
+            <div className="mt-2 grid grid-cols-11 items-end gap-1.5 border-t border-hairline pt-2">
+              <div className="col-span-5">
+                <label htmlFor="counter-start-games" className="block text-[10px] text-pewter">
+                  開始G
+                </label>
+                <input
+                  id="counter-start-games"
+                  type="number"
+                  inputMode="numeric"
+                  value={
+                    payload.startGames === null || payload.startGames === undefined
+                      ? '0'
+                      : String(payload.startGames)
+                  }
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/[^\d]/g, '');
+                    const nextStart = raw === '' ? 0 : Number.parseInt(raw, 10);
+                    void updateGameRange(nextStart, effectiveCurrentGames);
+                  }}
+                  className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                />
+              </div>
+              <div className="col-span-1 pb-2 text-center text-[11px] text-pewter">→</div>
+              <div className="col-span-5">
+                <label htmlFor="counter-current-games" className="block text-[10px] text-pewter">
+                  現在G
+                </label>
+                <input
+                  id="counter-current-games"
+                  type="number"
+                  inputMode="numeric"
+                  value={effectiveCurrentGames === null ? '' : String(effectiveCurrentGames)}
+                  onChange={(e) => {
+                    const raw = e.target.value.replace(/[^\d]/g, '');
+                    const nextCur = raw === '' ? null : Number.parseInt(raw, 10);
+                    void updateGameRange(effectiveStartGames, nextCur);
+                  }}
+                  placeholder="現在G"
+                  className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* 展開：直近の投資ログ */}
+          {logsDrawerOpen && (
+            <div className="mt-2 border-t border-hairline pt-2">
+              <div className="flex items-center justify-between text-[10px] text-pewter">
+                <span>直近の投資ログ</span>
+                <span>自動保存済み</span>
+              </div>
+              {recentLogs.length === 0 ? (
+                <p className="mt-1 text-[11px] text-pewter/60">まだ投資の記録はありません</p>
+              ) : (
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {recentLogs.map((log) => (
+                    <span
+                      key={log.id}
+                      className="inline-flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-1.5 py-0.5 font-num text-[11px]"
+                    >
+                      <span className="text-pewter">{formatTimeHM(log.at)}</span>
+                      <span className={log.amount > 0 ? 'font-semibold text-chalk' : 'text-crimson'}>
+                        {log.amount > 0 ? `+${log.amount / 1000}k` : `${log.amount / 1000}k`}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
 
         {/* 複数項目の自動合算バー */}
@@ -1001,32 +1004,6 @@ export function CounterTab({ session, onNotify }: CounterTabProps) {
             </div>
           </div>
         )}
-
-        {/* 実戦中の自由メモ */}
-        <section className="border-t border-hairline pt-4">
-          <label
-            htmlFor="active-session-memo"
-            className="block text-[12px] font-medium text-pewter"
-          >
-            挙動・示唆メモ（終了画面・トロフィーなど）
-          </label>
-          <textarea
-            id="active-session-memo"
-            rows={3}
-            value={memo}
-            onChange={(e) => setMemo(e.target.value)}
-            placeholder="例：AT終了画面デフォルト多め、銅トロフィー確認"
-            className="mt-1.5 w-full rounded-[8px] border border-hairline bg-panel px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-          />
-          <button
-            type="button"
-            disabled={savingMemo}
-            onClick={handleSaveMemo}
-            className="mt-2 h-10 w-full rounded-[8px] border border-hairline bg-panel-raised text-[13px] font-medium text-chalk active:bg-panel"
-          >
-            {savingMemo ? '保存中…' : 'メモを保存'}
-          </button>
-        </section>
       </div>
 
       {/* 全解析・機種メモ確認シート */}

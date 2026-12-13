@@ -17,65 +17,65 @@ export function InvestmentKeypad({
   onFinish,
 }: InvestmentKeypadProps) {
   return (
-    <div className="safe-bottom border-t border-hairline bg-panel px-4 pt-3.5 pb-4">
-      <div className="grid grid-cols-3 gap-2.5">
+    <div className="safe-bottom shrink-0 border-t border-hairline bg-panel px-3 pt-2.5 pb-3">
+      <div className="grid grid-cols-4 gap-1.5">
         <HapticTapControl
           vibrateMs={12}
           ariaLabel="1,000円追加"
           onTap={() => onAdjust(1000)}
-          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
+          className="tactile-key flex h-[52px] flex-col items-center justify-center rounded-[9px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
         >
-          <span className="font-num text-[28px] font-bold leading-none">+1k</span>
-          <span className="mt-1 font-num text-[11px] text-pewter">1,000円</span>
+          <span className="font-num text-[18px] font-bold leading-none">+1k</span>
+          <span className="mt-0.5 font-num text-[10px] text-pewter">1,000円</span>
         </HapticTapControl>
 
         <HapticTapControl
           vibrateMs={12}
           ariaLabel="5,000円追加"
           onTap={() => onAdjust(5000)}
-          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
+          className="tactile-key flex h-[52px] flex-col items-center justify-center rounded-[9px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
         >
-          <span className="font-num text-[28px] font-bold leading-none">+5k</span>
-          <span className="mt-1 font-num text-[11px] text-pewter">5,000円</span>
+          <span className="font-num text-[18px] font-bold leading-none">+5k</span>
+          <span className="mt-0.5 font-num text-[10px] text-pewter">5,000円</span>
         </HapticTapControl>
 
         <HapticTapControl
           vibrateMs={12}
           ariaLabel="10,000円追加"
           onTap={() => onAdjust(10000)}
-          className="tactile-key flex h-[74px] flex-col items-center justify-center rounded-[10px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
+          className="tactile-key flex h-[52px] flex-col items-center justify-center rounded-[9px] border border-hairline bg-panel-raised text-chalk active:bg-hairline"
         >
-          <span className="font-num text-[28px] font-bold leading-none">+10k</span>
-          <span className="mt-1 font-num text-[11px] text-pewter">10,000円</span>
+          <span className="font-num text-[18px] font-bold leading-none">+10k</span>
+          <span className="mt-0.5 font-num text-[10px] text-pewter">10,000円</span>
         </HapticTapControl>
-      </div>
 
-      <div className="mt-3 grid grid-cols-5 gap-2.5">
         <HapticTapControl
           vibrateMs={12}
           disabled={!canUndo}
           ariaLabel={`直前の投資を取り消す（${undoLabel}）`}
           onTap={onUndo}
-          className={`tactile-key col-span-2 flex h-[54px] items-center justify-center gap-1.5 rounded-[10px] border text-[14px] font-semibold ${
+          className={`tactile-key flex h-[52px] flex-col items-center justify-center rounded-[9px] border ${
             canUndo
               ? 'border-hairline bg-obsidian text-pewter active:bg-panel-raised active:text-chalk'
               : 'border-hairline/50 bg-obsidian/50 text-pewter/35'
           }`}
         >
-          <RotateCcw className="h-4 w-4" />
-          <span className="font-num">{undoLabel}</span>
-          <span>戻す</span>
+          <span className="inline-flex items-center gap-0.5 font-num text-[13px] font-bold leading-none">
+            <RotateCcw className="h-3 w-3" />
+            {undoLabel}
+          </span>
+          <span className="mt-1 text-[10px] font-semibold">戻す</span>
         </HapticTapControl>
-
-        <button
-          type="button"
-          onClick={onFinish}
-          className="tactile-brass col-span-3 flex h-[54px] items-center justify-center gap-2 rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed"
-        >
-          <Flag className="h-4 w-4" />
-          実戦を終了
-        </button>
       </div>
+
+      <button
+        type="button"
+        onClick={onFinish}
+        className="tactile-brass mt-2 flex h-[42px] w-full items-center justify-center gap-1.5 rounded-[9px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
+      >
+        <Flag className="h-4 w-4" />
+        実戦を終了
+      </button>
     </div>
   );
 }

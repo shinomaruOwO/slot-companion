@@ -1,15 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus } from 'lucide-react';
-import { db } from '../../db/database';
-import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
+import { BookOpen, Check, Loader2, Plus, Search } from 'lucide-react';
+import { createId, db } from '../../db/database';
+import {
+  buildHallSnapshotFromPreset,
+  normalizeCompareKey,
+  sortPresetsByOrder,
+} from '../../db/normalize';
 import {
   CATALOG_GROUP_OPTIONS,
+  fetchMachineCatalog,
+  filterCatalogMachines,
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
   getCatalogGroupLabel,
   normalizeMachineCategory,
   type CanonicalMachineCategory,
+  type CatalogMachineEntry,
   type CatalogMachineGroup,
 } from '../../db/presetCatalog';
 import { createHallPreset, createMachinePreset, startNewSession } from '../../db/repositories';
@@ -82,6 +89,13 @@ export function StartSessionSheet({
   const [manualMachineName, setManualMachineName] = useState('');
   const [manualMachineCategory, setManualMachineCategory] = useState<MachineCategory | ''>('');
   const [creatingMachine, setCreatingMachine] = useState(false);
+  const [machineCreateTab, setMachineCreateTab] = useState<'catalog' | 'manual'>('catalog');
+  const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(false);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogQuery, setCatalogQuery] = useState('');
+  const [catalogGroup, setCatalogGroup] = useState<'all' | CatalogMachineGroup>('all');
+  const [catalogImportingId, setCatalogImportingId] = useState<string | null>(null);
   const [newMachineName, setNewMachineName] = useState('');
   const [newMachineCategory, setNewMachineCategory] = useState<MachineCategory | ''>('');
   const [newMachineMemo, setNewMachineMemo] = useState('');
@@ -116,6 +130,9 @@ export function StartSessionSheet({
     setSelectedHallId(defaultHallId);
     setCreatingHall(false);
     setCreatingMachine(false);
+    setMachineCreateTab('catalog');
+    setCatalogQuery('');
+    setCatalogGroup('all');
     setMachineGroupFilter('all');
     setSelectedMachineChoice('');
     setManualMachineName('');
@@ -127,6 +144,82 @@ export function StartSessionSheet({
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
+
+  const loadCatalog = async (forceReload = false) => {
+    setCatalogLoading(true);
+    setCatalogError(null);
+    try {
+      const payload = await fetchMachineCatalog(forceReload);
+      setCatalogItems(payload.machines);
+    } catch (err) {
+      setCatalogError(err instanceof Error ? err.message : 'カタログの読み込みに失敗しました');
+    } finally {
+      setCatalogLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!open || !creatingMachine || catalogItems.length > 0 || catalogLoading || catalogError) return;
+    void loadCatalog(false);
+  }, [open, creatingMachine, catalogItems.length, catalogLoading, catalogError]);
+
+  const registeredByCatalogId = useMemo(() => {
+    const map = new Map<string, MachinePreset>();
+    for (const m of machines) {
+      if (m.catalogId) map.set(m.catalogId, m);
+    }
+    return map;
+  }, [machines]);
+
+  const registeredByKey = useMemo(() => {
+    const map = new Map<string, MachinePreset>();
+    for (const m of machines) {
+      map.set(normalizeCompareKey(m.name), m);
+    }
+    return map;
+  }, [machines]);
+
+  const filteredCatalog = useMemo(
+    () => filterCatalogMachines(catalogItems, catalogQuery, catalogGroup),
+    [catalogItems, catalogQuery, catalogGroup]
+  );
+
+  const handleImportFromCatalog = async (entry: CatalogMachineEntry) => {
+    const existing =
+      registeredByCatalogId.get(entry.catalogId) ??
+      registeredByKey.get(normalizeCompareKey(entry.name));
+    if (existing) {
+      setMachineGroupFilter('all');
+      setSelectedMachineChoice(`preset:${existing.id}`);
+      setCreatingMachine(false);
+      onNotify(`「${existing.name}」は登録済みのため選択しました`);
+      return;
+    }
+    setCatalogImportingId(entry.catalogId);
+    try {
+      const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
+      const created = await createMachinePreset({
+        catalogId: entry.catalogId,
+        name: entry.name,
+        category: entry.category,
+        memo: entry.memo,
+        counterDefs: defs,
+      });
+      setMachineGroupFilter('all');
+      setSelectedMachineChoice(`preset:${created.id}`);
+      setCreatingMachine(false);
+      setCatalogQuery('');
+      onNotify(
+        defs.length > 0
+          ? `「${created.name}」を取り込んで選択しました（判別 ${defs.length}項目）`
+          : `「${created.name}」を取り込んで選択しました`
+      );
+    } catch {
+      onNotify('カタログからの取り込みに失敗しました', 'error');
+    } finally {
+      setCatalogImportingId(null);
+    }
+  };
 
   const filteredMachines = useMemo(() => {
     if (machineGroupFilter === 'all') return machines;
@@ -395,16 +488,30 @@ export function StartSessionSheet({
               onClick={() => {
                 setCreatingMachine((v) => {
                   const next = !v;
-                  if (next && !newMachineName && manualMachineName.trim()) {
-                    setNewMachineName(manualMachineName.trim());
+                  if (next) {
+                    setMachineCreateTab('catalog');
+                    setCatalogGroup(machineGroupFilter);
+                    if (manualMachineName.trim()) {
+                      setCatalogQuery(manualMachineName.trim());
+                      if (!newMachineName) setNewMachineName(manualMachineName.trim());
+                    }
                   }
                   return next;
                 });
               }}
               className="flex items-center gap-1 text-[12px] font-medium text-brass"
             >
-              <Plus className="h-3.5 w-3.5" />
-              {creatingMachine ? '一覧から選ぶ' : '新規機種を登録'}
+              {creatingMachine ? (
+                <>
+                  <Plus className="h-3.5 w-3.5 rotate-45" />
+                  一覧から選ぶ
+                </>
+              ) : (
+                <>
+                  <BookOpen className="h-3.5 w-3.5" />
+                  カタログ / 新規登録
+                </>
+              )}
             </button>
           </div>
 
@@ -522,57 +629,229 @@ export function StartSessionSheet({
                       )}
                     </div>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCreatingMachine(true);
+                      setMachineCreateTab('catalog');
+                      setCatalogGroup(machineGroupFilter);
+                      if (manualMachineName.trim()) {
+                        setCatalogQuery(manualMachineName.trim());
+                      }
+                    }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-panel px-3 py-2 text-[12px] font-medium text-brass active:bg-brass/10"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    共有カタログから探して取り込む
+                  </button>
                 </div>
               )}
             </>
           ) : (
             <div className="mt-2 space-y-2.5 rounded-[8px] border border-hairline bg-obsidian p-3">
-              <input
-                type="text"
-                value={newMachineName}
-                onChange={(e) => setNewMachineName(e.target.value)}
-                placeholder="機種名（例：スマスロ リコリス・リコイル）"
-                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-              <select
-                value={newMachineCategory}
-                onChange={(e) => setNewMachineCategory(e.target.value as MachineCategory | '')}
-                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
-              >
-                <option value="">カテゴリー：未分類</option>
-                <optgroup label="スマスロ">
-                  <option value="smart-at">スマスロ AT</option>
-                  <option value="smart-bt">スマスロ BT</option>
-                  <option value="smart-a-art">スマスロ A+ART・介入</option>
-                </optgroup>
-                <optgroup label="メダル機">
-                  <option value="juggler">ジャグラー</option>
-                  <option value="medal-normal">メダル Aタイプ・介入</option>
-                  <option value="medal-at">メダルAT</option>
-                </optgroup>
-                <optgroup label="パチンコ">
-                  <option value="pachinko-middle">ミドル・LT</option>
-                  <option value="pachinko-light">ライトミドル</option>
-                  <option value="pachinko-ama">甘デジ・遊パチ</option>
-                </optgroup>
-              </select>
-              <textarea
-                rows={2}
-                value={newMachineMemo}
-                onChange={(e) => setNewMachineMemo(e.target.value)}
-                placeholder="機種メモ（任意：天井G数・リセット恩恵・判別ポイントなど）"
-                className="w-full rounded-[6px] border border-hairline bg-panel px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-              <p className="text-[11px] text-pewter">
-                ※小役カウンター項目は実戦中の「設定判別」タブやマイリスト画面からいつでも追加できます。
-              </p>
-              <button
-                type="button"
-                onClick={handleQuickCreateMachine}
-                className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
-              >
-                この機種をマイリスト保存して選択
-              </button>
+              {/* タブ切替：共有カタログ / 手動登録 */}
+              <div className="grid grid-cols-2 gap-1 rounded-[7px] border border-hairline bg-panel p-1">
+                <button
+                  type="button"
+                  onClick={() => setMachineCreateTab('catalog')}
+                  className={`flex h-8 items-center justify-center gap-1.5 rounded-[5px] text-[12px] font-semibold transition-colors ${
+                    machineCreateTab === 'catalog'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  共有カタログから追加
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMachineCreateTab('manual')}
+                  className={`flex h-8 items-center justify-center gap-1.5 rounded-[5px] text-[12px] font-semibold transition-colors ${
+                    machineCreateTab === 'manual'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  手動で登録
+                </button>
+              </div>
+
+              {machineCreateTab === 'catalog' ? (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-4 gap-1 rounded-[7px] border border-hairline bg-panel p-1">
+                    {CATALOG_GROUP_OPTIONS.map((opt) => {
+                      const active = catalogGroup === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setCatalogGroup(opt.id)}
+                          className={`h-7 rounded-[5px] text-[11px] font-semibold transition-colors ${
+                            active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-pewter" />
+                    <input
+                      type="text"
+                      value={catalogQuery}
+                      onChange={(e) => setCatalogQuery(e.target.value)}
+                      placeholder="機種名・略称・メーカーで検索…"
+                      className="h-10 w-full rounded-[6px] border border-hairline bg-panel pr-3 pl-8 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                    />
+                  </div>
+
+                  {catalogLoading ? (
+                    <div className="flex items-center justify-center gap-2 py-6 text-[12.5px] text-pewter">
+                      <Loader2 className="h-4 w-4 animate-spin text-brass" />
+                      カタログを読み込み中…
+                    </div>
+                  ) : catalogError ? (
+                    <div className="space-y-2 rounded-[6px] border border-crimson/30 bg-crimson/10 p-3 text-center text-[12px] text-crimson">
+                      <div>{catalogError}</div>
+                      <button
+                        type="button"
+                        onClick={() => void loadCatalog(true)}
+                        className="rounded-[5px] border border-crimson/40 px-3 py-1 text-[11.5px] font-semibold"
+                      >
+                        再読み込み
+                      </button>
+                    </div>
+                  ) : filteredCatalog.length === 0 ? (
+                    <div className="space-y-2 py-4 text-center">
+                      <p className="text-[12px] text-pewter">
+                        該当する機種がカタログに見つかりません
+                      </p>
+                      {catalogQuery.trim() && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setNewMachineName(catalogQuery.trim());
+                            setMachineCreateTab('manual');
+                          }}
+                          className="rounded-[6px] border border-brass/50 bg-brass/15 px-3 py-1.5 text-[12px] font-semibold text-brass"
+                        >
+                          「{catalogQuery.trim()}」を手動で登録する
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      <div className="flex items-center justify-between text-[11px] text-pewter">
+                        <span>
+                          {filteredCatalog.length}件ヒット（タップで取り込み＆選択）
+                        </span>
+                      </div>
+                      <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
+                        {filteredCatalog.slice(0, 60).map((entry) => {
+                          const registered =
+                            registeredByCatalogId.has(entry.catalogId) ||
+                            registeredByKey.has(normalizeCompareKey(entry.name));
+                          const importing = catalogImportingId === entry.catalogId;
+                          return (
+                            <button
+                              key={entry.catalogId}
+                              type="button"
+                              disabled={importing}
+                              onClick={() => void handleImportFromCatalog(entry)}
+                              className="flex w-full items-center justify-between gap-2 rounded-[6px] border border-hairline bg-panel px-2.5 py-2 text-left transition-colors active:border-brass/60 active:bg-brass/10"
+                            >
+                              <div className="min-w-0 flex-1">
+                                <div className="truncate text-[13px] font-semibold text-chalk">
+                                  {entry.name}
+                                </div>
+                                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-pewter">
+                                  <span>{getCatalogCategoryLabel(entry.category)}</span>
+                                  {entry.maker && <span>{entry.maker}</span>}
+                                  {entry.counterDefs.length > 0 && (
+                                    <span className="text-brass">
+                                      判別 {entry.counterDefs.length}項目
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              {importing ? (
+                                <Loader2 className="h-4 w-4 shrink-0 animate-spin text-brass" />
+                              ) : registered ? (
+                                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] bg-jade/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-jade">
+                                  <Check className="h-3 w-3" />
+                                  選択
+                                </span>
+                              ) : (
+                                <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border border-brass/50 bg-brass/15 px-1.5 py-0.5 text-[10.5px] font-semibold text-brass">
+                                  <Plus className="h-3 w-3" />
+                                  取り込む
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                        {filteredCatalog.length > 60 && (
+                          <p className="py-1 text-center text-[11px] text-pewter">
+                            ほか {filteredCatalog.length - 60}件あります。キーワードで絞り込んでください。
+                          </p>
+                        )}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <input
+                    type="text"
+                    value={newMachineName}
+                    onChange={(e) => setNewMachineName(e.target.value)}
+                    placeholder="機種名（例：スマスロ リコリス・リコイル）"
+                    className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                  />
+                  <select
+                    value={newMachineCategory}
+                    onChange={(e) => setNewMachineCategory(e.target.value as MachineCategory | '')}
+                    className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
+                  >
+                    <option value="">カテゴリー：未分類</option>
+                    <optgroup label="スマスロ">
+                      <option value="smart-at">スマスロ AT</option>
+                      <option value="smart-bt">スマスロ BT</option>
+                      <option value="smart-a-art">スマスロ A+ART・介入</option>
+                    </optgroup>
+                    <optgroup label="メダル機">
+                      <option value="juggler">ジャグラー</option>
+                      <option value="medal-normal">メダル Aタイプ・介入</option>
+                      <option value="medal-at">メダルAT</option>
+                    </optgroup>
+                    <optgroup label="パチンコ">
+                      <option value="pachinko-middle">ミドル・LT</option>
+                      <option value="pachinko-light">ライトミドル</option>
+                      <option value="pachinko-ama">甘デジ・遊パチ</option>
+                    </optgroup>
+                  </select>
+                  <textarea
+                    rows={2}
+                    value={newMachineMemo}
+                    onChange={(e) => setNewMachineMemo(e.target.value)}
+                    placeholder="機種メモ（任意：天井G数・リセット恩恵・判別ポイントなど）"
+                    className="w-full rounded-[6px] border border-hairline bg-panel px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                  />
+                  <p className="text-[11px] text-pewter">
+                    ※小役カウンター項目は実戦中の「設定判別」タブやマイリスト画面からいつでも追加できます。
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleQuickCreateMachine}
+                    className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
+                  >
+                    この機種をマイリスト保存して選択
+                  </button>
+                </>
+              )}
             </div>
           )}
         </div>

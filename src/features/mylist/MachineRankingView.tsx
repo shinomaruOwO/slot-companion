@@ -22,7 +22,7 @@ import {
   makeMachineRankingListId,
   saveMachineRankingList,
 } from '../../db/repositories';
-import { normalizeCompareKey } from '../../db/normalize';
+import { normalizeCompareKey, normalizeSearchKey } from '../../db/normalize';
 import {
   fetchMachineCatalog,
   getCatalogCategoryGroup,
@@ -267,7 +267,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
       });
     }
 
-    const qKey = normalizeCompareKey(pickerQuery.trim());
+    const qKey = normalizeSearchKey(pickerQuery.trim());
     const list = Array.from(map.values()).filter((item) => {
       if (era !== 'all' && !pickerAllEras) {
         // マイ機種で導入月不明のものは、検索語があれば表示、なければ年代一致のみ
@@ -282,10 +282,10 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
         if (!stat || stat.count === 0) return false;
       }
       if (!qKey) return true;
-      if (item.key.includes(qKey)) return true;
-      if (item.maker && normalizeCompareKey(item.maker).includes(qKey)) return true;
-      if (item.aliases.some((a) => normalizeCompareKey(a).includes(qKey))) return true;
-      return item.tags.some((t) => normalizeCompareKey(t).includes(qKey));
+      if (normalizeSearchKey(item.name).includes(qKey)) return true;
+      if (item.maker && normalizeSearchKey(item.maker).includes(qKey)) return true;
+      if (item.aliases.some((a) => normalizeSearchKey(a).includes(qKey))) return true;
+      return item.tags.some((t) => normalizeSearchKey(t).includes(qKey));
     });
 
     // 実戦あり＆マイ機種を優先しつつ、新しい導入月順にソート

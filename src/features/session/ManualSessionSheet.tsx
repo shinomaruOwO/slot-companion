@@ -4,6 +4,7 @@ import { Calculator, Plus } from 'lucide-react';
 import { db } from '../../db/database';
 import {
   buildHallSnapshotFromPreset,
+  normalizeSearchKey,
   resolveExchangeMedalsPerThousand,
 } from '../../db/normalize';
 import {
@@ -124,9 +125,9 @@ export function ManualSessionSheet({
     [allSessions, machines]
   );
   const filteredSuggestions = useMemo(() => {
-    const q = machineName.trim().toLowerCase();
+    const q = normalizeSearchKey(machineName.trim());
     if (!q) return suggestions.slice(0, 12);
-    return suggestions.filter((s) => s.toLowerCase().includes(q)).slice(0, 12);
+    return suggestions.filter((s) => normalizeSearchKey(s).includes(q)).slice(0, 12);
   }, [suggestions, machineName]);
 
   const presetNameSet = useMemo(

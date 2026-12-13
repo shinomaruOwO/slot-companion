@@ -1,4 +1,5 @@
 import type { ConfirmedSettingTag, EstimatedSetting, SessionRecord } from '../../db/types';
+import { normalizeSearchKey } from '../../db/normalize';
 
 export interface ConfirmedSettingOption {
   value: ConfirmedSettingTag;
@@ -140,13 +141,22 @@ export function pickBestDaySettingBadge(sessions: SessionRecord[]): DaySettingBa
   return null;
 }
 
-export function matchesSettingSearchQuery(session: SessionRecord, lowerQuery: string): boolean {
-  const confirmed = formatConfirmedSettingLabel(session.confirmedSetting).toLowerCase();
-  const estimated = formatEstimatedSettingLabel(session.estimatedSetting).toLowerCase();
-  if (confirmed && (confirmed.includes(lowerQuery) || `設定${confirmed}`.includes(lowerQuery))) {
+export function matchesSettingSearchQuery(session: SessionRecord, query: string): boolean {
+  const q = normalizeSearchKey(query);
+  if (!q) return false;
+  const confirmed = formatConfirmedSettingLabel(session.confirmedSetting);
+  const estimated = formatEstimatedSettingLabel(session.estimatedSetting);
+  if (
+    confirmed &&
+    (normalizeSearchKey(confirmed).includes(q) || normalizeSearchKey(`設定${confirmed}`).includes(q))
+  ) {
     return true;
   }
-  if (estimated && (estimated.includes(lowerQuery) || `設定${session.estimatedSetting}`.includes(lowerQuery))) {
+  if (
+    estimated &&
+    (normalizeSearchKey(estimated).includes(q) ||
+      normalizeSearchKey(`設定${session.estimatedSetting}`).includes(q))
+  ) {
     return true;
   }
   return false;

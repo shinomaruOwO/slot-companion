@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
+import { normalizeSearchKey } from '../../db/normalize';
 import { BottomSheet } from '../../components/BottomSheet';
 import { matchesSettingSearchQuery } from '../session/settingTags';
 import type { ProfitBasis } from './analytics';
@@ -24,7 +25,7 @@ export function SessionSearchSheet({
   const [searchQuery, setSearchQuery] = useState('');
 
   const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = normalizeSearchKey(searchQuery.trim());
     const completed = allSessions
       .filter((s) => s.status === 'completed')
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.startedAt - a.startedAt);
@@ -32,10 +33,10 @@ export function SessionSearchSheet({
     return completed
       .filter(
         (s) =>
-          s.machineName.toLowerCase().includes(q) ||
-          s.hallSnapshot.name.toLowerCase().includes(q) ||
-          s.memo.toLowerCase().includes(q) ||
-          s.dateKey.includes(q) ||
+          normalizeSearchKey(s.machineName).includes(q) ||
+          normalizeSearchKey(s.hallSnapshot.name).includes(q) ||
+          normalizeSearchKey(s.memo).includes(q) ||
+          normalizeSearchKey(s.dateKey).includes(q) ||
           matchesSettingSearchQuery(s, q)
       )
       .slice(0, 80);

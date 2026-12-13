@@ -109,7 +109,7 @@ export function SideNav({
 
       {/* フッター */}
       <div className="border-t border-hairline px-4 py-3 font-num text-[11px] text-pewter/70">
-        スロログ v{__APP_VERSION__}
+        スロログ {__APP_VERSION__}
       </div>
     </aside>
   );

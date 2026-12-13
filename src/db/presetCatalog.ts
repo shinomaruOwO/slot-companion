@@ -1,4 +1,4 @@
-import { normalizeCompareKey } from './normalize';
+import { normalizeSearchKey } from './normalize';
 import type { CounterIconId, CounterRarity, MachineCategory, MachineCounterDef } from './types';
 
 export type CatalogMachineGroup = 'smart' | 'medal' | 'pachinko';
@@ -438,7 +438,7 @@ export function filterCatalogMachines(
   maker: string = 'all',
   referenceDate: Date = new Date()
 ): CatalogMachineEntry[] {
-  const qKey = normalizeCompareKey(query.trim());
+  const qKey = normalizeSearchKey(query.trim());
   const normalizedTargetCategory =
     category === 'all' ? 'all' : normalizeMachineCategory(category);
   return machines.filter((m) => {
@@ -456,10 +456,10 @@ export function filterCatalogMachines(
     }
     if (maker !== 'all' && (m.maker ?? 'その他') !== maker) return false;
     if (!qKey) return true;
-    if (normalizeCompareKey(m.name).includes(qKey)) return true;
-    if (m.maker && normalizeCompareKey(m.maker).includes(qKey)) return true;
-    if (m.aliases.some((alias) => normalizeCompareKey(alias).includes(qKey))) return true;
-    return (m.tags ?? []).some((tag) => normalizeCompareKey(tag).includes(qKey));
+    if (normalizeSearchKey(m.name).includes(qKey)) return true;
+    if (m.maker && normalizeSearchKey(m.maker).includes(qKey)) return true;
+    if (m.aliases.some((alias) => normalizeSearchKey(alias).includes(qKey))) return true;
+    return (m.tags ?? []).some((tag) => normalizeSearchKey(tag).includes(qKey));
   });
 }
 

@@ -104,7 +104,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
         <div className="mx-auto flex w-full max-w-[860px] items-baseline justify-between gap-2 px-4 py-3 lg:px-6">
           <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定</h1>
           <span className="font-num text-[11px] text-pewter">
-            v{__APP_VERSION__}
+            更新 {__APP_VERSION__}
           </span>
         </div>
       </header>
@@ -259,7 +259,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
           </section>
 
           <div className="pt-2 text-center font-num text-[11px] text-pewter/60">
-            スロログ v{__APP_VERSION__}（ビルド {__APP_BUILD_TIME__}）
+            スロログ（更新 {__APP_BUILD_TIME__}）
           </div>
         </div>
       </div>

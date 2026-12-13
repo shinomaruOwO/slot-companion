@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, ChevronLeft, ChevronUp, Clock, Info, Sun, Trash2 } from 'lucide-react';
+import { ChevronLeft, Clock, Info, Sun, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
 import type { SessionRecord } from '../../db/types';
 import {
@@ -8,22 +8,16 @@ import {
   adjustSessionInvestment,
   deleteSession,
   undoLastSessionInvestment,
-  updateActiveSessionMeta,
 } from '../../db/repositories';
-import {
-  SettingBadges,
-  SettingTagSelector,
-  type SettingSelection,
-} from '../../components/SettingTagSelector';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
-import { formatElapsed, formatTimeHM, formatYen } from './calculations';
+import { formatElapsed, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { CounterTab } from '../counter/CounterTab';
 import { HitHistoryTab } from '../counter/HitHistoryTab';
 import { parseSessionCounterPayload } from '../counter/counterHelpers';
 
-type ActiveTab = 'investment' | 'history' | 'counter';
-const TAB_ORDER: ActiveTab[] = ['investment', 'history', 'counter'];
+type ActiveTab = 'play' | 'records';
+const TAB_ORDER: ActiveTab[] = ['play', 'records'];
 
 interface ActiveSessionScreenProps {
   session: SessionRecord;
@@ -40,11 +34,10 @@ export function ActiveSessionScreen({
   onDiscarded,
   onNotify,
 }: ActiveSessionScreenProps) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('investment');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('play');
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [settingPanelOpen, setSettingPanelOpen] = useState(false);
   const [wakeLockEnabled, setWakeLockEnabled] = useState(false);
   const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
 
@@ -120,7 +113,6 @@ export function ActiveSessionScreen({
     return () => window.clearInterval(timer);
   }, []);
 
-  const recentLogs = session.investmentLogs.slice(-6).reverse();
   const lastLog = session.investmentLogs[session.investmentLogs.length - 1];
   const undoAmount = lastLog && lastLog.amount > 0 ? lastLog.amount : 1000;
   const undoLabel = `-${undoAmount >= 1000 && undoAmount % 1000 === 0 ? `${undoAmount / 1000}k` : `${undoAmount}`}`;
@@ -136,7 +128,7 @@ export function ActiveSessionScreen({
     });
   };
 
-  // 左スワイプで次のタブ（収支→当たり履歴→設定判別）、右スワイプで前のタブ
+  // 左スワイプで次のタブ（実戦・カウント→履歴・設定メモ）、右スワイプで前のタブ
   const tabSwipe = useHorizontalSwipe({
     onSwipeLeft: () => moveTab(1),
     onSwipeRight: () => moveTab(-1),
@@ -160,13 +152,6 @@ export function ActiveSessionScreen({
     setConfirmDiscard(false);
     onDiscarded();
     onNotify('進行中の実戦を取り消しました');
-  };
-
-  const handleChangeSetting = async (next: SettingSelection) => {
-    await updateActiveSessionMeta(session.id, {
-      confirmedSetting: next.confirmedSetting,
-      estimatedSetting: next.estimatedSetting,
-    });
   };
 
   return (
@@ -291,148 +276,58 @@ export function ActiveSessionScreen({
           </div>
         )}
 
-        {/* 3タブ構造：収支・投資 / 当たり履歴 / 設定判別 */}
-        <div className="grid grid-cols-3 border-t border-hairline">
+        {/* 2タブ構造：実戦・カウント / 履歴・設定メモ */}
+        <div className="grid grid-cols-2 border-t border-hairline">
           <button
             type="button"
-            onClick={() => setActiveTab('investment')}
+            onClick={() => setActiveTab('play')}
             className={`h-10 text-[13px] font-semibold transition-colors ${
-              activeTab === 'investment'
+              activeTab === 'play'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            収支・投資
+            実戦・カウント
           </button>
           <button
             type="button"
-            onClick={() => setActiveTab('history')}
-            className={`flex h-10 items-center justify-center gap-1 text-[13px] font-semibold transition-colors ${
-              activeTab === 'history'
+            onClick={() => setActiveTab('records')}
+            className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              activeTab === 'records'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            <span>当たり履歴</span>
+            <span>履歴・設定メモ</span>
             {hitCount > 0 && (
               <span className="rounded-full bg-brass/15 px-1.5 py-0.2 font-num text-[11px] font-semibold text-brass">
                 {hitCount}
               </span>
             )}
           </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('counter')}
-            className={`h-10 text-[13px] font-semibold transition-colors ${
-              activeTab === 'counter'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            設定判別
-          </button>
         </div>
       </header>
 
       {/* メイン領域（左右スワイプでタブ移動） */}
       <div {...tabSwipe.handlers} className="flex min-h-0 flex-1 flex-col">
-      {activeTab === 'investment' ? (
-        <>
-          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 py-4">
-            {/* 中央：自分の総投資ディスプレイ */}
-            <div className="my-auto py-3 text-center">
-              <div className="text-[13px] font-medium text-pewter">
-                自分の総投資（{formatTimeHM(session.startedAt)} 開始）
-              </div>
-              <div className="mt-2 font-num text-[60px] font-bold leading-none tracking-tight text-chalk">
-                {formatYen(session.myInvestment)}
-              </div>
-              <div className="mt-2.5 text-[12px] text-pewter">
-                {session.investmentLogs.length === 0
-                  ? '下のボタンで投資額を加算（自動保存）'
-                  : `打刻 ${session.investmentLogs.length}回`}
-              </div>
-            </div>
-
-            {/* 確定・推定設定のクイック記録バー */}
-            <div className="mb-3 rounded-[9px] border border-hairline bg-panel">
-              <button
-                type="button"
-                onClick={() => setSettingPanelOpen((v) => !v)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  <span className="text-[11px] font-semibold text-pewter">設定メモ</span>
-                  {session.confirmedSetting || session.estimatedSetting ? (
-                    <SettingBadges
-                      confirmedSetting={session.confirmedSetting}
-                      estimatedSetting={session.estimatedSetting}
-                      size="sm"
-                    />
-                  ) : (
-                    <span className="text-[11px] text-pewter/65">
-                      タップして確定・推定を記録
-                    </span>
-                  )}
-                </div>
-                {settingPanelOpen ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
-                )}
-              </button>
-              {settingPanelOpen && (
-                <div className="border-t border-hairline px-3 py-2.5">
-                  <SettingTagSelector
-                    compact
-                    confirmedSetting={session.confirmedSetting}
-                    estimatedSetting={session.estimatedSetting}
-                    onChange={(next) => void handleChangeSetting(next)}
-                  />
-                </div>
-              )}
-            </div>
-
-            {/* 直近の打刻ログ（誤操作・押し忘れ確認用） */}
-            <div className="border-t border-hairline pt-3">
-              <div className="flex items-center justify-between text-[11px] text-pewter">
-                <span>直近の投資ログ</span>
-                <span>自動保存済み</span>
-              </div>
-              {recentLogs.length === 0 ? (
-                <p className="mt-1.5 text-[12px] text-pewter/60">まだ投資の記録はありません</p>
-              ) : (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {recentLogs.map((log) => (
-                    <span
-                      key={log.id}
-                      className="inline-flex items-center gap-1.5 rounded-[5px] border border-hairline bg-panel px-2 py-1 font-num text-[12px]"
-                    >
-                      <span className="text-pewter">{formatTimeHM(log.at)}</span>
-                      <span className={log.amount > 0 ? 'font-semibold text-chalk' : 'text-crimson'}>
-                        {log.amount > 0 ? `+${log.amount / 1000}k` : `${log.amount / 1000}k`}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* 下部：親指操作キーパッド */}
-          <InvestmentKeypad
-            canUndo={session.myInvestment > 0}
-            undoLabel={undoLabel}
-            onAdjust={handleAdjust}
-            onUndo={() => void handleUndo()}
-            onFinish={onOpenFinish}
-          />
-        </>
-      ) : activeTab === 'history' ? (
-        <HitHistoryTab session={session} onNotify={onNotify} />
-      ) : (
-        <CounterTab session={session} onNotify={onNotify} />
-      )}
+        {activeTab === 'play' ? (
+          <>
+            <CounterTab
+              session={session}
+              onOpenRecords={() => setActiveTab('records')}
+              onNotify={onNotify}
+            />
+            <InvestmentKeypad
+              canUndo={session.myInvestment > 0}
+              undoLabel={undoLabel}
+              onAdjust={handleAdjust}
+              onUndo={() => void handleUndo()}
+              onFinish={onOpenFinish}
+            />
+          </>
+        ) : (
+          <HitHistoryTab session={session} onNotify={onNotify} />
+        )}
       </div>
     </div>
   );

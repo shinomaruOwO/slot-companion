@@ -3,8 +3,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import type { HitLogEntry, SessionCounterPayload, SessionRecord } from '../../db/types';
-import { CUSTOM_COUNTER_PLUGIN_ID, saveSessionCounterPayload } from '../../db/repositories';
+import {
+  CUSTOM_COUNTER_PLUGIN_ID,
+  saveSessionCounterPayload,
+  updateActiveSessionMeta,
+} from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
+import {
+  SettingBadges,
+  SettingTagSelector,
+  type SettingSelection,
+} from '../../components/SettingTagSelector';
 import { formatTimeHM } from '../session/calculations';
 import {
   calcAverageHitGames,
@@ -64,6 +73,32 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   const [medalsText, setMedalsText] = useState('');
   const [memo, setMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // 実戦中の挙動・示唆メモ
+  const [sessionMemo, setSessionMemo] = useState(session.memo);
+  const [savingSessionMemo, setSavingSessionMemo] = useState(false);
+  const [syncedSessionId, setSyncedSessionId] = useState(session.id);
+  if (session.id !== syncedSessionId) {
+    setSyncedSessionId(session.id);
+    setSessionMemo(session.memo);
+  }
+
+  const handleChangeSetting = async (next: SettingSelection) => {
+    await updateActiveSessionMeta(session.id, {
+      confirmedSetting: next.confirmedSetting,
+      estimatedSetting: next.estimatedSetting,
+    });
+  };
+
+  const handleSaveSessionMemo = async () => {
+    setSavingSessionMemo(true);
+    try {
+      await updateActiveSessionMeta(session.id, { memo: sessionMemo });
+      onNotify('挙動・示唆メモを保存しました');
+    } finally {
+      setSavingSessionMemo(false);
+    }
+  };
 
   const openAddSheet = () => {
     setEditingId(null);
@@ -148,38 +183,96 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 pb-10">
-        {/* サマリーストリップ */}
-        <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">
-          <div className="bg-panel px-3.5 py-2.5">
-            <div className="text-[11px] text-pewter">記録件数</div>
-            <div className="mt-0.5 flex items-baseline gap-1">
-              <span className="font-num text-[24px] font-bold leading-none text-chalk">
-                {hitLogs.length}
-              </span>
-              <span className="text-[11px] text-pewter">回</span>
-            </div>
+      <div className="flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5 pb-10">
+        {/* 確定・推定設定パネル */}
+        <section className="space-y-2.5 rounded-[10px] border border-hairline bg-panel p-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[12.5px] font-semibold text-chalk">確定・推定設定</span>
+            {session.confirmedSetting || session.estimatedSetting ? (
+              <SettingBadges
+                confirmedSetting={session.confirmedSetting}
+                estimatedSetting={session.estimatedSetting}
+                size="sm"
+              />
+            ) : (
+              <span className="text-[11px] text-pewter/70">未設定</span>
+            )}
           </div>
-          <div className="bg-panel px-3.5 py-2.5">
-            <div className="text-[11px] text-pewter">平均当選G</div>
-            <div className="mt-0.5 flex items-baseline gap-1">
-              <span className="font-num text-[24px] font-bold leading-none text-brass">
-                {avgGames !== null ? avgGames.toLocaleString('ja-JP') : '—'}
-              </span>
-              {avgGames !== null && <span className="text-[11px] text-pewter">G</span>}
-            </div>
-          </div>
+          <SettingTagSelector
+            compact
+            confirmedSetting={session.confirmedSetting}
+            estimatedSetting={session.estimatedSetting}
+            onChange={(next) => void handleChangeSetting(next)}
+          />
         </section>
 
-        {/* 追加ボタン */}
-        <button
-          type="button"
-          onClick={openAddSheet}
-          className="tactile-brass flex h-12 w-full items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
-        >
-          <Plus className="h-4 w-4 stroke-[2.5]" />
-          <span>当たりを記録する</span>
-        </button>
+        {/* 挙動・示唆メモ */}
+        <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="active-session-memo"
+              className="text-[12.5px] font-semibold text-chalk"
+            >
+              挙動・示唆メモ
+            </label>
+            <span className="text-[10.5px] text-pewter">終了画面・トロフィーなど</span>
+          </div>
+          <textarea
+            id="active-session-memo"
+            rows={2}
+            value={sessionMemo}
+            onChange={(e) => setSessionMemo(e.target.value)}
+            placeholder="例：AT終了画面デフォルト多め、銅トロフィー確認"
+            className="w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+          />
+          <button
+            type="button"
+            disabled={savingSessionMemo}
+            onClick={() => void handleSaveSessionMemo()}
+            className="h-9 w-full rounded-[8px] border border-hairline bg-panel-raised text-[12.5px] font-semibold text-chalk active:bg-obsidian"
+          >
+            {savingSessionMemo ? '保存中…' : 'メモを保存'}
+          </button>
+        </section>
+
+        {/* 当たり履歴セクション */}
+        <div className="space-y-3 pt-1">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[12.5px] font-semibold text-chalk">当たり履歴</h2>
+            <span className="text-[11px] text-pewter">自動保存</span>
+          </div>
+
+          {/* サマリーストリップ */}
+          <section className="grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">
+            <div className="bg-panel px-3.5 py-2.5">
+              <div className="text-[11px] text-pewter">記録件数</div>
+              <div className="mt-0.5 flex items-baseline gap-1">
+                <span className="font-num text-[24px] font-bold leading-none text-chalk">
+                  {hitLogs.length}
+                </span>
+                <span className="text-[11px] text-pewter">回</span>
+              </div>
+            </div>
+            <div className="bg-panel px-3.5 py-2.5">
+              <div className="text-[11px] text-pewter">平均当選G</div>
+              <div className="mt-0.5 flex items-baseline gap-1">
+                <span className="font-num text-[24px] font-bold leading-none text-brass">
+                  {avgGames !== null ? avgGames.toLocaleString('ja-JP') : '—'}
+                </span>
+                {avgGames !== null && <span className="text-[11px] text-pewter">G</span>}
+              </div>
+            </div>
+          </section>
+
+          {/* 追加ボタン */}
+          <button
+            type="button"
+            onClick={openAddSheet}
+            className="tactile-brass flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
+          >
+            <Plus className="h-4 w-4 stroke-[2.5]" />
+            <span>当たりを記録する</span>
+          </button>
 
         {/* 履歴一覧 */}
         {hitLogs.length === 0 ? (
@@ -244,6 +337,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
             </div>
           </section>
         )}
+        </div>
       </div>
 
       {/* 追加・編集ボトムシート */}

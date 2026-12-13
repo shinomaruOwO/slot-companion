@@ -24,6 +24,15 @@ export function normalizeCompareKey(name: string): string {
 }
 
 /**
+ * 検索用の正規化キーを生成（全角半角・大文字小文字・カタカナ/ひらがな・記号空白の差異を吸収）
+ */
+export function normalizeSearchKey(text: string): string {
+  return normalizeCompareKey(text).replace(/[\u30a1-\u30f6]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x60)
+  );
+}
+
+/**
  * 店舗名の前後空白を除去する（特定店舗向けのハードコード辞書は廃止）
  */
 export function canonicalizeHallName(name: string): string {

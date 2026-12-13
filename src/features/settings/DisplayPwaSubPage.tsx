@@ -62,7 +62,7 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
     <div className="flex min-h-0 flex-1 flex-col">
       <SubPageHeader
         title="表示・アプリ更新"
-        subtitle={`v${__APP_VERSION__}（ビルド ${__APP_BUILD_TIME__}）`}
+        subtitle={`更新 ${__APP_BUILD_TIME__}`}
         onBack={onBack}
       />
 
