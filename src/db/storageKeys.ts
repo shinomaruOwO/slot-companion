@@ -9,4 +9,5 @@ export const STORAGE_KEYS = {
   BACKUP_REMINDER_DAYS: 'slot-companion:backup-reminder-days',
   GITHUB_REPO_SYNC_CONFIG: 'slot-companion:github-repo-sync-config',
   SYNC_TOMBSTONES: 'slot-companion:sync-tombstones',
+  LAST_SEEN_CHANGELOG_VERSION: 'slot-companion:last-seen-changelog-version',
 } as const;

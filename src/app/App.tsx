@@ -6,6 +6,11 @@ import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
 import { applyTopInsetExtraPref, watchSystemTheme } from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
+import {
+  hasUnreadChangelog,
+  LATEST_CHANGELOG,
+  markChangelogSeen,
+} from '../data/changelog';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
@@ -34,6 +39,11 @@ const SettingsScreen = lazy(() =>
 const ActiveSessionScreen = lazy(() =>
   import('../features/session/ActiveSessionScreen').then((m) => ({
     default: m.ActiveSessionScreen,
+  }))
+);
+const ChangelogSheet = lazy(() =>
+  import('../features/settings/ChangelogSheet').then((m) => ({
+    default: m.ChangelogSheet,
   }))
 );
 
@@ -71,6 +81,8 @@ export function App() {
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [appUpdateDismissed, setAppUpdateDismissed] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
+  const [whatsNewBannerVisible, setWhatsNewBannerVisible] = useState(() => hasUnreadChangelog());
+  const [changelogSheetOpen, setChangelogSheetOpen] = useState(false);
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
     setToast({ id: Date.now(), text, tone });
@@ -82,12 +94,13 @@ export function App() {
     applyTopInsetExtraPref();
     const stopThemeWatcher = watchSystemTheme();
 
-    // 更新リロード時に付与した _upd クエリをURLから静かに消去
+    // 更新リロード時に付与した _upd クエリをURLから静かに消去し、更新お知らせを表示
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.has('_upd')) {
         url.searchParams.delete('_upd');
         window.history.replaceState(null, '', url.toString());
+        setWhatsNewBannerVisible(true);
       }
     } catch {
       // 無視
@@ -133,6 +146,17 @@ export function App() {
       setUpdatingApp(false);
       notify(res.error ?? '更新に失敗しました', 'error');
     }
+  };
+
+  const handleOpenWhatsNew = () => {
+    markChangelogSeen(LATEST_CHANGELOG.version);
+    setWhatsNewBannerVisible(false);
+    setChangelogSheetOpen(true);
+  };
+
+  const handleDismissWhatsNew = () => {
+    markChangelogSeen(LATEST_CHANGELOG.version);
+    setWhatsNewBannerVisible(false);
   };
 
   const reminderDays = getBackupReminderDays();
@@ -256,6 +280,32 @@ export function App() {
             </div>
           )}
 
+          {!(appUpdateAvailable && !appUpdateDismissed) && whatsNewBannerVisible && (
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/35 bg-brass/12 px-3.5 py-2 text-[11px]">
+              <span className="truncate font-medium text-chalk">
+                <span className="font-num font-bold text-brass">{LATEST_CHANGELOG.version}</span>{' '}
+                に更新されました
+              </span>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleOpenWhatsNew}
+                  className="rounded-[5px] bg-brass px-2.5 py-0.5 font-bold text-on-brass active:bg-brass-pressed"
+                >
+                  パッチノートを見る
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDismissWhatsNew}
+                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                  aria-label="閉じる"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )}
+
           {showBackupReminder && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/30 bg-brass/12 px-3.5 py-2 text-[11px]">
               <span className="truncate text-chalk">
@@ -304,7 +354,13 @@ export function App() {
                 />
               )}
               {route === 'halls' && <MyListScreen onNotify={notify} />}
-              {route === 'settings' && <SettingsScreen onNotify={notify} />}
+              {route === 'settings' && (
+                <SettingsScreen
+                  onNotify={notify}
+                  hasUnreadChangelog={whatsNewBannerVisible}
+                  onChangelogSeen={() => setWhatsNewBannerVisible(false)}
+                />
+              )}
             </Suspense>
           </div>
 
@@ -349,6 +405,14 @@ export function App() {
               setRoute('home');
             }}
             onNotify={notify}
+          />
+        </Suspense>
+      )}
+      {changelogSheetOpen && (
+        <Suspense fallback={null}>
+          <ChangelogSheet
+            open={changelogSheetOpen}
+            onClose={() => setChangelogSheetOpen(false)}
           />
         </Suspense>
       )}

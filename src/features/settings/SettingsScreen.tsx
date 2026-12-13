@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ChevronRight,
+  FileText,
   GitBranch,
   HardDrive,
   RefreshCw,
   Smartphone,
 } from 'lucide-react';
+import { LATEST_CHANGELOG } from '../../data/changelog';
 import { db } from '../../db/database';
 import { dedupePresetsAndNormalize } from '../../db/seed';
 import { getLastBackupAt } from '../../db/backup';
@@ -21,14 +23,21 @@ import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { CloudSyncSubPage } from './CloudSyncSubPage';
 import { BackupSubPage } from './BackupSubPage';
 import { DisplayPwaSubPage } from './DisplayPwaSubPage';
+import { ChangelogSubPage } from './ChangelogSubPage';
 
-const SETTINGS_SUB_PAGES = ['sync', 'backup', 'display'] as const;
+const SETTINGS_SUB_PAGES = ['sync', 'backup', 'display', 'changelog'] as const;
 
 interface SettingsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  hasUnreadChangelog?: boolean;
+  onChangelogSeen?: () => void;
 }
 
-export function SettingsScreen({ onNotify }: SettingsScreenProps) {
+export function SettingsScreen({
+  onNotify,
+  hasUnreadChangelog = false,
+  onChangelogSeen,
+}: SettingsScreenProps) {
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('settings', SETTINGS_SUB_PAGES);
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
@@ -84,7 +93,17 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
   }
 
   if (subPage === 'display') {
-    return <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />;
+    return (
+      <DisplayPwaSubPage
+        onBack={closeSubPage}
+        onNotify={onNotify}
+        onOpenChangelog={() => openSubPage('changelog')}
+      />
+    );
+  }
+
+  if (subPage === 'changelog') {
+    return <ChangelogSubPage onBack={closeSubPage} onSeen={onChangelogSeen} />;
   }
 
   const syncConfigured = Boolean(syncConfig.repo.trim() && syncConfig.token.trim());
@@ -227,7 +246,7 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
 
           <section className="space-y-2">
             <h2 className="px-0.5 text-[12px] font-medium text-pewter">アプリ設定</h2>
-            <div className="overflow-hidden rounded-[10px] border border-hairline bg-panel">
+            <div className="overflow-hidden rounded-[10px] border border-hairline bg-panel divide-y divide-hairline">
               <button
                 type="button"
                 onClick={() => openSubPage('display')}
@@ -250,6 +269,38 @@ export function SettingsScreen({ onNotify }: SettingsScreenProps) {
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
                       最新版への更新・iOS上部余白の調整
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSubPage('changelog')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-brass">
+                    <FileText className="h-4.5 w-4.5" />
+                    {hasUnreadChangelog && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-brass ring-2 ring-panel"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[14px] font-semibold text-chalk">
+                        更新履歴（パッチノート）
+                      </span>
+                      <span className="rounded-[4px] bg-brass/12 px-1.5 py-0.5 font-num text-[10px] font-semibold text-brass">
+                        {LATEST_CHANGELOG.version}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      {LATEST_CHANGELOG.title}
                     </div>
                   </div>
                 </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { RefreshCw, Smartphone } from 'lucide-react';
+import { ChevronRight, FileText, RefreshCw, Smartphone } from 'lucide-react';
+import { LATEST_CHANGELOG } from '../../data/changelog';
 import {
   DEFAULT_STANDALONE_TOP_EXTRA_PX,
   getThemePref,
@@ -16,9 +17,14 @@ import { SubPageHeader } from '../../components/SubPageHeader';
 interface DisplayPwaSubPageProps {
   onBack: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  onOpenChangelog?: () => void;
 }
 
-export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) {
+export function DisplayPwaSubPage({
+  onBack,
+  onNotify,
+  onOpenChangelog,
+}: DisplayPwaSubPageProps) {
   const [topInsetPref, setTopInsetPref] = useState<TopInsetExtraOption>(() =>
     getTopInsetExtraPref()
   );
@@ -98,6 +104,32 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                 <span>{updatingApp ? '更新中' : '更新'}</span>
               </button>
             </div>
+
+            {onOpenChangelog && (
+              <button
+                type="button"
+                onClick={onOpenChangelog}
+                className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <FileText className="h-4 w-4 shrink-0 text-brass" />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[13px] font-semibold text-chalk">
+                        更新履歴（パッチノート）を見る
+                      </span>
+                      <span className="font-num text-[11px] font-medium text-brass">
+                        {LATEST_CHANGELOG.version}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[10.5px] text-pewter">
+                      {LATEST_CHANGELOG.title}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+            )}
 
             {!isStandalone && (
               <p className="text-[11px] leading-relaxed text-pewter">
