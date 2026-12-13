@@ -57,19 +57,27 @@ export function getDaysSinceLastBackup(): number | null {
 }
 
 export async function exportBackupPayload(): Promise<BackupPayload> {
-  const [halls, machines, members, sessions, counterRecords, dayGroupSettlements] =
-    await Promise.all([
-      db.halls.toArray(),
-      db.machines.toArray(),
-      db.members.toArray(),
-      db.sessions.toArray(),
-      db.counterRecords.toArray(),
-      db.dayGroupSettlements.toArray(),
-    ]);
+  const [
+    halls,
+    machines,
+    members,
+    sessions,
+    counterRecords,
+    dayGroupSettlements,
+    machineRankings,
+  ] = await Promise.all([
+    db.halls.toArray(),
+    db.machines.toArray(),
+    db.members.toArray(),
+    db.sessions.toArray(),
+    db.counterRecords.toArray(),
+    db.dayGroupSettlements.toArray(),
+    db.machineRankings.toArray(),
+  ]);
 
   return {
     app: 'slot-companion',
-    schemaVersion: 5,
+    schemaVersion: 6,
     exportedAt: new Date().toISOString(),
     data: {
       halls,
@@ -78,6 +86,7 @@ export async function exportBackupPayload(): Promise<BackupPayload> {
       sessions,
       counterRecords,
       dayGroupSettlements,
+      machineRankings,
       tombstones: loadLocalTombstones(),
     },
   };
@@ -246,7 +255,8 @@ export function validateBackupJson(rawText: string):
     candidate.schemaVersion !== 2 &&
     candidate.schemaVersion !== 3 &&
     candidate.schemaVersion !== 4 &&
-    candidate.schemaVersion !== 5
+    candidate.schemaVersion !== 5 &&
+    candidate.schemaVersion !== 6
   ) {
     return {
       ok: false,
@@ -262,7 +272,9 @@ export function validateBackupJson(rawText: string):
     (candidate.data.machines !== undefined && !Array.isArray(candidate.data.machines)) ||
     (candidate.data.members !== undefined && !Array.isArray(candidate.data.members)) ||
     (candidate.data.dayGroupSettlements !== undefined &&
-      !Array.isArray(candidate.data.dayGroupSettlements))
+      !Array.isArray(candidate.data.dayGroupSettlements)) ||
+    (candidate.data.machineRankings !== undefined &&
+      !Array.isArray(candidate.data.machineRankings))
   ) {
     return { ok: false, error: '店舗・機種・実戦履歴・判別データの配列が揃っていません。' };
   }
@@ -278,9 +290,18 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
   const machines = payload.data.machines ?? [];
   const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
+  const machineRankings = payload.data.machineRankings ?? [];
   await db.transaction(
     'rw',
-    [db.halls, db.machines, db.members, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    [
+      db.halls,
+      db.machines,
+      db.members,
+      db.sessions,
+      db.counterRecords,
+      db.dayGroupSettlements,
+      db.machineRankings,
+    ],
     async () => {
       await Promise.all([
         db.halls.clear(),
@@ -289,6 +310,7 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
         db.sessions.clear(),
         db.counterRecords.clear(),
         db.dayGroupSettlements.clear(),
+        db.machineRankings.clear(),
       ]);
 
       if (payload.data.halls.length > 0) {
@@ -309,6 +331,9 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
       if (dayGroupSettlements.length > 0) {
         await db.dayGroupSettlements.bulkPut(dayGroupSettlements);
       }
+      if (machineRankings.length > 0) {
+        await db.machineRankings.bulkPut(machineRankings);
+      }
     }
   );
   saveLocalTombstones(payload.data.tombstones ?? []);
@@ -325,12 +350,21 @@ export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
   const machines = payload.data.machines ?? [];
   const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
+  const machineRankings = payload.data.machineRankings ?? [];
   let addedSessions = 0;
   let updatedSessions = 0;
 
   await db.transaction(
     'rw',
-    [db.halls, db.machines, db.members, db.sessions, db.counterRecords, db.dayGroupSettlements],
+    [
+      db.halls,
+      db.machines,
+      db.members,
+      db.sessions,
+      db.counterRecords,
+      db.dayGroupSettlements,
+      db.machineRankings,
+    ],
     async () => {
       const [
         existingHalls,
@@ -339,6 +373,7 @@ export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
         existingSessions,
         existingCounters,
         existingSettlements,
+        existingRankings,
       ] = await Promise.all([
         db.halls.toArray(),
         db.machines.toArray(),
@@ -346,6 +381,7 @@ export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
         db.sessions.toArray(),
         db.counterRecords.toArray(),
         db.dayGroupSettlements.toArray(),
+        db.machineRankings.toArray(),
       ]);
 
       const hallMap = new Map(existingHalls.map((x) => [x.id, x]));
@@ -399,6 +435,14 @@ export async function mergeBackupPayload(rawPayload: BackupPayload): Promise<{
           await db.dayGroupSettlements.put(item);
         } else if (item.updatedAt > prev.updatedAt) {
           await db.dayGroupSettlements.put({ ...item, id: prev.id });
+        }
+      }
+
+      const rankingMap = new Map(existingRankings.map((x) => [x.id, x]));
+      for (const item of machineRankings) {
+        const prev = rankingMap.get(item.id);
+        if (!prev || item.updatedAt > prev.updatedAt) {
+          await db.machineRankings.put(item);
         }
       }
     }

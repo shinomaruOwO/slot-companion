@@ -217,23 +217,47 @@ export interface DayGroupSettlement {
   updatedAt: number;
 }
 
+export type RankingMediaKind = 'slot' | 'pachinko';
+
+export type RankingEraKey = 'all' | '2026' | '2025' | '2024' | '2023-old';
+
+export interface MachineRankingItem {
+  id: string;
+  catalogId?: string;
+  machineId?: string;
+  machineName: string;
+  category?: MachineCategory;
+  maker?: string;
+  releaseMonth?: string;
+  comment: string;
+}
+
+export interface MachineRankingList {
+  id: string; // `${mediaKind}:${era}` (例: "slot:2026", "pachinko:all")
+  mediaKind: RankingMediaKind;
+  era: RankingEraKey;
+  items: MachineRankingItem[]; // 最大5件（配列順が1位〜5位）
+  updatedAt: number;
+}
+
 export type SyncEntityType =
   | 'halls'
   | 'machines'
   | 'members'
   | 'sessions'
   | 'counterRecords'
-  | 'dayGroupSettlements';
+  | 'dayGroupSettlements'
+  | 'machineRankings';
 
 export interface SyncTombstone {
   entity: SyncEntityType;
-  key: string; // halls/machines/members/sessions/counterRecords は id、dayGroupSettlements は dateKey
+  key: string; // halls/machines/members/sessions/counterRecords/machineRankings は id、dayGroupSettlements は dateKey
   deletedAt: number;
 }
 
 export interface BackupPayload {
   app: 'slot-companion';
-  schemaVersion: 1 | 2 | 3 | 4 | 5;
+  schemaVersion: 1 | 2 | 3 | 4 | 5 | 6;
   exportedAt: string;
   data: {
     halls: HallPreset[];
@@ -242,6 +266,7 @@ export interface BackupPayload {
     sessions: SessionRecord[];
     counterRecords: CounterRecord[];
     dayGroupSettlements?: DayGroupSettlement[];
+    machineRankings?: MachineRankingList[];
     tombstones?: SyncTombstone[];
   };
 }

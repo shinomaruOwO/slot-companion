@@ -7,6 +7,7 @@ import type {
   LegacyExchangeRateType,
   MachineCounterDef,
   MachinePreset,
+  MachineRankingList,
   SessionRecord,
   SyncEntityType,
   SyncTombstone,
@@ -332,7 +333,7 @@ export function normalizeBackupPayload(
   input: BackupPayload,
   nowMs = Date.now()
 ): NormalizePayloadResult {
-  let changed = input.schemaVersion !== 5;
+  let changed = input.schemaVersion !== 6;
   let removedHalls = 0;
   let removedMachines = 0;
   let updatedSessions = 0;
@@ -686,6 +687,23 @@ export function normalizeBackupPayload(
   const normalizedMembers = [...(input.data.members ?? [])].sort((a, b) =>
     a.id.localeCompare(b.id)
   );
+  const normalizedRankings: MachineRankingList[] = [...(input.data.machineRankings ?? [])]
+    .filter(
+      (r): r is MachineRankingList =>
+        Boolean(r) &&
+        typeof r.id === 'string' &&
+        (r.mediaKind === 'slot' || r.mediaKind === 'pachinko') &&
+        Array.isArray(r.items)
+    )
+    .map((r) => ({
+      ...r,
+      items: r.items.slice(0, 5).map((item) => ({
+        ...item,
+        machineName: item.machineName.trim(),
+        comment: (item.comment ?? '').trim(),
+      })),
+    }))
+    .sort((a, b) => a.id.localeCompare(b.id));
   const activeOrValidSessionIds = new Set(normalizedSessions.map((s) => s.id));
   const normalizedCounters = input.data.counterRecords
     .filter((c) => activeOrValidSessionIds.has(c.sessionId))
@@ -710,7 +728,7 @@ export function normalizeBackupPayload(
   return {
     payload: {
       app: 'slot-companion',
-      schemaVersion: 5,
+      schemaVersion: 6,
       exportedAt: input.exportedAt,
       data: {
         halls: normalizedHalls,
@@ -719,6 +737,7 @@ export function normalizeBackupPayload(
         sessions: normalizedSessions,
         counterRecords: normalizedCounters,
         dayGroupSettlements: normalizedSettlements,
+        machineRankings: normalizedRankings,
         tombstones: normalizedTombstones,
       },
     },

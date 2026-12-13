@@ -178,7 +178,7 @@ describe('syncMerge.reconcilePayloads', () => {
     const first = reconcilePayloads(local, remote);
     assert.equal(first.localChanged, true);
     assert.equal(first.remoteChanged, true);
-    assert.equal(first.mergedPayload.schemaVersion, 5);
+    assert.equal(first.mergedPayload.schemaVersion, 6);
 
     // 店舗が情報量の多い1件（hall-remote-rich）に統合されている
     assert.equal(first.mergedPayload.data.halls.length, 1);
@@ -210,5 +210,58 @@ describe('syncMerge.reconcilePayloads', () => {
     const second = reconcilePayloads(first.mergedPayload, first.remotePayload);
     assert.equal(second.localChanged, false);
     assert.equal(second.remoteChanged, false);
+  });
+
+  it('年代別マイランキング（スロット・パチンコ）が双方向マージされ最大5件に正規化される', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+
+    local.data.machineRankings = [
+      {
+        id: 'slot:2026',
+        mediaKind: 'slot',
+        era: '2026',
+        items: [
+          { id: 'r1', machineName: 'L戦国乙女5', comment: '演出神' },
+          { id: 'r2', machineName: 'スマスロ 攻殻機動隊', comment: '' },
+        ],
+        updatedAt: 2000,
+      },
+    ];
+    remote.data.machineRankings = [
+      {
+        id: 'slot:2026',
+        mediaKind: 'slot',
+        era: '2026',
+        items: [{ id: 'r-old', machineName: '古いデータ', comment: '' }],
+        updatedAt: 1000,
+      },
+      {
+        id: 'pachinko:2026',
+        mediaKind: 'pachinko',
+        era: '2026',
+        items: [
+          { id: 'p1', machineName: 'eリコリス・リコイル', comment: 'LT最高' },
+          { id: 'p2', machineName: '機種2', comment: '' },
+          { id: 'p3', machineName: '機種3', comment: '' },
+          { id: 'p4', machineName: '機種4', comment: '' },
+          { id: 'p5', machineName: '機種5', comment: '' },
+          { id: 'p6', machineName: '6件目は切り捨て', comment: '' },
+        ],
+        updatedAt: 3000,
+      },
+    ];
+
+    const res = reconcilePayloads(local, remote);
+    assert.equal(res.localChanged, true);
+    assert.equal(res.remoteChanged, true);
+
+    const slot2026 = res.mergedPayload.data.machineRankings?.find((r) => r.id === 'slot:2026');
+    assert.equal(slot2026?.items.length, 2);
+    assert.equal(slot2026?.items[0].machineName, 'L戦国乙女5');
+
+    const pachi2026 = res.mergedPayload.data.machineRankings?.find((r) => r.id === 'pachinko:2026');
+    assert.equal(pachi2026?.items.length, 5);
+    assert.equal(pachi2026?.items[0].machineName, 'eリコリス・リコイル');
   });
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowUp,
   ArrowUpDown,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   Search,
   Sparkles,
   Trash2,
+  Trophy,
 } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
@@ -72,6 +74,7 @@ import {
   inferCounterIcon,
   inferCounterRarity,
 } from '../counter/CounterIcons';
+import { MachineRankingView } from './MachineRankingView';
 
 type PresetTab = 'halls' | 'machines' | 'members';
 
@@ -95,6 +98,7 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
   const members = sortPresetsByOrder(rawMembers);
 
   const [tab, setTab] = useState<PresetTab>('halls');
+  const [showRanking, setShowRanking] = useState(false);
   const [reorderMode, setReorderMode] = useState(false);
   const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | CatalogMachineGroup>('all');
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
@@ -529,17 +533,58 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
     onNotify(`「${member.name}」を削除しました`);
   };
 
+  if (showRanking) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <header className="border-b border-hairline bg-obsidian lg:bg-panel">
+          <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between gap-2 px-4 py-3.5 lg:px-6">
+            <div>
+              <h1 className="flex items-center gap-1.5 text-[18px] font-semibold tracking-tight text-chalk">
+                <Trophy className="h-4.5 w-4.5 text-brass" />
+                <span>マイランキング</span>
+              </h1>
+              <p className="mt-0.5 text-[12px] text-pewter">
+                年代別 TOP5（スロット・パチンコ）
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowRanking(false)}
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-3 text-[12.5px] font-semibold text-chalk active:bg-panel-raised"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 text-pewter" />
+              <span>プリセットへ</span>
+            </button>
+          </div>
+        </header>
+        <MachineRankingView onNotify={onNotify} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="border-b border-hairline bg-obsidian lg:bg-panel">
-        <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between px-4 py-3.5 lg:px-6">
-          <div>
+        <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between gap-2 px-4 py-3.5 lg:px-6">
+          <div className="min-w-0">
             <h1 className="text-[18px] font-semibold tracking-tight text-chalk">プリセット</h1>
-            <p className="mt-0.5 text-[12px] text-pewter">
+            <p className="mt-0.5 truncate text-[12px] text-pewter">
               店舗・機種・ノリ打ちメンバーを管理
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setReorderMode(false);
+                setShowRanking(true);
+              }}
+              title="年代別 TOP5 ランキング"
+              className="flex h-10 items-center gap-1 rounded-[8px] border border-brass/40 bg-brass/10 px-2.5 text-[12px] font-semibold text-brass transition-colors active:bg-brass/20"
+            >
+              <Trophy className="h-3.5 w-3.5" />
+              <span>TOP5</span>
+            </button>
             {((tab === 'halls' && halls.length > 1) ||
               (tab === 'machines' && filteredMachines.length > 1) ||
               (tab === 'members' && members.length > 1)) && (
@@ -565,10 +610,10 @@ export function HallPresetsScreen({ onNotify }: HallPresetsScreenProps) {
                     ? openCreateMachine
                     : openCreateMember
               }
-              className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
+              className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
             >
               <Plus className="h-4 w-4" />
-              {tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '機種を追加' : 'メンバー追加'}
+              {tab === 'halls' ? '店舗' : tab === 'machines' ? '機種' : 'メンバー'}
             </button>
           </div>
         </div>

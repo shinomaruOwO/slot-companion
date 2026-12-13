@@ -5,6 +5,7 @@ import type {
   DayGroupSettlement,
   HallPreset,
   MachinePreset,
+  MachineRankingList,
   MemberPreset,
   SessionRecord,
   SyncEntityType,
@@ -257,6 +258,13 @@ export function reconcilePayloads(
     (x) => x.dateKey,
     tombstoneMap
   );
+  const rankingsRes = mergeCollection<MachineRankingList>(
+    'machineRankings',
+    local.data.machineRankings ?? [],
+    remote.data.machineRankings ?? [],
+    (x) => x.id,
+    tombstoneMap
+  );
 
   // 統合済みトゥームストーン配列（ソート済みで安定比較）
   const mergedTombstones: SyncTombstone[] = Array.from(tombstoneMap.entries())
@@ -273,10 +281,10 @@ export function reconcilePayloads(
 
   const exportedAt = new Date().toISOString();
 
-  // マージ後のペイロードに対して正式名称統一・重複統合・v5スキーマ正規化を適用する
+  // マージ後のペイロードに対して正式名称統一・重複統合・v6スキーマ正規化を適用する
   const rawMergedLocal: BackupPayload = {
     app: 'slot-companion',
-    schemaVersion: 5,
+    schemaVersion: 6,
     exportedAt,
     data: {
       halls: hallsRes.mergedLocal,
@@ -285,6 +293,7 @@ export function reconcilePayloads(
       sessions: sessionsRes.mergedLocal,
       counterRecords: countersRes.mergedLocal,
       dayGroupSettlements: settlementsRes.mergedLocal,
+      machineRankings: rankingsRes.mergedLocal,
       tombstones: mergedTombstones,
     },
   };
@@ -316,6 +325,7 @@ export function reconcilePayloads(
     dayGroupSettlements: [...(d.dayGroupSettlements ?? [])].sort((a, b) =>
       a.dateKey.localeCompare(b.dateKey)
     ),
+    machineRankings: [...(d.machineRankings ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
     tombstones: [...(d.tombstones ?? [])].sort(
       (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
     ),
@@ -328,6 +338,7 @@ export function reconcilePayloads(
     sessionsRes.localChanged ||
     countersRes.localChanged ||
     settlementsRes.localChanged ||
+    rankingsRes.localChanged ||
     stableStringify(canonicalizeDataForDiff(local.data)) !==
       stableStringify(canonicalizeDataForDiff(finalLocalPayload.data));
 
@@ -338,6 +349,7 @@ export function reconcilePayloads(
     sessionsRes.remoteChanged ||
     countersRes.remoteChanged ||
     settlementsRes.remoteChanged ||
+    rankingsRes.remoteChanged ||
     stableStringify(canonicalizeDataForDiff(remote.data)) !==
       stableStringify(canonicalizeDataForDiff(finalRemotePayload.data));
 
@@ -347,7 +359,8 @@ export function reconcilePayloads(
     membersRes.pulledCount +
     sessionsRes.pulledCount +
     countersRes.pulledCount +
-    settlementsRes.pulledCount;
+    settlementsRes.pulledCount +
+    rankingsRes.pulledCount;
 
   const pushedCount =
     hallsRes.pushedCount +
@@ -355,7 +368,8 @@ export function reconcilePayloads(
     membersRes.pushedCount +
     sessionsRes.pushedCount +
     countersRes.pushedCount +
-    settlementsRes.pushedCount;
+    settlementsRes.pushedCount +
+    rankingsRes.pushedCount;
 
   return {
     mergedPayload: finalLocalPayload,
