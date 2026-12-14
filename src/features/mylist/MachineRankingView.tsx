@@ -784,7 +784,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
               value={pickerQuery}
               onChange={(e) => setPickerQuery(e.target.value)}
               placeholder="機種名・略称・メーカーで検索…"
-              className="h-10 w-full rounded-[9px] border border-hairline bg-obsidian pr-3 pl-9 text-[13px] text-chalk placeholder:text-pewter/70 focus:border-brass focus:outline-none"
+              className="h-10 w-full rounded-[9px] border border-hairline bg-obsidian pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/70 focus:border-brass focus:outline-none sm:text-[13px]"
             />
           </div>
 

@@ -56,7 +56,7 @@ export function SessionSearchSheet({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="キーワードを入力…"
-            className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian pr-10 pl-9 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian pr-10 pl-9 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
           />
           {searchQuery && (
             <button

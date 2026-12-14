@@ -707,7 +707,7 @@ export function StartSessionSheet({
                       value={catalogQuery}
                       onChange={(e) => setCatalogQuery(e.target.value)}
                       placeholder="機種名・略称・メーカーで検索…"
-                      className="h-10 w-full rounded-[6px] border border-hairline bg-panel pr-3 pl-8 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                      className="h-10 w-full rounded-[6px] border border-hairline bg-panel pr-3 pl-8 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
                     />
                   </div>
 

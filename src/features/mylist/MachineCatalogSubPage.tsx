@@ -284,7 +284,7 @@ export function MachineCatalogSubPage({
               value={catalogQuery}
               onChange={(e) => setCatalogQuery(e.target.value)}
               placeholder="機種名・略称・メーカーで検索（例：サミー、ハナビ、リコリコ）"
-              className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-3 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
             />
           </div>
 
