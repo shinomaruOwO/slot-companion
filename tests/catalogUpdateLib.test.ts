@@ -6,6 +6,7 @@ import {
   formatUpdateSummaryMarkdown,
   getDefaultTargetMonths,
   parseRssItems,
+  prependCatalogAnnouncement,
   sanitizeCounterDefs,
   slugifyCatalogId,
 } from '../scripts/catalog-update-lib.mjs';
@@ -150,4 +151,31 @@ test('parseRssItems と buildGoogleNewsRssUrls が RSS フィードを正しく�
   assert.equal(items[0].title, '【新台】L テスト機種（サミー）2027年1月導入');
   assert.equal(items[0].description, '純増3.5枚のスマスロAT');
   assert.equal(items[0].source, 'パチスロニュース');
+});
+
+test('prependCatalogAnnouncement は先頭に最新お知らせを追加し最大10件に制限すること', () => {
+  const existing = Array.from({ length: 10 }, (_, i) => ({
+    id: `old-${i}`,
+    date: '2026-11-01',
+    addedCount: 1,
+    machines: [],
+  }));
+  const updated = prependCatalogAnnouncement(
+    existing,
+    [
+      {
+        catalogId: 'new-slot-1',
+        name: 'L テスト新台',
+        category: 'smart-at',
+        maker: 'サミー',
+        releaseMonth: '2027-01',
+      },
+    ],
+    '2027-01-05'
+  );
+  assert.equal(updated.length, 10);
+  assert.equal(updated[0].date, '2027-01-05');
+  assert.equal(updated[0].addedCount, 1);
+  assert.equal(updated[0].machines[0].name, 'L テスト新台');
+  assert.equal(updated[9].id, 'old-8');
 });

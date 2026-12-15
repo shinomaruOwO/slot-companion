@@ -11,6 +11,12 @@ import {
   LATEST_CHANGELOG,
   markChangelogSeen,
 } from '../data/changelog';
+import {
+  fetchCatalogAnnouncements,
+  hasUnreadCatalogAnnouncement,
+  markCatalogAnnouncementSeen,
+  type CatalogAnnouncement,
+} from '../db/presetCatalog';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
@@ -44,6 +50,11 @@ const ActiveSessionScreen = lazy(() =>
 const ChangelogSheet = lazy(() =>
   import('../features/settings/ChangelogSheet').then((m) => ({
     default: m.ChangelogSheet,
+  }))
+);
+const CatalogAnnouncementSheet = lazy(() =>
+  import('../components/CatalogAnnouncementSheet').then((m) => ({
+    default: m.CatalogAnnouncementSheet,
   }))
 );
 
@@ -84,6 +95,9 @@ export function App() {
   const [updatingApp, setUpdatingApp] = useState(false);
   const [whatsNewBannerVisible, setWhatsNewBannerVisible] = useState(() => hasUnreadChangelog());
   const [changelogSheetOpen, setChangelogSheetOpen] = useState(false);
+  const [catalogAnnouncements, setCatalogAnnouncements] = useState<CatalogAnnouncement[]>([]);
+  const [catalogAnnouncementBannerVisible, setCatalogAnnouncementBannerVisible] = useState(false);
+  const [catalogAnnouncementSheetOpen, setCatalogAnnouncementSheetOpen] = useState(false);
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
     setToast({ id: Date.now(), text, tone });
@@ -134,6 +148,18 @@ export function App() {
         // 初期化エラーは無視
       });
 
+    void fetchCatalogAnnouncements()
+      .then((list) => {
+        if (disposed || list.length === 0) return;
+        setCatalogAnnouncements(list);
+        if (hasUnreadCatalogAnnouncement(list)) {
+          setCatalogAnnouncementBannerVisible(true);
+        }
+      })
+      .catch(() => {
+        // お知らせ取得エラーは無視
+      });
+
     const handleOnline = () => {
       void runBgSync('resume');
     };
@@ -174,11 +200,29 @@ export function App() {
     setWhatsNewBannerVisible(false);
   };
 
+  const latestCatalogAnnouncement = catalogAnnouncements[0] ?? null;
+
+  const handleOpenCatalogAnnouncement = () => {
+    if (latestCatalogAnnouncement) {
+      markCatalogAnnouncementSeen(latestCatalogAnnouncement.id);
+    }
+    setCatalogAnnouncementBannerVisible(false);
+    setCatalogAnnouncementSheetOpen(true);
+  };
+
+  const handleDismissCatalogAnnouncement = () => {
+    if (latestCatalogAnnouncement) {
+      markCatalogAnnouncementSeen(latestCatalogAnnouncement.id);
+    }
+    setCatalogAnnouncementBannerVisible(false);
+  };
+
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
   const showBackupReminder =
     !appUpdateAvailable &&
     !whatsNewBannerVisible &&
+    !catalogAnnouncementBannerVisible &&
     !reminderDismissed &&
     route === 'home' &&
     reminderDays > 0 &&
@@ -339,6 +383,38 @@ export function App() {
             </div>
           )}
 
+          {!(appUpdateAvailable && !appUpdateDismissed) &&
+            !whatsNewBannerVisible &&
+            catalogAnnouncementBannerVisible &&
+            latestCatalogAnnouncement && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/12 px-3.5 py-2 text-[11px]">
+                <span className="truncate font-medium text-chalk">
+                  共通カタログに新台{' '}
+                  <span className="font-num font-bold text-jade">
+                    {latestCatalogAnnouncement.addedCount}機種
+                  </span>{' '}
+                  が追加されました
+                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleOpenCatalogAnnouncement}
+                    className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-on-brass"
+                  >
+                    詳細を見る
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDismissCatalogAnnouncement}
+                    className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                    aria-label="閉じる"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+
           {showBackupReminder && (
             <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/30 bg-brass/12 px-3.5 py-2 text-[11px]">
               <span className="truncate text-chalk">
@@ -447,6 +523,16 @@ export function App() {
           <ChangelogSheet
             open={changelogSheetOpen}
             onClose={() => setChangelogSheetOpen(false)}
+          />
+        </Suspense>
+      )}
+      {catalogAnnouncementSheetOpen && catalogAnnouncements.length > 0 && (
+        <Suspense fallback={null}>
+          <CatalogAnnouncementSheet
+            open={catalogAnnouncementSheetOpen}
+            announcements={catalogAnnouncements}
+            onClose={() => setCatalogAnnouncementSheetOpen(false)}
+            onOpenMyList={() => setRoute('halls')}
           />
         </Suspense>
       )}

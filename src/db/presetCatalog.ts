@@ -1,4 +1,5 @@
 import { normalizeCompareKey, normalizeSearchKey } from './normalize';
+import { STORAGE_KEYS } from './storageKeys';
 import type {
   CounterIconId,
   CounterRarity,
@@ -164,6 +165,21 @@ export interface MachineCatalogPayload {
   version: number;
   updatedAt: string;
   machines: CatalogMachineEntry[];
+}
+
+export interface CatalogAnnouncementMachine {
+  catalogId: string;
+  name: string;
+  category: CanonicalMachineCategory;
+  maker?: string;
+  releaseMonth?: string;
+}
+
+export interface CatalogAnnouncement {
+  id: string;
+  date: string;
+  addedCount: number;
+  machines: CatalogAnnouncementMachine[];
 }
 
 export interface CounterTemplateDef {
@@ -694,4 +710,91 @@ export function planCatalogSync(
     upToDateCount,
     unmatchedCount,
   };
+}
+
+export function sanitizeCatalogAnnouncements(raw: unknown): CatalogAnnouncement[] {
+  if (!Array.isArray(raw)) return [];
+  const list: CatalogAnnouncement[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const obj = item as Record<string, unknown>;
+    const id = typeof obj.id === 'string' ? obj.id.trim() : '';
+    const date = typeof obj.date === 'string' ? obj.date.trim() : '';
+    if (!id || !date) continue;
+
+    const machines: CatalogAnnouncementMachine[] = [];
+    if (Array.isArray(obj.machines)) {
+      for (const m of obj.machines) {
+        if (!m || typeof m !== 'object' || Array.isArray(m)) continue;
+        const mo = m as Record<string, unknown>;
+        const name = typeof mo.name === 'string' ? mo.name.trim() : '';
+        if (!name) continue;
+        machines.push({
+          catalogId: typeof mo.catalogId === 'string' ? mo.catalogId.trim() : '',
+          name,
+          category: normalizeMachineCategory(typeof mo.category === 'string' ? mo.category : ''),
+          ...(typeof mo.maker === 'string' && mo.maker.trim() ? { maker: mo.maker.trim() } : {}),
+          ...(typeof mo.releaseMonth === 'string' && mo.releaseMonth.trim()
+            ? { releaseMonth: mo.releaseMonth.trim() }
+            : {}),
+        });
+      }
+    }
+
+    const addedCount =
+      typeof obj.addedCount === 'number' && obj.addedCount > 0 ? obj.addedCount : machines.length;
+    if (addedCount <= 0) continue;
+
+    list.push({ id, date, addedCount, machines });
+  }
+  return list;
+}
+
+export async function fetchCatalogAnnouncements(): Promise<CatalogAnnouncement[]> {
+  const base =
+    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
+      ? import.meta.env.BASE_URL
+      : '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const url = `${normalizedBase}presets/index.json?t=${Date.now()}`;
+
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      cache: 'no-cache',
+      signal: controller.signal,
+    });
+    if (!res.ok) return [];
+    const json: unknown = await res.json();
+    if (!json || typeof json !== 'object' || Array.isArray(json)) return [];
+    return sanitizeCatalogAnnouncements((json as Record<string, unknown>).announcements);
+  } catch {
+    return [];
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
+
+export function getLastSeenCatalogAnnouncementId(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEYS.LAST_SEEN_CATALOG_ANNOUNCEMENT_ID);
+  } catch {
+    return null;
+  }
+}
+
+export function markCatalogAnnouncementSeen(id: string): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.LAST_SEEN_CATALOG_ANNOUNCEMENT_ID, id);
+  } catch {
+    // 無視
+  }
+}
+
+export function hasUnreadCatalogAnnouncement(announcements: readonly CatalogAnnouncement[]): boolean {
+  const latest = announcements[0];
+  if (!latest) return false;
+  return getLastSeenCatalogAnnouncementId() !== latest.id;
 }

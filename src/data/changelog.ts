@@ -20,6 +20,21 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.1.0',
+    date: '2026.12.15',
+    title: '共通カタログの新台自動更新・新台追加のお知らせ機能',
+    items: [
+      {
+        category: 'new',
+        text: '共通カタログに新しい機種が追加されたとき、画面上部に「新台追加のお知らせ」バナーを表示し、追加機種の一覧を確認できるようになりました',
+      },
+      {
+        category: 'improve',
+        text: '共通カタログの新台データが毎週自動で最新化されるようになりました',
+      },
+    ],
+  },
+  {
     version: 'v2.0.0',
     date: '2026.12.13',
     title: 'メジャーアップデート：UI全面刷新・マイランキング・台情報リンク・共有カタログ強化',

@@ -97,6 +97,7 @@ function main() {
   }
 
   // 2. マニフェスト index.json
+  const announcements = Array.isArray(meta.announcements) ? meta.announcements.slice(0, 10) : [];
   const indexPayload = {
     version: meta.version,
     updatedAt: meta.updatedAt,
@@ -111,6 +112,7 @@ function main() {
       if (b === 'その他') return -1;
       return a.localeCompare(b, 'ja');
     }),
+    announcements,
   };
   writeFileSync(join(OUTPUT_DIR, 'index.json'), JSON.stringify(indexPayload), 'utf-8');
 

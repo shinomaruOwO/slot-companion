@@ -381,6 +381,27 @@ export function parseRssItems(xml, maxItems = 25) {
 }
 
 /**
+ * meta.json に保存する「新台追加のお知らせ」エントリを生成し、先頭に追記する（最大10件保持）
+ */
+export function prependCatalogAnnouncement(existingAnnouncements, added, dateStr) {
+  const prev = Array.isArray(existingAnnouncements) ? existingAnnouncements : [];
+  const idSuffix = Date.now().toString(36).slice(-4);
+  const entry = {
+    id: `${dateStr}-${added.length}-${idSuffix}`,
+    date: dateStr,
+    addedCount: added.length,
+    machines: added.map((m) => ({
+      catalogId: m.catalogId,
+      name: m.name,
+      category: m.category,
+      maker: m.maker,
+      releaseMonth: m.releaseMonth,
+    })),
+  };
+  return [entry, ...prev].slice(0, 10);
+}
+
+/**
  * 対象月配列（YYYY-MM）から Google News RSS 検索URL一覧を生成する
  */
 export function buildGoogleNewsRssUrls(targetMonths) {

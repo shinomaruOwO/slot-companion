@@ -11,13 +11,13 @@ on:
         required: false
         default: ''
       model:
-        description: '使用する Gemini モデル（空欄なら gemini-4-hydrogen）'
+        description: '使用する Gemini モデル（空欄なら自動選択）'
         required: false
         default: ''
 
 permissions:
   contents: write
-  pull-requests: write
+  actions: write
 
 concurrency:
   group: auto-update-catalog
@@ -47,21 +47,21 @@ jobs:
           GEMINI_MODEL: ${{ github.event.inputs.model }}
         run: node scripts/update-new-machines.mjs --summary-file=/tmp/catalog-pr-body.md
 
-      - name: Validate and test updated catalog
+      - name: Validate, test, and build updated catalog
         if: steps.update.outputs.added_count != '0' && steps.update.outputs.added_count != ''
-        run: npm test
+        run: |
+          npm test
+          npm run build
 
-      - name: Create or update Pull Request
+      - name: Commit, push to main, and trigger Pages deploy
         if: steps.update.outputs.added_count != '0' && steps.update.outputs.added_count != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ADDED_COUNT: ${{ steps.update.outputs.added_count }}
         run: |
-          BRANCH="auto/update-catalog"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git checkout -B "$BRANCH"
           git add data/presets public/presets
           if git diff --cached --quiet; then
             echo "No staged changes."
@@ -70,14 +70,7 @@ jobs:
 
           DATE_JST=$(TZ=Asia/Tokyo date +%Y-%m-%d)
           git commit -m "chore(catalog): 新台 ${ADDED_COUNT} 機種を自動追加 (${DATE_JST})"
-          git push --force-with-lease origin "$BRANCH" || git push --force origin "$BRANCH"
+          git push origin HEAD:main
 
-          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
-          TITLE="chore(catalog): 新台 ${ADDED_COUNT} 機種を自動追加 (${DATE_JST})"
-
-          if [ -n "$EXISTING_PR" ]; then
-            gh pr edit "$EXISTING_PR" --title "$TITLE" --body-file /tmp/catalog-pr-body.md
-            echo "Updated existing PR #${EXISTING_PR}"
-          else
-            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file /tmp/catalog-pr-body.md
-          fi
+          # GITHUB_TOKEN による push では他ワークフローが自動起動しないため明示的にデプロイを起動
+          gh workflow run deploy.yml --ref main

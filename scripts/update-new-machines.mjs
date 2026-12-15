@@ -8,6 +8,7 @@ import {
   getDefaultTargetMonths,
   getJstDateString,
   parseRssItems,
+  prependCatalogAnnouncement,
 } from './catalog-update-lib.mjs';
 
 const ROOT = process.cwd();
@@ -383,7 +384,9 @@ async function main() {
     writeFileSync(bucket.filePath, `${JSON.stringify(bucket.items, null, 2)}\n`, 'utf-8');
   }
 
-  meta.updatedAt = getJstDateString();
+  const todayJst = getJstDateString();
+  meta.updatedAt = todayJst;
+  meta.announcements = prependCatalogAnnouncement(meta.announcements, added, todayJst);
   writeFileSync(metaPath, `${JSON.stringify(meta, null, 2)}\n`, 'utf-8');
 
   console.log(`Updated ${touchedCategories.size} category file(s) and meta.json (${meta.updatedAt}).`);
