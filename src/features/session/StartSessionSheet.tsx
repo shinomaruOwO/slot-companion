@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Check, Loader2, Plus, Search } from 'lucide-react';
+import { BookOpen, Check, Loader2, Plus, Search, Star } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
   buildHallSnapshotFromPreset,
@@ -231,9 +231,24 @@ export function StartSessionSheet({
     );
   }, [machines, machineGroupFilter]);
 
+  const favoriteMachines = useMemo(
+    () => filteredMachines.filter((m) => m.isFavorite),
+    [filteredMachines]
+  );
+
   const groupedMachines = useMemo(() => {
+    const groups: { key: string; label: string; items: MachinePreset[] }[] = [];
+    const favs = filteredMachines.filter((m) => m.isFavorite);
+    if (favs.length > 0) {
+      groups.push({
+        key: 'favorite',
+        label: '★ お気に入り',
+        items: favs,
+      });
+    }
     const map = new Map<CanonicalMachineCategory | 'uncategorized', MachinePreset[]>();
     for (const m of filteredMachines) {
+      if (m.isFavorite) continue;
       const key: CanonicalMachineCategory | 'uncategorized' = m.category
         ? normalizeMachineCategory(m.category)
         : 'uncategorized';
@@ -241,11 +256,17 @@ export function StartSessionSheet({
       if (list) list.push(m);
       else map.set(key, [m]);
     }
-    return MACHINE_GROUP_ORDER.filter((k) => (map.get(k)?.length ?? 0) > 0).map((k) => ({
-      key: k,
-      label: getMachineOptgroupLabel(k),
-      items: map.get(k)!,
-    }));
+    for (const k of MACHINE_GROUP_ORDER) {
+      const items = map.get(k);
+      if (items && items.length > 0) {
+        groups.push({
+          key: k,
+          label: getMachineOptgroupLabel(k),
+          items,
+        });
+      }
+    }
+    return groups;
   }, [filteredMachines]);
 
   const selectedMachinePreset = useMemo(() => {
@@ -547,6 +568,42 @@ export function StartSessionSheet({
                       </button>
                     );
                   })}
+                </div>
+              )}
+
+              {favoriteMachines.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  <div className="flex items-center gap-1 text-[11px] font-semibold text-brass">
+                    <Star className="h-3 w-3 fill-brass text-brass" />
+                    <span>お気に入りから1タップ選択</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {favoriteMachines.map((m) => {
+                      const active = selectedMachineChoice === `preset:${m.id}`;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedMachineChoice(`preset:${m.id}`);
+                            setSaveUnregisteredMachine(false);
+                          }}
+                          className={`inline-flex max-w-full items-center gap-1 rounded-[7px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${
+                            active
+                              ? 'border-brass bg-brass text-on-brass shadow-xs'
+                              : 'favorite-machine-chip text-chalk active:opacity-85'
+                          }`}
+                        >
+                          <Star
+                            className={`h-3 w-3 shrink-0 ${
+                              active ? 'fill-on-brass text-on-brass' : 'fill-brass text-brass'
+                            }`}
+                          />
+                          <span className="truncate">{m.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
 

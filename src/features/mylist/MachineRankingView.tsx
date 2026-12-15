@@ -13,6 +13,7 @@ import {
   Search,
   Share2,
   Sparkles,
+  Star,
   Trash2,
   Trophy,
 } from 'lucide-react';
@@ -131,6 +132,20 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
   const rankings = useLiveQuery(() => db.machineRankings.toArray(), []) ?? [];
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
+
+  const favoriteLookup = useMemo(() => {
+    const ids = new Set<string>();
+    const catalogIds = new Set<string>();
+    const names = new Set<string>();
+    for (const m of machines) {
+      if (!m.isFavorite) continue;
+      ids.add(m.id);
+      if (m.catalogId) catalogIds.add(m.catalogId);
+      const key = normalizeCompareKey(m.name);
+      if (key) names.add(key);
+    }
+    return { ids, catalogIds, names };
+  }, [machines]);
 
   const [mediaKind, setMediaKind] = useState<RankingMediaKind>('slot');
   const [era, setEra] = useState<RankingEraKey>('all');
@@ -651,14 +666,20 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
               const catLabel = item.category
                 ? getCatalogCategoryLabel(normalizeMachineCategory(item.category))
                 : null;
+              const isFavorite =
+                (item.machineId ? favoriteLookup.ids.has(item.machineId) : false) ||
+                (item.catalogId ? favoriteLookup.catalogIds.has(item.catalogId) : false) ||
+                favoriteLookup.names.has(normalizeCompareKey(item.machineName));
 
               return (
                 <div
                   key={item.id}
                   className={`rounded-[12px] border p-3.5 transition-colors ${
-                    rank === 1
-                      ? 'border-brass/50 bg-gradient-to-br from-brass/10 via-panel to-panel'
-                      : 'border-hairline bg-panel'
+                    isFavorite
+                      ? 'favorite-machine-card'
+                      : rank === 1
+                        ? 'border-brass/50 bg-gradient-to-br from-brass/10 via-panel to-panel'
+                        : 'border-hairline bg-panel'
                   }`}
                 >
                   <div className="flex items-start gap-3">
@@ -667,8 +688,16 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="truncate text-[14.5px] font-bold text-chalk">
-                            {item.machineName}
+                          <div className="flex items-center gap-1.5">
+                            {isFavorite && (
+                              <Star
+                                aria-label="お気に入り台"
+                                className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
+                              />
+                            )}
+                            <span className="truncate text-[14.5px] font-bold text-chalk">
+                              {item.machineName}
+                            </span>
                           </div>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
                             {catLabel && (

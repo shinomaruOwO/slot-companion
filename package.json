@@ -1,7 +1,7 @@
 {
   "name": "slot-companion",
   "private": true,
-  "version": "2.2.0",
+  "version": "2.3.0",
   "type": "module",
   "scripts": {
     "dev": "node scripts/build-preset-catalog.mjs && vite",

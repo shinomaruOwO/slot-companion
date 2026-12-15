@@ -1,4 +1,8 @@
-import { Plus, Users } from 'lucide-react';
+import { useMemo } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Plus, Star, Users } from 'lucide-react';
+import { db } from '../../db/database';
+import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { SettingBadges } from '../../components/SettingTagSelector';
@@ -34,6 +38,19 @@ export function DaySessionList({
   onAddPastSession,
   onOpenGroupSettlement,
 }: DaySessionListProps) {
+  const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
+  const favoriteLookup = useMemo(() => {
+    const ids = new Set<string>();
+    const names = new Set<string>();
+    for (const m of machines) {
+      if (!m.isFavorite) continue;
+      ids.add(m.id);
+      const key = normalizeCompareKey(m.name);
+      if (key) names.add(key);
+    }
+    return { ids, names };
+  }, [machines]);
+
   const dayTotal = effectiveDay
     ? effectiveDay.finalProfit
     : sessions.reduce((sum, s) => sum + s.netProfit, 0);
@@ -134,6 +151,10 @@ export function DaySessionList({
                   ? 'bg-crimson'
                   : 'bg-pewter/50';
 
+            const isFavoriteMachine =
+              (session.machineId ? favoriteLookup.ids.has(session.machineId) : false) ||
+              favoriteLookup.names.has(normalizeCompareKey(session.machineName));
+
             return (
               <li key={session.id}>
                 <button
@@ -148,6 +169,12 @@ export function DaySessionList({
 
                   <div className="min-w-0 flex-1 pl-1">
                     <div className="flex flex-wrap items-center gap-1.5">
+                      {isFavoriteMachine && (
+                        <Star
+                          aria-label="お気に入り台"
+                          className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
+                        />
+                      )}
                       <span className="text-[15px] font-semibold leading-snug text-chalk">
                         {session.machineName}
                       </span>

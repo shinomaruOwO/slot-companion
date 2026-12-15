@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
+import { Check, Loader2, Pencil, Plus, RefreshCw, Search, Star } from 'lucide-react';
 import { createId } from '../../db/database';
-import { applyCatalogSyncToMachines, createMachinePreset } from '../../db/repositories';
+import {
+  applyCatalogSyncToMachines,
+  createMachinePreset,
+  setMachineFavorite,
+} from '../../db/repositories';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { MachinePreset } from '../../db/types';
 import {
@@ -52,7 +56,9 @@ export function MachineCatalogSubPage({
   const [catalogCategory, setCatalogCategory] = useState<'all' | CatalogMachineCategory>('all');
   const [catalogEra, setCatalogEra] = useState<CatalogEraFilter>('all');
   const [catalogMaker, setCatalogMaker] = useState<string>('all');
+  const [catalogFavoriteOnly, setCatalogFavoriteOnly] = useState(false);
   const [catalogAddingId, setCatalogAddingId] = useState<string | null>(null);
+  const [catalogTogglingFavId, setCatalogTogglingFavId] = useState<string | null>(null);
   const [detailEntry, setDetailEntry] = useState<CatalogMachineEntry | null>(null);
   const [confirmPlan, setConfirmPlan] = useState<CatalogSyncPlan | null>(null);
   const [applyingConfirm, setApplyingConfirm] = useState(false);
@@ -76,30 +82,69 @@ export function MachineCatalogSubPage({
     void loadCatalog(false);
   }, []);
 
-  const registeredMachineKeys = useMemo(
-    () => new Set(registeredMachines.map((m) => normalizeCompareKey(m.name))),
-    [registeredMachines]
-  );
-  const registeredCatalogIds = useMemo(
+  const registeredByCatalogId = useMemo(() => {
+    const map = new Map<string, MachinePreset>();
+    for (const m of registeredMachines) {
+      if (m.catalogId) map.set(m.catalogId, m);
+    }
+    return map;
+  }, [registeredMachines]);
+
+  const registeredByNameKey = useMemo(() => {
+    const map = new Map<string, MachinePreset>();
+    for (const m of registeredMachines) {
+      const key = normalizeCompareKey(m.name);
+      if (key && !map.has(key)) map.set(key, m);
+    }
+    return map;
+  }, [registeredMachines]);
+
+  const findRegisteredForEntry = (entry: CatalogMachineEntry): MachinePreset | undefined =>
+    registeredByCatalogId.get(entry.catalogId) ??
+    registeredByNameKey.get(normalizeCompareKey(entry.name));
+
+  const catalogFavoriteCount = useMemo(
     () =>
-      new Set(
-        registeredMachines.map((m) => m.catalogId).filter((id): id is string => Boolean(id))
-      ),
-    [registeredMachines]
+      catalogItems.filter((entry) => {
+        const matched =
+          registeredByCatalogId.get(entry.catalogId) ??
+          registeredByNameKey.get(normalizeCompareKey(entry.name));
+        return Boolean(matched?.isFavorite);
+      }).length,
+    [catalogItems, registeredByCatalogId, registeredByNameKey]
   );
+
   const catalogMakers = useMemo(() => extractCatalogMakers(catalogItems), [catalogItems]);
-  const filteredCatalog = useMemo(
-    () =>
-      filterCatalogMachines(
-        catalogItems,
-        catalogQuery,
-        catalogGroup,
-        catalogCategory,
-        catalogEra,
-        catalogMaker
-      ),
-    [catalogItems, catalogQuery, catalogGroup, catalogCategory, catalogEra, catalogMaker]
-  );
+  const filteredCatalog = useMemo(() => {
+    const base = filterCatalogMachines(
+      catalogItems,
+      catalogQuery,
+      catalogGroup,
+      catalogCategory,
+      catalogEra,
+      catalogMaker
+    );
+    const isEntryFavorite = (entry: CatalogMachineEntry): boolean => {
+      const matched =
+        registeredByCatalogId.get(entry.catalogId) ??
+        registeredByNameKey.get(normalizeCompareKey(entry.name));
+      return Boolean(matched?.isFavorite);
+    };
+    const filtered = catalogFavoriteOnly ? base.filter(isEntryFavorite) : base;
+    return [...filtered].sort(
+      (a, b) => Number(isEntryFavorite(b)) - Number(isEntryFavorite(a))
+    );
+  }, [
+    catalogItems,
+    catalogQuery,
+    catalogGroup,
+    catalogCategory,
+    catalogEra,
+    catalogMaker,
+    catalogFavoriteOnly,
+    registeredByCatalogId,
+    registeredByNameKey,
+  ]);
   const { smartCatalogCount, medalCatalogCount, pachinkoCatalogCount, newCatalogCount } = useMemo(() => {
     let smart = 0;
     let medal = 0;
@@ -119,6 +164,40 @@ export function MachineCatalogSubPage({
       newCatalogCount: recent,
     };
   }, [catalogItems]);
+
+  const handleToggleFavoriteFromCatalog = async (entry: CatalogMachineEntry) => {
+    if (catalogTogglingFavId === entry.catalogId) return;
+    setCatalogTogglingFavId(entry.catalogId);
+    try {
+      const existing = findRegisteredForEntry(entry);
+      if (existing) {
+        const next = !existing.isFavorite;
+        await setMachineFavorite(existing.id, next);
+        onNotify(
+          next
+            ? `「${entry.name}」をお気に入りに登録しました`
+            : `「${entry.name}」のお気に入りを解除しました`
+        );
+        return;
+      }
+
+      const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
+      await createMachinePreset({
+        catalogId: entry.catalogId,
+        name: entry.name,
+        category: entry.category,
+        memo: entry.memo,
+        counterDefs: defs,
+        catalogCustomized: false,
+        isFavorite: true,
+      });
+      onNotify(`「${entry.name}」をマイリストに追加し、お気に入り登録しました`);
+    } catch {
+      onNotify('お気に入りの更新に失敗しました', 'error');
+    } finally {
+      setCatalogTogglingFavId(null);
+    }
+  };
 
   const handleQuickAdd = async (entry: CatalogMachineEntry) => {
     setCatalogAddingId(entry.catalogId);
@@ -359,12 +438,30 @@ export function MachineCatalogSubPage({
             </div>
           )}
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCatalogFavoriteOnly((prev) => !prev)}
+              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-[6px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                catalogFavoriteOnly
+                  ? 'favorite-machine-chip text-brass'
+                  : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+              }`}
+            >
+              <Star
+                className={`h-3.5 w-3.5 ${
+                  catalogFavoriteOnly ? 'fill-brass text-brass' : 'text-brass/80'
+                }`}
+              />
+              <span>お気に入り</span>
+              <span className="font-num text-[10.5px] opacity-80">{catalogFavoriteCount}</span>
+            </button>
+
             <select
               aria-label="年代・新台で絞り込み"
               value={catalogEra}
               onChange={(e) => setCatalogEra(e.target.value as CatalogEraFilter)}
-              className="h-8 w-[124px] shrink-0 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] text-chalk focus:border-brass focus:outline-none"
+              className="h-8 w-[116px] shrink-0 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] text-chalk focus:border-brass focus:outline-none"
             >
               {CATALOG_ERA_OPTIONS.map((era) => (
                 <option key={era.id} value={era.id}>
@@ -380,7 +477,7 @@ export function MachineCatalogSubPage({
                 aria-label="メーカー絞り込み"
                 value={catalogMaker}
                 onChange={(e) => setCatalogMaker(e.target.value)}
-                className="h-8 min-w-0 flex-1 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] text-chalk focus:border-brass focus:outline-none"
+                className="h-8 min-w-[120px] flex-1 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] text-chalk focus:border-brass focus:outline-none"
               >
                 <option value="all">すべてのメーカー</option>
                 {catalogMakers.map((mk) => (
@@ -419,66 +516,94 @@ export function MachineCatalogSubPage({
             </div>
           ) : filteredCatalog.length === 0 ? (
             <div className="px-4 py-12 text-center text-[13px] text-pewter">
-              一致する機種が見つかりませんでした
+              {catalogFavoriteOnly
+                ? 'お気に入り登録済みの機種が見つかりませんでした（★ボタンで追加できます）'
+                : '一致する機種が見つかりませんでした'}
             </div>
           ) : (
             <ul className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
               {filteredCatalog.map((entry) => {
-                const isRegistered =
-                  registeredCatalogIds.has(entry.catalogId) ||
-                  registeredMachineKeys.has(normalizeCompareKey(entry.name));
+                const matchedRegistered = findRegisteredForEntry(entry);
+                const isRegistered = Boolean(matchedRegistered);
+                const isFavorite = Boolean(matchedRegistered?.isFavorite);
                 const isAdding = catalogAddingId === entry.catalogId;
+                const isTogglingFav = catalogTogglingFavId === entry.catalogId;
                 const group = getCatalogCategoryGroup(entry.category);
                 return (
                   <li
                     key={entry.catalogId}
-                    className="flex flex-col justify-between space-y-2.5 rounded-[11px] border border-hairline bg-panel p-3"
+                    className={`flex flex-col justify-between space-y-2.5 rounded-[11px] border p-3 transition-colors ${
+                      isFavorite ? 'favorite-machine-card' : 'border-hairline bg-panel'
+                    }`}
                   >
-                    {/* 上段：機種名（1行省略）＋ 極小サブ情報 */}
-                    <button
-                      type="button"
-                      onClick={() => setDetailEntry(entry)}
-                      className="min-w-0 space-y-1 text-left"
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className={`h-4 w-1 shrink-0 rounded-full ${
-                            group === 'pachinko' ? 'bg-jade' : 'bg-brass'
+                    {/* 上段：機種名（1行省略）＋ 極小サブ情報 ＋ ★ボタン */}
+                    <div className="flex items-start gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDetailEntry(entry)}
+                        className="min-w-0 flex-1 space-y-1 text-left"
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={`h-4 w-1 shrink-0 rounded-full ${
+                              group === 'pachinko' ? 'bg-jade' : 'bg-brass'
+                            }`}
+                          />
+                          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-chalk">
+                            {entry.name}
+                          </span>
+                          {isRecentNewMachine(entry.releaseMonth) && (
+                            <span className="shrink-0 rounded-[4px] border border-brass/50 bg-brass/15 px-1.5 py-0.5 text-[10px] font-semibold text-brass">
+                              新台
+                            </span>
+                          )}
+                          {isRegistered && (
+                            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border border-jade/40 bg-jade/10 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                              <Check className="h-2.5 w-2.5" />
+                              済
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1.5 truncate pl-2.5 text-[11px] text-pewter">
+                          {entry.maker && (
+                            <>
+                              <span className="truncate">{entry.maker}</span>
+                              <span className="opacity-50">·</span>
+                            </>
+                          )}
+                          <span className="shrink-0">{getCatalogCategoryLabel(entry.category)}</span>
+                          {entry.counterDefs.length > 0 && (
+                            <>
+                              <span className="opacity-50">·</span>
+                              <span className="shrink-0 font-num font-medium text-brass">
+                                判別 {entry.counterDefs.length}項目
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isTogglingFav}
+                        onClick={() => void handleToggleFavoriteFromCatalog(entry)}
+                        aria-label={
+                          isFavorite
+                            ? `${entry.name}のお気に入りを解除`
+                            : `${entry.name}をお気に入りに登録`
+                        }
+                        aria-pressed={isFavorite}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] transition-transform active:scale-90 disabled:opacity-50"
+                      >
+                        <Star
+                          className={`h-[18px] w-[18px] transition-colors ${
+                            isFavorite
+                              ? 'fill-brass text-brass drop-shadow-[0_0_6px_rgba(223,169,75,0.55)]'
+                              : 'text-pewter/45 hover:text-brass/80'
                           }`}
                         />
-                        <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-chalk">
-                          {entry.name}
-                        </span>
-                        {isRecentNewMachine(entry.releaseMonth) && (
-                          <span className="shrink-0 rounded-[4px] border border-brass/50 bg-brass/15 px-1.5 py-0.5 text-[10px] font-semibold text-brass">
-                            新台
-                          </span>
-                        )}
-                        {isRegistered && (
-                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border border-jade/40 bg-jade/10 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
-                            <Check className="h-2.5 w-2.5" />
-                            済
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-1.5 truncate pl-2.5 text-[11px] text-pewter">
-                        {entry.maker && (
-                          <>
-                            <span className="truncate">{entry.maker}</span>
-                            <span className="opacity-50">·</span>
-                          </>
-                        )}
-                        <span className="shrink-0">{getCatalogCategoryLabel(entry.category)}</span>
-                        {entry.counterDefs.length > 0 && (
-                          <>
-                            <span className="opacity-50">·</span>
-                            <span className="shrink-0 font-num font-medium text-brass">
-                              判別 {entry.counterDefs.length}項目
-                            </span>
-                          </>
-                        )}
-                      </div>
-                    </button>
+                      </button>
+                    </div>
 
                     {/* 下段：押しやすい2ボタン */}
                     <div className="flex items-center gap-2">
@@ -520,11 +645,11 @@ export function MachineCatalogSubPage({
       {/* 機種詳細シート */}
       {(() => {
         const entry = detailEntry;
-        const isRegistered = entry
-          ? registeredCatalogIds.has(entry.catalogId) ||
-            registeredMachineKeys.has(normalizeCompareKey(entry.name))
-          : false;
+        const matchedRegistered = entry ? findRegisteredForEntry(entry) : undefined;
+        const isRegistered = Boolean(matchedRegistered);
+        const isFavorite = Boolean(matchedRegistered?.isFavorite);
         const isAdding = entry ? catalogAddingId === entry.catalogId : false;
+        const isTogglingFav = entry ? catalogTogglingFavId === entry.catalogId : false;
         const subtitleParts: string[] = [];
         if (entry?.maker) subtitleParts.push(entry.maker);
         if (entry?.releaseMonth) subtitleParts.push(`${entry.releaseMonth.replace('-', '/')} 導入`);
@@ -537,6 +662,24 @@ export function MachineCatalogSubPage({
             footer={
               entry ? (
                 <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={isTogglingFav}
+                    onClick={() => void handleToggleFavoriteFromCatalog(entry)}
+                    aria-label={isFavorite ? 'お気に入りを解除' : 'お気に入りに登録'}
+                    aria-pressed={isFavorite}
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[7px] border transition-colors disabled:opacity-50 ${
+                      isFavorite
+                        ? 'favorite-machine-chip text-brass'
+                        : 'border-hairline bg-obsidian text-pewter active:text-brass'
+                    }`}
+                  >
+                    <Star
+                      className={`h-4 w-4 ${
+                        isFavorite ? 'fill-brass text-brass' : ''
+                      }`}
+                    />
+                  </button>
                   <button
                     type="button"
                     disabled={isAdding}

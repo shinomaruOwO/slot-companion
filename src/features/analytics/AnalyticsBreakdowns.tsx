@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Star } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { SettingBadges } from '../../components/SettingTagSelector';
@@ -264,12 +264,14 @@ export function BreakdownList({
   emptyLabel,
   unitLabel = '戦',
   showZeroRows = false,
+  favoriteKeys,
   onSelectItem,
 }: {
   items: BreakdownItem[];
   emptyLabel: string;
   unitLabel?: string;
   showZeroRows?: boolean;
+  favoriteKeys?: ReadonlySet<string>;
   onSelectItem?: (item: BreakdownItem) => void;
 }) {
   const visible = showZeroRows ? items : items.filter((i) => i.count > 0);
@@ -300,12 +302,21 @@ export function BreakdownList({
           const barPct = item.count > 0 ? Math.min(100, (Math.abs(item.profit) / maxAbs) * 100) : 0;
           const barColor =
             item.profit > 0 ? 'bg-jade' : item.profit < 0 ? 'bg-crimson' : 'bg-pewter/50';
+          const isFavorite = favoriteKeys ? favoriteKeys.has(item.key) : false;
 
           const mobileInner = (
             <div className="lg:hidden">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-medium leading-snug text-chalk">{item.label}</div>
+                  <div className="flex items-center gap-1.5 text-[14px] font-medium leading-snug text-chalk">
+                    {isFavorite && (
+                      <Star
+                        aria-label="お気に入り台"
+                        className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
+                      />
+                    )}
+                    <span className="truncate">{item.label}</span>
+                  </div>
                   <div className="mt-0.5 font-num text-[11px] text-pewter">
                     {item.count > 0
                       ? `${item.count}${unitLabel}（${item.wins}勝${item.losses}敗 / 勝率${item.winRate}%）`
@@ -340,7 +351,15 @@ export function BreakdownList({
 
           const desktopInner = (
             <div className="hidden lg:grid lg:grid-cols-[minmax(180px,1.5fr)_170px_minmax(120px,1fr)_120px_140px] lg:items-center lg:gap-4">
-              <div className="truncate text-[14px] font-semibold text-chalk">{item.label}</div>
+              <div className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-chalk">
+                {isFavorite && (
+                  <Star
+                    aria-label="お気に入り台"
+                    className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
+                  />
+                )}
+                <span className="truncate">{item.label}</span>
+              </div>
               <div className="font-num text-[12.5px] text-pewter">
                 {item.count > 0
                   ? `${item.count}${unitLabel} · ${item.wins}勝${item.losses}敗 (${item.winRate}%)`

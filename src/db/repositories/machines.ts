@@ -16,6 +16,7 @@ export async function createMachinePreset(input: {
   memo?: string;
   counterDefs?: MachineCounterDef[];
   catalogCustomized?: boolean;
+  isFavorite?: boolean;
 }): Promise<MachinePreset> {
   const now = Date.now();
   const canonicalName = canonicalizeMachineName(input.name) || input.name.trim();
@@ -38,6 +39,8 @@ export async function createMachinePreset(input: {
         input.catalogCustomized !== undefined
           ? input.catalogCustomized
           : matched.catalogCustomized;
+      const nextFavorite =
+        input.isFavorite !== undefined ? input.isFavorite : matched.isFavorite;
       const updated: MachinePreset = {
         ...matched,
         ...(nextCatalogId ? { catalogId: nextCatalogId } : {}),
@@ -45,9 +48,11 @@ export async function createMachinePreset(input: {
         ...(nextCategory ? { category: nextCategory } : {}),
         memo: (input.memo ?? '').trim() || matched.memo,
         counterDefs: mergedDefs,
+        ...(nextFavorite ? { isFavorite: true } : { isFavorite: undefined }),
         ...(nextCustomized !== undefined ? { catalogCustomized: nextCustomized } : {}),
         updatedAt: now,
       };
+      if (!nextFavorite) delete updated.isFavorite;
       await db.machines.put(updated);
       const related = await db.sessions
         .filter(
@@ -76,6 +81,7 @@ export async function createMachinePreset(input: {
       ...(input.category ? { category: input.category } : {}),
       memo: (input.memo ?? '').trim(),
       counterDefs: initialDefs,
+      ...(input.isFavorite ? { isFavorite: true } : {}),
       ...(input.catalogCustomized !== undefined
         ? { catalogCustomized: input.catalogCustomized }
         : {}),
@@ -114,6 +120,7 @@ export async function updateMachinePreset(
     memo?: string;
     counterDefs?: MachineCounterDef[];
     catalogCustomized?: boolean;
+    isFavorite?: boolean;
   }
 ): Promise<void> {
   const now = Date.now();
@@ -148,6 +155,10 @@ export async function updateMachinePreset(
         input.catalogCustomized !== undefined
           ? input.catalogCustomized
           : prev?.catalogCustomized ?? otherSameName.catalogCustomized;
+      const resolvedFavorite =
+        input.isFavorite !== undefined
+          ? input.isFavorite
+          : Boolean(prev?.isFavorite || otherSameName.isFavorite);
       targetMachine = {
         ...otherSameName,
         ...(mergedCatalogId ? { catalogId: mergedCatalogId } : {}),
@@ -155,9 +166,11 @@ export async function updateMachinePreset(
         ...(mergedCat ? { category: mergedCat } : {}),
         memo: (input.memo ?? '').trim() || otherSameName.memo,
         counterDefs: mergedDefs,
+        ...(resolvedFavorite ? { isFavorite: true } : {}),
         ...(resolvedCustomized !== undefined ? { catalogCustomized: resolvedCustomized } : {}),
         updatedAt: now,
       };
+      if (!resolvedFavorite) delete targetMachine.isFavorite;
       await db.machines.put(targetMachine);
       await db.machines.delete(id);
       deletedDup = { id, updatedAt: prev?.updatedAt ?? 0 };
@@ -166,6 +179,8 @@ export async function updateMachinePreset(
         input.catalogCustomized !== undefined
           ? input.catalogCustomized
           : prev?.catalogCustomized;
+      const resolvedFavorite =
+        input.isFavorite !== undefined ? input.isFavorite : Boolean(prev?.isFavorite);
       targetMachine = {
         id,
         ...(prev?.catalogId ? { catalogId: prev.catalogId } : {}),
@@ -174,6 +189,7 @@ export async function updateMachinePreset(
         memo: (input.memo ?? '').trim(),
         counterDefs: input.counterDefs !== undefined ? input.counterDefs : prev?.counterDefs,
         ...(prev?.sortOrder !== undefined ? { sortOrder: prev.sortOrder } : {}),
+        ...(resolvedFavorite ? { isFavorite: true } : {}),
         ...(resolvedCustomized !== undefined ? { catalogCustomized: resolvedCustomized } : {}),
         createdAt: prev?.createdAt ?? now,
         updatedAt: now,
@@ -240,6 +256,31 @@ export async function updateMachinePreset(
     recordTombstone('machines', d.id, d.updatedAt);
   }
   scheduleAutoRepoSync();
+}
+
+export async function setMachineFavorite(id: string, isFavorite: boolean): Promise<boolean> {
+  const now = Date.now();
+  let changed = false;
+  await db.transaction('rw', db.machines, async () => {
+    const prev = await db.machines.get(id);
+    if (!prev) return;
+    if (Boolean(prev.isFavorite) === isFavorite) return;
+    const next: MachinePreset = {
+      ...prev,
+      updatedAt: now,
+    };
+    if (isFavorite) {
+      next.isFavorite = true;
+    } else {
+      delete next.isFavorite;
+    }
+    await db.machines.put(next);
+    changed = true;
+  });
+  if (changed) {
+    scheduleAutoRepoSync();
+  }
+  return changed;
 }
 
 export async function deleteMachinePreset(id: string): Promise<void> {

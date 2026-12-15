@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { GitCompareArrows, TrendingUp } from 'lucide-react';
+import { GitCompareArrows, Star, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
+import { normalizeCompareKey } from '../../db/normalize';
+import { AmountText } from '../../components/AmountText';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { getMonthPrefix } from '../session/calculations';
@@ -81,6 +83,7 @@ export function AnalyticsScreen({
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
   const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
   const allMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
+  const allMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
 
   const [scope, setScope] = useState<AnalyticsScope>('year');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(currentMonthKey);
@@ -101,6 +104,7 @@ export function AnalyticsScreen({
   const [entitySubTab, setEntitySubTab] = useState<EntitySubTab>('machine');
   const [insightsSubTab, setInsightsSubTab] = useState<InsightsSubTab>('ranking');
   const [sortKey, setSortKey] = useState<SortKey>('profit_desc');
+  const [favoriteMachinesOnly, setFavoriteMachinesOnly] = useState(false);
 
   const activeBreakdownView =
     breakdownGroup === 'timeline'
@@ -212,15 +216,54 @@ export function AnalyticsScreen({
     [filteredPlaySessions, profitBasis]
   );
 
+  const favoriteMachineNameKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const m of allMachines) {
+      if (!m.isFavorite) continue;
+      const key = normalizeCompareKey(m.name);
+      if (key) set.add(key);
+    }
+    return set;
+  }, [allMachines]);
+
+  const favoriteBreakdownKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of rawMachineBreakdown) {
+      if (favoriteMachineNameKeys.has(normalizeCompareKey(item.label))) {
+        set.add(item.key);
+      }
+    }
+    return set;
+  }, [rawMachineBreakdown, favoriteMachineNameKeys]);
+
   const machineBreakdown = useMemo(() => {
-    return [...rawMachineBreakdown].sort((a, b) =>
+    const base = favoriteMachinesOnly
+      ? rawMachineBreakdown.filter((item) => favoriteBreakdownKeys.has(item.key))
+      : rawMachineBreakdown;
+    return [...base].sort((a, b) =>
       sortKey === 'profit_desc'
         ? b.profit - a.profit || b.count - a.count
         : sortKey === 'profit_asc'
           ? a.profit - b.profit || b.count - a.count
           : b.count - a.count || b.profit - a.profit
     );
-  }, [rawMachineBreakdown, sortKey]);
+  }, [rawMachineBreakdown, sortKey, favoriteMachinesOnly, favoriteBreakdownKeys]);
+
+  const favoriteMachineSummary = useMemo(() => {
+    if (!favoriteMachinesOnly) return null;
+    let count = 0;
+    let wins = 0;
+    let losses = 0;
+    let profit = 0;
+    for (const item of machineBreakdown) {
+      count += item.count;
+      wins += item.wins;
+      losses += item.losses;
+      profit += item.profit;
+    }
+    const winRate = count > 0 ? Math.round((wins / count) * 100) : 0;
+    return { count, wins, losses, winRate, profit };
+  }, [favoriteMachinesOnly, machineBreakdown]);
 
   const hallBreakdown = useMemo(() => {
     return [...rawHallBreakdown].sort((a, b) =>
@@ -613,26 +656,47 @@ export function AnalyticsScreen({
         )}
 
         {breakdownGroup === 'entity' && (
-          <div className="flex items-center gap-1.5 border-b border-hairline bg-obsidian/70 px-4 py-2">
-            {(
-              [
-                ['machine', '機種別'],
-                ['hall', '店舗別'],
-              ] as const
-            ).map(([subKey, subLabel]) => (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-obsidian/70 px-4 py-2">
+            <div className="flex items-center gap-1.5">
+              {(
+                [
+                  ['machine', '機種別'],
+                  ['hall', '店舗別'],
+                ] as const
+              ).map(([subKey, subLabel]) => (
+                <button
+                  key={subKey}
+                  type="button"
+                  onClick={() => setEntitySubTab(subKey)}
+                  className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                    entitySubTab === subKey
+                      ? 'border-brass bg-brass/15 text-brass'
+                      : 'border-hairline bg-panel text-pewter active:text-chalk'
+                  }`}
+                >
+                  {subLabel}
+                </button>
+              ))}
+            </div>
+
+            {entitySubTab === 'machine' && (
               <button
-                key={subKey}
                 type="button"
-                onClick={() => setEntitySubTab(subKey)}
-                className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
-                  entitySubTab === subKey
-                    ? 'border-brass bg-brass/15 text-brass'
+                onClick={() => setFavoriteMachinesOnly((v) => !v)}
+                className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                  favoriteMachinesOnly
+                    ? 'favorite-machine-chip text-brass'
                     : 'border-hairline bg-panel text-pewter active:text-chalk'
                 }`}
               >
-                {subLabel}
+                <Star
+                  className={`h-3 w-3 ${
+                    favoriteMachinesOnly ? 'fill-brass text-brass' : 'text-brass/80'
+                  }`}
+                />
+                <span>お気に入りのみ</span>
               </button>
-            ))}
+            )}
           </div>
         )}
 
@@ -685,12 +749,37 @@ export function AnalyticsScreen({
           />
         )}
         {activeBreakdownView === 'machine' && (
-          <BreakdownList
-            items={machineBreakdown}
-            emptyLabel="この期間の機種別データはありません"
-            unitLabel="台"
-            onSelectItem={(item) => handleOpenDrilldown('machine', item)}
-          />
+          <>
+            {favoriteMachineSummary && favoriteMachineSummary.count > 0 && (
+              <div className="flex items-center justify-between gap-3 border-b border-brass/35 bg-brass/10 px-4 py-2.5 lg:px-5">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[12px] font-bold text-brass">
+                    <Star className="h-3.5 w-3.5 shrink-0 fill-brass text-brass" />
+                    <span>お気に入り台 合計</span>
+                  </div>
+                  <div className="mt-0.5 font-num text-[11.5px] text-pewter">
+                    {favoriteMachineSummary.count}台（{favoriteMachineSummary.wins}勝
+                    {favoriteMachineSummary.losses}敗 / 勝率{favoriteMachineSummary.winRate}%）
+                  </div>
+                </div>
+                <AmountText
+                  amount={favoriteMachineSummary.profit}
+                  className="shrink-0 text-[18px] font-bold"
+                />
+              </div>
+            )}
+            <BreakdownList
+              items={machineBreakdown}
+              emptyLabel={
+                favoriteMachinesOnly
+                  ? 'この期間のお気に入り台の稼働データはありません'
+                  : 'この期間の機種別データはありません'
+              }
+              unitLabel="台"
+              favoriteKeys={favoriteBreakdownKeys}
+              onSelectItem={(item) => handleOpenDrilldown('machine', item)}
+            />
+          </>
         )}
         {activeBreakdownView === 'hall' && (
           <BreakdownList

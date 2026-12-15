@@ -9,10 +9,15 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Star,
   Trophy,
 } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
+import {
+  applyCatalogSyncToMachines,
+  reorderPresets,
+  setMachineFavorite,
+} from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
@@ -62,6 +67,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
     'all'
   );
+  const [machineFavoriteOnly, setMachineFavoriteOnly] = useState(false);
 
   // 店舗・メンバーシート状態
   const [hallSheetOpen, setHallSheetOpen] = useState(false);
@@ -229,19 +235,27 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     openSubPage('machine-edit');
   };
 
-  const filteredMachines = machines.filter((m) => {
-    if (machineFilterGroup === 'all') return true;
-    if (!m.category) return false;
-    if (getCatalogCategoryGroup(m.category) !== machineFilterGroup) return false;
-    if (
-      machineFilterCategory !== 'all' &&
-      normalizeMachineCategory(m.category) !== normalizeMachineCategory(machineFilterCategory)
-    ) {
-      return false;
-    }
-    return true;
-  });
+  const filteredMachines = useMemo(() => {
+    const matched = machines.filter((m) => {
+      if (machineFavoriteOnly && !m.isFavorite) return false;
+      if (machineFilterGroup === 'all') return true;
+      if (!m.category) return false;
+      if (getCatalogCategoryGroup(m.category) !== machineFilterGroup) return false;
+      if (
+        machineFilterCategory !== 'all' &&
+        normalizeMachineCategory(m.category) !== normalizeMachineCategory(machineFilterCategory)
+      ) {
+        return false;
+      }
+      return true;
+    });
+    if (reorderMode) return matched;
+    return [...matched].sort(
+      (a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite))
+    );
+  }, [machines, machineFavoriteOnly, machineFilterGroup, machineFilterCategory, reorderMode]);
 
+  const myFavoriteMachineCount = machines.filter((m) => m.isFavorite).length;
   const mySmartMachineCount = machines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'smart'
   ).length;
@@ -251,6 +265,20 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   const myPachinkoMachineCount = machines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'pachinko'
   ).length;
+
+  const handleToggleMachineFavorite = async (machine: MachinePreset) => {
+    const next = !machine.isFavorite;
+    try {
+      await setMachineFavorite(machine.id, next);
+      onNotify(
+        next
+          ? `「${machine.name}」をお気に入りに登録しました`
+          : `「${machine.name}」のお気に入りを解除しました`
+      );
+    } catch {
+      onNotify('お気に入りの更新に失敗しました', 'error');
+    }
+  };
 
   const handleMovePreset = async (
     entity: 'halls' | 'machines' | 'members',
@@ -599,9 +627,29 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                       })}
                     </div>
 
-                    {machineFilterGroup !== 'all' && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setMachineFavoriteOnly((prev) => !prev)}
+                        className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                          machineFavoriteOnly
+                            ? 'favorite-machine-chip text-brass'
+                            : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                        }`}
+                      >
+                        <Star
+                          className={`h-3 w-3 ${
+                            machineFavoriteOnly ? 'fill-brass text-brass' : 'text-brass/80'
+                          }`}
+                        />
+                        <span>お気に入り</span>
+                        <span className="font-num text-[10px] opacity-80">
+                          {myFavoriteMachineCount}
+                        </span>
+                      </button>
+
+                      {machineFilterGroup !== 'all' &&
+                        CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
                           const subCount =
                             sub.id === 'all'
                               ? machineFilterGroup === 'smart'
@@ -629,8 +677,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                             </button>
                           );
                         })}
-                      </div>
-                    )}
+                    </div>
                   </div>
                 )}
               </div>
@@ -651,21 +698,47 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 </div>
               ) : filteredMachines.length === 0 ? (
                 <div className="px-4 py-10 text-center text-[13px] text-pewter">
-                  このカテゴリーに登録済みの機種はありません
+                  {machineFavoriteOnly
+                    ? 'お気に入り登録済みの機種はまだありません（★ボタンで登録できます）'
+                    : 'このカテゴリーに登録済みの機種はありません'}
                 </div>
               ) : (
                 <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
                   {filteredMachines.map((machine, idx) => {
                     const defCount = machine.counterDefs?.length ?? 0;
+                    const isFavorite = Boolean(machine.isFavorite);
                     return (
                       <li
                         key={machine.id}
-                        className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
+                        className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
+                          isFavorite
+                            ? 'favorite-machine-card'
+                            : 'border-hairline bg-panel'
+                        }`}
                       >
                         <button
                           type="button"
+                          onClick={() => void handleToggleMachineFavorite(machine)}
+                          aria-label={
+                            isFavorite
+                              ? `${machine.name}のお気に入りを解除`
+                              : `${machine.name}をお気に入りに登録`
+                          }
+                          aria-pressed={isFavorite}
+                          className="flex h-12 w-10 shrink-0 items-center justify-center pl-1.5 transition-transform active:scale-90"
+                        >
+                          <Star
+                            className={`h-[18px] w-[18px] transition-colors ${
+                              isFavorite
+                                ? 'fill-brass text-brass drop-shadow-[0_0_6px_rgba(223,169,75,0.55)]'
+                                : 'text-pewter/45 hover:text-brass/75'
+                            }`}
+                          />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => openEditMachine(machine)}
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
+                          className="flex min-w-0 flex-1 items-center justify-between gap-2.5 py-2.5 pr-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[14.5px] font-semibold text-chalk">
