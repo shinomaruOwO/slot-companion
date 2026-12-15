@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ChevronUp,
   Search,
+  Share2,
   SlidersHorizontal,
 } from 'lucide-react';
 import {
@@ -45,6 +46,7 @@ interface AnalyticsHeaderProps {
   onChangeProfitBasis: (basis: ProfitBasis) => void;
   onChangeStyleFilter: (filter: PlayStyleFilter) => void;
   onOpenSearch: () => void;
+  onOpenShare: () => void;
 }
 
 const SCOPE_OPTIONS: { value: AnalyticsScope; label: string }[] = [
@@ -78,6 +80,7 @@ export function AnalyticsHeader({
   onChangeProfitBasis,
   onChangeStyleFilter,
   onOpenSearch,
+  onOpenShare,
 }: AnalyticsHeaderProps) {
   const [filterOpen, setFilterOpen] = useState(false);
 
@@ -269,6 +272,16 @@ export function AnalyticsHeader({
                 ))}
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={onOpenShare}
+              aria-label="収支を画像でシェア・保存"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-brass/50 bg-brass/15 text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 lg:h-8 lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-semibold"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              <span className="hidden lg:inline">シェア</span>
+            </button>
 
             <button
               type="button"

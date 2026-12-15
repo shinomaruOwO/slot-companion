@@ -11,6 +11,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Share2,
   Sparkles,
   Trash2,
   Trophy,
@@ -40,6 +41,8 @@ import type {
 } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { RankingShareModal } from './RankingShareModal';
+import type { RankingShareEntry } from './rankingShare';
 
 interface MachineRankingViewProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -148,6 +151,9 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
   const [addingPreset, setAddingPreset] = useState(false);
+
+  // シェア・スクショモーダル
+  const [shareOpen, setShareOpen] = useState(false);
 
   // 初回マウント時にカタログを静かにプリロード
   useEffect(() => {
@@ -473,6 +479,21 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
   }, [rankings]);
 
   const currentEraMeta = ERA_OPTIONS.find((e) => e.id === era) ?? ERA_OPTIONS[0];
+  const shareEntries: RankingShareEntry[] = useMemo(
+    () =>
+      currentItems.map((item, idx) => ({
+        rank: idx + 1,
+        machineName: item.machineName,
+        categoryLabel: item.category
+          ? getCatalogCategoryLabel(normalizeMachineCategory(item.category))
+          : null,
+        maker: item.maker,
+        releaseMonth: item.releaseMonth,
+        comment: item.comment,
+        stat: statsByKey.get(normalizeCompareKey(item.machineName)) ?? null,
+      })),
+    [currentItems, statsByKey]
+  );
   const editingItem = editingIndex !== null ? currentItems[editingIndex] ?? null : null;
   const editingItemHasPreset = editingItem
     ? Boolean(
@@ -554,15 +575,27 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
         <div className="mx-auto w-full max-w-[760px] space-y-3">
           {/* 見出しバー */}
           <div className="flex items-center justify-between gap-2 px-0.5">
-            <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-brass" />
-              <h2 className="text-[14px] font-semibold text-chalk">
+            <div className="flex min-w-0 items-center gap-2">
+              <Trophy className="h-4 w-4 shrink-0 text-brass" />
+              <h2 className="truncate text-[14px] font-semibold text-chalk">
                 {mediaKind === 'slot' ? 'スロット' : 'パチンコ'} {currentEraMeta.label} TOP5
               </h2>
             </div>
-            <span className="font-num text-[12px] text-pewter">
-              {currentItems.length} / {MACHINE_RANKING_MAX_ITEMS} 枠
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="font-num text-[12px] text-pewter">
+                {currentItems.length} / {MACHINE_RANKING_MAX_ITEMS} 枠
+              </span>
+              <button
+                type="button"
+                disabled={currentItems.length === 0}
+                onClick={() => setShareOpen(true)}
+                aria-label="ランキングを画像でシェア・保存"
+                className="flex h-8 items-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/15 px-2.5 text-[12px] font-semibold text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 disabled:cursor-not-allowed disabled:border-hairline disabled:bg-panel disabled:text-pewter/50"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                <span>シェア</span>
+              </button>
+            </div>
           </div>
 
           {/* 1位〜5位の5枠 */}
@@ -996,6 +1029,16 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
           )}
         </div>
       </BottomSheet>
+      {/* シェア・画像保存＆スクショ用モーダル */}
+      <RankingShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        mediaKind={mediaKind}
+        eraId={era}
+        eraLabel={currentEraMeta.label}
+        items={shareEntries}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

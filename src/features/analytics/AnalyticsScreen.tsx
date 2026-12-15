@@ -48,6 +48,7 @@ import {
   type DrilldownTarget,
 } from './BreakdownDrilldownSheet';
 import { SessionSearchSheet } from './SessionSearchSheet';
+import { ProfitShareModal } from './ProfitShareModal';
 import { SlumpLineChart } from './SlumpLineChart';
 import { MonthlyBarChart } from './MonthlyBarChart';
 import { DailyBarChart } from './DailyBarChart';
@@ -114,6 +115,7 @@ export function AnalyticsScreen({
   const [slideAnim, setSlideAnim] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
   const [drilldown, setDrilldown] = useState<DrilldownTarget | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const selectedSession =
@@ -412,6 +414,7 @@ export function AnalyticsScreen({
         onChangeProfitBasis={setProfitBasis}
         onChangeStyleFilter={setStyleFilter}
         onOpenSearch={() => setSearchOpen(true)}
+        onOpenShare={() => setShareOpen(true)}
       />
 
       <div className="lg:mx-auto lg:w-full lg:max-w-[1360px] lg:space-y-5 lg:px-6 lg:py-5">
@@ -780,6 +783,42 @@ export function AnalyticsScreen({
       <SessionDetailModal
         session={selectedSession}
         onClose={() => setSelectedSessionId(null)}
+        onNotify={onNotify}
+      />
+
+      <ProfitShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        scopeTitle={scopeTitle}
+        scopeKey={
+          scope === 'month'
+            ? selectedMonthKey
+            : scope === 'range'
+              ? `${normalizedStartKey}_${normalizedEndKey}`
+              : scope === 'year'
+                ? String(selectedYear)
+                : 'all'
+        }
+        basisLabel={basisLabel}
+        styleLabel={
+          styleFilter === 'solo' ? 'ピン日' : styleFilter === 'group' ? 'ノリ日' : null
+        }
+        summary={summary}
+        cumulativePoints={cumulativePoints.map((p) => ({
+          label: p.label,
+          cumulative: p.cumulativeProfit,
+        }))}
+        topMachines={rawMachineBreakdown
+          .filter((item) => isMachineNameSet(item.label))
+          .slice()
+          .sort((a, b) => b.profit - a.profit || b.count - a.count)
+          .slice(0, 3)
+          .map((item) => ({
+            label: item.label,
+            profit: item.profit,
+            count: item.count,
+            winRate: item.winRate,
+          }))}
         onNotify={onNotify}
       />
     </div>
