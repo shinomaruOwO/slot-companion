@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildGoogleNewsRssUrls,
   filterAndSanitizeNewMachines,
   formatUpdateSummaryMarkdown,
   getDefaultTargetMonths,
+  parseRssItems,
   sanitizeCounterDefs,
   slugifyCatalogId,
 } from '../scripts/catalog-update-lib.mjs';
@@ -126,4 +128,26 @@ test('filterAndSanitizeNewMachines は重複機種・対象外月・不正カテ
   const md = formatUpdateSummaryMarkdown(added, ['2026-12', '2027-01']);
   assert.ok(md.includes('L テスト新台2027'));
   assert.ok(md.includes('新規追加: **1機種**'));
+});
+
+test('parseRssItems と buildGoogleNewsRssUrls が RSS フィードを正しく処理できること', () => {
+  const urls = buildGoogleNewsRssUrls(['2027-01']);
+  assert.equal(urls.length, 2);
+  assert.ok(urls[0].url.includes('news.google.com/rss/search'));
+
+  const sampleXml = `
+    <rss version="2.0"><channel>
+      <item>
+        <title><![CDATA[【新台】L テスト機種（サミー）2027年1月導入]]></title>
+        <pubDate>Tue, 15 Dec 2026 01:00:00 GMT</pubDate>
+        <description>&lt;p&gt;純増3.5枚のスマスロAT&lt;/p&gt;</description>
+        <source>パチスロニュース</source>
+      </item>
+    </channel></rss>
+  `;
+  const items = parseRssItems(sampleXml);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].title, '【新台】L テスト機種（サミー）2027年1月導入');
+  assert.equal(items[0].description, '純増3.5枚のスマスロAT');
+  assert.equal(items[0].source, 'パチスロニュース');
 });

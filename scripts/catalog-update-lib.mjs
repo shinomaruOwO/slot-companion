@@ -340,3 +340,66 @@ export function formatUpdateSummaryMarkdown(added, targetMonths) {
 
   return lines.join('\n');
 }
+
+function decodeXmlEntities(text) {
+  return String(text ?? '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * RSS 2.0 XML から記事のタイトル・日付・概要を抽出する
+ */
+export function parseRssItems(xml, maxItems = 25) {
+  const items = [];
+  const itemRegex = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
+  let match;
+
+  while ((match = itemRegex.exec(String(xml ?? ''))) !== null && items.length < maxItems) {
+    const block = match[1];
+    const pick = (tag) => {
+      const m = block.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));
+      return m ? decodeXmlEntities(m[1]) : '';
+    };
+    const title = pick('title');
+    if (!title) continue;
+    const pubDate = pick('pubDate');
+    const description = pick('description');
+    const source = pick('source');
+    items.push({ title, pubDate, description, source });
+  }
+
+  return items;
+}
+
+/**
+ * 対象月配列（YYYY-MM）から Google News RSS 検索URL一覧を生成する
+ */
+export function buildGoogleNewsRssUrls(targetMonths) {
+  const urls = [];
+  for (const ym of targetMonths) {
+    const [year, monthStr] = ym.split('-');
+    const month = Number(monthStr);
+    const queries = [
+      `スマスロ パチスロ 新台 ${year}年${month}月 導入`,
+      `パチンコ スマパチ 新台 ${year}年${month}月 導入`,
+    ];
+    for (const q of queries) {
+      const encoded = encodeURIComponent(q);
+      urls.push({
+        label: `${ym} (${q})`,
+        url: `https://news.google.com/rss/search?q=${encoded}&hl=ja&gl=JP&ceid=JP:ja`,
+      });
+    }
+  }
+  return urls;
+}
+

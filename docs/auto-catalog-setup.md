@@ -5,6 +5,12 @@
 
 ---
 
+## 0. 変更を GitHub（`main`）へ反映する（手動）
+
+GitHub Actions を有効化するため、まず今回追加・更新したファイルを VS Code などから手動で **commit & push**（`main` ブランチへ反映）してください。
+
+---
+
 ## 1. Gemini API キーを発行する（無料・クレカ不要）
 
 1. [Google AI Studio](https://aistudio.google.com/) に普段の Google アカウントでログインします。

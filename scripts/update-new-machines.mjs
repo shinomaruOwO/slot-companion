@@ -2,15 +2,22 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GoogleGenAI } from '@google/genai';
 import {
+  buildGoogleNewsRssUrls,
   filterAndSanitizeNewMachines,
   formatUpdateSummaryMarkdown,
   getDefaultTargetMonths,
   getJstDateString,
+  parseRssItems,
 } from './catalog-update-lib.mjs';
 
 const ROOT = process.cwd();
 const PRESETS_DIR = join(ROOT, 'data', 'presets');
-const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const FETCH_TIMEOUT_MS = 15000;
+
+const EXTRA_RSS_FEEDS = [
+  { label: 'ちょんぼりすた RSS', url: 'https://chonborista.com/feed/' },
+];
 
 const RESPONSE_SCHEMA = {
   type: 'object',
@@ -123,7 +130,7 @@ function parseArgs(argv) {
   const opts = {
     dryRun: false,
     months: null,
-    model: process.env.GEMINI_MODEL || DEFAULT_MODEL,
+    model: process.env.GEMINI_MODEL || '',
     summaryFile: null,
   };
 
@@ -137,7 +144,7 @@ function parseArgs(argv) {
         .map((s) => s.trim())
         .filter((s) => /^\d{4}-(0[1-9]|1[0-2])$/.test(s));
     } else if (arg.startsWith('--model=')) {
-      opts.model = arg.slice('--model='.length).trim() || DEFAULT_MODEL;
+      opts.model = arg.slice('--model='.length).trim();
     } else if (arg.startsWith('--summary-file=')) {
       opts.summaryFile = arg.slice('--summary-file='.length).trim();
     }
@@ -179,78 +186,115 @@ function writeGitHubOutput(key, value) {
   appendFileSync(outputPath, `${key}=${value}\n`, 'utf-8');
 }
 
-async function researchNewMachines(ai, model, targetMonths) {
-  const prompt = [
-    `日本のパチスロ・パチンコ業界における ${targetMonths.join(' および ')} に全国導入予定・導入済みの主要新台を Google 検索で徹底的に調査してください。`,
-    '',
-    '【調査対象】',
-    '- パチスロ（スマスロ AT / スマスロ BT / スマスロ A+ART・介入 / ジャグラー / メダル Aタイプ / メダルAT）',
-    '- パチンコ（ミドル・LT / ライトミドル / 甘デジ・遊パチ）',
-    '- 情報源は P-WORLD、DMMぱちタウン、ちょんぼりすた、一撃、メーカー公式発表など信頼できる情報のみを採用し、噂段階や導入月未定の台は除外してください。',
-    '',
-    '【各機種について箇条書きで整理してほしい項目】',
-    '1. 正式機種名・よくある略称',
-    '2. メーカー名',
-    '3. 全国導入月（YYYY-MM）',
-    '4. 種別（スマスロAT / スマスロBT / スマスロA+ART / ジャグラー / メダルAタイプ / メダルAT / パチンコミドル・LT / ライトミドル / 甘デジ）',
-    '5. 主要スペック・判別ポイントやボーダー目安',
-    '6. 実戦中にカウントしやすい判別項目（レア役確率、CZ当選率、終了画面・トロフィー示唆、RUSH/LT突入率など）',
-  ].join('\n');
-
-  const interaction = await ai.interactions.create({
-    model,
-    input: prompt,
-    tools: [{ type: 'google_search' }],
-    store: false,
-  });
-
-  const text = interaction.output_text;
-  if (!text || !text.trim()) {
-    throw new Error('Gemini からの調査結果が空でした');
+async function fetchTextWithTimeout(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': 'slot-companion-catalog-updater/1.0 (+https://github.com)',
+        Accept: 'application/rss+xml, application/xml, text/xml, text/plain, */*',
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
   }
-  return text;
 }
 
-async function extractStructuredCandidates(ai, model, targetMonths, researchText, existingNames) {
+async function collectNewsFeeds(targetMonths) {
+  const sources = [...buildGoogleNewsRssUrls(targetMonths), ...EXTRA_RSS_FEEDS];
+  const seenTitles = new Set();
+  const collectedLines = [];
+
+  for (const src of sources) {
+    try {
+      const xml = await fetchTextWithTimeout(src.url);
+      const items = parseRssItems(xml, 25);
+      let addedFromSrc = 0;
+      for (const item of items) {
+        if (seenTitles.has(item.title)) continue;
+        seenTitles.add(item.title);
+        const metaParts = [item.pubDate, item.source].filter(Boolean).join(' / ');
+        const desc = item.description ? ` — ${item.description.slice(0, 180)}` : '';
+        collectedLines.push(`- ${item.title}${metaParts ? ` [${metaParts}]` : ''}${desc}`);
+        addedFromSrc += 1;
+      }
+      console.log(`  [feed] ${src.label}: ${addedFromSrc} items`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`  [feed-warn] ${src.label} skipped: ${msg}`);
+    }
+  }
+
+  return collectedLines.join('\n');
+}
+
+async function extractStructuredCandidates(ai, models, targetMonths, feedText, existingNames) {
   const prompt = [
-    '以下の新台調査レポートから、まだ既存カタログに登録されていない新台だけを抽出し、指定の JSON スキーマで出力してください。',
+    'あなたは日本のパチスロ・パチンコ新台カタログの編集担当です。',
+    '以下の最新ニュース・RSSフィード情報から、まだ既存カタログに登録されていない新台だけを抽出し、指定の JSON スキーマで出力してください。',
     '',
     `【対象導入月】${targetMonths.join(', ')}`,
     '※対象導入月以外の機種は出力しないでください。',
     '',
-    '【既存カタログに登録済みの機種名（これらは重複するため絶対に除外すること）】',
+    '【既存カタログに登録済みの機種名（重複するため絶対に除外すること）】',
     existingNames.join(' / '),
     '',
     '【厳守ルール】',
-    '- 確実に導入月が判明している実在機種のみを出力し、推測や架空の機種は絶対に含めないこと。',
+    '- ニュース・RSS情報に根拠がある実在の新台のみを出力し、架空の機種や推測だけの機種は絶対に含めないこと。',
+    '- メーカー名や導入月がニュース本文・一般的な公開情報から特定できる機種のみを出力すること。',
     '- category は以下の9種類のいずれかのみ：',
-    '  smart-at, smart-bt, smart-a-art, juggler, medal-normal, medal-at, pachinko-middle, pachinko-light, pachinko-ama',
+    '  smart-at（スマスロAT）, smart-bt（スマスロBT）, smart-a-art（スマスロA+ART・介入）,',
+    '  juggler（ジャグラー）, medal-normal（メダルAタイプ・介入）, medal-at（メダルAT）,',
+    '  pachinko-middle（ミドル・LT）, pachinko-light（ライトミドル）, pachinko-ama（甘デジ・遊パチ）',
     '- counterDefs の label に「初当り」という文字列は絶対に含めないこと（例：「AT初当り」「ボーナス初当り」は禁止）。',
     '- counterDefs は kind="count" の場合は showPerGame を指定し、kind="rate" の場合は denomLabel と numerLabel を指定すること。',
     '- 新規登録すべき未登録機種が1件もない場合は { "machines": [] } を返すこと。',
     '',
-    '【新台調査レポート】',
-    researchText,
+    '【収集した最新新台ニュース・RSS一覧】',
+    feedText || '（フィード取得結果なし）',
   ].join('\n');
 
-  const interaction = await ai.interactions.create({
-    model,
-    input: prompt,
-    response_format: {
-      type: 'text',
-      mime_type: 'application/json',
-      schema: RESPONSE_SCHEMA,
-    },
-    store: false,
-  });
+  let lastError = null;
+  for (const model of models) {
+    try {
+      console.log(`  Calling Gemini model: ${model}`);
+      const interaction = await ai.interactions.create({
+        model,
+        input: prompt,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: RESPONSE_SCHEMA,
+        },
+        store: false,
+      });
 
-  const text = interaction.output_text;
-  if (!text || !text.trim()) {
-    throw new Error('Gemini からの構造化 JSON 出力が空でした');
+      const text = interaction.output_text;
+      if (!text || !text.trim()) {
+        throw new Error(`Gemini (${model}) からの構造化 JSON 出力が空でした`);
+      }
+
+      const parsed = JSON.parse(text);
+      return Array.isArray(parsed.machines) ? parsed.machines : [];
+    } catch (err) {
+      lastError = err;
+      const status = err && typeof err === 'object' ? err.status || err.statusCode : null;
+      const msg = err instanceof Error ? err.message : String(err);
+      console.warn(`  [model-warn] ${model} failed (${status ?? 'error'}): ${msg}`);
+      if (status === 429 || status === 503 || status === 404) {
+        continue;
+      }
+      throw err;
+    }
   }
 
-  const parsed = JSON.parse(text);
-  return Array.isArray(parsed.machines) ? parsed.machines : [];
+  throw lastError ?? new Error('利用可能な Gemini モデルがありませんでした');
 }
 
 async function main() {
@@ -260,29 +304,37 @@ async function main() {
     throw new Error('環境変数 GEMINI_API_KEY が設定されていません');
   }
 
+  const models = opts.model
+    ? [opts.model, ...DEFAULT_MODELS.filter((m) => m !== opts.model)]
+    : DEFAULT_MODELS;
+
   console.log(`Target months: ${opts.months.join(', ')}`);
-  console.log(`Model: ${opts.model}${opts.dryRun ? ' (dry-run)' : ''}`);
+  console.log(`Model candidates: ${models.join(' -> ')}${opts.dryRun ? ' (dry-run)' : ''}`);
 
   const { metaPath, meta, byCategory, allMachines } = loadExistingCatalog();
 
-  // プロンプト軽量化のため、直近〜今後の機種名を中心に一覧化（最大250件）
   const recentExistingNames = allMachines
     .slice()
     .sort((a, b) => (b.releaseMonth || '0000-00').localeCompare(a.releaseMonth || '0000-00'))
     .slice(0, 250)
     .map((m) => m.name);
 
+  console.log('Step 1: Collecting public RSS feeds for new machines...');
+  const feedText = await collectNewsFeeds(opts.months);
+  if (!feedText.trim()) {
+    console.warn('No feed items were collected. Skipping update.');
+    writeGitHubOutput('added_count', '0');
+    return;
+  }
+
   const ai = new GoogleGenAI({ apiKey });
 
-  console.log('Step 1: Researching new machines with Google Search grounding...');
-  const researchText = await researchNewMachines(ai, opts.model, opts.months);
-
-  console.log('Step 2: Extracting structured catalog entries...');
+  console.log('Step 2: Extracting structured catalog entries with Gemini (Free Tier compatible)...');
   const rawCandidates = await extractStructuredCandidates(
     ai,
-    opts.model,
+    models,
     opts.months,
-    researchText,
+    feedText,
     recentExistingNames
   );
   console.log(`Candidates returned by Gemini: ${rawCandidates.length}`);
@@ -318,7 +370,6 @@ async function main() {
     return;
   }
 
-  // カテゴリ別JSONの先頭に追加して保存
   const touchedCategories = new Set();
   for (const m of added) {
     const bucket = byCategory.get(m.category);
