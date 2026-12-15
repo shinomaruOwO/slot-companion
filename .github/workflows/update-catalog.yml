@@ -1,0 +1,83 @@
+name: Auto Update Machine Catalog
+
+on:
+  schedule:
+    # 毎週月曜 09:00 JST（00:00 UTC）に実行
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      target_months:
+        description: '対象導入月（カンマ区切り YYYY-MM。空欄なら当月＋翌月）'
+        required: false
+        default: ''
+      model:
+        description: '使用する Gemini モデル（空欄なら gemini-4-hydrogen）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-update-catalog
+  cancel-in-progress: false
+
+jobs:
+  update-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch and merge new machines with Gemini
+        id: update
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TARGET_MONTHS: ${{ github.event.inputs.target_months }}
+          GEMINI_MODEL: ${{ github.event.inputs.model }}
+        run: node scripts/update-new-machines.mjs --summary-file=/tmp/catalog-pr-body.md
+
+      - name: Validate and test updated catalog
+        if: steps.update.outputs.added_count != '0' && steps.update.outputs.added_count != ''
+        run: npm test
+
+      - name: Create or update Pull Request
+        if: steps.update.outputs.added_count != '0' && steps.update.outputs.added_count != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ADDED_COUNT: ${{ steps.update.outputs.added_count }}
+        run: |
+          BRANCH="auto/update-catalog"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$BRANCH"
+          git add data/presets public/presets
+          if git diff --cached --quiet; then
+            echo "No staged changes."
+            exit 0
+          fi
+
+          DATE_JST=$(TZ=Asia/Tokyo date +%Y-%m-%d)
+          git commit -m "chore(catalog): 新台 ${ADDED_COUNT} 機種を自動追加 (${DATE_JST})"
+          git push --force-with-lease origin "$BRANCH" || git push --force origin "$BRANCH"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')
+          TITLE="chore(catalog): 新台 ${ADDED_COUNT} 機種を自動追加 (${DATE_JST})"
+
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body-file /tmp/catalog-pr-body.md
+            echo "Updated existing PR #${EXISTING_PR}"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file /tmp/catalog-pr-body.md
+          fi

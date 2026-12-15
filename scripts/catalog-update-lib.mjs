@@ -1,0 +1,342 @@
+export const VALID_CATEGORIES = new Set([
+  'smart-at',
+  'smart-bt',
+  'smart-a-art',
+  'juggler',
+  'medal-normal',
+  'medal-at',
+  'pachinko-middle',
+  'pachinko-light',
+  'pachinko-ama',
+]);
+
+export const VALID_ICONS = new Set([
+  'cherry',
+  'watermelon',
+  'bell',
+  'grape',
+  'replay',
+  'chance',
+  'seven',
+  'bar',
+  'cz',
+  'screen',
+  'star',
+  'trophy',
+  'miss',
+  'medal',
+]);
+
+/**
+ * src/db/normalize.ts の normalizeCompareKey と同一ロジック
+ */
+export function normalizeCompareKey(name) {
+  return String(name ?? '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s　・･:：.．\-－〜~()（）【】『』「」☆★!！?？/／]/g, '');
+}
+
+/**
+ * 基準日（デフォルトは現在JST）から対象月配列（当月・翌月）を返す
+ */
+export function getDefaultTargetMonths(now = new Date()) {
+  const jstMs = now.getTime() + 9 * 60 * 60 * 1000;
+  const jst = new Date(jstMs);
+  const year = jst.getUTCFullYear();
+  const month = jst.getUTCMonth(); // 0-based
+
+  const formatYm = (y, m0) => {
+    const d = new Date(Date.UTC(y, m0, 1));
+    const yy = d.getUTCFullYear();
+    const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+    return `${yy}-${mm}`;
+  };
+
+  return [formatYm(year, month), formatYm(year, month + 1)];
+}
+
+/**
+ * JST の YYYY-MM-DD を返す
+ */
+export function getJstDateString(now = new Date()) {
+  const jstMs = now.getTime() + 9 * 60 * 60 * 1000;
+  const jst = new Date(jstMs);
+  const y = jst.getUTCFullYear();
+  const m = String(jst.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(jst.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function slugifyCatalogId(rawId, fallbackPrefix = 'machine') {
+  const cleaned = String(rawId ?? '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48);
+  return cleaned || `${fallbackPrefix}-${Date.now().toString(36)}`;
+}
+
+function buildFallbackCounterDefs(catalogId, category) {
+  if (category.startsWith('pachinko-')) {
+    return [
+      {
+        id: `${catalogId}-rush`,
+        label: 'RUSH / LT突入',
+        kind: 'rate',
+        icon: 'trophy',
+        rarity: 'normal',
+        denomLabel: '初当り',
+        numerLabel: '突入',
+        referenceText: 'RUSH・LT突入率を記録',
+      },
+    ];
+  }
+  if (category === 'juggler' || category === 'medal-normal') {
+    return [
+      {
+        id: `${catalogId}-grape`,
+        label: 'ブドウ / ベル',
+        kind: 'count',
+        icon: 'grape',
+        rarity: 'normal',
+        showPerGame: true,
+        referenceText: '通常時のメイン小役カウント',
+      },
+      {
+        id: `${catalogId}-reg`,
+        label: 'REG',
+        kind: 'count',
+        icon: 'star',
+        rarity: 'strong',
+        showPerGame: true,
+        referenceText: '設定差の大きいREG出現率を確認',
+      },
+    ];
+  }
+  return [
+    {
+      id: `${catalogId}-rare-cz`,
+      label: 'レア役 → CZ当選',
+      kind: 'rate',
+      icon: 'chance',
+      rarity: 'normal',
+      denomLabel: 'レア役',
+      numerLabel: 'CZ当選',
+      referenceText: 'レア役からのCZ当選率を記録',
+    },
+    {
+      id: `${catalogId}-hint`,
+      label: '終了画面・トロフィー示唆',
+      kind: 'count',
+      icon: 'trophy',
+      rarity: 'normal',
+      showPerGame: false,
+      referenceText: '終了画面やトロフィー示唆の出現回数メモ',
+    },
+  ];
+}
+
+export function sanitizeCounterDefs(rawDefs, catalogId, category) {
+  const defs = [];
+  const usedDefIds = new Set();
+
+  if (Array.isArray(rawDefs)) {
+    for (let i = 0; i < rawDefs.length; i += 1) {
+      const item = rawDefs[i];
+      if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+
+      const label = typeof item.label === 'string' ? item.label.trim() : '';
+      if (!label) continue;
+      // 初当り系カウンターはビルドスクリプトおよびテストで禁止されているため除外
+      if (/初当り/.test(label)) continue;
+
+      const rawId = typeof item.id === 'string' && item.id.trim()
+        ? slugifyCatalogId(item.id, `${catalogId}-def`)
+        : `${catalogId}-def-${i + 1}`;
+      let id = rawId;
+      let suffix = 2;
+      while (usedDefIds.has(id)) {
+        id = `${rawId}-${suffix}`;
+        suffix += 1;
+      }
+      usedDefIds.add(id);
+
+      const kind = item.kind === 'rate' ? 'rate' : 'count';
+      const rawIcon = typeof item.icon === 'string' ? item.icon.trim() : '';
+      const icon = VALID_ICONS.has(rawIcon) ? rawIcon : kind === 'rate' ? 'chance' : 'star';
+      const rarity = item.rarity === 'strong' ? 'strong' : 'normal';
+      const referenceText =
+        typeof item.referenceText === 'string' ? item.referenceText.trim() : '';
+
+      if (kind === 'rate') {
+        defs.push({
+          id,
+          label,
+          kind: 'rate',
+          icon,
+          rarity,
+          denomLabel:
+            typeof item.denomLabel === 'string' && item.denomLabel.trim()
+              ? item.denomLabel.trim()
+              : '試行',
+          numerLabel:
+            typeof item.numerLabel === 'string' && item.numerLabel.trim()
+              ? item.numerLabel.trim()
+              : '当選',
+          referenceText,
+        });
+      } else {
+        defs.push({
+          id,
+          label,
+          kind: 'count',
+          icon,
+          rarity,
+          showPerGame: typeof item.showPerGame === 'boolean' ? item.showPerGame : true,
+          referenceText,
+        });
+      }
+    }
+  }
+
+  return defs.length > 0 ? defs : buildFallbackCounterDefs(catalogId, category);
+}
+
+/**
+ * 既存カタログと候補リストを照合し、安全な新規追加エントリのみ抽出する
+ */
+export function filterAndSanitizeNewMachines(rawCandidates, existingMachines, allowedMonths = null) {
+  const existingIds = new Set();
+  const existingNameKeys = new Set();
+
+  for (const m of existingMachines) {
+    if (m.catalogId) existingIds.add(m.catalogId);
+    if (m.name) existingNameKeys.add(normalizeCompareKey(m.name));
+    if (Array.isArray(m.aliases)) {
+      for (const alias of m.aliases) {
+        const key = normalizeCompareKey(alias);
+        if (key) existingNameKeys.add(key);
+      }
+    }
+  }
+
+  const allowedMonthSet =
+    Array.isArray(allowedMonths) && allowedMonths.length > 0 ? new Set(allowedMonths) : null;
+
+  const added = [];
+  const skipped = [];
+
+  for (const raw of Array.isArray(rawCandidates) ? rawCandidates : []) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+
+    const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    const maker = typeof raw.maker === 'string' ? raw.maker.trim() : '';
+    const category = typeof raw.category === 'string' ? raw.category.trim() : '';
+    const releaseMonth = typeof raw.releaseMonth === 'string' ? raw.releaseMonth.trim() : '';
+
+    if (!name || !maker) {
+      skipped.push({ name: name || '(不明)', reason: '機種名またはメーカー名が欠落' });
+      continue;
+    }
+    if (!VALID_CATEGORIES.has(category)) {
+      skipped.push({ name, reason: `不正なカテゴリー: ${category}` });
+      continue;
+    }
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(releaseMonth)) {
+      skipped.push({ name, reason: `不正な導入月: ${releaseMonth}` });
+      continue;
+    }
+    if (allowedMonthSet && !allowedMonthSet.has(releaseMonth)) {
+      skipped.push({ name, reason: `対象外の導入月: ${releaseMonth}` });
+      continue;
+    }
+
+    const nameKey = normalizeCompareKey(name);
+    if (!nameKey || existingNameKeys.has(nameKey)) {
+      skipped.push({ name, reason: '既存カタログと機種名が重複' });
+      continue;
+    }
+
+    let catalogId = slugifyCatalogId(raw.catalogId, category);
+    if (existingIds.has(catalogId)) {
+      skipped.push({ name, reason: `既存カタログと catalogId が重複 (${catalogId})` });
+      continue;
+    }
+
+    const aliases = Array.isArray(raw.aliases)
+      ? Array.from(
+          new Set(
+            raw.aliases
+              .filter((a) => typeof a === 'string' && a.trim().length > 0)
+              .map((a) => a.trim())
+              .filter((a) => normalizeCompareKey(a) !== nameKey)
+          )
+        )
+      : [];
+
+    const tags = Array.isArray(raw.tags)
+      ? Array.from(
+          new Set(
+            raw.tags
+              .filter((t) => typeof t === 'string' && t.trim().length > 0)
+              .map((t) => t.trim())
+          )
+        )
+      : [];
+
+    const memo =
+      typeof raw.memo === 'string' && raw.memo.trim()
+        ? raw.memo.trim()
+        : `${maker}の新台。主要スペックや判別要素をメモ。`;
+
+    const counterDefs = sanitizeCounterDefs(raw.counterDefs, catalogId, category);
+
+    const entry = {
+      catalogId,
+      category,
+      name,
+      aliases,
+      maker,
+      releaseMonth,
+      ...(tags.length > 0 ? { tags } : {}),
+      memo,
+      counterDefs,
+    };
+
+    existingIds.add(catalogId);
+    existingNameKeys.add(nameKey);
+    added.push(entry);
+  }
+
+  return { added, skipped };
+}
+
+/**
+ * Markdown 形式の更新サマリーを生成（PR本文・Step Summary用）
+ */
+export function formatUpdateSummaryMarkdown(added, targetMonths) {
+  const lines = [
+    `## 共通カタログ 新台自動追加（対象月: ${targetMonths.join(', ')}）`,
+    '',
+    `新規追加: **${added.length}機種**`,
+    '',
+    '| 導入月 | カテゴリー | 機種名 | メーカー | catalogId |',
+    '| :--- | :--- | :--- | :--- | :--- |',
+  ];
+
+  for (const m of added) {
+    lines.push(`| ${m.releaseMonth} | \`${m.category}\` | ${m.name} | ${m.maker} | \`${m.catalogId}\` |`);
+  }
+
+  lines.push(
+    '',
+    '### 確認ポイント',
+    '- 機種名・メーカー・導入月に誤りがないか',
+    '- カテゴリー分類や判別項目（`counterDefs`）に不自然な点がないか',
+    '- 問題なければこのままマージすると GitHub Pages へ自動デプロイされます'
+  );
+
+  return lines.join('\n');
+}
