@@ -10,6 +10,7 @@ import {
 import type { DayGroupSettlement, SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { calcRoughTotalSettlement, formatYen } from './calculations';
 
 type SettlementMode = 'detailed' | 'rough_total' | 'rough_mine';
@@ -475,14 +476,14 @@ export function DayGroupSettlementSheet({
                       key={c.memberId ?? c.name}
                       type="button"
                       onClick={() => handlePickCandidate(c)}
-                      className={`rounded-[6px] border px-2.5 py-1 text-[12px] transition-colors ${
+                      className={`inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-1 text-[12px] transition-colors ${
                         selected
                           ? 'border-brass bg-brass/15 font-semibold text-brass'
                           : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
                       }`}
                     >
-                      {c.isPreset && <span className="mr-1 text-brass">★</span>}
-                      {c.name}
+                      {c.isPreset && <FavoriteStar size="sm" />}
+                      <span>{c.name}</span>
                     </button>
                   );
                 })}

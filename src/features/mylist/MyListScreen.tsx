@@ -9,9 +9,9 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Star,
   Trophy,
 } from 'lucide-react';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId, db } from '../../db/database';
 import {
   applyCatalogSyncToMachines,
@@ -637,10 +637,10 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                             : 'border-hairline bg-obsidian text-pewter active:text-chalk'
                         }`}
                       >
-                        <Star
-                          className={`h-3 w-3 ${
-                            machineFavoriteOnly ? 'fill-brass text-brass' : 'text-brass/80'
-                          }`}
+                        <FavoriteStar
+                          active={machineFavoriteOnly}
+                          size="sm"
+                          tone="filter"
                         />
                         <span>お気に入り</span>
                         <span className="font-num text-[10px] opacity-80">
@@ -727,13 +727,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                           aria-pressed={isFavorite}
                           className="flex h-12 w-10 shrink-0 items-center justify-center pl-1.5 transition-transform active:scale-90"
                         >
-                          <Star
-                            className={`h-[18px] w-[18px] transition-colors ${
-                              isFavorite
-                                ? 'fill-brass text-brass drop-shadow-[0_0_6px_rgba(223,169,75,0.55)]'
-                                : 'text-pewter/45 hover:text-brass/75'
-                            }`}
-                          />
+                          <FavoriteStar active={isFavorite} size="lg" glow />
                         </button>
                         <button
                           type="button"

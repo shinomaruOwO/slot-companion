@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { GitCompareArrows, Star, TrendingUp } from 'lucide-react';
+import { GitCompareArrows, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import { AmountText } from '../../components/AmountText';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { getMonthPrefix } from '../session/calculations';
@@ -689,10 +690,10 @@ export function AnalyticsScreen({
                     : 'border-hairline bg-panel text-pewter active:text-chalk'
                 }`}
               >
-                <Star
-                  className={`h-3 w-3 ${
-                    favoriteMachinesOnly ? 'fill-brass text-brass' : 'text-brass/80'
-                  }`}
+                <FavoriteStar
+                  active={favoriteMachinesOnly}
+                  size="sm"
+                  tone="filter"
                 />
                 <span>お気に入りのみ</span>
               </button>
@@ -754,7 +755,7 @@ export function AnalyticsScreen({
               <div className="flex items-center justify-between gap-3 border-b border-brass/35 bg-brass/10 px-4 py-2.5 lg:px-5">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 text-[12px] font-bold text-brass">
-                    <Star className="h-3.5 w-3.5 shrink-0 fill-brass text-brass" />
+                    <FavoriteStar size="md" />
                     <span>お気に入り台 合計</span>
                   </div>
                   <div className="mt-0.5 font-num text-[11.5px] text-pewter">

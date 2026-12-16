@@ -1,7 +1,11 @@
 import { useMemo } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronRight, Plus, Users } from 'lucide-react';
+import { db } from '../../db/database';
+import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   formatTimeHM,
@@ -55,6 +59,19 @@ export function HomeDashboardView({
   onAddPastSession,
   onOpenGroupSettlement,
 }: HomeDashboardViewProps) {
+  const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
+  const favoriteLookup = useMemo(() => {
+    const ids = new Set<string>();
+    const names = new Set<string>();
+    for (const m of machines) {
+      if (!m.isFavorite) continue;
+      ids.add(m.id);
+      const key = normalizeCompareKey(m.name);
+      if (key) names.add(key);
+    }
+    return { ids, names };
+  }, [machines]);
+
   const segments = useMemo(() => {
     const daysDesc = [...effectiveDays].sort((a, b) => b.dateKey.localeCompare(a.dateKey));
     const list: Segment[] = [];
@@ -80,6 +97,9 @@ export function HomeDashboardView({
     const { label, weekdayIndex } = formatShortDate(s.dateKey);
     const accent =
       s.netProfit > 0 ? 'bg-jade' : s.netProfit < 0 ? 'bg-crimson' : 'bg-pewter/50';
+    const isFavoriteMachine =
+      (s.machineId ? favoriteLookup.ids.has(s.machineId) : false) ||
+      favoriteLookup.names.has(normalizeCompareKey(s.machineName));
 
     return (
       <button
@@ -95,7 +115,7 @@ export function HomeDashboardView({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className={`shrink-0 font-num text-[11px] font-semibold ${weekdayClass(weekdayIndex)}`}>
+            <span className={`shrink-0 whitespace-nowrap font-num text-[11px] font-semibold ${weekdayClass(weekdayIndex)}`}>
               {grouped ? formatTimeHM(s.startedAt) : `${label} ${formatTimeHM(s.startedAt)}`}
             </span>
             <SettingBadges
@@ -104,8 +124,11 @@ export function HomeDashboardView({
             />
           </div>
 
-          <div className="mt-0.5 truncate text-[14px] font-semibold leading-snug text-chalk">
-            {s.machineName}
+          <div className="mt-0.5 flex items-center gap-1.5">
+            {isFavoriteMachine && <FavoriteStar aria-label="お気に入り台" size="md" />}
+            <span className="min-w-0 truncate text-[14px] font-semibold leading-snug text-chalk">
+              {s.machineName}
+            </span>
           </div>
 
           {!isLegacyGroupAdjustmentName(s) && s.hallSnapshot.name && (
@@ -118,7 +141,7 @@ export function HomeDashboardView({
             amount={s.netProfit}
             className="block text-[19px] font-bold leading-none"
           />
-          <div className="mt-1 font-num text-[10px] text-pewter">
+          <div className="mt-1 whitespace-nowrap font-num text-[10px] text-pewter">
             投資 {formatYen(s.myInvestment)}
           </div>
         </div>

@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, Star, Users } from 'lucide-react';
+import { Plus, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   formatTimeHM,
@@ -107,8 +108,10 @@ export function DaySessionList({
               </span>
             </div>
             <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[11px] text-pewter font-num">
-              <span>台合計 {formatYen(effectiveDay.rawProfit, { showSign: true })}</span>
-              <span className="font-semibold text-chalk">
+              <span className="whitespace-nowrap">
+                台合計 {formatYen(effectiveDay.rawProfit, { showSign: true })}
+              </span>
+              <span className="whitespace-nowrap font-semibold text-chalk">
                 {effectiveDay.transferAmount > 0
                   ? `精算 +${formatYen(effectiveDay.transferAmount)} 受取`
                   : effectiveDay.transferAmount < 0
@@ -168,14 +171,11 @@ export function DaySessionList({
                   />
 
                   <div className="min-w-0 flex-1 pl-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex items-center gap-1.5">
                       {isFavoriteMachine && (
-                        <Star
-                          aria-label="お気に入り台"
-                          className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
-                        />
+                        <FavoriteStar aria-label="お気に入り台" size="md" />
                       )}
-                      <span className="text-[15px] font-semibold leading-snug text-chalk">
+                      <span className="min-w-0 truncate text-[15px] font-semibold leading-snug text-chalk">
                         {session.machineName}
                       </span>
                       <SettingBadges
@@ -183,29 +183,39 @@ export function DaySessionList({
                         estimatedSetting={session.estimatedSetting}
                       />
                       {session.playStyle === 'group' && (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] font-medium text-brass">
-                          <Users className="h-2.5 w-2.5" />
+                        <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] font-medium text-brass">
+                          <Users className="h-2.5 w-2.5 shrink-0" />
                           ノリ打ち
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-pewter">
-                      {!isLegacyGroupAdjustmentName(session) && session.hallSnapshot.name && (
-                        <span className="truncate">{session.hallSnapshot.name}</span>
-                      )}
-                      <span className="font-num">投資 {formatYen(session.myInvestment)}</span>
-                      {session.playStyle === 'solo' && (
-                        <span className="font-num">回収 {formatYen(session.myRecovery)}</span>
-                      )}
-                      <span className="font-num text-pewter/70">
-                        {formatTimeHM(session.startedAt)}
+                    {!isLegacyGroupAdjustmentName(session) && session.hallSnapshot.name && (
+                      <div className="mt-0.5 truncate text-[12px] text-pewter">
+                        {session.hallSnapshot.name}
+                      </div>
+                    )}
+
+                    <div className="mt-0.5 flex items-center gap-2.5 text-[12px] text-pewter">
+                      <span className="shrink-0 whitespace-nowrap font-num">
+                        投資 {formatYen(session.myInvestment)}
                       </span>
+                      {session.playStyle === 'solo' && (
+                        <span className="shrink-0 whitespace-nowrap font-num">
+                          回収 {formatYen(session.myRecovery)}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <div className="shrink-0 text-right">
-                    <AmountText amount={session.netProfit} className="text-[20px] font-bold" />
+                    <AmountText
+                      amount={session.netProfit}
+                      className="block text-[19px] font-bold leading-none"
+                    />
+                    <div className="mt-1 whitespace-nowrap font-num text-[11px] text-pewter/75">
+                      {formatTimeHM(session.startedAt)}
+                    </div>
                   </div>
                 </button>
               </li>

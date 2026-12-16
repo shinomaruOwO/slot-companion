@@ -22,7 +22,7 @@ export function AmountText({
         : 'text-pewter';
 
   return (
-    <span className={`font-num tabular-nums ${colorClass} ${className}`}>
+    <span className={`font-num whitespace-nowrap tabular-nums ${colorClass} ${className}`}>
       {formatYen(amount, { showSign })}
     </span>
   );

@@ -1,6 +1,7 @@
-import { ChevronRight, Star } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import { formatYen } from '../session/calculations';
 import {
@@ -310,10 +311,7 @@ export function BreakdownList({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-[14px] font-medium leading-snug text-chalk">
                     {isFavorite && (
-                      <Star
-                        aria-label="お気に入り台"
-                        className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
-                      />
+                      <FavoriteStar aria-label="お気に入り台" size="md" />
                     )}
                     <span className="truncate">{item.label}</span>
                   </div>
@@ -353,10 +351,7 @@ export function BreakdownList({
             <div className="hidden lg:grid lg:grid-cols-[minmax(180px,1.5fr)_170px_minmax(120px,1fr)_120px_140px] lg:items-center lg:gap-4">
               <div className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-chalk">
                 {isFavorite && (
-                  <Star
-                    aria-label="お気に入り台"
-                    className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
-                  />
+                  <FavoriteStar aria-label="お気に入り台" size="md" />
                 )}
                 <span className="truncate">{item.label}</span>
               </div>

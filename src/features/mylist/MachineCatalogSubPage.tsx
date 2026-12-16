@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Loader2, Pencil, Plus, RefreshCw, Search, Star } from 'lucide-react';
+import { Check, Loader2, Pencil, Plus, RefreshCw, Search } from 'lucide-react';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId } from '../../db/database';
 import {
   applyCatalogSyncToMachines,
@@ -448,11 +449,7 @@ export function MachineCatalogSubPage({
                   : 'border-hairline bg-obsidian text-pewter active:text-chalk'
               }`}
             >
-              <Star
-                className={`h-3.5 w-3.5 ${
-                  catalogFavoriteOnly ? 'fill-brass text-brass' : 'text-brass/80'
-                }`}
-              />
+              <FavoriteStar active={catalogFavoriteOnly} size="sm" tone="filter" />
               <span>お気に入り</span>
               <span className="font-num text-[10.5px] opacity-80">{catalogFavoriteCount}</span>
             </button>
@@ -536,8 +533,23 @@ export function MachineCatalogSubPage({
                       isFavorite ? 'favorite-machine-card' : 'border-hairline bg-panel'
                     }`}
                   >
-                    {/* 上段：機種名（1行省略）＋ 極小サブ情報 ＋ ★ボタン */}
-                    <div className="flex items-start gap-2">
+                    {/* 上段：★ボタン ＋ 機種名（1行省略）＋ 極小サブ情報 */}
+                    <div className="flex items-start gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isTogglingFav}
+                        onClick={() => void handleToggleFavoriteFromCatalog(entry)}
+                        aria-label={
+                          isFavorite
+                            ? `${entry.name}のお気に入りを解除`
+                            : `${entry.name}をお気に入りに登録`
+                        }
+                        aria-pressed={isFavorite}
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] transition-transform active:scale-90 disabled:opacity-50"
+                      >
+                        <FavoriteStar active={isFavorite} size="lg" glow />
+                      </button>
+
                       <button
                         type="button"
                         onClick={() => setDetailEntry(entry)}
@@ -581,27 +593,6 @@ export function MachineCatalogSubPage({
                             </>
                           )}
                         </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        disabled={isTogglingFav}
-                        onClick={() => void handleToggleFavoriteFromCatalog(entry)}
-                        aria-label={
-                          isFavorite
-                            ? `${entry.name}のお気に入りを解除`
-                            : `${entry.name}をお気に入りに登録`
-                        }
-                        aria-pressed={isFavorite}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] transition-transform active:scale-90 disabled:opacity-50"
-                      >
-                        <Star
-                          className={`h-[18px] w-[18px] transition-colors ${
-                            isFavorite
-                              ? 'fill-brass text-brass drop-shadow-[0_0_6px_rgba(223,169,75,0.55)]'
-                              : 'text-pewter/45 hover:text-brass/80'
-                          }`}
-                        />
                       </button>
                     </div>
 
@@ -674,11 +665,7 @@ export function MachineCatalogSubPage({
                         : 'border-hairline bg-obsidian text-pewter active:text-brass'
                     }`}
                   >
-                    <Star
-                      className={`h-4 w-4 ${
-                        isFavorite ? 'fill-brass text-brass' : ''
-                      }`}
-                    />
+                    <FavoriteStar active={isFavorite} size="lg" glow />
                   </button>
                   <button
                     type="button"

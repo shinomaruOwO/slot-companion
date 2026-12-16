@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Check, Loader2, Plus, Search, Star } from 'lucide-react';
+import { BookOpen, Check, Loader2, Plus, Search } from 'lucide-react';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId, db } from '../../db/database';
 import {
   buildHallSnapshotFromPreset,
@@ -574,7 +575,7 @@ export function StartSessionSheet({
               {favoriteMachines.length > 0 && (
                 <div className="mt-2 space-y-1">
                   <div className="flex items-center gap-1 text-[11px] font-semibold text-brass">
-                    <Star className="h-3 w-3 fill-brass text-brass" />
+                    <FavoriteStar size="sm" />
                     <span>お気に入りから1タップ選択</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -594,10 +595,9 @@ export function StartSessionSheet({
                               : 'favorite-machine-chip text-chalk active:opacity-85'
                           }`}
                         >
-                          <Star
-                            className={`h-3 w-3 shrink-0 ${
-                              active ? 'fill-on-brass text-on-brass' : 'fill-brass text-brass'
-                            }`}
+                          <FavoriteStar
+                            size="sm"
+                            tone={active ? 'on-brass' : 'default'}
                           />
                           <span className="truncate">{m.name}</span>
                         </button>

@@ -13,10 +13,10 @@ import {
   Search,
   Share2,
   Sparkles,
-  Star,
   Trash2,
   Trophy,
 } from 'lucide-react';
+import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId, db } from '../../db/database';
 import {
   createMachinePreset,
@@ -690,10 +690,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             {isFavorite && (
-                              <Star
-                                aria-label="お気に入り台"
-                                className="h-3.5 w-3.5 shrink-0 fill-brass text-brass"
-                              />
+                              <FavoriteStar aria-label="お気に入り台" size="md" />
                             )}
                             <span className="truncate text-[14.5px] font-bold text-chalk">
                               {item.machineName}
