@@ -291,6 +291,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     if (targetVisibleIndex < 0 || targetVisibleIndex >= visibleIds.length) return;
     const idA = visibleIds[visibleIndex];
     const idB = visibleIds[targetVisibleIndex];
+    if (!idA || !idB) return;
     const idxA = allIds.indexOf(idA);
     const idxB = allIds.indexOf(idB);
     if (idxA < 0 || idxB < 0) return;

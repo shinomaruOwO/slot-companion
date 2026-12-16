@@ -253,7 +253,7 @@ export function MachineCatalogSubPage({
       );
       setConfirmPlan(null);
       onNotify(
-        count === 1
+        count === 1 && selected[0]
           ? `「${selected[0].catalogEntry.name}」を最新カタログの内容に更新しました`
           : `${count}件の機種を最新カタログの内容に更新しました`
       );

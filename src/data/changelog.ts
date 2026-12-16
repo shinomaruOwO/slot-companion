@@ -178,7 +178,12 @@ export const CHANGELOG: ChangelogEntry[] = [
   },
 ];
 
-export const LATEST_CHANGELOG: ChangelogEntry = CHANGELOG[0];
+export const LATEST_CHANGELOG: ChangelogEntry = CHANGELOG[0] ?? {
+  version: 'v1.0.0',
+  date: '2026-01-01',
+  title: '初期リリース',
+  items: [],
+};
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

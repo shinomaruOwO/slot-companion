@@ -131,7 +131,7 @@ export function ActiveSessionScreen({
     setActiveTab((prev) => {
       const idx = TAB_ORDER.indexOf(prev);
       const next = Math.min(TAB_ORDER.length - 1, Math.max(0, idx + delta));
-      return TAB_ORDER[next];
+      return TAB_ORDER[next] ?? prev;
     });
   };
 

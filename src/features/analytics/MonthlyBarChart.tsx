@@ -25,7 +25,7 @@ export function MonthlyBarChart({
 
   const defaultIdx = useMemo(() => {
     for (let i = buckets.length - 1; i >= 0; i -= 1) {
-      if (buckets[i].count > 0) return i;
+      if ((buckets[i]?.count ?? 0) > 0) return i;
     }
     return Math.max(0, buckets.length - 1);
   }, [buckets]);
@@ -86,6 +86,7 @@ export function MonthlyBarChart({
   }
 
   const active = buckets[activeIndex] ?? buckets[0];
+  if (!active) return null;
   const activeCum = cumulativeValues[activeIndex] ?? 0;
 
   const minSlotW = dims.isWide ? 48 : 32;
@@ -103,7 +104,7 @@ export function MonthlyBarChart({
       ? buckets
           .map((_, idx) => {
             const x = dims.padLeft + slotW * idx + slotW / 2;
-            const y = scale.toY(cumulativeValues[idx]);
+            const y = scale.toY(cumulativeValues[idx] ?? 0);
             return `${idx === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
           })
           .join(' ')
@@ -236,7 +237,7 @@ export function MonthlyBarChart({
               />
               {buckets.map((b, idx) => {
                 const cx = dims.padLeft + slotW * idx + slotW / 2;
-                const cy = scale.toY(cumulativeValues[idx]);
+                const cy = scale.toY(cumulativeValues[idx] ?? 0);
                 const isSelected = idx === activeIndex;
                 return (
                   <circle

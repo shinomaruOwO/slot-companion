@@ -78,6 +78,21 @@
     touch-action: manipulation;
   }
 
+  /* WCAG 2.2 AA (2.4.7 / 2.4.11): キーボード操作時のフォーカス可視化を全コントロールで保証 */
+  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brass) !important;
+    outline-offset: 2px;
+  }
+
+  /* iOS Safari での入力時自動ズームを防止しつつ、ユーザーのピンチズームは阻害しない */
+  @media (pointer: coarse) {
+    input:not([type='checkbox']):not([type='radio']):not([type='range']),
+    select,
+    textarea {
+      font-size: max(16px, 1em);
+    }
+  }
+
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;

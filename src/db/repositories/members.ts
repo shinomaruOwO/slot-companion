@@ -166,7 +166,9 @@ export async function reorderPresets(
   const table = entity === 'halls' ? db.halls : entity === 'machines' ? db.machines : db.members;
   await db.transaction('rw', table, async () => {
     for (let i = 0; i < orderedIds.length; i += 1) {
-      await table.update(orderedIds[i], { sortOrder: i, updatedAt: now });
+      const id = orderedIds[i];
+      if (!id) continue;
+      await table.update(id, { sortOrder: i, updatedAt: now });
     }
   });
   scheduleAutoRepoSync();

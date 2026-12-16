@@ -17,7 +17,7 @@ export function useHashSubRoute<T extends string>(
     const raw = window.location.hash;
     const expectedPrefix = `#/${prefix}/`;
     if (!raw.startsWith(expectedPrefix)) return null;
-    const slug = raw.slice(expectedPrefix.length).split('?')[0];
+    const slug = raw.slice(expectedPrefix.length).split('?')[0] ?? '';
     return (allowedSubPages as readonly string[]).includes(slug) ? (slug as T) : null;
   }, [prefix, allowedSubPages]);
 

@@ -54,13 +54,15 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
 
-  const [viewYear, setViewYear] = useState(() => {
+  const [viewYear, setViewYear] = useState<number>(() => {
     const [y] = selectedDateKey.split('-').map(Number);
-    return Number.isFinite(y) && y > 1990 ? y : today.getFullYear();
+    return typeof y === 'number' && Number.isFinite(y) && y > 1990 ? y : today.getFullYear();
   });
-  const [viewMonthIndex, setViewMonthIndex] = useState(() => {
+  const [viewMonthIndex, setViewMonthIndex] = useState<number>(() => {
     const [, m] = selectedDateKey.split('-').map(Number);
-    return Number.isFinite(m) && m >= 1 && m <= 12 ? m - 1 : today.getMonth();
+    return typeof m === 'number' && Number.isFinite(m) && m >= 1 && m <= 12
+      ? m - 1
+      : today.getMonth();
   });
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [manualSheetOpen, setManualSheetOpen] = useState(false);

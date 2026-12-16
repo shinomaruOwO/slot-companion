@@ -82,6 +82,7 @@ export function SlumpLineChart({
       : null;
 
     const last = coords[coords.length - 1];
+    if (!last) return null;
     const areaPath = `${linePath} L ${last.x.toFixed(1)} ${scale.zeroY.toFixed(1)} L ${startX.toFixed(1)} ${scale.zeroY.toFixed(1)} Z`;
 
     const peakVal = Math.max(0, ...points.map((p) => p.cumulativeProfit));
@@ -113,7 +114,8 @@ export function SlumpLineChart({
   }
 
   const activeIndex = clampedIndex ?? points.length - 1;
-  const activeCoord = chart.coords[activeIndex];
+  const activeCoord = chart.coords[activeIndex] ?? chart.coords[0];
+  if (!activeCoord) return null;
   const activePoint = activeCoord.point;
 
   const handlePointer = (e: PointerEvent<SVGSVGElement>) => {
@@ -138,7 +140,7 @@ export function SlumpLineChart({
   const minLabelGap = dims.isWide ? 72 : 42;
   const targetSteps = dims.isWide ? 5 : 2;
 
-  if (points.length >= 2) {
+  if (points.length >= 2 && lastCoord) {
     const candidateIndices = new Set<number>();
     for (let s = 0; s < targetSteps; s += 1) {
       const idx = Math.round((s / targetSteps) * (points.length - 1));

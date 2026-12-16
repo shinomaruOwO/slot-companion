@@ -12,4 +12,5 @@ export const STORAGE_KEYS = {
   LAST_SEEN_CHANGELOG_VERSION: 'slot-companion:last-seen-changelog-version',
   LAST_SEEN_CATALOG_ANNOUNCEMENT_ID: 'slot-companion:last-seen-catalog-announcement-id',
   MACHINE_INFO_SITE: 'slot-companion:machine-info-site',
+  DIAGNOSTIC_LOGS: 'slot-companion:diagnostic-logs',
 } as const;

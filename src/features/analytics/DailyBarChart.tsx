@@ -59,6 +59,7 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
   }
 
   const active = buckets[activeIndex] ?? buckets[0];
+  if (!active) return null;
   const minSlotW = dims.isWide ? 32 : 26;
   const viewW = isScrollable
     ? Math.max(dims.viewW, dims.padLeft + dims.padRight + buckets.length * minSlotW)

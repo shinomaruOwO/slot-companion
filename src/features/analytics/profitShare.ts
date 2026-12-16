@@ -213,7 +213,7 @@ export function normalizeSparklinePoints(
     zeroY,
     minVal,
     maxVal,
-    lastValue: series[series.length - 1],
+    lastValue: series[series.length - 1] ?? 0,
   };
 }
 
@@ -437,14 +437,16 @@ export async function renderProfitShareCanvas(
       else ctx.lineTo(px, py);
     });
     const lastPt = sparkline.points[sparkline.points.length - 1];
-    ctx.lineTo(gx + lastPt.x * gw, zeroCanvasY);
-    ctx.lineTo(gx, zeroCanvasY);
-    ctx.closePath();
-    const areaGrad = ctx.createLinearGradient(0, gy, 0, gy + gh);
-    areaGrad.addColorStop(0, fillTop);
-    areaGrad.addColorStop(1, fillBottom);
-    ctx.fillStyle = areaGrad;
-    ctx.fill();
+    if (lastPt) {
+      ctx.lineTo(gx + lastPt.x * gw, zeroCanvasY);
+      ctx.lineTo(gx, zeroCanvasY);
+      ctx.closePath();
+      const areaGrad = ctx.createLinearGradient(0, gy, 0, gy + gh);
+      areaGrad.addColorStop(0, fillTop);
+      areaGrad.addColorStop(1, fillBottom);
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+    }
     ctx.restore();
 
     // 折れ線
@@ -463,13 +465,15 @@ export async function renderProfitShareCanvas(
     ctx.stroke();
 
     // 終点ドット
-    const endX = gx + lastPt.x * gw;
-    const endY = gy + lastPt.y * gh;
-    ctx.beginPath();
-    ctx.arc(endX, endY, 8, 0, Math.PI * 2);
-    ctx.fillStyle = lineColor;
-    ctx.fill();
-    ctx.lineWidth = 3;
+    if (lastPt) {
+      const endX = gx + lastPt.x * gw;
+      const endY = gy + lastPt.y * gh;
+      ctx.beginPath();
+      ctx.arc(endX, endY, 8, 0, Math.PI * 2);
+      ctx.fillStyle = lineColor;
+      ctx.fill();
+      ctx.lineWidth = 3;
+    }
     ctx.strokeStyle = palette.cardBg;
     ctx.stroke();
     ctx.restore();

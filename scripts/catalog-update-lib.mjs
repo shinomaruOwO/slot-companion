@@ -361,9 +361,8 @@ function decodeXmlEntities(text) {
 export function parseRssItems(xml, maxItems = 25) {
   const items = [];
   const itemRegex = /<item\b[^>]*>([\s\S]*?)<\/item>/gi;
-  let match;
-
-  while ((match = itemRegex.exec(String(xml ?? ''))) !== null && items.length < maxItems) {
+  for (const match of String(xml ?? '').matchAll(itemRegex)) {
+    if (items.length >= maxItems) break;
     const block = match[1];
     const pick = (tag) => {
       const m = block.match(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i'));

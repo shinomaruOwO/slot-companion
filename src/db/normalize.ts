@@ -105,14 +105,16 @@ export function extractMedalsFromLegacyLabel(label: string): {
     trimmed.match(/(\d+(?:\.\d+)?)\s*枚?\s*(?:回収|交換|交|替え)/) ??
     trimmed.match(/(?:回収|交換)\s*[:：]?\s*(\d+(?:\.\d+)?)/);
 
-  let loanMedals = loanMatch ? sanitizeMedalCount(Number.parseFloat(loanMatch[1])) : null;
-  let exchangeMedals = exchMatch ? sanitizeMedalCount(Number.parseFloat(exchMatch[1])) : null;
+  let loanMedals =
+    loanMatch?.[1] !== undefined ? sanitizeMedalCount(Number.parseFloat(loanMatch[1])) : null;
+  let exchangeMedals =
+    exchMatch?.[1] !== undefined ? sanitizeMedalCount(Number.parseFloat(exchMatch[1])) : null;
 
   if (loanMedals !== null || exchangeMedals !== null) {
     // 「46枚貸し 52回収」のように片方のみキーワードが付いて2つの数値がある場合も補完
     if (loanMedals !== null && exchangeMedals === null) {
       const nums = Array.from(trimmed.matchAll(/(\d+(?:\.\d+)?)/g))
-        .map((m) => Number.parseFloat(m[1]))
+        .map((m) => Number.parseFloat(m[1] ?? ''))
         .filter((v) => Number.isFinite(v) && v > 0 && v < 100);
       if (nums.length >= 2) {
         exchangeMedals = sanitizeMedalCount(nums[nums.length - 1]);
@@ -123,7 +125,7 @@ export function extractMedalsFromLegacyLabel(label: string): {
 
   // 「46-52」「46/52」のような2数値表記
   const pairMatch = trimmed.match(/(\d+(?:\.\d+)?)\s*[-/／→〜~]\s*(\d+(?:\.\d+)?)/);
-  if (pairMatch) {
+  if (pairMatch?.[1] !== undefined && pairMatch[2] !== undefined) {
     const first = sanitizeMedalCount(Number.parseFloat(pairMatch[1]));
     const second = sanitizeMedalCount(Number.parseFloat(pairMatch[2]));
     if (first !== null && second !== null) {
@@ -384,6 +386,7 @@ export function normalizeBackupPayload(
       (a, b) => hallRichnessScore(b) - hallRichnessScore(a) || b.updatedAt - a.updatedAt
     );
     const richest = sorted[0];
+    if (!richest) continue;
     const canonicalName = canonicalizeHallName(richest.name) || richest.name.trim();
     const targetId = richest.id;
 
@@ -394,6 +397,7 @@ export function normalizeBackupPayload(
 
     for (let i = 1; i < sorted.length; i += 1) {
       const dup = sorted[i];
+      if (!dup) continue;
       const dupRate = normalizeExchangeRateFields(dup);
       if (mergedRate.exchangeRateType === 'none' && dupRate.exchangeRateType !== 'none') {
         mergedRate = dupRate;
@@ -482,6 +486,7 @@ export function normalizeBackupPayload(
       (a, b) => machineRichnessScore(b) - machineRichnessScore(a) || b.updatedAt - a.updatedAt
     );
     const richest = sorted[0];
+    if (!richest) continue;
     const canonicalName = canonicalizeMachineName(richest.name) || richest.name.trim();
     const targetId = richest.id;
 
@@ -492,6 +497,7 @@ export function normalizeBackupPayload(
 
     for (let i = 1; i < sorted.length; i += 1) {
       const dup = sorted[i];
+      if (!dup) continue;
       mergedDefs = mergeCounterDefLists(mergedDefs, dup.counterDefs ?? []);
       if (!mergedMemo && dup.memo?.trim()) {
         mergedMemo = dup.memo.trim();
@@ -591,6 +597,7 @@ export function normalizeBackupPayload(
         const transferSum = dummies.reduce((sum, d) => sum + d.netProfit, 0);
         const finalProfit = rawProfit + transferSum;
         const latestDummy = [...dummies].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        if (!latestDummy) continue;
         const ts = Math.max(nowMs, latestDummy.updatedAt + 1);
 
         settlementsByDate.set(dateKey, {

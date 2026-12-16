@@ -13,6 +13,7 @@ import {
   clearRepoSyncConfig,
   forcePullFromGitHubRepo,
   forcePushToGitHubRepo,
+  getTokenExpirationWarning,
   loadRepoSyncConfig,
   saveRepoSyncConfig,
   syncWithGitHubRepo,
@@ -32,6 +33,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
   const [showRepoHelp, setShowRepoHelp] = useState(false);
   const [showAdvancedSync, setShowAdvancedSync] = useState(false);
   const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | 'disconnect' | null>(null);
+  const tokenWarning = getTokenExpirationWarning(syncConfig.tokenExpiresAt);
 
   const updateSyncConfig = (patch: Partial<GitRepoSyncConfig>) => {
     const next = { ...syncConfig, ...patch };
@@ -117,6 +119,17 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
 
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[860px] space-y-4">
+          {tokenWarning && (
+            <p
+              className={`rounded-[8px] border px-3.5 py-2.5 text-[12px] ${
+                tokenWarning.level === 'expired'
+                  ? 'border-crimson/40 bg-crimson/10 text-crimson'
+                  : 'border-brass/40 bg-brass/10 text-brass'
+              }`}
+            >
+              {tokenWarning.message}
+            </p>
+          )}
           {syncConfig.lastSummary && !syncConfig.lastError && (
             <p className="rounded-[8px] border border-jade/25 bg-panel px-3.5 py-2.5 text-[12px] text-jade">
               {syncConfig.lastSummary}

@@ -116,7 +116,7 @@ export function AnalyticsRankingPanel({
           </div>
         );
       }
-      const maxAbs = Math.max(1, Math.abs(fullList[0].profit));
+      const maxAbs = Math.max(1, Math.abs(fullList[0]?.profit ?? 0));
       const visible = showAll ? fullList : fullList.slice(0, DEFAULT_VISIBLE_LIMIT);
 
       return (
@@ -202,7 +202,7 @@ export function AnalyticsRankingPanel({
           </div>
         );
       }
-      const maxAbs = Math.max(1, Math.abs(fullList[0].profit));
+      const maxAbs = Math.max(1, Math.abs(fullList[0]?.profit ?? 0));
       const visible = showAll ? fullList : fullList.slice(0, DEFAULT_VISIBLE_LIMIT);
 
       return (
@@ -299,7 +299,7 @@ export function AnalyticsRankingPanel({
         </div>
       );
     }
-    const maxAbs = Math.max(1, Math.abs(fullList[0].item.profit));
+    const maxAbs = Math.max(1, Math.abs(fullList[0]?.item.profit ?? 0));
     const visible = showAll ? fullList : fullList.slice(0, DEFAULT_VISIBLE_LIMIT);
 
     return (

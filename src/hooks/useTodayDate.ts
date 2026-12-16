@@ -44,7 +44,7 @@ export function useTodayDate(): { today: Date; todayDateKey: string } {
   }, [todayDateKey]);
 
   const today = useMemo(() => {
-    const [y, m, d] = todayDateKey.split('-').map(Number);
+    const [y = 2026, m = 1, d = 1] = todayDateKey.split('-').map(Number);
     return new Date(y, (m || 1) - 1, d || 1);
   }, [todayDateKey]);
   return { today, todayDateKey };

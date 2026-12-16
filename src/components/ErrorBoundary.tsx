@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { downloadBackupJson, exportBackupPayload } from '../db/backup';
+import { recordDiagnostic } from '../db/diagnostics';
+import { isQuotaExceededError } from '../db/storageHealth';
 
 interface ErrorBoundaryProps {
   children: ReactNode;
@@ -26,8 +28,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     };
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // 個人利用PWAのため外部送信は行わず、復旧UIでユーザーに通知する
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    // 個人利用PWAのため外部送信は行わず、ローカル診断ログへ記録する
+    const kind = isQuotaExceededError(error) ? 'storage' : 'error';
+    const stackHead = info.componentStack?.trim().split('\n')[0] ?? '';
+    recordDiagnostic('error', kind, `${error.message}${stackHead ? ` (${stackHead.trim()})` : ''}`);
   }
 
   private handleReload = () => {

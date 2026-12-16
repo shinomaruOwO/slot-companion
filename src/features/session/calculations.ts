@@ -90,7 +90,7 @@ export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | n
   if (!label) return null;
   if (label.includes('等価') && !label.includes('非等価')) {
     const eqLoan = label.match(/(\d+(?:\.\d+)?)\s*枚?\s*貸/);
-    if (eqLoan) {
+    if (eqLoan?.[1] !== undefined) {
       const val = Number.parseFloat(eqLoan[1]);
       if (Number.isFinite(val) && val > 0) return val < 20 ? val * 10 : val;
     }
@@ -101,7 +101,7 @@ export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | n
   const explicitExchange =
     label.match(/(\d+(?:\.\d+)?)\s*枚?\s*(?:回収|交換|交)/) ??
     label.match(/(?:回収|交換)\s*[:：]?\s*(\d+(?:\.\d+)?)/);
-  if (explicitExchange) {
+  if (explicitExchange?.[1] !== undefined) {
     const val = Number.parseFloat(explicitExchange[1]);
     if (Number.isFinite(val) && val > 0) {
       return val < 20 ? val * 10 : val;
@@ -110,10 +110,10 @@ export function parseMedalsPerThousandYen(exchangeRateLabel: string): number | n
 
   // 100円・1000円などの金額表記を除き、複数数値があれば後側の値（貸し→回収の順を想定）を採用
   const matches = Array.from(label.matchAll(/(\d+(?:\.\d+)?)/g))
-    .map((m) => Number.parseFloat(m[1]))
+    .map((m) => Number.parseFloat(m[1] ?? ''))
     .filter((v) => Number.isFinite(v) && v > 0 && v < 100);
-  if (matches.length === 0) return null;
   const val = matches[matches.length - 1];
+  if (val === undefined) return null;
   // 5.6枚（100円あたり）や 5.2枚 → 1000円あたり 56枚 / 52枚。46枚 / 50枚 / 52枚 ならそのまま
   return val < 20 ? val * 10 : val;
 }

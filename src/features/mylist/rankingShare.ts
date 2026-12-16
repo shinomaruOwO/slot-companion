@@ -191,13 +191,13 @@ export function wrapCanvasTextLines(
   let truncated = false;
 
   for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
-    const para = paragraphs[pIdx].trim();
+    const para = (paragraphs[pIdx] ?? '').trim();
     if (!para) continue;
 
     let current = '';
     const chars = Array.from(para);
     for (let i = 0; i < chars.length; i++) {
-      const ch = chars[i];
+      const ch = chars[i] ?? '';
       const candidate = current + ch;
       if (current.length > 0 && measureWidth(candidate) > maxWidth) {
         if (lines.length + 1 >= maxLines) {

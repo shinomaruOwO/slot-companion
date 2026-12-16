@@ -5,10 +5,8 @@ import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
-import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { getMonthPrefix } from '../session/calculations';
-import { SessionDetailModal } from '../session/SessionDetailModal';
 import {
   buildBreakdownRankings,
   buildCumulativeSeriesFromDays,
@@ -28,7 +26,6 @@ import {
   filterEffectiveDays,
   flattenPlaySessions,
   formatMonthKey,
-  formatMonthLabelJa,
   formatScopeTitle,
   getAvailableYears,
   isMachineNameSet,
@@ -46,23 +43,15 @@ import { BreakdownList, DailyTable, MonthlyTable } from './AnalyticsBreakdowns';
 import { AnalyticsTrendsPanel } from './AnalyticsTrendsPanel';
 import { AnalyticsRankingPanel } from './AnalyticsRankingPanel';
 import { GroupAffinityPanel } from './GroupAffinityPanel';
-import {
-  BreakdownDrilldownSheet,
-  type DrilldownTarget,
-} from './BreakdownDrilldownSheet';
-import { SessionSearchSheet } from './SessionSearchSheet';
-import { ProfitShareModal } from './ProfitShareModal';
-import { SlumpLineChart } from './SlumpLineChart';
-import { MonthlyBarChart } from './MonthlyBarChart';
-import { DailyBarChart } from './DailyBarChart';
+import type { DrilldownTarget } from './BreakdownDrilldownSheet';
+import { AnalyticsChartBody, type ChartMode } from './AnalyticsChartBody';
+import { AnalyticsSheets, type PickerTarget } from './AnalyticsSheets';
 
-type ChartMode = 'slump' | 'bar';
 type BreakdownGroup = 'timeline' | 'entity' | 'insights' | 'group';
 type TimelineSubTab = 'period' | 'weekday';
 type EntitySubTab = 'machine' | 'hall';
 type InsightsSubTab = 'ranking' | 'trends';
 type SortKey = 'profit_desc' | 'profit_asc' | 'count';
-type PickerTarget = null | 'single_month' | 'range_start' | 'range_end';
 
 interface AnalyticsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -532,21 +521,19 @@ export function AnalyticsScreen({
           </>
         }
         chartContent={
-          chartMode === 'slump' ? (
-            <SlumpLineChart
-              points={cumulativePoints}
-              primaryLabel={profitBasis === 'personal' ? '個人累計' : '手元累計'}
-              comparisonLabel={compareOverlay && summary.hasGroupAdjustment ? compareLabel : undefined}
-            />
-          ) : scope === 'month' ? (
-            <DailyBarChart buckets={dailyBuckets} />
-          ) : (
-            <MonthlyBarChart
-              buckets={monthlyBuckets}
-              showCumulativeOverlay={barCumOverlay}
-              onJumpToMonth={handleJumpToMonth}
-            />
-          )
+          <AnalyticsChartBody
+            chartMode={chartMode}
+            scope={scope}
+            profitBasis={profitBasis}
+            cumulativePoints={cumulativePoints}
+            dailyBuckets={dailyBuckets}
+            monthlyBuckets={monthlyBuckets}
+            compareOverlay={compareOverlay}
+            hasGroupAdjustment={summary.hasGroupAdjustment}
+            compareLabel={compareLabel}
+            barCumOverlay={barCumOverlay}
+            onJumpToMonth={handleJumpToMonth}
+          />
         }
       />
 
@@ -813,102 +800,37 @@ export function AnalyticsScreen({
       </section>
       </div>
 
-      <MonthPickerSheet
-        open={pickerTarget !== null}
-        onClose={() => setPickerTarget(null)}
-        title={
-          pickerTarget === 'range_start'
-            ? '開始月を選択'
-            : pickerTarget === 'range_end'
-              ? '終了月を選択'
-              : '表示する年月を選択'
-        }
-        subtitle={
-          pickerTarget === 'range_start'
-            ? `終了月：${formatMonthLabelJa(normalizedEndKey)}`
-            : pickerTarget === 'range_end'
-              ? `開始月：${formatMonthLabelJa(normalizedStartKey)}`
-              : `${basisLabel}の月別収支を表示しています`
-        }
-        selectedMonthKey={
-          pickerTarget === 'range_start'
-            ? normalizedStartKey
-            : pickerTarget === 'range_end'
-              ? normalizedEndKey
-              : selectedMonthKey
-        }
-        rangeHighlight={
-          pickerTarget === 'range_start' || pickerTarget === 'range_end'
-            ? { startKey: normalizedStartKey, endKey: normalizedEndKey }
-            : null
-        }
-        sessions={allSessions}
-        settlements={allSettlements}
-        basis={profitBasis}
-        onSelectMonth={handlePickerSelect}
-      />
-
-      <BreakdownDrilldownSheet
-        drilldown={drilldown}
+      <AnalyticsSheets
+        pickerTarget={pickerTarget}
+        onClosePicker={() => setPickerTarget(null)}
+        normalizedStartKey={normalizedStartKey}
+        normalizedEndKey={normalizedEndKey}
+        selectedMonthKey={selectedMonthKey}
+        selectedYear={selectedYear}
+        scope={scope}
         scopeTitle={scopeTitle}
+        basisLabel={basisLabel}
         profitBasis={profitBasis}
-        stat={drilldownStat}
-        sessions={drilldownSessions}
-        onClose={() => setDrilldown(null)}
-        onRenamed={(nextLabel) =>
+        styleFilter={styleFilter}
+        allSessions={allSessions}
+        allSettlements={allSettlements}
+        onSelectPickerMonth={handlePickerSelect}
+        drilldown={drilldown}
+        drilldownStat={drilldownStat}
+        drilldownSessions={drilldownSessions}
+        onCloseDrilldown={() => setDrilldown(null)}
+        onRenamedDrilldown={(nextLabel) =>
           setDrilldown((prev) => (prev ? { ...prev, label: nextLabel } : null))
         }
-        onSelectSession={(s) => setSelectedSessionId(s.id)}
-        onNotify={onNotify}
-      />
-
-      <SessionSearchSheet
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        allSessions={allSessions}
-        profitBasis={profitBasis}
-        onSelectSession={(s) => setSelectedSessionId(s.id)}
-      />
-
-      <SessionDetailModal
-        session={selectedSession}
-        onClose={() => setSelectedSessionId(null)}
-        onNotify={onNotify}
-      />
-
-      <ProfitShareModal
-        open={shareOpen}
-        onClose={() => setShareOpen(false)}
-        scopeTitle={scopeTitle}
-        scopeKey={
-          scope === 'month'
-            ? selectedMonthKey
-            : scope === 'range'
-              ? `${normalizedStartKey}_${normalizedEndKey}`
-              : scope === 'year'
-                ? String(selectedYear)
-                : 'all'
-        }
-        basisLabel={basisLabel}
-        styleLabel={
-          styleFilter === 'solo' ? 'ピン日' : styleFilter === 'group' ? 'ノリ日' : null
-        }
+        searchOpen={searchOpen}
+        onCloseSearch={() => setSearchOpen(false)}
+        selectedSession={selectedSession}
+        onSelectSessionId={setSelectedSessionId}
+        shareOpen={shareOpen}
+        onCloseShare={() => setShareOpen(false)}
         summary={summary}
-        cumulativePoints={cumulativePoints.map((p) => ({
-          label: p.label,
-          cumulative: p.cumulativeProfit,
-        }))}
-        topMachines={rawMachineBreakdown
-          .filter((item) => isMachineNameSet(item.label))
-          .slice()
-          .sort((a, b) => b.profit - a.profit || b.count - a.count)
-          .slice(0, 3)
-          .map((item) => ({
-            label: item.label,
-            profit: item.profit,
-            count: item.count,
-            winRate: item.winRate,
-          }))}
+        cumulativePoints={cumulativePoints}
+        rawMachineBreakdown={rawMachineBreakdown}
         onNotify={onNotify}
       />
     </div>

@@ -216,8 +216,7 @@ export function AnalyticsHeader({
 
             {/* PC時：集計基準＋対象稼働を常時表示 */}
             <div className="hidden items-center gap-2 lg:flex">
-              <div
-                role="group"
+              <fieldset
                 aria-label="集計基準"
                 className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5"
               >
@@ -243,10 +242,9 @@ export function AnalyticsHeader({
                 >
                   個人実収支
                 </button>
-              </div>
+              </fieldset>
 
-              <div
-                role="group"
+              <fieldset
                 aria-label="対象稼働"
                 className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5"
               >
@@ -270,7 +268,7 @@ export function AnalyticsHeader({
                     {label}
                   </button>
                 ))}
-              </div>
+              </fieldset>
             </div>
 
             <button

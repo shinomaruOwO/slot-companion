@@ -572,8 +572,11 @@ function areCounterDefsEqual(
   const listB = b ?? [];
   if (listA.length !== listB.length) return false;
   for (let i = 0; i < listA.length; i += 1) {
-    const na = normalizeCounterDefForCompare(listA[i]);
-    const nb = normalizeCounterDefForCompare(listB[i]);
+    const itemA = listA[i];
+    const itemB = listB[i];
+    if (!itemA || !itemB) return false;
+    const na = normalizeCounterDefForCompare(itemA);
+    const nb = normalizeCounterDefForCompare(itemB);
     if (
       na.id !== nb.id ||
       na.label !== nb.label ||

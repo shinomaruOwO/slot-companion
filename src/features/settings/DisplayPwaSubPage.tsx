@@ -1,6 +1,17 @@
-import { useState } from 'react';
-import { ChevronRight, FileText, RefreshCw, Smartphone } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ChevronRight, Copy, FileText, HardDrive, RefreshCw, Smartphone, Trash2 } from 'lucide-react';
 import { LATEST_CHANGELOG } from '../../data/changelog';
+import {
+  clearDiagnostics,
+  formatDiagnosticsText,
+  loadDiagnostics,
+} from '../../db/diagnostics';
+import {
+  formatBytes,
+  getStorageHealth,
+  requestPersistentStorage,
+  type StorageHealth,
+} from '../../db/storageHealth';
 import {
   DEFAULT_STANDALONE_TOP_EXTRA_PX,
   getThemePref,
@@ -30,6 +41,46 @@ export function DisplayPwaSubPage({
   );
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
   const [updatingApp, setUpdatingApp] = useState(false);
+  const [storageHealth, setStorageHealth] = useState<StorageHealth | null>(null);
+  const [diagnosticCount, setDiagnosticCount] = useState(() => loadDiagnostics().length);
+
+  useEffect(() => {
+    let active = true;
+    void getStorageHealth().then((health) => {
+      if (active) setStorageHealth(health);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleRequestPersist = async () => {
+    await requestPersistentStorage();
+    const health = await getStorageHealth();
+    setStorageHealth(health);
+    setDiagnosticCount(loadDiagnostics().length);
+    onNotify(
+      health.persisted
+        ? '端末の永続ストレージ保護が有効になりました'
+        : 'ブラウザの仕様により自動保護は保留されました（定期バックアップを推奨）'
+    );
+  };
+
+  const handleCopyDiagnostics = async () => {
+    const text = formatDiagnosticsText(__APP_VERSION__);
+    try {
+      await navigator.clipboard.writeText(text);
+      onNotify('診断ログをクリップボードにコピーしました');
+    } catch {
+      onNotify('診断ログのコピーに失敗しました', 'error');
+    }
+  };
+
+  const handleClearDiagnostics = () => {
+    clearDiagnostics();
+    setDiagnosticCount(0);
+    onNotify('診断ログを消去しました');
+  };
 
   const isStandalone = isStandalonePwa();
 
@@ -200,6 +251,80 @@ export function DisplayPwaSubPage({
                     {opt === 'auto' ? '自動' : `${opt}px`}
                   </button>
                 ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-chalk">
+                <HardDrive className="h-4 w-4 text-brass" />
+                <h2 className="text-[14px] font-semibold">データ保護・診断ログ</h2>
+              </div>
+              {storageHealth?.persisted === true && (
+                <span className="rounded-[4px] bg-jade/12 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                  永続保護ON
+                </span>
+              )}
+            </div>
+
+            {storageHealth?.supported && (
+              <div className="rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[11.5px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-pewter">端末ストレージ使用量</span>
+                  <span className="font-num font-semibold text-chalk">
+                    {formatBytes(storageHealth.usageBytes)} / {formatBytes(storageHealth.quotaBytes)}
+                    {storageHealth.usagePercent !== null ? ` (${storageHealth.usagePercent}%)` : ''}
+                  </span>
+                </div>
+                {storageHealth.isLowSpace && (
+                  <p className="mt-1.5 text-[11px] font-medium text-crimson">
+                    ストレージ使用率が高くなっています。念のためJSONバックアップを保存してください。
+                  </p>
+                )}
+                {storageHealth.persisted !== true && (
+                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-hairline/70 pt-2">
+                    <span className="text-[10.5px] text-pewter">
+                      ブラウザによる自動データ削除を防ぐ保護をリクエスト
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRequestPersist()}
+                      className="h-8 shrink-0 rounded-[6px] border border-brass/50 bg-brass/10 px-2.5 text-[11px] font-semibold text-brass active:bg-brass/20"
+                    >
+                      保護を要求
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-2 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-semibold text-chalk">ローカル診断ログ</div>
+                <p className="mt-0.5 text-[10.5px] text-pewter">
+                  直近のエラー・同期履歴を端末内のみに記録（現在 {diagnosticCount} 件）
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyDiagnostics()}
+                  className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[11px] font-semibold text-chalk active:bg-panel-raised"
+                >
+                  <Copy className="h-3.5 w-3.5 text-brass" />
+                  <span>コピー</span>
+                </button>
+                {diagnosticCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearDiagnostics}
+                    aria-label="診断ログを消去"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-pewter active:text-crimson"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           </section>

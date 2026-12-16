@@ -33,16 +33,19 @@ export function buildProfitDistribution(
   for (const s of sessions) {
     const p = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
     const idx = defs.findIndex((d) => d.match(p));
-    if (idx >= 0) counts[idx] += 1;
+    if (idx >= 0) counts[idx] = (counts[idx] ?? 0) + 1;
   }
   const total = sessions.length;
-  return defs.map((d, idx) => ({
-    key: d.key,
-    label: d.label,
-    tone: d.tone,
-    count: counts[idx],
-    ratio: total > 0 ? Math.round((counts[idx] / total) * 100) : 0,
-  }));
+  return defs.map((d, idx) => {
+    const count = counts[idx] ?? 0;
+    return {
+      key: d.key,
+      label: d.label,
+      tone: d.tone,
+      count,
+      ratio: total > 0 ? Math.round((count / total) * 100) : 0,
+    };
+  });
 }
 
 export interface InvestmentBandStat {
@@ -85,6 +88,7 @@ export function buildInvestmentBandStats(
     if (idx < 0) continue;
     const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
     const item = stats[idx];
+    if (!item) continue;
     item.count += 1;
     item.totalProfit += sp;
     if (sp > 0) item.wins += 1;

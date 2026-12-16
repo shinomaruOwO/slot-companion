@@ -6,6 +6,7 @@ import {
   validateBackupJson,
 } from './backup';
 import { normalizeBackupPayload } from './normalize';
+import { recordDiagnostic } from './diagnostics';
 import { STORAGE_KEYS } from './storageKeys';
 import type { BackupPayload } from './types';
 
@@ -41,6 +42,7 @@ export interface GitRepoSyncConfig {
   lastDirection: SyncDirection | null;
   lastSummary: string | null;
   lastError: string | null;
+  tokenExpiresAt?: string | null;
 }
 
 const DEFAULT_CONFIG: GitRepoSyncConfig = {
@@ -55,6 +57,7 @@ const DEFAULT_CONFIG: GitRepoSyncConfig = {
   lastDirection: null,
   lastSummary: null,
   lastError: null,
+  tokenExpiresAt: null,
 };
 
 export function loadRepoSyncConfig(): GitRepoSyncConfig {
@@ -80,6 +83,7 @@ export function loadRepoSyncConfig(): GitRepoSyncConfig {
       lastDirection: parsed.lastDirection ?? null,
       lastSummary: typeof parsed.lastSummary === 'string' ? parsed.lastSummary : null,
       lastError: typeof parsed.lastError === 'string' ? parsed.lastError : null,
+      tokenExpiresAt: typeof parsed.tokenExpiresAt === 'string' ? parsed.tokenExpiresAt : null,
     };
   } catch {
     return { ...DEFAULT_CONFIG };
@@ -101,8 +105,10 @@ function parseRepoSlug(repo: string): { owner: string; name: string } | null {
     .replace(/\.git$/i, '')
     .replace(/^\/+|\/+$/g, '');
   const parts = cleaned.split('/').filter(Boolean);
-  if (parts.length !== 2) return null;
-  return { owner: parts[0], name: parts[1] };
+  const owner = parts[0];
+  const name = parts[1];
+  if (parts.length !== 2 || !owner || !name) return null;
+  return { owner, name };
 }
 
 function encodeUtf8ToBase64(text: string): string {
@@ -143,6 +149,43 @@ function encodePathSegments(filePath: string): string {
     .join('/');
 }
 
+function captureTokenExpirationHeader(res: Response): void {
+  const raw = res.headers.get('github-authentication-token-expiration');
+  if (!raw) return;
+  const trimmed = raw.trim();
+  if (!trimmed) return;
+  const latest = loadRepoSyncConfig();
+  if (latest.tokenExpiresAt !== trimmed) {
+    saveRepoSyncConfig({ ...latest, tokenExpiresAt: trimmed });
+  }
+}
+
+export function getTokenExpirationWarning(
+  tokenExpiresAt: string | null | undefined,
+  nowMs = Date.now()
+): { level: 'expired' | 'soon'; message: string; daysRemaining: number } | null {
+  if (!tokenExpiresAt) return null;
+  const normalized = tokenExpiresAt.replace(' UTC', 'Z').replace(' ', 'T');
+  const expiresMs = Date.parse(normalized);
+  if (Number.isNaN(expiresMs)) return null;
+  const diffDays = Math.ceil((expiresMs - nowMs) / (1000 * 60 * 60 * 24));
+  if (diffDays <= 0) {
+    return {
+      level: 'expired',
+      daysRemaining: diffDays,
+      message: 'GitHubトークンの有効期限が切れています。新しいトークンを発行して更新してください。',
+    };
+  }
+  if (diffDays <= 14) {
+    return {
+      level: 'soon',
+      daysRemaining: diffDays,
+      message: `GitHubトークンの有効期限まで残り約${diffDays}日です。期限前にトークンを更新してください。`,
+    };
+  }
+  return null;
+}
+
 async function fetchRemoteFile(
   owner: string,
   name: string,
@@ -164,6 +207,7 @@ async function fetchRemoteFile(
     headers: githubHeaders(token),
     cache: 'no-store',
   });
+  captureTokenExpirationHeader(res);
 
   if (res.status === 404) {
     return { ok: true, exists: false };
@@ -257,6 +301,7 @@ async function putRemoteFile(
     headers: githubHeaders(token),
     body: JSON.stringify(body),
   });
+  captureTokenExpirationHeader(res);
 
   if (res.status === 409) {
     return { ok: false, conflict: true, error: '他端末と更新が競合しました' };
@@ -309,6 +354,9 @@ function patchRepoSyncStatus(
 ): void {
   const latest = loadRepoSyncConfig();
   const base = latest.repo || latest.token ? latest : fallbackConfig;
+  if (patch.lastError) {
+    recordDiagnostic('error', 'sync', patch.lastError);
+  }
   saveRepoSyncConfig({
     ...base,
     ...patch,

@@ -4,6 +4,7 @@ import { db } from '../db/database';
 import { dedupePresetsAndNormalize, ensureInitialPresets } from '../db/seed';
 import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { syncWithGitHubRepo } from '../db/cloudSync';
+import { requestPersistentStorage } from '../db/storageHealth';
 import { applyTopInsetExtraPref, watchSystemTheme } from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import {
@@ -107,6 +108,7 @@ export function App() {
 
   useEffect(() => {
     applyTopInsetExtraPref();
+    void requestPersistentStorage();
     const stopThemeWatcher = watchSystemTheme();
 
     // 更新リロード時に付与した _upd クエリをURLから静かに消去し、更新お知らせを表示

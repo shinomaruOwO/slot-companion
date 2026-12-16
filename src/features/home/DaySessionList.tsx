@@ -26,9 +26,9 @@ interface DaySessionListProps {
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
 
 function formatDateHeading(dateKey: string): string {
-  const [y, m, d] = dateKey.split('-').map(Number);
+  const [y = 2026, m = 1, d = 1] = dateKey.split('-').map(Number);
   const date = new Date(y, (m || 1) - 1, d || 1);
-  return `${m}月${d}日（${WEEKDAY_JA[date.getDay()]}）`;
+  return `${m}月${d}日（${WEEKDAY_JA[date.getDay()] ?? ''}）`;
 }
 
 export function DaySessionList({

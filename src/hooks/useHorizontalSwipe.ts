@@ -31,6 +31,7 @@ export function useHorizontalSwipe({
   const onTouchStart = (e: TouchEvent<HTMLElement>) => {
     if (!enabled || e.touches.length !== 1) return;
     const t = e.touches[0];
+    if (!t) return;
     const vw = typeof window !== 'undefined' ? window.innerWidth : 480;
     // iOS 画面端の戻る／進むスワイプとの競合を防止
     if (t.clientX < edgeGuardPx || t.clientX > vw - edgeGuardPx) {
@@ -50,6 +51,7 @@ export function useHorizontalSwipe({
     const st = stateRef.current;
     if (!enabled || !st || e.touches.length !== 1) return;
     const t = e.touches[0];
+    if (!t) return;
     const dx = t.clientX - st.startX;
     const dy = t.clientY - st.startY;
 

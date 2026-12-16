@@ -32,8 +32,11 @@ export function buildCumulativeSeriesFromDays(
   let comparisonCumulative = 0;
   const compareBasis: ProfitBasis = basis === 'personal' ? 'settled' : 'personal';
 
+  const firstDay = sorted[0];
+  const lastDay = sorted[sorted.length - 1];
   const spansMultiYear =
-    sorted.length >= 2 && sorted[0].dateKey.slice(0, 4) !== sorted[sorted.length - 1].dateKey.slice(0, 4);
+    Boolean(firstDay && lastDay) &&
+    firstDay!.dateKey.slice(0, 4) !== lastDay!.dateKey.slice(0, 4);
 
   return sorted.map((d) => {
     const primary = getDayMetricsForBasis(d, basis);
@@ -141,6 +144,7 @@ export function buildMonthlyBucketsFromDays(
     if (existingKeys.length === 0) return [];
     const first = existingKeys[0];
     const last = existingKeys[existingKeys.length - 1];
+    if (!first || !last) return [];
     const spanKeys = enumerateMonthKeys(first, last, 25);
     monthKeys = spanKeys.length <= 24 ? spanKeys : existingKeys;
     showYearPrefix = first.slice(0, 4) !== last.slice(0, 4);
@@ -232,6 +236,7 @@ export function getMonthlyStatusByYear(
     const month = Number.parseInt(d.dateKey.slice(5, 7), 10);
     if (month >= 1 && month <= 12) {
       const target = list[month - 1];
+      if (!target) continue;
       target.activeDays += 1;
       target.profit += getDayMetricsForBasis(d, basis).profit;
     }

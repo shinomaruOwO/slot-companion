@@ -138,6 +138,7 @@ export function MachineEditorSubPage({
       if (target < 0 || target >= prev.length) return prev;
       const next = [...prev];
       const [moved] = next.splice(index, 1);
+      if (!moved) return prev;
       next.splice(target, 0, moved);
       return next;
     });

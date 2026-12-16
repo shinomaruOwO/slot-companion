@@ -9,7 +9,13 @@
     "catalog:update-new": "node scripts/update-new-machines.mjs",
     "build": "node scripts/build-preset-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",
-    "test": "node scripts/build-preset-catalog.mjs && node scripts/run-tests.mjs"
+    "test": "node scripts/build-preset-catalog.mjs && node scripts/run-tests.mjs",
+    "test:e2e": "node scripts/run-e2e.mjs",
+    "lint": "biome lint src tests scripts",
+    "format:check": "biome format src tests scripts",
+    "fitness:check": "node scripts/check-fitness.mjs",
+    "budget:check": "node scripts/check-bundle-budget.mjs",
+    "verify": "npm run lint && npm run fitness:check && npm test && npm run build && npm run budget:check"
   },
   "dependencies": {
     "dexie": "^4.0.11",
@@ -19,6 +25,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@google/genai": "^3.9.0",
     "@tailwindcss/vite": "^4.0.14",
     "@types/react": "^19.0.10",

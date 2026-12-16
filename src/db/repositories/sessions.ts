@@ -163,7 +163,7 @@ export async function undoLastSessionInvestment(sessionId: string): Promise<numb
     const logs = [...current.investmentLogs];
     if (logs.length > 0) {
       const last = logs[logs.length - 1];
-      if (last.amount > 0) {
+      if (last && last.amount > 0) {
         logs.pop();
         const nextInvestment = Math.max(0, current.myInvestment - last.amount);
         undoneAmount = current.myInvestment - nextInvestment;
@@ -307,7 +307,7 @@ export async function createCompletedSession(input: {
   memo: string;
 }): Promise<SessionRecord> {
   const now = Date.now();
-  const [y, m, d] = input.dateKey.split('-').map(Number);
+  const [y = 2026, m = 1, d = 1] = input.dateKey.split('-').map(Number);
   const baseDate = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
   const sessionTimestamp = Number.isNaN(baseDate.getTime()) ? now : baseDate.getTime() + (now % 60000);
   const resolved = await resolveSessionHallAndMachine(input);

@@ -130,6 +130,28 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
     return mergeCounterDefsWithPayload(fallbackDefs, saved);
   }, [counterRecord, fallbackDefs]);
 
+  // 開始G / 現在G / 消化G の同期更新
+  const effectiveStartGames = payload.startGames ?? 0;
+  const effectiveCurrentGames =
+    payload.currentGames !== null && payload.currentGames !== undefined
+      ? payload.currentGames
+      : payload.totalGames !== null
+        ? effectiveStartGames + payload.totalGames
+        : null;
+
+  useEffect(() => {
+    setStartGamesText(String(effectiveStartGames));
+  }, [effectiveStartGames, gamesEditorOpen]);
+
+  useEffect(() => {
+    setCurrentGamesText(effectiveCurrentGames === null ? '' : String(effectiveCurrentGames));
+  }, [effectiveCurrentGames, gamesEditorOpen]);
+
+  const combinedSummaries = useMemo(
+    () => buildCombinedCounterSummaries(payload.items),
+    [payload.items]
+  );
+
   if (matchedPlugin) {
     const PluginComponent = matchedPlugin.Component;
     return <PluginComponent session={session} />;
@@ -161,23 +183,6 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   const toggleRef = (defId: string) => {
     setExpandedRefIds((prev) => ({ ...prev, [defId]: !prev[defId] }));
   };
-
-  // 開始G / 現在G / 消化G の同期更新
-  const effectiveStartGames = payload.startGames ?? 0;
-  const effectiveCurrentGames =
-    payload.currentGames !== null && payload.currentGames !== undefined
-      ? payload.currentGames
-      : payload.totalGames !== null
-        ? effectiveStartGames + payload.totalGames
-        : null;
-
-  useEffect(() => {
-    setStartGamesText(String(effectiveStartGames));
-  }, [effectiveStartGames, gamesEditorOpen]);
-
-  useEffect(() => {
-    setCurrentGamesText(effectiveCurrentGames === null ? '' : String(effectiveCurrentGames));
-  }, [effectiveCurrentGames, gamesEditorOpen]);
 
   const updateGameRange = async (nextStart: number | null, nextCurrent: number | null) => {
     const safeStart = nextStart !== null ? Math.max(0, nextStart) : null;
@@ -318,10 +323,6 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
 
   const rateItems = payload.items.filter((i) => i.kind === 'rate');
   const countItems = payload.items.filter((i) => i.kind === 'count');
-  const combinedSummaries = useMemo(
-    () => buildCombinedCounterSummaries(payload.items),
-    [payload.items]
-  );
   const itemsWithRef = payload.items.filter((i) => Boolean(i.referenceText));
   const hasAnyGuide = itemsWithRef.length > 0 || Boolean(matchedMachine?.memo);
   const isMinus = tapMode === 'minus';

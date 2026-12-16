@@ -114,10 +114,13 @@ export function MonthCalendar({
                   {cell.day}
                 </span>
                 {isToday && (
-                  <span
-                    className="h-1 w-1 rounded-full bg-brass"
-                    aria-label="今日"
-                  />
+                  <>
+                    <span
+                      className="h-1 w-1 rounded-full bg-brass"
+                      aria-hidden="true"
+                    />
+                    <span className="sr-only">今日</span>
+                  </>
                 )}
                 {stat?.settingBadge ? (
                   <span

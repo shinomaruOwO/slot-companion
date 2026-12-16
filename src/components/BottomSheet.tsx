@@ -53,10 +53,44 @@ export function BottomSheet({
         : null;
     panelRef.current?.focus({ preventScroll: true });
 
+    const FOCUSABLE_SELECTOR =
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && openSheetStack[openSheetStack.length - 1] === token) {
+      if (openSheetStack[openSheetStack.length - 1] !== token) return;
+
+      if (e.key === 'Escape') {
         e.stopPropagation();
         onClose();
+        return;
+      }
+
+      if (e.key === 'Tab' && panelRef.current) {
+        const focusables = Array.from(
+          panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+        ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+
+        if (focusables.length === 0) {
+          e.preventDefault();
+          panelRef.current.focus({ preventScroll: true });
+          return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement as HTMLElement | null;
+
+        if (e.shiftKey) {
+          if (!active || active === first || !panelRef.current.contains(active)) {
+            e.preventDefault();
+            last?.focus();
+          }
+        } else {
+          if (!active || active === last || !panelRef.current.contains(active)) {
+            e.preventDefault();
+            first?.focus();
+          }
+        }
       }
     };
     window.addEventListener('keydown', handleKey);
@@ -73,6 +107,7 @@ export function BottomSheet({
   const beginTouch = (e: TouchEvent<HTMLDivElement>, fromHeader: boolean) => {
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
+    if (!t) return;
     touchStartRef.current = {
       y: t.clientY,
       x: t.clientX,
@@ -86,6 +121,7 @@ export function BottomSheet({
     const start = touchStartRef.current;
     if (!start || e.touches.length !== 1) return;
     const t = e.touches[0];
+    if (!t) return;
     const dy = t.clientY - start.y;
     const dx = t.clientX - start.x;
 

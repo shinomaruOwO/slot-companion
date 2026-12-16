@@ -72,12 +72,14 @@ function PreviewSparkline({
     y: padY + pt.y * plotH,
   }));
   const zeroY = padY + normalized.zeroY * plotH;
+  const first = coords[0];
   const last = coords[coords.length - 1];
+  if (!first || !last) return null;
 
   const linePath = coords
     .map((c, idx) => `${idx === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
     .join(' ');
-  const areaPath = `${linePath} L ${last.x.toFixed(1)} ${zeroY.toFixed(1)} L ${coords[0].x.toFixed(1)} ${zeroY.toFixed(1)} Z`;
+  const areaPath = `${linePath} L ${last.x.toFixed(1)} ${zeroY.toFixed(1)} L ${first.x.toFixed(1)} ${zeroY.toFixed(1)} Z`;
 
   const isPositive = normalized.lastValue >= 0;
   const strokeColor = isPositive

@@ -383,6 +383,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
     const nextItems = [...currentItems];
     if (pickerTargetIndex !== null && pickerTargetIndex < nextItems.length) {
       const prev = nextItems[pickerTargetIndex];
+      if (!prev) return;
       nextItems[pickerTargetIndex] = {
         id: prev.id,
         ...(candidate.catalogId ? { catalogId: candidate.catalogId } : {}),
@@ -422,6 +423,7 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
     if (nextIdx < 0 || nextIdx >= currentItems.length) return;
     const next = [...currentItems];
     const [moved] = next.splice(index, 1);
+    if (!moved) return;
     next.splice(nextIdx, 0, moved);
     await saveMachineRankingList(mediaKind, era, next);
   };
@@ -493,7 +495,11 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
     return { slot, pachinko };
   }, [rankings]);
 
-  const currentEraMeta = ERA_OPTIONS.find((e) => e.id === era) ?? ERA_OPTIONS[0];
+  const currentEraMeta = ERA_OPTIONS.find((e) => e.id === era) ?? {
+    id: 'all' as const,
+    label: '総合',
+    longLabel: '総合（全年代）',
+  };
   const shareEntries: RankingShareEntry[] = useMemo(
     () =>
       currentItems.map((item, idx) => ({
