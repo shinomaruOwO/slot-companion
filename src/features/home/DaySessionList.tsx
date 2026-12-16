@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, Users } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
@@ -18,6 +18,9 @@ interface DaySessionListProps {
   dateKey: string;
   sessions: SessionRecord[];
   effectiveDay: EffectiveDayResult | null;
+  loading?: boolean;
+  onPrevDay?: () => void;
+  onNextDay?: () => void;
   onSelectSession: (session: SessionRecord) => void;
   onAddPastSession: () => void;
   onOpenGroupSettlement: () => void;
@@ -35,6 +38,9 @@ export function DaySessionList({
   dateKey,
   sessions,
   effectiveDay,
+  loading = false,
+  onPrevDay,
+  onNextDay,
   onSelectSession,
   onAddPastSession,
   onOpenGroupSettlement,
@@ -60,23 +66,45 @@ export function DaySessionList({
 
   return (
     <section className="flex-1 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel/35">
-      <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-4 py-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className="shrink-0 text-[13px] font-semibold text-chalk">
-            {formatDateHeading(dateKey)}
-          </h2>
-          {hasAnyActivity && (
-            <AmountText amount={dayTotal} className="truncate text-[15px] font-bold" />
+      <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-3 py-2">
+        <div className="flex min-w-0 items-center gap-1">
+          {onPrevDay && (
+            <button
+              type="button"
+              onClick={onPrevDay}
+              aria-label="前の日"
+              className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
+            >
+              <ChevronLeft className="h-4 w-4 shrink-0" />
+            </button>
+          )}
+          <div className="flex min-w-0 items-baseline gap-2">
+            <h2 className="shrink-0 text-[13px] font-semibold text-chalk">
+              {formatDateHeading(dateKey)}
+            </h2>
+            {hasAnyActivity && (
+              <AmountText amount={dayTotal} className="truncate text-[15px] font-bold" />
+            )}
+          </div>
+          {onNextDay && (
+            <button
+              type="button"
+              onClick={onNextDay}
+              aria-label="次の日"
+              className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
+            >
+              <ChevronRight className="h-4 w-4 shrink-0" />
+            </button>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onOpenGroupSettlement}
-            className={`inline-flex h-8 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold ${
+            className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold ${
               hasDaySettlement
                 ? 'border-brass bg-brass/15 text-brass'
-                : 'border-hairline bg-obsidian text-pewter active:border-brass active:text-brass'
+                : 'border-control-border bg-obsidian text-pewter active:border-brass active:text-brass'
             }`}
           >
             <Users className="h-3.5 w-3.5" />
@@ -85,7 +113,7 @@ export function DaySessionList({
           <button
             type="button"
             onClick={onAddPastSession}
-            className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised"
+            className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised"
           >
             <Plus className="h-3.5 w-3.5" />
             追加
@@ -132,7 +160,9 @@ export function DaySessionList({
         </button>
       )}
 
-      {sessions.length === 0 ? (
+      {loading ? (
+        <div className="px-4 py-7" aria-hidden="true" />
+      ) : sessions.length === 0 ? (
         <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center">
           <p className="text-[13px] text-pewter">この日はまだ稼働記録がありません</p>
           <button

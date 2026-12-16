@@ -18,11 +18,19 @@ interface HapticTapControlProps {
 
 const IOS_SWITCH_ATTR: Record<string, string> = { switch: '' };
 
+function isIosTouchDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  return (
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
 /**
- * Androidでは navigator.vibrate()、iPhone（iOS 18+ Safari / PWA）では
- * 直接タップ型 <label> + 視覚的非表示 <input type="checkbox" switch> を経由して
- * Taptic Engine の触覚フィードバックを発火させる操作コントロール。
- * （display: none を使うとiOSでハプティクスが発火しないため fixed 1px + opacity-0 で保持）
+ * iPhone（iOS 18+ Safari / PWA）では直接タップ型 <label> + <input type="checkbox" switch> で
+ * Taptic Engine の触覚フィードバックを発火させ、PC等の非iOS環境では標準 <button> として
+ * 描画することでキーボード操作とスクリーンリーダーの読み上げ精度を両立する。
  */
 export function HapticTapControl({
   onTap,
@@ -34,6 +42,26 @@ export function HapticTapControl({
   children,
 }: HapticTapControlProps) {
   const inputId = useId();
+  const useIosSwitch = isIosTouchDevice();
+
+  if (!useIosSwitch) {
+    return (
+      <button
+        type="button"
+        disabled={disabled}
+        aria-label={ariaLabel}
+        onClick={() => {
+          if (disabled) return;
+          pulseHaptic(vibrateMs);
+          onTap();
+        }}
+        className={`select-none ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'} ${className}`}
+        style={style}
+      >
+        {children}
+      </button>
+    );
+  }
 
   return (
     <label

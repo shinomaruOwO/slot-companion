@@ -36,12 +36,14 @@ interface SettingsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   hasUnreadChangelog?: boolean;
   onChangelogSeen?: () => void;
+  onSyncErrorChange?: (hasError: boolean) => void;
 }
 
 export function SettingsScreen({
   onNotify,
   hasUnreadChangelog = false,
   onChangelogSeen,
+  onSyncErrorChange,
 }: SettingsScreenProps) {
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('settings', SETTINGS_SUB_PAGES);
 
@@ -64,7 +66,9 @@ export function SettingsScreen({
       if (res.ok && (res.direction === 'down' || res.direction === 'both')) {
         await dedupePresetsAndNormalize();
       }
-      setSyncConfig(loadRepoSyncConfig());
+      const nextCfg = loadRepoSyncConfig();
+      setSyncConfig(nextCfg);
+      onSyncErrorChange?.(Boolean(nextCfg.lastError));
       if (res.ok) {
         onNotify(res.summary ?? '双方向同期が完了しました');
       } else {
@@ -107,7 +111,11 @@ export function SettingsScreen({
       <CloudSyncSubPage
         onBack={closeSubPage}
         onNotify={onNotify}
-        onSyncUpdated={() => setSyncConfig(loadRepoSyncConfig())}
+        onSyncUpdated={() => {
+          const nextCfg = loadRepoSyncConfig();
+          setSyncConfig(nextCfg);
+          onSyncErrorChange?.(Boolean(nextCfg.lastError));
+        }}
       />
     );
   }
@@ -119,10 +127,7 @@ export function SettingsScreen({
   if (subPage === 'display') {
     return (
       <DisplayPwaSubPage
-        onBack={() => {
-          setThemePrefState(getThemePref());
-          closeSubPage();
-        }}
+        onBack={closeSubPage}
         onNotify={onNotify}
         onOpenChangelog={() => openSubPage('changelog')}
       />
@@ -169,7 +174,7 @@ export function SettingsScreen({
                     : 'ライト固定'}
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+            <div className="mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['system', '端末に合わせる'],
@@ -181,7 +186,7 @@ export function SettingsScreen({
                   key={val}
                   type="button"
                   onClick={() => handleThemeChange(val)}
-                  className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
                     themePref === val
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
@@ -196,12 +201,12 @@ export function SettingsScreen({
           {/* クイック操作：台情報リンク先 */}
           <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-chalk">台情報リンク先</span>
-              <span className="text-[11px] font-medium text-brass">
+              <span className="text-[13px] font-semibold text-chalk">台情報リンク先</span>
+              <span className="text-[12px] font-medium text-brass">
                 {getMachineInfoSiteLabel(machineInfoSite)}
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['chonborista', 'ちょんぼりすた'],
@@ -212,7 +217,7 @@ export function SettingsScreen({
                   key={val}
                   type="button"
                   onClick={() => handleMachineInfoSiteChange(val)}
-                  className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
                     machineInfoSite === val
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
@@ -222,7 +227,7 @@ export function SettingsScreen({
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[11px] text-pewter">
+            <p className="mt-1.5 text-[12px] leading-relaxed text-pewter">
               実戦画面・共有カタログ・機種編集から1タップで開く解析サイトを選べます
             </p>
           </section>
@@ -260,7 +265,7 @@ export function SettingsScreen({
                       type="button"
                       disabled={syncing}
                       onClick={() => void handleQuickSync()}
-                      className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+                      className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`h-3 w-3 text-brass ${syncing ? 'animate-spin' : ''}`}
@@ -338,7 +343,7 @@ export function SettingsScreen({
                     type="button"
                     disabled={updatingApp}
                     onClick={() => void handleQuickUpdateApp()}
-                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+                    className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-3 w-3 text-brass ${updatingApp ? 'animate-spin' : ''}`}

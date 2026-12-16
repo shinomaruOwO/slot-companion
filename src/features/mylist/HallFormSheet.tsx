@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import {
   createHallPreset,
@@ -8,6 +8,7 @@ import {
 import { normalizeExchangeRateFields } from '../../db/normalize';
 import type { HallPreset } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
 import {
   ExchangeRateSelector,
   parseMedalInputText,
@@ -29,6 +30,8 @@ interface HallFormSheetProps {
 
 export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallFormSheetProps) {
   const [hallName, setHallName] = useState('');
+  const [nameError, setNameError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [rateDraft, setRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
   const [replayMemo, setReplayMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -36,6 +39,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
   useEffect(() => {
     if (!open) return;
     setConfirmDelete(false);
+    setNameError(null);
     if (editingHall) {
       const normalizedRate = normalizeExchangeRateFields(editingHall);
       setHallName(editingHall.name);
@@ -60,9 +64,11 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
   const handleSave = async () => {
     if (saving) return;
     if (!hallName.trim()) {
-      onNotify('店舗名を入力してください', 'error');
+      setNameError('店舗名を入力してください');
+      nameInputRef.current?.focus();
       return;
     }
+    setNameError(null);
     setSaving(true);
     try {
       const loanMedals = parseMedalInputText(rateDraft.loanText);
@@ -139,27 +145,44 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
     >
       <div className="space-y-4">
         <div>
-          <label htmlFor="hall-name" className="block text-[13px] font-medium text-pewter">
+          <label htmlFor="hall-name" className="flex items-center text-[13px] font-medium text-pewter">
             店舗名
+            <RequiredBadge />
           </label>
           <input
+            ref={nameInputRef}
             id="hall-name"
             type="text"
             value={hallName}
-            onChange={(e) => setHallName(e.target.value)}
+            aria-invalid={Boolean(nameError)}
+            aria-describedby={nameError ? 'hall-name-error' : undefined}
+            onChange={(e) => {
+              setHallName(e.target.value);
+              if (nameError && e.target.value.trim()) setNameError(null);
+            }}
+            onBlur={() => {
+              if (!hallName.trim()) setNameError('店舗名を入力してください');
+            }}
             placeholder="例：アイランド秋葉原店"
-            className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            className={`mt-1.5 h-11 w-full rounded-[8px] border bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:outline-none ${
+              nameError ? 'border-crimson focus:border-crimson' : 'border-hairline focus:border-brass'
+            }`}
           />
+          <FieldError id="hall-name-error" message={nameError} />
         </div>
 
         <div>
-          <span className="mb-1.5 block text-[13px] font-medium text-pewter">交換率（任意）</span>
+          <span className="mb-1.5 flex items-center text-[13px] font-medium text-pewter">
+            交換率
+            <OptionalBadge />
+          </span>
           <ExchangeRateSelector value={rateDraft} onChange={setRateDraft} />
         </div>
 
         <div>
-          <label htmlFor="hall-replay" className="block text-[13px] font-medium text-pewter">
-            再プレイ・店舗メモ（任意）
+          <label htmlFor="hall-replay" className="flex items-center text-[13px] font-medium text-pewter">
+            再プレイ・店舗メモ
+            <OptionalBadge />
           </label>
           <textarea
             id="hall-replay"

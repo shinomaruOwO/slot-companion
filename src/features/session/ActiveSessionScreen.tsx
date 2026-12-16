@@ -170,7 +170,7 @@ export function ActiveSessionScreen({
             type="button"
             onClick={onMinimize}
             aria-label="ホームへ戻る"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-chalk active:bg-panel-raised"
+            className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-control-border bg-obsidian text-chalk active:bg-panel-raised"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -209,10 +209,10 @@ export function ActiveSessionScreen({
                 onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
               }}
               aria-label="画面スリープ防止の切替"
-              className={`flex h-10 shrink-0 items-center gap-1 rounded-[8px] border px-2 text-[11px] font-semibold ${
+              className={`hit-44 flex h-10 shrink-0 items-center gap-1 rounded-[8px] border px-2 text-[11px] font-semibold ${
                 wakeLockEnabled
                   ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-hairline bg-obsidian text-pewter'
+                  : 'border-control-border bg-obsidian text-pewter'
               }`}
             >
               <Sun className="h-3.5 w-3.5" />
@@ -234,10 +234,10 @@ export function ActiveSessionScreen({
                 setShowReplayNote((v) => !v);
               }}
               aria-label="店舗メモを表示"
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
+              className={`hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
                 showReplayNote
                   ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-hairline bg-obsidian text-pewter'
+                  : 'border-control-border bg-obsidian text-pewter'
               }`}
             >
               <Info className="h-4 w-4" />
@@ -251,10 +251,10 @@ export function ActiveSessionScreen({
               setConfirmDiscard((v) => !v);
             }}
             aria-label="この実戦を取り消す"
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
+            className={`hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
               confirmDiscard
                 ? 'border-crimson bg-crimson/20 text-crimson'
-                : 'border-hairline bg-obsidian text-pewter active:border-crimson/60 active:text-crimson'
+                : 'border-control-border bg-obsidian text-pewter active:border-crimson/60 active:text-crimson'
             }`}
           >
             <Trash2 className="h-4 w-4" />

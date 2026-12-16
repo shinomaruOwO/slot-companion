@@ -101,14 +101,14 @@ export function AnalyticsHeader({
                   type="button"
                   onClick={() => onShiftMonth(-1)}
                   aria-label="前月"
-                  className="flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
+                  className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
                 >
                   <ChevronLeft className="h-5 w-5 shrink-0" />
                 </button>
                 <button
                   type="button"
                   onClick={onOpenSingleMonthPicker}
-                  className="inline-flex h-8 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[7px] px-1.5 font-num text-[16px] font-semibold tracking-tight text-chalk transition-colors hover:bg-panel-raised active:bg-panel-raised lg:text-[17px]"
+                  className="hit-44 inline-flex h-8 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[7px] px-1.5 font-num text-[16px] font-semibold tracking-tight text-chalk transition-colors hover:bg-panel-raised active:bg-panel-raised lg:text-[17px]"
                 >
                   <span className="whitespace-nowrap">{formatMonthLabelJa(selectedMonthKey)}</span>
                   <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
@@ -117,7 +117,7 @@ export function AnalyticsHeader({
                   type="button"
                   onClick={() => onShiftMonth(1)}
                   aria-label="翌月"
-                  className="flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
+                  className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
                 >
                   <ChevronRight className="h-5 w-5 shrink-0" />
                 </button>
@@ -129,7 +129,7 @@ export function AnalyticsHeader({
                   disabled={selectedYear <= minYear}
                   onClick={() => onShiftYear(-1)}
                   aria-label="前年"
-                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -141,7 +141,7 @@ export function AnalyticsHeader({
                   disabled={selectedYear >= maxYear}
                   onClick={() => onShiftYear(1)}
                   aria-label="翌年"
-                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
@@ -181,12 +181,12 @@ export function AnalyticsHeader({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {scope === 'month' && selectedMonthKey !== currentMonthKey && (
               <button
                 type="button"
                 onClick={onJumpCurrentMonth}
-                className="h-7 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised lg:hidden"
+                className="hit-44 h-8 rounded-[6px] border border-control-border bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised lg:hidden"
               >
                 今月
               </button>
@@ -197,10 +197,10 @@ export function AnalyticsHeader({
               type="button"
               onClick={() => setFilterOpen((v) => !v)}
               aria-expanded={filterOpen}
-              className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition-colors lg:hidden ${
+              className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition-colors lg:hidden ${
                 filterOpen || hasCustomFilter
                   ? 'border-brass bg-brass/12 text-brass'
-                  : 'border-hairline bg-obsidian text-chalk active:bg-panel-raised'
+                  : 'border-control-border bg-obsidian text-chalk active:bg-panel-raised'
               }`}
             >
               <SlidersHorizontal className="h-3 w-3 shrink-0" />
@@ -275,7 +275,7 @@ export function AnalyticsHeader({
               type="button"
               onClick={onOpenShare}
               aria-label="収支を画像でシェア・保存"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-brass/50 bg-brass/15 text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 lg:h-8 lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-semibold"
+              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full border border-brass/50 bg-brass/15 text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-semibold"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">シェア</span>
@@ -285,7 +285,7 @@ export function AnalyticsHeader({
               type="button"
               onClick={onOpenSearch}
               aria-label="実戦を検索"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-obsidian text-pewter transition-colors hover:border-brass hover:text-brass active:border-brass active:text-brass lg:h-8 lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-medium"
+              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full border border-control-border bg-obsidian text-pewter transition-colors hover:border-brass hover:text-brass active:border-brass active:text-brass lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-medium"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">検索</span>
@@ -359,7 +359,7 @@ export function AnalyticsHeader({
               key={opt.value}
               type="button"
               onClick={() => onChangeScope(opt.value)}
-              className={`h-9 text-[12px] font-semibold transition-colors ${
+              className={`h-11 text-[12px] font-semibold transition-colors ${
                 scope === opt.value
                   ? 'border-b-2 border-brass text-chalk'
                   : 'text-pewter active:text-chalk'
@@ -378,7 +378,7 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={onOpenRangeStartPicker}
-                className="flex h-9 min-w-0 flex-1 items-center justify-between gap-1 rounded-[7px] border border-hairline bg-panel px-2.5 text-[13px] font-semibold text-chalk hover:border-brass/70 active:border-brass lg:h-8 lg:bg-obsidian"
+                className="flex h-10 min-w-0 flex-1 items-center justify-between gap-1 rounded-[7px] border border-control-border bg-panel px-2.5 text-[13px] font-semibold text-chalk hover:border-brass/70 active:border-brass lg:h-8 lg:bg-obsidian"
               >
                 <span className="truncate font-num">{formatMonthLabelJa(normalizedStartKey)}</span>
                 <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
@@ -387,14 +387,14 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={onOpenRangeEndPicker}
-                className="flex h-9 min-w-0 flex-1 items-center justify-between gap-1 rounded-[7px] border border-hairline bg-panel px-2.5 text-[13px] font-semibold text-chalk hover:border-brass/70 active:border-brass lg:h-8 lg:bg-obsidian"
+                className="flex h-10 min-w-0 flex-1 items-center justify-between gap-1 rounded-[7px] border border-control-border bg-panel px-2.5 text-[13px] font-semibold text-chalk hover:border-brass/70 active:border-brass lg:h-8 lg:bg-obsidian"
               >
                 <span className="truncate font-num">{formatMonthLabelJa(normalizedEndKey)}</span>
                 <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {rangePresets.map((preset) => {
                 const isActive =
                   normalizedStartKey === preset.start && normalizedEndKey === preset.end;
@@ -403,10 +403,10 @@ export function AnalyticsHeader({
                     key={preset.label}
                     type="button"
                     onClick={() => onApplyRangePreset(preset.start, preset.end)}
-                    className={`h-6 rounded-[5px] border px-2 text-[11px] font-medium transition-colors lg:h-7 lg:px-2.5 ${
+                    className={`hit-44 h-8 rounded-[5px] border px-2.5 text-[11px] font-medium transition-colors lg:h-7 ${
                       isActive
                         ? 'border-brass bg-brass/15 text-brass'
-                        : 'border-hairline bg-panel text-pewter hover:text-chalk active:text-chalk lg:bg-obsidian'
+                        : 'border-control-border bg-panel text-pewter hover:text-chalk active:text-chalk lg:bg-obsidian'
                     }`}
                   >
                     {preset.label}

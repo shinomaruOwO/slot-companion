@@ -20,6 +20,7 @@ interface HomeDashboardViewProps {
   isCurrentMonth: boolean;
   summary: MonthSummary;
   effectiveDays: EffectiveDayResult[];
+  loading?: boolean;
   onSelectSession: (session: SessionRecord) => void;
   onAddPastSession: (dateKey?: string) => void;
   onOpenGroupSettlement: (dateKey: string) => void;
@@ -55,6 +56,7 @@ export function HomeDashboardView({
   isCurrentMonth,
   summary,
   effectiveDays,
+  loading = false,
   onSelectSession,
   onAddPastSession,
   onOpenGroupSettlement,
@@ -168,7 +170,9 @@ export function HomeDashboardView({
         </button>
       </div>
 
-      {segments.length === 0 ? (
+      {loading ? (
+        <div className="py-8" aria-hidden="true" />
+      ) : segments.length === 0 ? (
         <div className="rounded-[12px] border border-hairline bg-panel px-4 py-8 text-center">
           <p className="text-[13px] text-pewter">この月の実戦記録はまだありません</p>
           <button

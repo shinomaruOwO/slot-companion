@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { BookOpen, Check, Loader2, Plus, Search } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
@@ -23,6 +23,7 @@ import {
 import { createHallPreset, createMachinePreset, startNewSession } from '../../db/repositories';
 import type { MachineCategory, MachinePreset, SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
 import {
   ExchangeRateSelector,
   parseMedalInputText,
@@ -103,6 +104,9 @@ export function StartSessionSheet({
   const [saveUnregisteredMachine, setSaveUnregisteredMachine] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [machineError, setMachineError] = useState<string | null>(null);
+  const machineSelectRef = useRef<HTMLSelectElement | null>(null);
+  const manualMachineInputRef = useRef<HTMLInputElement | null>(null);
 
   // シートが開いたタイミングで直近店舗・当日店舗を自動選択
   const [wasOpen, setWasOpen] = useState(false);
@@ -145,6 +149,7 @@ export function StartSessionSheet({
     setNewMachineCategory('');
     setNewMachineMemo('');
     setSaveUnregisteredMachine(false);
+    setMachineError(null);
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
@@ -351,12 +356,16 @@ export function StartSessionSheet({
   const handleStart = async () => {
     const trimmedMachine = resolvedMachineName.trim();
     if (!trimmedMachine) {
-      onNotify(
-        isManualOther ? '機種名を入力してください' : '機種を選択してください',
-        'error'
-      );
+      const msg = isManualOther ? '機種名を入力してください' : '機種を選択してください';
+      setMachineError(msg);
+      if (isManualOther) {
+        manualMachineInputRef.current?.focus();
+      } else {
+        machineSelectRef.current?.focus();
+      }
       return;
     }
+    setMachineError(null);
     setSubmitting(true);
     try {
       if (saveUnregisteredMachine && isUnregisteredMachine) {
@@ -417,8 +426,9 @@ export function StartSessionSheet({
         {/* 店舗選択 */}
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="start-hall" className="text-[13px] font-medium text-pewter">
+            <label htmlFor="start-hall" className="flex items-center text-[13px] font-medium text-pewter">
               店舗
+              <OptionalBadge />
             </label>
             <button
               type="button"
@@ -505,8 +515,9 @@ export function StartSessionSheet({
         {/* 機種選択（カテゴリー別グループ＋その他手動入力） */}
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="start-machine-select" className="text-[13px] font-medium text-pewter">
+            <label htmlFor="start-machine-select" className="flex items-center text-[13px] font-medium text-pewter">
               機種
+              <RequiredBadge />
             </label>
             <button
               type="button"
@@ -588,6 +599,7 @@ export function StartSessionSheet({
                           onClick={() => {
                             setSelectedMachineChoice(`preset:${m.id}`);
                             setSaveUnregisteredMachine(false);
+                            if (machineError) setMachineError(null);
                           }}
                           className={`inline-flex max-w-full items-center gap-1 rounded-[7px] border px-2.5 py-1.5 text-[12px] font-semibold transition-colors ${
                             active
@@ -608,16 +620,24 @@ export function StartSessionSheet({
               )}
 
               <select
+                ref={machineSelectRef}
                 id="start-machine-select"
                 value={selectedMachineChoice}
+                aria-invalid={Boolean(machineError && !isManualOther)}
+                aria-describedby={machineError ? 'start-machine-error' : undefined}
                 onChange={(e) => {
                   const val = e.target.value;
                   setSelectedMachineChoice(val);
+                  if (machineError && val && val !== 'other') setMachineError(null);
                   if (val !== 'other') {
                     setSaveUnregisteredMachine(false);
                   }
                 }}
-                className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
+                className={`mt-1.5 h-11 w-full rounded-[8px] border bg-obsidian px-3 text-[15px] text-chalk focus:outline-none ${
+                  machineError && !isManualOther
+                    ? 'border-crimson focus:border-crimson'
+                    : 'border-hairline focus:border-brass'
+                }`}
               >
                 <option value="">以下から機種を選択</option>
                 {groupedMachines.map((group) => (
@@ -638,16 +658,29 @@ export function StartSessionSheet({
                 </div>
               )}
 
+              {!isManualOther && <FieldError id="start-machine-error" message={machineError} />}
+
               {isManualOther && (
                 <div className="mt-2.5 space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
                   <input
+                    ref={manualMachineInputRef}
                     id="start-machine-manual"
                     type="text"
                     value={manualMachineName}
-                    onChange={(e) => setManualMachineName(e.target.value)}
+                    aria-invalid={Boolean(machineError)}
+                    aria-describedby={machineError ? 'start-machine-error' : undefined}
+                    onChange={(e) => {
+                      setManualMachineName(e.target.value);
+                      if (machineError && e.target.value.trim()) setMachineError(null);
+                    }}
                     placeholder="機種名を入力（例：スマスロ リコリス・リコイル）"
-                    className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                    className={`h-10 w-full rounded-[6px] border bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:outline-none ${
+                      machineError
+                        ? 'border-crimson focus:border-crimson'
+                        : 'border-hairline focus:border-brass'
+                    }`}
                   />
+                  <FieldError id="start-machine-error" message={machineError} />
 
                   {isUnregisteredMachine && (
                     <div className="space-y-2">

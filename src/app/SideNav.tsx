@@ -6,6 +6,7 @@ import type { NavRoute } from './BottomNav';
 interface SideNavProps {
   route: NavRoute;
   activeSession: SessionRecord | null;
+  settingsHasError?: boolean;
   onNavigate: (route: NavRoute) => void;
   onStartOrResume: () => void;
 }
@@ -20,6 +21,7 @@ const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: type
 export function SideNav({
   route,
   activeSession,
+  settingsHasError = false,
   onNavigate,
   onStartOrResume,
 }: SideNavProps) {
@@ -95,7 +97,15 @@ export function SideNav({
                   className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-brass"
                 />
               )}
-              <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-brass' : ''}`} />
+              <span className="relative shrink-0">
+                <Icon className={`h-[18px] w-[18px] ${active ? 'text-brass' : ''}`} />
+                {key === 'settings' && settingsHasError && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-crimson ring-2 ring-panel"
+                  />
+                )}
+              </span>
               <div className="min-w-0">
                 <div className={`text-[13px] leading-tight ${active ? 'font-bold text-chalk' : 'font-medium text-chalk/90'}`}>
                   {label}

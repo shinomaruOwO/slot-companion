@@ -116,15 +116,16 @@ export function HomeScreen({
   }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey]);
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
-  const monthSessions =
-    useLiveQuery(
-      () =>
-        db.sessions
-          .where('dateKey')
-          .between(`${monthPrefix}-01`, `${monthPrefix}-31`, true, true)
-          .toArray(),
-      [monthPrefix]
-    ) ?? [];
+  const rawMonthSessions = useLiveQuery(
+    () =>
+      db.sessions
+        .where('dateKey')
+        .between(`${monthPrefix}-01`, `${monthPrefix}-31`, true, true)
+        .toArray(),
+    [monthPrefix]
+  );
+  const monthSessionsLoading = rawMonthSessions === undefined;
+  const monthSessions = rawMonthSessions ?? [];
 
   const monthSettlements =
     useLiveQuery(
@@ -351,6 +352,9 @@ export function HomeScreen({
                   dateKey={selectedDateKey}
                   sessions={selectedDaySessions}
                   effectiveDay={selectedEffectiveDay}
+                  loading={monthSessionsLoading}
+                  onPrevDay={() => shiftSelectedDay(-1)}
+                  onNextDay={() => shiftSelectedDay(1)}
                   onSelectSession={handleSelectSession}
                   onAddPastSession={() => setManualSheetOpen(true)}
                   onOpenGroupSettlement={() => setGroupSheetOpen(true)}
@@ -364,6 +368,7 @@ export function HomeScreen({
                 isCurrentMonth={isCurrentMonth}
                 summary={summary}
                 effectiveDays={effectiveDays}
+                loading={monthSessionsLoading}
                 onSelectSession={handleSelectSession}
                 onAddPastSession={(targetDateKey) => {
                   if (targetDateKey) {
@@ -406,6 +411,9 @@ export function HomeScreen({
               dateKey={selectedDateKey}
               sessions={selectedDaySessions}
               effectiveDay={selectedEffectiveDay}
+              loading={monthSessionsLoading}
+              onPrevDay={() => shiftSelectedDay(-1)}
+              onNextDay={() => shiftSelectedDay(1)}
               onSelectSession={handleSelectSession}
               onAddPastSession={() => setManualSheetOpen(true)}
               onOpenGroupSettlement={() => setGroupSheetOpen(true)}

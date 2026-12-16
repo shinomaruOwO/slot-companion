@@ -70,7 +70,9 @@ export function AnalyticsScreen({
   const currentYear = now.getFullYear();
   const currentMonthKey = getMonthPrefix(now.getFullYear(), now.getMonth());
 
-  const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
+  const rawSessions = useLiveQuery(() => db.sessions.toArray(), []);
+  const sessionsLoading = rawSessions === undefined;
+  const allSessions = rawSessions ?? [];
   const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
   const allMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
   const allMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
@@ -467,11 +469,11 @@ export function AnalyticsScreen({
           else if (scope === 'year') shiftSelectedYear(1);
         }}
         chartModeControls={
-          <div className="grid shrink-0 grid-cols-2 rounded-[7px] border border-hairline bg-obsidian p-0.5">
+          <div className="grid shrink-0 grid-cols-2 rounded-[7px] border border-control-border bg-obsidian p-0.5">
             <button
               type="button"
               onClick={() => setChartMode('slump')}
-              className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+              className={`hit-44 h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
                 chartMode === 'slump' ? 'bg-panel text-brass shadow-xs' : 'text-pewter'
               }`}
             >
@@ -480,7 +482,7 @@ export function AnalyticsScreen({
             <button
               type="button"
               onClick={() => setChartMode('bar')}
-              className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+              className={`hit-44 h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
                 chartMode === 'bar' ? 'bg-panel text-brass shadow-xs' : 'text-pewter'
               }`}
             >
@@ -494,10 +496,10 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setCompareOverlay((v) => !v)}
-                className={`inline-flex h-6 items-center gap-1 rounded-[5px] border px-2 text-[10px] font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-7 items-center gap-1 rounded-[5px] border px-2 text-[11px] font-semibold transition-colors ${
                   compareOverlay
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter'
+                    : 'border-control-border bg-obsidian text-pewter'
                 }`}
               >
                 <GitCompareArrows className="h-3 w-3" />
@@ -508,10 +510,10 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setBarCumOverlay((v) => !v)}
-                className={`inline-flex h-6 items-center gap-1 rounded-[5px] border px-2 text-[10px] font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-7 items-center gap-1 rounded-[5px] border px-2 text-[11px] font-semibold transition-colors ${
                   barCumOverlay
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter'
+                    : 'border-control-border bg-obsidian text-pewter'
                 }`}
               >
                 <TrendingUp className="h-3 w-3" />
@@ -521,19 +523,26 @@ export function AnalyticsScreen({
           </>
         }
         chartContent={
-          <AnalyticsChartBody
-            chartMode={chartMode}
-            scope={scope}
-            profitBasis={profitBasis}
-            cumulativePoints={cumulativePoints}
-            dailyBuckets={dailyBuckets}
-            monthlyBuckets={monthlyBuckets}
-            compareOverlay={compareOverlay}
-            hasGroupAdjustment={summary.hasGroupAdjustment}
-            compareLabel={compareLabel}
-            barCumOverlay={barCumOverlay}
-            onJumpToMonth={handleJumpToMonth}
-          />
+          sessionsLoading ? (
+            <div
+              className="h-[210px] border-y border-hairline bg-obsidian lg:h-[360px]"
+              aria-hidden="true"
+            />
+          ) : (
+            <AnalyticsChartBody
+              chartMode={chartMode}
+              scope={scope}
+              profitBasis={profitBasis}
+              cumulativePoints={cumulativePoints}
+              dailyBuckets={dailyBuckets}
+              monthlyBuckets={monthlyBuckets}
+              compareOverlay={compareOverlay}
+              hasGroupAdjustment={summary.hasGroupAdjustment}
+              compareLabel={compareLabel}
+              barCumOverlay={barCumOverlay}
+              onJumpToMonth={handleJumpToMonth}
+            />
+          )
         }
       />
 
@@ -555,14 +564,14 @@ export function AnalyticsScreen({
             )}
           </h2>
           {(activeBreakdownView === 'machine' || activeBreakdownView === 'hall') && (
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <button
                 type="button"
                 onClick={() => setSortKey('profit_desc')}
-                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium ${
+                className={`hit-44 h-7 rounded-[5px] border px-2 text-[11px] font-medium ${
                   sortKey === 'profit_desc'
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter'
+                    : 'border-control-border bg-panel text-pewter'
                 }`}
               >
                 勝ち額順
@@ -570,10 +579,10 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setSortKey('profit_asc')}
-                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium ${
+                className={`hit-44 h-7 rounded-[5px] border px-2 text-[11px] font-medium ${
                   sortKey === 'profit_asc'
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter'
+                    : 'border-control-border bg-panel text-pewter'
                 }`}
               >
                 負け額順
@@ -581,10 +590,10 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setSortKey('count')}
-                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium ${
+                className={`hit-44 h-7 rounded-[5px] border px-2 text-[11px] font-medium ${
                   sortKey === 'count'
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter'
+                    : 'border-control-border bg-panel text-pewter'
                 }`}
               >
                 稼働順

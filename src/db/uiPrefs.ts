@@ -4,6 +4,7 @@ const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
 const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
 const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
 const MACHINE_INFO_SITE_KEY = STORAGE_KEYS.MACHINE_INFO_SITE;
+const SHOW_WHATS_NEW_BANNER_KEY = STORAGE_KEYS.SHOW_WHATS_NEW_BANNER;
 export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
@@ -160,4 +161,22 @@ export function buildMachineInfoUrl(
   }
   if (!trimmed) return 'https://chonborista.com/';
   return `https://chonborista.com/?s=${encodeURIComponent(trimmed)}`;
+}
+
+export function getShowWhatsNewBannerPref(): boolean {
+  try {
+    const raw = window.localStorage.getItem(SHOW_WHATS_NEW_BANNER_KEY);
+    if (raw === '0' || raw === 'false') return false;
+    return true;
+  } catch {
+    return true;
+  }
+}
+
+export function setShowWhatsNewBannerPref(enabled: boolean): void {
+  try {
+    window.localStorage.setItem(SHOW_WHATS_NEW_BANNER_KEY, enabled ? '1' : '0');
+  } catch {
+    // 無視
+  }
 }

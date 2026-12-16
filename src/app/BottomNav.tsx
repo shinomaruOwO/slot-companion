@@ -7,6 +7,7 @@ export type NavRoute = 'home' | 'analytics' | 'halls' | 'settings';
 interface BottomNavProps {
   route: NavRoute;
   activeSession: SessionRecord | null;
+  settingsHasError?: boolean;
   onNavigate: (route: NavRoute) => void;
   onStartOrResume: () => void;
 }
@@ -14,13 +15,14 @@ interface BottomNavProps {
 export function BottomNav({
   route,
   activeSession,
+  settingsHasError = false,
   onNavigate,
   onStartOrResume,
 }: BottomNavProps) {
   return (
     <nav
       aria-label="メインナビゲーション"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-hairline bg-panel/95 backdrop-blur-sm lg:hidden"
+      className="nav-surface safe-bottom fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-hairline bg-panel/95 backdrop-blur-sm lg:hidden"
     >
       <div className="flex w-full max-w-[480px] items-center gap-1 px-2 py-1.5 md:max-w-[640px]">
         <button
@@ -88,11 +90,20 @@ export function BottomNav({
           type="button"
           onClick={() => onNavigate('settings')}
           aria-current={route === 'settings' ? 'page' : undefined}
-          className={`flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
+          aria-label={settingsHasError ? '設定（同期エラーあり）' : '設定'}
+          className={`relative flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
             route === 'settings' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
           }`}
         >
-          <Settings className="h-5 w-5" />
+          <span className="relative">
+            <Settings className="h-5 w-5" />
+            {settingsHasError && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-crimson ring-2 ring-panel"
+              />
+            )}
+          </span>
           <span className="mt-0.5">設定</span>
         </button>
       </div>

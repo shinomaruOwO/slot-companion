@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Calculator, Plus } from 'lucide-react';
 import { db } from '../../db/database';
@@ -14,6 +14,7 @@ import {
 } from '../../db/repositories';
 import type { ConfirmedSettingTag, EstimatedSetting } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
 import { AmountText } from '../../components/AmountText';
 import {
   ExchangeRateSelector,
@@ -83,6 +84,10 @@ export function ManualSessionSheet({
   const [ratePer1000Text, setRatePer1000Text] = useState('50');
   const [roundUnit, setRoundUnit] = useState<500 | 100>(500);
   const [saving, setSaving] = useState(false);
+  const [dateError, setDateError] = useState<string | null>(null);
+  const [machineError, setMachineError] = useState<string | null>(null);
+  const dateInputRef = useRef<HTMLInputElement | null>(null);
+  const machineInputRef = useRef<HTMLInputElement | null>(null);
 
   const defaultHallId = useMemo(() => {
     const completed = allSessions
@@ -118,6 +123,8 @@ export function ManualSessionSheet({
     setInvestmentText('');
     setRecoveryText('');
     setConfirmedSetting(null);
+    setDateError(null);
+    setMachineError(null);
     setEstimatedSetting(null);
     setMemo('');
     setShowMedalCalc(false);
@@ -210,19 +217,27 @@ export function ManualSessionSheet({
     setInvestmentText('');
     setRecoveryText('');
     setConfirmedSetting(null);
+    setDateError(null);
+    setMachineError(null);
     setEstimatedSetting(null);
     setMemo('');
     setShowMedalCalc(false);
     setMedalsText('');
+    setDateError(null);
+    setMachineError(null);
   };
 
   const handleSubmit = async (keepOpen: boolean) => {
-    if (!dateKey) {
-      onNotify('日付を選択してください', 'error');
+    const nextDateErr = !dateKey ? '稼働日を選択してください' : null;
+    const nextMachineErr = !machineName.trim() ? '機種名を入力または候補から選択してください' : null;
+    setDateError(nextDateErr);
+    setMachineError(nextMachineErr);
+    if (nextDateErr) {
+      dateInputRef.current?.focus();
       return;
     }
-    if (!machineName.trim()) {
-      onNotify('機種名を入力してください', 'error');
+    if (nextMachineErr) {
+      machineInputRef.current?.focus();
       return;
     }
 
@@ -300,23 +315,34 @@ export function ManualSessionSheet({
       <div className="space-y-4">
         {/* 日付 */}
         <div>
-          <label htmlFor="manual-date" className="block text-[12px] text-pewter">
+          <label htmlFor="manual-date" className="flex items-center text-[13px] font-medium text-pewter">
             稼働日
+            <RequiredBadge />
           </label>
           <input
+            ref={dateInputRef}
             id="manual-date"
             type="date"
             value={dateKey}
-            onChange={(e) => setDateKey(e.target.value)}
-            className="mt-1 block h-11 w-full max-w-full min-w-0 appearance-none rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[15px] text-chalk focus:border-brass focus:outline-none"
+            aria-invalid={Boolean(dateError)}
+            aria-describedby={dateError ? 'manual-date-error' : undefined}
+            onChange={(e) => {
+              setDateKey(e.target.value);
+              if (dateError && e.target.value) setDateError(null);
+            }}
+            className={`mt-1 block h-11 w-full max-w-full min-w-0 appearance-none rounded-[8px] border bg-obsidian px-3 font-num text-[15px] text-chalk focus:outline-none ${
+              dateError ? 'border-crimson focus:border-crimson' : 'border-hairline focus:border-brass'
+            }`}
           />
+          <FieldError id="manual-date-error" message={dateError} />
         </div>
 
         {/* 店舗 */}
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="manual-hall" className="text-[12px] text-pewter">
+            <label htmlFor="manual-hall" className="flex items-center text-[13px] font-medium text-pewter">
               店舗
+              <OptionalBadge />
             </label>
             <button
               type="button"
@@ -388,8 +414,9 @@ export function ManualSessionSheet({
         {/* 機種名 */}
         <div>
           <div className="flex items-center justify-between">
-            <label htmlFor="manual-machine" className="text-[12px] text-pewter">
+            <label htmlFor="manual-machine" className="flex items-center text-[13px] font-medium text-pewter">
               機種名
+              <RequiredBadge />
             </label>
             <button
               type="button"
@@ -412,13 +439,22 @@ export function ManualSessionSheet({
           {!creatingMachine ? (
             <>
               <input
+                ref={machineInputRef}
                 id="manual-machine"
                 type="text"
                 value={machineName}
-                onChange={(e) => setMachineName(e.target.value)}
+                aria-invalid={Boolean(machineError)}
+                aria-describedby={machineError ? 'manual-machine-error' : undefined}
+                onChange={(e) => {
+                  setMachineName(e.target.value);
+                  if (machineError && e.target.value.trim()) setMachineError(null);
+                }}
                 placeholder="下の候補から選ぶか、機種名を入力"
-                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                className={`mt-1 h-11 w-full rounded-[8px] border bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:outline-none ${
+                  machineError ? 'border-crimson focus:border-crimson' : 'border-hairline focus:border-brass'
+                }`}
               />
+              <FieldError id="manual-machine-error" message={machineError} />
               {filteredSuggestions.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {filteredSuggestions.map((name) => {
@@ -427,7 +463,10 @@ export function ManualSessionSheet({
                       <button
                         key={name}
                         type="button"
-                        onClick={() => setMachineName(name)}
+                        onClick={() => {
+                          setMachineName(name);
+                          if (machineError) setMachineError(null);
+                        }}
                         className={`rounded-[6px] border px-2.5 py-1 text-[12px] ${
                           selected
                             ? 'border-brass bg-brass/15 font-medium text-brass'

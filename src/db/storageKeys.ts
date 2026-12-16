@@ -10,6 +10,7 @@ export const STORAGE_KEYS = {
   GITHUB_REPO_SYNC_CONFIG: 'slot-companion:github-repo-sync-config',
   SYNC_TOMBSTONES: 'slot-companion:sync-tombstones',
   LAST_SEEN_CHANGELOG_VERSION: 'slot-companion:last-seen-changelog-version',
+  SHOW_WHATS_NEW_BANNER: 'slot-companion:show-whats-new-banner',
   LAST_SEEN_CATALOG_ANNOUNCEMENT_ID: 'slot-companion:last-seen-catalog-announcement-id',
   MACHINE_INFO_SITE: 'slot-companion:machine-info-site',
   DIAGNOSTIC_LOGS: 'slot-companion:diagnostic-logs',

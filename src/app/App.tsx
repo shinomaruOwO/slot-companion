@@ -3,9 +3,13 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
 import { dedupePresetsAndNormalize, ensureInitialPresets } from '../db/seed';
 import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
-import { syncWithGitHubRepo } from '../db/cloudSync';
+import { loadRepoSyncConfig, syncWithGitHubRepo } from '../db/cloudSync';
 import { requestPersistentStorage } from '../db/storageHealth';
-import { applyTopInsetExtraPref, watchSystemTheme } from '../db/uiPrefs';
+import {
+  applyTopInsetExtraPref,
+  getShowWhatsNewBannerPref,
+  watchSystemTheme,
+} from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import {
   hasUnreadChangelog,
@@ -60,9 +64,26 @@ const CatalogAnnouncementSheet = lazy(() =>
 );
 
 function ScreenLoadingFallback() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 150);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!visible) {
+    return <div className="min-h-0 flex-1 bg-obsidian" aria-hidden="true" />;
+  }
+
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center bg-obsidian text-[12px] text-pewter">
-      読み込み中…
+    <div
+      className="flex min-h-0 flex-1 flex-col gap-3 bg-obsidian p-4"
+      role="status"
+      aria-label="読み込み中"
+    >
+      <div className="h-12 w-full rounded-[10px] border border-hairline bg-panel/70" />
+      <div className="h-44 w-full rounded-[10px] border border-hairline bg-panel/50" />
+      <div className="h-24 w-full rounded-[10px] border border-hairline bg-panel/40" />
     </div>
   );
 }
@@ -70,6 +91,12 @@ function ScreenLoadingFallback() {
 export function App() {
   const { todayDateKey } = useTodayDate();
   const [route, setRoute] = useState<NavRoute>('home');
+  const [visitedRoutes, setVisitedRoutes] = useState<Record<NavRoute, boolean>>({
+    home: true,
+    analytics: false,
+    halls: false,
+    settings: false,
+  });
   const [selectedDateKey, setSelectedDateKey] = useState(() => todayDateKey);
   const [homeJumpDateRequest, setHomeJumpDateRequest] = useState<{
     dateKey: string;
@@ -94,11 +121,14 @@ export function App() {
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
   const [appUpdateDismissed, setAppUpdateDismissed] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
-  const [whatsNewBannerVisible, setWhatsNewBannerVisible] = useState(() => hasUnreadChangelog());
+  const [whatsNewBannerVisible, setWhatsNewBannerVisible] = useState(
+    () => getShowWhatsNewBannerPref() && hasUnreadChangelog()
+  );
   const [changelogSheetOpen, setChangelogSheetOpen] = useState(false);
   const [catalogAnnouncements, setCatalogAnnouncements] = useState<CatalogAnnouncement[]>([]);
   const [catalogAnnouncementBannerVisible, setCatalogAnnouncementBannerVisible] = useState(false);
   const [catalogAnnouncementSheetOpen, setCatalogAnnouncementSheetOpen] = useState(false);
+  const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
     setToast({ id: Date.now(), text, tone });
@@ -117,7 +147,9 @@ export function App() {
       if (url.searchParams.has('_upd')) {
         url.searchParams.delete('_upd');
         window.history.replaceState(null, '', url.toString());
-        setWhatsNewBannerVisible(true);
+        if (getShowWhatsNewBannerPref()) {
+          setWhatsNewBannerVisible(true);
+        }
       }
     } catch {
       // 無視
@@ -133,9 +165,14 @@ export function App() {
       try {
         const res = await syncWithGitHubRepo(trigger);
         if (disposed) return;
-        if (res.ok && !res.skipped && (res.direction === 'down' || res.direction === 'both')) {
-          await dedupePresetsAndNormalize();
-          if (!disposed) notify('GitHubから最新データを同期しました');
+        if (res.ok && !res.skipped) {
+          setSyncHasError(false);
+          if (res.direction === 'down' || res.direction === 'both') {
+            await dedupePresetsAndNormalize();
+            if (!disposed) notify('GitHubから最新データを同期しました');
+          }
+        } else if (!res.ok && !res.skipped) {
+          setSyncHasError(true);
         }
       } catch {
         // バックグラウンド同期エラーはサイレント無視
@@ -245,6 +282,11 @@ export function App() {
     setStartSheetOpen(true);
   };
 
+  const activateRoute = useCallback((nextRoute: NavRoute) => {
+    setVisitedRoutes((prev) => (prev[nextRoute] ? prev : { ...prev, [nextRoute]: true }));
+    setRoute(nextRoute);
+  }, []);
+
   const handleFinishCompleted = (
     action: FinishNextAction,
     meta: { dateKey: string; hallId: string | null }
@@ -252,7 +294,7 @@ export function App() {
     setFinishSheetOpen(false);
     setActiveMinimized(false);
     setSelectedDateKey(meta.dateKey);
-    setRoute('home');
+    activateRoute('home');
 
     if (action === 'next_machine') {
       setStartInitialHallId(meta.hallId);
@@ -283,18 +325,18 @@ export function App() {
       }
     }
     clearSubRouteHash();
-    setRoute(nextRoute);
+    activateRoute(nextRoute);
   };
 
   const handleOpenAnalyticsForMonth = (monthKey: string) => {
     setAnalyticsJumpRequest({ monthKey, nonce: Date.now() });
-    setRoute('analytics');
+    activateRoute('analytics');
   };
 
   const handleJumpHomeToDate = (dateKey: string) => {
     setSelectedDateKey(dateKey);
     setHomeJumpDateRequest({ dateKey, nonce: Date.now() });
-    setRoute('home');
+    activateRoute('home');
   };
 
   const topSafeBgClass = route === 'home' || route === 'analytics' ? 'bg-panel' : 'bg-obsidian';
@@ -326,6 +368,7 @@ export function App() {
           <SideNav
             route={route}
             activeSession={activeSession}
+            settingsHasError={syncHasError}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
           />
@@ -350,7 +393,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setAppUpdateDismissed(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
                   aria-label="閉じる"
                 >
                   ✕
@@ -376,7 +419,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleDismissWhatsNew}
-                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
                   aria-label="閉じる"
                 >
                   ✕
@@ -408,7 +451,7 @@ export function App() {
                   <button
                     type="button"
                     onClick={handleDismissCatalogAnnouncement}
-                    className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                    className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
                     aria-label="閉じる"
                   >
                     ✕
@@ -427,7 +470,7 @@ export function App() {
               <div className="flex shrink-0 items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setRoute('settings')}
+                  onClick={() => activateRoute('settings')}
                   className="rounded-[5px] bg-brass px-2 py-0.5 font-bold text-on-brass"
                 >
                   保存する
@@ -435,7 +478,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setReminderDismissed(true)}
-                  className="flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
                   aria-label="閉じる"
                 >
                   ✕
@@ -445,7 +488,11 @@ export function App() {
           )}
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            {route === 'home' && (
+            <div
+              className={
+                route === 'home' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'
+              }
+            >
               <HomeScreen
                 selectedDateKey={selectedDateKey}
                 onSelectDateKey={setSelectedDateKey}
@@ -455,30 +502,59 @@ export function App() {
                 onOpenAnalyticsForMonth={handleOpenAnalyticsForMonth}
                 onNotify={notify}
               />
+            </div>
+
+            {visitedRoutes.analytics && (
+              <div
+                className={
+                  route === 'analytics' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'
+                }
+              >
+                <Suspense fallback={<ScreenLoadingFallback />}>
+                  <AnalyticsScreen
+                    onNotify={notify}
+                    jumpToMonthRequest={analyticsJumpRequest}
+                    resetToYearNonce={analyticsResetToYearNonce}
+                    onJumpToDate={handleJumpHomeToDate}
+                  />
+                </Suspense>
+              </div>
             )}
-            <Suspense fallback={<ScreenLoadingFallback />}>
-              {route === 'analytics' && (
-                <AnalyticsScreen
-                  onNotify={notify}
-                  jumpToMonthRequest={analyticsJumpRequest}
-                  resetToYearNonce={analyticsResetToYearNonce}
-                  onJumpToDate={handleJumpHomeToDate}
-                />
-              )}
-              {route === 'halls' && <MyListScreen onNotify={notify} />}
-              {route === 'settings' && (
-                <SettingsScreen
-                  onNotify={notify}
-                  hasUnreadChangelog={whatsNewBannerVisible}
-                  onChangelogSeen={() => setWhatsNewBannerVisible(false)}
-                />
-              )}
-            </Suspense>
+
+            {visitedRoutes.halls && (
+              <div
+                className={
+                  route === 'halls' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'
+                }
+              >
+                <Suspense fallback={<ScreenLoadingFallback />}>
+                  <MyListScreen onNotify={notify} />
+                </Suspense>
+              </div>
+            )}
+
+            {visitedRoutes.settings && (
+              <div
+                className={
+                  route === 'settings' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'
+                }
+              >
+                <Suspense fallback={<ScreenLoadingFallback />}>
+                  <SettingsScreen
+                    onNotify={notify}
+                    hasUnreadChangelog={whatsNewBannerVisible}
+                    onChangelogSeen={() => setWhatsNewBannerVisible(false)}
+                    onSyncErrorChange={setSyncHasError}
+                  />
+                </Suspense>
+              </div>
+            )}
           </div>
 
           <BottomNav
             route={route}
             activeSession={activeSession}
+            settingsHasError={syncHasError}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
           />
@@ -534,7 +610,7 @@ export function App() {
             open={catalogAnnouncementSheetOpen}
             announcements={catalogAnnouncements}
             onClose={() => setCatalogAnnouncementSheetOpen(false)}
-            onOpenMyList={() => setRoute('halls')}
+            onOpenMyList={() => activateRoute('halls')}
           />
         </Suspense>
       )}

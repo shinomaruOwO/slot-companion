@@ -5,6 +5,7 @@
   --color-panel: #1D2025;
   --color-panel-raised: #242830;
   --color-hairline: #2B3038;
+  --color-control-border: #687180;
   --color-chalk: #ECEEF0;
   --color-pewter: #8D96A3;
   --color-brass: #DFA94B;
@@ -37,6 +38,7 @@
   --color-panel: #FFFFFF;
   --color-panel-raised: #ECEFF4;
   --color-hairline: #DCE1E8;
+  --color-control-border: #818A98;
   --color-chalk: #151921;
   --color-pewter: #5A6372;
   --color-brass: #B45000;
@@ -76,6 +78,11 @@
   select,
   textarea {
     touch-action: manipulation;
+  }
+
+  /* WCAG 2.2 AA (1.4.11): 入力コントロールの枠線を装飾区切り線(hairline)より視認性の高い3:1以上へ底上げ */
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea).border-hairline {
+    border-color: var(--color-control-border);
   }
 
   /* WCAG 2.2 AA (2.4.7 / 2.4.11): キーボード操作時のフォーカス可視化を全コントロールで保証 */
@@ -338,4 +345,43 @@
   .slide-in-left {
     animation: none;
   }
+}
+
+/* iOS「透明度を下げる」設定への追従（操作層の可読性を確保） */
+@media (prefers-reduced-transparency: reduce) {
+  nav.nav-surface {
+    background-color: var(--color-panel);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* OS「コントラストを上げる」設定への追従 */
+@media (prefers-contrast: more) {
+  :root {
+    --color-hairline: #565F6D;
+    --color-control-border: #8D96A3;
+    --color-pewter: #B5BDC9;
+  }
+  :root[data-theme='light'] {
+    --color-hairline: #7A8494;
+    --color-control-border: #4A5362;
+    --color-pewter: #37404E;
+  }
+}
+
+/* 見た目のコンパクトさを保ちつつ、タップ判定領域を最低44x44pxに拡張するヘルパー */
+.hit-44 {
+  position: relative;
+}
+.hit-44::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  height: 100%;
 }

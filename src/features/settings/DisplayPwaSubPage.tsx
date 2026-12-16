@@ -14,12 +14,11 @@ import {
 } from '../../db/storageHealth';
 import {
   DEFAULT_STANDALONE_TOP_EXTRA_PX,
-  getThemePref,
+  getShowWhatsNewBannerPref,
   getTopInsetExtraPref,
   isStandalonePwa,
-  setThemePref,
+  setShowWhatsNewBannerPref,
   setTopInsetExtraPref,
-  type ThemePref,
   type TopInsetExtraOption,
 } from '../../db/uiPrefs';
 import { updateAndReloadApp } from '../../pwa/updater';
@@ -39,7 +38,7 @@ export function DisplayPwaSubPage({
   const [topInsetPref, setTopInsetPref] = useState<TopInsetExtraOption>(() =>
     getTopInsetExtraPref()
   );
-  const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
+  const [showWhatsNewBanner, setShowWhatsNewBanner] = useState(() => getShowWhatsNewBannerPref());
   const [updatingApp, setUpdatingApp] = useState(false);
   const [storageHealth, setStorageHealth] = useState<StorageHealth | null>(null);
   const [diagnosticCount, setDiagnosticCount] = useState(() => loadDiagnostics().length);
@@ -94,15 +93,13 @@ export function DisplayPwaSubPage({
     );
   };
 
-  const handleThemeChange = (pref: ThemePref) => {
-    setThemePrefState(pref);
-    setThemePref(pref);
+  const handleToggleWhatsNewBanner = (enabled: boolean) => {
+    setShowWhatsNewBanner(enabled);
+    setShowWhatsNewBannerPref(enabled);
     onNotify(
-      pref === 'system'
-        ? '外観テーマを「端末に合わせる」にしました'
-        : pref === 'dark'
-          ? '外観テーマを「ダーク」にしました'
-          : '外観テーマを「ライト」にしました'
+      enabled
+        ? 'アップデート初回のお知らせバナーをONにしました'
+        : 'アップデート初回のお知らせバナーをOFFにしました'
     );
   };
 
@@ -141,7 +138,7 @@ export function DisplayPwaSubPage({
             <div className="flex items-center justify-between gap-3 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5">
               <div className="min-w-0">
                 <div className="text-[13px] font-semibold text-chalk">アプリを最新版へ更新</div>
-                <p className="mt-0.5 text-[10.5px] leading-snug text-pewter">
+                <p className="mt-0.5 text-[12px] leading-relaxed text-pewter">
                   ホームに追加し直さずに最新版を取得（データは消えません）
                 </p>
               </div>
@@ -149,7 +146,7 @@ export function DisplayPwaSubPage({
                 type="button"
                 disabled={updatingApp}
                 onClick={() => void handleUpdateApp()}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[7px] bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[7px] bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${updatingApp ? 'animate-spin' : ''}`} />
                 <span>{updatingApp ? '更新中' : '更新'}</span>
@@ -173,7 +170,7 @@ export function DisplayPwaSubPage({
                         {LATEST_CHANGELOG.version}
                       </span>
                     </div>
-                    <p className="mt-0.5 truncate text-[10.5px] text-pewter">
+                    <p className="mt-0.5 truncate text-[12px] text-pewter">
                       {LATEST_CHANGELOG.title}
                     </p>
                   </div>
@@ -183,7 +180,7 @@ export function DisplayPwaSubPage({
             )}
 
             {!isStandalone && (
-              <p className="text-[11px] leading-relaxed text-pewter">
+              <p className="text-[12px] leading-relaxed text-pewter">
                 Safariの共有ボタンから「ホーム画面に追加」すると、全画面アプリとしてオフライン動作します。
               </p>
             )}
@@ -192,37 +189,40 @@ export function DisplayPwaSubPage({
           <section className="space-y-3.5 rounded-[10px] border border-hairline bg-panel p-4">
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] font-medium text-chalk">外観テーマ</span>
-                <span className="text-[11px] font-medium text-brass">
-                  {themePref === 'system'
-                    ? '端末に合わせる'
-                    : themePref === 'dark'
-                      ? 'ダーク固定'
-                      : 'ライト固定'}
+                <span className="text-[13px] font-medium text-chalk">
+                  アップデート初回のお知らせバナー
+                </span>
+                <span className="text-[12px] font-medium text-brass">
+                  {showWhatsNewBanner ? '表示する' : '表示しない'}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
-                {(
-                  [
-                    ['system', '端末に合わせる'],
-                    ['dark', 'ダーク'],
-                    ['light', 'ライト'],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => handleThemeChange(val)}
-                    className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
-                      themePref === val
-                        ? 'bg-brass text-on-brass'
-                        : 'text-pewter active:text-chalk'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className="grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+                <button
+                  type="button"
+                  onClick={() => handleToggleWhatsNewBanner(true)}
+                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    showWhatsNewBanner
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  表示する（初回のみ）
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleToggleWhatsNewBanner(false)}
+                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    !showWhatsNewBanner
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  表示しない
+                </button>
               </div>
+              <p className="text-[12px] leading-relaxed text-pewter">
+                新バージョンに更新された直後の1回だけ、上部にパッチノート案内を表示します。
+              </p>
             </div>
 
             <div className="space-y-1.5 border-t border-hairline pt-3">
