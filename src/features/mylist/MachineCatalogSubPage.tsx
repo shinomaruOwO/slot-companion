@@ -21,7 +21,6 @@ import type { MachinePreset } from '../../db/types';
 import {
   CATALOG_COIN_PRICE_OPTIONS,
   CATALOG_FIRST_HIT_OPTIONS,
-  CATALOG_QUERY_EXAMPLES,
   CATALOG_SORT_OPTIONS,
   extractCatalogSpecMetrics,
   filterAndSortCatalogMachines,
@@ -404,7 +403,7 @@ export function MachineCatalogSubPage({
               type="text"
               value={catalogQuery}
               onChange={(e) => setCatalogQuery(e.target.value)}
-              placeholder="機種名・メーカー・条件（例：単価>=3.8、初当り<=250）"
+              placeholder="機種名・略称・メーカーで検索（例：サミー、リコリコ）"
               className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-9 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
             />
             {catalogQuery && (
@@ -616,40 +615,19 @@ export function MachineCatalogSubPage({
                 </div>
               </div>
 
-              {/* クエリ検索ショートカット＆リセット */}
-              <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-hairline/70 pt-2">
-                <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10.5px] text-pewter">クエリ例:</span>
-                  {CATALOG_QUERY_EXAMPLES.map((ex) => (
-                    <button
-                      key={ex.query}
-                      type="button"
-                      onClick={() =>
-                        setCatalogQuery((prev) =>
-                          prev.includes(ex.query)
-                            ? prev
-                            : prev.trim()
-                              ? `${prev.trim()} ${ex.query}`
-                              : ex.query
-                        )
-                      }
-                      className="rounded-[5px] border border-hairline bg-panel px-1.5 py-0.5 font-num text-[10.5px] text-chalk/90 active:border-brass active:text-brass"
-                    >
-                      {ex.label}
-                    </button>
-                  ))}
-                </div>
-                {hasAnyFilter && (
+              {/* リセット */}
+              {hasAnyFilter && (
+                <div className="flex justify-end border-t border-hairline/70 pt-2">
                   <button
                     type="button"
                     onClick={resetAllFilters}
                     className="inline-flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11px] font-semibold text-pewter active:text-chalk"
                   >
                     <RotateCcw className="h-3 w-3" />
-                    リセット
+                    条件をリセット
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>

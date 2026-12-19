@@ -802,8 +802,8 @@ export function StartSessionSheet({
                     onChange={(e) => setMachineQuery(e.target.value)}
                     placeholder={
                       machineTab === 'favorites'
-                        ? 'お気に入り内を検索（機種名・単価>=3.8 等）'
-                        : '全機種から検索（機種名・メーカー・単価>=3.8）'
+                        ? 'お気に入り内を検索（機種名・メーカー）'
+                        : '全機種から検索（機種名・メーカー）'
                     }
                     className="h-10 w-full rounded-[6px] border border-hairline bg-panel pr-8 pl-8 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
                   />

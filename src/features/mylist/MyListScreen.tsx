@@ -35,7 +35,6 @@ import {
   type CatalogSyncPlan,
 } from '../../db/presetCatalog';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
-import { SubPageHeader } from '../../components/SubPageHeader';
 import { MachineRankingView } from './MachineRankingView';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
@@ -43,8 +42,8 @@ import { MachineCatalogSubPage } from './MachineCatalogSubPage';
 import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSubPage';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 
-type MyListTab = 'halls' | 'machines' | 'members';
-const MYLIST_SUB_PAGES = ['ranking', 'catalog', 'machine-edit'] as const;
+type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
+const MYLIST_SUB_PAGES = ['catalog', 'machine-edit'] as const;
 
 interface MyListScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -289,22 +288,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     await reorderPresets(entity, next);
   };
 
-  // サブ画面1：マイランキング（TOP5）
-  if (subPage === 'ranking') {
-    return (
-      <div className="flex min-h-0 flex-1 flex-col">
-        <SubPageHeader
-          title="マイランキング"
-          subtitle="年代別 TOP5（スロット・パチンコ）"
-          onBack={closeSubPage}
-          maxWidthClass="max-w-[1040px]"
-        />
-        <MachineRankingView onNotify={onNotify} />
-      </div>
-    );
-  }
-
-  // サブ画面2：共有機種カタログ
+  // サブ画面1：機種一覧（旧：共有機種カタログ）
   if (subPage === 'catalog') {
     return (
       <MachineCatalogSubPage
@@ -341,18 +325,6 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setReorderMode(false);
-                openSubPage('ranking');
-              }}
-              title="年代別 TOP5 ランキング"
-              className="flex h-10 items-center gap-1 rounded-[8px] border border-brass/40 bg-brass/10 px-2.5 text-[12px] font-semibold text-brass transition-colors active:bg-brass/20"
-            >
-              <Trophy className="h-3.5 w-3.5" />
-              <span>TOP5</span>
-            </button>
             {((tab === 'halls' && halls.length > 1) ||
               (tab === 'machines' && filteredMachines.length > 1) ||
               (tab === 'members' && members.length > 1)) && (
@@ -369,39 +341,41 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 <span>{reorderMode ? '完了' : '並替'}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={
-                tab === 'halls'
-                  ? openCreateHall
-                  : tab === 'machines'
-                    ? openCreateMachine
-                    : openCreateMember
-              }
-              className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-            >
-              <Plus className="h-4 w-4" />
-              {tab === 'halls' ? '店舗' : tab === 'machines' ? '機種' : 'メンバー'}
-            </button>
+            {tab !== 'ranking' && (
+              <button
+                type="button"
+                onClick={
+                  tab === 'halls'
+                    ? openCreateHall
+                    : tab === 'machines'
+                      ? openCreateMachine
+                      : openCreateMember
+                }
+                className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
+              >
+                <Plus className="h-4 w-4" />
+                {tab === 'halls' ? '店舗' : tab === 'machines' ? '機種' : 'メンバー'}
+              </button>
+            )}
           </div>
         </div>
 
         <div className="border-t border-hairline">
-          <div className="mx-auto grid w-full max-w-[1040px] grid-cols-3 lg:px-6">
+          <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
             <button
               type="button"
               onClick={() => {
                 setTab('halls');
                 setReorderMode(false);
               }}
-              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
                 tab === 'halls'
                   ? 'border-b-2 border-brass text-chalk'
                   : 'text-pewter active:text-chalk'
               }`}
             >
               <span>店舗</span>
-              <span className="font-num text-[12px] text-pewter">{halls.length}</span>
+              <span className="font-num text-[11px] text-pewter">{halls.length}</span>
             </button>
             <button
               type="button"
@@ -409,14 +383,14 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 setTab('machines');
                 setReorderMode(false);
               }}
-              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
                 tab === 'machines'
                   ? 'border-b-2 border-brass text-chalk'
                   : 'text-pewter active:text-chalk'
               }`}
             >
-              <span>お気に入り機種</span>
-              <span className="font-num text-[12px] text-pewter">{myListMachines.length}</span>
+              <span>お気に入り</span>
+              <span className="font-num text-[11px] text-pewter">{myListMachines.length}</span>
             </button>
             <button
               type="button"
@@ -424,19 +398,37 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 setTab('members');
                 setReorderMode(false);
               }}
-              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
                 tab === 'members'
                   ? 'border-b-2 border-brass text-chalk'
                   : 'text-pewter active:text-chalk'
               }`}
             >
               <span>メンバー</span>
-              <span className="font-num text-[12px] text-pewter">{members.length}</span>
+              <span className="font-num text-[11px] text-pewter">{members.length}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('ranking');
+                setReorderMode(false);
+              }}
+              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+                tab === 'ranking'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <Trophy className="h-3.5 w-3.5 shrink-0 text-brass" />
+              <span className="truncate">ランキング</span>
             </button>
           </div>
         </div>
       </header>
 
+      {tab === 'ranking' ? (
+        <MachineRankingView onNotify={onNotify} />
+      ) : (
       <div className="flex-1 overflow-y-auto pb-28 lg:pb-8">
         <div className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-5">
           {tab === 'halls' ? (
@@ -862,6 +854,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
           )}
         </div>
       </div>
+      )}
 
       <HallFormSheet
         open={hallSheetOpen}
