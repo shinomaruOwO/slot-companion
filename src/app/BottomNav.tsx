@@ -1,6 +1,7 @@
 import { BarChart3, Bookmark, CalendarDays, Play, Settings } from 'lucide-react';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
+import { useDesignPref } from '../hooks/useDesignPref';
 
 export type NavRoute = 'home' | 'analytics' | 'halls' | 'settings';
 
@@ -19,6 +20,10 @@ export function BottomNav({
   onNavigate,
   onStartOrResume,
 }: BottomNavProps) {
+  const isRefined = useDesignPref() === 'refined';
+  const activeTabClass = isRefined ? 'font-semibold text-chalk' : 'font-semibold text-brass';
+  const inactiveTabClass = 'text-pewter active:text-chalk';
+
   return (
     <nav
       aria-label="メインナビゲーション"
@@ -30,7 +35,7 @@ export function BottomNav({
           onClick={() => onNavigate('home')}
           aria-current={route === 'home' ? 'page' : undefined}
           className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
-            route === 'home' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
+            route === 'home' ? activeTabClass : inactiveTabClass
           }`}
         >
           <CalendarDays className="h-5 w-5" />
@@ -42,7 +47,7 @@ export function BottomNav({
           onClick={() => onNavigate('analytics')}
           aria-current={route === 'analytics' ? 'page' : undefined}
           className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
-            route === 'analytics' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
+            route === 'analytics' ? activeTabClass : inactiveTabClass
           }`}
         >
           <BarChart3 className="h-5 w-5" />
@@ -79,7 +84,7 @@ export function BottomNav({
           onClick={() => onNavigate('halls')}
           aria-current={route === 'halls' ? 'page' : undefined}
           className={`flex h-11 w-13 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
-            route === 'halls' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
+            route === 'halls' ? activeTabClass : inactiveTabClass
           }`}
         >
           <Bookmark className="h-5 w-5" />
@@ -92,7 +97,7 @@ export function BottomNav({
           aria-current={route === 'settings' ? 'page' : undefined}
           aria-label={settingsHasError ? '設定（同期エラーあり）' : '設定'}
           className={`relative flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
-            route === 'settings' ? 'font-semibold text-brass' : 'text-pewter active:text-chalk'
+            route === 'settings' ? activeTabClass : inactiveTabClass
           }`}
         >
           <span className="relative">

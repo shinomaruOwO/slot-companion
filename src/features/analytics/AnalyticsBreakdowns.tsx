@@ -3,6 +3,7 @@ import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import {
   getSessionPersonalProfit,
@@ -275,6 +276,7 @@ export function BreakdownList({
   favoriteKeys?: ReadonlySet<string>;
   onSelectItem?: (item: BreakdownItem) => void;
 }) {
+  const isRefined = useDesignPref() === 'refined';
   const visible = showZeroRows ? items : items.filter((i) => i.count > 0);
   const hasData = items.some((i) => i.count > 0);
 
@@ -303,10 +305,16 @@ export function BreakdownList({
           const barPct = item.count > 0 ? Math.min(100, (Math.abs(item.profit) / maxAbs) * 100) : 0;
           const barColor =
             item.profit > 0 ? 'bg-jade' : item.profit < 0 ? 'bg-crimson' : 'bg-pewter/50';
+          const inlineBarBg =
+            item.profit > 0
+              ? 'bg-jade/10'
+              : item.profit < 0
+                ? 'bg-crimson/10'
+                : 'bg-pewter/8';
           const isFavorite = favoriteKeys ? favoriteKeys.has(item.key) : false;
 
           const mobileInner = (
-            <div className="lg:hidden">
+            <div className="relative lg:hidden">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 text-[14px] font-medium leading-snug text-chalk">
@@ -336,7 +344,7 @@ export function BreakdownList({
                 </div>
               </div>
 
-              {item.count > 0 && (
+              {!isRefined && item.count > 0 && (
                 <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-panel">
                   <div
                     className={`h-full rounded-full ${barColor}`}
@@ -382,18 +390,28 @@ export function BreakdownList({
           );
 
           return (
-            <li key={item.key} className={item.count === 0 ? 'opacity-45' : ''}>
+            <li
+              key={item.key}
+              className={`relative overflow-hidden ${item.count === 0 ? 'opacity-45' : ''}`}
+            >
+              {isRefined && item.count > 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] lg:hidden ${inlineBarBg}`}
+                  style={{ width: `${Math.max(4, barPct)}%` }}
+                />
+              )}
               {onSelectItem && item.count > 0 ? (
                 <button
                   type="button"
                   onClick={() => onSelectItem(item)}
-                  className="block w-full px-4 py-3 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
+                  className="relative block w-full px-4 py-3 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
                 >
                   {mobileInner}
                   {desktopInner}
                 </button>
               ) : (
-                <div className="px-4 py-3 lg:px-5 lg:py-3">
+                <div className="relative px-4 py-3 lg:px-5 lg:py-3">
                   {mobileInner}
                   {desktopInner}
                 </div>

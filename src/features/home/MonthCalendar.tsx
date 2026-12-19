@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatCompactCalendarYen, toDateKey } from '../session/calculations';
 import type { DaySettingBadge } from '../session/settingTags';
 
@@ -24,6 +25,8 @@ export function MonthCalendar({
   dailyTotals,
   onSelectDate,
 }: MonthCalendarProps) {
+  const isRefined = useDesignPref() === 'refined';
+
   const cells = useMemo(() => {
     const firstDay = new Date(year, monthIndex, 1);
     const startWeekday = firstDay.getDay();
@@ -64,10 +67,16 @@ export function MonthCalendar({
       </div>
 
       {/* 日付グリッド */}
-      <div className="grid grid-cols-7 gap-[3px] lg:gap-1.5">
+      <div className={isRefined ? 'grid grid-cols-7 gap-y-0' : 'grid grid-cols-7 gap-[3px] lg:gap-1.5'}>
         {cells.map((cell, idx) => {
+          const isNewWeek = idx >= 7;
           if (!cell) {
-            return <div key={`empty-${idx}`} className="h-[52px] lg:h-[88px]" />;
+            return (
+              <div
+                key={`empty-${idx}`}
+                className={`h-[52px] lg:h-[88px] ${isRefined && isNewWeek ? 'border-t border-hairline' : ''}`}
+              />
+            );
           }
 
           const stat = dailyTotals.get(cell.dateKey);
@@ -83,6 +92,20 @@ export function MonthCalendar({
                   ? 'text-crimson'
                   : 'text-pewter';
 
+          const cellBoxClass = isRefined
+            ? `${isNewWeek ? 'border-t border-hairline' : ''} ${
+                isSelected
+                  ? 'bg-panel-raised'
+                  : 'bg-transparent hover:bg-panel/60 active:bg-panel'
+              }`
+            : `rounded-[6px] border lg:rounded-[8px] ${
+                isSelected
+                  ? 'border-brass bg-brass/12'
+                  : stat
+                    ? 'border-hairline/70 bg-panel hover:bg-panel-raised active:bg-panel-raised'
+                    : 'border-transparent bg-obsidian hover:border-hairline/60 hover:bg-panel/60 active:bg-panel'
+              }`;
+
           return (
             <button
               key={cell.dateKey}
@@ -93,19 +116,15 @@ export function MonthCalendar({
               aria-label={`${cell.dateKey}${isToday ? ' 今日' : ''}${
                 stat ? ` 収支 ${formatCompactCalendarYen(stat.profit)}` : ' 稼働なし'
               }`}
-              className={`relative flex h-[52px] flex-col items-center justify-between rounded-[6px] border px-0.5 py-1.5 transition-colors lg:h-[88px] lg:rounded-[8px] lg:px-2 lg:py-2.5 ${
-                isSelected
-                  ? 'border-brass bg-brass/12'
-                  : stat
-                    ? 'border-hairline/70 bg-panel hover:bg-panel-raised active:bg-panel-raised'
-                    : 'border-transparent bg-obsidian hover:border-hairline/60 hover:bg-panel/60 active:bg-panel'
-              }`}
+              className={`relative flex h-[52px] flex-col items-center justify-between px-0.5 py-1.5 transition-colors lg:h-[88px] lg:px-2 lg:py-2.5 ${cellBoxClass}`}
             >
               <div className="flex items-center gap-1">
                 <span
                   className={`font-num text-[13px] leading-none lg:text-[14.5px] ${
                     isSelected
-                      ? 'font-bold text-brass'
+                      ? isRefined
+                        ? 'font-bold text-chalk'
+                        : 'font-bold text-brass'
                       : isToday
                         ? 'font-bold text-chalk'
                         : 'font-medium text-pewter'

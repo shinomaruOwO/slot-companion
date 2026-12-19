@@ -112,7 +112,7 @@ export function HomeDashboardView({
       >
         <span
           aria-hidden="true"
-          className={`absolute inset-y-0 left-0 w-[4px] ${accent}`}
+          className={`session-accent-bar absolute inset-y-0 left-0 w-[4px] ${accent}`}
         />
 
         <div className="min-w-0 flex-1">

@@ -4,6 +4,7 @@
 export const STORAGE_KEYS = {
   TOP_INSET_EXTRA: 'slot-companion:top-inset-extra',
   THEME_PREF: 'slot-companion:theme-pref',
+  DESIGN_PREF: 'slot-companion:design-pref',
   HOME_VIEW_MODE: 'slot-companion:home-view-mode',
   LAST_BACKUP_AT: 'slot-companion:last-backup-at',
   BACKUP_REMINDER_DAYS: 'slot-companion:backup-reminder-days',

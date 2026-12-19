@@ -2,6 +2,8 @@ import { STORAGE_KEYS } from './storageKeys';
 
 const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
 const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
+const DESIGN_PREF_KEY = STORAGE_KEYS.DESIGN_PREF;
+const DESIGN_CHANGE_EVENT = 'slot-companion:design-change';
 const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
 const MACHINE_INFO_SITE_KEY = STORAGE_KEYS.MACHINE_INFO_SITE;
 const SHOW_WHATS_NEW_BANNER_KEY = STORAGE_KEYS.SHOW_WHATS_NEW_BANNER;
@@ -9,6 +11,7 @@ export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
+export type DesignPref = 'classic' | 'refined';
 export type HomeViewMode = 'calendar' | 'board';
 export type MachineInfoSite = 'chonborista' | 'google';
 
@@ -70,14 +73,67 @@ export function resolveTheme(pref: ThemePref = getThemePref()): 'dark' | 'light'
   return 'dark';
 }
 
+export function getDesignPref(): DesignPref {
+  try {
+    const raw = window.localStorage.getItem(DESIGN_PREF_KEY);
+    if (raw === 'refined' || raw === 'classic') return raw;
+    return 'classic';
+  } catch {
+    return 'classic';
+  }
+}
+
+function updateThemeColorMeta(resolvedTheme: 'dark' | 'light', design: DesignPref): void {
+  if (typeof document === 'undefined') return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  if (design === 'refined') {
+    meta.setAttribute('content', resolvedTheme === 'light' ? '#F3F5F8' : '#131518');
+  } else {
+    meta.setAttribute('content', resolvedTheme === 'light' ? '#F4F6F9' : '#141619');
+  }
+}
+
+export function applyDesignPref(pref: DesignPref = getDesignPref()): DesignPref {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.design = pref;
+    updateThemeColorMeta(resolveTheme(), pref);
+  }
+  return pref;
+}
+
+export function setDesignPref(pref: DesignPref): DesignPref {
+  try {
+    window.localStorage.setItem(DESIGN_PREF_KEY, pref);
+  } catch {
+    // 無視
+  }
+  const applied = applyDesignPref(pref);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<DesignPref>(DESIGN_CHANGE_EVENT, { detail: applied }));
+  }
+  return applied;
+}
+
+export function subscribeDesignPref(listener: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onDesignChange = () => listener();
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === DESIGN_PREF_KEY) listener();
+  };
+  window.addEventListener(DESIGN_CHANGE_EVENT, onDesignChange);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(DESIGN_CHANGE_EVENT, onDesignChange);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
 export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'light' {
   const resolved = resolveTheme(pref);
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = resolved;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', resolved === 'light' ? '#F4F6F9' : '#141619');
-    }
+    updateThemeColorMeta(resolved, getDesignPref());
   }
   return resolved;
 }

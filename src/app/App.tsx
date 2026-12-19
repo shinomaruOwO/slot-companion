@@ -6,6 +6,7 @@ import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
 import { loadRepoSyncConfig, syncWithGitHubRepo } from '../db/cloudSync';
 import { requestPersistentStorage } from '../db/storageHealth';
 import {
+  applyDesignPref,
   applyTopInsetExtraPref,
   getShowWhatsNewBannerPref,
   watchSystemTheme,
@@ -138,6 +139,7 @@ export function App() {
 
   useEffect(() => {
     applyTopInsetExtraPref();
+    applyDesignPref();
     void requestPersistentStorage();
     const stopThemeWatcher = watchSystemTheme();
 

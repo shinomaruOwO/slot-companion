@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AmountText } from '../../components/AmountText';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { formatYen } from '../session/calculations';
 import type { AnalyticsScope, AnalyticsSummary, ProfitBasis } from './analytics';
@@ -31,6 +32,7 @@ export function AnalyticsSummaryCard({
   chartExtraControls,
   chartContent,
 }: AnalyticsSummaryCardProps) {
+  const isRefined = useDesignPref() === 'refined';
   const canSwipePeriod = scope === 'month' || scope === 'year';
 
   const summarySwipe = useHorizontalSwipe({
@@ -112,9 +114,11 @@ export function AnalyticsSummaryCard({
               className={`mt-0.5 font-num text-[14px] font-semibold lg:text-[16px] ${
                 summary.returnRate === null
                   ? 'text-pewter'
-                  : summary.returnRate >= 100
-                    ? 'text-jade'
-                    : 'text-crimson'
+                  : isRefined
+                    ? 'text-chalk'
+                    : summary.returnRate >= 100
+                      ? 'text-jade'
+                      : 'text-crimson'
               }`}
             >
               {summary.returnRate === null ? '—' : `${summary.returnRate.toFixed(1)}%`}

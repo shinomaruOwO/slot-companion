@@ -197,7 +197,7 @@ export function DaySessionList({
                 >
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] ${barClass}`}
+                    className={`session-accent-bar absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] ${barClass}`}
                   />
 
                   <div className="min-w-0 flex-1 pl-1">
