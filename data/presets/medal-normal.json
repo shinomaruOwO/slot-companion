@@ -50,15 +50,6 @@
         "rarity": "strong",
         "showPerGame": true,
         "referenceText": "合算 設1 1/399.6〜設6 1/312.1（BBは1/266.4〜1/238.3）【数え方】REG・異色ボーナス当選ごとに+1（総G数入力で出現率算出）"
-      },
-      {
-        "id": "konosubaa-trophy",
-        "label": "トロフィー・虹スタンプ",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "高設定ほど出現（虹スタンプは設6濃厚）【数え方】BIG終了時のトロフィー・スタンプ確認ごとに+1"
       }
     ]
   },

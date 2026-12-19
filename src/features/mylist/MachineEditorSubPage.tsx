@@ -19,6 +19,7 @@ import { createId } from '../../db/database';
 import {
   createMachinePreset,
   deleteMachinePreset,
+  setMachineFavorite,
   updateMachinePreset,
 } from '../../db/repositories';
 import type {
@@ -110,9 +111,7 @@ export function MachineEditorSubPage({
 }: MachineEditorSubPageProps) {
   const editingMachine = draft.editingMachine;
   const isExistingMachine = editingMachine !== null;
-  const [activeTab, setActiveTab] = useState<'detail' | 'edit'>(() =>
-    isExistingMachine && !draft.initialExpandedDefId ? 'detail' : 'edit'
-  );
+  const [activeTab, setActiveTab] = useState<'edit' | 'detail'>('edit');
   const [machineName, setMachineName] = useState(draft.name);
   const [machineCategory, setMachineCategory] = useState<MachineCategory | ''>(
     draft.category ? normalizeMachineCategory(draft.category) : ''
@@ -131,6 +130,7 @@ export function MachineEditorSubPage({
     () => new Set(draft.counterDefs.filter((d) => Boolean(d.rarity)).map((d) => d.id))
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmUnfavorite, setConfirmUnfavorite] = useState(false);
 
   const [catalogEntry, setCatalogEntry] = useState<CatalogMachineEntry | undefined>(() =>
     resolveCatalogEntry(draft.name, draft.catalogId ?? editingMachine?.catalogId)
@@ -161,10 +161,10 @@ export function MachineEditorSubPage({
   const swipe = useHorizontalSwipe({
     enabled: isExistingMachine,
     onSwipeLeft: () => {
-      if (activeTab === 'detail') setActiveTab('edit');
+      if (activeTab === 'edit') setActiveTab('detail');
     },
     onSwipeRight: () => {
-      if (activeTab === 'edit') setActiveTab('detail');
+      if (activeTab === 'detail') setActiveTab('edit');
     },
   });
 
@@ -299,6 +299,13 @@ export function MachineEditorSubPage({
     }
   };
 
+  const handleUnfavorite = async () => {
+    if (!editingMachine) return;
+    await setMachineFavorite(editingMachine.id, false);
+    onNotify(`「${editingMachine.name}」をお気に入りから外しました`);
+    onSaved();
+  };
+
   const handleDelete = async () => {
     if (!editingMachine) return;
     await deleteMachinePreset(editingMachine.id);
@@ -327,7 +334,7 @@ export function MachineEditorSubPage({
         title={isExistingMachine ? editingMachine.name : '機種を追加'}
         subtitle={
           isExistingMachine
-            ? '左右スワイプで台詳細・解析とカウンター・メモ編集を切替'
+            ? '左スワイプで台詳細・解析を表示'
             : '判別・小役項目や解析メモはいつでも変更できます'
         }
         onBack={onBack}
@@ -344,10 +351,22 @@ export function MachineEditorSubPage({
         }
       />
 
-      {/* 既存機種のみ：台詳細・解析 / カウンター・メモ編集 の2タブ */}
+      {/* 既存機種のみ：カウンター・メモ / 台詳細・解析 の2タブ */}
       {isExistingMachine && (
         <div className="shrink-0 border-b border-hairline bg-obsidian lg:bg-panel">
           <div className="mx-auto grid w-full max-w-[860px] grid-cols-2 px-4 lg:px-6">
+            <button
+              type="button"
+              onClick={() => setActiveTab('edit')}
+              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+                activeTab === 'edit'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>カウンター・メモ</span>
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab('detail')}
@@ -359,18 +378,6 @@ export function MachineEditorSubPage({
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>台詳細・解析</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('edit')}
-              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
-                activeTab === 'edit'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              <span>カウンター・メモ編集</span>
             </button>
           </div>
         </div>
@@ -432,7 +439,7 @@ export function MachineEditorSubPage({
                 className="flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter active:text-chalk"
               >
                 <Search className="h-3.5 w-3.5" />
-                <span>Googleで「{machineName}」の解析を検索</span>
+                <span>Googleで検索</span>
                 <ExternalLink className="h-3 w-3 opacity-70" />
               </a>
             </section>
@@ -445,7 +452,7 @@ export function MachineEditorSubPage({
               />
             )}
 
-            {/* 自分の解析・カスタムメモ（横にスライドして編集できるプラスアルファ情報） */}
+            {/* 自分の解析・カスタムメモ */}
             <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12.5px] font-semibold text-chalk">
@@ -466,59 +473,8 @@ export function MachineEditorSubPage({
                 </p>
               ) : (
                 <p className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-[12px] text-pewter">
-                  まだメモはありません。「メモを追記」または左スワイプで自分用の狙い目・判別メモを追加できます。
+                  まだメモはありません。右スワイプまたは「メモを追記」から自分用の狙い目・判別メモを追加できます。
                 </p>
-              )}
-            </section>
-
-            {/* 小役・判別カウンター項目一覧 */}
-            <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-[12.5px] font-semibold text-chalk">
-                    設定判別カウンター項目
-                  </span>
-                  <span className="font-num text-[11px] font-semibold text-brass">
-                    {counterDefs.length}件
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('edit')}
-                  className="inline-flex items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 py-1 text-[11px] font-semibold text-chalk active:bg-panel-raised"
-                >
-                  <Pencil className="h-3 w-3 text-pewter" />
-                  <span>項目を編集</span>
-                </button>
-              </div>
-              {counterDefs.length === 0 ? (
-                <p className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-[12px] text-pewter">
-                  登録済みのカウンター項目はありません。「項目を編集」から追加できます。
-                </p>
-              ) : (
-                <div className="space-y-2">
-                  {counterDefs.map((d) => (
-                    <div
-                      key={d.id}
-                      className="rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5"
-                    >
-                      <div className="flex items-center gap-2">
-                        <CounterIconBadge icon={d.icon ?? inferCounterIcon(d.label)} size="sm" />
-                        <span className="text-[13px] font-semibold text-chalk">{d.label}</span>
-                        <span className="ml-auto shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] text-pewter">
-                          {d.kind === 'rate'
-                            ? `${d.denomLabel ?? '対象'} → ${d.numerLabel ?? '成功'}`
-                            : '回数カウント'}
-                        </span>
-                      </div>
-                      {d.referenceText.trim() && (
-                        <p className="mt-1.5 whitespace-pre-wrap text-[11.5px] leading-relaxed text-pewter">
-                          {d.referenceText}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
               )}
             </section>
           </div>
@@ -940,34 +896,69 @@ export function MachineEditorSubPage({
             />
           </section>
 
-          {/* 下部アクション（保存・削除） */}
-          <div className="flex gap-2.5 pt-1">
-            {editingMachine &&
-              (confirmDelete ? (
-                <button
-                  type="button"
-                  onClick={() => void handleDelete()}
-                  className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-on-brass"
-                >
-                  本当に削除
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(true)}
-                  aria-label="機種を削除"
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-panel text-crimson active:bg-panel-raised"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              ))}
-            <button
-              type="button"
-              onClick={() => void handleSave()}
-              className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
-            >
-              {editingMachine ? '変更を保存' : '機種を保存'}
-            </button>
+          {/* 下部アクション（お気に入り解除・削除・保存） */}
+          <div className="space-y-2.5 pt-1">
+            <div className="flex gap-2.5">
+              {editingMachine &&
+                !editingMachine.catalogId &&
+                (confirmDelete ? (
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete()}
+                    className="h-12 shrink-0 rounded-[8px] bg-crimson px-4 text-[14px] font-semibold text-on-brass"
+                  >
+                    本当に削除
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(true)}
+                    aria-label="機種を削除"
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-panel text-crimson active:bg-panel-raised"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                ))}
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
+              >
+                {editingMachine ? '変更を保存' : '機種を保存'}
+              </button>
+            </div>
+
+            {editingMachine?.isFavorite && (
+              <div className="flex justify-center pt-1">
+                {confirmUnfavorite ? (
+                  <div className="flex w-full gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmUnfavorite(false)}
+                      className="h-10 flex-1 rounded-[8px] border border-hairline bg-panel text-[12.5px] font-medium text-pewter active:text-chalk"
+                    >
+                      キャンセル
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleUnfavorite()}
+                      className="h-10 flex-1 rounded-[8px] bg-crimson text-[12.5px] font-semibold text-on-brass"
+                    >
+                      お気に入りから外す
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmUnfavorite(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-crimson/35 bg-crimson/8 px-4 text-[12px] font-semibold text-crimson active:bg-crimson/15"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>お気に入りから外す</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
           </div>
         )}

@@ -181,9 +181,10 @@ describe('calculations', () => {
     const catalog = validateMachineCatalog(raw);
     assert.equal(catalog.machines.length >= 15, true);
     assert.equal(
-      catalog.machines.every((m) => m.name.length > 0 && m.counterDefs.length > 0),
+      catalog.machines.every((m) => m.name.length > 0 && Array.isArray(m.counterDefs)),
       true
     );
+    assert.equal(catalog.machines.filter((m) => m.counterDefs.length > 0).length >= 140, true);
 
     const byAliasAll = filterCatalogMachines(catalog.machines, 'リコリコ');
     assert.equal(byAliasAll.length, 2);

@@ -242,7 +242,7 @@ export function SettingsScreen({
               ))}
             </div>
             <p className="mt-1.5 text-[12px] leading-relaxed text-pewter">
-              実戦画面・共有カタログ・機種編集から1タップで開く解析サイトを選べます（カタログ収録機種は解析ページへ直接移動します）
+              実戦画面・機種一覧・機種編集から1タップで開く解析サイトを選べます（収録機種は解析ページへ直接移動します）
             </p>
 
             <div className="mt-3 border-t border-hairline pt-3">

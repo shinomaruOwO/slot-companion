@@ -173,15 +173,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "REG: 1/397.2(設1)〜1/360.1(設6)。合算目安: 1/362.1(設1)〜1/313.6(設6)。【数え方】REGまたは異色ボーナス入賞ごとに+1。"
-      },
-      {
-        "id": "umineko2-hint",
-        "label": "終了画面・示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面や小役入賞時の特殊ボイスに設定示唆あり。【数え方】高設定示唆の画面・演出を確認した時に+1。"
       }
     ]
   },
@@ -224,15 +215,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "スイカからの高確移行率・ボーナス重複期待度に設定差あり。【数え方】通常時のスイカ・ベル入賞ごとに+1。"
-      },
-      {
-        "id": "zettai-trophy",
-        "label": "トロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "コンティニュー終了時やED中レア役でトロフィー示唆あり。【数え方】トロフィーや示唆画面が出現した時に+1。"
       }
     ]
   },
@@ -286,15 +268,6 @@
         "rarity": "strong",
         "showPerGame": true,
         "referenceText": "BIG合算: 1/287.2(設1)〜1/260.9(設6)。高設定ほど異色BIGが優遇。【数え方】異色BIG成立・入賞ごとに+1。"
-      },
-      {
-        "id": "discur-trophy",
-        "label": "サミートロフィー",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面で出現するサミートロフィーで設定示唆。【数え方】トロフィー出現時に+1（色・種別はメモ推奨）。"
       }
     ]
   },
@@ -349,15 +322,6 @@
         "denomLabel": "弱レア役",
         "numerLabel": "CZ当選",
         "referenceText": "通常時の弱レア役からのCZ当選率に設定差あり。【数え方】弱レア役成立時に分母+1、CZ当選時に分子+1。"
-      },
-      {
-        "id": "inid2-hint",
-        "label": "トロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "サミートロフィー・終了画面・獲得枚数表示で設定示唆。【数え方】示唆演出・トロフィー出現時に+1。"
       }
     ]
   }

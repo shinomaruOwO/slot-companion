@@ -106,15 +106,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "合算は設定1: 1/139.7 〜 設定6: 1/110.3。比率は設定1でBB6:RB4。【数え方】REG（RB）に当選するたびに+1。"
-      },
-      {
-        "id": "kerotto5-trophy",
-        "label": "ケロットトロフィー",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "RB終了画面のケロットトロフィーで設定示唆。【数え方】RB終了画面でトロフィーが出現したら+1。"
       }
     ]
   },
@@ -365,12 +356,12 @@
       },
       {
         "id": "nkhh-reg",
-        "label": "REG（サイドランプ）",
+        "label": "REG",
         "kind": "count",
         "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG確率とサイドランプ色（偶奇示唆）を合わせて確認。【数え方】REG当選ごとに+1（サイドランプ色もメモ推奨）。"
+        "referenceText": "REG確率とサイドランプ色（偶奇示唆）を合わせて確認。【数え方】REG当選ごとに+1。"
       }
     ]
   },
@@ -424,15 +415,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "SBBは設定1: 1/697.2 〜 設定6: 1/229.1。REG出現率にも設定差あり。【数え方】REGに当選するたびに+1。"
-      },
-      {
-        "id": "fujikobt-stamp",
-        "label": "スタンプ・ボイス示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "BB/SBB終了画面のスタンプ・枚数調整ボイスで設定示唆。【数え方】デフォルト以外のスタンプやボイスを確認したら+1。"
       }
     ]
   },
@@ -680,15 +662,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "RBは設定1: 1/428.3 〜 設定6: 1/312.1（BB 1/309.1〜1/287.4）。【数え方】RBに当選するたびに+1。"
-      },
-      {
-        "id": "alex-end-bg",
-        "label": "RB終了END壁画調",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "RB終了時END背景の壁画調アレックスで設定6期待度大。【数え方】RB終了時に壁画調アレックスが出現したら+1。"
       }
     ]
   },
@@ -743,12 +716,12 @@
       },
       {
         "id": "evabt-reg",
-        "label": "REG（キャラ紹介）",
+        "label": "REG",
         "kind": "count",
         "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REGは設定1: 1/569.9 〜 設定6: 1/404.5（BIG 1/300.6〜1/240.9）。REG中キャラ紹介で示唆。【数え方】REG当選ごとに+1。"
+        "referenceText": "REGは設定1: 1/569.9 〜 設定6: 1/404.5（BIG 1/300.6〜1/240.9）。【数え方】REG当選ごとに+1。"
       }
     ]
   },
@@ -801,15 +774,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "BIGは設定1: 1/366.1 〜 設定6: 1/312.1。REG出現率にも設定差あり。【数え方】REGに当選するたびに+1。"
-      },
-      {
-        "id": "newpulbt-trophy",
-        "label": "ケロットトロフィー",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ケロットトロフィーが設定判別の軸の一つ。【数え方】終了画面等でトロフィーが出現したら+1。"
       }
     ]
   },
@@ -862,15 +826,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "ボーナス初当りは設定1: 1/168.0 〜 設定6: 1/138.3。【数え方】REGに当選するたびに+1。"
-      },
-      {
-        "id": "1000chan-contradiction",
-        "label": "確定画面セリフ矛盾",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "確定画面のセリフキャラとボーナス種類の矛盾で設定示唆。【数え方】確定画面のセリフキャラと揃ったボーナスが矛盾したら+1。"
       }
     ]
   },

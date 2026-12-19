@@ -17,7 +17,6 @@ import { createId, db } from '../../db/database';
 import {
   applyCatalogSyncToMachines,
   reorderPresets,
-  setMachineFavorite,
 } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
@@ -117,7 +116,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
       const totalUpdates = plan.autoUpdate.length + plan.needsConfirm.length;
 
       if (totalUpdates === 0) {
-        onNotify('登録済みの機種はすべて最新の共有カタログと一致しています');
+        onNotify('お気に入り機種はすべて最新の機種一覧と一致しています');
         return;
       }
 
@@ -125,14 +124,14 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         const count = await applyCatalogSyncToMachines(
           plan.autoUpdate.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
         );
-        onNotify(`${count}件の機種を最新の共有カタログに反映しました`);
+        onNotify(`${count}件の機種を最新の機種一覧に反映しました`);
         return;
       }
 
       setSyncConfirmPlan(plan);
     } catch (err) {
       onNotify(
-        err instanceof Error ? err.message : '共有カタログの読み込みに失敗しました',
+        err instanceof Error ? err.message : '機種一覧の読み込みに失敗しました',
         'error'
       );
     } finally {
@@ -151,9 +150,9 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         selected.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
       );
       setSyncConfirmPlan(null);
-      onNotify(`${count}件の機種を最新の共有カタログに反映しました`);
+      onNotify(`${count}件の機種を最新の機種一覧に反映しました`);
     } catch {
-      onNotify('共有カタログの反映に失敗しました', 'error');
+      onNotify('機種一覧の反映に失敗しました', 'error');
     } finally {
       setApplyingSyncConfirm(false);
     }
@@ -268,20 +267,6 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   const myPachinkoMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'pachinko'
   ).length;
-
-  const handleToggleMachineFavorite = async (machine: MachinePreset) => {
-    const next = !machine.isFavorite;
-    try {
-      await setMachineFavorite(machine.id, next);
-      onNotify(
-        next
-          ? `「${machine.name}」をお気に入りに登録しました`
-          : `「${machine.name}」のお気に入りを解除しました`
-      );
-    } catch {
-      onNotify('お気に入りの更新に失敗しました', 'error');
-    }
-  };
 
   const handleMovePreset = async (
     entity: 'halls' | 'machines' | 'members',
@@ -588,8 +573,8 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                       )}
                       <span className="truncate text-[12px] font-semibold text-chalk">
                         {catalogSyncing
-                          ? '最新の共有カタログを確認中…'
-                          : `共有カタログに更新あり（${pendingCatalogUpdateCount}件）`}
+                          ? '最新の機種一覧を確認中…'
+                          : `機種一覧に更新あり（${pendingCatalogUpdateCount}件）`}
                       </span>
                     </div>
                     <span className="shrink-0 rounded-[5px] bg-jade px-2.5 py-0.5 text-[11px] font-semibold text-obsidian">
@@ -713,19 +698,12 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                             : 'border-hairline bg-panel'
                         }`}
                       >
-                        <button
-                          type="button"
-                          onClick={() => void handleToggleMachineFavorite(machine)}
-                          aria-label={
-                            isFavorite
-                              ? `${machine.name}のお気に入りを解除`
-                              : `${machine.name}をお気に入りに登録`
-                          }
-                          aria-pressed={isFavorite}
-                          className="flex h-12 w-10 shrink-0 items-center justify-center pl-1.5 transition-transform active:scale-90"
+                        <div
+                          aria-hidden="true"
+                          className="flex h-12 w-10 shrink-0 items-center justify-center pl-1.5"
                         >
                           <FavoriteStar active={isFavorite} size="lg" glow />
-                        </button>
+                        </div>
                         <button
                           type="button"
                           onClick={() => openEditMachine(machine)}

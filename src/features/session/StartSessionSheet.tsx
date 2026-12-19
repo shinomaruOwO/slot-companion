@@ -374,16 +374,16 @@ export function StartSessionSheet({
 
   const handleToggleFavoriteItem = async (item: SelectedMachineItem) => {
     if (togglingFavKey === item.key) return;
+    // 誤タップ防止：すでにお気に入り済みの場合はマイリストから解除してもらう
+    if (item.preset?.isFavorite) {
+      onNotify('お気に入りの解除はマイリストから機種を開いて行えます');
+      return;
+    }
     setTogglingFavKey(item.key);
     try {
       if (item.preset) {
-        const next = !item.preset.isFavorite;
-        await setMachineFavorite(item.preset.id, next);
-        onNotify(
-          next
-            ? `「${item.name}」をお気に入りに登録しました`
-            : `「${item.name}」のお気に入りを解除しました`
-        );
+        await setMachineFavorite(item.preset.id, true);
+        onNotify(`「${item.name}」をお気に入りに登録しました`);
         return;
       }
       if (item.catalogEntry) {

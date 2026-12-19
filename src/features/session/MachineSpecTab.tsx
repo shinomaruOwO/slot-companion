@@ -162,7 +162,8 @@ export function MachineSpecTab({ session }: MachineSpecTabProps) {
             }`}
           >
             <Search className="h-3.5 w-3.5" />
-            <span>Googleで「{session.machineName} 解析」を検索</span>
+            <span>Googleで検索</span>
+            <ExternalLink className="h-3 w-3 opacity-70" />
           </a>
         </section>
 

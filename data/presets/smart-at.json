@@ -27,27 +27,7 @@
       ]
     },
     "memo": "純増3.5枚・枚数管理AT（機械割97.5%〜112.5%）。初当り合算・AT初当り確率、ナミちゃんトロフィー・終了画面・ラムネ予告が軸。",
-    "counterDefs": [
-      {
-        "id": "alily-cz",
-        "label": "CZ（リリィチャレンジ）",
-        "kind": "rate",
-        "icon": "cz",
-        "rarity": "normal",
-        "denomLabel": "CZ突入",
-        "numerLabel": "CZ成功",
-        "referenceText": "成功期待度：梨璃CZ約44% / 夢結CZ約43% / シュッツエンゲルCZ約69%。【数え方】CZ突入時に分母+1、成功時に分子+1。"
-      },
-      {
-        "id": "alily-trophy",
-        "label": "トロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ナミちゃんトロフィー・終了画面・ラムネ予告が判別の軸。【数え方】示唆画面・トロフィー出現時に+1。"
-      }
-    ]
+    "counterDefs": []
   },
   {
     "catalogId": "zegapain-etr",
@@ -85,16 +65,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "CZ初当り: 1/159.4(設1)〜1/136.0(設6)。高設定ほど優遇。【数え方】レア役成立時に分母+1、CZ当選時に分子+1。"
-      },
-      {
-        "id": "zega-hint",
-        "label": "トロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ケロットトロフィー・終了画面・エピソード当選率で設定示唆。【数え方】示唆演出・トロフィー確認時に+1。"
+        "referenceText": "CZ確率: 1/159.4(設1)〜1/136.0(設6)。高設定ほど優遇。【数え方】レア役成立時に分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -138,15 +109,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "通常時・AT中の弱チェリー確率に設定差あり。【数え方】弱チェリー停止ごとに+1（ユニメモ併用推奨）。"
-      },
-      {
-        "id": "basi4-hint",
-        "label": "終了画面・プレート示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ユニバプレート・終了画面・ユニメモで設定示唆。【数え方】高設定示唆の画面・プレート出現時に+1。"
       }
     ]
   },
@@ -186,16 +148,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "初当り(CZ+AT): 1/162.6(設1)〜1/150.1(設6)。AT: 1/363.8〜1/280.3。小役自体は設定差なし。【数え方】レア役成立時に分母+1、CZ当選時に分子+1。"
-      },
-      {
-        "id": "bluref-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面やリプレイ直撃・駆け抜け時天国移行が判別の軸。【数え方】高設定示唆の終了画面等が出た時に+1。"
+        "referenceText": "CZ+AT: 1/162.6(設1)〜1/150.1(設6)。AT: 1/363.8〜1/280.3。小役自体は設定差なし。【数え方】レア役成立時に分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -235,15 +188,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "設定2〜6の5段階。CZ: 1/229.2(設2)〜1/197.1(設6)。小役確率に設定差なし。【数え方】レア役成立時に分母+1、CZ当選時に分子+1。"
-      },
-      {
-        "id": "majoyaju-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面等の示唆に加え、AT初当り(設6で1/353.3)も確認。【数え方】高設定示唆の画面・手紙を確認した時に+1。"
       }
     ]
   },
@@ -281,8 +225,8 @@
         "kind": "count",
         "icon": "trophy",
         "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "AT初当り: 1/365.1(設1)〜1/272.3(設6)。高設定ほどAT直撃が優遇されやすい。【数え方】通常時からCZ非経由でAT直撃した時に+1。"
+        "showPerGame": true,
+        "referenceText": "AT: 1/365.1(設1)〜1/272.3(設6)。高設定ほどAT直撃が優遇されやすい。【数え方】通常時からCZ非経由でAT直撃した時に+1。"
       },
       {
         "id": "banzuke-chance",
@@ -292,16 +236,7 @@
         "rarity": "normal",
         "denomLabel": "弱レア役",
         "numerLabel": "対決発展",
-        "referenceText": "CZ初当り: 1/224.7(設1)〜1/194.8(設6)。弱レア役からの対決/CZ発展率に注目。【数え方】弱レア役成立時に分母+1、対決/CZ発展時に分子+1。"
-      },
-      {
-        "id": "banzuke-hint",
-        "label": "終了画面・トロフィー",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面・トロフィー・番長カードが判別の軸。【数え方】高設定示唆の画面・トロフィー確認時に+1。"
+        "referenceText": "CZ: 1/224.7(設1)〜1/194.8(設6)。弱レア役からの対決/CZ発展率に注目。【数え方】弱レア役成立時に分母+1、対決/CZ発展時に分子+1。"
       }
     ]
   },
@@ -341,7 +276,7 @@
         "rarity": "normal",
         "denomLabel": "GB突入",
         "numerLabel": "GB突破",
-        "referenceText": "CZ合算1/214.4(設1)〜1/200.3(設6)・AT初当り1/364.2(設1)〜1/310.5(設6)。高設定ほどGBレベル優遇で突破率上昇傾向。【数え方】GB突入時に分母、聖闘士RUSH突入時に分子を+1。"
+        "referenceText": "CZ合算1/214.4(設1)〜1/200.3(設6)・AT 1/364.2(設1)〜1/310.5(設6)。高設定ほどGBレベル優遇で突破率上昇傾向。【数え方】GB突入時に分母+1、聖闘士RUSH突入時に分子+1。"
       },
       {
         "id": "seiya-direct",
@@ -350,16 +285,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "高設定ほど優遇（AT初当り1/364.2(設1)〜1/310.5(設6)の差に寄与）。複数回確認できれば高設定期待度アップ。【数え方】通常時からGBを経由せずATに直撃した時に+1。"
-      },
-      {
-        "id": "seiya-hint",
-        "label": "終了・ラウンド画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面・ラウンド画面で設定示唆あり。高設定示唆・確定パターンの出現を重視。【数え方】AT・GB終了画面やラウンド画面で示唆が出た時に+1。"
+        "referenceText": "高設定ほど優遇（AT 1/364.2(設1)〜1/310.5(設6)の差に寄与）。複数回確認できれば高設定期待度アップ。【数え方】通常時からGBを経由せずATに直撃した時に+1。"
       }
     ]
   },
@@ -399,16 +325,7 @@
         "rarity": "normal",
         "denomLabel": "ゾーン到達",
         "numerLabel": "ゾーン当選",
-        "referenceText": "トータルCZ1/156.6(設1)〜1/141.1(設6)。高設定ほど規定G数ゾーンからの当選が優遇される傾向。【数え方】規定G数ゾーン到達で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "garo-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面等で高設定示唆・確定演出あり。【数え方】AT・CZ終了画面でデフォルト以外の示唆画面が出た時に+1。"
+        "referenceText": "トータルCZ1/156.6(設1)〜1/141.1(設6)。高設定ほど規定G数ゾーンからの当選が優遇される傾向。【数え方】規定G数ゾーン到達で分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -448,16 +365,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "初当り1/192.0(設1)〜1/153.9(設6)・SJ確率1/521.7(設1)〜1/392.6(設6)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "ggo-hint",
-        "label": "終了画面・トロフィー示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面の金カード出現で設定6濃厚。玉ちゃんトロフィー・メニューのカード履歴も高設定示唆。【数え方】終了画面の示唆カードやトロフィーが出た時に+1。"
+        "referenceText": "ボナ1/192.0(設1)〜1/153.9(設6)・SJ確率1/521.7(設1)〜1/392.6(設6)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -499,16 +407,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "AT初当り1/276.5(設1)。高設定ほどレア役からのCZ・初当り当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはボーナス当選時に分子を+1。"
-      },
-      {
-        "id": "vivy-hint",
-        "label": "プレート・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "プレートや終了画面で高設定示唆・確定演出あり。【数え方】AT終了画面や演出で高設定示唆が出た時に+1。"
+        "referenceText": "AT 1/276.5(設1)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZまたはボーナス当選時に分子+1。"
       }
     ]
   },
@@ -549,16 +448,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "AT確率1/349.9(設1)〜1/242.3(設6)と大きな設定差。高設定ほどレア役からのBZ（CZ）当選率が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "mhsb-hint",
-        "label": "エンタトロフィー・確定画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面「全員集合」は設定5以上、「エンタライオン」は設定6濃厚。エンタトロフィーでも設定示唆。【数え方】終了画面・確定画面・トロフィーで高設定示唆が出た時に+1。"
+        "referenceText": "AT確率1/349.9(設1)〜1/242.3(設6)と大きな設定差。高設定ほどレア役からのBZ（CZ）当選率が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -597,16 +487,7 @@
         "rarity": "normal",
         "denomLabel": "ゾーン到達",
         "numerLabel": "ゾーン当選",
-        "referenceText": "CZ1/213.6(設1)〜1/171.7(設6)・ボナ初当り1/309.9(設1)〜1/228.8(設6)。高設定ほど規定G数ゾーンからの当選が優遇される傾向。【数え方】規定G数ゾーン到達で分母、CZ・ボーナス当選時に分子を+1。"
-      },
-      {
-        "id": "koumei-hint",
-        "label": "ケロットトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ケロットトロフィーや終了画面で高設定示唆・確定演出あり。【数え方】終了画面でデフォルト以外の画面やトロフィーが出た時に+1。"
+        "referenceText": "CZ1/213.6(設1)〜1/171.7(設6)・ボナ1/309.9(設1)〜1/228.8(設6)。高設定ほど規定G数ゾーンからの当選が優遇される傾向。【数え方】規定G数ゾーン到達で分母+1、CZ・ボーナス当選時に分子+1。"
       }
     ]
   },
@@ -647,16 +528,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "AT初当り1/320.0(設1)〜1/246.4(設6)、CZ確率1/171.5(設1・成功率50.3%)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "tenten-hint",
-        "label": "終了画面スタンプ示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ボーナス終了画面の「極」スタンプは設定6濃厚。その他スタンプ・終了画面でも高設定示唆あり。【数え方】ボーナス終了画面で示唆やスタンプが出た時に+1。"
+        "referenceText": "AT 1/320.0(設1)〜1/246.4(設6)、CZ確率1/171.5(設1・成功率50.3%)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -696,16 +568,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "獣王モード",
-        "referenceText": "SC初当り1/326.5(設1)〜1/279.7(設6)。高設定ほどレア役からの獣王モード（CZ）当選率が優遇される傾向。【数え方】通常時のレア役成立で分母、獣王モード突入時に分子を+1。"
-      },
-      {
-        "id": "juoh-hint",
-        "label": "サミートロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "サミートロフィー・終了画面で高設定示唆や確定演出あり。【数え方】SC・ボーナス終了画面でトロフィーや示唆画面が出た時に+1。"
+        "referenceText": "SC 1/326.5(設1)〜1/279.7(設6)。高設定ほどレア役からの獣王モード（CZ）当選率が優遇される傾向。【数え方】通常時のレア役成立で分母+1、獣王モード突入時に分子+1。"
       }
     ]
   },
@@ -752,7 +615,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設定1: 約1/22429 〜 設定6: 約1/6263と大きな設定差（天井・朝イチ除く）。ST初当り1/328.8(設1)〜1/256.7(設6)。【数え方】通常時にCZ非経由でST（AT）に直撃した時に+1。"
+        "referenceText": "設定1: 約1/22429 〜 設定6: 約1/6263と大きな設定差（天井・朝イチ除く）。【数え方】通常時にCZ非経由でST（AT）に直撃した時に+1。"
       },
       {
         "id": "lycoris-young-cz",
@@ -801,16 +664,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "CZ1/180.6(設1)〜1/156.0(設6)・初当り1/306.5(設1)〜1/246.6(設6)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "wds-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面や演出で高設定示唆あり。【数え方】ST・ボーナス終了画面でデフォルト以外の示唆が出た時に+1。"
+        "referenceText": "CZ1/180.6(設1)〜1/156.0(設6)・ボナ1/306.5(設1)〜1/246.6(設6)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
       }
     ]
   },
@@ -853,16 +707,7 @@
         "rarity": "normal",
         "denomLabel": "周期到達",
         "numerLabel": "関所当選",
-        "referenceText": "関所チャレンジ1/231.1(設1)〜1/157.5(設6)・AT1/473.9(設1)〜1/318.3(設6)と大きな設定差。高設定ほど周期到達時の当選率優遇傾向。【数え方】周期到達で分母、関所チャレンジ当選時に分子を+1。"
-      },
-      {
-        "id": "yajikita-hint",
-        "label": "終了画面・ユニメモ示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面やユニメモで高設定示唆・確定演出あり。【数え方】AT終了画面やユニメモで高設定示唆が出た時に+1。"
+        "referenceText": "関所チャレンジ1/231.1(設1)〜1/157.5(設6)・AT1/473.9(設1)〜1/318.3(設6)と大きな設定差。高設定ほど周期到達時の当選率優遇傾向。【数え方】周期到達で分母+1、関所チャレンジ当選時に分子+1。"
       }
     ]
   },
@@ -905,16 +750,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "初当り1/358.5(設1)〜1/297.4(設6)。高設定ほどレア役からのCZ・初当り当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはボーナス当選時に分子を+1。"
-      },
-      {
-        "id": "taktop-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面のスタンプや獲得枚数表示で設定示唆あり。上位ATループ率（69.9%〜94.1%）にも特大の設定差。【数え方】AT終了画面でスタンプや獲得枚数示唆が出た時に+1。"
+        "referenceText": "AT 1/358.5(設1)〜1/297.4(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZまたはボーナス当選時に分子+1。"
       }
     ]
   },
@@ -957,16 +793,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "ST1/278.6(設1)〜1/252.6(設6)・ボーナス1/487.6(設1)〜1/389.9(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはボーナス当選時に分子を+1。"
-      },
-      {
-        "id": "sf6-hint",
-        "label": "エンタトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "エンタトロフィーや終了画面で高設定示唆・確定演出あり。【数え方】終了画面でデフォルト以外の画面やトロフィーが出た時に+1。"
+        "referenceText": "ST1/278.6(設1)〜1/252.6(設6)・ボーナス1/487.6(設1)〜1/389.9(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZまたはボーナス当選時に分子+1。"
       }
     ]
   },
@@ -1009,16 +836,17 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "CZ1/216.7(設1)〜1/189.5(設6)・ボナ初当り1/349.3(設1)〜1/247.3(設6)。333G到達時の女神の舞移行率は30.1%〜44.9%。【数え方】通常時のレア役成立で分母、CZまたはボーナス当選時に分子を+1。"
+        "referenceText": "CZ1/216.7(設1)〜1/189.5(設6)・ボナ1/349.3(設1)〜1/247.3(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZまたはボーナス当選時に分子+1。"
       },
       {
-        "id": "tondemo-hint",
-        "label": "コナミコマンド・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面やコナミコマンド入力で高設定示唆・確定演出あり。【数え方】終了画面で示唆画面やトロフィーが出た時に+1。"
+        "id": "tondemo-333-zone",
+        "label": "333G到達 → 女神の舞",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "strong",
+        "denomLabel": "333G到達",
+        "numerLabel": "女神の舞",
+        "referenceText": "333G到達時の女神の舞移行率に設定差あり（30.1%〜44.9%）。高設定ほど移行優遇。【数え方】333G到達時に分母+1、女神の舞移行時に分子+1。"
       }
     ]
   },
@@ -1064,7 +892,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "AT初当り1/309.6(設1)〜1/229.9(設6)。初当り割合(設1)はCZ経由約52%・直撃約36%。高設定ほどCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
+        "referenceText": "AT 1/309.6(設1)〜1/229.9(設6)。CZ経由約52%(設1)。高設定ほどCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
       },
       {
         "id": "garupan26-direct",
@@ -1073,16 +901,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "初当り割合(設1)は直撃約36%。高設定ほどAT直撃が優遇される傾向。【数え方】CZを経由せずAT「戦車道」に直撃した時に+1。"
-      },
-      {
-        "id": "garupan26-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面やスタンプで高設定示唆・確定演出あり。【数え方】AT終了画面でスタンプや示唆画面が出た時に+1。"
+        "referenceText": "AT割合(設1)は直撃約36%。高設定ほどAT直撃が優遇される傾向。【数え方】CZを経由せずAT「戦車道」に直撃した時に+1。"
       }
     ]
   },
@@ -1127,15 +946,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ・AT",
         "referenceText": "AT初当り1/363.6(設1)〜1/252.2(設6)。高設定ほど規定コレ数やレア役からの当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはAT当選時に分子を+1。"
-      },
-      {
-        "id": "sencolle6-hint",
-        "label": "コナミコマンド・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面やコナミコマンドで高設定示唆・確定演出あり。【数え方】AT終了画面で示唆画面やトロフィーが出た時に+1。"
       }
     ]
   },
@@ -1177,15 +987,6 @@
         "denomLabel": "0pt到達",
         "numerLabel": "乙女アタック",
         "referenceText": "設定1: 20.3% / 2: 21.4% / 3: 23.2% / 4: 24.7% / 5: 25.2% / 6: 25.7%。AT1/359.5(設1)〜1/262.9(設6)。【数え方】巫女ポイント0pt到達で分母、乙女アタック当選時に分子を+1（カンスケ滞在時は除外）。"
-      },
-      {
-        "id": "otome5-hint",
-        "label": "終了画面・示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面「乙女集合」は天国濃厚。その他示唆画面も確認。【数え方】AT終了画面でデフォルト以外の示唆画面が出た時に+1。"
       }
     ]
   },
@@ -1289,15 +1090,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
         "referenceText": "初当り1/266.7(設1)〜1/255.9(設6)・ST1/421.2(設1)〜1/377.3(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはボーナス当選時に分子を+1。"
-      },
-      {
-        "id": "birdie-hint",
-        "label": "キャラ紹介・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ウイングボーナス中キャラ紹介（青逆順は設定6濃厚）。終了画面やユニメモでも高設定示唆。【数え方】キャラ紹介や終了画面で高設定示唆が出た時に+1。"
       }
     ]
   },
@@ -1383,15 +1175,6 @@
         "denomLabel": "スイカ",
         "numerLabel": "CZ・変異",
         "referenceText": "初当り1/234.2(設1)〜1/195.0(設6)・AT1/460.5(設1)〜1/355.5(設6)。スイカ成立時のCZ当選率・月蝕変異発生率に設定差あり。【数え方】通常時のスイカ成立で分母、CZ当選または月蝕変異発生時に分子を+1。"
-      },
-      {
-        "id": "gojieva2-hint",
-        "label": "終了画面・ボイス示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面のボイス・メニューキャラで天井や設定示唆あり。【数え方】AT終了画面やボイスでデフォルト以外の示唆が出た時に+1。"
       }
     ]
   },
@@ -1432,15 +1215,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "初当り（ボナ＋AT）1/289.8(設1)〜1/219.2(設6)と大きな設定差。高設定ほどレア役からのCZ当選や浅いBBスルー天井が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "rio2-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面・トロフィー等で高設定示唆あり。【数え方】AT・ボーナス終了画面でデフォルト以外の示唆が出た時に+1。"
       }
     ]
   },
@@ -1484,15 +1258,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "CZ1/337.7(設1)〜1/303.4(設6)・AT1/629.3(設1)〜1/536.2(設6)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZ当選時に分子を+1。"
-      },
-      {
-        "id": "bigdream-hint",
-        "label": "サミートロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "サミートロフィーや終了画面・PUSHボイスで高設定示唆あり。【数え方】CZ・AT終了画面でトロフィーや示唆ボイスが出た時に+1。"
       }
     ]
   },
@@ -1537,15 +1302,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
         "referenceText": "AT初当り1/399.0(設1)〜1/311.2(設6)。高設定ほどレア役からのCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはボーナス当選時に分子を+1。"
-      },
-      {
-        "id": "biore3-hint",
-        "label": "エンタトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "エンタトロフィーや終了画面で高設定示唆・確定演出あり。【数え方】終了画面でデフォルト以外の画面やトロフィーが出た時に+1。"
       }
     ]
   },
@@ -1586,15 +1342,6 @@
         "rarity": "strong",
         "showPerGame": true,
         "referenceText": "設定2: 1/63.7 〜 設定6: 1/57.2（高設定ほど優遇）。設定6は初当り1/207.8と突出（設定1非搭載・設定Lあり）。【数え方】通常時にアオハルチャンスが発生した時に+1。"
-      },
-      {
-        "id": "aobuta-hint",
-        "label": "ST終了画面スタンプ示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ST終了画面のスタンプで高設定示唆・確定演出あり。【数え方】ST終了画面でスタンプが出た時に+1。"
       }
     ]
   },
@@ -1638,15 +1385,6 @@
         "denomLabel": "ゾーン到達",
         "numerLabel": "ゾーン当選",
         "referenceText": "CZ1/313.0(設1)〜1/250.6(設6)・AT1/488.9(設1)〜1/354.9(設6)。高設定ほど規定G数ゾーン当選率・鷹狩り移行率が優遇される傾向。【数え方】規定G数ゾーン到達で分母、CZまたはAT当選時に分子を+1。"
-      },
-      {
-        "id": "syoshi-hint",
-        "label": "終了画面・ボイス示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面やボイスで高設定示唆あり。【数え方】AT・CZ終了画面でデフォルト以外の画面やボイスが出た時に+1。"
       }
     ]
   },
@@ -1857,15 +1595,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "CZ初当り：1/357.0(設1)〜1/235.4(設6)と大きな設定差あり。【数え方】通常時のレア役成立ごとに分母+1、CZ当選で分子+1。"
-      },
-      {
-        "id": "mahoako-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "AT初当り(ボナ契機抜き)：1/680.7(設1)〜1/414.9(設6)。終了画面やボイスで高設定示唆が出やすい傾向。【数え方】AT・ボーナス終了画面やボイスで高設定示唆が出たら+1。"
       }
     ]
   },
@@ -1906,15 +1635,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "ボーナス初当り：1/253.1(設1)〜1/210.0(設6)。弱レア役からのCZ当選は高設定優遇傾向。【数え方】通常時の弱レア役成立ごとに分母+1、CZ当選で分子+1。"
-      },
-      {
-        "id": "jashin-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "AT初当り：1/758.2(設1)〜1/606.2(設6)。終了画面で高設定示唆が発生。【数え方】ボーナス・AT終了画面で高設定示唆が出現した回数を+1。"
       }
     ]
   },
@@ -1960,15 +1680,6 @@
         "denomLabel": "レア役",
         "numerLabel": "天破当選",
         "referenceText": "AT初当り：1/366.0(設1)〜1/273.1(設6)。高設定ほど天破の刻突入率が優遇傾向。【数え方】弱チェリー・スイカ等のレア役成立ごとに分母+1、天破の刻当選で分子+1。"
-      },
-      {
-        "id": "tensei2-hint",
-        "label": "サミートロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.6%(設1)〜114.9%(設6)。サミートロフィーや終了画面で高設定・確定示唆が出現。【数え方】AT終了時にトロフィーや高設定示唆画面を確認した回数を+1。"
       }
     ]
   },
@@ -2062,15 +1773,6 @@
         "denomLabel": "チャンス目",
         "numerLabel": "高確移行",
         "referenceText": "初当り：1/292.5(設1)〜1/246.0(設6)。チャンス目からの高確率当選率が高設定優遇傾向。【数え方】通常時にチャンス目成立で分母+1、高確率移行で分子+1。"
-      },
-      {
-        "id": "hihou-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.8%(設1)〜114.7%(設6)。終了画面等で高設定示唆が発生。【数え方】AT・ボーナス終了画面で高設定示唆が出現した回数を+1。"
       }
     ]
   },
@@ -2114,15 +1816,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "CZ：1/488.6(設1)〜1/452.8(設6) / 初当り：1/264.7(設1)〜1/218.5(設6)。高設定ほど当選率優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "tekken6-hint",
-        "label": "ケロットトロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.9%(設1)〜114.9%(設6)。ケロットトロフィー・終了画面で設定示唆。【数え方】終了画面でトロフィーや高設定示唆画面が出たら+1。"
       }
     ]
   },
@@ -2218,15 +1911,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "BIG：1/280.4(設1)〜1/210.5(設6) / 合算：1/596.7(設1)〜1/504.2(設6)。高設定ほど優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "neopla-hint",
-        "label": "ケロットトロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.7%(設1)〜114.2%(設6)。終了画面トロフィー・獲得枚数表示(803枚等)で設定示唆。【数え方】終了画面のトロフィーや特殊獲得枚数表示を確認したら+1。"
       }
     ]
   },
@@ -2270,15 +1954,6 @@
         "denomLabel": "レア役",
         "numerLabel": "ボナ当選",
         "referenceText": "BB：1/328.2(設1)〜1/254.0(設6)。弱・強チェリーからのボーナス当選率が高設定優遇。【数え方】通常時チェリー等のレア役成立で分母+1、ボーナス当選で分子+1。"
-      },
-      {
-        "id": "babel-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.4%(設1)〜110.0%(設6)。終了画面・トロフィー等で高設定示唆が出現。【数え方】ボーナス・AT終了画面で高設定示唆が出たら+1。"
       }
     ]
   },
@@ -2322,16 +1997,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
-        "referenceText": "AT初当り：1/424.5(設2)〜1/300.5(設6)。高設定ほど当選率が優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "zenigata5-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "出玉率：設定6 112.1%。スタンプ・終了画面で高設定示唆が出現。【数え方】終了画面やスタンプで高設定示唆が出たら+1。"
+        "referenceText": "AT：1/424.5(設2)〜1/300.5(設6)。高設定ほど当選率が優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
       }
     ]
   },
@@ -2376,16 +2042,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
-        "referenceText": "AT初当り：1/379.7(設1)〜1/293.1(設6)。バッサリゾーン等の当選率は高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "shinoni3-hint",
-        "label": "エンタトロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.5%(設1)〜113.0%(設6)。エンタトロフィー・終了画面・獲得枚数表示で設定示唆。【数え方】終了画面でトロフィーや示唆演出が出たら+1。"
+        "referenceText": "AT：1/379.7(設1)〜1/293.1(設6)。バッサリゾーン等の当選率は高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
       }
     ]
   },
@@ -2429,15 +2086,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "設定6参考：CZ 1/225.1 / AT 1/318.9。高設定ほどレア役からの当選率が優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "kotobuki-hint",
-        "label": "ナミちゃんトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面のナミちゃんトロフィー等で設定示唆。【数え方】AT終了画面でトロフィーや高設定示唆が出たら+1。"
       }
     ]
   },
@@ -2481,7 +2129,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
-        "referenceText": "初当り：1/282.4(設1)〜1/240.1(設6)。高設定ほどレア役からのCZ当選が優遇傾向。【数え方】通常時レア役成立で分母+1、CZ当選で分子+1。"
+        "referenceText": "AT：1/482.2(設1)〜1/373.1(設6)。高設定ほどレア役からのCZ当選が優遇傾向。【数え方】通常時レア役成立で分母+1、CZ当選で分子+1。"
       },
       {
         "id": "toribe-direct",
@@ -2490,7 +2138,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "AT初当り：1/482.2(設1)〜1/373.1(設6)。AT直撃は高設定ほど優遇傾向。【数え方】CZや東卍チャンスを経由せずATへ直撃したら+1。"
+        "referenceText": "AT：1/482.2(設1)〜1/373.1(設6)。AT直撃は高設定ほど優遇傾向。【数え方】CZや東卍チャンスを経由せずATへ直撃したら+1。"
       }
     ]
   },
@@ -2534,16 +2182,16 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
-        "referenceText": "CZ：1/125.1(設1)〜1/115.9(設6) / 初当り：1/229.8(設1)〜1/180.3(設6)。高設定ほど優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
+        "referenceText": "CZ：1/125.1(設1)〜1/115.9(設6)。高設定ほどレア役からの当選率が優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
       },
       {
-        "id": "darifura-hint",
-        "label": "高設定示唆・終了画面",
+        "id": "darifura-mystery-high",
+        "label": "高確移行の謎当り（リプ・ハズレ等）",
         "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.8%(設1)〜114.5%(設6)。終了画面トロフィー・獲得枚数表示・ED中カードで設定示唆。【数え方】終了画面トロフィーやEDカード等で高設定示唆が出たら+1。"
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "高確移行の謎当り（リプ・ハズレ等）に約5倍の設定差あり。【数え方】通常時にレア役非経由（リプレイ・ハズレ等）で高確へ移行したら+1。"
       }
     ]
   },
@@ -2587,15 +2235,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "ボーナス：1/167.4(設1)〜1/156.0(設6) / AT：1/598.9(設1)〜1/467.5(設6)。高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "azurlane-hint",
-        "label": "玉ちゃんトロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面の玉ちゃんトロフィー等で設定やスルー天井の規定回数を示唆。【数え方】終了画面でトロフィーや高設定示唆が出たら+1。"
       }
     ]
   },
@@ -2640,15 +2279,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "CZ：1/215.8(設1)〜1/197.8(設6) / AT：1/398.6(設1)〜1/316.8(設6)。高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "tenken-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.9%(設1)〜112.1%(設6)。終了画面・トロフィー等で高設定示唆が出現。【数え方】AT・ボーナス終了画面で高設定示唆が出たら+1。"
       }
     ]
   },
@@ -2688,16 +2318,7 @@
         "rarity": "normal",
         "denomLabel": "十字目変換",
         "numerLabel": "ボナ当選",
-        "referenceText": "ボーナス初当り：1/272(設1)〜1/227(設6)。高設定ほど十字目変換からのボーナス当選率が優遇。【数え方】通常時に十字目変換が発生するたび分母+1、ボーナス当選で分子+1。"
-      },
-      {
-        "id": "enen2-reg-hint",
-        "label": "REG中キャラ紹介示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "炎炎ループ初当り：1/684(設1)〜1/486(設6)。REG中キャラ紹介が設定判別の軸。【数え方】REG中のキャラ紹介で高設定示唆・特定パターンが出現したら+1。"
+        "referenceText": "ボーナス：1/272(設1)〜1/227(設6)。高設定ほど十字目変換からのボーナス当選率が優遇。【数え方】通常時に十字目変換が発生するたび分母+1、ボーナス当選で分子+1。"
       }
     ]
   },
@@ -2740,17 +2361,17 @@
         "icon": "trophy",
         "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "初当り：1/386.9(設1)〜1/312.1(設6)。AT直撃は高設定ほど優遇傾向。【数え方】通常時に前兆等を経て直撃でATに当選した回数を+1。"
+        "referenceText": "AT：1/386.9(設1)〜1/312.1(設6)。AT直撃は高設定ほど優遇傾向。【数え方】通常時に前兆等を経て直撃でATに当選した回数を+1。"
       },
       {
         "id": "izaban-rare",
-        "label": "レア役 → CZ・ボーナス当選",
+        "label": "レア役 → AT当選",
         "kind": "rate",
         "icon": "star",
         "rarity": "normal",
         "denomLabel": "レア役",
-        "numerLabel": "初当り当選",
-        "referenceText": "出玉率：97.6%(設1)〜114.9%(設6)。高設定ほどレア役からの当選率が優遇傾向。【数え方】通常時レア役成立で分母+1、初当り当選で分子+1。"
+        "numerLabel": "AT当選",
+        "referenceText": "出玉率：97.6%(設1)〜114.9%(設6)。高設定ほどレア役からの当選率が優遇傾向。【数え方】通常時レア役成立で分母+1、AT当選で分子+1。"
       }
     ]
   },
@@ -2794,15 +2415,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "ボーナス：1/257.0(設1)〜1/204.1(設6) / ST：1/445.4(設1)〜1/303.9(設6)。高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "dmc5-hint",
-        "label": "エンタトロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ST初当り確率に大きな設定差あり。エンタトロフィー・終了画面で設定示唆が出現。【数え方】終了画面でトロフィーや高設定示唆が出たら+1。"
       }
     ]
   },
@@ -2840,22 +2452,13 @@
     "counterDefs": [
       {
         "id": "midoridon-rare-cz",
-        "label": "レア役 → CZ・ボーナス当選",
+        "label": "弱レア役 → CZ・ボーナス当選",
         "kind": "rate",
         "icon": "cz",
         "rarity": "normal",
-        "denomLabel": "レア役",
+        "denomLabel": "弱レア役",
         "numerLabel": "CZボナ当選",
-        "referenceText": "ボナ初当り：1/275.4(設1)〜1/223.4(設6) / AT：1/561.0(設1)〜1/400.8(設6)。弱レア役からの当選優遇傾向。【数え方】通常時弱レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "midoridon-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "終了画面・ユニメモ等で高設定示唆が出現。【数え方】ボーナス・AT終了画面やユニメモで高設定示唆が出たら+1。"
+        "referenceText": "ボーナス：1/275.4(設1)〜1/223.4(設6) / AT：1/561.0(設1)〜1/400.8(設6)。弱レア役からの当選優遇傾向。【数え方】通常時弱レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
       }
     ]
   },
@@ -2905,7 +2508,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "ボナ初当り：1/240.6(設1)〜1/184.3(設6) / AT：1/654.6(設1)〜1/416.7(設6)。小役カウントの目安として活用。【数え方】通常時・AT中を問わず弱チェリー成立ごとに+1。"
+        "referenceText": "ボーナス：1/240.6(設1)〜1/184.3(設6) / AT：1/654.6(設1)〜1/416.7(設6)。小役カウントの目安として活用。【数え方】通常時・AT中を問わず弱チェリー成立ごとに+1。"
       }
     ]
   },
@@ -2945,22 +2548,13 @@
     "counterDefs": [
       {
         "id": "yoshi25-zone",
-        "label": "規定ゾーン → 当選",
+        "label": "規定ゾーン → ボーナス当選",
         "kind": "rate",
         "icon": "star",
         "rarity": "normal",
         "denomLabel": "ゾーン到達",
         "numerLabel": "ボナ当選",
-        "referenceText": "初当り：1/378.9(設1)〜1/292.4(設6)。193G以内の期待度は約54%。【数え方】規定G数ゾーン到達ごとに分母+1、ボーナス当選で分子+1。"
-      },
-      {
-        "id": "yoshi25-hint",
-        "label": "高設定示唆・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "出玉率：97.8%(設1)〜112.0%(設6)。終了画面の花札等で設定示唆。【数え方】ボーナス終了画面の花札等で高設定示唆が出たら+1。"
+        "referenceText": "ボーナス：1/378.9(設1)〜1/292.4(設6)。193G以内の期待度は約54%。【数え方】規定G数ゾーン到達ごとに分母+1、ボーナス当選で分子+1。"
       }
     ]
   },
@@ -3002,16 +2596,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZボナ当選",
-        "referenceText": "CZ：1/428.0(設1)〜1/306.2(設6) / 初当り：1/347.0(設1)〜1/242.0(設6)。高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
-      },
-      {
-        "id": "imas-hint",
-        "label": "ケロットトロフィー・終了画面示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "CZ・初当り確率に大きな設定差あり。ケロットトロフィー・終了画面で設定示唆。【数え方】終了画面でトロフィーや高設定示唆が出たら+1。"
+        "referenceText": "CZ：1/428.0(設1)〜1/306.2(設6) / ボーナス：1/347.0(設1)〜1/242.0(設6)。高設定優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
       }
     ]
   },
@@ -3053,7 +2638,7 @@
         "rarity": "normal",
         "denomLabel": "ピンズ/レア",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "初当り合算 1/354.1(設1)〜1/323.8(設6)・ボナ 1/433.3〜1/416.5。高設定ほどピンズカウンタからのCZ当選が優遇。【数え方】通常時にピンズ規定・レア役を引いたら分母、CZ・ボナ当選で分子を押す"
+        "referenceText": "ボーナス：1/433.3(設1)〜1/416.5(設6)。高設定ほどピンズカウンタからのCZ当選が優遇。【数え方】通常時にピンズ規定・レア役を引いたら分母+1、CZ・ボナ当選で分子+1。"
       },
       {
         "id": "mahjongl-direct",
@@ -3062,16 +2647,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "高設定ほど通常時からのAT直撃が優遇される傾向。【数え方】CZを経由せずATに直撃した時に+1"
-      },
-      {
-        "id": "mahjongl-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ボナ・AT終了画面やスタンプで設定示唆。【数え方】高設定示唆・確定系画面が出現した時に+1"
+        "referenceText": "高設定ほど通常時からのAT直撃が優遇される傾向。【数え方】CZを経由せずATに直撃した時に+1。"
       }
     ]
   },
@@ -3112,16 +2688,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
-        "referenceText": "CZ 1/265.9(設1)〜1/179.5(設6)・AT 1/359.6(設1)〜1/232.5(設6)と大きな設定差あり。【数え方】通常時にレア役成立で分母、CZまたはボーナス当選で分子を押す"
-      },
-      {
-        "id": "revue-hint",
-        "label": "終了画面・高設定示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "高設定ほど終了画面での示唆出現率が優遇される傾向。【数え方】ボーナス・AT終了画面で高設定示唆・確定系が出たら+1"
+        "referenceText": "CZ 1/265.9(設1)〜1/179.5(設6)・AT 1/359.6(設1)〜1/232.5(設6)と大きな設定差あり。【数え方】通常時にレア役成立で分母+1、CZまたはボーナス当選で分子+1。"
       }
     ]
   },
@@ -3165,7 +2732,7 @@
         "rarity": "normal",
         "denomLabel": "レア役",
         "numerLabel": "PZ当選",
-        "referenceText": "AT初当り 1/325.8(設1)〜1/236.2(設6)。高設定ほどレア役からのパニックゾーン（CZ）当選率が優遇。【数え方】通常時のレア役成立で分母、PZ突入で分子を押す"
+        "referenceText": "AT 1/325.8(設1)〜1/236.2(設6)。高設定ほどレア役からのパニックゾーン（CZ）当選率が優遇。【数え方】通常時のレア役成立で分母+1、PZ突入で分子+1。"
       },
       {
         "id": "bio5-direct",
@@ -3174,16 +2741,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "高設定ほどAT直撃が優遇される傾向。【数え方】パニックゾーンを経由せずATに直撃した時に+1"
-      },
-      {
-        "id": "bio5-hint",
-        "label": "エンタトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面・エンタトロフィーで設定示唆・濃厚パターンあり。【数え方】AT終了画面で示唆画面またはトロフィー出現時に+1"
+        "referenceText": "高設定ほどAT直撃が優遇される傾向。【数え方】パニックゾーンを経由せずATに直撃した時に+1。"
       }
     ]
   },
@@ -3222,9 +2780,9 @@
         "kind": "rate",
         "icon": "cz",
         "rarity": "normal",
-        "denomLabel": "CZ初当り",
+        "denomLabel": "CZ当選",
         "numerLabel": "100G以内",
-        "referenceText": "CZ 1/262.6(設1)〜1/203.7(設6)・100G以内CZは設1 約19.5%〜設6 約36.0%。【数え方】CZ当選のたびに分母、100G以内なら分子も押す"
+        "referenceText": "CZ 1/262.6(設1)〜1/203.7(設6)・100G以内CZは設1 約19.5%〜設6 約36.0%。【数え方】CZ当選のたびに分母+1、100G以内なら分子+1。"
       },
       {
         "id": "ghoul-rize-cz",
@@ -3233,7 +2791,7 @@
         "icon": "cz",
         "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設1: 1/2079.1〜設6: 1/1074.9（約2倍の設定差）。【数え方】上位CZ「大喰いの利世」突入時に+1（通常ゲーム数に対して出現率を確認）"
+        "referenceText": "設1: 1/2079.1〜設6: 1/1074.9（約2倍の設定差）。【数え方】上位CZ「大喰いの利世」突入時に+1（通常ゲーム数に対して出現率を確認）。"
       },
       {
         "id": "ghoul-direct",
@@ -3242,7 +2800,7 @@
         "icon": "star",
         "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設1: 約1/28460〜設6: 約1/7036（リプレイ等からの直撃）。【数え方】CZ非経由でAT直撃した時に+1"
+        "referenceText": "設1: 約1/28460〜設6: 約1/7036（リプレイ等からの直撃）。【数え方】CZ非経由でAT直撃した時に+1。"
       }
     ]
   },
@@ -3285,7 +2843,7 @@
         "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "初当り 1/241.7(設1)〜1/181.3(設6)。スイカ規定回数天井でST直撃があり、高設定ほど出現率・規定回数に期待。【数え方】通常時にスイカが揃うたびに+1"
+        "referenceText": "AT 1/241.7(設1)〜1/181.3(設6)。スイカ規定回数天井でST直撃があり、高設定ほど出現率・規定回数に期待。【数え方】通常時にスイカが揃うたびに+1。"
       },
       {
         "id": "sbj-suika-cz",
@@ -3295,16 +2853,7 @@
         "rarity": "normal",
         "denomLabel": "スイカ",
         "numerLabel": "CZ当選",
-        "referenceText": "高設定ほどスイカからのCZ当選率が優遇される傾向。【数え方】通常時スイカ成立で分母、CZ突入で分子を押す"
-      },
-      {
-        "id": "sbj-hint",
-        "label": "ケロットトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ケロットトロフィーや終了画面で設定示唆・濃厚パターンあり。【数え方】高設定示唆画面やトロフィー出現時に+1"
+        "referenceText": "高設定ほどスイカからのCZ当選率が優遇される傾向。【数え方】通常時スイカ成立で分母+1、CZ突入で分子+1。"
       }
     ]
   },
@@ -3347,16 +2896,7 @@
         "rarity": "normal",
         "denomLabel": "レア・履歴",
         "numerLabel": "CZ・AT",
-        "referenceText": "CZ 1/544(設1)〜1/461(設6)・AT 1/395(設1)〜1/303(設6)。通常モード滞在時のAT当選率に特大設定差。【数え方】通常時のレア役・履歴契機で分母、CZ・AT当選で分子を押す"
-      },
-      {
-        "id": "nyanko-hint",
-        "label": "玉ちゃんトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "設定3非搭載のため銀トロフィーで設定4以上濃厚。【数え方】終了画面で玉ちゃんトロフィーや高設定示唆が出現した時に+1"
+        "referenceText": "CZ 1/544(設1)〜1/461(設6)・AT 1/395(設1)〜1/303(設6)。通常モード滞在時のAT当選率に特大設定差。【数え方】通常時のレア役・履歴契機で分母+1、CZ・AT当選で分子+1。"
       }
     ]
   },
@@ -3400,16 +2940,7 @@
         "rarity": "normal",
         "denomLabel": "契機到達",
         "numerLabel": "CZ当選",
-        "referenceText": "ボーナス 1/355.8(設1)〜1/307.7(設6)。高設定ほどオーラカウンター・レア役からのCZ当選が優遇。【数え方】オーラカウンタ到達・レア役時に分母、CZ突入で分子を押す"
-      },
-      {
-        "id": "dunbine-hint",
-        "label": "サミートロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "サミートロフィーやST/CT終了時PUSHボイス、アタックモード撃破数で設定示唆。【数え方】高設定示唆・確定系が出現した時に+1"
+        "referenceText": "ボーナス 1/355.8(設1)〜1/307.7(設6)。高設定ほどオーラカウンター・レア役からのCZ当選が優遇。【数え方】オーラカウンタ到達・レア役時に分母+1、CZ突入で分子+1。"
       }
     ]
   },
@@ -3464,15 +2995,6 @@
         "rarity": "strong",
         "showPerGame": false,
         "referenceText": "高設定ほど通常時からのAT直撃が優遇される傾向。【数え方】CZを経由せずATに直撃した時に+1"
-      },
-      {
-        "id": "lupind-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面・スタンプで高設定示唆・濃厚パターンあり。【数え方】AT・ボナ終了画面で示唆・スタンプ出現時に+1"
       }
     ]
   },
@@ -3514,15 +3036,6 @@
         "denomLabel": "周期到達",
         "numerLabel": "ST当選",
         "referenceText": "AT初当り 1/328.0(設2)〜1/271.5(設6)。高設定ほど浅い周期での当選や黒ディスク出現に期待。【数え方】周期到達のたびに分母、ST当選で分子を押す"
-      },
-      {
-        "id": "bandori-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ST終了画面・スタンプで設定示唆。【数え方】高設定示唆・確定系が出現した時に+1"
       }
     ]
   },
@@ -3565,15 +3078,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "AT初当り 1/309.5(設1)〜1/230.8(設6)。通常時の小役確率はほぼ全設定共通のため、レア役からのCZ当選率を重視。【数え方】通常時レア役成立で分母、アイルーだるま等のCZ突入で分子を押す"
-      },
-      {
-        "id": "mhr-hint",
-        "label": "エンタトロフィー・確定画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ボーナス確定画面・終了画面のエンタトロフィーで設定示唆。【数え方】確定画面・終了画面で高設定示唆やトロフィーが出たら+1"
       }
     ]
   },
@@ -3617,15 +3121,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "CZ 1/249(設1)〜1/210(設6)・AT 1/435〜1/313。高設定ほど月下ステージ移行・レア役からのCZ当選が優遇。【数え方】通常時レア役成立で分母、CZ突入で分子を押す"
-      },
-      {
-        "id": "inuyasha2-hint",
-        "label": "紫札・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "50Gお札演出の紫札（好機有り）で設定4以上濃厚。終了画面でも示唆。【数え方】紫札・高設定示唆画面が出現した時に+1"
       }
     ]
   },
@@ -3671,15 +3166,6 @@
         "denomLabel": "pt到達",
         "numerLabel": "AT当選",
         "referenceText": "AT初当り 1/417.2(設1)〜1/305.4(設6)。高設定ほど浅い規定ポイントでの当選が優遇。【数え方】規定ポイント到達のたびに分母、AT当選で分子を押す"
-      },
-      {
-        "id": "rezero2-hint",
-        "label": "終了画面・ボイス示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面・ボイスで設定示唆。【数え方】高設定示唆・確定系の終了画面やボイス発生時に+1"
       }
     ]
   },
@@ -3721,15 +3207,6 @@
         "denomLabel": "ボナ終了",
         "numerLabel": "引き戻し",
         "referenceText": "ボーナス初当り 1/362(設1)〜1/335(設6)。100G以内の引き戻し率に大きな設定差あり。【数え方】ボーナス終了のたびに分母、100G以内の引き戻し当選で分子を押す"
-      },
-      {
-        "id": "kaguya-hint",
-        "label": "終了画面・ミニ藤原示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "終了画面・ミニ藤原演出で設定示唆。【数え方】高設定示唆・確定系が出現した時に+1"
       }
     ]
   },
@@ -3770,15 +3247,6 @@
         "denomLabel": "ゾーン到達",
         "numerLabel": "AT当選",
         "referenceText": "CZ 1/392.0(設1)〜1/310.6(設6)。高設定ほど100G・300Gゾーンでの当選率が優遇。【数え方】100G・300Gゾーン到達ごとに分母、AT当選で分子を押す"
-      },
-      {
-        "id": "ge-hint",
-        "label": "トロフィー・リザルト示唆",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ケロットトロフィーやリザルト画面ボイスで示唆。ユウタイマー「6」非当選は設6濃厚。【数え方】高設定示唆・確定系が出現した時に+1"
       }
     ]
   },
@@ -3823,15 +3291,6 @@
         "denomLabel": "ゾーン/レア",
         "numerLabel": "ボナ当選",
         "referenceText": "ボーナス初当り 1/381.1(設1)〜1/320.5(設6)。高設定ほど宿命ゾーン・レア役からの当選が優遇。【数え方】宿命ゾーン到達やレア役成立で分母、ボーナス当選で分子を押す"
-      },
-      {
-        "id": "hmusou-hint",
-        "label": "サミートロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "サミートロフィー・終了画面で高設定示唆・濃厚パターンあり。【数え方】ST・ボナ終了画面で示唆やトロフィー出現時に+1"
       }
     ]
   },
@@ -3885,15 +3344,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ当選",
         "referenceText": "高設定ほどレア役からのCZ・徒花クラッシュ突入率が優遇される傾向。【数え方】通常時レア役成立で分母、CZ・徒花クラッシュ突入で分子を押す"
-      },
-      {
-        "id": "zls-hint",
-        "label": "ST終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ST終了画面で設定示唆・濃厚パターンあり。【数え方】高設定示唆・確定系の終了画面が出現した時に+1"
       }
     ]
   },
@@ -3939,15 +3389,6 @@
         "denomLabel": "契機到達",
         "numerLabel": "CZ当選",
         "referenceText": "AT 1/295(設1)〜1/199(設6)と大きな設定差。高設定ほどフォニックゲイン・レア役からのCZ当選が優遇。【数え方】契機到達・レア役時に分母、CZ突入で分子を押す"
-      },
-      {
-        "id": "symphoseigi-hint",
-        "label": "終了画面・高設定示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面で設定示唆。【数え方】高設定示唆・確定系の終了画面が出現した時に+1"
       }
     ]
   },
@@ -3990,15 +3431,6 @@
         "denomLabel": "250G到達",
         "numerLabel": "CZ/ST",
         "referenceText": "AT初当り 1/352.0(設2)〜1/311.1(設6)。高設定ほど250Gゾーンからの当選率が優遇。【数え方】250Gゾーン到達ごとに分母、当選で分子を押す"
-      },
-      {
-        "id": "toloveru-hint",
-        "label": "終了画面・高設定示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ST終了画面で設定示唆。【数え方】高設定示唆・確定系の終了画面が出現した時に+1"
       }
     ]
   },
@@ -4042,15 +3474,6 @@
         "denomLabel": "ゾーン到達",
         "numerLabel": "高確/ボナ",
         "referenceText": "初当り 1/319.0(設1)〜1/229.7(設6)・合算 1/122.4〜1/90.0。高設定ほど150G・300Gゾーン当選率が優遇。【数え方】150G・300G到達ごとに分母、当選で分子を押す"
-      },
-      {
-        "id": "bofuri-hint",
-        "label": "ケロットトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "5001〜7000G以降は高設定示唆(④〜⑥)出現率アップ。【数え方】終了画面で高設定示唆やケロットトロフィーが出現した時に+1"
       }
     ]
   },
@@ -4095,15 +3518,6 @@
         "denomLabel": "十字目変換",
         "numerLabel": "ボナ当選",
         "referenceText": "初当り 1/197(設1)〜1/169(設6)・ボナ 1/291〜1/230。高設定ほど十字目変換からのボーナス当選率が優遇。【数え方】通常時の十字目変換で分母、ボーナス当選で分子を押す"
-      },
-      {
-        "id": "enen1-hint",
-        "label": "REGキャラ紹介・終了画面",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "REG中キャラ紹介や終了画面で設定示唆。【数え方】高設定示唆・確定系のキャラ紹介や終了画面出現時に+1"
       }
     ]
   },
@@ -4218,15 +3632,6 @@
         "rarity": "strong",
         "showPerGame": false,
         "referenceText": "高設定ほど通常時からのAT直撃が優遇される傾向。【数え方】CZを経由せずAT直撃した時に+1"
-      },
-      {
-        "id": "shinobi3-hint",
-        "label": "AT終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面で設定示唆。【数え方】高設定示唆・確定系の終了画面が出現した時に+1"
       }
     ]
   },
@@ -4270,15 +3675,6 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ・ボナ",
         "referenceText": "高設定ほどオレンジ・チェリー等のレア役からのCZ・ボナ当選に期待。【数え方】通常時レア役成立で分母、CZまたはボーナス当選で分子を押す"
-      },
-      {
-        "id": "kinpal-hint",
-        "label": "ケロットトロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ケロットトロフィーや終了画面で設定示唆・濃厚パターンあり。【数え方】ボナ終了画面で高設定示唆やトロフィー出現時に+1"
       }
     ]
   },
@@ -4332,15 +3728,6 @@
         "rarity": "strong",
         "showPerGame": false,
         "referenceText": "高設定ほど通常時からのAT直撃が優遇される傾向。【数え方】ボーナス・CZを経由せずAT直撃した時に+1"
-      },
-      {
-        "id": "geassf-hint",
-        "label": "サミートロフィー・終了画面",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ボーナス終了画面・サミートロフィーで設定示唆。【数え方】高設定示唆・確定系やトロフィー出現時に+1"
       }
     ]
   },
@@ -4392,15 +3779,6 @@
         "denomLabel": "弱レア役",
         "numerLabel": "CZ当選",
         "referenceText": "高設定ほど弱レア役からのCZ当選率が優遇される傾向。【数え方】通常時の弱レア役成立で分母、CZ突入で分子を押す"
-      },
-      {
-        "id": "saekano-hint",
-        "label": "ぷちヒロイン終了画面・楽曲",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "ぷちヒロインボーナス終了画面や楽曲で設定示唆。【数え方】高設定示唆・確定系画面や特殊楽曲発生時に+1"
       }
     ]
   },
@@ -4452,15 +3830,6 @@
         "rarity": "strong",
         "showPerGame": false,
         "referenceText": "高設定ほど通常時からのAT直撃が優遇される傾向。【数え方】CZを経由せずAT直撃した時に+1"
-      },
-      {
-        "id": "garupanf-hint",
-        "label": "スタンプ・終了画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "confirm",
-        "showPerGame": false,
-        "referenceText": "AT終了画面・スタンプで設定示唆。【数え方】高設定示唆・確定系の画面やスタンプ出現時に+1"
       }
     ]
   },
@@ -4512,15 +3881,6 @@
         "rarity": "normal",
         "showPerGame": false,
         "referenceText": "通常時のG侵食役失敗時のスルー天井減算に設定差あり。【数え方】通常時にG侵食役を引いてボーナス非当選だったときに+1。"
-      },
-      {
-        "id": "gojieva1-hint",
-        "label": "終了画面・ボイス示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "ボーナス終了画面・ボイスによる設定示唆が出現の軸。【数え方】ボーナス終了時にデフォルト以外の示唆画面・ボイスが出現したときに+1。"
       }
     ]
   },
@@ -4680,15 +4040,6 @@
         "denomLabel": "pt到達",
         "numerLabel": "CZ突入",
         "referenceText": "高設定ほど巫女pt到達時の乙女アタック当選率が優遇。【数え方】巫女ポイントが規定数に到達したら分母を+1、乙女アタックに突入したら分子を+1。"
-      },
-      {
-        "id": "otome4-end-screen",
-        "label": "終了画面・天国示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "normal",
-        "showPerGame": false,
-        "referenceText": "初当りは設定1: 1/272.7 〜 設定6: 1/217.1。モード移行（天国ループ）と終了画面が軸。【数え方】ボナ/AT終了時にデフォルト以外の示唆画面が出たら+1。"
       }
     ]
   },
@@ -4728,15 +4079,6 @@
         "denomLabel": "スイカ",
         "numerLabel": "幕間突入",
         "referenceText": "小役確率は全設定共通だが、スイカからの幕間チャンス当選率に設定差あり。【数え方】通常時にスイカが成立したら分母を+1、幕間チャンスに突入したら分子を+1。"
-      },
-      {
-        "id": "karakuri-end-screen",
-        "label": "AT終了画面・幕間示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "AT終了画面や幕間チャンス中の示唆を重視。【数え方】AT終了時や幕間チャンス中にデフォルト以外の示唆画面が出たら+1。"
       }
     ]
   },
@@ -4786,15 +4128,6 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設定1: 約1/109.0 〜 設定6: 約1/98.3。高設定ほど優遇。【数え方】通常時に弱スイカが成立するたびに+1。"
-      },
-      {
-        "id": "hokuto-bb-voice",
-        "label": "BB終了ボイス・トロフィー",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "BB初当りは設定1: 1/383.4 〜 設定6: 1/235.1。終了後ボイス・サミートロフィーで判別補強。【数え方】BB終了時にデフォルト以外のボイスやトロフィーを確認したら+1。"
       }
     ]
   },
@@ -4845,15 +4178,6 @@
         "denomLabel": "超革命継続",
         "numerLabel": "ドライブ",
         "referenceText": "設定6は超革命RUSH継続時のハラキリドライブ発生率が突出。【数え方】超革命RUSHでセット継続するたびに分母を+1、ハラキリドライブが発生したら分子を+1。"
-      },
-      {
-        "id": "vvv-end-screen",
-        "label": "終了・開始画面示唆",
-        "kind": "count",
-        "icon": "screen",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "終了画面・ラウンド開始画面の示唆が判別に重要。【数え方】終了画面やラウンド開始画面でデフォルト以外の示唆が出たら+1。"
       }
     ]
   }

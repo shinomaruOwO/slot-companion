@@ -225,17 +225,17 @@ export function MachineCatalogSubPage({
 
   const handleToggleFavoriteFromCatalog = async (entry: CatalogMachineEntry) => {
     if (catalogTogglingFavId === entry.catalogId) return;
+    const existing = findRegisteredForEntry(entry);
+    // 誤タップ防止：すでにお気に入り登録済みの場合は一覧からは解除させない
+    if (existing?.isFavorite) {
+      onNotify('お気に入りの解除はマイリストから機種を開いて行えます');
+      return;
+    }
     setCatalogTogglingFavId(entry.catalogId);
     try {
-      const existing = findRegisteredForEntry(entry);
       if (existing) {
-        const next = !existing.isFavorite;
-        await setMachineFavorite(existing.id, next);
-        onNotify(
-          next
-            ? `「${entry.name}」をお気に入りに登録しました`
-            : `「${entry.name}」のお気に入りを解除しました`
-        );
+        await setMachineFavorite(existing.id, true);
+        onNotify(`「${entry.name}」をお気に入りに登録しました`);
         return;
       }
 

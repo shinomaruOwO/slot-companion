@@ -439,7 +439,7 @@ export function App() {
             latestCatalogAnnouncement && (
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/12 px-3.5 py-2 text-[11px]">
                 <span className="truncate font-medium text-chalk">
-                  共通カタログに新台{' '}
+                  機種一覧に新台{' '}
                   <span className="font-num font-bold text-jade">
                     {latestCatalogAnnouncement.addedCount}機種
                   </span>{' '}

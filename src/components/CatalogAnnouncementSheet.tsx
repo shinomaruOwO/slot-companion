@@ -32,7 +32,7 @@ export function CatalogAnnouncementSheet({
       open={open}
       onClose={onClose}
       title="新台追加のお知らせ"
-      subtitle={latest ? `最新更新 ${latest.date}（+${latest.addedCount}機種）` : '共通カタログ更新履歴'}
+      subtitle={latest ? `最新更新 ${latest.date}（+${latest.addedCount}機種）` : '機種一覧の更新履歴'}
       footer={
         <div className="flex gap-2">
           {onOpenMyList && (
