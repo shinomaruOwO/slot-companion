@@ -11,6 +11,22 @@
     "tags": [
       "6.5号機"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/190519/",
+      "dmm": "https://p-town.dmm.com/machines/4406"
+    },
+    "quickSpec": {
+      "specType": "6.5号機AT / 純増約3.2枚 / 50枚あたり約34.2G",
+      "coinPrice": "約2.7円",
+      "firstHit": "ボーナス 1/287.9(設1) 〜 1/223.8(設6) / CZ合算 1/298.7(設1) 〜 1/235.5(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 110.9%(設6)",
+      "ceilingAndQuit": "通常時最大649G+αでボーナス当選。AT後は状態確認してヤメ（様子見はモードD天井149G付近まで）。",
+      "keyMetrics": [
+        "ブラッドムーン状態と終了画面・ボイス示唆が軸",
+        "250〜450Gのゾーンはボーナス当選期待度65.1%",
+        "有利区間ED終了後はモードD濃厚のため即ヤメ厳禁"
+      ]
+    },
     "memo": "6.5号機人気機。ボーナス初当り（1/284.7〜1/206.7）、AT初当り、ブラッドムーン状態と終了画面・ボイス示唆が軸。",
     "counterDefs": [
       {
@@ -47,6 +63,22 @@
     "tags": [
       "6.5号機"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/170048/",
+      "dmm": "https://p-town.dmm.com/machines/4178"
+    },
+    "quickSpec": {
+      "specType": "6.5号機AT / 純増約2.0枚(ボナ4.0枚) / 50枚あたり約37G",
+      "coinPrice": "約3.3円",
+      "firstHit": "AT 1/405.2(設1) 〜 1/262.2(設6)",
+      "payoutOrBorder": "98.2%(設1) 〜 110.1%(設6)",
+      "ceilingAndQuit": "AT間天井1000G+α、CZ間333G。AT狙いは400G〜、CZ間狙いは200G〜が目安。",
+      "keyMetrics": [
+        "バッサリゾーン(CZ)初当り・AT初当りが軸",
+        "共通ベル確率・AT終了画面・エンタトロフィー確認",
+        "サブ液晶のCZ履歴の色（緑/赤）でモード推測"
+      ]
+    },
     "memo": "6.5号機定番。バッサリゾーン（CZ）初当り、AT初当り、共通ベル確率、終了画面・エンタトロフィー示唆が判別の軸。",
     "counterDefs": [
       {
@@ -73,6 +105,21 @@
     "tags": [
       "6.5号機"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/168460/",
+      "dmm": "https://p-town.dmm.com/machines/4160"
+    },
+    "quickSpec": {
+      "specType": "6.5号機AT / 純増2.8 or 6.0枚 / 50枚あたり約33G",
+      "coinPrice": "約3.0円",
+      "firstHit": "ボーナス合算 1/237.0(設1) 〜 1/151.3(設6) / ST 1/407.9(設1) 〜 1/290.6(設6)",
+      "ceilingAndQuit": "ゲーム数天井1000G+α（設定変更時・ST駆け抜け後は650G+αに短縮）。駿城ボナでは天井非リセット。",
+      "keyMetrics": [
+        "チャンス目発光率・CZ初当り・ST初当りが軸",
+        "サブ液晶おみくじとサミートロフィーを確認",
+        "ST継続率約75%、美馬STは約80%"
+      ]
+    },
     "memo": "6.5号機定番。複合チャンス目・単独チャンス目の発光率、CZ初当り（1/159.4〜1/122.4）、ST初当り（1/407.0〜1/296.0）とサブ液晶おみくじが軸。",
     "counterDefs": [
       {

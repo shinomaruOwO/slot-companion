@@ -67,7 +67,6 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
     'all'
   );
-  const [machineFavoriteOnly, setMachineFavoriteOnly] = useState(false);
 
   // 店舗・メンバーシート状態
   const [hallSheetOpen, setHallSheetOpen] = useState(false);
@@ -235,9 +234,13 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     openSubPage('machine-edit');
   };
 
+  const myListMachines = useMemo(
+    () => machines.filter((m) => Boolean(m.isFavorite) || !m.catalogId),
+    [machines]
+  );
+
   const filteredMachines = useMemo(() => {
-    const matched = machines.filter((m) => {
-      if (machineFavoriteOnly && !m.isFavorite) return false;
+    const matched = myListMachines.filter((m) => {
       if (machineFilterGroup === 'all') return true;
       if (!m.category) return false;
       if (getCatalogCategoryGroup(m.category) !== machineFilterGroup) return false;
@@ -253,16 +256,15 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     return [...matched].sort(
       (a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite))
     );
-  }, [machines, machineFavoriteOnly, machineFilterGroup, machineFilterCategory, reorderMode]);
+  }, [myListMachines, machineFilterGroup, machineFilterCategory, reorderMode]);
 
-  const myFavoriteMachineCount = machines.filter((m) => m.isFavorite).length;
-  const mySmartMachineCount = machines.filter(
+  const mySmartMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'smart'
   ).length;
-  const myMedalMachineCount = machines.filter(
+  const myMedalMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'medal'
   ).length;
-  const myPachinkoMachineCount = machines.filter(
+  const myPachinkoMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'pachinko'
   ).length;
 
@@ -427,8 +429,8 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   : 'text-pewter active:text-chalk'
               }`}
             >
-              <span>機種</span>
-              <span className="font-num text-[12px] text-pewter">{machines.length}</span>
+              <span>お気に入り機種</span>
+              <span className="font-num text-[12px] text-pewter">{myListMachines.length}</span>
             </button>
             <button
               type="button"
@@ -553,10 +555,15 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                     <BookOpen className="h-4 w-4 shrink-0 text-brass" />
                     <div className="min-w-0">
                       <div className="text-[13px] font-semibold text-chalk">
-                        共有カタログから機種を追加
+                        機種一覧から探す
+                        {catalogEntries && catalogEntries.length > 0 && (
+                          <span className="ml-1.5 font-num text-[11.5px] font-medium text-brass">
+                            {catalogEntries.length}機種
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 truncate text-[11px] text-pewter">
-                        人気機種の小役カウンター・解析メモを1タップで取り込めます
+                        コイン単価・初当たり確率で絞り込み、★お気に入り登録や詳細確認ができます
                       </p>
                     </div>
                   </div>
@@ -590,13 +597,13 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   </button>
                 )}
 
-                {machines.length > 0 && (
+                {myListMachines.length > 0 && (
                   <div className="space-y-1.5">
                     <div className="grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
                       {CATALOG_GROUP_OPTIONS.map((opt) => {
                         const count =
                           opt.id === 'all'
-                            ? machines.length
+                            ? myListMachines.length
                             : opt.id === 'smart'
                               ? mySmartMachineCount
                               : opt.id === 'medal'
@@ -628,29 +635,9 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                       })}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setMachineFavoriteOnly((prev) => !prev)}
-                        className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[11px] font-semibold transition-colors ${
-                          machineFavoriteOnly
-                            ? 'favorite-machine-chip text-brass'
-                            : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                        }`}
-                      >
-                        <FavoriteStar
-                          active={machineFavoriteOnly}
-                          size="sm"
-                          tone="filter"
-                        />
-                        <span>お気に入り</span>
-                        <span className="font-num text-[10px] opacity-80">
-                          {myFavoriteMachineCount}
-                        </span>
-                      </button>
-
-                      {machineFilterGroup !== 'all' &&
-                        CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
+                    {machineFilterGroup !== 'all' && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
                           const subCount =
                             sub.id === 'all'
                               ? machineFilterGroup === 'smart'
@@ -658,7 +645,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                                 : machineFilterGroup === 'medal'
                                   ? myMedalMachineCount
                                   : myPachinkoMachineCount
-                              : machines.filter(
+                              : myListMachines.filter(
                                   (m) => m.category && normalizeMachineCategory(m.category) === sub.id
                                 ).length;
                           const active = machineFilterCategory === sub.id;
@@ -678,30 +665,38 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                             </button>
                           );
                         })}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
 
-              {machines.length === 0 ? (
+              {myListMachines.length === 0 ? (
                 <div className="px-4 py-12 text-center">
-                  <p className="text-[14px] text-chalk">登録済みの機種はまだありません</p>
+                  <p className="text-[14px] text-chalk">お気に入り機種はまだありません</p>
                   <p className="mt-1.5 text-[12px] text-pewter">
-                    上の「共有カタログ」から1タップ追加するか、手動で機種を登録できます。
+                    上の「機種一覧から探す」で ★ を押して登録するか、手動で独自機種を登録できます。
                   </p>
-                  <button
-                    type="button"
-                    onClick={openCreateMachine}
-                    className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
-                  >
-                    手動で機種を登録
-                  </button>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openSubPage('catalog')}
+                      className="h-11 rounded-[8px] bg-brass px-5 text-[14px] font-semibold text-on-brass active:bg-brass-pressed"
+                    >
+                      機種一覧から探す
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openCreateMachine}
+                      className="h-11 rounded-[8px] border border-hairline bg-panel px-4 text-[13.5px] font-medium text-chalk active:bg-panel-raised"
+                    >
+                      手動で登録
+                    </button>
+                  </div>
                 </div>
               ) : filteredMachines.length === 0 ? (
                 <div className="px-4 py-10 text-center text-[13px] text-pewter">
-                  {machineFavoriteOnly
-                    ? 'お気に入り登録済みの機種はまだありません（★ボタンで登録できます）'
-                    : 'このカテゴリーに登録済みの機種はありません'}
+                  このカテゴリーにお気に入り登録済みの機種はありません
                 </div>
               ) : (
                 <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">

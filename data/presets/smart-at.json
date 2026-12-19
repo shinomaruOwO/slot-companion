@@ -10,6 +10,22 @@
     ],
     "maker": "スパイキー",
     "releaseMonth": "2026-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/spiky/270416/",
+      "dmm": "https://p-town.dmm.com/machines/5147"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.5枚 / 50枚あたり約31G",
+      "coinPrice": "約3.1円（設定1）",
+      "firstHit": "初当り 1/273.4(設1) 〜 1/220.6(設6) / AT 1/417.7(設1) 〜 1/296.8(設6)",
+      "payoutOrBorder": "97.5%(設1) 〜 112.5%(設6)",
+      "ceilingAndQuit": "天井はボーナス間800G・AT間1400G。設定変更時はボーナス間300G＋α・スルー最大3回に短縮。30G消化して引き戻しステージ確認後やめ。",
+      "keyMetrics": [
+        "枚数管理ATで特化ゾーンは5種＋裏2種を搭載",
+        "通常時は左第1停止推奨（変則押しはペナルティ）",
+        "ナミちゃんトロフィー・終了画面・ラムネ予告が軸"
+      ]
+    },
     "memo": "純増3.5枚・枚数管理AT（機械割97.5%〜112.5%）。初当り合算・AT初当り確率、ナミちゃんトロフィー・終了画面・ラムネ予告が軸。",
     "counterDefs": [
       {
@@ -35,6 +51,21 @@
     ],
     "maker": "山佐",
     "releaseMonth": "2026-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/268290/",
+      "dmm": "https://p-town.dmm.com/machines/5109"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約0.7枚 or 約7.0枚 / 50枚あたり約32G（設1）",
+      "coinPrice": "3.6円（設定1）",
+      "firstHit": "CZ 1/159.4(設1) 〜 1/136.0(設6) / ボーナス 1/323.9(設1) 〜 1/248.8(設6)",
+      "ceilingAndQuit": "天井はボーナス間831G＋α・CZ間最大400G＋α（短縮時はボーナス間599G＋α・CZ間最大200G＋α）。ゼーガシステム終了後のステージを確認してやめ。",
+      "keyMetrics": [
+        "ボナ後は20G＋αのゼーガシステム（継続率25/70/85%）",
+        "CZ超高確率は100Gごとに移行抽選",
+        "CZ・ボナ初当り率、エピソード当選率、終了画面が軸"
+      ]
+    },
     "memo": "ボーナス・AT初当り確率、CZ突入率とケロットトロフィー・終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -73,6 +104,21 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/269375/",
+      "dmm": "https://p-town.dmm.com/machines/5100"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約1.1〜5.3枚 / 50枚あたり30.6G",
+      "coinPrice": "約3.3円（設定1）",
+      "firstHit": "CZ 1/285.5(設1) 〜 1/220.1(設6) / BT初当り 1/334.7(設1) 〜 1/251.7(設6)",
+      "ceilingAndQuit": "天井はBT間1,200GでBT当選。設定変更時は天井800G・破幻ライン700Gに短縮。BT後32G消化して引き戻し確認後やめ。",
+      "keyMetrics": [
+        "偶数は初当り優遇、奇数はループストック上位優遇か",
+        "CZ「開眼チャレンジ」成功期待度約41%",
+        "弱チェリー確率・ユニバプレート・終了画面に注目"
+      ]
+    },
     "memo": "BC・BT初当り確率、弱チェリー確率、終了画面・ユニメモ示唆を中心に判別。",
     "counterDefs": [
       {
@@ -97,6 +143,21 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2026-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/270496/",
+      "dmm": "https://p-town.dmm.com/machines/5131"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.0枚 or 約7.5枚 / 50枚あたり約25.3G",
+      "coinPrice": "約3.6円（設定1）",
+      "firstHit": "初当り(CZ+AT) 1/162.6(設1) 〜 1/150.1(設6) / AT 1/363.8(設1) 〜 1/280.3(設6)",
+      "ceilingAndQuit": "CZ間300G＋α・CZ6スルーで次回AT濃厚。設定変更時はCZ間200G＋α・4スルーに短縮。即やめ or 60Gの引き戻し確認。",
+      "keyMetrics": [
+        "小役確率に設定差なし（スイカ1/53.7・チャ目1/99.9）",
+        "AT平均獲得枚数は600枚以上",
+        "リプレイ直撃・駆け抜け時天国移行・終了画面が軸"
+      ]
+    },
     "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -130,6 +191,21 @@
     ],
     "maker": "藤商事",
     "releaseMonth": "2026-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/fuji-slot/270333/",
+      "dmm": "https://p-town.dmm.com/machines/5129"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約9.0枚 / 50枚あたり約29.9G",
+      "coinPrice": "約4.7円",
+      "firstHit": "CZ 1/229.2(設2) 〜 1/197.1(設6) / AT初当り 1/353.3(設6)",
+      "ceilingAndQuit": "CZ間600G＋αでCZ当選、ST間999Gでエピソードボーナス→ST当選。ST後50G消化して引き戻しと手紙を確認後やめ。",
+      "keyMetrics": [
+        "設定1非搭載（設定2〜6の5段階）",
+        "小役確率に設定差なし（スイカ1/57.0・弱チェ1/79.9）",
+        "リールロック1段階約50%・2段階約87%でCZ期待"
+      ]
+    },
     "memo": "CZ・AT初当り確率とレア役からの当選率、終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -163,6 +239,22 @@
     ],
     "maker": "大都技研",
     "releaseMonth": "2026-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/268978/",
+      "dmm": "https://p-town.dmm.com/machines/5127"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約7.0枚 / 50枚あたり約32G",
+      "coinPrice": "約3.4円（設定1）",
+      "firstHit": "CZ 1/224.7(設1) 〜 1/194.8(設6) / AT初当り 1/365.1(設1) 〜 1/272.3(設6)",
+      "payoutOrBorder": "設定5出玉率113.0%",
+      "ceilingAndQuit": "CZ間900ptでCZ当選、AT間999G＋αでAT当選。設定変更時はAT間599G＋αに短縮。引き戻しゾーン（70G）消化後やめ。",
+      "keyMetrics": [
+        "偶数は初当り軽め、奇数は出玉性能重視（設定5突出）",
+        "番記者モード滞在中は出玉率100%超え",
+        "AT終了画面・トロフィー・番長カードが判別の軸"
+      ]
+    },
     "memo": "番長シリーズ特有のAT直撃・ボーナス初当り・レア役からの対決/CZ発展率と終了画面が判別の軸。",
     "counterDefs": [
       {
@@ -197,6 +289,21 @@
     ],
     "maker": "三洋",
     "releaseMonth": "2026-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sanyo-slot/260304/",
+      "dmm": "https://p-town.dmm.com/machines/5104"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.0枚（上位約6.6枚） / 50枚あたり約31.3G",
+      "coinPrice": "3.8円（設定1）",
+      "firstHit": "CZ合算 1/214.4(設1) 〜 1/200.3(設6) / AT初当り 1/364.2(設1) 〜 1/310.5(設6)",
+      "ceilingAndQuit": "CZ間600G＋α・AT間1,200G・最大6周期。設定変更時はCZ間300G＋α・AT間900Gに短縮。状態と火時計を確認してやめ。",
+      "keyMetrics": [
+        "AT継続バトル勝率約76%、上位AT継続期待度約88%",
+        "最終決戦サガバトルは勝利期待度約59%",
+        "守護星座の加護・AT直撃・終了画面示唆が判別の軸"
+      ]
+    },
     "memo": "GB（CZ）・AT初当り確率、GBレベル優遇や直撃AT、終了画面・ラウンド画面示唆が軸。",
     "counterDefs": [
       {
@@ -231,6 +338,21 @@
     ],
     "maker": "サンセイ",
     "releaseMonth": "2026-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sansei-slot/270768/",
+      "dmm": "https://p-town.dmm.com/machines/5121"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約9.1枚 / 50枚あたり約32.9G",
+      "coinPrice": "約3.6円（設定1）",
+      "firstHit": "トータルCZ 1/156.6(設1) 〜 1/141.1(設6)",
+      "ceilingAndQuit": "最大999G＋α到達で大当り確定CZ。究極魔戒RUSH後・設定変更後はSGB当選まで続行推奨。",
+      "keyMetrics": [
+        "究極魔戒RUSHは平均約740枚×継続率約82.6%",
+        "AT期待値は3,500枚OVER（設定1）",
+        "小役：共通ベル1/13.7・スイカ1/99.3・弱チェ1/99.9"
+      ]
+    },
     "memo": "CZ・AT初当り確率と規定G数・ゾーン当選率、終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -265,6 +387,21 @@
     ],
     "maker": "京楽",
     "releaseMonth": "2026-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kyoraku-slot/267264/",
+      "dmm": "https://p-town.dmm.com/machines/5073"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.4枚 or 約7.1枚 / 50枚あたり約31G",
+      "coinPrice": "3.5円（設定1）",
+      "firstHit": "初当り 1/192.0(設1) 〜 1/153.9(設6) / SJ確率 1/521.7(設1) 〜 1/392.6(設6)",
+      "ceilingAndQuit": "975G＋αでボーナス当選、SJ非当選ボナ7回目でSJ以上。設定変更・SJ駆け抜け後は300G＋α・3回目でSJ濃厚。ボナ後即ヤメ、SJ後引き戻し確認。",
+      "keyMetrics": [
+        "終了画面の金カード出現で設定6濃厚",
+        "玉ちゃんトロフィー・メニューのカード履歴も確認",
+        "通常時は左リール第1停止推奨（変則押しペナルティ）"
+      ]
+    },
     "memo": "CZ初当り・AT初当りとレア役からのCZ当選率、終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -301,6 +438,21 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/268864/",
+      "dmm": "https://p-town.dmm.com/machines/5120"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.2枚 / 50枚あたり約31.0G",
+      "coinPrice": "3.3円（設定1）",
+      "firstHit": "AT初当り 1/276.5(設1)",
+      "ceilingAndQuit": "最大800G＋α or 最大6周期でAT当選。設定変更時は500G＋αに短縮。AT後は即やめ or 1周期目まで。",
+      "keyMetrics": [
+        "上位AT非搭載のシンプルな差枚数管理AT",
+        "AT中は約1/33でバトル突入、勝利で上乗せ等",
+        "弱チェリー・AT初当り確率・プレート・終了画面が軸"
+      ]
+    },
     "memo": "2026年11月導入。レア役からのCZ当選率、終了画面・演出示唆を中心に判別。",
     "counterDefs": [
       {
@@ -335,6 +487,22 @@
     ],
     "maker": "エンターライズ",
     "releaseMonth": "2026-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/264514/",
+      "dmm": "https://p-town.dmm.com/machines/5095"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.7枚 or 約6.6枚 / 50枚あたり約31.9G",
+      "coinPrice": "3.2円（設定1）",
+      "firstHit": "AT確率 1/349.9(設1) 〜 1/242.3(設6)",
+      "payoutOrBorder": "97.5%(設1) 〜 112.4%(設6)",
+      "ceilingAndQuit": "AT間999G＋α・CZ間333G＋α（等価210G〜狙い目）。AT後1G（エンタチャンス）消化後に前兆・高確・メーター確認してやめ。",
+      "keyMetrics": [
+        "AT終了画面：全員集合は設5以上、エンタライオンは設6",
+        "設定変更後の初回盟勇クエストは約30%で上位版",
+        "CZ・AT初当り率・レア役からのBZ当選率が判別の軸"
+      ]
+    },
     "memo": "AT初当り確率・CZ突入率、確定画面・エンタトロフィー・終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -368,6 +536,21 @@
     ],
     "maker": "山佐",
     "releaseMonth": "2026-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/263531/",
+      "dmm": "https://p-town.dmm.com/machines/5057"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.2枚 / 50枚あたり約31G",
+      "coinPrice": "約3.3円（設定1）",
+      "firstHit": "CZ 1/213.6(設1) 〜 1/171.7(設6) / ボナ初当り 1/309.9(設1) 〜 1/228.8(設6)",
+      "ceilingAndQuit": "ボナ間1009G＋α・CZ間ステチェン20周期目（設定変更時はボナ間428Gに短縮）。ST終了後はステージ確認してやめ。",
+      "keyMetrics": [
+        "ST「パーティータイム」は15G＋α・継続率約73%",
+        "上位ST「超Party Time」は約81%、究極孔明は約91%",
+        "左の孔明・右のブランクがスイカ代用で取りこぼしなし"
+      ]
+    },
     "memo": "CZ・AT初当り確率、規定G数ゾーン当選率とケロットトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -402,6 +585,22 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2026-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/264134/",
+      "dmm": "https://p-town.dmm.com/machines/5086"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.5枚 / 50枚あたり約32G",
+      "coinPrice": "3.3円（設定1）",
+      "firstHit": "AT初当り 1/320.0(設1) 〜 1/246.4(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 110.3%(設6)",
+      "ceilingAndQuit": "CZ間410G＋α・ボーナス間510G＋α（設定変更時はCZ間310G＋α・ボナ間410G＋αに短縮）。CZ失敗後はモード1段階以上昇格。",
+      "keyMetrics": [
+        "ボーナス終了画面の極スタンプは設定6濃厚",
+        "CZ確率は設1で1/171.5（成功率50.3%）",
+        "有利区間リセット時は上位CZ（成功約50%）突入"
+      ]
+    },
     "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -435,6 +634,22 @@
     ],
     "maker": "サミー",
     "releaseMonth": "2026-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/263920/",
+      "dmm": "https://p-town.dmm.com/machines/5061"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約8.0枚 / 50枚あたり約31.8G",
+      "coinPrice": "約4.0円（設定1）",
+      "firstHit": "SC初当り 1/326.5(設1) 〜 1/279.7(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 114.3%(設6)",
+      "ceilingAndQuit": "999GでSC or BIG or REG当選（設定変更時は599Gに短縮）。SC単発後29G＋α、サバ連・超サバ後100G＋αでやめ。",
+      "keyMetrics": [
+        "初当りSCからのサバ連期待度は約50%",
+        "超サバの期待枚数は3,000枚OVER",
+        "チャンス目（1/128）の約40%でSC高確移行"
+      ]
+    },
     "memo": "CZ（獣王モード）・AT（サバンナチャンス）初当り確率、サミートロフィー・終了画面が軸。",
     "counterDefs": [
       {
@@ -468,6 +683,21 @@
     ],
     "maker": "サミー",
     "releaseMonth": "2026-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/261631/",
+      "dmm": "https://p-town.dmm.com/machines/5033"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約8.4枚(ボナ中) / 50枚あたり約31.8G",
+      "coinPrice": "3.2円（設定1）",
+      "firstHit": "CZ 1/198.7(設1) 〜 1/169.4(設6) / ST初当り 1/328.8(設1) 〜 1/256.7(設6)",
+      "ceilingAndQuit": "CZ間最大600G＋α・ST間最大850G＋α（設定変更・ST駆け抜け時は最大600G）。ST後は即ヤメ、上位CZ失敗後はSTまで続行。",
+      "keyMetrics": [
+        "通常時は弱レア役からの変換や共通ベルに注目",
+        "上位CZ失敗時はST間最大250G＋αでST濃厚CZ",
+        "幼少期CZ出現率・AT直撃確率が設定判別の軸"
+      ]
+    },
     "memo": "通常時の共通ベル（右下がりベル）とAT初当り確率、CZ非経由のAT直撃確率、幼少期CZ「ファーストリコリス」出現率が軸。",
     "counterDefs": [
       {
@@ -500,6 +730,22 @@
     ],
     "maker": "大都技研",
     "releaseMonth": "2026-08",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/261144/",
+      "dmm": "https://p-town.dmm.com/machines/5055"
+    },
+    "quickSpec": {
+      "specType": "AT（高純増） / 純増約8.0枚/G / 50枚あたり約30G",
+      "coinPrice": "約4.1円（設定1）",
+      "firstHit": "CZ 1/180.6(設1)〜1/156.0(設6) / 初当り 1/306.5(設1)〜1/246.6(設6)",
+      "ceilingAndQuit": "通常999G＋α、設定変更・上位ST後600G＋αでボーナス当選。通常ST終了後ヤメ or 100Gゾーン確認後ヤメ。",
+      "keyMetrics": [
+        "ST「ダイスターショウタイム」10G＋α・継続率約50%",
+        "上位STは継続率約81%・期待枚数約3,300枚",
+        "100Gゾーンのボーナス期待度約25%",
+        "ST中ボーナス当選時の約65%でセンス覚醒チャレンジ"
+      ]
+    },
     "memo": "CZ・AT初当り確率、レア役からのCZ当選率、終了画面や演出示唆を中心に判別。",
     "counterDefs": [
       {
@@ -536,6 +782,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/259841/",
+      "dmm": "https://p-town.dmm.com/machines/5027"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.5枚 or 5.0枚 / 50枚あたり35.4G（設定1）",
+      "coinPrice": "3.7円（設定1）",
+      "firstHit": "関所チャレンジ 1/231.1(設1)〜1/157.5(設6) / AT 1/473.9(設1)〜1/318.3(設6)",
+      "ceilingAndQuit": "999まいる到達で関所チャレンジ当選、スルー天井6スルー後7回目。AT後ヤメ or 199まいる確認後ヤメ。",
+      "keyMetrics": [
+        "上位AT「超やじきた祭」は純増約5.0枚・ループ率70%",
+        "上位AT突入時の獲得期待度は3,000枚OVER",
+        "ED後は上位AT-CZ「真剣チャレンジ（期待度70%）」突入",
+        "有利区間リセット後のまいるテーブルは特殊A（最大399）"
+      ]
+    },
     "memo": "やじきたシリーズ最新スマスロ。周期到達時の当選率・終了画面・ユニメモ示唆が軸。",
     "counterDefs": [
       {
@@ -572,6 +834,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/amute/254099/",
+      "dmm": "https://p-town.dmm.com/machines/5000"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.6枚/G / 50枚あたり約35G",
+      "coinPrice": "3.2円",
+      "firstHit": "初当り 1/358.5(設1)〜1/297.4(設6) / デスティニー 1/770(設1)",
+      "ceilingAndQuit": "AT天井999G＋α、CZ天井500G＋α（リセット時はモードB以上300G以内CZ）。AT後は状態確認 or 100G＋α確認後ヤメ。",
+      "keyMetrics": [
+        "AT「バトルオーケストラ」初期150枚＋α・純増約2.6枚",
+        "ED後は約30Gの引き戻し区間（約70%で上位AT）",
+        "上位ATのループ率（引き戻し率）に特大の設定差（69.9%〜94.1%）",
+        "AT終了画面スタンプ・獲得枚数表示で設定示唆"
+      ]
+    },
     "memo": "2026年導入オリンピアAT機。レア役からのCZ当選率とスタンプ・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -608,6 +886,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/260280/",
+      "dmm": "https://p-town.dmm.com/machines/5068"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約6.0枚/G / 50枚あたり約32G",
+      "coinPrice": "3.9円（設定1）",
+      "firstHit": "ST 1/278.6(設1)〜1/252.6(設6) / ボーナス 1/487.6(設1)〜1/389.9(設6)",
+      "ceilingAndQuit": "液晶1000G＋α（実G数平均約470G）でFB当選、最大4回目FB勝利濃厚。リセット時は通常B以上（900G＋α）。ST後ヤメ or 200G＋α確認。",
+      "keyMetrics": [
+        "ST中バトル勝率はランクに応じて50%〜80%以上（降格なし）",
+        "リセット時は25.0%〜50.0%で天国（天井200G＋α）",
+        "有利区間リセット時は上位ST「レジェンド」へ",
+        "天国選択率は高設定ほど優遇"
+      ]
+    },
     "memo": "スト6タイアップスマスロ。レア役からのCZ当選率、エンタトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -644,6 +938,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/konami-slot/260742/",
+      "dmm": "https://p-town.dmm.com/machines/5030"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.0枚/G / 50枚あたり約32G",
+      "coinPrice": "3.1円（設定1）",
+      "firstHit": "CZ 1/216.7(設1)〜1/189.5(設6) / ボーナス初当り 1/349.3(設1)〜1/247.3(設6)",
+      "ceilingAndQuit": "最大1000G＋α（リセット時は650G＋αに短縮）。ST後ヤメ or 天国100G＋α確認後ヤメ。",
+      "keyMetrics": [
+        "メインSTは25G＋α継続・ループ率約70%",
+        "最上位ST「超女神SPECIAL TIME」は約93%ループ",
+        "リセット時はモードD・天国（100G＋α）各20%",
+        "333G到達時の女神の舞移行率に設定差あり（30.1%〜44.9%）"
+      ]
+    },
     "memo": "2026年8月導入タイアップ機。レア役からのCZ当選率とコナミコマンド・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -682,6 +992,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/272641/",
+      "dmm": "https://p-town.dmm.com/machines/5150"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.6枚（上位約4.5枚） / 50枚あたり約30.2G",
+      "coinPrice": "3.1円（設定1）",
+      "firstHit": "AT初当り 1/309.6(設1) 〜 1/229.9(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "天井は最大760G＋α（恩恵は調査中）。やめどき記載なし。",
+      "keyMetrics": [
+        "AT「戦車道」は継続率約80%、上位ATは約89%",
+        "初当り割合(設1)：CZ経由約52%・直撃約36%",
+        "CZは周期到達時やリールロックから抽選",
+        "CZ当選率・AT直撃・スタンプ・終了画面が軸"
+      ]
+    },
     "memo": "ガルパンシリーズ2026年新作。CZ当選率・AT直撃・スタンプ・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -718,6 +1045,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/konami-slot/257820/",
+      "dmm": "https://p-town.dmm.com/machines/5010"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.0枚 or 約7.7枚/G / 50枚あたり約33.7G",
+      "coinPrice": "3.1円",
+      "firstHit": "AT初当り 1/363.6(設1)〜1/252.2(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "最大999G＋α or 最大6周期でAT当選。リセット時は最大3周期に短縮（1周期目222コレ以下）。AT後ヤメ or 1周期消化後ヤメ。",
+      "keyMetrics": [
+        "メインAT純増約3.0枚 / 上位AT「夢幻回廊」純増約7.7枚",
+        "設定1の2000枚突破率は約70%",
+        "鬼ヶ島チャレンジ・CZ間130G超のレア役で当選濃厚",
+        "リプレイ変換システムを搭載"
+      ]
+    },
     "memo": "戦コレシリーズ最新作。規定コレ数振り分けとコナミコマンド・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -751,6 +1095,23 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2026-06",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/256147/",
+      "dmm": "https://p-town.dmm.com/machines/5009"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.7枚・4.8枚・6.9枚 / 50枚あたり約31.0G",
+      "coinPrice": "3.5円（設定1）",
+      "firstHit": "AT 1/359.5(設1) 〜 1/262.9(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "999G＋α or 最大6周期でAT当選（リセット時は650G・最大4周期に短縮）。AT後は状態確認 or 1周期目消化でヤメ。",
+      "keyMetrics": [
+        "メインAT純増約2.7枚 / 上位AT純増約4.8枚 / ED中6.9枚",
+        "AT後等価の狙い目は620G〜（650Gで107.9%）",
+        "AT終了画面「乙女集合」は天国濃厚",
+        "リールロック2段階はAT直撃50% / 乙女アタック50%"
+      ]
+    },
     "memo": "巫女ポイント0ptからの乙女アタック当選率はカンスケ滞在時を除外してカウント。リールロック2段階はAT直撃50% / 乙女アタック50%（設定差なし）。",
     "counterDefs": [
       {
@@ -785,6 +1146,22 @@
     ],
     "maker": "大都技研",
     "releaseMonth": "2026-06",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/256112/",
+      "dmm": "https://p-town.dmm.com/machines/5025"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.6枚 or 約7.2枚 / 50枚あたり約31G",
+      "coinPrice": "約4.1円（設定1）",
+      "firstHit": "CZ 1/238.4(設1)〜1/191.7(設6) / AT 1/386.2(設1)〜1/269.6(設6)",
+      "ceilingAndQuit": "AT間1200G＋α、CZ間499G＋α or 液晶800G＋α。リセット・初回上位CZ失敗後はCZ天井が実256G＋αに短縮。AT後は引き戻し確認でヤメ。",
+      "keyMetrics": [
+        "メインATは初期150枚＋α・純増約3.6枚（差枚管理）",
+        "上位ATは純増約7.2枚・上乗せ全て3桁以上",
+        "CZ「スコードロンバトル」勝利期待度約55%",
+        "最強トリガー「絶剣」は2200枚＋α上乗せ"
+      ]
+    },
     "memo": "CZ・AT初当り（設定6はCZ 1/191.7・AT 1/269.6と突出）、CZ前半失敗時の逆転当選率、強チェリーCZ当選率、AT終了画面が軸。",
     "counterDefs": [
       {
@@ -831,6 +1208,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/256009/",
+      "dmm": "https://p-town.dmm.com/machines/4996"
+    },
+    "quickSpec": {
+      "specType": "AT（ST） / 純増約2.6枚 or 約5.0枚 / 50枚あたり31.5G（設定1）",
+      "coinPrice": "3.8円（設定1）",
+      "firstHit": "初当り 1/266.7(設1)〜1/255.9(設6) / ST 1/421.2(設1)〜1/377.3(設6)",
+      "ceilingAndQuit": "通常10周期消化でバーディーボーナス（=ST）当選。リセット時は7周期に短縮。ST終了後ヤメ。",
+      "keyMetrics": [
+        "ウイングボーナス約2.6枚 / バーディー・EP約5.0枚",
+        "ボーナス当選時のトータルST期待度は約60%",
+        "STは1日20G＋α×3日間のツアー方式",
+        "ウイングボーナス中キャラ紹介（青逆順は設定6濃厚）"
+      ]
+    },
     "memo": "2026年6月導入タイアップAT機。レア役からのCZ当選率と終了画面・ユニメモ示唆が軸。",
     "counterDefs": [
       {
@@ -869,6 +1262,23 @@
       "AT",
       "沖スロ"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/amute/259472/",
+      "dmm": "https://p-town.dmm.com/machines/5031"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.0枚 or 約6.0枚/G / 50枚あたり約33.0G",
+      "coinPrice": "約3.6円",
+      "firstHit": "ボーナス初当り 1/299.7(設1)〜1/262.4(設6)",
+      "payoutOrBorder": "97.5%(設1) 〜 110.4%(設6)",
+      "ceilingAndQuit": "通常A・Bは最大799G＋α。リセット・飛翔後は500G＋αに短縮。ボーナス後ときめきゾーン（32G）抜けでヤメ。",
+      "keyMetrics": [
+        "飛翔モードはループ率約84%（純増約3.0枚）",
+        "超飛翔モードはループ率約93%＆純増約6.0枚",
+        "リセット時は約70%でチャンスモード以上選択",
+        "BIG約210枚・REG約80枚 / 飛翔天井は非搭載"
+      ]
+    },
     "memo": "2026年6月導入のスマート沖スロAT機。飛翔モード移行率・モード挙動を中心に判別。",
     "counterDefs": [
       {
@@ -893,6 +1303,21 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2026-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/bisty-slot/267113/",
+      "dmm": "https://p-town.dmm.com/machines/5119"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.2枚 / 50枚あたり約30G",
+      "coinPrice": "3.7円（設定1）",
+      "firstHit": "初当り 1/234.2(設1) 〜 1/195.0(設6) / AT確率 1/460.5(設1) 〜 1/355.5(設6)",
+      "ceilingAndQuit": "ボーナス間最大850G＋α・AT間最大1,500G＋α（設定変更時は400G・750Gに短縮）。AT後はボイス・メニュー画面を確認してやめ。",
+      "keyMetrics": [
+        "スイカ成立時のCZ当選率・月蝕変異発生率に設定差",
+        "上位AT後は50Gの引き戻し確認も可",
+        "終了画面のボイス・メニューキャラで天井示唆"
+      ]
+    },
     "memo": "ボーナス初当り・AT初当り確率と小役からのCZ/ボーナス当選率、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -926,6 +1351,22 @@
     ],
     "maker": "山佐",
     "releaseMonth": "2026-05",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/255067/",
+      "dmm": "https://p-town.dmm.com/machines/4984"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.5枚 or 約4.5枚 / 50枚あたり約31.2G",
+      "firstHit": "初当り（ボナ＋AT） 1/289.8(設1) 〜 1/219.2(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 112.1%(設6)",
+      "ceilingAndQuit": "ボーナス間750G＋α、BBスルー天井7回スルー後。AT・ボーナス後はアイキャッチ確認後ヤメ。",
+      "keyMetrics": [
+        "メインAT「リオラッシュ」初期50G＋α・純増約2.5枚",
+        "上位AT「リオラッシュエクストラ」純増約4.5枚",
+        "高設定ほど浅いBBスルー回数天井が選ばれやすい",
+        "設定変更時は250G〜が天井狙い目安"
+      ]
+    },
     "memo": "CZ・AT初当り確率、レア役からのCZ当選率、終了画面・トロフィー示唆を中心に判別。",
     "counterDefs": [
       {
@@ -962,6 +1403,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/254356/",
+      "dmm": "https://p-town.dmm.com/machines/4981"
+    },
+    "quickSpec": {
+      "specType": "AT（超高純増） / 純増約8.2枚/G / 50枚あたり30.7G",
+      "coinPrice": "5.7円（設定1）",
+      "firstHit": "CZ 1/337.7(設1)〜1/303.4(設6) / AT 1/629.3(設1)〜1/536.2(設6)",
+      "ceilingAndQuit": "AT天井1499G、別途ボール天井あり（規定pt到達で上位CZなど）。CZ・AT終了時はPUSHでボイス確認。",
+      "keyMetrics": [
+        "設定1でも約5回に1回は最大天井以外を選択",
+        "ボール天井は設定変更後約45%で100pt以下選択",
+        "サブ液晶の宝袋が「赤」「紫」なら狙い目調整可",
+        "CZは3段階突破型 / 333G・555Gに仮天井あり"
+      ]
+    },
     "memo": "一撃特化型スマスロAT。CZ当選率・サミートロフィー・終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -998,6 +1455,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/253191/",
+      "dmm": "https://p-town.dmm.com/machines/4974"
+    },
+    "quickSpec": {
+      "specType": "AT / AT中1.0枚・ボナ中4.5枚 / 50枚あたり32.8G（設定1）",
+      "coinPrice": "3.4円",
+      "firstHit": "AT初当り 1/399.0(設1) 〜 1/311.2(設6)",
+      "payoutOrBorder": "97.5%(設1) 〜 113.1%(設6)",
+      "ceilingAndQuit": "通常1000G＋α（リセット時は650G＋αに短縮）でAT当選、CZスルー天井6スルー後7回目。AT間は液晶で確認。",
+      "keyMetrics": [
+        "メインAT初期40G・純増1.0枚 / ボーナス100枚・純増4.5枚",
+        "上位AT「インフェルノ」は純増4.5枚/G固定",
+        "上位AT終了後も上位AT-CZへ移行しループ期待",
+        "朝イチリセット時の天井狙いは280G〜ATまで"
+      ]
+    },
     "memo": "バイオシリーズ2026年作。レア役からのCZ当選率、エンタトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1032,6 +1506,22 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2026-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/261018/",
+      "dmm": "https://p-town.dmm.com/machines/5064"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約8.0枚 / 50枚あたり約31.5G",
+      "coinPrice": "4.1円（設定2）",
+      "firstHit": "初当り 1/207.8(設6)",
+      "payoutOrBorder": "110.3%(設6)",
+      "ceilingAndQuit": "CZ間560G＋α・AT間899G＋α（ST駆け抜け後は699G＋αに短縮）。ST終了後は状態を確認してやめ。",
+      "keyMetrics": [
+        "設定1非搭載（設定L搭載）。小役確率は全設定共通",
+        "初当りは設定6のみ1/207.8と別格に軽い",
+        "STは8G＋αの完走型、上位ST期待枚数は約3,100枚"
+      ]
+    },
     "memo": "小役確率は全設定共通。設定6はボーナス初当り1/207.8と突出（設定1は下パネル消灯）。アオハルチャンス出現率とST終了画面スタンプが軸。",
     "counterDefs": [
       {
@@ -1058,6 +1548,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/252676/",
+      "dmm": "https://p-town.dmm.com/machines/4983"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.7枚 or 約9.0枚 / 50枚あたり約31G",
+      "coinPrice": "約4.5円（設定1）",
+      "firstHit": "CZ 1/313.0(設1)〜1/250.6(設6) / AT 1/488.9(設1)〜1/354.9(設6)",
+      "ceilingAndQuit": "CZ間1000G＋α or 6周期、AT間1500G＋α（リセット1000G＋α・真BB後700Gに短縮）。AT後は1周期目の天国確認後ヤメ。",
+      "keyMetrics": [
+        "メインAT「勧善懲悪RUSH」初期150枚・純増約2.7枚",
+        "「真BB」は純増約9.0枚＆1G連性能あり",
+        "通常時の天国モード移行率は約43%",
+        "朝一のAT間狙いは250G〜ATまで"
+      ]
+    },
     "memo": "2026年登場の吉宗シリーズ最新作。規定G数ゾーン当選率・鷹狩り移行率・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1092,6 +1598,22 @@
     ],
     "maker": "サミー",
     "releaseMonth": "2026-03",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/248689/",
+      "dmm": "https://p-town.dmm.com/machines/4930"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増6.0枚 / 50枚あたり約31.4G",
+      "coinPrice": "3.1円（設定1）",
+      "firstHit": "初当り 1/254.2(設1)〜1/195.1(設6) / ST 1/422.5(設1)〜1/318.5(設6)",
+      "ceilingAndQuit": "996G＋α or 6周期でEPボーナス。リセット・ST駆け抜け・上位ST後は596G・最大4周期に短縮。ST連後はCZアイコン確認後ヤメ。",
+      "keyMetrics": [
+        "STは25G＋α継続・ボーナスループ率約76%",
+        "初当りの50%がST突入濃厚のEPボーナス",
+        "駿城ボーナス当選時は天井ゲーム数を引き継ぎ",
+        "リセット時の狙い目は60G〜"
+      ]
+    },
     "memo": "下段ベルはマイスロ非カウントのため手動カウント。単独チャンス目発光率は非高確・非前兆中を目安に集計。",
     "counterDefs": [
       {
@@ -1149,6 +1671,22 @@
     ],
     "maker": "藤商事",
     "releaseMonth": "2026-08",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/fuji-slot/260325/",
+      "dmm": "https://p-town.dmm.com/machines/5053"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.0枚/G / 50枚あたり30.8G",
+      "coinPrice": "4.1円（設定1）",
+      "firstHit": "CZ 1/235.6(設1)〜1/207.2(設6) / AT 1/398.8(設1)〜1/338.4(設6)",
+      "ceilingAndQuit": "AT間1200G（実G数）or CZ間800G＋α（液晶）。リセット時はAT間777G・CZ間200G＋αに短縮。AT後は状態確認 or 天国確認後ヤメ。",
+      "keyMetrics": [
+        "約1/99の幻想リプで3G以内の小役をレア役に書き換え",
+        "メインATは初期40G＋α・純増約4.0枚/G",
+        "フィアンマBATTLE勝率約50%（期待枚数約2,200枚ループ）",
+        "特化ゾーン「とある運命の上乗遊技」は平均50G〜750G"
+      ]
+    },
     "memo": "AT初当り確率とCZ当選率、異能目からの展開・終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -1182,6 +1720,22 @@
     ],
     "maker": "サミー",
     "releaseMonth": "2026-02",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/248703/",
+      "dmm": "https://p-town.dmm.com/machines/4931"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.0〜8.5枚 / 50枚あたり32.0G",
+      "coinPrice": "3.3円(設定1)",
+      "firstHit": "CZ 1/238.0(設1)〜1/210.1(設6) / AT 1/336.3(設1)〜1/278.0(設6)",
+      "ceilingAndQuit": "CZ天井550G+α（設定変更時350G+α）、AT天井999G（設定変更時699G）。CZ・AT終了後にヤメ（白の境界失敗後は200G or 400Gでタチコマの家出濃厚）。",
+      "keyMetrics": [
+        "小役確率は全設定共通",
+        "白の境界失敗時はCZ天井400G+αに短縮",
+        "設定変更時は50Gで約50%で殲滅ゾーンへ突入",
+        "上位ATは純増約8.5枚/G"
+      ]
+    },
     "memo": "小役確率は全設定共通。AT初当り（1/336.3〜1/278.0）、200G/400GのタチコマS.A.M.当選率、CZ失敗時の視覚HACK発生率と終了画面が軸。",
     "counterDefs": [
       {
@@ -1216,6 +1770,22 @@
     ],
     "maker": "ニューギン",
     "releaseMonth": "2026-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/newgin-slot/264698/",
+      "dmm": "https://p-town.dmm.com/machines/5113"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.5枚 or 約5.0枚 / 50枚あたり約31.4G(設1)",
+      "coinPrice": "約3.2円（設定1）",
+      "firstHit": "CZ 1/357.0(設1) 〜 1/235.4(設6) / AT初当り 1/249.6(設1) 〜 1/305.7(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 112.0%(設6)",
+      "ceilingAndQuit": "AT間999G＋α（設定変更時は799G＋αに短縮）。通常AT後・ボーナス後は状態を確認してやめ。",
+      "keyMetrics": [
+        "ボーナス契機抜きのAT初当りは1/680.7(設1)〜1/414.9(設6)",
+        "弱スイカは取りこぼし0枚のため目押し必須",
+        "上位AT突入で純増が約2.5枚→約5.0枚に倍増"
+      ]
+    },
     "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面・示唆ボイスを軸に判別。",
     "counterDefs": [
       {
@@ -1249,6 +1819,22 @@
     ],
     "maker": "三洋",
     "releaseMonth": "2026-08",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sanyo-slot/260992/",
+      "dmm": "https://p-town.dmm.com/machines/5020"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.5枚 or 約5.0枚/G / 50枚あたり約30.7G",
+      "coinPrice": "3.4円（設定1）",
+      "firstHit": "ボーナス 1/253.1(設1)〜1/210.0(設6) / AT 1/758.2(設1)〜1/606.2(設6)",
+      "ceilingAndQuit": "799G（前兆込み）or ボーナス10スルー、CZ最大5周期。リセット時は最大599G＆いずれか1ラインが1周期天井。ボーナス後は即ヤメ or 99G確認。",
+      "keyMetrics": [
+        "メインAT「人生シアター」は初期50G・純増約2.5枚/G",
+        "ボーナス・上位AT中は純増約5.0枚/G",
+        "スイカ揃いで該当ラインが15G間のちゃんすライン化",
+        "有利区間リセットは差枚＋1600枚以上で確認"
+      ]
+    },
     "memo": "CZ・AT初当り確率と弱レア役からの当選率、終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -1286,6 +1872,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/246735/",
+      "dmm": "https://p-town.dmm.com/machines/4909"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増4.0枚 / 50枚あたり31.5G",
+      "coinPrice": "3.5円",
+      "firstHit": "AT初当り 1/366.0(設1)〜1/273.1(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "最大1536あべし（設定変更時1280あべし）。下位AT後は即ヤメ or 128あべし(天国)確認、上位AT後「天撃」失敗時は天国濃厚のため続行推奨。",
+      "keyMetrics": [
+        "最深部(1473〜1536あべし)当選はATレベル3以上濃厚",
+        "上位AT・裏闘神演舞は期待値約3000枚",
+        "193〜256あべしは◎ゾーン",
+        "設定変更時は6.3%で伝承ショートからスタート"
+      ]
+    },
     "memo": "あべしシステム＆神拳勝舞を完全再現。天破の刻突入率・規定あべし振り分け・サミートロフィーが判別の軸。",
     "counterDefs": [
       {
@@ -1319,6 +1922,23 @@
     ],
     "maker": "サミー",
     "releaseMonth": "2025-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/246074/",
+      "dmm": "https://p-town.dmm.com/machines/4898"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.7 or 5.0枚 / 50枚あたり約31.1G",
+      "coinPrice": "3.1円",
+      "firstHit": "AT初当り 1/265.1(設1)〜1/219.6(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 112.1%(設6)",
+      "ceilingAndQuit": "AT間1000GでAT+倍倍チャンス（設定変更時は600Gに短縮）。AT終了後に状態を確認してヤメ。",
+      "keyMetrics": [
+        "上位AT「超倖時間」は純増約5.0枚/G",
+        "100G・200G・300GはCZ突入期待ゾーン",
+        "スイカ確率(1/87.4〜1/69.9)・弱チェリーAT直撃が軸",
+        "有利区間リセット時は上位CZ「怪逅ノ儀」突入"
+      ]
+    },
     "memo": "スイカ確率（1/87.4〜1/69.9）とAT初当り（1/265.1〜1/219.6）、弱チェリーからのAT直撃、200GゾーンのCZ当選率が軸。",
     "counterDefs": [
       {
@@ -1354,6 +1974,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/246727/",
+      "dmm": "https://p-town.dmm.com/machines/4929"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.0枚 / 50枚あたり約32G",
+      "coinPrice": "3.2円",
+      "firstHit": "初当り 1/292.5(設1)〜1/246.0(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 114.7%(設6)",
+      "ceilingAndQuit": "799G+α。",
+      "keyMetrics": [
+        "高確率中は1/15.5でチャンス目成立＝ボーナス当選",
+        "伝説STロングはBBが約80%ループ",
+        "アヌビスボーナス昇格で「クレア高確率」突入",
+        "高確率中は内部的にリアルボーナス(最大11G継続)"
+      ]
+    },
     "memo": "伝説モード＆高確率をスマスロで再現。チャンス目からの高確率当選率と終了画面示唆が判別の軸。",
     "counterDefs": [
       {
@@ -1390,6 +2027,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/247112/",
+      "dmm": "https://p-town.dmm.com/machines/4913"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.5 or 5.0枚",
+      "firstHit": "CZ 1/488.6(設1)〜1/452.8(設6) / 初当り 1/264.7(設1)〜1/218.5(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "ボーナス間最大900pt+α（平均747G+α、設定変更時500pt+α）。ボーナス3スルー天井（設定変更・デビルロード/RUSH後は2スルー）。AT後は1G回してヤメ or 100pt確認。",
+      "keyMetrics": [
+        "上位AT「デビルRUSH」は純増約5.0枚/G",
+        "100pt+α(天国)や300pt+α(通常C天井)ゾーンあり",
+        "有利区間リセット時は「デビルロード」突入",
+        "1スルーでも0ptからプラス見込みあり"
+      ]
+    },
     "memo": "鉄拳シリーズ最新スマスロ。レア役からのCZ当選率、ケロットトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1424,6 +2077,23 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2025-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/243853/",
+      "dmm": "https://p-town.dmm.com/machines/4885"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約9.0枚 / 50枚あたり約32.7G",
+      "coinPrice": "4.2円",
+      "firstHit": "CZ 1/324(設1) / 初当り 1/476(設1)〜1/456(設6)",
+      "payoutOrBorder": "114.9%(設6)",
+      "ceilingAndQuit": "ボナ・AT間1500G（設定変更時1000G）、CZ間999G+αまたは最大6周期（設定変更時3周期）、決戦ボナ3スルー。ボナ・AT後66G間引き戻しあり、CZ/決戦後は即ヤメ候補。",
+      "keyMetrics": [
+        "超革命RUSHは継続率約90%",
+        "1500G天井恩恵は革命ボナ:決戦ボナ:ATが1:1:1",
+        "マギウスマーク付き周期は期待度約50%",
+        "設定変更時は周期ポイントリセット（200pt前兆で判別）"
+      ]
+    },
     "memo": "両店舗主力。CZ初当り・ボーナス比率（革命ボーナス比率）とAT（革命RUSH）突入率、ハラキリドライブ発生率を軸に総合判断。",
     "counterDefs": [
       {
@@ -1460,6 +2130,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/245959/",
+      "dmm": "https://p-town.dmm.com/machines/4873"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約8.8枚 / 50枚あたり31.3G",
+      "coinPrice": "3.2円(設定1)",
+      "firstHit": "BIG 1/280.4(設1)〜1/210.5(設6) / ボーナス合算 1/596.7(設1)〜1/504.2(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 114.2%(設6)",
+      "ceilingAndQuit": "777G+α（設定変更時500Gに短縮・次回モードB以上）。ボーナス後101G目にサブ液晶タッチで示唆確認してヤメ。",
+      "keyMetrics": [
+        "設定変更後は専用モードF（天井500G）スタート",
+        "モードF滞在時の非レア役での高確移行率に大きな設定差",
+        "終了画面のケロットトロフィーで設定示唆",
+        "ボーナス中獲得枚数表示(803枚等)で示唆あり"
+      ]
+    },
     "memo": "ELビジョン復刻のネオプラ。ボーナス連チャン挙動とケロットトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1496,6 +2183,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/241412/",
+      "dmm": "https://p-town.dmm.com/machines/4853"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約6.0枚 / 50枚あたり31.9G",
+      "firstHit": "BB 1/328.2(設1)〜1/254.0(設6) / 初当り 1/538.3(設1)〜1/467.6(設6)",
+      "payoutOrBorder": "97.4%(設1) 〜 110.0%(設6)",
+      "ceilingAndQuit": "最大1280G（設定変更時900G）。ボーナス後に天国モードの144G（RB後は80G以内）を確認してヤメ。",
+      "keyMetrics": [
+        "都市伝説モードはBBが85.2%で0G連（期待値3000枚超）",
+        "サソリは3・6回目当選率や天国準備移行率に設定差",
+        "弱・強チェリーからのボーナス当選率も高設定優遇",
+        "サソリ10回成立時はボーナス確定"
+      ]
+    },
     "memo": "往年の名機バベルのリバイバル。規定ゾーン当選率と終了画面・演出示唆が軸。",
     "counterDefs": [
       {
@@ -1532,6 +2235,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/243420/",
+      "dmm": "https://p-town.dmm.com/machines/4877"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約7.0枚 / 50枚あたり約32.2G",
+      "coinPrice": "4.4円",
+      "firstHit": "AT初当り 1/424.5(設2)〜1/300.5(設6)",
+      "payoutOrBorder": "112.1%(設6)",
+      "ceilingAndQuit": "1250G到達で50%不二子デカタイム（設定変更時850G）。即ヤメ or 引き戻し80G確認（上位ST後は引き戻し確認推奨）。",
+      "keyMetrics": [
+        "2回目以降の銭形BONUSは最大3000枚",
+        "BIG BONUS後はループ率約80%の超デカタイム突入",
+        "1000G以上ハマりは次回通常B以上濃厚",
+        "3・6・9回目のボーナス当選時はBIGジャッジ発生"
+      ]
+    },
     "memo": "銭形シリーズのスマスロ続編。規定ガッツ到達時の当選率・終了画面・スタンプ示唆が軸。",
     "counterDefs": [
       {
@@ -1569,6 +2289,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/240678/",
+      "dmm": "https://p-town.dmm.com/machines/4880"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.5 or 4.6 or 5.5枚 / 50枚あたり33G",
+      "coinPrice": "3.3円",
+      "firstHit": "AT 1/379.7(設1)〜1/293.1(設6)",
+      "payoutOrBorder": "97.5%(設1) 〜 113.0%(設6)",
+      "ceilingAndQuit": "1000G+α or 6周期（設定変更時は1周期目最大222pt・天井4周期に短縮）。AT終了後に示唆確認してヤメ or 1周期フォロー。",
+      "keyMetrics": [
+        "有利区間リセット時は「秀吉最終決戦」突入",
+        "エンディング中レア役時PUSHで設定示唆ボイス",
+        "獲得枚数・特殊上乗せ枚数表示で設定示唆",
+        "設定変更時は周期天井が最大4周期に短縮"
+      ]
+    },
     "memo": "新鬼武者シリーズのスマスロ最新作。バッサリゾーン当選率、エンタトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1605,6 +2342,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/spiky/242461/",
+      "dmm": "https://p-town.dmm.com/machines/4891"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約7.0枚 / 50枚あたり約35G",
+      "coinPrice": "約3.2円",
+      "firstHit": "CZ 1/225.1(設6) / AT 1/318.9(設6)",
+      "ceilingAndQuit": "1500G+α（600/900/1200G振り分けあり）、CZスルー天井最大6スルー（7回目成功）、CZ20pt天井。ST後G数が多ければ引き戻し確認。",
+      "keyMetrics": [
+        "空戦RUSHは継続率約64〜91%のST",
+        "上位「超空戦RUSH」はST区間も純増約7.0枚/G",
+        "設定変更時はG数天井・CZスルー天井の振り分け優遇",
+        "AT終了画面のナミちゃんトロフィーで設定示唆"
+      ]
+    },
     "memo": "2025年秋導入AT機。レア役からのCZ当選率と終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -1642,6 +2395,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/241208/",
+      "dmm": "https://p-town.dmm.com/machines/4849"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増3.2 or 8.0枚 / 50枚あたり約32G",
+      "coinPrice": "3.3円",
+      "firstHit": "初当り 1/282.4(設1)〜1/240.1(設6) / AT 1/482.2(設1)〜1/373.1(設6)",
+      "ceilingAndQuit": "AT間1190G（設定変更時900G、東卍チャンスではG数リセットされない）、東卍チャンス4スルー後5回目。液晶ノイズ終了後、周期数やptを確認してヤメ。",
+      "keyMetrics": [
+        "上位AT「東卍RUSHバースト」は純増約8.2枚/G",
+        "AT後はモード・周期数・ptを通常時に引き継ぐ",
+        "モードBの後は50%で天国",
+        "朝イチリセット時の狙い目は410G〜ATまで"
+      ]
+    },
     "memo": "差枚数管理型AT「東卍ラッシュ」搭載。レア役からのCZ当選率、AT直撃、サミートロフィーが判別の軸。",
     "counterDefs": [
       {
@@ -1678,6 +2447,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/spiky/237855/",
+      "dmm": "https://p-town.dmm.com/machines/4855"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.0枚 / 50枚あたり約30.8G",
+      "coinPrice": "4.0円",
+      "firstHit": "CZ 1/125.1(設1)〜1/115.9(設6) / 初当り 1/229.8(設1)〜1/180.3(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 114.5%(設6)",
+      "ceilingAndQuit": "天井666G＋α（朝イチリセット時は390G＋αに短縮）。4スルー後5回目スルー天井。ボーナス高確率後に状態確認してヤメ。",
+      "keyMetrics": [
+        "大当り後50G以内のCZ当選率は33%以上!?",
+        "高確移行の謎当り（リプ・ハズレ等）に約5倍の設定差",
+        "終了画面トロフィー・獲得枚数表示・ED中カードで示唆",
+        "REG後はスルー天井（4スルー後5回目）を確認"
+      ]
+    },
     "memo": "ダリフラのスマスロ。レア役からのCZ当選率と終了画面・ボイス示唆が軸。",
     "counterDefs": [
       {
@@ -1714,6 +2500,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kyoraku-slot/238482/",
+      "dmm": "https://p-town.dmm.com/machines/4847"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.5 or 5.1枚 / 50枚あたり約25.8G",
+      "coinPrice": "3.6円",
+      "firstHit": "ボーナス 1/167.4(設1)〜1/156.0(設6) / AT 1/598.9(設1)〜1/467.5(設6)",
+      "ceilingAndQuit": "ボーナス天井350G＋α、スルー天井9スルー後10回目（規定1〜10回）。AT後は1・3・7回目の振り分けが高め。",
+      "keyMetrics": [
+        "上位AT「異次元性能 SS RUSH」は純増約5.1枚/G",
+        "設定変更時はスルー天井1・3回目の振り分けが高い",
+        "セイレーン会話演出でスルー天井の残り回数を示唆",
+        "終了画面で設定やスルー天井の規定回数を示唆"
+      ]
+    },
     "memo": "アズレンのスマスロAT機。レア役からのCZ・ボーナス当選率と玉ちゃんトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1750,6 +2552,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/konami-slot/238501/",
+      "dmm": "https://p-town.dmm.com/machines/4843"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.4 or 4.5枚 / 50枚あたり33.3G",
+      "coinPrice": "3.1円",
+      "firstHit": "CZ 1/215.8(設1)〜1/197.8(設6) / AT 1/398.6(設1)〜1/316.8(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 112.1%(設6)",
+      "ceilingAndQuit": "AT間天井970G＋α（設定変更時600G＋α）、ボーナス間1280G＋α（変更時980G＋α）。AT後はフランおやすみ中確認または100G＋αでヤメ。",
+      "keyMetrics": [
+        "天国モードは100G消化でAT濃厚のCZ当選",
+        "天国当選時は約30%で超天国へ移行",
+        "ボーナス間天井はAT当選でリセットされないため注意",
+        "設定変更時はAT・ボーナス両天井が短縮"
+      ]
+    },
     "memo": "転剣タイアップスマスロ。レア役からのCZ当選率と終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -1783,6 +2602,22 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2026-02",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/247643/",
+      "dmm": "https://p-town.dmm.com/machines/4926"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.8枚 / 50枚あたり約33G",
+      "coinPrice": "3.2円",
+      "firstHit": "ボーナス 1/272(設1)〜1/227(設6) / 炎炎ループ 1/684(設1)〜1/486(設6)",
+      "ceilingAndQuit": "ボーナス間最大850G+α（設定変更時650G+α）、炎炎ループ間2000G+α。RB後は伝導者の罠終了後ヤメ or 88G+α確認、炎炎激闘後は潜伏(最大28G)確認。",
+      "keyMetrics": [
+        "上位ST(超)炎炎大戦はループ率約80〜90%",
+        "最強特化ゾーン「アドラバースト」期待値約2760枚",
+        "リセット時は45G〜88G+前兆、155G〜250G+前兆が狙い目",
+        "伝導者の罠5連続スルー天井あり"
+      ]
+    },
     "memo": "ボーナス初当り（1/272〜1/227）・炎炎ループ初当り（1/684〜1/486）、十字目変換時のボーナス当選率、REG中キャラ紹介が軸。",
     "counterDefs": [
       {
@@ -1810,6 +2645,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/234092/",
+      "dmm": "https://p-town.dmm.com/machines/4805"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.8 or 5.0枚 / 50枚あたり約32G",
+      "coinPrice": "3.5円",
+      "firstHit": "初当り 1/386.9(設1) 〜 1/312.1(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "天井999G＋α（設定変更時・上位AT後は600G＋α）。AT後はアイキャッチ確認、上位AT後は引き戻し確認してヤメ。",
+      "keyMetrics": [
+        "初当りは全て直AT（頂ズバッシュ）",
+        "上位AT「青頂」は純増約5.0枚/G、絶頂輪廻を搭載",
+        "設定変更時は天井600G＋α、天国移行率25%",
+        "有利区間リセット恩恵が強く差枚1500枚以上も狙い目"
+      ]
+    },
     "memo": "番長シリーズ2025年作。AT直撃・規定ゾーン当選率・終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -1846,6 +2698,22 @@
     "tags": [
       "ST/AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/234002/",
+      "dmm": "https://p-town.dmm.com/machines/4814"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増5.8枚 / 50枚あたり約34G",
+      "coinPrice": "3.5円",
+      "firstHit": "ボーナス 1/257.0(設1)〜1/204.1(設6) / ST 1/445.4(設1)〜1/303.9(設6)",
+      "ceilingAndQuit": "ゲーム数天井1000G＋α、周期天井10周期（DMCボーナスREGではG数リセット無し）。ST終了後はアイキャッチ・周期数確認してヤメ。",
+      "keyMetrics": [
+        "上位ST「デビルズ ネバー クライ」は平均400枚が約89%ループ",
+        "トリプルチャンス目はボーナス直撃濃厚",
+        "上位ST終了後はモードC（天井800G＋α）or天国濃厚",
+        "100Gごとに規定G数のチャンス"
+      ]
+    },
     "memo": "ST型ATのDMC5スマスロ。レア役からのCZ当選率、エンタトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1883,6 +2751,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/231722/",
+      "dmm": "https://p-town.dmm.com/machines/4763"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.5 or 4.5枚 / 50枚あたり33.2G",
+      "coinPrice": "3.5円",
+      "firstHit": "ボナ初当り 1/275.4(設1)〜1/223.4(設6) / AT 1/561.0(設1)〜1/400.8(設6)",
+      "ceilingAndQuit": "天井1280GでXBB以上（設定変更時は800Gに短縮）。BIG後は状態確認、AT/REG後は50G程度消化してヤメ。",
+      "keyMetrics": [
+        "天井発動時の約33.2%でフリーズ発生（高継続XR+Lv4）",
+        "設定変更時は天井800G短縮＆50%で高確スタート",
+        "有利区間リセット時は超高確率（成功率約77%）へ",
+        "弱チェ・弱波・リーチ目リプレイ出現率に設定差"
+      ]
+    },
     "memo": "XTREME RUSH＆ロケットモード復活。弱レア役からのCZ当選率、BIG比率、終了画面・ユニメモ示唆が軸。",
     "counterDefs": [
       {
@@ -1916,6 +2800,23 @@
     ],
     "maker": "ユニバーサル",
     "releaseMonth": "2025-04",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/228995/",
+      "dmm": "https://p-town.dmm.com/machines/4745"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.6枚 / 50枚あたり32.6G",
+      "coinPrice": "3.2円",
+      "firstHit": "ボナ初当り 1/240.6(設1)〜1/184.3(設6) / AT 1/654.6(設1)〜1/416.7(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "天井950pt＋α（設定変更時は600〜699pt＋αに短縮）。ボーナス後は状態確認、AT後は引き戻し（約60G前後）に注意してヤメ。",
+      "keyMetrics": [
+        "AT非当選ボナ8回以降は毎回30pt以上の穢れ獲得",
+        "エピソード「黒江」選択率に特大設定差（設1・2は0.1%）",
+        "スイカのCZ当選率は「さなモード」滞在時50%のため除外",
+        "AT終了画面サブ液晶に設定示唆プレート出現の可能性"
+      ]
+    },
     "memo": "スイカからのCZ当選率は「さなモード」滞在時が全設定共通50%になるため、さなモード示唆中はサンプルから除外。",
     "counterDefs": [
       {
@@ -1954,6 +2855,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/229898/",
+      "dmm": "https://p-town.dmm.com/machines/4778"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約7.1枚 / 50枚あたり約33G",
+      "coinPrice": "約4.0円",
+      "firstHit": "初当り 1/378.9(設1) 〜 1/292.4(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 112.0%(設6)",
+      "ceilingAndQuit": "天井999G＋α（BIG間天井は無し推測、朝イチ短縮恩恵ナシ!?）。ボーナス後193Gの天国確認してヤメ。",
+      "keyMetrics": [
+        "BBは711枚・RBは72枚、1G連2回で期待値約3600枚の裏鷹狩り",
+        "193G以内の期待度は約54%（うち100G以内が約30%）",
+        "通常時リーチ目出現率に特大設定差",
+        "共通俵・終了画面の花札で設定示唆"
+      ]
+    },
     "memo": "BIG約711枚＆1G連・鷹狩りを完全復刻。規定G数振り分け・鷹狩り移行率・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -1991,6 +2909,20 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/230706/",
+      "dmm": "https://p-town.dmm.com/machines/4753"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約0.4枚 / 50枚あたり約33.2G",
+      "firstHit": "CZ 1/428.0(設1)〜1/306.2(設6) / 初当り 1/347.0(設1)〜1/242.0(設6)",
+      "ceilingAndQuit": "天井800G＋α（朝イチリセット時・前回駆け抜け時は500G＋αに短縮）。ミリオンセブンチャンス終了後に状態確認してヤメ。",
+      "keyMetrics": [
+        "初当り契機は規定G数6割・CZ3割・レア役直撃1割",
+        "CZのキューブは20個消化で天井（ボーナス当選）",
+        "弱レア役はレア役高確で出現率が大幅アップ"
+      ]
+    },
     "memo": "ミリオンライブのスマスロAT。レア役からのCZ当選率、ケロットトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2027,6 +2959,21 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/231281/",
+      "dmm": "https://p-town.dmm.com/machines/4777"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約3.7枚 / 50枚あたり約32.0G",
+      "coinPrice": "3.5円",
+      "firstHit": "初当り合算 1/354.1(設1)〜1/323.8(設6) / ボーナス 1/433.3〜1/416.5",
+      "ceilingAndQuit": "CZ間400G（変更時・ボナ/AT後等は200G短縮）、ボナ間999G（仮天井699G）、スルー天井最大7回目。ボナ/AT後または99G以内確認でヤメ。",
+      "keyMetrics": [
+        "設定変更時は仮天井399G・最大699GでAT当選（短縮あり）",
+        "有利区間リセット後は勝利濃厚の煌帝バトル（AT初期100G!?）",
+        "通常時・AT中ともにピンズカウンタが重要"
+      ]
+    },
     "memo": "麻雀物語のスマスロ版。ピンズカウンタからのCZ当選率、AT直撃、終了画面・スタンプ示唆が軸。",
     "counterDefs": [
       {
@@ -2061,6 +3008,22 @@
     ],
     "maker": "オーイズミ",
     "releaseMonth": "2025-03",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/oizumi-slot/226056/",
+      "dmm": "https://p-town.dmm.com/machines/4706"
+    },
+    "quickSpec": {
+      "specType": "A+AT / 純増約2.2 or 3.4枚 / 50枚あたり約34G",
+      "coinPrice": "約2.9円",
+      "firstHit": "CZ 1/265.9(設1)〜1/179.5(設6) / AT 1/359.6(設1)〜1/232.5(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 110.0%(設6)",
+      "ceilingAndQuit": "天井最大900G＋α。",
+      "keyMetrics": [
+        "赤BB成立時の一部で特殊状態「再生産MODE」へ",
+        "AT中もリアルボーナス抽選、BBで当該セット性能強化",
+        "「リプ・リプ・スイカ」はキラめき目（フラッシュでレア役）"
+      ]
+    },
     "memo": "ボーナス・AT初当り確率、レア役からのボーナス/CZ当選率、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2098,6 +3061,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/228225/",
+      "dmm": "https://p-town.dmm.com/machines/4754"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.5 or 4.0枚 / 50枚あたり約33G",
+      "coinPrice": "3.1円",
+      "firstHit": "AT 1/325.8(設1) 〜 1/236.2(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "天井999G。",
+      "keyMetrics": [
+        "AT突入時の約33%で初期特化ゾーン「インフェクション」",
+        "シューティングバーストは最大ループ率約97%・平均126G",
+        "上位AT「プレミアムハザードラッシュ」は純増約4.0枚・期待値約3600枚"
+      ]
+    },
     "memo": "5号機名機バイオ5の完全復刻。パニックゾーン（CZ）当選率、AT直撃、エンタトロフィー・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2132,6 +3111,22 @@
     ],
     "maker": "スパイキー",
     "releaseMonth": "2025-02",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/spiky/226073/",
+      "dmm": "https://p-town.dmm.com/machines/4742"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約4.0枚 / 50枚あたり約31G",
+      "coinPrice": "約4.1円",
+      "firstHit": "CZ 1/262.6(設1)〜1/203.7(設6) / AT 1/394.4(設1)〜1/261.3(設6)",
+      "ceilingAndQuit": "CZ間600G＋α、AT間1200G＋α。AT終了後は引き戻し前兆確認してヤメ。有馬貴将ジャッジメント失敗後は100G＋α以内CZ濃厚のため続行。",
+      "keyMetrics": [
+        "特殊モード移行でCZ天井が200G＋αに短縮",
+        "招待状・CZ終了画面カード・アイキャッチでモード示唆",
+        "上位CZ「大喰いの利世」や100G以内CZ当選率が判別軸",
+        "差枚数管理型AT（初期約150枚）、BITESで上乗せ"
+      ]
+    },
     "memo": "AT初当り（設定1: 1/394.4 〜 設定6: 1/261.3）と100G以内CZ当選率、上位CZ「大喰いの利世」出現率が軸。",
     "counterDefs": [
       {
@@ -2178,6 +3173,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/226245/",
+      "dmm": "https://p-town.dmm.com/machines/4712"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増0.4 or 5.1枚 / 50枚あたり31.4G(設1)",
+      "firstHit": "初当り 1/241.7(設1) 〜 1/181.3(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 112.7%(設6)",
+      "ceilingAndQuit": "天井999G＋α（設定変更時・初当りBB後RCスルー時は666G＋α）、RB4スルー天井、スイカ規定回数天井あり。",
+      "keyMetrics": [
+        "斜めスイカ揃い天井でST直撃（ダイスチェックで示唆）",
+        "サブ液晶背景色でRBスルー天井までの残り回数を示唆",
+        "スーパーストックタイムは純増約5.1枚/G・100G以上",
+        "初当りRBはゲーム数天井を引き継ぐ"
+      ]
+    },
     "memo": "リオチャンス＆ストックタイム人気機。スイカ規定回数・スイカからのCZ当選率、ケロットトロフィーが軸。",
     "counterDefs": [
       {
@@ -2213,6 +3224,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kyoraku-slot/224513/",
+      "dmm": "https://p-town.dmm.com/machines/4724"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約9.0枚 / 50枚あたり約32.5G",
+      "coinPrice": "3.9円",
+      "firstHit": "CZ 1/544(設1)〜1/461(設6) / AT 1/395(設1)〜1/303(設6)",
+      "ceilingAndQuit": "天井1122G＋α（設定変更時は922G＋αに短縮）。AT終了後は1G目の出目確認してヤメ。上位AT（夢想）後は40G程度様子見。",
+      "keyMetrics": [
+        "222G天井の振り分けあり（高設定ほど優遇!?）",
+        "通常モード滞在時のAT当選率に特大設定差",
+        "設定3が存在しないため銀トロフィーは設定4以上濃厚",
+        "差枚＋2200枚超での神さま勝撫/EDで上位AT夢想濃厚"
+      ]
+    },
     "memo": "にゃんこ大戦争の超神速スペック。規定G数・履歴からの当選と玉ちゃんトロフィーが軸。",
     "counterDefs": [
       {
@@ -2249,6 +3276,23 @@
     "tags": [
       "ST/AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/222581/",
+      "dmm": "https://p-town.dmm.com/machines/4681"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約6.0枚 / 50枚あたり31.5G",
+      "coinPrice": "約3.8円",
+      "firstHit": "ボーナス 1/355.8(設1) 〜 1/307.7(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.4%(設6)",
+      "ceilingAndQuit": "天井763G+αまたは8周期目。リセット時は5周期以内の当選率アップ。フェラリオボナ後はCT消化、ST後は63G+αの下パネル点滅確認後ヤメ。",
+      "keyMetrics": [
+        "1周期目残り9pt以下は設1でも出率106%超",
+        "有利区間リセットで上位ST「ビルバインRUSH」突入",
+        "アタックモード中の撃破数・残り敵機に設定示唆",
+        "サミートロフィー・ST/CT終了時PUSHボイスあり"
+      ]
+    },
     "memo": "オーラアタック＆高継続ST。オーラカウンターからのCZ当選率、サミートロフィー、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2286,6 +3330,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/222174/",
+      "dmm": "https://p-town.dmm.com/machines/4689"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.7 or 4.7枚 / 50枚あたり約31G",
+      "coinPrice": "約4.0円",
+      "firstHit": "初当り 1/289.1(設1) 〜 1/216.3(設6) / AT 1/371.4 〜 1/274.9",
+      "payoutOrBorder": "97.7%(設1) 〜 114.3%(設6)",
+      "ceilingAndQuit": "AT間天井1000G+α（高設定ほど100〜400G短縮しやすい）。ボナからAT非当選時はリセットなし。AT後に示唆演出確認してヤメ。",
+      "keyMetrics": [
+        "初当りの約70%はAT直行（30%で疑似ボナ）",
+        "CZ「ICPOチャレンジ」期待度43%以上",
+        "AT初期G数は50〜300G・ゲーム数上乗せ型",
+        "赤帯「俺の名はルパン三世ゾーン接近中」は様子見"
+      ]
+    },
     "memo": "ルパン三世スマスロ人気作。CZ（ICPO）当選率、AT直撃、終了画面・スタンプ示唆が軸。",
     "counterDefs": [
       {
@@ -2319,6 +3380,23 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2024-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/219986/",
+      "dmm": "https://p-town.dmm.com/machines/4641"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増4.7枚 / 50枚あたり32.7G",
+      "coinPrice": "約3.7円",
+      "firstHit": "AT初当り 1/328.0(設2) 〜 1/271.5(設6)",
+      "payoutOrBorder": "112.5%(設6)",
+      "ceilingAndQuit": "通常時最大10周期（1周期平均約62G）でAT当選。設定変更時は最大7周期に短縮され3・5周期も優遇。",
+      "keyMetrics": [
+        "上位ST「大ガールズバンドパーティ！」期待値2800枚超",
+        "ST終了後の一部で引き戻し「ピコアタック」突入",
+        "空き台の液晶状況はPUSHボタンで確認可能",
+        "周期天井短縮やST単発連続に要注目"
+      ]
+    },
     "memo": "初当り（ST）確率・周期到達時の当選率・ピコアタック発生率、終了画面やスタンプ示唆を軸に判別。",
     "counterDefs": [
       {
@@ -2344,6 +3422,23 @@
     ],
     "maker": "エンターライズ",
     "releaseMonth": "2024-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/enta-slot/220896/",
+      "dmm": "https://p-town.dmm.com/machines/4676"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.7 or 4.0枚 / 50枚あたり32.7G",
+      "coinPrice": "約3.3円",
+      "firstHit": "AT初当り 1/309.5(設1) 〜 1/230.8(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.3%(設6)",
+      "ceilingAndQuit": "天井999G+αまたはAT間7回目のクエスト。朝一はptモードB以上・75%以上で天国準備以上。終了後1G目レア役フォロー後、状況を見てヤメ。",
+      "keyMetrics": [
+        "上位AT突入時は全ボーナスが純増約4.0枚/G",
+        "通常時の小役確率はほぼ全設定共通",
+        "百竜ノ淵源チャレンジ発生後のAT終了後は天国へ",
+        "ボナ終了画面のエンタトロフィーで設定示唆"
+      ]
+    },
     "memo": "通常時の小役確率はほぼ全設定共通。AT初当り確率（1/309.5〜1/230.8）、ボーナス確定画面、エンタトロフィーや終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2380,6 +3475,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/f/221755/",
+      "dmm": "https://p-town.dmm.com/machines/4690"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増1.8 or 5.0枚 / 50枚あたり約33G",
+      "coinPrice": "約4.2円",
+      "firstHit": "CZ 1/249(設1) 〜 1/210(設6) / AT 1/435 〜 1/313",
+      "ceilingAndQuit": "CZ天井666G+α、AT間8回目のCZ当選でAT確定。駆け抜け・上位AT後・リセット時はスルー天井短縮。",
+      "keyMetrics": [
+        "AT直撃はなくCZ非経由のATは全てスルー天井",
+        "獲得枚数1000枚以上で期待度50%の引き戻しへ",
+        "50G消化でめくれるお札演出でスルー天井示唆",
+        "紫札（好機有り）出現で設定4以上濃厚"
+      ]
+    },
     "memo": "ぶった斬りZONEの続編。月下ステージ移行・レア役からのCZ当選率、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2417,6 +3528,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/219748/",
+      "dmm": "https://p-town.dmm.com/machines/4658"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増4.0 or 9.0枚 / 50枚あたり約33G",
+      "coinPrice": "約4.1円",
+      "firstHit": "AT初当り 1/417.2(設1) 〜 1/305.4(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "規定1400pt（平均930G）またはAT間1300G。リセット時は最大1000ptに短縮。AT終了後は引き戻し確認してヤメ。",
+      "keyMetrics": [
+        "初当りは全て直AT（純増約9.0枚/G）",
+        "有利区間リセット時はCZ「強欲ゾーン」（成功率50%）",
+        "引き戻し区間中は夕方背景で液晶上部ランプ明滅",
+        "MY約4130枚"
+      ]
+    },
     "memo": "高純増ATのリゼロ2。規定ポイント到達時の当選率、チキチキ雪合戦突入率、終了画面が判別の軸。",
     "counterDefs": [
       {
@@ -2450,6 +3578,23 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2024-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/216319/",
+      "dmm": "https://p-town.dmm.com/machines/4618"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約9.0枚 / 50枚あたり約31G",
+      "coinPrice": "約4.2円",
+      "firstHit": "ボーナス初当り 1/362(設1) 〜 1/335(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "最大1100G+α（REG後900G+α、リセット800G+α）でBIG以上。CZ最大7スルー（リセット時最大4スルー）。",
+      "keyMetrics": [
+        "CZ「告らせたいチャレンジ」成功期待度約58%",
+        "ボーナスループ率は最大約80%（1G連抽選）",
+        "100G以内のCZ当選は130G以降に持ち越す特徴あり",
+        "奇跡的相性MODE移行で32G以内のSBB当選濃厚"
+      ]
+    },
     "memo": "CZ初当り・ボーナス初当り、引き戻し当選率、BIG比率と終了画面・ミニ藤原示唆が判別の軸。",
     "counterDefs": [
       {
@@ -2475,6 +3620,21 @@
     ],
     "maker": "山佐",
     "releaseMonth": "2024-07",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/211285/",
+      "dmm": "https://p-town.dmm.com/machines/4602"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約9.0枚 / 50枚あたり約31G",
+      "firstHit": "CZ 1/392.0(設1) 〜 1/310.6(設6)",
+      "ceilingAndQuit": "天井1000G+α（リセット・漆黒終了後600G+α、逆鱗敗北後100G+α）。AT終了後即ヤメまたは100Gゾーン確認後ヤメ。",
+      "keyMetrics": [
+        "初当り＝直AT（対戦相手平均勝利期待度76%）",
+        "アラガミ交戦は25G+αのST型",
+        "ED後は上位ST「漆黒の捕喰者」or「神堕」突入",
+        "ユウタイマー「6」スタートで非当選なら設6濃厚"
+      ]
+    },
     "memo": "100G・300Gゾーン当選率、CZ初当り、AT初当り、ケロットトロフィーやリザルト画面ボイスが軸。",
     "counterDefs": [
       {
@@ -2502,6 +3662,23 @@
     "tags": [
       "ST/AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/211750/",
+      "dmm": "https://p-town.dmm.com/machines/4577"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.0枚 / 50枚あたり約31G",
+      "coinPrice": "約4.0円",
+      "firstHit": "ボーナス初当り 1/381.1(設1) 〜 1/320.5(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "最大1536宿命+α（平均770G）。リセット時は最大1024宿命（平均512G）に短縮。ST終了後ヤメ（宿命大量持越時は256宿命まで様子見）。",
+      "keyMetrics": [
+        "初当り後は必ずSTへ突入・同流派集合で継続率UP",
+        "天国天井は256宿命（ボーナス期待度約40%）",
+        "ED後の有利区間リセットで「極・幻闘RUSH」(96%継続)",
+        "無双チェリー・スイカ合算 1/10280(設1)"
+      ]
+    },
     "memo": "幻闘RUSH搭載のSTタイプ。宿命ゾーン当選率、サミートロフィー・終了画面示唆を中心に判別。",
     "counterDefs": [
       {
@@ -2538,6 +3715,23 @@
     "tags": [
       "ST/AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/213811/",
+      "dmm": "https://p-town.dmm.com/machines/4603"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増3.0 or 3.8枚 / 50枚あたり約37G",
+      "coinPrice": "約2.8円",
+      "firstHit": "CZ 1/196.6(設1) 〜 1/157.3(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 111.2%(設6)",
+      "ceilingAndQuit": "天井777G+αまたは斜めSAGA揃い30回でST直撃。",
+      "keyMetrics": [
+        "ST継続率約77%・上位STはループ率約90 or 95%",
+        "徒花ボーナスは150枚以上払出のリアルボーナス",
+        "絶叫ゾンビ屋敷のST期待度は50%",
+        "ST終了画面・SAGA揃い確率が判別軸"
+      ]
+    },
     "memo": "ST型AT・設定判別要素が豊富。SAGA揃い確率、徒花クラッシュ突入率、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2575,6 +3769,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/211326/",
+      "dmm": "https://p-town.dmm.com/machines/4579"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増2.8 or 5.0枚 / 50枚あたり約32G",
+      "coinPrice": "約3.9円",
+      "firstHit": "AT 1/295(設1) 〜 1/199(設6)",
+      "payoutOrBorder": "98.2%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "天井777G+α（設定変更時は498G+αに短縮）。777G天井時は50枚到達でギアVチャンス濃厚。",
+      "keyMetrics": [
+        "設1の万枚突破率5.7%の荒波スペック",
+        "ED後は絶唱BATTLE→上位AT(純増約5.0枚)",
+        "当日差枚2000枚付近に有利区間リセットラインか",
+        "抜剣メーター「撃槍烈破」所持で設1でも出率103%"
+      ]
+    },
     "memo": "シンフォギアのスマスロAT。フォニックゲインからのCZ当選率、天国移行率、終了画面が軸。",
     "counterDefs": [
       {
@@ -2609,6 +3820,23 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2024-06",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/210861/",
+      "dmm": "https://p-town.dmm.com/machines/4571"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約6.6枚 / 50枚あたり約30.0G",
+      "coinPrice": "約4.3円",
+      "firstHit": "AT初当り 1/352.0(設2) 〜 1/311.1(設6)",
+      "payoutOrBorder": "110.1%(設6)",
+      "ceilingAndQuit": "ST間天井999G+α（設定変更時は650G+αに短縮）。ST終了後にヤメ（どきどきポイント蓄積に注意）。",
+      "keyMetrics": [
+        "レア役はチャンス目のみ（合算約1/13）",
+        "リセット時は60%以上でどきどきポイント半分以上",
+        "設定1は上下パネル消灯のL扱い",
+        "ST「楽園計画」は10G+αでボーナス抽選"
+      ]
+    },
     "memo": "CZ初当り（特にきゅんきゅんバルーン・ときめきスイート）、ST初当り確率、250Gゾーン当選率、終了画面が軸。",
     "counterDefs": [
       {
@@ -2636,6 +3864,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/211149/",
+      "dmm": "https://p-town.dmm.com/machines/4566"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.5枚 / 50枚あたり約33G",
+      "coinPrice": "約3.3円",
+      "firstHit": "初当り 1/319.0(設1) 〜 1/229.7(設6) / 合算 1/122.4 〜 1/90.0",
+      "ceilingAndQuit": "天井950G+α（リセット後は単発終了時も650G+α）。ボーナス後は防御状態のため即ヤメ厳禁（目安50・80・150G）。",
+      "keyMetrics": [
+        "防御状態中は約1/12で高確率ZONE抽選",
+        "設定変更時は連チャンまで中段チェリー率約3倍",
+        "5001〜7000Gは高設定示唆(④〜⑥)出現率アップ",
+        "7001〜8000Gはさらに大幅アップ"
+      ]
+    },
     "memo": "高確率ゾーン連打の人気機。ヒドラ目・スイカからの高確率当選率、150G/300Gゾーン当選率、終了画面が軸。",
     "counterDefs": [
       {
@@ -2673,6 +3917,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/208363/",
+      "dmm": "https://p-town.dmm.com/machines/4555"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約5.7枚 / 50枚あたり約33.8G",
+      "coinPrice": "約3.1円",
+      "firstHit": "初当り 1/197(設1) 〜 1/169(設6) / ボーナス 1/291 〜 1/230",
+      "ceilingAndQuit": "ボーナス天井850G+α、炎炎激闘間天井2500G。ボーナス・激闘後は前兆経由の突入があるため即ヤメ厳禁。",
+      "keyMetrics": [
+        "初当り専用の炎炎激闘「灰焔騎士団」搭載",
+        "灰焔騎士団では炎炎激闘天井はリセットされない",
+        "炎炎激闘は1セット15Gのボーナス高確率",
+        "森羅万象勝利で上位AT「アドラバースト」突入"
+      ]
+    },
     "memo": "スマスロ版初代炎炎。十字目変換からのボーナス当選率、REG中キャラ紹介、終了画面が軸。",
     "counterDefs": [
       {
@@ -2709,6 +3969,23 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/207921/",
+      "dmm": "https://p-town.dmm.com/machines/4553"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.7枚(上位4.5枚) / 50枚あたり約33G",
+      "coinPrice": "約3.1円",
+      "firstHit": "初当り合算 1/259.5(設1) 〜 1/221.1(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 113.1%(設6)",
+      "ceilingAndQuit": "ボーナス天井最大699G+α。",
+      "keyMetrics": [
+        "AT「頂RISE」は初期50Gのゲーム数上乗せ型",
+        "超番長ボーナスの期待値は3500枚",
+        "頂RISE UP突入でAT確定（32G+α）",
+        "共通ベル 1/21.8(設1)"
+      ]
+    },
     "memo": "AT直撃（頂RISE直撃）、押忍モード移行率、弱レア役からの対決発展率と終了画面が軸。",
     "counterDefs": [
       {
@@ -2745,6 +4022,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/205577/",
+      "dmm": "https://p-town.dmm.com/machines/4535"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.0 or 4.5枚 / 50枚あたり約34G",
+      "coinPrice": "約3.4円",
+      "firstHit": "CZ 1/147.0(設1) 〜 1/132.0(設6) / AT 1/368.7 〜 1/305.0",
+      "ceilingAndQuit": "天井979G+α。再廻ノ試練失敗後は通常時1周期目でAT当選のため即ヤメ注意。",
+      "keyMetrics": [
+        "月光ノ刻は1セット50G+α・初当り最大6セット",
+        "神速ノ刻と疑似ボーナスは純増約4.5枚/G",
+        "ED後は上位ATへのCZ「再廻ノ試練」突入",
+        "レア役からのCZ当選率・AT終了画面が判別軸"
+      ]
+    },
     "memo": "月光ノ刻のゲーム性継承。レア役からのCZ当選率、AT直撃、終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -2781,6 +4074,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/205320/",
+      "dmm": "https://p-town.dmm.com/machines/4511"
+    },
+    "quickSpec": {
+      "specType": "AT(擬似ボナ) / 純増約5.0枚 / 50枚あたり32.6〜32.9G",
+      "firstHit": "BIG 1/257.6(設1) 〜 1/173.6(設6)",
+      "payoutOrBorder": "114.9%(設6)",
+      "ceilingAndQuit": "最大960G（設定変更時は512Gに短縮）。ボナ後33G or 128G以降は泡占いの結果（金・ケロット柄は続行）で判断。",
+      "keyMetrics": [
+        "BIG平均307枚・REG平均約105枚",
+        "ボナ終了後128G以内の期待度約70%",
+        "有利区間リセット（差枚2050枚超）で32G内ボナ確定",
+        "CZ確率 1/410.9(設1)〜1/333.5(設2)"
+      ]
+    },
     "memo": "ストック機キンパルのスマスロ版。オレンジ・チェリー確率、規定ゲーム数当選、ケロットトロフィーが軸。",
     "counterDefs": [
       {
@@ -2818,6 +4127,22 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/201954/",
+      "dmm": "https://p-town.dmm.com/machines/4477"
+    },
+    "quickSpec": {
+      "specType": "AT / 純増約2.8枚 / 50枚あたり約32.3G",
+      "coinPrice": "約3.2円",
+      "firstHit": "BB 1/282.9(設1) 〜 1/217.5(設6) / AT 1/439.5 〜 1/296.1",
+      "ceilingAndQuit": "天井1000G+α。ボナでのG数リセットなし。ボナ後はAT前兆の可能性があるため即ヤメ注意。",
+      "keyMetrics": [
+        "ATは1セット30G+αのセットループ型",
+        "朝イチはリセットモードで150G〜の当選率高め",
+        "0スルー時はEP優遇で期待値が高め",
+        "有利区間リセット時は「アラムの門」へ移行"
+      ]
+    },
     "memo": "規定G数ゾーン当選率、AT直撃、ボーナス終了画面・サミートロフィーが判別の軸。",
     "counterDefs": [
       {
@@ -2854,6 +4179,21 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/202042/",
+      "dmm": "https://p-town.dmm.com/machines/4510"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約3.5枚 / 50枚あたり約35G",
+      "coinPrice": "約2.6円",
+      "firstHit": "CZ 1/94.3(設1) 〜 1/85.0(設6) / ボーナス 1/197.3(設1) 〜 1/154.0(設6)",
+      "ceilingAndQuit": "ボーナス天井923G、CZ天井131G or 320G（有利区間移行時・ぷちヒロイン後優遇）。ボーナス後は状態を確認してヤメ。",
+      "keyMetrics": [
+        "弱レア役からのCZ当選率と育てるボーナス比率が軸",
+        "スイカ確率・冴えカノチャレンジ突入率・直撃に設定差",
+        "ぷちヒロインボーナス終了画面や楽曲示唆に注目"
+      ]
+    },
     "memo": "遊びやすい疑似ボーナス連打機。弱レア役からのCZ当選率、育てるボーナス比率、終了画面が軸。",
     "counterDefs": [
       {
@@ -2890,6 +4230,21 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/202065/",
+      "dmm": "https://p-town.dmm.com/machines/4488"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約4.7枚 / 50枚あたり約30.3G",
+      "coinPrice": "約3.2円",
+      "firstHit": "CZ 1/133.9(設1) 〜 1/118.9(設6) / AT 1/408.6(設1) 〜 1/303.0(設6)",
+      "ceilingAndQuit": "AT間最大1111G+α（リセット時は500G選択率65.2%）、CZ間300G+α、CZ7スルー後8回目。AT単発後は2回目チャンス。",
+      "keyMetrics": [
+        "戦車道ループ率約76%、上位AT「無限軌道」は約88%",
+        "継続高校敗北後はCZスルー天井が6回目に短縮",
+        "CZ当選率・AT直撃・終了画面スタンプ示唆が軸"
+      ]
+    },
     "memo": "戦車道AT搭載の人気機。CZ当選率、AT直撃、終了画面・スタンプ示唆が軸。",
     "counterDefs": [
       {
@@ -2926,6 +4281,21 @@
     "tags": [
       "AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/bisty-slot/202486/",
+      "dmm": "https://p-town.dmm.com/machines/4501"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約5.0枚 / 50枚あたり約33G",
+      "coinPrice": "約3.7円",
+      "firstHit": "ボーナス 1/299.9(設1) 〜 1/244.8(設6) / AT 1/581.8(設1) 〜 1/407.3(設6)",
+      "ceilingAndQuit": "ゲーム数天井1000G（リセット時700G）、ボーナス最大9スルー（リセット時5回）でAT当選。",
+      "keyMetrics": [
+        "小役からのボーナス当選率・終了画面やボイスが軸",
+        "通常時のG侵食役失敗時のスルー天井減算に設定差",
+        "RUSHチャレンジのAT期待度は約57%"
+      ]
+    },
     "memo": "ゴジエヴァ初代スマスロ。小役からのボーナス当選率、ボーナス終了画面・ボイス示唆が軸。",
     "counterDefs": [
       {
@@ -2960,6 +4330,21 @@
     ],
     "maker": "山佐",
     "releaseMonth": "2023-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/198173/",
+      "dmm": "https://p-town.dmm.com/machines/4450"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約2.5 or 4.0枚 / 50枚あたり約32G",
+      "firstHit": "AT初当り 1/299.8(設1) 〜 1/222.9(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "795G+α or 最大6周期（リセット・青島敗北後は495G+α・4周期）。激走間81G+α（激走後131G+α）。",
+      "keyMetrics": [
+        "5枚役は通常・AT共通で設定差大(1/38.15〜1/22.53)",
+        "リセット台・青島SG後は天井短縮で0Gからでも甘い",
+        "AT終了画面のトロフィー・メダル示唆に注目"
+      ]
+    },
     "memo": "5枚役は通常・AT共通で設定差大（設定1: 1/38.15 〜 設定6: 1/22.53）。1000〜2000G目安で総合判断。",
     "counterDefs": [
       {
@@ -3006,6 +4391,21 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/200140/",
+      "dmm": "https://p-town.dmm.com/machines/4466"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約2.9枚 / 50枚あたり約32G",
+      "coinPrice": "約3.4円",
+      "firstHit": "BC 1/124.7(設1) 〜 1/105.0(設6) / BT 1/418.1(設1) 〜 1/247.3(設6)",
+      "ceilingAndQuit": "BC間天井333G+α、BCスルー天井7回後8回目。BC後は朧/天膳示唆確認、BT後はボイス確認してヤメ。",
+      "keyMetrics": [
+        "BC色比率（赤頭/青頭）と弱チェリー確率が軸",
+        "同色BC・弦之介BC撃破人数・BT初当りも重要",
+        "宿怨ポイントMAXや13セット到達で宿怨チャレンジ"
+      ]
+    },
     "memo": "BC色比率（赤頭/青頭で偶奇判別）、弱チェリー確率、同色BC・弦之介BC撃破人数、BT初当りが判別の軸。",
     "counterDefs": [
       {
@@ -3029,6 +4429,22 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2023-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/191643/",
+      "dmm": "https://p-town.dmm.com/machines/4395"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増2.5 or 5.0枚 / 50枚あたり約32G",
+      "coinPrice": "約3.4円",
+      "firstHit": "初当り 1/272.7(設1) 〜 1/217.1(設6) / AT 1/467.6(設1) 〜 1/381.5(設6)",
+      "payoutOrBorder": "98.2%(設1) 〜 113.0%(設6)",
+      "ceilingAndQuit": "最大799G+α、ボーナス6スルー。ボナ後は終了画面や天国(99G)確認、AT後は30G程度引き戻し確認してヤメ。",
+      "keyMetrics": [
+        "初当り（ボナ・AT直撃）と巫女ptからのCZ当選率",
+        "モード移行（天国ループ）と終了画面示唆が軸",
+        "上位AT「真強カワRUSH」は純増約5.0枚/G"
+      ]
+    },
     "memo": "定番人気スマスロ。初当り（ボーナス・AT直撃）、巫女ポイントからの乙女アタック当選率、モード移行（天国ループ）と終了画面が軸。",
     "counterDefs": [
       {
@@ -3062,6 +4478,21 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2023-07",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/187795/",
+      "dmm": "https://p-town.dmm.com/machines/4360"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増2.8枚(上位7.6枚) / 50枚あたり約32.9G",
+      "coinPrice": "約4.1円",
+      "firstHit": "CZ 1/333(設1) 〜 1/275(設6) / AT 1/564(設1) 〜 1/447(設6)",
+      "ceilingAndQuit": "液晶1200GでCZ（実G平均約730G）、CZ4スルー後5回目でAT。液晶1100G以上は次回天井300G短縮。",
+      "keyMetrics": [
+        "小役確率は全設定共通、CZ・AT初当り確率が軸",
+        "幕間チャンス当選率やAT終了画面の示唆を重視",
+        "激情ジャッジ3回成功で運命の一劇へ突入"
+      ]
+    },
     "memo": "小役確率は全設定共通。CZ・AT初当り確率、幕間チャンス当選率、AT終了画面や幕間チャンス中の示唆を中心に判別。",
     "counterDefs": [
       {
@@ -3087,6 +4518,22 @@
     ],
     "maker": "サミー",
     "releaseMonth": "2023-04",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/181626/",
+      "dmm": "https://p-town.dmm.com/machines/4301"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約4.1枚 / 50枚あたり約35G",
+      "coinPrice": "約3.3円",
+      "firstHit": "BB初当り 1/383.4(設1) 〜 1/235.1(設6)",
+      "payoutOrBorder": "113.0%(設6)",
+      "ceilingAndQuit": "天井1268G+α。中段チェリー後の前兆や天国状態を確認してヤメ。",
+      "keyMetrics": [
+        "中段チェリー・弱スイカ確率とAT初当りが軸",
+        "天国モード移行率・BB終了後ボイス・トロフィー確認",
+        "バトルループ率66〜89%、上位に無想転生バトル"
+      ]
+    },
     "memo": "中段チェリー・弱スイカ確率とAT初当り、天国モード移行率、BB終了後ボイス・サミートロフィーを組み合わせて総合判別。",
     "counterDefs": [
       {
@@ -3120,6 +4567,21 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2022-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/174976/",
+      "dmm": "https://p-town.dmm.com/machines/4244"
+    },
+    "quickSpec": {
+      "specType": "スマスロAT / 純増約7.2枚 / 50枚あたり約31.3G",
+      "coinPrice": "約4.5円",
+      "firstHit": "CZ 1/277(設1) 〜 1/258(設6) / ボーナス 1/519(設1) 〜 1/490(設6)",
+      "ceilingAndQuit": "CZ間液晶1000G+α（実G平均約600G）、ボナ/AT間実G1500G+α、CZ7スルー後8回目、決戦4連続で次回革命。",
+      "keyMetrics": [
+        "高設定ほど革命ボナ比率・ハラキリドライブ率が優遇",
+        "終了画面・ラウンド開始画面の示唆も重要",
+        "ミミズモード推測台は引き戻し弱く即ヤメ推奨"
+      ]
+    },
     "memo": "高設定ほど革命ボーナス比率優遇・超革命RUSH中のハラキリドライブ発生率が大幅アップ。終了画面・ラウンド開始画面示唆も重要。",
     "counterDefs": [
       {

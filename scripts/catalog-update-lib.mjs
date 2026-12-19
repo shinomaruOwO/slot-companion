@@ -293,6 +293,9 @@ export function filterAndSanitizeNewMachines(rawCandidates, existingMachines, al
 
     const counterDefs = sanitizeCounterDefs(raw.counterDefs, catalogId, category);
 
+    const infoUrls = sanitizeInfoUrls(raw.infoUrls);
+    const quickSpec = sanitizeQuickSpec(raw.quickSpec);
+
     const entry = {
       catalogId,
       category,
@@ -301,6 +304,8 @@ export function filterAndSanitizeNewMachines(rawCandidates, existingMachines, al
       maker,
       releaseMonth,
       ...(tags.length > 0 ? { tags } : {}),
+      ...(infoUrls ? { infoUrls } : {}),
+      ...(quickSpec ? { quickSpec } : {}),
       memo,
       counterDefs,
     };
@@ -311,6 +316,58 @@ export function filterAndSanitizeNewMachines(rawCandidates, existingMachines, al
   }
 
   return { added, skipped };
+}
+
+export function sanitizeInfoUrls(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const chonborista =
+    typeof raw.chonborista === 'string' &&
+    raw.chonborista.trim().startsWith('https://chonborista.com/')
+      ? raw.chonborista.trim()
+      : undefined;
+  const dmm =
+    typeof raw.dmm === 'string' && raw.dmm.trim().startsWith('https://p-town.dmm.com/machines/')
+      ? raw.dmm.trim()
+      : undefined;
+  if (!chonborista && !dmm) return undefined;
+  return {
+    ...(chonborista ? { chonborista } : {}),
+    ...(dmm ? { dmm } : {}),
+  };
+}
+
+export function sanitizeQuickSpec(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const specType = pick(raw.specType);
+  const coinPrice = pick(raw.coinPrice);
+  const firstHit = pick(raw.firstHit);
+  const payoutOrBorder = pick(raw.payoutOrBorder);
+  const ceilingAndQuit = pick(raw.ceilingAndQuit);
+  const keyMetrics = Array.isArray(raw.keyMetrics)
+    ? raw.keyMetrics
+        .filter((k) => typeof k === 'string' && k.trim().length > 0)
+        .map((k) => k.trim())
+        .slice(0, 6)
+    : [];
+  if (
+    !specType &&
+    !coinPrice &&
+    !firstHit &&
+    !payoutOrBorder &&
+    !ceilingAndQuit &&
+    keyMetrics.length === 0
+  ) {
+    return undefined;
+  }
+  return {
+    ...(specType ? { specType } : {}),
+    ...(coinPrice ? { coinPrice } : {}),
+    ...(firstHit ? { firstHit } : {}),
+    ...(payoutOrBorder ? { payoutOrBorder } : {}),
+    ...(ceilingAndQuit ? { ceilingAndQuit } : {}),
+    ...(keyMetrics.length > 0 ? { keyMetrics } : {}),
+  };
 }
 
 /**

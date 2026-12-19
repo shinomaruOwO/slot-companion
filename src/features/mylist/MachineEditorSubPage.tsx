@@ -200,8 +200,9 @@ export function MachineEditorSubPage({
           memo: machineMemo,
           counterDefs: cleanedDefs,
           catalogCustomized: true,
+          isFavorite: true,
         });
-        onNotify('マイリストに機種を追加しました');
+        onNotify('お気に入り機種に追加しました');
       }
       onSaved();
     } finally {

@@ -14,6 +14,22 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/267926/",
+      "dmm": "https://p-town.dmm.com/machines/5067"
+    },
+    "quickSpec": {
+      "specType": "スマパチ甘デジ 約1/99.9 / RUSH継続約77% / LT継続約95%",
+      "firstHit": "通常時 約1/99.9 / 右打ち中 1/23.8",
+      "payoutOrBorder": "約17.1回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。LTは64回＋残保4個、通常RUSHは34回＋残保4個（または引き戻し5回）。",
+      "keyMetrics": [
+        "RUSH直行50%＋LT直行1%＋チャレンジ経由（突破率約19.3%）",
+        "炎上RUSH継続率76.8%（大当りの1%でLT突入）",
+        "アドラバースト（LT）継続率94.6%",
+        "賞球 1＆5＆10 / 払出 400個・900個"
+      ]
+    },
     "memo": "スマパチ甘デジ（約1/99.9）・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -42,6 +58,21 @@
     "tags": [
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/heiwa/253787/",
+      "dmm": "https://p-town.dmm.com/machines/4955"
+    },
+    "quickSpec": {
+      "specType": "1/99.9 / RUSH突入62.4%・継続75% / LT継続率約94%",
+      "firstHit": "図柄揃い 1/99.9（乙女RUSH中 1/47.3 / 極乙女RUSH中 1/52.5）",
+      "payoutOrBorder": "4.0円等価 17.2回転/1k",
+      "keyMetrics": [
+        "乙女RUSH継続率約75%（ST60回＋残保4個＋C時短）",
+        "極乙女RUSH(LT)継続率約94%（ST138回＋残保4個）",
+        "天剣チャンス(C時短1/471.4)成功でLT発動（期待度50%）",
+        "金七揃い(初当り0.6%)は1000個＋LT直行"
+      ]
+    },
     "memo": "甘デジ（約1/99.9）・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -70,6 +101,20 @@
     "tags": [
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/daitogi/253619/",
+      "dmm": "https://p-town.dmm.com/machines/4971"
+    },
+    "quickSpec": {
+      "specType": "1/129.8 / LT搭載 / RUSH継続率約70%",
+      "payoutOrBorder": "4.0円等価 15.8回転/1k",
+      "keyMetrics": [
+        "超強欲PREMIUM BONUSの出玉期待値は7000個以上",
+        "賞球数 1&4&15",
+        "即当りメインの高速RUSH（強欲/ドキドキ選択可）",
+        "LT発動率 50%"
+      ]
+    },
     "memo": "甘デジ/遊パチ上位（1/129.8）・LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -98,6 +143,21 @@
     "tags": [
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/235204/",
+      "dmm": "https://p-town.dmm.com/machines/4766"
+    },
+    "quickSpec": {
+      "specType": "1/129帯 / RUSH突入51%・継続約80% / LT継続約93%",
+      "payoutOrBorder": "約17.0回転/1k（4.0円等価）/ 20.5回転(2.5円)",
+      "ceilingAndQuit": "遊タイム記載なし。",
+      "keyMetrics": [
+        "覚醒HYPERは60回+残保4個で約1/41を引くゲーム性",
+        "LT「超覚醒HYPER」は100回+残保4個で継続約93%",
+        "RUSH中の4%（7R×2・1400個）でLT突入",
+        "賞球数 1&5&10/10C"
+      ]
+    },
     "memo": "1/129帯のLT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -126,6 +186,21 @@
     "tags": [
       "デカヘソ"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/newgin/242422/",
+      "dmm": "https://p-town.dmm.com/machines/4886"
+    },
+    "quickSpec": {
+      "specType": "デカスタ(デカヘソ)甘デジ / RUSH突入50%・継続約60% / LT継続率約93%",
+      "firstHit": "RUSH・LT中 1/59.4",
+      "payoutOrBorder": "4.0円等価 29.5回転/1k",
+      "keyMetrics": [
+        "RUSH中タイムリープ発生の50%でLT発動",
+        "LTは150回＋残保4個で継続率約93%",
+        "RUSH/LT中の図柄揃い50%が10R(1000個)",
+        "賞球数 1&3&10/10C"
+      ]
+    },
     "memo": "デカスタ（デカヘソ）仕様の甘デジ帯。通常機より高めの回転率を目安にチェック。",
     "counterDefs": [
       {
@@ -151,6 +226,21 @@
     ],
     "maker": "その他",
     "releaseMonth": "2022-07",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/newgin/169195/",
+      "dmm": "https://p-town.dmm.com/machines/4167"
+    },
+    "quickSpec": {
+      "specType": "甘デジ(約1/99.9) / ST突入率約40.7%・継続率約67% / 遊タイム非搭載",
+      "firstHit": "約1/99.9",
+      "payoutOrBorder": "約18.5〜19.6回転/1k（等価目安19回前後）",
+      "ceilingAndQuit": "遊タイム非搭載。電サポ終了・残保留消化後ヤメ。",
+      "keyMetrics": [
+        "初当りは7揃いで時短70回直行、他は時短30 or 70回",
+        "電チュー大当り後はST100回（継続率約67%）",
+        "賞球1&2&3&4&10"
+      ]
+    },
     "memo": "甘デジ（約1/99.9）。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {

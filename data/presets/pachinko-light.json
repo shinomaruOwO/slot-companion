@@ -14,6 +14,22 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/259751/",
+      "dmm": "https://p-town.dmm.com/machines/5034"
+    },
+    "quickSpec": {
+      "specType": "ライトミドル 1/199.9 / RUSH突入50%・継続約65% / LT継続約75%",
+      "firstHit": "通常時 1/199.9 / 右打ち中 実質1/51.6",
+      "payoutOrBorder": "約19.9回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。SWORD RUSHはST53回、上位RUSH（LT）はST70回。",
+      "keyMetrics": [
+        "SWORD RUSH大当りはALL1,500個以上・約55%で決意の刃",
+        "LT「War of Underworld」継続率約75%",
+        "LT中大当りの約40%で1,500〜7,500個＋α（SWORD DRIVE）",
+        "賞球 1＆1＆1＆6＆15"
+      ]
+    },
     "memo": "ライトミドル（約1/199.9）/LTスペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -43,6 +59,21 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/fujishouji/241425/",
+      "dmm": "https://p-town.dmm.com/machines/4874"
+    },
+    "quickSpec": {
+      "specType": "LT3.0プラス / LT突入25%・継続率約77%",
+      "firstHit": "LT中 1/86.8",
+      "payoutOrBorder": "4.0円等価 17.5回転/1k",
+      "keyMetrics": [
+        "初当り後の突破チャレンジ(50%→50%)成功でLT突入",
+        "LTは125回・継続率約77%",
+        "大当りは全て1500個+α、約53%が3000個以上",
+        "賞球数 1&1&5&15 / 10C"
+      ]
+    },
     "memo": "ライトミドル〜LTスペック帯。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -71,6 +102,21 @@
     "tags": [
       "デカヘソ"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/nanashow-p/254396/",
+      "dmm": "https://p-town.dmm.com/machines/4978"
+    },
+    "quickSpec": {
+      "specType": "1/159.8 / 時短突破型 / LT継続率約80% / メガSTART(デカヘソ)",
+      "firstHit": "通常時大当り 1/159.8（右打ち中 1/77.4）",
+      "payoutOrBorder": "4.0円等価 32.5回転/1k",
+      "keyMetrics": [
+        "時短100回＋残保4個",
+        "LT「電光覚醒RUSH」は80%ループ・50%が1500発",
+        "奇数図柄揃いは10R濃厚!?",
+        "賞球 1&5&15"
+      ]
+    },
     "memo": "ライトミドル（約1/159）・メガSTART（デカヘソ）仕様。通常より高めの回転率を目安にチェック。",
     "counterDefs": [
       {
@@ -99,6 +145,21 @@
     "tags": [
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/250938/",
+      "dmm": "https://p-town.dmm.com/machines/4916"
+    },
+    "quickSpec": {
+      "specType": "LT搭載ライト / RUSH突入50.1%・継続約50% / LT継続率約86%",
+      "firstHit": "LT中 1/36.7",
+      "payoutOrBorder": "4.0円等価 30.9回転/1k",
+      "keyMetrics": [
+        "RUSH中の2回目の大当りでLT発動",
+        "LT「DREAM RUSH極」はST70回・継続率約86%",
+        "RUSH・LT中は8R:16.1%、2R:83.9%（800〜3200個）",
+        "賞球数 1&2&10/10C"
+      ]
+    },
     "memo": "ライトミドル・LT搭載機。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -123,6 +184,19 @@
     ],
     "maker": "平和・オリンピア",
     "releaseMonth": "2025-03",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/heiwa/229552/",
+      "dmm": "https://p-town.dmm.com/machines/4726"
+    },
+    "quickSpec": {
+      "specType": "ライトミドル / ST継続率約80%",
+      "payoutOrBorder": "約18.3回転/1k（4.0円等価）/ 22.0回転(2.5円)",
+      "keyMetrics": [
+        "ST名称: Girls Band Festival",
+        "賞球数 3&1&5&10/10C",
+        "ボーダー目安は等価で18回前後/1k"
+      ]
+    },
     "memo": "ライトミドルスペック。遊びやすい初当り確率とRUSH連チャン性能が魅力。",
     "counterDefs": [
       {
@@ -151,6 +225,22 @@
     "tags": [
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/210630/",
+      "dmm": "https://p-town.dmm.com/machines/4576"
+    },
+    "quickSpec": {
+      "specType": "ライトミドル / RUSH継続約65%・LT継続約87% / 時短60 or 120回",
+      "firstHit": "約1/199",
+      "payoutOrBorder": "4.0円等価 約17.1回転/1k（2.5円 20.8回転/1k）",
+      "ceilingAndQuit": "遊タイム記載なし。RUSH中大当りは全て10R、残保留含む時短60回 or 120回。",
+      "keyMetrics": [
+        "LT「アルティメット超RUSH」継続率約87%",
+        "通常RUSH「マギカRUSH」継続率約65%",
+        "キュゥべえ先告知・ソウルジェム保留カスタムあり",
+        "残保留での大当りはLT中も転落の可能性あり"
+      ]
+    },
     "memo": "ライトミドル（約1/199）・LT搭載機。ボーダー目安：等価約17.0回転/1k前後。",
     "counterDefs": [
       {

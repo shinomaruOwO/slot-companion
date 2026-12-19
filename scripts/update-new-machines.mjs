@@ -73,6 +73,37 @@ const RESPONSE_SCHEMA = {
             type: 'string',
             description: '主要スペックや設定判別・ボーダー目安の簡潔な1〜2文メモ',
           },
+          quickSpec: {
+            type: 'object',
+            description: '実戦中にサッと確認できる簡易スペック情報（不明な項目は省略可）',
+            properties: {
+              specType: {
+                type: 'string',
+                description: '基本スペック（例: AT / 純増約4.0枚 / 50枚あたり約32G、または 1/319.7 / LT搭載）',
+              },
+              coinPrice: {
+                type: 'string',
+                description: 'コイン単価（スロットのみ・例: 約3.3円）',
+              },
+              firstHit: {
+                type: 'string',
+                description: '初当り・ボーナス合算確率（設定1〜6の目安）',
+              },
+              payoutOrBorder: {
+                type: 'string',
+                description: '機械割（設定1〜6）またはパチンコの4円等価ボーダー目安',
+              },
+              ceilingAndQuit: {
+                type: 'string',
+                description: '天井G数・リセット恩恵・やめどき目安',
+              },
+              keyMetrics: {
+                type: 'array',
+                items: { type: 'string' },
+                description: '主要な小役確率や設定差ポイント（2〜5件）',
+              },
+            },
+          },
           counterDefs: {
             type: 'array',
             description: '設定判別や実戦カウント用項目（1〜3件）。labelに「初当り」は絶対に含めないこと。',
@@ -298,6 +329,85 @@ async function extractStructuredCandidates(ai, models, targetMonths, feedText, e
   throw lastError ?? new Error('利用可能な Gemini モデルがありませんでした');
 }
 
+function buildInfoSearchQueries(machine) {
+  const romanToArabic = (s) =>
+    s
+      .replace(/VIII|Ⅷ/g, '8')
+      .replace(/VII|Ⅶ/g, '7')
+      .replace(/VI|Ⅵ/g, '6')
+      .replace(/IV|Ⅳ/g, '4')
+      .replace(/III|Ⅲ/g, '3')
+      .replace(/II|Ⅱ/g, '2');
+  const stripPrefix = (s) =>
+    s
+      .replace(
+        /^(デカスタP|LBパチスロ|Lパチスロ|Pフィーバー|PAフィーバー|eフィーバー|スマスロ|スマパチ|パチスロ|スロット|LB|PA|PF|L|e|P)\s*/i,
+        ''
+      )
+      .trim();
+  const list = [];
+  const add = (q) => {
+    const t = (q || '').replace(/\s+/g, ' ').trim();
+    if (t.length >= 2 && !list.includes(t)) list.push(t);
+  };
+  add(machine.name);
+  const arabic = romanToArabic(machine.name);
+  add(arabic);
+  add(stripPrefix(arabic));
+  for (const a of machine.aliases || []) {
+    if (a.length >= 3) add(romanToArabic(a));
+  }
+  return list.slice(0, 4);
+}
+
+async function resolveMachineInfoUrls(machine) {
+  const wantPachi = machine.category.startsWith('pachinko-');
+  const queries = buildInfoSearchQueries(machine);
+  const result = {};
+
+  for (const q of queries) {
+    if (!result.chonborista) {
+      try {
+        const text = await fetchTextWithTimeout(
+          `https://chonborista.com/wp-json/wp/v2/posts?search=${encodeURIComponent(q)}&per_page=5&_fields=title,link`
+        );
+        const posts = JSON.parse(text);
+        if (Array.isArray(posts)) {
+          const hit = posts.find((p) => {
+            const link = typeof p?.link === 'string' ? p.link : '';
+            const title = typeof p?.title?.rendered === 'string' ? p.title.rendered : '';
+            if (/ツール$/.test(title)) return false;
+            return wantPachi
+              ? /^https:\/\/chonborista\.com\/pachinko\/[^/]+\/\d+\/?$/.test(link)
+              : /^https:\/\/chonborista\.com\/slot\/[^/]+\/\d+\/?$/.test(link);
+          });
+          if (hit?.link) result.chonborista = hit.link;
+        }
+      } catch {
+        // 取得失敗時はスキップ
+      }
+    }
+
+    if (!result.dmm) {
+      try {
+        const html = await fetchTextWithTimeout(
+          `https://p-town.dmm.com/machines/search?keyword=${encodeURIComponent(q)}`
+        );
+        const match = html.match(/href="(\/machines\/\d+)"/);
+        if (match?.[1]) {
+          result.dmm = `https://p-town.dmm.com${match[1]}`;
+        }
+      } catch {
+        // 取得失敗時はスキップ
+      }
+    }
+
+    if (result.chonborista && result.dmm) break;
+  }
+
+  return Object.keys(result).length > 0 ? result : undefined;
+}
+
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
@@ -353,8 +463,17 @@ async function main() {
   }
 
   console.log(`New machines to add: ${added.length}`);
+  console.log('Step 3: Resolving chonborista & DMM infoUrls for new machines...');
   for (const m of added) {
-    console.log(`  [add] ${m.releaseMonth} [${m.category}] ${m.name} (${m.maker}) -> ${m.catalogId}`);
+    const resolved = await resolveMachineInfoUrls(m);
+    if (resolved) {
+      m.infoUrls = resolved;
+    }
+    console.log(
+      `  [add] ${m.releaseMonth} [${m.category}] ${m.name} (${m.maker}) -> ${m.catalogId} (urls: ${
+        m.infoUrls ? Object.keys(m.infoUrls).join(',') : 'none'
+      })`
+    );
   }
 
   const summaryMd = formatUpdateSummaryMarkdown(added, opts.months);

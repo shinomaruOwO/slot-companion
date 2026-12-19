@@ -104,7 +104,7 @@
   }
 
   /* WCAG 2.2 AA (1.4.11): 入力コントロールの枠線を装飾区切り線(hairline)より視認性の高い3:1以上へ底上げ */
-  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea).border-hairline {
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea, [data-control='select']).border-hairline {
     border-color: var(--color-control-border);
   }
 

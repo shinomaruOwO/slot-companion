@@ -14,6 +14,7 @@ import {
 } from '../../db/repositories';
 import type { ConfirmedSettingTag, EstimatedSetting } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import { CompactSelect } from '../../components/CompactSelect';
 import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
 import { AmountText } from '../../components/AmountText';
 import {
@@ -371,12 +372,12 @@ export function ManualSessionSheet({
           </div>
 
           {!creatingHall ? (
-            <select
+            <CompactSelect
               id="manual-hall"
               value={selectedHallId}
-              onChange={(e) => {
-                setSelectedHallId(e.target.value);
-                const found = halls.find((h) => h.id === e.target.value);
+              onChange={(val) => {
+                setSelectedHallId(val);
+                const found = halls.find((h) => h.id === val);
                 if (found) {
                   const parsed =
                     resolveExchangeMedalsPerThousand(found) ??
@@ -384,17 +385,18 @@ export function ManualSessionSheet({
                   if (parsed) setRatePer1000Text(String(parsed));
                 }
               }}
-              className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
-            >
-              <option value="none">店舗を指定しない</option>
-              {halls.map((hall) => (
-                <option key={hall.id} value={hall.id}>
-                  {hall.exchangeRateLabel
+              options={[
+                { value: 'none', label: '店舗を指定しない' },
+                ...halls.map((hall) => ({
+                  value: hall.id,
+                  label: hall.exchangeRateLabel
                     ? `${hall.name}（${hall.exchangeRateLabel}）`
-                    : hall.name}
-                </option>
-              ))}
-            </select>
+                    : hall.name,
+                })),
+              ]}
+              className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
+              textClassName="text-[13.5px] font-medium"
+            />
           ) : (
             <div className="mt-1.5 space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
               <input

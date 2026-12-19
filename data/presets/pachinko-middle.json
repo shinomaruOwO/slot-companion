@@ -14,6 +14,22 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/newgin/251935/",
+      "dmm": "https://p-town.dmm.com/machines/4982"
+    },
+    "quickSpec": {
+      "specType": "ミドル・直LT 1/259.7 / RUSH突入50%・継続約75%",
+      "firstHit": "通常時 1/259.7（RUSH突入1/519.4） / 右打ち中 1/97.1",
+      "payoutOrBorder": "約16.6回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。SPECIAL LycoReco RUSHは132回転。",
+      "keyMetrics": [
+        "RUSH中モードAは750個（50%でモードB移行）",
+        "モードBは50%で3,000個・50%で6,000個＋α（UD）",
+        "UDは6,000個＋3,000個上乗せ50%ループ（期待9,000個）",
+        "賞球 1＆6＆8＆15"
+      ]
+    },
     "memo": "ミドル/LTスペック。出玉性能が高くランキング常連。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -43,6 +59,20 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/daitogi/265026/",
+      "dmm": "https://p-town.dmm.com/machines/5094"
+    },
+    "quickSpec": {
+      "specType": "1/349.9 / RUSH突入55%・継続約77% / ST144回",
+      "firstHit": "通常時大当り 1/349.9",
+      "payoutOrBorder": "4.0円等価：16.0回転/1k",
+      "keyMetrics": [
+        "初当りの10%が3,000個、RUSH突入率55%",
+        "RUSH中(c時短込み1/99.9)大当りの25%が6,000個",
+        "出玉あり大当り継続率は約74%（Re:Start込み約77%）"
+      ]
+    },
     "memo": "ミドル/LTスペック・先バレ人気機。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -72,6 +102,20 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/fujishouji/265019/",
+      "dmm": "https://p-town.dmm.com/machines/5102"
+    },
+    "quickSpec": {
+      "specType": "約1/348 / LT突入50%・継続約75% / 3段階ST・LT3.0+",
+      "firstHit": "通常時図柄揃い 約1/348",
+      "payoutOrBorder": "メモ目安：等価約17〜18回転/1k",
+      "keyMetrics": [
+        "通常時大当りはALL1,500個、LT突入率50%",
+        "LT前半30回(約1/99)・後半100回(約1/128)・最終1回",
+        "LT後半大当りはALL3,000個、最終回転は約25%で復帰"
+      ]
+    },
     "memo": "スマパチ・ミドル/LTスペック。ボーダー目安：等価約17〜18回転/1k。",
     "counterDefs": [
       {
@@ -101,6 +145,21 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/bisty/245551/",
+      "dmm": "https://p-town.dmm.com/machines/4894"
+    },
+    "quickSpec": {
+      "specType": "1/399.9 / LT突入約61.4%・継続率約80%",
+      "firstHit": "図柄揃い 約1/399.9（ST中 1/99.6）",
+      "payoutOrBorder": "4.0円等価 16.7回転/1k",
+      "keyMetrics": [
+        "初当り50.5%がST(157回)直行、非突入時は時短100回",
+        "時短100回引き戻し率約22%（トータルST突入約61.4%）",
+        "右打ち大当りは全て2,400個以上（0.5%で4,800個）",
+        "賞球数 1&5&15"
+      ]
+    },
     "memo": "エヴァシリーズのミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -130,6 +189,20 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/universal/269567/",
+      "dmm": "https://p-town.dmm.com/machines/5103"
+    },
+    "quickSpec": {
+      "specType": "1/259.0（合算） / 図柄揃い1/1236.5 / 継続率約75% / LT搭載",
+      "firstHit": "通常時大当り合算 1/259.0（図柄揃い1/1236.5・ANGEL 1/327.6）",
+      "payoutOrBorder": "4.0円等価：30.2回転/1k（メモ目安：約17回転前後）",
+      "keyMetrics": [
+        "図柄揃いはALL3,000個＋1G連チャンス",
+        "GOD GAMEは100回転・1/73.6、継続率約75%",
+        "GG中大当りの6.5%で1G連（6,000個以上）"
+      ]
+    },
     "memo": "高出玉LTスペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -159,6 +232,22 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/250267/",
+      "dmm": "https://p-town.dmm.com/machines/4966"
+    },
+    "quickSpec": {
+      "specType": "LT搭載 / RUSH突入約70%・継続約50% / LT継続約80%",
+      "firstHit": "LT中 1/82.4（電サポ130回）",
+      "payoutOrBorder": "約20.0回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。LT「アルティメット超RUSH」は130回転。",
+      "keyMetrics": [
+        "初当りの1%（虹7）はLT直行（1500個）",
+        "LT中大当りの75%は3,000個（5R×4回）、25%は5R",
+        "1K22回転なら日当1.5万円〜の期待値目安",
+        "賞球 1＆4＆5＆15 / 10C"
+      ]
+    },
     "memo": "LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -188,6 +277,20 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/newgin/270437/",
+      "dmm": "https://p-town.dmm.com/machines/5134"
+    },
+    "quickSpec": {
+      "specType": "約1/399.9 / LT突入約75%・継続約83% / LT搭載",
+      "firstHit": "通常時実質大当り 約1/399.9（LT確率 約1/534.7）",
+      "payoutOrBorder": "4.0円等価：16.9回転/1k",
+      "keyMetrics": [
+        "戦モード中1/40.0・継続約74%（殿モード込み約83%）",
+        "戦モード中の図柄揃いは2,400個＋α",
+        "チャージ（300個・通常戻り）確率は約1/399.7"
+      ]
+    },
     "memo": "ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -218,6 +321,22 @@
       "LT",
       "デカヘソ"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/bisty/255857/",
+      "dmm": "https://p-town.dmm.com/machines/5024"
+    },
+    "quickSpec": {
+      "specType": "デカヘソ・LT搭載 約1/349.9（図柄揃い1/999.9） / RUSH継続約50%",
+      "firstHit": "図柄揃い 約1/999.9 / チャージ 約1/538.3 / 合算 約1/349.9",
+      "payoutOrBorder": "約30.3回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。HYPER喰種RUSHは5回転（1/7.7）。",
+      "keyMetrics": [
+        "図柄揃いの約50%で7,500個＋RUSH（全体突入約17.8%）",
+        "RUSH中大当りはALL3,000個以上",
+        "約50%ループの3,000個上乗せあり（最大9,000個＋α）",
+        "賞球 1＆1＆3＆1＆15"
+      ]
+    },
     "memo": "デカヘソ・LT搭載の高出玉スペック。ボーダー目安はデカヘソ仕様のため通常機より高め（等価約25〜28回転/1k目安）。",
     "counterDefs": [
       {
@@ -247,6 +366,22 @@
       "スマパチ",
       "LT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/223453/",
+      "dmm": "https://p-town.dmm.com/machines/4684"
+    },
+    "quickSpec": {
+      "specType": "1/399.7 / LT突入約50%・継続約81% / 時短15 or 1万回",
+      "firstHit": "図柄揃い 1/399.7",
+      "payoutOrBorder": "4.0円等価 約17.8回転/1k（2.5円 21.5回転/1k）",
+      "ceilingAndQuit": "普図抽選・直LTタイプ。遊タイム記載なし。",
+      "keyMetrics": [
+        "RUSH突入＝ラッキートリガーの直LTタイプ",
+        "LT中は全て10R以上・50%が10R×2以上",
+        "7図柄揃いはSPECIAL FEVER→絶唱RUSH",
+        "先てがみ・先読み・レバブル等のカスタム搭載"
+      ]
+    },
     "memo": "約1/399 LT機。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
@@ -272,6 +407,21 @@
     ],
     "maker": "SANKYO・ビスティ",
     "releaseMonth": "2021-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/152168/",
+      "dmm": "https://p-town.dmm.com/machines/4021"
+    },
+    "quickSpec": {
+      "specType": "1/319.7 / V確ST突入約70%・継続率約81% / 遊タイム非搭載",
+      "firstHit": "約1/319.7",
+      "payoutOrBorder": "約17.8回/1k（出玉減なし条件で17.0〜17.2回）",
+      "ceilingAndQuit": "遊タイム非搭載。ST163回 or 時短100回・残保留消化後ヤメ。",
+      "keyMetrics": [
+        "ヘソ確変59%・時短100回41%（引戻し込み約70%）",
+        "右打ち大当りは全て10R確変(払出1,500個)",
+        "賞球1&1&5&15、電サポ中は打ちっぱなしでOK"
+      ]
+    },
     "memo": "不動の定番ミドル（1/319.7）。ST突入率約70%（時短引き戻し込み）・継続率約81%。ボーダー目安：等価約17.3回転/1k。",
     "counterDefs": [
       {
@@ -296,6 +446,22 @@
     ],
     "maker": "藤商事",
     "releaseMonth": "2024-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/fujishouji/216672/",
+      "dmm": "https://p-town.dmm.com/machines/4628"
+    },
+    "quickSpec": {
+      "specType": "1/319.6 / RUSH突入約70%・継続約77% / 時短150 or 1万回",
+      "firstHit": "1/319.6",
+      "payoutOrBorder": "4.0円等価 約16.8回転/1k（2.5円 20.9回転/1k）",
+      "ceilingAndQuit": "遊タイム記載なし。奇数揃いはRUSH濃厚、偶数揃いは失敗で時短150回のチャンスタイム。",
+      "keyMetrics": [
+        "時短150回引き戻し込みでトータル突入率約70%",
+        "右打ち中の大当りは全て1000個以上",
+        "超を狙え時にPUSH押しながら入賞で先ロリ判別可能",
+        "キャラ・LEVEL5カスタムでゲーム性変更可能"
+      ]
+    },
     "memo": "ミドル（1/319.6）スペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {

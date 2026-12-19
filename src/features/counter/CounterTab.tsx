@@ -3,6 +3,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { BookOpen, Coins, Info, LayoutGrid, List, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
+import {
+  type CatalogMachineEntry,
+  fetchMachineCatalog,
+  getCachedMachineCatalog,
+  resolveCatalogEntry,
+} from '../../db/presetCatalog';
 import type {
   CounterIconId,
   CounterItemKind,
@@ -62,10 +68,11 @@ function readStoredViewMode(): CountViewMode {
 interface CounterTabProps {
   session: SessionRecord;
   onOpenRecords?: () => void;
+  onOpenSpec?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps) {
+export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: CounterTabProps) {
   const matchedPlugin = findCounterPluginForMachine(session.machineName);
 
   const matchedMachine = useLiveQuery(async () => {
@@ -146,9 +153,34 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   const [newRefText, setNewRefText] = useState('');
   const [saveToPreset, setSaveToPreset] = useState(true);
 
+  const [catalogEntry, setCatalogEntry] = useState<CatalogMachineEntry | undefined>(() =>
+    resolveCatalogEntry(session.machineName, matchedMachine?.catalogId)
+  );
+
+  useEffect(() => {
+    const cached = getCachedMachineCatalog();
+    if (cached) {
+      setCatalogEntry(resolveCatalogEntry(session.machineName, matchedMachine?.catalogId));
+      return;
+    }
+    let cancelled = false;
+    void fetchMachineCatalog()
+      .then(() => {
+        if (!cancelled) {
+          setCatalogEntry(resolveCatalogEntry(session.machineName, matchedMachine?.catalogId));
+        }
+      })
+      .catch(() => {
+        // カタログ読込失敗時はマイリスト定義のみで継続
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session.machineName, matchedMachine?.catalogId]);
+
   const fallbackDefs = useMemo(
-    () => matchedMachine?.counterDefs ?? [],
-    [matchedMachine]
+    () => matchedMachine?.counterDefs ?? catalogEntry?.counterDefs ?? [],
+    [matchedMachine, catalogEntry]
   );
 
   const payload = useMemo<SessionCounterPayload>(() => {
@@ -631,14 +663,14 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
                 </button>
               )}
 
-              {hasAnyGuide && (
+              {(onOpenSpec || hasAnyGuide) && (
                 <button
                   type="button"
-                  onClick={() => setShowAllRefSheet(true)}
-                  className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised"
+                  onClick={() => (onOpenSpec ? onOpenSpec() : setShowAllRefSheet(true))}
+                  className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-brass/50 bg-brass/12 px-2 text-[11px] font-semibold text-brass active:bg-brass/20"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
-                  <span>解析</span>
+                  <span>解析・詳細</span>
                 </button>
               )}
 

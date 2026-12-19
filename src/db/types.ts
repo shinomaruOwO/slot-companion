@@ -72,6 +72,26 @@ export type MachineCategory =
   | 'smart-slot'
   | 'normal';
 
+export interface MachineInfoUrls {
+  chonborista?: string;
+  dmm?: string;
+}
+
+export interface MachineQuickSpec {
+  /** 基本スペック（例: AT / 純増約4.0枚 / 50枚あたり約32G） */
+  specType?: string;
+  /** コイン単価（スロット向け・例: 約3.3円） */
+  coinPrice?: string;
+  /** 初当り確率・ボーナス合算（設定1〜6の目安） */
+  firstHit?: string;
+  /** 機械割・出玉率（設定1〜6）またはボーダー目安（パチンコ） */
+  payoutOrBorder?: string;
+  /** 天井・リセット恩恵・やめどき目安 */
+  ceilingAndQuit?: string;
+  /** 主要な小役確率・設定差ポイント */
+  keyMetrics?: string[];
+}
+
 export interface MachinePreset {
   id: string;
   catalogId?: string;

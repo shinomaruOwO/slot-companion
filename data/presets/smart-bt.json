@@ -13,6 +13,21 @@
       "BT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/262349/",
+      "dmm": "https://p-town.dmm.com/machines/5049"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり36.6G(設1)",
+      "firstHit": "BB 1/324.4(設1) 〜 1/297.9(設6)",
+      "payoutOrBorder": "98.7〜100.7%(設1) 〜 106.2〜108.5%(設6)",
+      "ceilingAndQuit": "天井は非搭載。",
+      "keyMetrics": [
+        "完全攻略（小役フォロー・早期察知）で設1でも100%超",
+        "小役出現率・スイカ合成(設1:1/66.6)に設定差",
+        "ボナ中「リプレイ＋タコゲーム」同時成立に設定差"
+      ]
+    },
     "memo": "名機タコスロのスマスロBT復活。通常時小役確率・REG確率・ビタ押し技術介入が軸。",
     "counterDefs": [
       {
@@ -48,6 +63,21 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/258812/",
+      "dmm": "https://p-town.dmm.com/machines/5015"
+    },
+    "quickSpec": {
+      "specType": "BT機（ノーマル） / 50枚あたり37G（設定1）",
+      "firstHit": "合算 1/139.7(設1) 〜 1/110.3(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立時ならいつヤメてもOK。",
+      "keyMetrics": [
+        "SBB 317枚（BT含） / BB最大209枚 / RB 84枚",
+        "ボーナス比率は設定1でBB 6：RB 4（SBB:BBは1:1）",
+        "設定差小役：ベル 1/7.0〜1/6.5 など",
+        "RB終了画面のケロットトロフィーで設定示唆"
+      ]
+    },
     "memo": "ケロットシリーズのBT機。オレンジ・チェリー確率、REG確率、ケロットトロフィーが軸。",
     "counterDefs": [
       {
@@ -84,6 +114,22 @@
       "BT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/oizumi-slot/257968/",
+      "dmm": "https://p-town.dmm.com/machines/4992"
+    },
+    "quickSpec": {
+      "specType": "LB/BT機 / 50枚あたり約35.7G（設定1）",
+      "firstHit": "BIG(BT) 1/295.2(設1)〜1/277.7(設6) / REG 1/399.6(設1)",
+      "payoutOrBorder": "98.2%〜100.3%(設1) 〜 106.2%〜108.7%(設2/上位)",
+      "ceilingAndQuit": "天井非搭載。ボーナス成立時やBT中以外はいつヤメてもOK。",
+      "keyMetrics": [
+        "BT（2枚掛け時）のハズレ確率に特大の設定差（1/655.4〜1/34.1）",
+        "通常時小役確率・各ボーナス確率にも設定差あり",
+        "ボーナス終了時のサイドランプ色で設定示唆",
+        "技術介入（完全攻略）で出玉率アップ"
+      ]
+    },
     "memo": "完全攻略で甘いオーイズミのLB/BT機。通常時小役確率とREG出現率を中心に判別。",
     "counterDefs": [
       {
@@ -121,6 +167,23 @@
       "BT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/252505/",
+      "dmm": "https://p-town.dmm.com/machines/4965"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり約33.6G",
+      "coinPrice": "2.5円",
+      "firstHit": "初当り 1/197.6(設1)〜1/161.1(設6) / 合算 1/99.9(設1)〜1/82.1(設6)",
+      "payoutOrBorder": "97.9%〜99.0%(設1) 〜 109.0%〜110.6%(上位設定)",
+      "ceilingAndQuit": "天井非搭載。ボーナス成立時・BT中以外はいつでもヤメ可（BT転落は7枚獲得ボーナスで確認）。",
+      "keyMetrics": [
+        "ベル 1/7.0(設1)〜1/6.4(設6) / いせかる目 1/107.6〜1/89.2",
+        "BT中のボーナス確率は1/8.9",
+        "獲得枚数「086」で設2以上（当日4回で設6濃厚）",
+        "単独赤7・青7揃いは設定2以上濃厚"
+      ]
+    },
     "memo": "ベル（1/7.0〜1/6.4）・スイカ（1/45.0〜1/37.4）・いせかる目（1/107.6〜1/89.2）の小役確率とボーナス合算（1/99.9〜1/82.1）が軸。",
     "counterDefs": [
       {
@@ -176,6 +239,22 @@
       "BT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/250050/",
+      "dmm": "https://p-town.dmm.com/machines/4943"
+    },
+    "quickSpec": {
+      "specType": "BT機（ノーマル） / 50枚あたり35.2G（設定1）",
+      "firstHit": "BB 1/277.7(設1)〜1/264.3(設6) / RB 1/434.0(設1)〜1/313.6(設6)",
+      "payoutOrBorder": "98.5%〜100.5%(設1) 〜 106.0%〜108.1%(上位設定)",
+      "ceilingAndQuit": "天井非搭載。いつでもヤメ可。",
+      "keyMetrics": [
+        "完全攻略（設定1）で機械割100.5%",
+        "ボーナス同時成立割合は設定1で16.0%",
+        "スタンダード/クラシックの2モード選択可",
+        "設定差はRB確率や小役確率に存在"
+      ]
+    },
     "memo": "サンダーVのスマスロBT機。完全攻略時100.5%〜。ベル・チェリー・スイカ確率とREG確率が軸。",
     "counterDefs": [
       {
@@ -222,6 +301,21 @@
       "BT",
       "沖スロ"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/pionia-slot/247330/",
+      "dmm": "https://p-town.dmm.com/machines/4911"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり約37G / 天井非搭載",
+      "firstHit": "BIG 1/299(設1) / 1/496(設1)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "BB前半中スイカ実践値1/17.9、RB中スイカ実践値1/52.0",
+        "BT中スイカ取得時のサイドランプ色で設定示唆!?",
+        "通常時のチェリー・スイカ出現率にも設定差あり",
+        "従来のハナハナとREG中の打ち方が異なる点に注意"
+      ]
+    },
     "memo": "ハナハナシリーズのスマスロBT機。通常時ベル確率、BIG中スイカ、REGサイドランプ・フェザーランプが判別の王道。",
     "counterDefs": [
       {
@@ -267,6 +361,23 @@
       "BT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/amute/246917/",
+      "dmm": "https://p-town.dmm.com/machines/4921"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり38.7G / 天井非搭載",
+      "coinPrice": "2.1円",
+      "firstHit": "SBB 1/697.2(設1)〜1/229.1(設6) / 1/394.8(設1)〜1/227.6(設6)",
+      "payoutOrBorder": "97.6%〜100.2%(設1) / 107.4%〜111.2%(設6)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "SBB後のみBT「不二子TIME」突入（次回ボナまで継続）",
+        "高設定ほど通常BB・SBB中の斜めプラム出現率が優遇",
+        "ボーナス当選契機はリーチ目役80.6%・小役重複19.4%(設1)",
+        "BB/SBB終了画面のスタンプ・枚数調整ボイスで示唆"
+      ]
+    },
     "memo": "完全攻略で設定1でも100.2%超の甘いBT技術介入機。通常時小役確率・REG確率・スタンプ示唆が軸。",
     "counterDefs": [
       {
@@ -303,6 +414,23 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/241440/",
+      "dmm": "https://p-town.dmm.com/machines/4893"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり37G / 天井非搭載",
+      "coinPrice": "2.4円",
+      "firstHit": "BB 1/350.5(設1)〜1/297.9(設6) / 1/425.6(設1)",
+      "payoutOrBorder": "98.6%〜100.4%(完全攻略設1) 〜 106.1%〜108.1%(設6)",
+      "ceilingAndQuit": "天井非搭載。BT・ボーナス成立時以外はいつヤメてもOK。",
+      "keyMetrics": [
+        "ベル・チェリー・スイカ出現率に設定差あり",
+        "スイカ+ナディアBIGは高設定優遇",
+        "ベル+REG・特殊役I+ボーナスは偶数設定優遇",
+        "BT継続率は設定5が最優遇、設定6は平均枚数が最小"
+      ]
+    },
     "memo": "大都のボーナストリガー機。ベル確率・REG確率・ボーナス終了画面示唆を軸に判別。",
     "counterDefs": [
       {
@@ -339,6 +467,23 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/daito-slot/239307/",
+      "dmm": "https://p-town.dmm.com/machines/4860"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり約34G / 天井非搭載",
+      "coinPrice": "2.3円",
+      "firstHit": "BIG 1/299.3(設1)〜1/240.1(設6) / 1/383.3(設1)〜1/247.3(設6)",
+      "payoutOrBorder": "98.1%〜99.3%(完全攻略設1) 〜 112.3%〜114.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "BB消化後はBT発動で合計約356枚獲得、RB最大107枚",
+        "BT中の白BAR成立までのハズレ確率に大きな設定差",
+        "RB中の赤カード1度で設定4以上、全て赤で設定6濃厚",
+        "各小役出現率と4役の同時成立期待度に設定差あり"
+      ]
+    },
     "memo": "人気Aタイプ「クレア」のBT機。ベル・チェリー・スイカ確率とREG中カード・終了画面示唆が判別の王道。",
     "counterDefs": [
       {
@@ -383,6 +528,23 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/konami-slot/241340/",
+      "dmm": "https://p-town.dmm.com/machines/4854"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 初当り含むBT平均約325枚 / 50枚あたり約37G",
+      "coinPrice": "2.3円",
+      "firstHit": "BB 1/299.3(設1) 〜 1/262.1(設6) / RB 1/390.1(設1) 〜 1/325枚平均",
+      "ceilingAndQuit": "天井非搭載。ボーナストリガー中やボーナス成立時以外はいつヤメてもOK。朝イチリセット恩恵は特にナシ!?",
+      "keyMetrics": [
+        "BB消化後にBT突入、BTは2枚掛けで約50%ループ",
+        "ベル 1/6.0(設1)〜1/5.7(設6)",
+        "スイカ 1/63.9(設1)〜1/62.4(設6)",
+        "リーチ目 1/744.7(設1)〜1/565.0(設6)",
+        "月が赤発光時は15枚役取得手順を実践"
+      ]
+    },
     "memo": "マジハロシリーズのBT機。通常時小役確率・REG確率・終了画面示唆が軸。",
     "counterDefs": [
       {
@@ -420,6 +582,22 @@
       "BT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/236537/",
+      "dmm": "https://p-town.dmm.com/machines/4799"
+    },
+    "quickSpec": {
+      "specType": "BT機 / BB350枚＋α・RB最大103枚 / 50枚あたり約35.1G",
+      "firstHit": "BB 1/309.1(設1)〜1/287.4(設6) / RB 1/428.3(設1)〜1/312.1(設6)",
+      "payoutOrBorder": "98.8%〜100.2%(設1) 〜 106.8%〜108.3%(設6)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "BB当選で必ずBT突入、BrighTループで500枚超も!?",
+        "RB終了時END背景の壁画調アレックスで設定6期待度大",
+        "設定差のある小役や羽・チェリー・ブドウ確率が判別の軸",
+        "予告音アリ時はハズレ・リプレイを否定"
+      ]
+    },
     "memo": "アクロス系BT機の人気モデル。羽・チェリー・ブドウ確率とREG確率、ボーナス中示唆が判別の軸。",
     "counterDefs": [
       {
@@ -456,6 +634,21 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/bisty-slot/236747/",
+      "dmm": "https://p-town.dmm.com/machines/4830"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり約40G",
+      "firstHit": "BIG 1/300.6(設1)〜1/240.9(設6) / REG 1/569.9(設1)〜1/404.5(設6)",
+      "ceilingAndQuit": "記載なし（BT機のため天井なし想定だがスニペットに記載なし）。",
+      "keyMetrics": [
+        "BIG初当りの約4割がボーナストリガー突入当り!?",
+        "ボーナス終了画面の金のカヲルで設定6濃厚",
+        "REG中キャラ紹介（シナリオ・順番）で設定示唆",
+        "BT中の赤7成立時ビタ押しムービーで設定示唆"
+      ]
+    },
     "memo": "エヴァAタイプ路線の人気BT機。ベル・弱スイカ・チェリー確率とREG中キャラ紹介・終了画面が軸。",
     "counterDefs": [
       {
@@ -501,6 +694,22 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/234556/",
+      "dmm": "https://p-town.dmm.com/machines/4791"
+    },
+    "quickSpec": {
+      "specType": "BT機 / BT平均約360枚(設1) / 50枚あたり約39G",
+      "coinPrice": "2.3円",
+      "firstHit": "BIG 1/366.1(設1) 〜 1/312.1(設6)",
+      "payoutOrBorder": "98.7%(設1)〜106.8%(設6) / 完全攻略 100.0%〜108.3%",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "BTループで約5回に1回は500枚以上獲得可能",
+        "ベル確率は1/62.1(設1)・1/61.7(設2)で設定差ほぼナシ",
+        "チェリー・オレンジ確率やREG確率、トロフィーが軸"
+      ]
+    },
     "memo": "BT機第1弾の定番ニューパルサー。ベル・チェリー・オレンジ確率、REG確率、ケロットトロフィーが軸。",
     "counterDefs": [
       {
@@ -536,6 +745,23 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/oizumi-slot/233888/",
+      "dmm": "https://p-town.dmm.com/machines/4783"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり約39G（設定H搭載）",
+      "coinPrice": "2.6円",
+      "firstHit": "ボーナス初当り 1/168.0(設1) 〜 1/138.3(設6)",
+      "payoutOrBorder": "設定6: 108.0% / 設定H: 108.7%",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "特殊な設定H搭載（50枚あたりベース7710.1G）",
+        "スイカ 1/40.0(設1)〜1/38.9(設6)、弱チャン目 1/77.0〜1/76.2",
+        "確定画面のセリフキャラとボーナス種類の矛盾で示唆",
+        "3役合算は設定1で1/20.8〜設定6で1/20.3と小差"
+      ]
+    },
     "memo": "1000ちゃんのBT機。通常時ベル・レア役確率とREG出現率を中心に判別。",
     "counterDefs": [
       {
@@ -571,6 +797,23 @@
     "tags": [
       "BT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/net-slot/234350/",
+      "dmm": "https://p-town.dmm.com/machines/4789"
+    },
+    "quickSpec": {
+      "specType": "BT機 / 50枚あたり約43.0〜46.5G(設1〜6)",
+      "coinPrice": "2.4円",
+      "firstHit": "ボーナス合算 1/307.7(設1)〜1/158.7(設6)（記載表）",
+      "payoutOrBorder": "98.1%(設1)〜110.0%(設6) / 完全攻略 100.2%〜112.4%",
+      "ceilingAndQuit": "天井非搭載。朝イチリセット恩恵は特にない可能性が高い。ボーナス非成立ならいつヤメてもOK。",
+      "keyMetrics": [
+        "斜めスイカ・強チェリー・リーチ目契機のボナ出現率に設定差",
+        "BT中のハーレムボーナス当選で設定6期待度大",
+        "フリーズ出現率 1/11942(設1)〜1/8406(設6)",
+        "通常時ベースに比較的大きめの設定差（43.0G〜46.5G）"
+      ]
+    },
     "memo": "カルミナのBT機初期ラインナップ。通常時小役確率とREG出現率、ボーナス終了画面示唆が軸。",
     "counterDefs": [
       {

@@ -5,7 +5,9 @@ import type {
   CounterRarity,
   MachineCategory,
   MachineCounterDef,
+  MachineInfoUrls,
   MachinePreset,
+  MachineQuickSpec,
 } from './types';
 
 export type CatalogMachineGroup = 'smart' | 'medal' | 'pachinko';
@@ -157,6 +159,8 @@ export interface CatalogMachineEntry {
   maker?: string;
   releaseMonth?: string;
   tags?: string[];
+  infoUrls?: MachineInfoUrls;
+  quickSpec?: MachineQuickSpec;
   memo: string;
   counterDefs: MachineCounterDef[];
 }
@@ -424,6 +428,58 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
       : [];
     const memo = typeof m.memo === 'string' ? m.memo.trim() : '';
     const counterDefs = sanitizeCounterDefs(m.counterDefs);
+    let infoUrls: MachineInfoUrls | undefined;
+    if (m.infoUrls && typeof m.infoUrls === 'object' && !Array.isArray(m.infoUrls)) {
+      const rawUrls = m.infoUrls as Record<string, unknown>;
+      const chonborista =
+        typeof rawUrls.chonborista === 'string' && rawUrls.chonborista.trim().startsWith('https://')
+          ? rawUrls.chonborista.trim()
+          : undefined;
+      const dmm =
+        typeof rawUrls.dmm === 'string' && rawUrls.dmm.trim().startsWith('https://')
+          ? rawUrls.dmm.trim()
+          : undefined;
+      if (chonborista || dmm) {
+        infoUrls = {
+          ...(chonborista ? { chonborista } : {}),
+          ...(dmm ? { dmm } : {}),
+        };
+      }
+    }
+
+    let quickSpec: MachineQuickSpec | undefined;
+    if (m.quickSpec && typeof m.quickSpec === 'object' && !Array.isArray(m.quickSpec)) {
+      const qs = m.quickSpec as Record<string, unknown>;
+      const pickStr = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+      const specType = pickStr(qs.specType);
+      const coinPrice = pickStr(qs.coinPrice);
+      const firstHit = pickStr(qs.firstHit);
+      const payoutOrBorder = pickStr(qs.payoutOrBorder);
+      const ceilingAndQuit = pickStr(qs.ceilingAndQuit);
+      const keyMetrics = Array.isArray(qs.keyMetrics)
+        ? qs.keyMetrics
+            .filter((k): k is string => typeof k === 'string' && k.trim().length > 0)
+            .map((k) => k.trim())
+            .slice(0, 8)
+        : [];
+      if (
+        specType ||
+        coinPrice ||
+        firstHit ||
+        payoutOrBorder ||
+        ceilingAndQuit ||
+        keyMetrics.length > 0
+      ) {
+        quickSpec = {
+          ...(specType ? { specType } : {}),
+          ...(coinPrice ? { coinPrice } : {}),
+          ...(firstHit ? { firstHit } : {}),
+          ...(payoutOrBorder ? { payoutOrBorder } : {}),
+          ...(ceilingAndQuit ? { ceilingAndQuit } : {}),
+          ...(keyMetrics.length > 0 ? { keyMetrics } : {}),
+        };
+      }
+    }
 
     machines.push({
       catalogId,
@@ -433,6 +489,8 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
       ...(maker ? { maker } : {}),
       ...(rawReleaseMonth ? { releaseMonth: rawReleaseMonth } : {}),
       ...(tags.length > 0 ? { tags } : {}),
+      ...(infoUrls ? { infoUrls } : {}),
+      ...(quickSpec ? { quickSpec } : {}),
       memo,
       counterDefs,
     });
@@ -489,6 +547,27 @@ export function filterCatalogMachines(
     if (m.aliases.some((alias) => normalizeSearchKey(alias).includes(qKey))) return true;
     return (m.tags ?? []).some((tag) => normalizeSearchKey(tag).includes(qKey));
   });
+}
+
+export function getCachedMachineCatalog(): MachineCatalogPayload | null {
+  return cachedCatalog;
+}
+
+export function resolveCatalogEntry(
+  machineName: string,
+  catalogId?: string
+): CatalogMachineEntry | undefined {
+  if (!cachedCatalog) return undefined;
+  return (
+    findMatchingCatalogEntry({ name: machineName, catalogId }, cachedCatalog.machines) ?? undefined
+  );
+}
+
+export function resolveCatalogInfoUrls(
+  machineName: string,
+  catalogId?: string
+): MachineInfoUrls | undefined {
+  return resolveCatalogEntry(machineName, catalogId)?.infoUrls;
 }
 
 export async function fetchMachineCatalog(forceReload = false): Promise<MachineCatalogPayload> {

@@ -14,6 +14,23 @@
       "A-SLOT+",
       "A+AT"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/216450/",
+      "dmm": "https://p-town.dmm.com/machines/4611"
+    },
+    "quickSpec": {
+      "specType": "A+AT(RT) / 純増現状維持 / 50枚あたり35.2G",
+      "coinPrice": "約2.2円",
+      "firstHit": "BB 1/266.4(設1) 〜 1/238.3(設6) / 合算 1/399.6 〜 1/312.1",
+      "payoutOrBorder": "完全攻略時 100.2%(設1) 〜 110.4%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス・AT後にヤメ。",
+      "keyMetrics": [
+        "BB約250枚・RB約50枚、BB後は必ずKT突入",
+        "チャンス目の一部で8GのプチRTへ移行",
+        "メニュー画面から先アクアカスタム設定可能",
+        "BIG終了時のトロフィー・虹スタンプ（設6濃厚）あり"
+      ]
+    },
     "memo": "遊びやすいA-SLOT+シリーズ。ベル・チェリー・スイカ確率、ボーナス＋AT推移、サミートロフィーが判別の軸。",
     "counterDefs": [
       {
@@ -51,6 +68,22 @@
       "A+RT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/155031/",
+      "dmm": "https://p-town.dmm.com/machines/4033"
+    },
+    "quickSpec": {
+      "specType": "ノーマルA+RT / 天井非搭載 / 50枚あたり約43G",
+      "coinPrice": "約2.1円",
+      "firstHit": "BIG 1/292.6(設1) 〜 1/264.3(設6) / REG 1/374.5(設1)",
+      "payoutOrBorder": "完全手順 102.0%(設1) 〜 109.0%(設6)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "通常時ベル・チェリーとRT中ハズレ確率が軸",
+        "3連X停止で払い出しナシなら設定56確定",
+        "REG終了画面の特定パターン出現率にも設定差"
+      ]
+    },
     "memo": "アクロス定番A+RT機（設定1・2・5・6）。通常時ベル・チェリー、BIG中V揃い・中段ベル、RT中ハズレが判別の軸。",
     "counterDefs": [
       {
@@ -86,6 +119,22 @@
     "tags": [
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sammy-slot/155388/",
+      "dmm": "https://p-town.dmm.com/machines/4043"
+    },
+    "quickSpec": {
+      "specType": "技術介入AT / 純増約0.5枚 / 50枚あたり約37G",
+      "coinPrice": "約2.5円",
+      "firstHit": "BB 1/287.4(設1) 〜 1/276.5(設6) / RB 1/496.5(設1) 〜 1/397.2(設6)",
+      "payoutOrBorder": "完全攻略 103.0%(設1) 〜 108.6%(設6)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "異色BIG出現率に大きな設定差（同色BBは共通）",
+        "チェリー・スイカ合算 1/21.1(設1)〜1/19.5(設6)",
+        "DT非当選時のシナリオ48は設定6確定"
+      ]
+    },
     "memo": "チェリー・スイカ確率、異色BIG、AT中ハズレ・共通10枚役とREG中シナリオ示唆が軸。",
     "counterDefs": [
       {
@@ -131,6 +180,21 @@
       "A+RT",
       "技術介入"
     ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/139878/",
+      "dmm": "https://p-town.dmm.com/machines/3911"
+    },
+    "quickSpec": {
+      "specType": "ノーマル+RT / 天井非搭載 / 50枚あたり約44G",
+      "coinPrice": "約2.1円",
+      "payoutOrBorder": "市場 98.1% / 完全攻略 102.0%(設1)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "BIG中ハズレ目(10枚+Vフラ)は設定6大幅優遇",
+        "REG中1枚役・RT中ハズレ確率が判別の軸",
+        "REG逆押し中級手順でも設定1で割100%超"
+      ]
+    },
     "memo": "BIG中斜め風鈴（偶数優遇）・BIG中ハズレ（バラケ目）、RT中ハズレ確率（花火チャレンジ・花火ゲーム）、REG中1枚役（氷テンパイハズレ）が軸。",
     "counterDefs": [
       {

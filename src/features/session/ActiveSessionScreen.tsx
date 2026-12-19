@@ -13,12 +13,13 @@ import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
 import { formatElapsed, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
+import { MachineSpecTab } from './MachineSpecTab';
 import { CounterTab } from '../counter/CounterTab';
 import { HitHistoryTab } from '../counter/HitHistoryTab';
 import { parseSessionCounterPayload } from '../counter/counterHelpers';
 
-type ActiveTab = 'play' | 'records';
-const TAB_ORDER: ActiveTab[] = ['play', 'records'];
+type ActiveTab = 'play' | 'spec' | 'records';
+const TAB_ORDER: ActiveTab[] = ['play', 'spec', 'records'];
 
 interface ActiveSessionScreenProps {
   session: SessionRecord;
@@ -295,12 +296,12 @@ export function ActiveSessionScreen({
           </div>
         )}
 
-        {/* 2タブ構造：実戦・カウント / 履歴・設定メモ */}
-        <div className="grid grid-cols-2 border-t border-hairline">
+        {/* 3タブ構造：実戦・カウント / 解析・台詳細 / 履歴・設定メモ */}
+        <div className="grid grid-cols-3 border-t border-hairline">
           <button
             type="button"
             onClick={() => setActiveTab('play')}
-            className={`h-10 text-[13px] font-semibold transition-colors ${
+            className={`h-10 text-[12.5px] font-semibold transition-colors ${
               activeTab === 'play'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
@@ -310,14 +311,25 @@ export function ActiveSessionScreen({
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('spec')}
+            className={`h-10 text-[12.5px] font-semibold transition-colors ${
+              activeTab === 'spec'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            解析・台詳細
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('records')}
-            className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+            className={`flex h-10 items-center justify-center gap-1 text-[12.5px] font-semibold transition-colors ${
               activeTab === 'records'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            <span>履歴・設定メモ</span>
+            <span>履歴・メモ</span>
             {hitCount > 0 && (
               <span className="rounded-full bg-brass/15 px-1.5 py-0.2 font-num text-[11px] font-semibold text-brass">
                 {hitCount}
@@ -334,6 +346,7 @@ export function ActiveSessionScreen({
             <CounterTab
               session={session}
               onOpenRecords={() => setActiveTab('records')}
+              onOpenSpec={() => setActiveTab('spec')}
               onNotify={onNotify}
             />
             <InvestmentKeypad
@@ -344,6 +357,8 @@ export function ActiveSessionScreen({
               onFinish={onOpenFinish}
             />
           </>
+        ) : activeTab === 'spec' ? (
+          <MachineSpecTab session={session} />
         ) : (
           <HitHistoryTab session={session} onNotify={onNotify} />
         )}

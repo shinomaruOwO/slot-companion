@@ -10,6 +10,20 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2026-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/263127/",
+      "dmm": "https://p-town.dmm.com/machines/5054"
+    },
+    "quickSpec": {
+      "specType": "ノーマルタイプ（Aタイプ）",
+      "firstHit": "BB 1/273.1(設1) 〜 1/229.1(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 109.4%(設6)",
+      "ceilingAndQuit": "天井は非搭載。",
+      "keyMetrics": [
+        "ブドウ確率と単独REG・チェリー重複REG合算が軸",
+        "50枚あたり回転数は調査中"
+      ]
+    },
     "memo": "ブドウ確率と単独REG・チェリー重複REG確率の合算推移を軸に判別。",
     "counterDefs": [
       {
@@ -54,6 +68,21 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2025-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/236054/",
+      "dmm": "https://p-town.dmm.com/machines/4801"
+    },
+    "quickSpec": {
+      "specType": "ノーマル（ジャグラー）",
+      "firstHit": "BB 1/273.1(設1)〜1/255.0(設6) / REG 1/439.8(設1)〜1/255.0(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 105.5%(設6)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "ブドウ確率 設定1〜5: 1/6.02 / 設定6: 1/5.78",
+        "王道のREG確率（特に単独REG）が設定判別の軸",
+        "数値は独自調査値"
+      ]
+    },
     "memo": "王道のREG確率（1/439.8〜1/255.0、特に単独REG）とブドウ確率（設定1〜5: 1/6.02 / 設定6: 1/5.78）が設定判別の軸。",
     "counterDefs": [
       {
@@ -99,6 +128,20 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2024-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/223647/",
+      "dmm": "https://p-town.dmm.com/machines/4683"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(Aタイプ) / 50枚あたり約42G",
+      "firstHit": "BB 1/267.5(設1) 〜 1/216.3(設6) / RB 1/425.6 〜 1/277.7",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "BIG偏向スペック（BB 1/267.5〜1/216.3）",
+        "REG確率 1/425.6(設1)〜1/277.7(設6)",
+        "ブドウ確率 1/5.93〜1/5.81で総合判別"
+      ]
+    },
     "memo": "BIG偏向スペック（BIG 1/267.5〜1/216.3）。REG確率（1/425.6〜1/277.7）とブドウ確率（1/5.93〜1/5.81）で総合判別。",
     "counterDefs": [
       {
@@ -144,6 +187,21 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2024-07",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/214160/",
+      "dmm": "https://p-town.dmm.com/machines/4588"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(Aタイプ) / 50枚あたり約41G",
+      "firstHit": "BB 1/268.6(設1) 〜 1/237.4(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 107.3%(設6)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "ピエロ重複が特徴の変則ジャグラー",
+        "REG確率 1/374.5(設1)〜1/237.4(設6)",
+        "ブドウ確率 1/6.29〜1/6.02、単独REGが軸"
+      ]
+    },
     "memo": "ピエロ重複が特徴の変則ジャグラー。REG確率（1/374.5〜1/237.4）とブドウ確率（1/6.29〜1/6.02）、単独REGが軸。",
     "counterDefs": [
       {
@@ -188,6 +246,20 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2024-04",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/208147/",
+      "dmm": "https://p-town.dmm.com/machines/4540"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(Aタイプ) / 50枚あたり約42G",
+      "firstHit": "BB 1/273.1(設1) 〜 1/226.0(設6)",
+      "ceilingAndQuit": "天井非搭載。",
+      "keyMetrics": [
+        "REG確率 1/381.0(設1)〜1/252.1(設6)",
+        "ブドウ確率 1/5.98〜1/5.83",
+        "チェリー重複REGが判別の軸"
+      ]
+    },
     "memo": "REG確率（1/381.0〜1/252.1）とブドウ確率（1/5.98〜1/5.83）、チェリー重複REGが軸。",
     "counterDefs": [
       {
@@ -233,6 +305,20 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2023-07",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/187825/",
+      "dmm": "https://p-town.dmm.com/machines/4375"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(6号機) / 天井非搭載 / 50枚あたり約40G",
+      "firstHit": "BB 1/259.0(設1) 〜 1/234.9(設6) / RB 1/354.2(設1) 〜 1/234.9(設6) / 合算 1/154.9 〜 1/121.4",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "REG確率(1/354.2〜1/234.9)が設定判別の軸",
+        "ブドウ確率(1/6.25〜1/5.92)のカウントも重要",
+        "シリーズ屈指の甘いボーナス合算が魅力"
+      ]
+    },
     "memo": "シリーズ屈指の甘いボーナス合算（1/149.6〜1/117.4）。REG確率（1/354.2〜1/234.9）とブドウ確率（1/6.25〜1/5.92）が軸。",
     "counterDefs": [
       {
@@ -278,6 +364,21 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2022-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/173776/",
+      "dmm": "https://p-town.dmm.com/machines/4230"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(6号機) / 天井非搭載 / 50枚あたり約42G",
+      "firstHit": "BB 1/273.1(設1) 〜 1/226.0(設6) / RB 1/397.2(設1) 〜 1/256.0(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 108.4%(設6)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "ブドウ確率(1/6.04〜1/5.79)が判別の軸",
+        "REG確率(1/397.2〜1/256.0、単独＆チェリー重複)",
+        "中押し手順でフル攻略可能"
+      ]
+    },
     "memo": "中押し手順でフル攻略可能。ブドウ確率（1/6.04〜1/5.79）とREG確率（1/397.2〜1/256.0、単独＆チェリー重複）が軸。",
     "counterDefs": [
       {
@@ -322,6 +423,22 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2021-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/152973/",
+      "dmm": "https://p-town.dmm.com/machines/4029"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(6号機) / 天井非搭載 / 50枚あたり約42G",
+      "coinPrice": "約2.0円弱",
+      "firstHit": "BIG 1/273.1(設1) 〜 1/229.1(設6) / REG 1/409.6(設1)",
+      "payoutOrBorder": "97.0%(設1) 〜 109.4%(設6)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "ブドウ確率(1/5.90〜1/5.66)と単独REGが王道",
+        "単独REGは1/655.4〜1/327.7の大きな設定差",
+        "ジャグラーシリーズ内でも高設定域の割が高い"
+      ]
+    },
     "memo": "ブドウ確率（1/5.90〜1/5.66）と単独REG確率（1/655.4〜1/327.7）が設定判別の王道。",
     "counterDefs": [
       {
@@ -366,6 +483,21 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2021-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/144333/",
+      "dmm": "https://p-town.dmm.com/machines/3961"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(6号機) / 天井非搭載 / 50枚あたり約42G",
+      "firstHit": "BIG 1/266.4(設1) 〜 1/219.9(設6) / REG 1/439.8(設1) 〜 1/262.1(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 109.0%(設6)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "BIG確率(1/266.4〜1/219.9)が設定判別の軸",
+        "REG確率(1/439.8〜1/262.1)とブドウ確率で判断",
+        "ブドウ確率の目安は1/5.94〜1/5.66"
+      ]
+    },
     "memo": "BIG確率（1/266.4〜1/219.9）とREG確率（1/439.8〜1/262.1）、ブドウ確率（1/5.94〜1/5.66）で総合判別。",
     "counterDefs": [
       {
@@ -411,6 +543,21 @@
     ],
     "maker": "北電子",
     "releaseMonth": "2020-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/kitadenshi/103087/",
+      "dmm": "https://p-town.dmm.com/machines/3626"
+    },
+    "quickSpec": {
+      "specType": "ノーマル(6号機) / 天井非搭載 / 50枚あたり約40G",
+      "firstHit": "BIG 1/273.1(設1) 〜 1/255.0(設6) / REG 1/439.8(設1) 〜 1/255.0(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 105.5%(設6)",
+      "ceilingAndQuit": "天井非搭載のためいつでもヤメ可能。",
+      "keyMetrics": [
+        "REG確率(1/439.8〜1/255.0)が設定判別の軸",
+        "設定6のみブドウ確率が優遇(1/6.02 vs 1/5.78)",
+        "ベース約34G、チェリー重複と単独の把握が重要"
+      ]
+    },
     "memo": "6号機定番アイム。REG確率（1/439.8〜1/255.0）と設定6のみ優遇されるブドウ確率（1/6.02 vs 1/5.78）が軸。",
     "counterDefs": [
       {

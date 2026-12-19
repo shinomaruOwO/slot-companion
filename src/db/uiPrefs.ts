@@ -1,4 +1,5 @@
 import { STORAGE_KEYS } from './storageKeys';
+import type { MachineInfoUrls } from './types';
 
 const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
 const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
@@ -6,6 +7,7 @@ const DESIGN_PREF_KEY = STORAGE_KEYS.DESIGN_PREF;
 const DESIGN_CHANGE_EVENT = 'slot-companion:design-change';
 const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
 const MACHINE_INFO_SITE_KEY = STORAGE_KEYS.MACHINE_INFO_SITE;
+const MACHINE_INFO_OPEN_MODE_KEY = STORAGE_KEYS.MACHINE_INFO_OPEN_MODE;
 const SHOW_WHATS_NEW_BANNER_KEY = STORAGE_KEYS.SHOW_WHATS_NEW_BANNER;
 export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
@@ -13,7 +15,8 @@ export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
 export type DesignPref = 'classic' | 'refined';
 export type HomeViewMode = 'calendar' | 'board';
-export type MachineInfoSite = 'chonborista' | 'google';
+export type MachineInfoSite = 'chonborista' | 'dmm' | 'google';
+export type MachineInfoOpenMode = 'default' | 'chrome';
 
 export function isStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
@@ -182,8 +185,7 @@ export function setHomeViewMode(mode: HomeViewMode): void {
 export function getMachineInfoSite(): MachineInfoSite {
   try {
     const raw = window.localStorage.getItem(MACHINE_INFO_SITE_KEY);
-    if (raw === 'chonborista') return 'chonborista';
-    if (raw === 'google' || raw === 'dmm') return 'google';
+    if (raw === 'chonborista' || raw === 'dmm' || raw === 'google') return raw;
     return 'chonborista';
   } catch {
     return 'chonborista';
@@ -199,20 +201,78 @@ export function setMachineInfoSite(site: MachineInfoSite): void {
 }
 
 export function getMachineInfoSiteLabel(site: MachineInfoSite = getMachineInfoSite()): string {
-  return site === 'google' ? 'Google検索' : 'ちょんぼりすた';
+  if (site === 'dmm') return 'DMMぱちタウン';
+  if (site === 'google') return 'Google検索';
+  return 'ちょんぼりすた';
+}
+
+export function getMachineInfoOpenMode(): MachineInfoOpenMode {
+  try {
+    const raw = window.localStorage.getItem(MACHINE_INFO_OPEN_MODE_KEY);
+    if (raw === 'chrome') return 'chrome';
+    return 'default';
+  } catch {
+    return 'default';
+  }
+}
+
+export function setMachineInfoOpenMode(mode: MachineInfoOpenMode): void {
+  try {
+    window.localStorage.setItem(MACHINE_INFO_OPEN_MODE_KEY, mode);
+  } catch {
+    // 無視
+  }
+}
+
+export function getMachineInfoOpenModeLabel(
+  mode: MachineInfoOpenMode = getMachineInfoOpenMode()
+): string {
+  return mode === 'chrome' ? 'Chromeで直接開く' : 'アプリ内表示（標準）';
+}
+
+export function applyMachineInfoOpenMode(
+  url: string,
+  openMode: MachineInfoOpenMode = 'default'
+): string {
+  if (openMode === 'chrome') {
+    if (url.startsWith('https://')) {
+      return `googlechromes://${url.slice('https://'.length)}`;
+    }
+    if (url.startsWith('http://')) {
+      return `googlechrome://${url.slice('http://'.length)}`;
+    }
+  }
+  return url;
 }
 
 export function buildMachineInfoUrl(
   machineName: string,
-  site: MachineInfoSite = getMachineInfoSite()
+  site: MachineInfoSite = getMachineInfoSite(),
+  infoUrls?: MachineInfoUrls,
+  openMode: MachineInfoOpenMode = 'default'
 ): string {
   const trimmed = machineName.trim();
+  let url: string;
   if (site === 'google') {
-    if (!trimmed) return 'https://www.google.com/';
-    return `https://www.google.com/search?q=${encodeURIComponent(`${trimmed} 解析`)}`;
+    url = trimmed
+      ? `https://www.google.com/search?q=${encodeURIComponent(`${trimmed} 解析`)}`
+      : 'https://www.google.com/';
+  } else if (site === 'dmm') {
+    if (infoUrls?.dmm?.startsWith('https://')) {
+      url = infoUrls.dmm;
+    } else {
+      url = trimmed
+        ? `https://p-town.dmm.com/machines/search?keyword=${encodeURIComponent(trimmed)}`
+        : 'https://p-town.dmm.com/';
+    }
+  } else if (infoUrls?.chonborista?.startsWith('https://')) {
+    url = infoUrls.chonborista;
+  } else {
+    url = trimmed
+      ? `https://chonborista.com/?s=${encodeURIComponent(trimmed)}`
+      : 'https://chonborista.com/';
   }
-  if (!trimmed) return 'https://chonborista.com/';
-  return `https://chonborista.com/?s=${encodeURIComponent(trimmed)}`;
+  return applyMachineInfoOpenMode(url, openMode);
 }
 
 export function getShowWhatsNewBannerPref(): boolean {

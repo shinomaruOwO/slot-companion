@@ -15,14 +15,18 @@ import { getLastBackupAt } from '../../db/backup';
 import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
 import {
   getDesignPref,
+  getMachineInfoOpenMode,
+  getMachineInfoOpenModeLabel,
   getMachineInfoSite,
   getMachineInfoSiteLabel,
   getThemePref,
   isStandalonePwa,
   setDesignPref,
+  setMachineInfoOpenMode,
   setMachineInfoSite,
   setThemePref,
   type DesignPref,
+  type MachineInfoOpenMode,
   type MachineInfoSite,
   type ThemePref,
 } from '../../db/uiPrefs';
@@ -58,6 +62,9 @@ export function SettingsScreen({
   const [designPref, setDesignPrefState] = useState<DesignPref>(() => getDesignPref());
   const [machineInfoSite, setMachineInfoSiteState] = useState<MachineInfoSite>(() =>
     getMachineInfoSite()
+  );
+  const [machineInfoOpenMode, setMachineInfoOpenModeState] = useState<MachineInfoOpenMode>(() =>
+    getMachineInfoOpenMode()
   );
 
   const isStandalone = isStandalonePwa();
@@ -118,6 +125,12 @@ export function SettingsScreen({
     setMachineInfoSiteState(site);
     setMachineInfoSite(site);
     onNotify(`台情報リンク先を「${getMachineInfoSiteLabel(site)}」にしました`);
+  };
+
+  const handleMachineInfoOpenModeChange = (mode: MachineInfoOpenMode) => {
+    setMachineInfoOpenModeState(mode);
+    setMachineInfoOpenMode(mode);
+    onNotify(`台情報の開き方を「${getMachineInfoOpenModeLabel(mode)}」にしました`);
   };
 
   if (subPage === 'sync') {
@@ -254,10 +267,11 @@ export function SettingsScreen({
                 {getMachineInfoSiteLabel(machineInfoSite)}
               </span>
             </div>
-            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+            <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['chonborista', 'ちょんぼりすた'],
+                  ['dmm', 'DMMぱちタウン'],
                   ['google', 'Google検索'],
                 ] as const
               ).map(([val, label]) => (
@@ -276,8 +290,41 @@ export function SettingsScreen({
               ))}
             </div>
             <p className="mt-1.5 text-[12px] leading-relaxed text-pewter">
-              実戦画面・共有カタログ・機種編集から1タップで開く解析サイトを選べます
+              実戦画面・共有カタログ・機種編集から1タップで開く解析サイトを選べます（カタログ収録機種は解析ページへ直接移動します）
             </p>
+
+            <div className="mt-3 border-t border-hairline pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-semibold text-chalk">リンクの開き方</span>
+                <span className="text-[11px] font-medium text-brass">
+                  {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
+                </span>
+              </div>
+              <div className="ui-segment-track mt-1.5 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+                {(
+                  [
+                    ['default', 'アプリ内表示（標準）'],
+                    ['chrome', 'Chromeで直接開く'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => handleMachineInfoOpenModeChange(val)}
+                    className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                      machineInfoOpenMode === val
+                        ? 'bg-brass text-on-brass'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
+                Chrome導入済み端末では「Chromeで直接開く」にすると別アプリで起動し、カウンターと切り替えやすくなります
+              </p>
+            </div>
           </section>
 
           {/* 設定メニュー（サブ画面へ遷移） */}

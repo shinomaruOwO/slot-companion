@@ -35,6 +35,8 @@ test('machines.json が正常にバリデーションされ重複がないこと
     assert.ok(!nameSet.has(m.name), `Duplicate machine name: ${m.name}`);
     assert.ok(m.maker && m.maker.length > 0, `Missing maker for ${m.catalogId}`);
     assert.ok(m.releaseMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(m.releaseMonth), `Missing releaseMonth for ${m.catalogId}`);
+    assert.ok(m.infoUrls?.chonborista?.startsWith('https://chonborista.com/'), `Missing/invalid chonborista URL for ${m.catalogId}`);
+    assert.ok(m.infoUrls?.dmm?.startsWith('https://p-town.dmm.com/machines/'), `Missing/invalid DMM URL for ${m.catalogId}`);
     idSet.add(m.catalogId);
     nameSet.add(m.name);
   }
@@ -284,19 +286,45 @@ test('sortPresetsByOrder が任意順（sortOrder）を優先し未設定項目�
   );
 });
 
-test('buildMachineInfoUrl がちょんぼりすた・Google検索のURLを正しく生成すること', () => {
+test('buildMachineInfoUrl がちょんぼりすた・DMM・Google検索および直リンクURLを正しく生成すること', () => {
   assert.equal(getMachineInfoSiteLabel('chonborista'), 'ちょんぼりすた');
+  assert.equal(getMachineInfoSiteLabel('dmm'), 'DMMぱちタウン');
   assert.equal(getMachineInfoSiteLabel('google'), 'Google検索');
 
+  const directUrls = {
+    chonborista: 'https://chonborista.com/slot/universal-slot/269375/',
+    dmm: 'https://p-town.dmm.com/machines/5100',
+  };
+  assert.equal(
+    buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'chonborista', directUrls),
+    'https://chonborista.com/slot/universal-slot/269375/'
+  );
+  assert.equal(
+    buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'chonborista', directUrls, 'chrome'),
+    'googlechromes://chonborista.com/slot/universal-slot/269375/'
+  );
+  assert.equal(
+    buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'dmm', directUrls),
+    'https://p-town.dmm.com/machines/5100'
+  );
+  assert.equal(
+    buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'dmm', directUrls, 'chrome'),
+    'googlechromes://p-town.dmm.com/machines/5100'
+  );
   assert.equal(
     buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'chonborista'),
     `https://chonborista.com/?s=${encodeURIComponent('スマスロ バジリスク～甲賀忍法帖～IV')}`
+  );
+  assert.equal(
+    buildMachineInfoUrl('スマスロ バジリスク～甲賀忍法帖～IV', 'dmm'),
+    `https://p-town.dmm.com/machines/search?keyword=${encodeURIComponent('スマスロ バジリスク～甲賀忍法帖～IV')}`
   );
   assert.equal(
     buildMachineInfoUrl('  スマスロ北斗の拳  ', 'google'),
     `https://www.google.com/search?q=${encodeURIComponent('スマスロ北斗の拳 解析')}`
   );
   assert.equal(buildMachineInfoUrl('   ', 'chonborista'), 'https://chonborista.com/');
+  assert.equal(buildMachineInfoUrl('   ', 'dmm'), 'https://p-town.dmm.com/');
   assert.equal(buildMachineInfoUrl('', 'google'), 'https://www.google.com/');
 });
 
