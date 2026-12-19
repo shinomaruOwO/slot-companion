@@ -50,7 +50,7 @@ export function SettingTagSelector({
     <div className="space-y-2">
       {/* 確定 / 推定 の二択切替バー */}
       <div className="flex items-center justify-between gap-2">
-        <div className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5">
+        <div className="ui-segment-track inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5">
           <button
             type="button"
             onClick={() => setMode('confirmed')}

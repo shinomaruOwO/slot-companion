@@ -20,6 +20,21 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.4.2',
+    date: '2026.12.19',
+    title: '試作デザインのカード・ボタン・切替スイッチの質感を刷新',
+    items: [
+      {
+        category: 'improve',
+        text: '試作デザイン時、カードに角丸の統一と微かな上辺ハイライト・接地影を加え、平板な印象を抑えました',
+      },
+      {
+        category: 'improve',
+        text: 'プライマリボタン・セカンダリボタンに控えめな立体感と押下時の沈み込みを追加し、セグメント切替を「凹んだ溝＋浮き上がるスイッチ」表現に統一しました',
+      },
+    ],
+  },
+  {
     version: 'v2.4.1',
     date: '2026.12.19',
     title: '試作デザインの色合いを現行に統一・データ分析系すべてに背景透過バーを反映',

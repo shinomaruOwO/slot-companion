@@ -188,7 +188,7 @@ export function SettingsScreen({
                     : 'ライト固定'}
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+            <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['system', '端末に合わせる'],
@@ -220,7 +220,7 @@ export function SettingsScreen({
                 {designPref === 'refined' ? '試作' : '現行デザイン'}
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['classic', '現行デザイン'],
@@ -242,7 +242,7 @@ export function SettingsScreen({
               ))}
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-pewter">
-              現行の色合いを保ちつつ、枠線・お気に入り表示・押下反応・データ系の背景透過バーを試作版としていつでも切り替えられます。
+              現行の色合いを保ちつつ、カード・ボタンの立体質感、枠線、お気に入り表示、押下反応、データ系の背景透過バーを試作版として切り替えられます。
             </p>
           </section>
 
@@ -254,7 +254,7 @@ export function SettingsScreen({
                 {getMachineInfoSiteLabel(machineInfoSite)}
               </span>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['chonborista', 'ちょんぼりすた'],

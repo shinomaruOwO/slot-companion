@@ -82,7 +82,7 @@ export function MonthSummaryStrip({
           <div
             role="tablist"
             aria-label="ホーム表示切替"
-            className="inline-flex h-8 shrink-0 items-center rounded-[7px] border border-control-border bg-obsidian p-0.5 text-[11px] font-semibold"
+            className="ui-segment-track inline-flex h-8 shrink-0 items-center rounded-[7px] border border-control-border bg-obsidian p-0.5 text-[11px] font-semibold"
           >
             <button
               type="button"

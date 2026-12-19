@@ -196,7 +196,7 @@ export function DisplayPwaSubPage({
                   {showWhatsNewBanner ? '表示する' : '表示しない'}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+              <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
                 <button
                   type="button"
                   onClick={() => handleToggleWhatsNewBanner(true)}
