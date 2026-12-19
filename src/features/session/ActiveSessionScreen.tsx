@@ -165,100 +165,101 @@ export function ActiveSessionScreen({
     <div className="flex h-[100dvh] flex-col bg-obsidian">
       {/* ヘッダー */}
       <header className="safe-top border-b border-hairline bg-panel">
-        <div className="flex items-center gap-2 px-3 py-2.5">
+        <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
           <button
             type="button"
             onClick={onMinimize}
             aria-label="ホームへ戻る"
-            className="hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-control-border bg-obsidian text-chalk active:bg-panel-raised"
+            className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-control-border bg-obsidian text-chalk active:bg-panel-raised"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <h1 className="truncate text-[16px] font-semibold text-chalk">
-                {session.machineName}
-              </h1>
-            </div>
-            <div className="mt-0.5 flex items-center gap-2.5 text-[12px] text-pewter">
-              <span className="truncate">{session.hallSnapshot.name}</span>
-              {session.hallSnapshot.exchangeRateLabel && (
-                <span className="shrink-0 text-brass">
-                  {session.hallSnapshot.exchangeRateLabel}
-                </span>
-              )}
-              <span className="inline-flex shrink-0 items-center gap-1 font-num">
-                <Clock className="h-3 w-3" />
-                {formatElapsed(session.startedAt, nowMs)}
-              </span>
-            </div>
+          <h1 className="min-w-0 flex-1 truncate text-[16px] font-semibold text-chalk">
+            {session.machineName}
+          </h1>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {supportsWakeLock && (
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !wakeLockEnabled;
+                  setWakeLockEnabled(next);
+                  try {
+                    window.localStorage.setItem('slot-companion-wakelock', next ? '1' : '0');
+                  } catch {
+                    // 無視
+                  }
+                  onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
+                }}
+                aria-label="画面スリープ防止の切替"
+                className={`hit-44 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2 text-[11px] font-semibold ${
+                  wakeLockEnabled
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-control-border bg-obsidian text-pewter'
+                }`}
+              >
+                <Sun className="h-3.5 w-3.5" />
+                <span>{wakeLockEnabled ? '点灯' : '自動'}</span>
+              </button>
+            )}
+
+            <MachineInfoLinkButton
+              machineName={session.machineName}
+              variant="icon"
+              className="hit-44 h-9 w-9"
+            />
+
+            {hasHallInfo && (
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmDiscard(false);
+                  setShowReplayNote((v) => !v);
+                }}
+                aria-label="店舗メモを表示"
+                className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border ${
+                  showReplayNote
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-control-border bg-obsidian text-pewter'
+                }`}
+              >
+                <Info className="h-4 w-4" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowReplayNote(false);
+                setConfirmDiscard((v) => !v);
+              }}
+              aria-label="この実戦を取り消す"
+              className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border ${
+                confirmDiscard
+                  ? 'border-crimson bg-crimson/20 text-crimson'
+                  : 'border-control-border bg-obsidian text-pewter active:border-crimson/60 active:text-crimson'
+              }`}
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
           </div>
+        </div>
 
-          {supportsWakeLock && (
-            <button
-              type="button"
-              onClick={() => {
-                const next = !wakeLockEnabled;
-                setWakeLockEnabled(next);
-                try {
-                  window.localStorage.setItem('slot-companion-wakelock', next ? '1' : '0');
-                } catch {
-                  // 無視
-                }
-                onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
-              }}
-              aria-label="画面スリープ防止の切替"
-              className={`hit-44 flex h-10 shrink-0 items-center gap-1 rounded-[8px] border px-2 text-[11px] font-semibold ${
-                wakeLockEnabled
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-control-border bg-obsidian text-pewter'
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5" />
-              <span>{wakeLockEnabled ? '点灯' : '自動'}</span>
-            </button>
+        <div className="flex min-w-0 items-center gap-2 overflow-hidden px-3 pb-2 text-[12px] text-pewter">
+          {session.hallSnapshot.name && (
+            <span className="min-w-0 truncate">{session.hallSnapshot.name}</span>
           )}
-
-          <MachineInfoLinkButton
-            machineName={session.machineName}
-            variant="icon"
-            className="h-10 w-10"
-          />
-
-          {hasHallInfo && (
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmDiscard(false);
-                setShowReplayNote((v) => !v);
-              }}
-              aria-label="店舗メモを表示"
-              className={`hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
-                showReplayNote
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-control-border bg-obsidian text-pewter'
-              }`}
-            >
-              <Info className="h-4 w-4" />
-            </button>
+          {session.hallSnapshot.exchangeRateLabel && (
+            <span className="shrink-0 text-brass">
+              {session.hallSnapshot.exchangeRateLabel}
+            </span>
           )}
-
-          <button
-            type="button"
-            onClick={() => {
-              setShowReplayNote(false);
-              setConfirmDiscard((v) => !v);
-            }}
-            aria-label="この実戦を取り消す"
-            className={`hit-44 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border ${
-              confirmDiscard
-                ? 'border-crimson bg-crimson/20 text-crimson'
-                : 'border-control-border bg-obsidian text-pewter active:border-crimson/60 active:text-crimson'
-            }`}
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-num">
+            <Clock className="h-3 w-3" />
+            {formatElapsed(session.startedAt, nowMs)}
+          </span>
         </div>
 
         {confirmDiscard && (
