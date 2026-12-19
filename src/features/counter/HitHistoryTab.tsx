@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
 import { createId, db } from '../../db/database';
+import { resolveCatalogEntry } from '../../db/presetCatalog';
 import type { HitLogEntry, SessionCounterPayload, SessionRecord } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
@@ -54,11 +55,18 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
     [session.id]
   );
 
+  const fallbackDefs = useMemo(
+    () =>
+      matchedMachine?.counterDefs ??
+      resolveCatalogEntry(session.machineName, matchedMachine?.catalogId)?.counterDefs ??
+      [],
+    [matchedMachine, session.machineName]
+  );
+
   const payload = useMemo<SessionCounterPayload>(() => {
     const saved = parseSessionCounterPayload(counterRecord);
-    const defs = matchedMachine?.counterDefs ?? [];
-    return mergeCounterDefsWithPayload(defs, saved);
-  }, [counterRecord, matchedMachine]);
+    return mergeCounterDefsWithPayload(fallbackDefs, saved);
+  }, [counterRecord, fallbackDefs]);
 
   const hitLogs = payload.hitLogs ?? [];
   const avgGames = useMemo(() => calcAverageHitGames(hitLogs), [hitLogs]);
@@ -75,6 +83,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   const [medalsText, setMedalsText] = useState('');
   const [memo, setMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [notesPanelOpen, setNotesPanelOpen] = useState(false);
 
   // 実戦中の挙動・示唆メモ（タブ切替・スワイプ離脱でも消失しないよう自動保存）
   const [sessionMemo, setSessionMemo] = useState(session.memo);
@@ -147,7 +156,6 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
   };
 
   const persistHitLogs = async (nextLogs: HitLogEntry[]) => {
-    const fallbackDefs = matchedMachine?.counterDefs ?? [];
     await mutateSessionCounterPayload(session.id, fallbackDefs, (current) => ({
       ...current,
       hitLogs: nextLogs,
@@ -206,64 +214,17 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
     onNotify('当たり履歴を削除しました');
   };
 
+  const hasSettingOrMemo = Boolean(
+    session.confirmedSetting || session.estimatedSetting || sessionMemo.trim()
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div className="flex-1 space-y-4 overflow-y-auto px-3.5 py-3.5 pb-10">
-        {/* 確定・推定設定パネル */}
-        <section className="space-y-2.5 rounded-[10px] border border-hairline bg-panel p-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[12.5px] font-semibold text-chalk">確定・推定設定</span>
-            {session.confirmedSetting || session.estimatedSetting ? (
-              <SettingBadges
-                confirmedSetting={session.confirmedSetting}
-                estimatedSetting={session.estimatedSetting}
-                size="sm"
-              />
-            ) : (
-              <span className="text-[11px] text-pewter/70">未設定</span>
-            )}
-          </div>
-          <SettingTagSelector
-            compact
-            confirmedSetting={session.confirmedSetting}
-            estimatedSetting={session.estimatedSetting}
-            onChange={(next) => void handleChangeSetting(next)}
-          />
-        </section>
-
-        {/* 挙動・示唆メモ */}
-        <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="active-session-memo"
-              className="text-[12.5px] font-semibold text-chalk"
-            >
-              挙動・示唆メモ
-            </label>
-            <span className="text-[10.5px] text-pewter">終了画面・トロフィーなど</span>
-          </div>
-          <textarea
-            id="active-session-memo"
-            rows={2}
-            value={sessionMemo}
-            onChange={(e) => setSessionMemo(e.target.value)}
-            placeholder="例：AT終了画面デフォルト多め、銅トロフィー確認"
-            className="w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13px]"
-          />
-          <button
-            type="button"
-            disabled={savingSessionMemo}
-            onClick={() => void handleSaveSessionMemo()}
-            className="h-9 w-full rounded-[8px] border border-hairline bg-panel-raised text-[12.5px] font-semibold text-chalk active:bg-obsidian"
-          >
-            {savingSessionMemo ? '保存中…' : 'メモを保存'}
-          </button>
-        </section>
-
-        {/* 当たり履歴セクション */}
-        <div className="space-y-3 pt-1">
+        {/* 当たり履歴セクション（最上部・メイン） */}
+        <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[12.5px] font-semibold text-chalk">当たり履歴</h2>
+            <h2 className="text-[12.5px] font-semibold text-chalk">初当たり・当選履歴</h2>
             <span className="text-[11px] text-pewter">自動保存</span>
           </div>
 
@@ -363,6 +324,97 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
           </section>
         )}
         </div>
+
+        {/* 確定系・挙動メモ（折りたたみ式） */}
+        <section className="overflow-hidden rounded-[10px] border border-hairline bg-panel">
+          <button
+            type="button"
+            aria-expanded={notesPanelOpen}
+            onClick={() => setNotesPanelOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12.5px] font-semibold text-chalk">
+                  確定系・挙動メモ
+                </span>
+                {session.confirmedSetting || session.estimatedSetting ? (
+                  <SettingBadges
+                    confirmedSetting={session.confirmedSetting}
+                    estimatedSetting={session.estimatedSetting}
+                    size="sm"
+                  />
+                ) : null}
+                {sessionMemo.trim() && (
+                  <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10px] font-medium text-pewter">
+                    メモあり
+                  </span>
+                )}
+              </div>
+              {!notesPanelOpen && (
+                <p className="mt-0.5 truncate text-[11px] text-pewter/80">
+                  {sessionMemo.trim()
+                    ? sessionMemo.trim()
+                    : hasSettingOrMemo
+                      ? 'タップして設定タグ・メモを編集'
+                      : '終了画面・トロフィー・設定確定タグを記録（タップで開く）'}
+                </p>
+              )}
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-pewter transition-transform ${
+                notesPanelOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+
+          {notesPanelOpen && (
+            <div className="space-y-3 border-t border-hairline px-3.5 py-3">
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-chalk">確定・推定設定</span>
+                  {!session.confirmedSetting && !session.estimatedSetting && (
+                    <span className="text-[11px] text-pewter/70">未設定</span>
+                  )}
+                </div>
+                <SettingTagSelector
+                  compact
+                  confirmedSetting={session.confirmedSetting}
+                  estimatedSetting={session.estimatedSetting}
+                  onChange={(next) => void handleChangeSetting(next)}
+                />
+              </div>
+
+              <div className="space-y-2 border-t border-hairline/70 pt-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="active-session-memo"
+                    className="text-[12px] font-semibold text-chalk"
+                  >
+                    挙動・示唆メモ
+                  </label>
+                  <span className="text-[10.5px] text-pewter">終了画面・トロフィーなど</span>
+                </div>
+                <textarea
+                  id="active-session-memo"
+                  rows={2}
+                  value={sessionMemo}
+                  onChange={(e) => setSessionMemo(e.target.value)}
+                  placeholder="例：AT終了画面デフォルト多め、銅トロフィー確認"
+                  className="w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13px]"
+                />
+                <button
+                  type="button"
+                  disabled={savingSessionMemo}
+                  onClick={() => void handleSaveSessionMemo()}
+                  className="h-9 w-full rounded-[8px] border border-hairline bg-panel-raised text-[12.5px] font-semibold text-chalk active:bg-obsidian"
+                >
+                  {savingSessionMemo ? '保存中…' : 'メモを保存'}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
       </div>
 
       {/* 追加・編集ボトムシート */}

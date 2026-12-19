@@ -36,11 +36,11 @@
         "id": "eenen99-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "RUSH直行50%＋LT直行1%＋チャレンジ経由（突破率約19.3%）・等価ボーダー約17.1回転/1k【数え方】通常時初当りで「初当り+1」、RUSH/LT突入で「RUSH突入+1」"
       }
     ]
   },
@@ -79,11 +79,11 @@
         "id": "otome799-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "乙女RUSH・LT突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "RUSH突入62.4%・金七揃い(0.6%)はLT直行・等価ボーダー17.2回転/1k【数え方】通常時初当りで「初当り+1」、RUSH/LT突入で「RUSH突入+1」"
       }
     ]
   },
@@ -121,11 +121,11 @@
         "id": "rezero129-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "強欲RUSH・LT突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "初当り1/129.8・LT発動率50%・等価ボーダー15.8回転/1k【数え方】通常時初当りで「初当り+1」、RUSH/LT突入で「RUSH突入+1」"
       }
     ]
   },
@@ -164,11 +164,11 @@
         "id": "uc129-rush",
         "label": "覚醒HYPER / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "RUSH突入51%・継続約80%（LT継続約93%）・等価ボーダー約17.0回転/1k【数え方】通常時初当りで「初当り+1」、覚醒HYPER/LT突入で「RUSH突入+1」"
       }
     ]
   },
@@ -207,11 +207,11 @@
         "id": "steins-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "RUSH突入50%・継続約60%（LT継続率約93%）・等価ボーダー29.5回転/1k【数え方】通常時初当りで「初当り+1」、RUSH/LT突入で「RUSH突入+1」"
       }
     ]
   },
@@ -247,11 +247,11 @@
         "id": "vivid99-rush",
         "label": "RUSH突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "ST突入率約40.7%・継続率約67%・等価ボーダー約18.5〜19.6回転/1k【数え方】通常時初当りで「初当り+1」、ST突入で「RUSH突入+1」"
       }
     ]
   }

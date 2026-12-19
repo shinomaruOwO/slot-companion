@@ -36,11 +36,11 @@
         "id": "esao-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "RUSH突入",
+        "referenceText": "RUSH突入50%・継続約65%（LT継続約75%）・等価ボーダー約19.9回転/1k【数え方】通常時初当りで「初当り+1」、RUSH/LT突入で「RUSH突入+1」"
       }
     ]
   },
@@ -80,11 +80,11 @@
         "id": "erailgun-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "LT突入",
+        "referenceText": "LT突入25%・継続率約77%・等価ボーダー17.5回転/1k【数え方】通常時初当りで「初当り+1」、LT突入で「LT突入+1」"
       }
     ]
   },
@@ -123,11 +123,11 @@
         "id": "gridman159-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "LT突入",
+        "referenceText": "初当り1/159.8・LT継続率約80%・等価ボーダー32.5回転/1k【数え方】通常時初当りで「初当り+1」、LT突入で「LT突入+1」"
       }
     ]
   },
@@ -166,11 +166,11 @@
         "id": "kanokari-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "referenceText": "RUSH突入率50.1%（継続約50%・RUSH中2回目の大当りでLT発動、LT継続約86%）。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
       }
     ]
   },
@@ -203,11 +203,11 @@
         "id": "pbandori-rush",
         "label": "RUSH突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH突入率を記録"
+        "numerLabel": "ST突入",
+        "referenceText": "ライトミドル・ST「Girls Band Festival」継続率約80%（等価ボーダー目安約18.3回転/1k）。【数え方】初当り時に分母+1、ST突入時に分子+1。"
       }
     ]
   },
@@ -247,11 +247,11 @@
         "id": "pmadoka3-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "マギカRUSH・アルティメット超RUSH突入を記録"
+        "referenceText": "初当り約1/199。通常RUSH継続約65%、LT継続約87%（時短60 or 120回）。【数え方】初当り時に分母+1、マギカRUSHまたはLT突入時に分子+1。"
       }
     ]
   }

@@ -40,16 +40,25 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時の小役出現率を確認"
+        "referenceText": "高設定ほど小役出現率が優遇（数値調査中）【数え方】通常時のベル・弱キャラ役成立ごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "konosubaa-reg",
         "label": "REG / 異色ボーナス",
         "kind": "count",
         "icon": "star",
-        "rarity": "normal",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
+        "referenceText": "合算 設1 1/399.6〜設6 1/312.1（BBは1/266.4〜1/238.3）【数え方】REG・異色ボーナス当選ごとに+1（総G数入力で出現率算出）"
+      },
+      {
+        "id": "konosubaa-trophy",
+        "label": "トロフィー・虹スタンプ",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "高設定ほど出現（虹スタンプは設6濃厚）【数え方】BIG終了時のトロフィー・スタンプ確認ごとに+1"
       }
     ]
   },
@@ -93,16 +102,16 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時ベルA・B合算の推移を確認"
+        "referenceText": "高設定ほどベルA・B合算が優遇（数値調査中）【数え方】通常時のベル揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "vs-rt-hazure",
         "label": "RT中 ハズレ",
         "kind": "count",
-        "icon": "miss",
-        "rarity": "normal",
+        "icon": "replay",
+        "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "VSチャンス・VSゲーム中のハズレ出現率に設定差大"
+        "referenceText": "高設定ほどVSチャンス・VSゲーム中のハズレ出現率に大きな設定差【数え方】RT消化中のハズレ成立ごとに+1"
       }
     ]
   },
@@ -144,25 +153,25 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時レア役合算（高設定ほど軽くなりやすい）"
+        "referenceText": "設1 1/21.1〜設6 1/19.5【数え方】通常時のチェリー・スイカ成立ごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "disc2-ishoku-big",
         "label": "異色BIG",
         "kind": "count",
-        "icon": "seven",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設定1: 1/16384 〜 設定6: 1/1872（複数回確認で高設定期待大）"
+        "referenceText": "設1 1/16384〜設6 1/1872（複数回確認で高設定期待大）【数え方】異色BIG当選ごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "disc2-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/496.5 〜 設定6: 1/399.6"
+        "referenceText": "設1 1/496.5〜設6 1/399.6【数え方】REG当選ごとに+1（総G数入力で出現率算出）"
       }
     ]
   },
@@ -204,7 +213,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "風鈴A・B合算に微差あり（ユニメモ併用推奨）"
+        "referenceText": "風鈴A・B合算に微差あり（数値調査中・ユニメモ併用推奨）【数え方】通常時の風鈴揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "hanabi-big-slant",
@@ -213,16 +222,16 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": false,
-        "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
+        "referenceText": "偶数設定ほど出現しやすい（数値調査中）【数え方】BIG消化中に斜め風鈴が揃うごとに+1"
       },
       {
         "id": "hanabi-rt-hazure",
         "label": "RT中 ハズレ",
         "kind": "count",
-        "icon": "miss",
-        "rarity": "normal",
+        "icon": "replay",
+        "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "花火チャレンジ・花火ゲーム中のハズレ出現率に設定差大"
+        "referenceText": "高設定ほど花火チャレンジ・花火ゲーム中のハズレ出現率に設定差大【数え方】RT消化中のハズレ成立ごとに+1"
       }
     ]
   }

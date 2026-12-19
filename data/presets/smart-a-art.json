@@ -33,13 +33,22 @@
     "memo": "A+ART・完全攻略時99.4%〜110.8%。MB確率に設定3→4で大きな段差（1/425.6→1/344.9）があり最重要判別要素。",
     "counterDefs": [
       {
+        "id": "twin2-mb",
+        "label": "MB（ミドルボーナス）",
+        "kind": "count",
+        "icon": "bonus",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定3→4で大きな段差あり（1/425.6→1/344.9）で最重要判別要素。【数え方】MB成立・入賞ごとに+1。"
+      },
+      {
         "id": "twin2-kaban",
         "label": "カバン",
         "kind": "count",
         "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1目安: 1/71.6（チェリー・ボーナス同時当選も合わせて確認）"
+        "referenceText": "設定1目安: 1/71.6（設定差あり・マイスロ併用推奨）。【数え方】通常時・ART中のカバン入賞ごとに+1。"
       },
       {
         "id": "twin2-cherry",
@@ -48,7 +57,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1目安: 1/83.6（終了画面・マイスロ示唆も要確認）"
+        "referenceText": "設定1目安: 1/83.6（ボーナス同時当選も合わせて確認）。【数え方】チェリー停止ごとに+1。"
       }
     ]
   },
@@ -92,7 +101,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時風鈴の出現率を確認（ユニメモ併用推奨）"
+        "referenceText": "設定1・2・5・6の4段階設定。通常時の風鈴確率に設定差あり。【数え方】通常時の風鈴入賞ごとに+1（ユニメモ併用推奨）。"
       },
       {
         "id": "shanabi-big-slant",
@@ -101,16 +110,16 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": false,
-        "referenceText": "偶数設定ほど斜め風鈴が出現しやすい"
+        "referenceText": "偶数設定（2・6）ほど斜め風鈴が出現しやすい。【数え方】BIG中の斜め風鈴入賞ごとに+1。"
       },
       {
         "id": "shanabi-rt-hazure",
         "label": "RT中 ハズレ",
         "kind": "count",
-        "icon": "miss",
-        "rarity": "normal",
+        "icon": "replay",
+        "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "花火チャレンジ・花火GAME中のハズレ確率に設定差大"
+        "referenceText": "花火チャレンジ・花火GAME中のハズレ確率に設定差大。【数え方】RT中のハズレ停止ごとに+1。"
       }
     ]
   },
@@ -149,21 +158,30 @@
     "counterDefs": [
       {
         "id": "umineko2-koyaku",
-        "label": "共通ベル",
+        "label": "通常時 共通ベル",
         "kind": "count",
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時の小役出現率を確認"
+        "referenceText": "通常時の共通ベル・レア役確率に設定差あり。【数え方】通常時の共通ベル入賞ごとに+1。"
       },
       {
         "id": "umineko2-reg",
         "label": "REG / 異色ボーナス",
         "kind": "count",
-        "icon": "star",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
+        "referenceText": "REG: 1/397.2(設1)〜1/360.1(設6)。合算目安: 1/362.1(設1)〜1/313.6(設6)。【数え方】REGまたは異色ボーナス入賞ごとに+1。"
+      },
+      {
+        "id": "umineko2-hint",
+        "label": "終了画面・示唆",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "終了画面や小役入賞時の特殊ボイスに設定示唆あり。【数え方】高設定示唆の画面・演出を確認した時に+1。"
       }
     ]
   },
@@ -200,21 +218,21 @@
     "counterDefs": [
       {
         "id": "zettai-koyaku",
-        "label": "ベル / スイカ",
+        "label": "スイカ / ベル",
         "kind": "count",
-        "icon": "bell",
+        "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時の小役出現率を確認"
+        "referenceText": "スイカからの高確移行率・ボーナス重複期待度に設定差あり。【数え方】通常時のスイカ・ベル入賞ごとに+1。"
       },
       {
-        "id": "zettai-reg",
-        "label": "REG / 異色ボーナス",
+        "id": "zettai-trophy",
+        "label": "トロフィー・終了画面示唆",
         "kind": "count",
-        "icon": "star",
-        "rarity": "normal",
-        "showPerGame": true,
-        "referenceText": "設定差の大きいボーナス出現率と終了画面示唆を確認"
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "コンティニュー終了時やED中レア役でトロフィー示唆あり。【数え方】トロフィーや示唆画面が出現した時に+1。"
       }
     ]
   },
@@ -258,16 +276,25 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時レア役合算の推移を確認"
+        "referenceText": "共通10枚役・チェリー・スイカ確率に設定差あり。【数え方】通常時のチェリーまたはスイカ入賞ごとに+1。"
       },
       {
         "id": "discur-ishoku",
         "label": "異色BIG",
         "kind": "count",
-        "icon": "seven",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "高設定ほど優遇される異色BIG出現率を確認"
+        "referenceText": "BIG合算: 1/287.2(設1)〜1/260.9(設6)。高設定ほど異色BIGが優遇。【数え方】異色BIG成立・入賞ごとに+1。"
+      },
+      {
+        "id": "discur-trophy",
+        "label": "サミートロフィー",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "AT終了画面で出現するサミートロフィーで設定示唆。【数え方】トロフィー出現時に+1（色・種別はメモ推奨）。"
       }
     ]
   },
@@ -305,23 +332,32 @@
     "memo": "リアルボーナス＋ATの人気続編。レジェンドボーナス出現率、弱レア役からのCZ当選率、サミートロフィーが軸。",
     "counterDefs": [
       {
-        "id": "inid2-rare-cz",
-        "label": "レア役 → CZ・ボーナス当選",
-        "kind": "rate",
-        "icon": "chance",
+        "id": "inid2-legend",
+        "label": "レジェンドボーナス",
+        "kind": "count",
+        "icon": "bonus",
         "rarity": "normal",
-        "denomLabel": "レア役",
-        "numerLabel": "当選",
-        "referenceText": "通常時レア役からのCZ・ボーナス当選率を記録"
+        "showPerGame": true,
+        "referenceText": "レジェンド: 1/216.6(設1)〜1/169.7(設6)。高設定ほど出現率アップ。【数え方】レジェンドボーナス当選ごとに+1。"
+      },
+      {
+        "id": "inid2-rare-cz",
+        "label": "弱レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "cz",
+        "rarity": "normal",
+        "denomLabel": "弱レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "通常時の弱レア役からのCZ当選率に設定差あり。【数え方】弱レア役成立時に分母+1、CZ当選時に分子+1。"
       },
       {
         "id": "inid2-hint",
-        "label": "サミートロフィー・終了画面示唆",
+        "label": "トロフィー・終了画面示唆",
         "kind": "count",
         "icon": "trophy",
-        "rarity": "normal",
+        "rarity": "confirm",
         "showPerGame": false,
-        "referenceText": "終了画面・トロフィー等の高設定示唆回数メモ"
+        "referenceText": "サミートロフィー・終了画面・獲得枚数表示で設定示唆。【数え方】示唆演出・トロフィー出現時に+1。"
       }
     ]
   }

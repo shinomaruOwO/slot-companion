@@ -36,11 +36,11 @@
         "id": "elycoris-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "referenceText": "通常時1/259.7、直LT/RUSH突入率50%（実質1/519.4）・継続約75%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
       }
     ]
   },
@@ -79,11 +79,11 @@
         "id": "erezero2-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "referenceText": "通常時1/349.9、RUSH突入率55%（初当り10%が3,000個）・継続約77%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
       }
     ]
   },
@@ -122,11 +122,11 @@
         "id": "eindex3-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・ラッキートリガー突入率を記録"
+        "numerLabel": "LT突入",
+        "referenceText": "通常時図柄揃い約1/348、LT突入率50%・継続約75%。【数え方】通常時図柄揃い時に分母+1、LT突入時に分子+1。"
       }
     ]
   },
@@ -166,11 +166,11 @@
         "id": "eeva-rush",
         "label": "ST / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "ST・LT突入率を記録"
+        "numerLabel": "ST突入",
+        "referenceText": "図柄揃い約1/399.9。直行50.5%＋時短100回引き戻し約22%でトータル突入約61.4%、継続約80%。【数え方】初当り時に分母+1、ST直行または引き戻し成功時に分子+1。"
       }
     ]
   },
@@ -209,11 +209,11 @@
         "id": "egod-rush",
         "label": "GG / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "GOD GAME・LT突入率を記録"
+        "numerLabel": "GG突入",
+        "referenceText": "合算1/259.0（図柄揃い1/1236.5・ANGEL 1/327.6）。GG継続率約75%。【数え方】初当り時に分母+1、GOD GAME突入時に分子+1。"
       }
     ]
   },
@@ -254,11 +254,11 @@
         "id": "emadoka3-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "RUSH・ワルプルギスの夜（LT）突入率を記録"
+        "referenceText": "RUSH突入約70%（継続約50%）、LT継続約80%（初当りの1%はLT直行）。【数え方】初当り時に分母+1、RUSHまたはLT突入時に分子+1。"
       }
     ]
   },
@@ -297,11 +297,11 @@
         "id": "ekeiji-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "RUSH・LT突入率を記録"
+        "numerLabel": "LT突入",
+        "referenceText": "実質大当り約1/399.9、LT突入約75%（LT確率約1/534.7）・継続約83%。【数え方】実質大当り時に分母+1、LT突入時に分子+1。"
       }
     ]
   },
@@ -343,11 +343,11 @@
         "id": "eghoul-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
-        "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "LT（HYPER喰種RUSH）突入率を記録"
+        "denomLabel": "図柄揃い",
+        "numerLabel": "LT突入",
+        "referenceText": "図柄揃い約1/999.9の約50%でLT突入（全体突入約17.8%）、継続約50%。【数え方】図柄揃い時に分母+1、HYPER喰種RUSH突入時に分子+1。"
       }
     ]
   },
@@ -388,11 +388,11 @@
         "id": "esympho4-lt",
         "label": "絶唱RUSH（LT）突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
-        "denomLabel": "初当り",
+        "denomLabel": "図柄揃い",
         "numerLabel": "LT突入",
-        "referenceText": "図柄揃い時のLT突入率を記録"
+        "referenceText": "図柄揃い1/399.7、直LT突入約50%・継続約81%。【数え方】図柄揃い時に分母+1、絶唱RUSH突入時に分子+1。"
       }
     ]
   },
@@ -428,11 +428,11 @@
         "id": "eva15-st",
         "label": "IMPACT MODE突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "ST突入",
-        "referenceText": "直行59% + 時短100回引き戻し込み約70%"
+        "referenceText": "1/319.7。ヘソ確変59%＋時短100回引き戻し込み約70%、ST継続約81%。【数え方】初当り時に分母+1、ST直行または時短引き戻し時に分子+1。"
       }
     ]
   },
@@ -468,11 +468,11 @@
         "id": "prailgun2-rush",
         "label": "RUSH突入",
         "kind": "rate",
-        "icon": "trophy",
+        "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "超電磁砲RUSH突入率を記録"
+        "referenceText": "1/319.6。時短150回引き戻し込みでトータルRUSH突入率約70%、継続約77%。【数え方】初当り時に分母+1、超電磁砲RUSH突入時に分子+1。"
       }
     ]
   }

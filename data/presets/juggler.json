@@ -33,17 +33,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "高設定ほどブドウ出現率が優遇（1/5.7前後が目安）"
+        "referenceText": "高設定ほど優遇（1/5.7前後が目安・数値調査中）【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "myjug6-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設定差の大きい単独REGを最優先でカウント",
-        "combineGroup": "REG合算"
+        "referenceText": "高設定ほど大幅優遇（数値調査中・REG合算の軸）【数え方】チェリー非成立時のGOGO!ランプ点灯からREG当選で+1"
       },
       {
         "id": "myjug6-reg-cherry",
@@ -52,8 +51,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "単独REGと合わせてREG合算を確認",
-        "combineGroup": "REG合算"
+        "referenceText": "高設定ほど優遇（数値調査中・単独REGと合算確認）【数え方】チェリー成立ゲームでペカってREG当選で+1"
       }
     ]
   },
@@ -92,17 +90,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1〜5: 約1/6.02 / 設定6: 約1/5.78"
+        "referenceText": "設1〜5: 約1/6.02 / 設6: 約1/5.78【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "neoim-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/255.0（単独REGに設定差大）",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/439.8〜設6 1/255.0（単独REGに設定差大）【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "neoim-reg-cherry",
@@ -111,8 +108,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "単独REGと合わせてREG合算の推移を確認",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/439.8〜設6 1/255.0（単独と合算確認）【数え方】チェリー成立ゲームでペカってREG当選ごとに+1"
       }
     ]
   },
@@ -151,17 +147,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 約1/5.93 〜 設定6: 約1/5.81"
+        "referenceText": "設1 約1/5.93〜設6 約1/5.81【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "ultramira-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/425.6 〜 設定6: 1/277.7",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/425.6〜設6 1/277.7【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "ultramira-reg-cherry",
@@ -170,8 +165,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "BIGの軽さとREG合算を合わせて確認",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/425.6〜設6 1/277.7（BB偏向 1/267.5〜1/216.3）【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -211,17 +205,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 約1/6.29 〜 設定6: 約1/6.02"
+        "referenceText": "設1 約1/6.29〜設6 約1/6.02【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "mrjug-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/374.5 〜 設定6: 1/237.4",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/374.5〜設6 1/237.4（単独REGが軸）【数え方】小役非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "mrjug-reg-cherry",
@@ -230,8 +223,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "チェリー・ピエロ重複と合わせて確認",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/374.5〜設6 1/237.4（ピエロ重複もあり）【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -269,27 +261,25 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/5.98 〜 設定6: 1/5.83"
+        "referenceText": "設1 1/5.98〜設6 1/5.83【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "girls-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/381.0 〜 設定6: 1/252.1",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/381.0〜設6 1/252.1【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "girls-reg-cherry",
         "label": "チェリー重複REG",
         "kind": "count",
         "icon": "cherry",
-        "rarity": "normal",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "高設定ほどチェリー重複REGが出現しやすい",
-        "combineGroup": "REG合算"
+        "referenceText": "高設定ほど優遇（REG合算 設1 1/381.0〜設6 1/252.1）【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -328,17 +318,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 約1/6.25 〜 設定6: 約1/5.92"
+        "referenceText": "設1 約1/6.25〜設6 約1/5.92【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "gogo3-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/354.2 〜 設定6: 1/234.9",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/354.2〜設6 1/234.9【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "gogo3-reg-cherry",
@@ -347,8 +336,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "単独REGと合わせてREG合算を確認",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/354.2〜設6 1/234.9（単独と合算確認）【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -388,17 +376,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/6.04 〜 設定6: 1/5.79"
+        "referenceText": "設1 1/6.04〜設6 1/5.79【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "happy3-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/397.2 〜 設定6: 1/256.0",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/397.2〜設6 1/256.0【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "happy3-reg-cherry",
@@ -407,8 +394,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "高設定ほどチェリー重複REGも優遇",
-        "combineGroup": "REG合算"
+        "referenceText": "高設定ほど優遇（REG合算 設1 1/397.2〜設6 1/256.0）【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -448,17 +434,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/5.90 〜 設定6: 1/5.66"
+        "referenceText": "設1 1/5.90〜設6 1/5.66【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "myjug5-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設定1: 1/655.4 〜 設定6: 1/327.7（約2倍の設定差）",
-        "combineGroup": "REG合算"
+        "referenceText": "設1 1/655.4〜設6 1/327.7（約2倍の設定差）【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "myjug5-reg-cherry",
@@ -467,8 +452,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/1213.6 〜 設定6: 1/762.0",
-        "combineGroup": "REG合算"
+        "referenceText": "設1 1/1213.6〜設6 1/762.0【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -507,17 +491,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/5.94 〜 設定6: 1/5.66"
+        "referenceText": "設1 1/5.94〜設6 1/5.66【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "funky2-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "REG合算：設定1: 1/439.8 〜 設定6: 1/262.1",
-        "combineGroup": "REG合算"
+        "referenceText": "REG合算 設1 1/439.8〜設6 1/262.1【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "funky2-reg-cherry",
@@ -526,8 +509,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/1489.5 〜 設定6: 1/993.0",
-        "combineGroup": "REG合算"
+        "referenceText": "設1 1/1489.5〜設6 1/993.0【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   },
@@ -567,17 +549,16 @@
         "icon": "grape",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1〜5: 1/6.02 / 設定6: 1/5.78"
+        "referenceText": "設1〜5: 1/6.02 / 設6: 1/5.78【数え方】通常時のブドウ揃いごとに+1（総G数入力で出現率算出）"
       },
       {
         "id": "imex-reg-solo",
         "label": "単独REG",
         "kind": "count",
-        "icon": "bar",
-        "rarity": "normal",
+        "icon": "bonus",
+        "rarity": "strong",
         "showPerGame": true,
-        "referenceText": "設定1: 1/630.2 〜 設定6: 1/364.1",
-        "combineGroup": "REG合算"
+        "referenceText": "設1 1/630.2〜設6 1/364.1【数え方】チェリー非成立でペカってREG当選ごとに+1"
       },
       {
         "id": "imex-reg-cherry",
@@ -586,8 +567,7 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/1456.4 〜 設定6: 1/851.1",
-        "combineGroup": "REG合算"
+        "referenceText": "設1 1/1456.4〜設6 1/851.1【数え方】チェリー成立でペカってREG当選ごとに+1"
       }
     ]
   }

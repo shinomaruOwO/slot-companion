@@ -14,18 +14,15 @@ import { dedupePresetsAndNormalize } from '../../db/seed';
 import { getLastBackupAt } from '../../db/backup';
 import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
 import {
-  getDesignPref,
   getMachineInfoOpenMode,
   getMachineInfoOpenModeLabel,
   getMachineInfoSite,
   getMachineInfoSiteLabel,
   getThemePref,
   isStandalonePwa,
-  setDesignPref,
   setMachineInfoOpenMode,
   setMachineInfoSite,
   setThemePref,
-  type DesignPref,
   type MachineInfoOpenMode,
   type MachineInfoSite,
   type ThemePref,
@@ -59,7 +56,6 @@ export function SettingsScreen({
   const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
-  const [designPref, setDesignPrefState] = useState<DesignPref>(() => getDesignPref());
   const [machineInfoSite, setMachineInfoSiteState] = useState<MachineInfoSite>(() =>
     getMachineInfoSite()
   );
@@ -108,16 +104,6 @@ export function SettingsScreen({
         : pref === 'dark'
           ? '外観テーマを「ダーク」にしました'
           : '外観テーマを「ライト」にしました'
-    );
-  };
-
-  const handleDesignChange = (pref: DesignPref) => {
-    setDesignPrefState(pref);
-    setDesignPref(pref);
-    onNotify(
-      pref === 'refined'
-        ? 'UIデザインを「試作」に切り替えました'
-        : 'UIデザインを「現行デザイン」に戻しました'
     );
   };
 
@@ -223,40 +209,6 @@ export function SettingsScreen({
                 </button>
               ))}
             </div>
-          </section>
-
-          {/* クイック操作：UIデザイン切替（現行 / 試作） */}
-          <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-chalk">UIデザイン</span>
-              <span className="text-[11px] font-medium text-brass">
-                {designPref === 'refined' ? '試作' : '現行デザイン'}
-              </span>
-            </div>
-            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-              {(
-                [
-                  ['classic', '現行デザイン'],
-                  ['refined', '試作'],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleDesignChange(val)}
-                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    designPref === val
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-pewter">
-              現行の色合いを保ちつつ、カード・ボタンの立体質感、枠線、お気に入り表示、押下反応、データ系の背景透過バーを試作版として切り替えられます。
-            </p>
           </section>
 
           {/* クイック操作：台情報リンク先 */}

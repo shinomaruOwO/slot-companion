@@ -31,22 +31,22 @@
     "counterDefs": [
       {
         "id": "granbelm-zone",
-        "label": "規定ゾーン → ボーナス当選",
+        "label": "規定ゾーン → ボーナス",
         "kind": "rate",
         "icon": "star",
         "rarity": "normal",
         "denomLabel": "ゾーン到達",
-        "numerLabel": "当選",
-        "referenceText": "ゾーン当選率・ブラッドムーン挙動を記録"
+        "numerLabel": "ボナ当選",
+        "referenceText": "250〜450Gの期待度65.1%（ボーナス設1 1/287.9〜設6 1/223.8）【数え方】規定ゾーン到達で「ゾーン到達+1」、当選したら「ボナ当選+1」"
       },
       {
         "id": "granbelm-hint",
         "label": "高設定示唆・終了画面",
         "kind": "count",
         "icon": "screen",
-        "rarity": "normal",
+        "rarity": "confirm",
         "showPerGame": false,
-        "referenceText": "終了画面・ボイス等の高設定示唆回数メモ"
+        "referenceText": "終了画面・ボイス等の高設定示唆が出やすい（数値調査中）【数え方】ボーナス・AT終了時の示唆画面やボイス確認ごとに+1"
       }
     ]
   },
@@ -88,7 +88,16 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/61.2 〜 設定6: 1/52.1（AT中カウント）"
+        "referenceText": "設1 1/61.2〜設6 1/52.1【数え方】AT中に押し順ナビなしで揃うベルごとに+1（AT消化G数で出現率算出）"
+      },
+      {
+        "id": "oni2-trophy",
+        "label": "終了画面・トロフィー",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "高設定ほど示唆画面・エンタトロフィーが出現しやすい【数え方】AT終了時の示唆画面・トロフィー確認ごとに+1"
       }
     ]
   },
@@ -126,11 +135,11 @@
         "id": "kaba65-flash",
         "label": "単独チャンス目 発光率",
         "kind": "rate",
-        "icon": "chance",
+        "icon": "star",
         "rarity": "normal",
         "denomLabel": "単独チ目",
         "numerLabel": "発光",
-        "referenceText": "目安：設定1 約12.5% 〜 設定6 約20.0%"
+        "referenceText": "設1 約12.5%〜設6 約20.0%【数え方】単独チャンス目成立で「単独チ目+1」、発光したら「発光+1」"
       }
     ]
   }

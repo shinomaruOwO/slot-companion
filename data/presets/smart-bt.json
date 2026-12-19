@@ -32,21 +32,30 @@
     "counterDefs": [
       {
         "id": "tacoslo-koyaku",
-        "label": "メイン小役",
+        "label": "スイカ（合成）",
         "kind": "count",
-        "icon": "bell",
+        "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "設定1: 1/66.6。小役出現率・スイカ合成に設定差あり。【数え方】通常時にスイカが成立するたびに+1。"
       },
       {
         "id": "tacoslo-reg",
-        "label": "REG",
+        "label": "REG（ボーナス）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "BBは設定1: 1/324.4 〜 設定6: 1/297.9。REG確率にも設定差あり。【数え方】REGに当選するたびに+1。"
+      },
+      {
+        "id": "tacoslo-replay-taco",
+        "label": "ボナ中 リプ＋タコゲーム",
+        "kind": "count",
+        "icon": "replay",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "ボーナス中の「リプレイ＋タコゲーム」同時成立に設定差あり。【数え方】ボーナス中にリプレイ＋タコゲームが同時成立したら+1。"
       }
     ]
   },
@@ -82,21 +91,30 @@
     "counterDefs": [
       {
         "id": "kerotto5-koyaku",
-        "label": "オレンジ（メイン小役）",
+        "label": "ベル（メイン小役）",
         "kind": "count",
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "ベルは設定1: 1/7.0 〜 設定6: 1/6.5。オレンジ・チェリー確率も軸。【数え方】通常時にベル（メイン小役）が揃うたびに+1。"
       },
       {
         "id": "kerotto5-reg",
-        "label": "REG",
+        "label": "REG（RB）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "合算は設定1: 1/139.7 〜 設定6: 1/110.3。比率は設定1でBB6:RB4。【数え方】REG（RB）に当選するたびに+1。"
+      },
+      {
+        "id": "kerotto5-trophy",
+        "label": "ケロットトロフィー",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "RB終了画面のケロットトロフィーで設定示唆。【数え方】RB終了画面でトロフィーが出現したら+1。"
       }
     ]
   },
@@ -133,22 +151,31 @@
     "memo": "完全攻略で甘いオーイズミのLB/BT機。通常時小役確率とREG出現率を中心に判別。",
     "counterDefs": [
       {
+        "id": "galfy-bt-hazure",
+        "label": "BT中 ハズレ",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "BT（2枚掛け時）のハズレ確率に特大の設定差（1/655.4 〜 1/34.1）。【数え方】BT（2枚掛け）中にハズレが出現するたびに+1。"
+      },
+      {
         "id": "galfy-koyaku",
         "label": "ベル",
         "kind": "count",
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "通常時小役確率に設定差あり。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "galfy-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "REGは設定1: 1/399.6（BIG 1/295.2〜1/277.7）。各ボーナス確率にも設定差あり。【数え方】REGに当選するたびに+1。"
       }
     ]
   },
@@ -193,7 +220,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/7.0 〜 設定6: 1/6.4"
+        "referenceText": "設定1: 1/7.0 〜 設定6: 1/6.4。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "isekaru-suika",
@@ -202,25 +229,25 @@
         "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/45.0 〜 設定6: 1/37.4"
+        "referenceText": "設定1: 1/45.0 〜 設定6: 1/37.4。【数え方】通常時に強弱スイカが成立するたびに+1。"
       },
       {
         "id": "isekaru-eye",
         "label": "いせかる目",
         "kind": "count",
-        "icon": "chance",
+        "icon": "star",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定1: 1/107.6 〜 設定6: 1/89.2"
+        "referenceText": "設定1: 1/107.6 〜 設定6: 1/89.2。【数え方】通常時にいせかる目が停止するたびに+1。"
       },
       {
         "id": "isekaru-bt-7mai",
         "label": "BT中 特殊7枚役",
         "kind": "count",
         "icon": "medal",
-        "rarity": "normal",
+        "rarity": "strong",
         "showPerGame": false,
-        "referenceText": "設定1: 1/2259.9 〜 設定6: 1/662.0（大きな設定差）"
+        "referenceText": "設定1: 1/2259.9 〜 設定6: 1/662.0（大きな設定差）。【数え方】BT中に特殊7枚役が成立するたびに+1。"
       }
     ]
   },
@@ -264,7 +291,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時ベル出現率を確認"
+        "referenceText": "通常時ベル確率に設定差あり。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "thunder-cherry",
@@ -273,16 +300,16 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "チェリー出現率を確認"
+        "referenceText": "チェリー出現率に設定差あり。【数え方】通常時にチェリーが成立するたびに+1。"
       },
       {
         "id": "thunder-reg",
-        "label": "REG",
+        "label": "REG（RB）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差のあるREG出現率を確認"
+        "referenceText": "RBは設定1: 1/434.0 〜 設定6: 1/313.6（BB 1/277.7〜1/264.3）。【数え方】RBに当選するたびに+1。"
       }
     ]
   },
@@ -325,7 +352,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時ベル確率の推移を確認"
+        "referenceText": "通常時ベル確率は判別の王道。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "nkhh-big-suika",
@@ -334,16 +361,16 @@
         "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": false,
-        "referenceText": "高設定ほどBIG中スイカが出現しやすい"
+        "referenceText": "BB前半中スイカ実践値1/17.9（高設定ほど出現しやすい傾向）。【数え方】BIG中にスイカが揃うたびに+1。"
       },
       {
         "id": "nkhh-reg",
-        "label": "REG",
+        "label": "REG（サイドランプ）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG確率とサイドランプ色（偶奇示唆）を合わせて確認"
+        "referenceText": "REG確率とサイドランプ色（偶奇示唆）を合わせて確認。【数え方】REG当選ごとに+1（サイドランプ色もメモ推奨）。"
       }
     ]
   },
@@ -382,21 +409,30 @@
     "counterDefs": [
       {
         "id": "fujikobt-koyaku",
-        "label": "プラム（ベル）",
+        "label": "プラム（斜め含む）",
         "kind": "count",
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "高設定ほど通常BB・SBB中の斜めプラム出現率が優遇。通常時小役も軸。【数え方】プラム（特にBB/SBB中の斜めプラム）成立時に+1。"
       },
       {
         "id": "fujikobt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "SBBは設定1: 1/697.2 〜 設定6: 1/229.1。REG出現率にも設定差あり。【数え方】REGに当選するたびに+1。"
+      },
+      {
+        "id": "fujikobt-stamp",
+        "label": "スタンプ・ボイス示唆",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "BB/SBB終了画面のスタンプ・枚数調整ボイスで設定示唆。【数え方】デフォルト以外のスタンプやボイスを確認したら+1。"
       }
     ]
   },
@@ -440,16 +476,25 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "ベル・チェリー・スイカ出現率に設定差あり。ベル+REGは偶数設定優遇。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "shakebt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "BBは設定1: 1/350.5 〜 設定6: 1/297.9。REG確率（1/425.6〜）にも設定差あり。【数え方】REGに当選するたびに+1。"
+      },
+      {
+        "id": "shakebt-suika-nadia",
+        "label": "スイカ＋ナディアBIG",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "スイカ＋ナディアBIGは高設定優遇。【数え方】スイカ契機でナディアBIGに当選したときに+1。"
       }
     ]
   },
@@ -493,7 +538,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時ベル出現率を確認"
+        "referenceText": "各小役出現率と4役の同時成立期待度に設定差あり。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "creabt-cherry",
@@ -502,16 +547,25 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "チェリー出現率・重複を確認"
+        "referenceText": "チェリー出現率・同時成立に設定差あり。【数え方】通常時にチェリーが成立するたびに+1。"
       },
       {
         "id": "creabt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "REG確率とREG中カード示唆を合わせて確認"
+        "referenceText": "REGは設定1: 1/383.3 〜 設定6: 1/247.3（BIG 1/299.3〜1/240.1）。RB中赤カード1度で設4以上。【数え方】REG当選ごとに+1。"
+      },
+      {
+        "id": "creabt-bt-hazure",
+        "label": "BT中 ハズレ",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "BT中の白BAR成立までのハズレ確率に大きな設定差あり。【数え方】BT中に白BAR成立までのハズレが出現するたびに+1。"
       }
     ]
   },
@@ -549,21 +603,30 @@
     "counterDefs": [
       {
         "id": "magihalobt-koyaku",
-        "label": "カボチャ / ベル",
+        "label": "ベル",
         "kind": "count",
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "ベルは設定1: 1/6.0 〜 設定6: 1/5.7。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
-        "id": "magihalobt-reg",
-        "label": "REG",
+        "id": "magihalobt-suika",
+        "label": "スイカ",
         "kind": "count",
-        "icon": "bar",
+        "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "スイカは設定1: 1/63.9 〜 設定6: 1/62.4（小差）。【数え方】通常時にスイカが成立するたびに+1。"
+      },
+      {
+        "id": "magihalobt-reach",
+        "label": "リーチ目",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "リーチ目は設定1: 1/744.7 〜 設定6: 1/565.0と大きめの設定差。【数え方】通常時にリーチ目が停止するたびに+1。"
       }
     ]
   },
@@ -607,16 +670,25 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時の羽出現率を確認"
+        "referenceText": "通常時の羽・チェリー・ブドウ確率が判別の軸。【数え方】通常時に羽が揃うたびに+1。"
       },
       {
         "id": "alex-reg",
-        "label": "REG",
+        "label": "REG（RB）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差のあるREG出現率を確認"
+        "referenceText": "RBは設定1: 1/428.3 〜 設定6: 1/312.1（BB 1/309.1〜1/287.4）。【数え方】RBに当選するたびに+1。"
+      },
+      {
+        "id": "alex-end-bg",
+        "label": "RB終了END壁画調",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "RB終了時END背景の壁画調アレックスで設定6期待度大。【数え方】RB終了時に壁画調アレックスが出現したら+1。"
       }
     ]
   },
@@ -658,7 +730,7 @@
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時ベル出現率を確認"
+        "referenceText": "通常時ベル・弱スイカ・チェリー確率が軸。【数え方】通常時にベルが揃うたびに+1。"
       },
       {
         "id": "evabt-cherry",
@@ -667,16 +739,16 @@
         "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "チェリー出現率を確認"
+        "referenceText": "チェリー確率に設定差あり。【数え方】通常時にチェリーが成立するたびに+1。"
       },
       {
         "id": "evabt-reg",
-        "label": "REG",
+        "label": "REG（キャラ紹介）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率とキャラ紹介を確認"
+        "referenceText": "REGは設定1: 1/569.9 〜 設定6: 1/404.5（BIG 1/300.6〜1/240.9）。REG中キャラ紹介で示唆。【数え方】REG当選ごとに+1。"
       }
     ]
   },
@@ -714,21 +786,30 @@
     "counterDefs": [
       {
         "id": "newpulbt-koyaku",
-        "label": "ベル / オレンジ",
+        "label": "オレンジ / チェリー",
         "kind": "count",
-        "icon": "bell",
+        "icon": "cherry",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "ベルは1/62.1(設1)・1/61.7(設2)でほぼ設定差なし。チェリー・オレンジ確率が判別の軸。【数え方】通常時にオレンジまたはチェリーが成立するたびに+1。"
       },
       {
         "id": "newpulbt-reg",
         "label": "REG",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "BIGは設定1: 1/366.1 〜 設定6: 1/312.1。REG出現率にも設定差あり。【数え方】REGに当選するたびに+1。"
+      },
+      {
+        "id": "newpulbt-trophy",
+        "label": "ケロットトロフィー",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "ケロットトロフィーが設定判別の軸の一つ。【数え方】終了画面等でトロフィーが出現したら+1。"
       }
     ]
   },
@@ -765,22 +846,31 @@
     "memo": "1000ちゃんのBT機。通常時ベル・レア役確率とREG出現率を中心に判別。",
     "counterDefs": [
       {
-        "id": "1000chan-koyaku",
-        "label": "ベル",
+        "id": "1000chan-suika",
+        "label": "スイカ",
         "kind": "count",
-        "icon": "bell",
+        "icon": "watermelon",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "スイカは設定1: 1/40.0 〜 設定6: 1/38.9（3役合算1/20.8〜1/20.3と小差）。【数え方】通常時にスイカが成立するたびに+1。"
       },
       {
         "id": "1000chan-reg",
-        "label": "REG",
+        "label": "REG（ボーナス）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "ボーナス初当りは設定1: 1/168.0 〜 設定6: 1/138.3。【数え方】REGに当選するたびに+1。"
+      },
+      {
+        "id": "1000chan-contradiction",
+        "label": "確定画面セリフ矛盾",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "確定画面のセリフキャラとボーナス種類の矛盾で設定示唆。【数え方】確定画面のセリフキャラと揃ったボーナスが矛盾したら+1。"
       }
     ]
   },
@@ -818,21 +908,30 @@
     "counterDefs": [
       {
         "id": "harlem-koyaku",
-        "label": "ベル",
+        "label": "ベル（ベース確認）",
         "kind": "count",
         "icon": "bell",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "通常時のメイン小役確率を確認（総G数入力で確率表示）"
+        "referenceText": "通常時ベースに設定差大（設定1: 43.0G 〜 設定6: 46.5G）。【数え方】通常時にベル（メイン小役）が揃うたびに+1。"
       },
       {
         "id": "harlem-reg",
-        "label": "REG",
+        "label": "REG（ボーナス）",
         "kind": "count",
-        "icon": "bar",
+        "icon": "bonus",
         "rarity": "normal",
         "showPerGame": true,
-        "referenceText": "設定差の大きいREG出現率を確認"
+        "referenceText": "ボーナス合算は設定1: 1/307.7 〜 設定6: 1/158.7（記載表）。【数え方】REGに当選するたびに+1。"
+      },
+      {
+        "id": "harlem-bt-bonus",
+        "label": "BT中 ハーレムボーナス",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "confirm",
+        "showPerGame": false,
+        "referenceText": "BT中のハーレムボーナス当選で設定6期待度大。【数え方】BT中にハーレムボーナスへ当選したときに+1。"
       }
     ]
   }
