@@ -725,12 +725,12 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
       {/* TOP5 本体（左右スワイプで総合・年代を行き来可能） */}
       <div
         {...eraSwipe.handlers}
-        className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:pb-8"
+        className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:pb-8"
       >
         <div
           style={{
             transform: eraSwipe.dragOffset ? `translateX(${eraSwipe.dragOffset}px)` : undefined,
-            transition: eraSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+            transition: eraSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
           }}
           className="mx-auto w-full max-w-[760px] space-y-3"
         >

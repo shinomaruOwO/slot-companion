@@ -669,14 +669,14 @@ export function MachineCatalogSubPage({
       {/* 機種一覧（左右スワイプでカテゴリー切替） */}
       <div
         {...catalogSwipe.handlers}
-        className="flex-1 overflow-y-auto px-3 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8"
+        className="flex-1 overflow-x-clip overflow-y-auto px-3 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8"
       >
         <div
           style={{
             transform: catalogSwipe.dragOffset
               ? `translateX(${catalogSwipe.dragOffset}px)`
               : undefined,
-            transition: catalogSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+            transition: catalogSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
           }}
           className="mx-auto w-full max-w-[1040px]"
         >

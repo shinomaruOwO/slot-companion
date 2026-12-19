@@ -29,51 +29,53 @@ export function BottomNav({
       aria-label="メインナビゲーション"
       className="nav-surface safe-bottom fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-hairline bg-panel/95 backdrop-blur-sm lg:hidden"
     >
-      <div className="flex w-full max-w-[480px] items-center gap-1 px-2 py-1.5 md:max-w-[640px]">
+      <div className="flex w-full max-w-[480px] items-center gap-1 px-1.5 py-1 md:max-w-[640px]">
         <button
           type="button"
           onClick={() => onNavigate('home')}
           aria-current={route === 'home' ? 'page' : undefined}
-          className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
+          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-[8px] text-[11px] font-medium ${
             route === 'home' ? activeTabClass : inactiveTabClass
           }`}
         >
-          <CalendarDays className="h-5 w-5" />
-          <span className="mt-0.5">収支</span>
+          <CalendarDays className="h-[22px] w-[22px]" />
+          <span className="mt-0.5 truncate">収支</span>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigate('analytics')}
           aria-current={route === 'analytics' ? 'page' : undefined}
-          className={`flex h-11 w-12 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
+          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-[8px] text-[11px] font-medium ${
             route === 'analytics' ? activeTabClass : inactiveTabClass
           }`}
         >
-          <BarChart3 className="h-5 w-5" />
-          <span className="mt-0.5">データ</span>
+          <BarChart3 className="h-[22px] w-[22px]" />
+          <span className="mt-0.5 truncate">データ</span>
         </button>
 
-        <div className="flex flex-1 items-center justify-center px-1">
+        <div className="flex shrink-0 items-center justify-center px-0.5">
           <button
             type="button"
             onClick={onStartOrResume}
-            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[10px] bg-brass px-2.5 text-on-brass transition-colors active:bg-brass-pressed"
+            className={`flex h-10 items-center justify-center gap-1 rounded-[10px] bg-brass px-2.5 text-on-brass transition-colors active:bg-brass-pressed ${
+              activeSession ? 'w-[102px] sm:w-[116px]' : 'w-[86px] sm:w-[98px]'
+            }`}
           >
             {activeSession ? (
               <>
                 <span className="h-2 w-2 shrink-0 rounded-full bg-on-brass" />
                 <div className="min-w-0 text-left leading-tight">
-                  <div className="truncate text-[11px] font-bold">実戦中へ戻る</div>
-                  <div className="truncate font-num text-[10px] font-semibold opacity-90">
-                    投資 {formatYen(activeSession.myInvestment)}
+                  <div className="truncate text-[10.5px] font-bold">実戦中</div>
+                  <div className="truncate font-num text-[9.5px] font-semibold opacity-90">
+                    {formatYen(activeSession.myInvestment)}
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <Play className="h-3.5 w-3.5 fill-on-brass" />
-                <span className="text-[13px] font-bold tracking-tight">実戦開始</span>
+                <Play className="h-3.5 w-3.5 shrink-0 fill-on-brass" />
+                <span className="whitespace-nowrap text-[12px] font-bold tracking-tight">実戦</span>
               </>
             )}
           </button>
@@ -83,12 +85,12 @@ export function BottomNav({
           type="button"
           onClick={() => onNavigate('halls')}
           aria-current={route === 'halls' ? 'page' : undefined}
-          className={`flex h-11 w-13 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
+          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-[8px] text-[11px] font-medium ${
             route === 'halls' ? activeTabClass : inactiveTabClass
           }`}
         >
-          <Bookmark className="h-5 w-5" />
-          <span className="mt-0.5">マイリスト</span>
+          <Bookmark className="h-[22px] w-[22px]" />
+          <span className="mt-0.5 truncate">マイリスト</span>
         </button>
 
         <button
@@ -96,12 +98,12 @@ export function BottomNav({
           onClick={() => onNavigate('settings')}
           aria-current={route === 'settings' ? 'page' : undefined}
           aria-label={settingsHasError ? '設定（同期エラーあり）' : '設定'}
-          className={`relative flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-[8px] text-[10px] font-medium ${
+          className={`relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center rounded-[8px] text-[11px] font-medium ${
             route === 'settings' ? activeTabClass : inactiveTabClass
           }`}
         >
           <span className="relative">
-            <Settings className="h-5 w-5" />
+            <Settings className="h-[22px] w-[22px]" />
             {settingsHasError && (
               <span
                 aria-hidden="true"
@@ -109,7 +111,7 @@ export function BottomNav({
               />
             )}
           </span>
-          <span className="mt-0.5">設定</span>
+          <span className="mt-0.5 truncate">設定</span>
         </button>
       </div>
     </nav>

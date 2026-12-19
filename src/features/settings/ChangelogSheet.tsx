@@ -31,7 +31,7 @@ export function ChangelogSheet({ open, onClose }: ChangelogSheetProps) {
         </button>
       }
     >
-      <ChangelogList highlightLatest />
+      <ChangelogList highlightLatest defaultExpandLatest />
     </BottomSheet>
   );
 }

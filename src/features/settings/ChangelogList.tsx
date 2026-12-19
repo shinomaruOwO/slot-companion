@@ -113,21 +113,41 @@ export function ChangelogList({
 
             {isExpanded && (
               <div className="border-t border-hairline/70 px-3.5 pt-2.5 pb-3.5">
-                <h3 className="text-[13px] font-semibold text-chalk">{entry.title}</h3>
-                <ul className="mt-2.5 space-y-2">
+                <p className="text-[12.5px] font-semibold text-chalk">{entry.title}</p>
+                <ul className="mt-2.5 space-y-2.5">
                   {entry.items.map((item, itemIdx) => {
                     const meta = CATEGORY_META[item.category];
                     return (
                       <li
                         key={`${entry.version}-${itemIdx}`}
-                        className="flex items-start gap-2 text-[12px] leading-relaxed text-chalk/90"
+                        className="rounded-[8px] border border-hairline/60 bg-obsidian/55 px-3 py-2.5"
                       >
-                        <span
-                          className={`mt-0.5 shrink-0 rounded-[4px] border px-1.5 py-[1px] text-[10px] font-semibold ${meta.badgeClass}`}
-                        >
-                          {meta.label}
-                        </span>
-                        <span className="min-w-0 flex-1">{item.text}</span>
+                        {item.heading ? (
+                          <>
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`shrink-0 rounded-[4px] border px-1.5 py-[1px] text-[10px] font-semibold ${meta.badgeClass}`}
+                              >
+                                {meta.label}
+                              </span>
+                              <span className="min-w-0 flex-1 text-[12.5px] font-semibold text-chalk">
+                                {item.heading}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
+                              {item.text}
+                            </p>
+                          </>
+                        ) : (
+                          <div className="flex items-start gap-2 text-[12px] leading-relaxed text-chalk/90">
+                            <span
+                              className={`mt-0.5 shrink-0 rounded-[4px] border px-1.5 py-[1px] text-[10px] font-semibold ${meta.badgeClass}`}
+                            >
+                              {meta.label}
+                            </span>
+                            <span className="min-w-0 flex-1">{item.text}</span>
+                          </div>
+                        )}
                       </li>
                     );
                   })}

@@ -49,16 +49,26 @@ import { AnalyticsChartBody, type ChartMode } from './AnalyticsChartBody';
 import { AnalyticsSheets, type PickerTarget } from './AnalyticsSheets';
 
 type BreakdownGroup = 'timeline' | 'entity' | 'insights' | 'group';
-const BREAKDOWN_GROUP_ORDER: readonly BreakdownGroup[] = [
-  'timeline',
-  'entity',
-  'insights',
-  'group',
-];
 type TimelineSubTab = 'period' | 'weekday';
 type EntitySubTab = 'machine' | 'hall';
 type InsightsSubTab = 'ranking' | 'trends';
 type SortKey = 'profit_desc' | 'profit_asc' | 'count';
+
+type BreakdownViewStep =
+  | { group: 'timeline'; subTab: TimelineSubTab }
+  | { group: 'entity'; subTab: EntitySubTab }
+  | { group: 'insights'; subTab: InsightsSubTab }
+  | { group: 'group' };
+
+const BREAKDOWN_VIEW_ORDER: readonly BreakdownViewStep[] = [
+  { group: 'timeline', subTab: 'period' },
+  { group: 'timeline', subTab: 'weekday' },
+  { group: 'entity', subTab: 'machine' },
+  { group: 'entity', subTab: 'hall' },
+  { group: 'insights', subTab: 'ranking' },
+  { group: 'insights', subTab: 'trends' },
+  { group: 'group' },
+];
 
 interface AnalyticsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -122,20 +132,34 @@ export function AnalyticsScreen({
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
 
+  const applyBreakdownStep = (step: BreakdownViewStep) => {
+    setBreakdownGroup(step.group);
+    if (step.group === 'timeline') setTimelineSubTab(step.subTab);
+    else if (step.group === 'entity') setEntitySubTab(step.subTab);
+    else if (step.group === 'insights') setInsightsSubTab(step.subTab);
+  };
+
+  const currentBreakdownStepIndex = BREAKDOWN_VIEW_ORDER.findIndex((step) => {
+    if (step.group !== breakdownGroup) return false;
+    if (step.group === 'group') return true;
+    return step.subTab === activeBreakdownView;
+  });
+
   const breakdownSwipe = useHorizontalSwipe({
     enabled: !pickerTarget && !drilldown && !searchOpen && !shareOpen && !selectedSessionId,
     onSwipeLeft: () => {
-      const idx = BREAKDOWN_GROUP_ORDER.indexOf(breakdownGroup);
-      if (idx >= 0 && idx < BREAKDOWN_GROUP_ORDER.length - 1) {
-        const next = BREAKDOWN_GROUP_ORDER[idx + 1];
-        if (next) setBreakdownGroup(next);
+      if (
+        currentBreakdownStepIndex >= 0 &&
+        currentBreakdownStepIndex < BREAKDOWN_VIEW_ORDER.length - 1
+      ) {
+        const next = BREAKDOWN_VIEW_ORDER[currentBreakdownStepIndex + 1];
+        if (next) applyBreakdownStep(next);
       }
     },
     onSwipeRight: () => {
-      const idx = BREAKDOWN_GROUP_ORDER.indexOf(breakdownGroup);
-      if (idx > 0) {
-        const prev = BREAKDOWN_GROUP_ORDER[idx - 1];
-        if (prev) setBreakdownGroup(prev);
+      if (currentBreakdownStepIndex > 0) {
+        const prev = BREAKDOWN_VIEW_ORDER[currentBreakdownStepIndex - 1];
+        if (prev) applyBreakdownStep(prev);
       }
     },
   });
@@ -571,17 +595,19 @@ export function AnalyticsScreen({
         }
       />
 
-      {/* 内訳分析セクション（左右スワイプで4大タブ切替） */}
+      {/* 内訳分析セクション（左右スワイプでサブタブ含む全7画面を切替） */}
       <section
         {...breakdownSwipe.handlers}
-        style={{
-          transform: breakdownSwipe.dragOffset
-            ? `translateX(${breakdownSwipe.dragOffset}px)`
-            : undefined,
-          transition: breakdownSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
-        }}
-        className="mt-4 lg:mt-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-obsidian"
+        className="mt-4 overflow-x-clip lg:mt-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-obsidian"
       >
+        <div
+          style={{
+            transform: breakdownSwipe.dragOffset
+              ? `translateX(${breakdownSwipe.dragOffset}px)`
+              : undefined,
+            transition: breakdownSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
+          }}
+        >
         <div className="flex items-center justify-between px-4 pb-2 lg:bg-panel/60 lg:py-2.5">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ
@@ -840,6 +866,7 @@ export function AnalyticsScreen({
           />
         )}
         {activeBreakdownView === 'group' && <GroupAffinityPanel affinity={groupAffinity} />}
+        </div>
       </section>
       </div>
 

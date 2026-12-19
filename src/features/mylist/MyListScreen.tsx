@@ -354,112 +354,67 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="border-b border-hairline bg-obsidian lg:bg-panel">
-        <div className="mx-auto flex w-full max-w-[1040px] items-center justify-between gap-2 px-4 py-3.5 lg:px-6">
-          <div className="min-w-0">
-            <h1 className="text-[18px] font-semibold tracking-tight text-chalk">マイリスト</h1>
-            <p className="mt-0.5 truncate text-[12px] text-pewter">
-              店舗・機種・ノリ打ちメンバーを管理
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            {((tab === 'halls' && halls.length > 1) ||
-              (tab === 'machines' && filteredMachines.length > 1) ||
-              (tab === 'members' && members.length > 1)) && (
-              <button
-                type="button"
-                onClick={() => setReorderMode((v) => !v)}
-                className={`flex h-10 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors ${
-                  reorderMode
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter active:text-chalk'
-                }`}
-              >
-                <ArrowUpDown className="h-3.5 w-3.5" />
-                <span>{reorderMode ? '完了' : '並替'}</span>
-              </button>
-            )}
-            {tab !== 'ranking' && (
-              <button
-                type="button"
-                onClick={
-                  tab === 'halls'
-                    ? openCreateHall
-                    : tab === 'machines'
-                      ? openCreateMachine
-                      : openCreateMember
-                }
-                className="flex h-10 items-center gap-1.5 rounded-[8px] bg-brass px-3 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-              >
-                <Plus className="h-4 w-4" />
-                {tab === 'halls' ? '店舗' : tab === 'machines' ? '機種' : 'メンバー'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="border-t border-hairline">
-          <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
-            <button
-              type="button"
-              onClick={() => {
-                setTab('halls');
-                setReorderMode(false);
-              }}
-              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
-                tab === 'halls'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              <span>店舗</span>
-              <span className="font-num text-[11px] text-pewter">{halls.length}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('machines');
-                setReorderMode(false);
-              }}
-              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
-                tab === 'machines'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              <span>機種</span>
-              <span className="font-num text-[11px] text-pewter">{myListMachines.length}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('members');
-                setReorderMode(false);
-              }}
-              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
-                tab === 'members'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              <span>メンバー</span>
-              <span className="font-num text-[11px] text-pewter">{members.length}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('ranking');
-                setReorderMode(false);
-              }}
-              className={`flex h-10 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
-                tab === 'ranking'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              <Trophy className="h-3.5 w-3.5 shrink-0 text-brass" />
-              <span className="truncate">ランキング</span>
-            </button>
-          </div>
+        <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
+          <button
+            type="button"
+            onClick={() => {
+              setTab('halls');
+              setReorderMode(false);
+            }}
+            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+              tab === 'halls'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>店舗</span>
+            <span className="font-num text-[11px] text-pewter">{halls.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('machines');
+              setReorderMode(false);
+            }}
+            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+              tab === 'machines'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>機種</span>
+            <span className="font-num text-[11px] text-pewter">{myListMachines.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('members');
+              setReorderMode(false);
+            }}
+            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+              tab === 'members'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <span>メンバー</span>
+            <span className="font-num text-[11px] text-pewter">{members.length}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('ranking');
+              setReorderMode(false);
+            }}
+            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+              tab === 'ranking'
+                ? 'border-b-2 border-brass text-chalk'
+                : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <Trophy className="h-3.5 w-3.5 shrink-0 text-brass" />
+            <span className="truncate">ランキング</span>
+          </button>
         </div>
       </header>
 
@@ -474,15 +429,48 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
       ) : (
       <div
         {...tabSwipe.handlers}
-        className="flex-1 overflow-y-auto pb-28 lg:pb-8"
+        className="flex-1 overflow-x-clip overflow-y-auto pb-28 lg:pb-8"
       >
         <div
           style={{
             transform: tabSwipe.dragOffset ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
-            transition: tabSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+            transition: tabSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
           }}
-          className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-5"
+          className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-4"
         >
+          {/* コンパクト操作バー（並替・追加ボタン） */}
+          <div className="flex items-center justify-end gap-1.5 px-3 pt-2.5 pb-1 lg:px-0 lg:pt-0 lg:pb-3">
+            {((tab === 'halls' && halls.length > 1) ||
+              (tab === 'machines' && filteredMachines.length > 1) ||
+              (tab === 'members' && members.length > 1)) && (
+              <button
+                type="button"
+                onClick={() => setReorderMode((v) => !v)}
+                className={`flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  reorderMode
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                <ArrowUpDown className="h-3.5 w-3.5" />
+                <span>{reorderMode ? '完了' : '並替'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={
+                tab === 'halls'
+                  ? openCreateHall
+                  : tab === 'machines'
+                    ? openCreateMachine
+                    : openCreateMember
+              }
+              className="flex h-8 items-center gap-1 rounded-[7px] bg-brass px-2.5 text-[12px] font-semibold text-on-brass active:bg-brass-pressed"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>{tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '手動追加' : 'メンバー追加'}</span>
+            </button>
+          </div>
           {tab === 'halls' ? (
             halls.length === 0 ? (
               <div className="px-4 py-12 text-center">

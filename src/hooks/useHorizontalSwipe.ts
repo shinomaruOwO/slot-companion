@@ -14,8 +14,8 @@ export function useHorizontalSwipe({
   onSwipeLeft,
   onSwipeRight,
   edgeGuardPx = 22,
-  thresholdPx = 54,
-  maxDragPx = 76,
+  thresholdPx = 56,
+  maxDragPx = 24,
 }: UseHorizontalSwipeOptions) {
   const [dragOffset, setDragOffset] = useState(0);
   const [isSwiping, setIsSwiping] = useState(false);
@@ -54,10 +54,13 @@ export function useHorizontalSwipe({
     if (!t) return;
     const dx = t.clientX - st.startX;
     const dy = t.clientY - st.startY;
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
 
     if (st.locked === 'none') {
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+      if (absDx < 14 && absDy < 10) return;
+      // 明確な水平操作のときのみ横ロック（斜めスクロールでの誤反応・縦横同時移動を防止）
+      if (absDx >= 14 && absDx > absDy * 1.85) {
         st.locked = 'horizontal';
         setIsSwiping(true);
       } else {
@@ -67,11 +70,18 @@ export function useHorizontalSwipe({
     }
 
     if (st.locked === 'horizontal') {
+      // 横ロック後に縦方向へ大きくズレた場合は縦スクロールを優先して解除
+      if (absDy > 28 && absDy > absDx * 0.85) {
+        st.locked = 'vertical';
+        st.lastDx = 0;
+        setIsSwiping(false);
+        setDragOffset(0);
+        return;
+      }
       st.lastDx = dx;
-      // 指に追従するゴム感オフセット
+      // 控えめな視覚フィードバック（画面が横に大きく動きすぎないように制限）
       const sign = dx >= 0 ? 1 : -1;
-      const abs = Math.abs(dx);
-      const damped = Math.min(maxDragPx, abs * 0.48);
+      const damped = Math.min(maxDragPx, absDx * 0.22);
       setDragOffset(sign * damped);
     }
   };

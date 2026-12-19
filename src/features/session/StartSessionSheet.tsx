@@ -875,9 +875,9 @@ export function StartSessionSheet({
               {...listSwipe.handlers}
               style={{
                 transform: listSwipe.dragOffset ? `translateX(${listSwipe.dragOffset}px)` : undefined,
-                transition: listSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+                transition: listSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
               }}
-              className="mt-2 flex min-h-0 flex-1 flex-col"
+              className="mt-2 flex min-h-0 flex-1 flex-col overflow-x-clip"
             >
               {machineTab === 'catalog' && catalogLoading ? (
                 <div className="flex flex-1 items-center justify-center gap-2 text-[12.5px] text-pewter">
