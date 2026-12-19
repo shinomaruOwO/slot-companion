@@ -27,6 +27,8 @@ export function BottomSheet({
   const [dragging, setDragging] = useState(false);
 
   const sheetTokenRef = useRef<symbol>(Symbol('sheet'));
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const dragYRef = useRef(0);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const bodyRef = useRef<HTMLDivElement | null>(null);
@@ -61,7 +63,7 @@ export function BottomSheet({
 
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
         return;
       }
 
@@ -100,7 +102,7 @@ export function BottomSheet({
       window.removeEventListener('keydown', handleKey);
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

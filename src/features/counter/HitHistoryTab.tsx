@@ -248,7 +248,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
             value={sessionMemo}
             onChange={(e) => setSessionMemo(e.target.value)}
             placeholder="例：AT終了画面デフォルト多め、銅トロフィー確認"
-            className="w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            className="w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13px]"
           />
           <button
             type="button"
@@ -473,7 +473,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
               value={hitType}
               onChange={(e) => setHitType(e.target.value)}
               placeholder="自由入力も可"
-              className="mt-2 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              className="mt-2 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
             />
           </div>
 
@@ -507,7 +507,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
               value={trigger}
               onChange={(e) => setTrigger(e.target.value)}
               placeholder="例：規定pt、スイカ、CZ成功、強チェリーなど"
-              className="mt-2 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              className="mt-2 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
             />
           </div>
 
@@ -522,7 +522,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="例：天国、終了画面デフォルト、赤文字"
-              className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
             />
           </div>
         </div>

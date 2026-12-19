@@ -108,19 +108,10 @@
     border-color: var(--color-control-border);
   }
 
-  /* WCAG 2.2 AA (2.4.7 / 2.4.11): キーボード操作時のフォーカス可視化を全コントロールで保証 */
-  :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  /* WCAG 2.2 AA (2.4.7 / 2.4.11): キーボード操作時のフォーカス可視化を全コントロールで保証（プログラム用 tabindex=-1 は除外） */
+  :is(button, a, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible {
     outline: 2px solid var(--color-brass) !important;
     outline-offset: 2px;
-  }
-
-  /* iOS Safari での入力時自動ズームを防止しつつ、ユーザーのピンチズームは阻害しない */
-  @media (pointer: coarse) {
-    input:not([type='checkbox']):not([type='radio']):not([type='range']),
-    select,
-    textarea {
-      font-size: max(16px, 1em);
-    }
   }
 
   input[type='number']::-webkit-inner-spin-button,
@@ -131,6 +122,15 @@
 
   input[type='number'] {
     -moz-appearance: textfield;
+  }
+}
+
+/* iOS Safari での入力時自動ズームを確実に防止（@layer utilities の text-[14px] 等に負けないようレイヤー外に配置、16px超の大きい数字入力は維持） */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([class*='text-[16px]']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']),
+  select:not([class*='text-[16px]']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']),
+  textarea:not([class*='text-[16px]']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']) {
+    font-size: 16px;
   }
 }
 
