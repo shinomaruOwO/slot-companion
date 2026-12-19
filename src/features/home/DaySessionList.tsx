@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, ChevronRight, Plus, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Coins, Plus, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
@@ -8,6 +8,7 @@ import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import {
+  formatMedals,
   formatTimeHM,
   formatYen,
   isLegacyGroupAdjustmentName,
@@ -61,6 +62,12 @@ export function DaySessionList({
   const dayTotal = effectiveDay
     ? effectiveDay.finalProfit
     : sessions.reduce((sum, s) => sum + s.netProfit, 0);
+  const dayTotalInvestment = effectiveDay
+    ? effectiveDay.totalInvestment
+    : sessions.reduce((sum, s) => sum + s.myInvestment, 0);
+  const dayTotalRecovery = effectiveDay
+    ? effectiveDay.finalRecovery
+    : sessions.reduce((sum, s) => sum + s.myRecovery, 0);
   const hasDaySettlement = Boolean(effectiveDay?.daySettlement);
   const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
 
@@ -120,6 +127,23 @@ export function DaySessionList({
           </button>
         </div>
       </div>
+
+      {/* 日別サマリー帯（総投資・総回収・台数） */}
+      {sessions.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline bg-obsidian/55 px-4 py-1.5 text-[11.5px] font-num">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <span className="text-pewter">
+              総投資{' '}
+              <span className="font-semibold text-chalk">{formatYen(dayTotalInvestment)}</span>
+            </span>
+            <span className="text-pewter">
+              総回収{' '}
+              <span className="font-semibold text-chalk">{formatYen(dayTotalRecovery)}</span>
+            </span>
+          </div>
+          <span className="text-[11px] text-pewter">{sessions.length}台</span>
+        </div>
+      )}
 
       {/* 日単位ノリ打ち精算サマリーカード */}
       {effectiveDay?.daySettlement && (
@@ -226,15 +250,35 @@ export function DaySessionList({
                       </div>
                     )}
 
-                    <div className="mt-0.5 flex items-center gap-2.5 text-[12px] text-pewter">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-pewter">
                       <span className="shrink-0 whitespace-nowrap font-num">
                         投資 {formatYen(session.myInvestment)}
                       </span>
-                      {session.playStyle === 'solo' && (
-                        <span className="shrink-0 whitespace-nowrap font-num">
-                          回収 {formatYen(session.myRecovery)}
+                      {session.carryInMedals && session.carryInMedals > 0 ? (
+                        <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap font-num text-[11px] text-brass">
+                          <Coins className="h-3 w-3 shrink-0" />
+                          持込 {formatMedals(session.carryInMedals)}
                         </span>
-                      )}
+                      ) : null}
+                      {session.playStyle === 'solo' &&
+                        (session.carriedOutToNext &&
+                        session.recoveryMedals !== null &&
+                        session.recoveryMedals !== undefined &&
+                        session.recoveryMedals > 0 ? (
+                          <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.2 font-num text-[11px] font-medium text-brass">
+                            <ArrowRight className="h-2.5 w-2.5 shrink-0" />
+                            {formatMedals(session.recoveryMedals)} 台移動
+                          </span>
+                        ) : (
+                          <span className="shrink-0 whitespace-nowrap font-num">
+                            回収 {formatYen(session.myRecovery)}
+                            {session.recoveryMedals !== null &&
+                            session.recoveryMedals !== undefined &&
+                            session.recoveryMedals > 0
+                              ? `（${formatMedals(session.recoveryMedals)}）`
+                              : ''}
+                          </span>
+                        ))}
                     </div>
                   </div>
 

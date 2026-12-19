@@ -8,7 +8,9 @@ import {
   calcEffectiveDayResult,
   calcMonthSummary,
   calcRoughTotalSettlement,
+  calcSameDayInvestmentSummary,
   convertMedalsToYen,
+  formatMedals,
   parseMedalsPerThousandYen,
 } from '../src/features/session/calculations';
 import {
@@ -198,5 +200,61 @@ describe('calculations', () => {
     const defs = MACHINE_COUNTER_TEMPLATES[0].createDefs(() => `tpl-${++seq}`);
     assert.equal(defs.length, 3);
     assert.equal(defs[0].id, 'tpl-1');
+  });
+
+  it('枚数フォーマット・同日総投資サマリー・持ちメダル台移動時の日収支が正しく算出される', () => {
+    assert.equal(formatMedals(1850), '1,850枚');
+    assert.equal(formatMedals(-10), '0枚');
+
+    const firstMachine = makeSession({
+      id: 'm1',
+      dateKey: '2026-12-19',
+      myInvestment: 10000,
+      myRecovery: 0,
+      netProfit: -10000,
+      recoveryMedals: 1200,
+      carriedOutToNext: true,
+    });
+    const otherDayMachine = makeSession({
+      id: 'm0',
+      dateKey: '2026-12-18',
+      myInvestment: 20000,
+      myRecovery: 0,
+      netProfit: -20000,
+    });
+    const activeSecond = makeSession({
+      id: 'm2',
+      status: 'active',
+      dateKey: '2026-12-19',
+      myInvestment: 5000,
+      myRecovery: 0,
+      netProfit: -5000,
+      carryInMedals: 1200,
+      recoveryMedals: 1200,
+    });
+
+    const summary = calcSameDayInvestmentSummary(
+      '2026-12-19',
+      [otherDayMachine, firstMachine, activeSecond],
+      activeSecond
+    );
+    assert.equal(summary.otherInvestment, 10000);
+    assert.equal(summary.totalInvestment, 15000);
+    assert.equal(summary.otherMachineCount, 1);
+    assert.equal(summary.currentMachineIndex, 2);
+
+    // 2台目を換金終了（2,000枚 = 40,000円）したときの日収支に二重計上が起きないこと
+    const completedSecond = makeSession({
+      ...activeSecond,
+      status: 'completed',
+      myRecovery: 40000,
+      recoveryMedals: 2000,
+      carriedOutToNext: false,
+      netProfit: 35000,
+    });
+    const dayResult = calcEffectiveDayResult('2026-12-19', [firstMachine, completedSecond], null);
+    assert.equal(dayResult.totalInvestment, 15000);
+    assert.equal(dayResult.finalRecovery, 40000);
+    assert.equal(dayResult.finalProfit, 25000);
   });
 });

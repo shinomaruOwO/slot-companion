@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Check, Loader2, Plus, Search } from 'lucide-react';
+import { BookOpen, Check, Coins, Loader2, Plus, Search } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId, db } from '../../db/database';
 import {
@@ -36,6 +36,7 @@ interface StartSessionSheetProps {
   onClose: () => void;
   defaultDateKey?: string;
   initialHallId?: string | null;
+  initialCarryInMedals?: number | null;
   onStarted: (session: SessionRecord) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
@@ -70,6 +71,7 @@ export function StartSessionSheet({
   onClose,
   defaultDateKey,
   initialHallId,
+  initialCarryInMedals,
   onStarted,
   onNotify,
 }: StartSessionSheetProps) {
@@ -102,6 +104,7 @@ export function StartSessionSheet({
   const [newMachineCategory, setNewMachineCategory] = useState<MachineCategory | ''>('');
   const [newMachineMemo, setNewMachineMemo] = useState('');
   const [saveUnregisteredMachine, setSaveUnregisteredMachine] = useState(false);
+  const [carryInMedalsText, setCarryInMedalsText] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [machineError, setMachineError] = useState<string | null>(null);
@@ -149,6 +152,9 @@ export function StartSessionSheet({
     setNewMachineCategory('');
     setNewMachineMemo('');
     setSaveUnregisteredMachine(false);
+    setCarryInMedalsText(
+      initialCarryInMedals && initialCarryInMedals > 0 ? String(initialCarryInMedals) : ''
+    );
     setMachineError(null);
   } else if (!open && wasOpen) {
     setWasOpen(false);
@@ -388,6 +394,11 @@ export function StartSessionSheet({
             replayMemo: '',
           };
 
+      const parsedCarryInDigits = carryInMedalsText.replace(/[^\d]/g, '');
+      const parsedCarryIn = parsedCarryInDigits
+        ? Number.parseInt(parsedCarryInDigits, 10) || 0
+        : null;
+
       const session = await startNewSession({
         hallId: selectedHall?.id ?? null,
         hallSnapshot,
@@ -396,6 +407,7 @@ export function StartSessionSheet({
         machineCategory: selectedMachinePreset?.category ?? (manualMachineCategory || undefined),
         playStyle: 'solo',
         dateKey: targetDateKey,
+        carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
       });
       setSelectedMachineChoice('');
       setManualMachineName('');
@@ -946,6 +958,51 @@ export function StartSessionSheet({
                 </>
               )}
             </div>
+          )}
+        </div>
+
+        {/* 持ち込みメダル（台移動時や貯メダル開始用・任意） */}
+        <div
+          className={`rounded-[8px] border p-3 ${
+            carryInMedalsText
+              ? 'border-brass/40 bg-brass/10'
+              : 'border-hairline bg-obsidian/70'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="start-carry-in-medals"
+              className="flex items-center gap-1.5 text-[12px] font-medium text-chalk"
+            >
+              <Coins className="h-3.5 w-3.5 text-brass" />
+              持ち込みメダル（枚）
+              <OptionalBadge />
+            </label>
+            {carryInMedalsText && (
+              <button
+                type="button"
+                onClick={() => setCarryInMedalsText('')}
+                className="text-[11px] text-pewter active:text-chalk"
+              >
+                クリア
+              </button>
+            )}
+          </div>
+          <div className="mt-1.5 flex items-center gap-2">
+            <input
+              id="start-carry-in-medals"
+              type="text"
+              inputMode="numeric"
+              value={carryInMedalsText}
+              onChange={(e) => setCarryInMedalsText(e.target.value.replace(/[^\d]/g, ''))}
+              placeholder="台移動の持ちメダルがあれば入力（例：1200）"
+              className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            />
+          </div>
+          {initialCarryInMedals && initialCarryInMedals > 0 && carryInMedalsText && (
+            <p className="mt-1 text-[11px] text-brass">
+              前の台の持ちメダルを引き継いでいます（このまま開始すると実戦画面に反映されます）
+            </p>
           )}
         </div>
       </div>

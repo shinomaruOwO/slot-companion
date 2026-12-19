@@ -43,6 +43,12 @@ function parseNonNegativeInt(text: string): number {
   return Number.parseInt(digits, 10) || 0;
 }
 
+function parseOptionalNonNegativeInt(text: string): number | null {
+  const digits = text.replace(/[^\d]/g, '');
+  if (!digits) return null;
+  return Number.parseInt(digits, 10) || 0;
+}
+
 interface SessionEditScreenProps {
   session: SessionRecord;
   savedCounterPayload: SessionCounterPayload | null;
@@ -69,6 +75,15 @@ export function SessionEditScreen({
   const [playStyle, setPlayStyle] = useState<PlayStyle>(session.playStyle);
   const [investmentText, setInvestmentText] = useState(String(session.myInvestment));
   const [recoveryText, setRecoveryText] = useState(String(session.myRecovery));
+  const [carryInMedalsText, setCarryInMedalsText] = useState(() =>
+    session.carryInMedals && session.carryInMedals > 0 ? String(session.carryInMedals) : ''
+  );
+  const [recoveryMedalsText, setRecoveryMedalsText] = useState(() =>
+    session.recoveryMedals !== null && session.recoveryMedals !== undefined
+      ? String(session.recoveryMedals)
+      : ''
+  );
+  const [carriedOutToNext, setCarriedOutToNext] = useState(Boolean(session.carriedOutToNext));
   const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(
     session.confirmedSetting ?? null
   );
@@ -262,6 +277,9 @@ export function SessionEditScreen({
       playStyle,
       myInvestment,
       myRecovery: finalRecovery,
+      carryInMedals: parseOptionalNonNegativeInt(carryInMedalsText),
+      recoveryMedals: parseOptionalNonNegativeInt(recoveryMedalsText),
+      carriedOutToNext,
       groupSettlement,
       netProfit: finalNetProfit,
       confirmedSetting,
@@ -500,6 +518,50 @@ export function SessionEditScreen({
                     className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] font-semibold text-chalk focus:border-brass focus:outline-none"
                   />
                 </div>
+              </div>
+            )}
+
+            {playStyle === 'solo' && (
+              <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/60 p-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="edit-carry-in-medals" className="block text-[12px] text-pewter">
+                      持込メダル（枚・任意）
+                    </label>
+                    <input
+                      id="edit-carry-in-medals"
+                      type="number"
+                      inputMode="numeric"
+                      value={carryInMedalsText}
+                      onChange={(e) => setCarryInMedalsText(e.target.value)}
+                      placeholder="例：1200"
+                      className="mt-1 h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="edit-recovery-medals" className="block text-[12px] text-pewter">
+                      回収 / 持ちメダル（枚）
+                    </label>
+                    <input
+                      id="edit-recovery-medals"
+                      type="number"
+                      inputMode="numeric"
+                      value={recoveryMedalsText}
+                      onChange={(e) => setRecoveryMedalsText(e.target.value)}
+                      placeholder="例：1850"
+                      className="mt-1 h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-[12px] text-pewter">
+                  <input
+                    type="checkbox"
+                    checked={carriedOutToNext}
+                    onChange={(e) => setCarriedOutToNext(e.target.checked)}
+                    className="h-4 w-4 accent-[var(--color-brass)]"
+                  />
+                  <span>換金せず次の台へ持ちメダル移動した</span>
+                </label>
               </div>
             )}
 

@@ -91,6 +91,12 @@ async function resolveSessionHallAndMachine(input: {
   };
 }
 
+function normalizeOptionalMedals(value: number | null | undefined): number | null {
+  if (value === null || value === undefined || !Number.isFinite(value)) return null;
+  const rounded = Math.max(0, Math.round(value));
+  return rounded;
+}
+
 export async function startNewSession(input: {
   hallId: string | null;
   hallSnapshot: HallSnapshot;
@@ -99,9 +105,12 @@ export async function startNewSession(input: {
   machineCategory?: MachineCategory;
   playStyle: PlayStyle;
   dateKey?: string;
+  carryInMedals?: number | null;
 }): Promise<SessionRecord> {
   const now = Date.now();
   const resolved = await resolveSessionHallAndMachine(input);
+  const carryIn = normalizeOptionalMedals(input.carryInMedals);
+  const effectiveCarryIn = carryIn !== null && carryIn > 0 ? carryIn : null;
   const session: SessionRecord = {
     id: createId(),
     status: 'active',
@@ -117,6 +126,9 @@ export async function startNewSession(input: {
     myInvestment: 0,
     investmentLogs: [],
     myRecovery: 0,
+    ...(effectiveCarryIn !== null
+      ? { carryInMedals: effectiveCarryIn, recoveryMedals: effectiveCarryIn }
+      : {}),
     groupSettlement: null,
     netProfit: 0,
     memo: '',
@@ -125,6 +137,17 @@ export async function startNewSession(input: {
   };
   await db.sessions.add(session);
   return session;
+}
+
+export async function updateSessionMedals(
+  sessionId: string,
+  recoveryMedals: number | null
+): Promise<void> {
+  const normalized = normalizeOptionalMedals(recoveryMedals);
+  await db.sessions.update(sessionId, {
+    recoveryMedals: normalized,
+    updatedAt: Date.now(),
+  });
 }
 
 export async function adjustSessionInvestment(sessionId: string, delta: number): Promise<void> {
@@ -232,6 +255,8 @@ export async function completeSession(
   input: {
     myInvestment: number;
     myRecovery: number;
+    recoveryMedals?: number | null;
+    carriedOutToNext?: boolean;
     playStyle: PlayStyle;
     groupSettlement: GroupSettlement | null;
     netProfit: number;
@@ -246,6 +271,8 @@ export async function completeSession(
     endedAt: now,
     myInvestment: input.myInvestment,
     myRecovery: input.myRecovery,
+    recoveryMedals: normalizeOptionalMedals(input.recoveryMedals),
+    carriedOutToNext: Boolean(input.carriedOutToNext),
     playStyle: input.playStyle,
     groupSettlement: input.groupSettlement,
     netProfit: input.netProfit,
@@ -268,6 +295,9 @@ export async function updateCompletedSession(
     playStyle: PlayStyle;
     myInvestment: number;
     myRecovery: number;
+    carryInMedals?: number | null;
+    recoveryMedals?: number | null;
+    carriedOutToNext?: boolean;
     groupSettlement: GroupSettlement | null;
     netProfit: number;
     confirmedSetting?: ConfirmedSettingTag | null;
@@ -276,6 +306,7 @@ export async function updateCompletedSession(
   }
 ): Promise<void> {
   const resolved = await resolveSessionHallAndMachine(patch);
+  const normalizedCarryIn = normalizeOptionalMedals(patch.carryInMedals);
   await db.sessions.update(sessionId, {
     ...patch,
     hallId: resolved.hallId,
@@ -283,6 +314,9 @@ export async function updateCompletedSession(
     machineId: resolved.machineId,
     machineName: resolved.machineName,
     machineCategory: resolved.machineCategory,
+    carryInMedals: normalizedCarryIn && normalizedCarryIn > 0 ? normalizedCarryIn : null,
+    recoveryMedals: normalizeOptionalMedals(patch.recoveryMedals),
+    carriedOutToNext: Boolean(patch.carriedOutToNext),
     confirmedSetting: patch.confirmedSetting ?? null,
     estimatedSetting: patch.estimatedSetting ?? null,
     memo: patch.memo.trim(),
@@ -300,6 +334,9 @@ export async function createCompletedSession(input: {
   playStyle: PlayStyle;
   myInvestment: number;
   myRecovery: number;
+  carryInMedals?: number | null;
+  recoveryMedals?: number | null;
+  carriedOutToNext?: boolean;
   groupSettlement: GroupSettlement | null;
   netProfit: number;
   confirmedSetting?: ConfirmedSettingTag | null;
@@ -311,6 +348,8 @@ export async function createCompletedSession(input: {
   const baseDate = new Date(y, (m || 1) - 1, d || 1, 12, 0, 0, 0);
   const sessionTimestamp = Number.isNaN(baseDate.getTime()) ? now : baseDate.getTime() + (now % 60000);
   const resolved = await resolveSessionHallAndMachine(input);
+  const normalizedCarryIn = normalizeOptionalMedals(input.carryInMedals);
+  const normalizedRecoveryMedals = normalizeOptionalMedals(input.recoveryMedals);
 
   const session: SessionRecord = {
     id: createId(),
@@ -327,6 +366,9 @@ export async function createCompletedSession(input: {
     myInvestment: input.myInvestment,
     investmentLogs: [],
     myRecovery: input.myRecovery,
+    ...(normalizedCarryIn && normalizedCarryIn > 0 ? { carryInMedals: normalizedCarryIn } : {}),
+    ...(normalizedRecoveryMedals !== null ? { recoveryMedals: normalizedRecoveryMedals } : {}),
+    ...(input.carriedOutToNext ? { carriedOutToNext: true } : {}),
     groupSettlement: input.groupSettlement,
     netProfit: input.netProfit,
     confirmedSetting: input.confirmedSetting ?? null,

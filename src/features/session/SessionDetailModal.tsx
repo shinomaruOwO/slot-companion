@@ -15,7 +15,7 @@ import {
   parseSessionCounterPayload,
 } from '../counter/counterHelpers';
 import { CounterIconBadge, inferCounterIcon, inferCounterRarity } from '../counter/CounterIcons';
-import { formatTimeHM, formatYen, isLegacyGroupAdjustmentName } from './calculations';
+import { formatMedals, formatTimeHM, formatYen, isLegacyGroupAdjustmentName } from './calculations';
 import { SessionEditScreen } from './SessionEditScreen';
 
 interface SessionDetailModalProps {
@@ -185,11 +185,33 @@ export function SessionDetailModal({
               {formatYen(session.myInvestment)}
             </span>
           </div>
+          {session.carryInMedals && session.carryInMedals > 0 ? (
+            <div className="flex justify-between px-3.5 py-2.5">
+              <span className="text-pewter">前の台からの持込メダル</span>
+              <span className="font-num text-[15px] font-semibold text-brass">
+                {formatMedals(session.carryInMedals)}
+              </span>
+            </div>
+          ) : null}
           {session.playStyle === 'solo' && (
             <div className="flex justify-between px-3.5 py-2.5">
               <span className="text-pewter">自分の回収</span>
               <span className="font-num text-[15px] font-semibold text-chalk">
                 {formatYen(session.myRecovery)}
+              </span>
+            </div>
+          )}
+          {session.recoveryMedals !== null && session.recoveryMedals !== undefined && (
+            <div className="flex justify-between px-3.5 py-2.5">
+              <span className="text-pewter">
+                {session.carriedOutToNext ? '持ちメダル（次の台へ移動）' : '回収枚数'}
+              </span>
+              <span
+                className={`font-num text-[15px] font-semibold ${
+                  session.carriedOutToNext ? 'text-brass' : 'text-chalk'
+                }`}
+              >
+                {formatMedals(session.recoveryMedals)}
               </span>
             </div>
           )}

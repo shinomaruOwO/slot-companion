@@ -49,6 +49,12 @@ function parseNonNegativeInt(text: string): number {
   return Number.parseInt(digits, 10) || 0;
 }
 
+function parseOptionalNonNegativeInt(text: string): number | null {
+  const digits = text.replace(/[^\d]/g, '');
+  if (!digits) return null;
+  return Number.parseInt(digits, 10) || 0;
+}
+
 export function ManualSessionSheet({
   open,
   defaultDateKey,
@@ -75,6 +81,8 @@ export function ManualSessionSheet({
 
   const [investmentText, setInvestmentText] = useState('');
   const [recoveryText, setRecoveryText] = useState('');
+  const [carryInMedalsText, setCarryInMedalsText] = useState('');
+  const [carriedOutToNext, setCarriedOutToNext] = useState(false);
   const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(null);
   const [estimatedSetting, setEstimatedSetting] = useState<EstimatedSetting | null>(null);
   const [memo, setMemo] = useState('');
@@ -122,6 +130,8 @@ export function ManualSessionSheet({
     setNewMachineMemo('');
     setInvestmentText('');
     setRecoveryText('');
+    setCarryInMedalsText('');
+    setCarriedOutToNext(false);
     setConfirmedSetting(null);
     setDateError(null);
     setMachineError(null);
@@ -212,10 +222,12 @@ export function ManualSessionSheet({
     onNotify(`「${created.name}」をマイリストに追加しました`);
   };
 
-  const resetInputsForNext = () => {
+  const resetInputsForNext = (nextCarryIn?: number | null) => {
     setMachineName('');
     setInvestmentText('');
     setRecoveryText('');
+    setCarryInMedalsText(nextCarryIn && nextCarryIn > 0 ? String(nextCarryIn) : '');
+    setCarriedOutToNext(false);
     setConfirmedSetting(null);
     setDateError(null);
     setMachineError(null);
@@ -223,8 +235,6 @@ export function ManualSessionSheet({
     setMemo('');
     setShowMedalCalc(false);
     setMedalsText('');
-    setDateError(null);
-    setMachineError(null);
   };
 
   const handleSubmit = async (keepOpen: boolean) => {
@@ -254,6 +264,9 @@ export function ManualSessionSheet({
             replayMemo: '',
           };
 
+      const parsedCarryIn = parseOptionalNonNegativeInt(carryInMedalsText);
+      const parsedRecoveryMedals = parseOptionalNonNegativeInt(medalsText);
+
       await createCompletedSession({
         dateKey,
         hallId: selectedHall?.id ?? null,
@@ -262,6 +275,9 @@ export function ManualSessionSheet({
         playStyle: 'solo',
         myInvestment,
         myRecovery,
+        carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
+        recoveryMedals: parsedRecoveryMedals,
+        carriedOutToNext,
         groupSettlement: null,
         netProfit: myRecovery - myInvestment,
         confirmedSetting,
@@ -272,7 +288,7 @@ export function ManualSessionSheet({
       onNotify('実戦を記録しました');
       onCreated(dateKey, keepOpen);
       if (keepOpen) {
-        resetInputsForNext();
+        resetInputsForNext(carriedOutToNext ? parsedRecoveryMedals : null);
       }
     } finally {
       setSaving(false);
@@ -555,6 +571,49 @@ export function ManualSessionSheet({
                 className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[19px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
               />
             </div>
+          </div>
+
+          {/* 枚数（任意：持ち込み・回収/持ちメダル・台移動） */}
+          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/60 p-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label htmlFor="manual-carry-in-medals" className="block text-[11px] text-pewter">
+                  持込メダル（枚・任意）
+                </label>
+                <input
+                  id="manual-carry-in-medals"
+                  type="number"
+                  inputMode="numeric"
+                  value={carryInMedalsText}
+                  onChange={(e) => setCarryInMedalsText(e.target.value)}
+                  placeholder="例：1200"
+                  className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                />
+              </div>
+              <div>
+                <label htmlFor="manual-recovery-medals" className="block text-[11px] text-pewter">
+                  回収 / 持ちメダル（枚）
+                </label>
+                <input
+                  id="manual-recovery-medals"
+                  type="number"
+                  inputMode="numeric"
+                  value={medalsText}
+                  onChange={(e) => setMedalsText(e.target.value)}
+                  placeholder="例：1850"
+                  className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                />
+              </div>
+            </div>
+            <label className="flex items-center gap-2 text-[11.5px] text-pewter">
+              <input
+                type="checkbox"
+                checked={carriedOutToNext}
+                onChange={(e) => setCarriedOutToNext(e.target.checked)}
+                className="h-4 w-4 accent-[var(--color-brass)]"
+              />
+              <span>換金せず次の台へ持ちメダル移動（「続けて登録」で次台に引継）</span>
+            </label>
           </div>
 
           {showMedalCalc && (

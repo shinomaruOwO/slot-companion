@@ -105,6 +105,7 @@ export function App() {
   } | null>(null);
   const [startSheetOpen, setStartSheetOpen] = useState(false);
   const [startInitialHallId, setStartInitialHallId] = useState<string | null>(null);
+  const [startInitialCarryInMedals, setStartInitialCarryInMedals] = useState<number | null>(null);
   const [finishSheetOpen, setFinishSheetOpen] = useState(false);
   const [activeMinimized, setActiveMinimized] = useState(false);
   const [groupSettleRequest, setGroupSettleRequest] = useState<{
@@ -281,6 +282,7 @@ export function App() {
       return;
     }
     setStartInitialHallId(null);
+    setStartInitialCarryInMedals(null);
     setStartSheetOpen(true);
   };
 
@@ -291,7 +293,7 @@ export function App() {
 
   const handleFinishCompleted = (
     action: FinishNextAction,
-    meta: { dateKey: string; hallId: string | null }
+    meta: { dateKey: string; hallId: string | null; carryOutMedals?: number | null }
   ) => {
     setFinishSheetOpen(false);
     setActiveMinimized(false);
@@ -300,6 +302,7 @@ export function App() {
 
     if (action === 'next_machine') {
       setStartInitialHallId(meta.hallId);
+      setStartInitialCarryInMedals(meta.carryOutMedals ?? null);
       setStartSheetOpen(true);
     } else if (action === 'group_settle') {
       setGroupSettleRequest({ dateKey: meta.dateKey, nonce: Date.now() });
@@ -568,12 +571,17 @@ export function App() {
         <Suspense fallback={null}>
           <StartSessionSheet
             open={startSheetOpen}
-            onClose={() => setStartSheetOpen(false)}
+            onClose={() => {
+              setStartSheetOpen(false);
+              setStartInitialCarryInMedals(null);
+            }}
             defaultDateKey={todayDateKey}
             initialHallId={startInitialHallId}
+            initialCarryInMedals={startInitialCarryInMedals}
             onStarted={() => {
               setStartSheetOpen(false);
               setStartInitialHallId(null);
+              setStartInitialCarryInMedals(null);
               setActiveMinimized(false);
               notify('実戦を開始しました');
             }}

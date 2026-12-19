@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Info, LayoutGrid, List, Plus, RotateCcw, Sparkles } from 'lucide-react';
+import { BookOpen, Coins, Info, LayoutGrid, List, Plus, RotateCcw, Sparkles } from 'lucide-react';
 import { createId, db } from '../../db/database';
+import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import type {
   CounterIconId,
   CounterItemKind,
@@ -15,10 +16,18 @@ import {
   CUSTOM_COUNTER_PLUGIN_ID,
   mutateSessionCounterPayload,
   updateMachinePreset,
+  updateSessionMedals,
 } from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
 import { SettingBadges } from '../../components/SettingTagSelector';
-import { formatTimeHM, formatYen } from '../session/calculations';
+import {
+  calcSameDayInvestmentSummary,
+  convertMedalsToYen,
+  formatMedals,
+  formatTimeHM,
+  formatYen,
+  parseMedalsPerThousandYen,
+} from '../session/calculations';
 import { HapticTapControl } from './haptics';
 import { findCounterPluginForMachine } from './registry';
 import {
@@ -76,7 +85,24 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
     [session.id]
   );
 
+  const sameDaySessions =
+    useLiveQuery(
+      () => db.sessions.where('dateKey').equals(session.dateKey).toArray(),
+      [session.dateKey]
+    ) ?? [];
+
+  const sameDayInvestment = useMemo(
+    () => calcSameDayInvestmentSummary(session.dateKey, sameDaySessions, session),
+    [session.dateKey, sameDaySessions, session]
+  );
+
   const [gamesEditorOpen, setGamesEditorOpen] = useState(false);
+  const [medalsEditorOpen, setMedalsEditorOpen] = useState(false);
+  const [medalsText, setMedalsText] = useState(() =>
+    session.recoveryMedals !== null && session.recoveryMedals !== undefined
+      ? String(session.recoveryMedals)
+      : ''
+  );
   const [logsDrawerOpen, setLogsDrawerOpen] = useState(false);
 
   // 操作モード・表示モード・発光フィードバック（DOM再マウントせずタイマーでクラス付与/解除）
@@ -146,6 +172,46 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   useEffect(() => {
     setCurrentGamesText(effectiveCurrentGames === null ? '' : String(effectiveCurrentGames));
   }, [effectiveCurrentGames, gamesEditorOpen]);
+
+  useEffect(() => {
+    setMedalsText(
+      session.recoveryMedals !== null && session.recoveryMedals !== undefined
+        ? String(session.recoveryMedals)
+        : ''
+    );
+  }, [session.recoveryMedals]);
+
+  const currentMedals = session.recoveryMedals ?? null;
+  const carryInMedals =
+    session.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
+  const exchangeRatePer1000 = useMemo(
+    () =>
+      resolveExchangeMedalsPerThousand(session.hallSnapshot) ??
+      parseMedalsPerThousandYen(session.hallSnapshot.exchangeRateLabel),
+    [session.hallSnapshot]
+  );
+  const estimatedMedalYen = useMemo(() => {
+    if (!currentMedals || currentMedals <= 0 || !exchangeRatePer1000) return null;
+    return convertMedalsToYen(currentMedals, exchangeRatePer1000, 500);
+  }, [currentMedals, exchangeRatePer1000]);
+
+  const adjustMedals = async (delta: number) => {
+    const base = currentMedals ?? 0;
+    const next = Math.max(0, base + delta);
+    setMedalsText(String(next));
+    await updateSessionMedals(session.id, next);
+  };
+
+  const commitMedalsText = async (raw: string) => {
+    const digits = raw.replace(/[^\d]/g, '');
+    if (!digits) {
+      await updateSessionMedals(session.id, null);
+      return;
+    }
+    const parsed = Math.max(0, Number.parseInt(digits, 10) || 0);
+    setMedalsText(String(parsed));
+    await updateSessionMedals(session.id, parsed);
+  };
 
   const combinedSummaries = useMemo(
     () => buildCombinedCounterSummaries(payload.items),
@@ -344,7 +410,11 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
-                <span>総投資（{formatTimeHM(session.startedAt)}〜）</span>
+                <span>
+                  {sameDayInvestment.otherMachineCount > 0
+                    ? `この台の投資（${formatTimeHM(session.startedAt)}〜）`
+                    : `総投資（${formatTimeHM(session.startedAt)}〜）`}
+                </span>
                 {(session.confirmedSetting || session.estimatedSetting) && (
                   <button
                     type="button"
@@ -362,6 +432,26 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
               </div>
               <div className="mt-1 font-num text-[26px] font-bold leading-none tracking-tight text-chalk">
                 {formatYen(session.myInvestment)}
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11px]">
+                <span
+                  className={
+                    sameDayInvestment.otherMachineCount > 0
+                      ? 'font-semibold text-brass'
+                      : 'text-pewter'
+                  }
+                >
+                  本日総投資{' '}
+                  <span className="font-num font-bold">
+                    {formatYen(sameDayInvestment.totalInvestment)}
+                  </span>
+                </span>
+                {sameDayInvestment.otherMachineCount > 0 && (
+                  <span className="font-num text-[10px] text-pewter">
+                    （{sameDayInvestment.currentMachineIndex}台目・他台{' '}
+                    {formatYen(sameDayInvestment.otherInvestment)}）
+                  </span>
+                )}
               </div>
             </div>
 
@@ -382,6 +472,88 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
               </div>
             </button>
           </div>
+
+          {/* 持ちメダルバー（タップで編集・クイック増減を開閉） */}
+          <button
+            type="button"
+            onClick={() => setMedalsEditorOpen((v) => !v)}
+            aria-label="持ちメダルの入力欄を開閉"
+            className="mt-2 flex w-full items-center justify-between gap-2 rounded-[7px] border border-hairline bg-obsidian/70 px-2.5 py-1.5 text-left active:border-brass/60"
+          >
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Coins className="h-3.5 w-3.5 shrink-0 text-brass" />
+              <span className="text-[11px] font-medium text-pewter">持ちメダル</span>
+              {carryInMedals !== null && (
+                <span className="truncate rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.2 font-num text-[10px] font-semibold text-brass">
+                  持込 {formatMedals(carryInMedals)}
+                </span>
+              )}
+            </div>
+            <div className="flex shrink-0 items-baseline gap-1.5 font-num">
+              <span className="text-[15px] font-bold text-chalk">
+                {currentMedals !== null ? formatMedals(currentMedals) : '—枚'}
+              </span>
+              {estimatedMedalYen !== null && (
+                <span className="text-[11px] text-pewter">≒ {formatYen(estimatedMedalYen)}</span>
+              )}
+              <span className="font-sans text-[10px] text-brass">
+                {medalsEditorOpen ? '▲' : '編集'}
+              </span>
+            </div>
+          </button>
+
+          {/* 展開：持ちメダルの直接入力＆クイック増減 */}
+          {medalsEditorOpen && (
+            <div className="mt-2 space-y-2 rounded-[7px] border border-brass/30 bg-obsidian/90 p-2">
+              <div className="flex items-center gap-1.5">
+                <div className="relative flex-1">
+                  <input
+                    id="counter-current-medals"
+                    type="text"
+                    inputMode="numeric"
+                    value={medalsText}
+                    onChange={(e) => setMedalsText(e.target.value.replace(/[^\d]/g, ''))}
+                    onBlur={() => void commitMedalsText(medalsText)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                    }}
+                    placeholder="現在の持ちメダル（枚）"
+                    className="h-9 w-full rounded-[6px] border border-hairline bg-panel pr-7 pl-2.5 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                  />
+                  <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[11px] text-pewter">
+                    枚
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMedalsText('0');
+                    void updateSessionMedals(session.id, 0);
+                  }}
+                  className="h-9 shrink-0 rounded-[6px] border border-hairline bg-panel px-2.5 text-[11px] font-semibold text-pewter active:text-chalk"
+                >
+                  0枚
+                </button>
+              </div>
+              <div className="grid grid-cols-5 gap-1">
+                {([-500, -100, 100, 500, 1000] as const).map((delta) => (
+                  <HapticTapControl
+                    key={delta}
+                    vibrateMs={10}
+                    ariaLabel={`持ちメダルを${delta > 0 ? `+${delta}` : delta}枚`}
+                    onTap={() => void adjustMedals(delta)}
+                    className={`tactile-key flex h-8 items-center justify-center rounded-[6px] border font-num text-[11px] font-semibold ${
+                      delta < 0
+                        ? 'border-hairline bg-panel text-pewter active:text-chalk'
+                        : 'border-brass/35 bg-brass/10 text-chalk active:bg-brass/20'
+                    }`}
+                  >
+                    {delta > 0 ? `+${delta}` : delta}
+                  </HapticTapControl>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* ツール行（G数クイック加算 / −1モード / 戻す / タイル・リスト / 解析 / 投資ログ） */}
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-hairline pt-2">

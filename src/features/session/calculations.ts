@@ -28,6 +28,42 @@ export function formatYen(amount: number, options?: { showSign?: boolean }): str
   return '¥0';
 }
 
+export function formatMedals(medals: number): string {
+  return `${Math.max(0, Math.round(medals)).toLocaleString('ja-JP')}枚`;
+}
+
+export interface SameDayInvestmentSummary {
+  otherInvestment: number;
+  totalInvestment: number;
+  otherMachineCount: number;
+  currentMachineIndex: number;
+}
+
+/**
+ * 指定日（dateKey）における他台（完了済み）と現在進行中の台を合算した総投資額・台数を算出する
+ */
+export function calcSameDayInvestmentSummary(
+  dateKey: string,
+  allSessions: SessionRecord[],
+  activeSession?: SessionRecord | null
+): SameDayInvestmentSummary {
+  const otherCompleted = allSessions.filter(
+    (s) =>
+      s.status === 'completed' &&
+      s.dateKey === dateKey &&
+      s.id !== activeSession?.id &&
+      !isLegacyGroupAdjustmentName(s)
+  );
+  const otherInvestment = otherCompleted.reduce((sum, s) => sum + s.myInvestment, 0);
+  const currentInvestment = activeSession ? activeSession.myInvestment : 0;
+  return {
+    otherInvestment,
+    totalInvestment: otherInvestment + currentInvestment,
+    otherMachineCount: otherCompleted.length,
+    currentMachineIndex: otherCompleted.length + (activeSession ? 1 : 0),
+  };
+}
+
 export function formatCompactCalendarYen(amount: number): string {
   const rounded = Math.round(amount);
   if (rounded === 0) return '±0';

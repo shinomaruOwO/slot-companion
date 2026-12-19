@@ -189,6 +189,12 @@ export interface SessionRecord {
   myInvestment: number;
   investmentLogs: InvestmentLog[];
   myRecovery: number;
+  /** 前の台から持ち込んだ持ちメダル（枚） */
+  carryInMedals?: number | null;
+  /** 実戦中・終了時の持ちメダル／回収枚数（枚） */
+  recoveryMedals?: number | null;
+  /** 換金せず次の台へ持ちメダル移動して終了したか */
+  carriedOutToNext?: boolean;
   groupSettlement: GroupSettlement | null;
   netProfit: number; // 自分の確定収支（円）
   confirmedSetting?: ConfirmedSettingTag | null; // 確定演出などによる設定タグ

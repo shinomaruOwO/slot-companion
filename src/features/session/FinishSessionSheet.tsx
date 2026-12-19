@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Calculator, Users } from 'lucide-react';
+import { ArrowRight, Calculator, Coins, Users } from 'lucide-react';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import { completeSession, deleteSession } from '../../db/repositories';
 import type { ConfirmedSettingTag, EstimatedSetting, SessionRecord } from '../../db/types';
@@ -8,6 +8,7 @@ import { AmountText } from '../../components/AmountText';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import {
   convertMedalsToYen,
+  formatMedals,
   formatYen,
   parseMedalsPerThousandYen,
 } from './calculations';
@@ -20,7 +21,7 @@ interface FinishSessionSheetProps {
   onClose: () => void;
   onCompleted: (
     action: FinishNextAction,
-    meta: { dateKey: string; hallId: string | null }
+    meta: { dateKey: string; hallId: string | null; carryOutMedals?: number | null }
   ) => void;
   onDiscarded: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -29,6 +30,12 @@ interface FinishSessionSheetProps {
 function parseNonNegativeInt(text: string): number {
   const digits = text.replace(/[^\d]/g, '');
   if (!digits) return 0;
+  return Number.parseInt(digits, 10) || 0;
+}
+
+function parseOptionalNonNegativeInt(text: string): number | null {
+  const digits = text.replace(/[^\d]/g, '');
+  if (!digits) return null;
   return Number.parseInt(digits, 10) || 0;
 }
 
@@ -62,7 +69,7 @@ export function FinishSessionSheet({
   const [syncedSessionKey, setSyncedSessionKey] = useState('');
   const currentKey =
     session && open
-      ? `${session.id}:${session.myInvestment}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
+      ? `${session.id}:${session.myInvestment}:${session.recoveryMedals ?? ''}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
       : '';
   if (open && session && currentKey !== syncedSessionKey) {
     setSyncedSessionKey(currentKey);
@@ -72,7 +79,11 @@ export function FinishSessionSheet({
     setEstimatedSetting(session.estimatedSetting ?? null);
     setMemo(session.memo);
     setShowMedalCalc(false);
-    setMedalsText('');
+    setMedalsText(
+      session.recoveryMedals !== null && session.recoveryMedals !== undefined
+        ? String(session.recoveryMedals)
+        : ''
+    );
     const parsedRate =
       resolveExchangeMedalsPerThousand(session.hallSnapshot) ??
       parseMedalsPerThousandYen(session.hallSnapshot.exchangeRateLabel);
@@ -83,13 +94,17 @@ export function FinishSessionSheet({
 
   const myInvestment = parseNonNegativeInt(investmentText);
   const myRecovery = parseNonNegativeInt(recoveryText);
+  const parsedMedals = parseOptionalNonNegativeInt(medalsText);
+  const carryInMedals =
+    session?.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
+  const isCarryOutCandidate = parsedMedals !== null && parsedMedals > 0 && myRecovery === 0;
   const previewNetProfit = myRecovery - myInvestment;
 
   const convertedMedalYen = useMemo(() => {
-    const medals = parseNonNegativeInt(medalsText);
+    const medals = parsedMedals ?? 0;
     const rate = Number.parseFloat(ratePer1000Text) || 50;
     return convertMedalsToYen(medals, rate, roundUnit);
-  }, [medalsText, ratePer1000Text, roundUnit]);
+  }, [parsedMedals, ratePer1000Text, roundUnit]);
 
   if (!session) return null;
 
@@ -107,9 +122,12 @@ export function FinishSessionSheet({
   const handleSave = async (action: FinishNextAction) => {
     setSaving(true);
     try {
+      const carryOut = action === 'next_machine' && isCarryOutCandidate;
       await completeSession(session.id, {
         myInvestment,
         myRecovery,
+        recoveryMedals: parsedMedals,
+        carriedOutToNext: carryOut,
         playStyle: 'solo',
         groupSettlement: null,
         netProfit: myRecovery - myInvestment,
@@ -119,13 +137,19 @@ export function FinishSessionSheet({
       });
 
       onNotify(
-        action === 'next_machine'
-          ? '実戦を記録しました。次の台を選んでください'
-          : action === 'group_settle'
-            ? '実戦を記録しました。ノリ打ち精算へ進みます'
-            : '実戦を記録しました'
+        carryOut && parsedMedals !== null
+          ? `持ちメダル ${formatMedals(parsedMedals)} を引き継いで次の台へ進みます`
+          : action === 'next_machine'
+            ? '実戦を記録しました。次の台を選んでください'
+            : action === 'group_settle'
+              ? '実戦を記録しました。ノリ打ち精算へ進みます'
+              : '実戦を記録しました'
       );
-      onCompleted(action, { dateKey: session.dateKey, hallId: session.hallId });
+      onCompleted(action, {
+        dateKey: session.dateKey,
+        hallId: session.hallId,
+        carryOutMedals: carryOut ? parsedMedals : null,
+      });
     } finally {
       setSaving(false);
     }
@@ -162,10 +186,18 @@ export function FinishSessionSheet({
               type="button"
               disabled={saving}
               onClick={() => handleSave('next_machine')}
-              className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel text-[12px] font-semibold text-chalk active:bg-panel-raised"
+              className={`flex h-10 items-center justify-center gap-1 rounded-[8px] border px-2 text-[12px] font-semibold ${
+                isCarryOutCandidate
+                  ? 'border-brass bg-brass/15 text-brass active:bg-brass/25'
+                  : 'border-hairline bg-panel text-chalk active:bg-panel-raised'
+              }`}
             >
-              <span>記録して次の台へ</span>
-              <ArrowRight className="h-3.5 w-3.5 text-brass" />
+              <span className="truncate">
+                {isCarryOutCandidate && parsedMedals !== null
+                  ? `${formatMedals(parsedMedals)}で次の台へ`
+                  : '記録して次の台へ'}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brass" />
             </button>
             <button
               type="button"
@@ -198,8 +230,109 @@ export function FinishSessionSheet({
           </div>
         )}
 
-        {/* 投資・回収 */}
+        {/* 投資・回収・持ちメダル */}
         <div className="space-y-3.5">
+          {carryInMedals !== null && (
+            <div className="flex items-center justify-between rounded-[6px] border border-brass/30 bg-brass/10 px-3 py-2 text-[12px]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-brass">
+                <Coins className="h-3.5 w-3.5" />
+                前の台からの持込メダル
+              </span>
+              <span className="font-num font-bold text-chalk">
+                {formatMedals(carryInMedals)}
+                {parsedMedals !== null && (
+                  <span
+                    className={`ml-1.5 text-[11px] ${
+                      parsedMedals - carryInMedals >= 0 ? 'text-jade' : 'text-crimson'
+                    }`}
+                  >
+                    ({parsedMedals - carryInMedals >= 0 ? '+' : ''}
+                    {(parsedMedals - carryInMedals).toLocaleString('ja-JP')}枚)
+                  </span>
+                )}
+              </span>
+            </div>
+          )}
+
+          {/* 回収枚数 / 持ちメダル（常時入力可能） */}
+          <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/70 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="finish-medals"
+                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-chalk"
+              >
+                <Coins className="h-3.5 w-3.5 text-brass" />
+                持ちメダル / 回収枚数（枚）
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowMedalCalc((v) => !v)}
+                className={`inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
+                  showMedalCalc ? 'bg-brass/20 text-brass' : 'text-pewter active:text-brass'
+                }`}
+              >
+                <Calculator className="h-3 w-3" />
+                レート設定 ({ratePer1000Text}枚/1k)
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                id="finish-medals"
+                type="number"
+                inputMode="numeric"
+                value={medalsText}
+                onChange={(e) => setMedalsText(e.target.value)}
+                placeholder="例：1850（任意）"
+                className="h-10 min-w-0 flex-1 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[18px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+              />
+              {parsedMedals !== null && parsedMedals > 0 && (
+                <button
+                  type="button"
+                  onClick={handleApplyMedalYen}
+                  className="h-10 shrink-0 rounded-[7px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                >
+                  {formatYen(convertedMedalYen)} を反映
+                </button>
+              )}
+            </div>
+            {isCarryOutCandidate && (
+              <p className="text-[11px] leading-snug text-brass">
+                換金せず次の台へ持ち込む場合は、回収（円）を0円のまま下の「次の台へ」を押してください。
+              </p>
+            )}
+            {showMedalCalc && (
+              <div className="flex items-end justify-between gap-2 border-t border-hairline pt-2.5">
+                <div className="w-36">
+                  <label className="block text-[11px] text-pewter">1,000円あたり回収枚数</label>
+                  <input
+                    type="number"
+                    inputMode="decimal"
+                    step="0.5"
+                    value={ratePer1000Text}
+                    onChange={(e) => setRatePer1000Text(e.target.value)}
+                    className="mt-1 h-8 w-full rounded-[6px] border border-hairline bg-panel px-2 font-num text-[14px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                  />
+                </div>
+                <div className="flex gap-1 text-[11px]">
+                  {([500, 100] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setRoundUnit(u)}
+                      className={`h-8 rounded-[5px] border px-2 font-num ${
+                        roundUnit === u
+                          ? 'border-brass bg-brass/15 text-brass'
+                          : 'border-hairline bg-panel text-pewter'
+                      }`}
+                    >
+                      {u}円単位
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label htmlFor="finish-invest" className="block text-[12px] text-pewter">
@@ -215,21 +348,9 @@ export function FinishSessionSheet({
               />
             </div>
             <div>
-              <div className="flex items-center justify-between">
-                <label htmlFor="finish-recovery" className="text-[12px] text-pewter">
-                  回収（円）
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowMedalCalc((v) => !v)}
-                  className={`inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
-                    showMedalCalc ? 'bg-brass/20 text-brass' : 'text-brass'
-                  }`}
-                >
-                  <Calculator className="h-3 w-3" />
-                  枚数換算
-                </button>
-              </div>
+              <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
+                回収（円）
+              </label>
               <input
                 id="finish-recovery"
                 type="number"
@@ -241,67 +362,6 @@ export function FinishSessionSheet({
               />
             </div>
           </div>
-
-          {/* 獲得枚数 → 円の補助換算 */}
-          {showMedalCalc && (
-            <div className="space-y-2.5 rounded-[8px] border border-brass/35 bg-obsidian p-3">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-brass">獲得枚数から回収額を換算</span>
-                <span className="font-num text-[15px] font-bold text-chalk">
-                  {formatYen(convertedMedalYen)}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] text-pewter">獲得枚数（枚）</label>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={medalsText}
-                    onChange={(e) => setMedalsText(e.target.value)}
-                    placeholder="例：1850"
-                    className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[16px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] text-pewter">1,000円あたり回収枚数</label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.5"
-                    value={ratePer1000Text}
-                    onChange={(e) => setRatePer1000Text(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[16px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1 text-[11px]">
-                  {([500, 100] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => setRoundUnit(u)}
-                      className={`rounded-[5px] border px-2 py-1 font-num ${
-                        roundUnit === u
-                          ? 'border-brass bg-brass/15 text-brass'
-                          : 'border-hairline bg-panel text-pewter'
-                      }`}
-                    >
-                      {u}円単位
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleApplyMedalYen}
-                  className="rounded-[6px] bg-brass px-3 py-1.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
-                >
-                  回収額に反映
-                </button>
-              </div>
-            </div>
-          )}
 
           {/* 回収額クイック加算ボタン */}
           <div className="grid grid-cols-4 gap-1.5">
