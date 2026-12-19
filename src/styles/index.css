@@ -125,11 +125,11 @@
   }
 }
 
-/* iOS Safari での入力時自動ズームを確実に防止（@layer utilities の text-[14px] 等に負けないようレイヤー外に配置、16px超の大きい数字入力は維持） */
+/* iOS Safari での入力時自動ズームを確実に防止（@layer utilities の text-[14px] や sm:text-[13px] 等に負けないようレイヤー外に配置、17px以上の大きい数字入力は維持） */
 @media (pointer: coarse) {
-  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([class*='text-[16px]']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']),
-  select:not([class*='text-[16px]']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']),
-  textarea:not([class*='text-[16px]']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']),
+  select:not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']),
+  textarea:not([class*='text-[17px]']):not([class*='text-[18px]']):not([class*='text-[19px]']):not([class*='text-[2']) {
     font-size: 16px;
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 export interface ToastMessage {
   id: number;
@@ -12,12 +12,15 @@ interface ToastProps {
 }
 
 export function Toast({ toast, onDismiss }: ToastProps) {
+  const onDismissRef = useRef(onDismiss);
+  onDismissRef.current = onDismiss;
+
   useEffect(() => {
     if (!toast) return;
     const durationMs = toast.tone === 'error' ? 4200 : 2600;
-    const timer = window.setTimeout(onDismiss, durationMs);
+    const timer = window.setTimeout(() => onDismissRef.current(), durationMs);
     return () => window.clearTimeout(timer);
-  }, [toast, onDismiss]);
+  }, [toast]);
 
   if (!toast) return null;
 

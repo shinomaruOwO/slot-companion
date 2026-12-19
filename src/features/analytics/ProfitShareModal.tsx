@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Check,
@@ -429,6 +429,9 @@ export function ProfitShareModal({
     setCopiedText(false);
   }, [open]);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -437,13 +440,13 @@ export function ProfitShareModal({
         if (screenshotMode) {
           setScreenshotMode(false);
         } else {
-          onClose();
+          onCloseRef.current();
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, screenshotMode, onClose]);
+  }, [open, screenshotMode]);
 
   useEffect(() => {
     if (!screenshotMode) {

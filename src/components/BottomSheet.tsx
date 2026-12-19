@@ -49,11 +49,20 @@ export function BottomSheet({
     const token = sheetTokenRef.current;
     openSheetStack.push(token);
 
+    const isCoarsePointer =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+
     const previouslyFocused =
-      typeof document !== 'undefined' && document.activeElement instanceof HTMLElement
+      !isCoarsePointer &&
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
-    panelRef.current?.focus({ preventScroll: true });
+    if (!isCoarsePointer) {
+      panelRef.current?.focus({ preventScroll: true });
+    }
 
     const FOCUSABLE_SELECTOR =
       'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';

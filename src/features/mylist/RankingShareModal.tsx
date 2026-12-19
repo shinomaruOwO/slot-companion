@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   Check,
@@ -275,6 +275,9 @@ export function RankingShareModal({
     setCopiedText(false);
   }, [open]);
 
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   // Escape キーで閉じる（スクショ撮影モード中は通常モードへ戻す）
   useEffect(() => {
     if (!open) return;
@@ -284,13 +287,13 @@ export function RankingShareModal({
         if (screenshotMode) {
           setScreenshotMode(false);
         } else {
-          onClose();
+          onCloseRef.current();
         }
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, screenshotMode, onClose]);
+  }, [open, screenshotMode]);
 
   // スクショ撮影モード開始時だけヒントを短時間表示して自動フェードアウト
   useEffect(() => {

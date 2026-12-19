@@ -167,11 +167,11 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
 
   useEffect(() => {
     setStartGamesText(String(effectiveStartGames));
-  }, [effectiveStartGames, gamesEditorOpen]);
+  }, [effectiveStartGames]);
 
   useEffect(() => {
     setCurrentGamesText(effectiveCurrentGames === null ? '' : String(effectiveCurrentGames));
-  }, [effectiveCurrentGames, gamesEditorOpen]);
+  }, [effectiveCurrentGames]);
 
   useEffect(() => {
     setMedalsText(
