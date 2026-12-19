@@ -42,6 +42,7 @@ import {
 } from '../../db/repositories';
 import type { MachineCategory, MachinePreset, SessionRecord } from '../../db/types';
 import { FieldError } from '../../components/FormFieldMeta';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   ExchangeRateSelector,
   parseMedalInputText,
@@ -313,6 +314,22 @@ export function StartSessionSheet({
   }, [catalogItems, machineQuery, machineGroupFilter, registeredByCatalogId, registeredByKey]);
 
   const activeListItems = machineTab === 'favorites' ? favoriteDisplayItems : catalogDisplayItems;
+
+  const listSwipe = useHorizontalSwipe({
+    enabled: open && !manualMode && !creatingHall,
+    onSwipeLeft: () => {
+      if (machineTab === 'favorites') {
+        setMachineTab('catalog');
+        setMachineError(null);
+      }
+    },
+    onSwipeRight: () => {
+      if (machineTab === 'catalog') {
+        setMachineTab('favorites');
+        setMachineError(null);
+      }
+    },
+  });
 
   const selectedItem = useMemo<SelectedMachineItem | null>(() => {
     if (!selectedItemKey || manualMode) return null;
@@ -854,7 +871,14 @@ export function StartSessionSheet({
               )}
             </div>
           ) : (
-            <div className="mt-2 flex min-h-0 flex-1 flex-col">
+            <div
+              {...listSwipe.handlers}
+              style={{
+                transform: listSwipe.dragOffset ? `translateX(${listSwipe.dragOffset}px)` : undefined,
+                transition: listSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+              }}
+              className="mt-2 flex min-h-0 flex-1 flex-col"
+            >
               {machineTab === 'catalog' && catalogLoading ? (
                 <div className="flex flex-1 items-center justify-center gap-2 text-[12.5px] text-pewter">
                   <Loader2 className="h-4 w-4 animate-spin text-brass" />

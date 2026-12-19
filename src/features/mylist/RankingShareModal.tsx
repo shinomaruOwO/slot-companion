@@ -82,37 +82,17 @@ function RankMedalBadge({
         <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
         <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
         <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
-        {rank === 1 ? (
-          <>
-            <polygon
-              points="13.5,23 14.5,17.5 17.8,20.2 20,16 22.2,20.2 25.5,17.5 26.5,23"
-              fill={textColor}
-            />
-            <text
-              x="20"
-              y="32.5"
-              textAnchor="middle"
-              fill={textColor}
-              fontSize="10.5"
-              fontWeight="800"
-              className="font-num"
-            >
-              1
-            </text>
-          </>
-        ) : (
-          <text
-            x="20"
-            y="29.5"
-            textAnchor="middle"
-            fill={textColor}
-            fontSize="14.5"
-            fontWeight="800"
-            className="font-num"
-          >
-            {rank}
-          </text>
-        )}
+        <text
+          x="20"
+          y="29.5"
+          textAnchor="middle"
+          fill={textColor}
+          fontSize="14.5"
+          fontWeight="800"
+          className="font-num"
+        >
+          {rank}
+        </text>
       </svg>
     );
   }

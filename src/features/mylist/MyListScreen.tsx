@@ -33,6 +33,7 @@ import {
   type CatalogSyncPlan,
 } from '../../db/presetCatalog';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { MachineRankingView } from './MachineRankingView';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
@@ -41,6 +42,7 @@ import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSu
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 
 type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
+const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
 const MYLIST_SUB_PAGES = ['catalog', 'machine-edit'] as const;
 
 interface MyListScreenProps {
@@ -80,6 +82,36 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   const [catalogSyncing, setCatalogSyncing] = useState(false);
   const [syncConfirmPlan, setSyncConfirmPlan] = useState<CatalogSyncPlan | null>(null);
   const [applyingSyncConfirm, setApplyingSyncConfirm] = useState(false);
+
+  const tabSwipe = useHorizontalSwipe({
+    enabled:
+      !subPage &&
+      tab !== 'ranking' &&
+      !reorderMode &&
+      !hallSheetOpen &&
+      !memberSheetOpen &&
+      syncConfirmPlan === null,
+    onSwipeLeft: () => {
+      const idx = MYLIST_TAB_ORDER.indexOf(tab);
+      if (idx >= 0 && idx < MYLIST_TAB_ORDER.length - 1) {
+        const next = MYLIST_TAB_ORDER[idx + 1];
+        if (next) {
+          setTab(next);
+          setReorderMode(false);
+        }
+      }
+    },
+    onSwipeRight: () => {
+      const idx = MYLIST_TAB_ORDER.indexOf(tab);
+      if (idx > 0) {
+        const prev = MYLIST_TAB_ORDER[idx - 1];
+        if (prev) {
+          setTab(prev);
+          setReorderMode(false);
+        }
+      }
+    },
+  });
 
   useEffect(() => {
     if (tab !== 'machines' || catalogEntries !== null) return;
@@ -432,10 +464,25 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
       </header>
 
       {tab === 'ranking' ? (
-        <MachineRankingView onNotify={onNotify} />
+        <MachineRankingView
+          onNotify={onNotify}
+          onSwipePrevTab={() => {
+            setTab('members');
+            setReorderMode(false);
+          }}
+        />
       ) : (
-      <div className="flex-1 overflow-y-auto pb-28 lg:pb-8">
-        <div className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-5">
+      <div
+        {...tabSwipe.handlers}
+        className="flex-1 overflow-y-auto pb-28 lg:pb-8"
+      >
+        <div
+          style={{
+            transform: tabSwipe.dragOffset ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
+            transition: tabSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+          }}
+          className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-5"
+        >
           {tab === 'halls' ? (
             halls.length === 0 ? (
               <div className="px-4 py-12 text-center">

@@ -40,12 +40,15 @@ import type {
   RankingMediaKind,
 } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
+import { CompactSelect } from '../../components/CompactSelect';
 import { AmountText } from '../../components/AmountText';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { RankingShareModal } from './RankingShareModal';
 import type { RankingShareEntry } from './rankingShare';
 
 interface MachineRankingViewProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  onSwipePrevTab?: () => void;
 }
 
 const MEDIA_OPTIONS: readonly { id: RankingMediaKind; label: string }[] = [
@@ -53,13 +56,21 @@ const MEDIA_OPTIONS: readonly { id: RankingMediaKind; label: string }[] = [
   { id: 'pachinko', label: 'パチンコ' },
 ] as const;
 
-const ERA_OPTIONS: readonly { id: RankingEraKey; label: string; shortLabel: string }[] = [
-  { id: 'all', label: '総合（殿堂入り）', shortLabel: '総合' },
+const YEAR_ERA_OPTIONS: readonly {
+  id: Exclude<RankingEraKey, 'all'>;
+  label: string;
+  shortLabel: string;
+}[] = [
   { id: '2027', label: '2027年', shortLabel: '2027' },
   { id: '2026', label: '2026年', shortLabel: '2026' },
   { id: '2025', label: '2025年', shortLabel: '2025' },
   { id: '2024', label: '2024年', shortLabel: '2024' },
   { id: '2023-old', label: '2023年以前', shortLabel: '〜2023' },
+] as const;
+
+const ERA_OPTIONS: readonly { id: RankingEraKey; label: string; shortLabel: string }[] = [
+  { id: 'all', label: '総合（殿堂入り）', shortLabel: '総合' },
+  ...YEAR_ERA_OPTIONS,
 ] as const;
 
 const COMMENT_CHIPS = [
@@ -129,37 +140,17 @@ function RankMedallion({ rank }: { rank: number }) {
         <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
         <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
         <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
-        {rank === 1 ? (
-          <>
-            <polygon
-              points="13.5,23 14.5,17.5 17.8,20.2 20,16 22.2,20.2 25.5,17.5 26.5,23"
-              fill={textColor}
-            />
-            <text
-              x="20"
-              y="32.5"
-              textAnchor="middle"
-              fill={textColor}
-              fontSize="10.5"
-              fontWeight="800"
-              className="font-num"
-            >
-              1
-            </text>
-          </>
-        ) : (
-          <text
-            x="20"
-            y="29.5"
-            textAnchor="middle"
-            fill={textColor}
-            fontSize="14.5"
-            fontWeight="800"
-            className="font-num"
-          >
-            {rank}
-          </text>
-        )}
+        <text
+          x="20"
+          y="29.5"
+          textAnchor="middle"
+          fill={textColor}
+          fontSize="14.5"
+          fontWeight="800"
+          className="font-num"
+        >
+          {rank}
+        </text>
       </svg>
     );
   }
@@ -170,7 +161,7 @@ function RankMedallion({ rank }: { rank: number }) {
   );
 }
 
-export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
+export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingViewProps) {
   const rankings = useLiveQuery(() => db.machineRankings.toArray(), []) ?? [];
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
@@ -191,6 +182,14 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
 
   const [mediaKind, setMediaKind] = useState<RankingMediaKind>('slot');
   const [era, setEra] = useState<RankingEraKey>('all');
+  const [lastYearEra, setLastYearEra] = useState<Exclude<RankingEraKey, 'all'>>('2026');
+
+  const selectEra = (nextEra: RankingEraKey) => {
+    setEra(nextEra);
+    if (nextEra !== 'all') {
+      setLastYearEra(nextEra);
+    }
+  };
 
   // 共有カタログ
   const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
@@ -565,6 +564,43 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
       )
     : true;
 
+  const currentEraIndex = ERA_OPTIONS.findIndex((e) => e.id === era);
+  const canSwipePrevEra = currentEraIndex > 0;
+  const canSwipeNextEra = currentEraIndex >= 0 && currentEraIndex < ERA_OPTIONS.length - 1;
+
+  const eraSwipe = useHorizontalSwipe({
+    enabled: !pickerOpen && editingIndex === null && !shareOpen,
+    onSwipeLeft: () => {
+      if (canSwipeNextEra) {
+        const next = ERA_OPTIONS[currentEraIndex + 1];
+        if (next) selectEra(next.id);
+      }
+    },
+    onSwipeRight: () => {
+      if (canSwipePrevEra) {
+        const prev = ERA_OPTIONS[currentEraIndex - 1];
+        if (prev) selectEra(prev.id);
+      } else {
+        onSwipePrevTab?.();
+      }
+    },
+  });
+
+  const allEraCount = rankingMap.get(makeMachineRankingListId(mediaKind, 'all'))?.length ?? 0;
+  const yearEraSelectOptions = useMemo(() => {
+    const years = YEAR_ERA_OPTIONS.map((opt) => {
+      const count = rankingMap.get(makeMachineRankingListId(mediaKind, opt.id))?.length ?? 0;
+      return {
+        value: opt.id,
+        label: `${opt.label}（${count}/${MACHINE_RANKING_MAX_ITEMS}）`,
+      };
+    });
+    if (era === 'all') {
+      return [{ value: '__none__', label: '年代別を選ぶ…' }, ...years];
+    }
+    return years;
+  }, [era, mediaKind, rankingMap]);
+
   const trimmedPickerQuery = pickerQuery.trim();
   const hasExactCandidate =
     trimmedPickerQuery.length > 0 &&
@@ -605,37 +641,99 @@ export function MachineRankingView({ onNotify }: MachineRankingViewProps) {
             })}
           </div>
 
+          {/* 総合（殿堂入り）と 年代別 を分離して表示 */}
           <div className="flex items-center gap-2">
-            <label
-              htmlFor="ranking-era-select"
-              className="shrink-0 text-[12px] font-medium text-pewter"
+            <button
+              type="button"
+              onClick={() => selectEra('all')}
+              className={`flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
+                era === 'all'
+                  ? 'border-brass bg-brass text-on-brass shadow-xs'
+                  : 'border-hairline bg-panel text-pewter active:text-chalk'
+              }`}
             >
-              年代
-            </label>
-            <select
-              id="ranking-era-select"
-              aria-label="年代を選択"
-              value={era}
-              onChange={(e) => setEra(e.target.value as RankingEraKey)}
-              className="h-9 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 text-[13px] font-semibold text-chalk focus:border-brass focus:outline-none"
-            >
+              <Trophy className="h-3.5 w-3.5 shrink-0" />
+              <span>総合</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-num text-[10px] font-bold ${
+                  era === 'all' ? 'bg-on-brass/15 text-on-brass' : 'bg-obsidian text-pewter'
+                }`}
+              >
+                {allEraCount}/{MACHINE_RANKING_MAX_ITEMS}
+              </span>
+            </button>
+
+            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => selectEra(lastYearEra)}
+                className={`shrink-0 text-[11.5px] font-semibold transition-colors ${
+                  era !== 'all' ? 'text-brass' : 'text-pewter'
+                }`}
+              >
+                年代
+              </button>
+              <CompactSelect
+                id="ranking-era-select"
+                ariaLabel="年代を選択"
+                value={era === 'all' ? '__none__' : era}
+                onChange={(val) => {
+                  if (val === '__none__') return;
+                  selectEra(val as Exclude<RankingEraKey, 'all'>);
+                }}
+                options={yearEraSelectOptions}
+                className={`h-9 min-w-0 flex-1 rounded-[8px] border px-2.5 transition-colors ${
+                  era !== 'all'
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter'
+                }`}
+                textClassName="text-[12.5px] font-semibold"
+              />
+            </div>
+          </div>
+
+          {/* 総合 ⇄ 年代 スワイプ位置インジケーター（タップでも切替可） */}
+          <div className="flex items-center justify-between gap-2 pt-0.5">
+            <div className="flex items-center gap-1.5">
               {ERA_OPTIONS.map((opt) => {
-                const count =
-                  rankingMap.get(makeMachineRankingListId(mediaKind, opt.id))?.length ?? 0;
+                const active = opt.id === era;
+                const isAll = opt.id === 'all';
                 return (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}（{count}/{MACHINE_RANKING_MAX_ITEMS}）
-                  </option>
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => selectEra(opt.id)}
+                    aria-label={opt.label}
+                    className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold transition-colors ${
+                      active
+                        ? 'bg-brass/20 text-brass'
+                        : 'text-pewter/75 active:text-chalk'
+                    } ${isAll ? 'mr-1 border-r border-hairline pr-2.5 rounded-r-none' : ''}`}
+                  >
+                    {opt.shortLabel}
+                  </button>
                 );
               })}
-            </select>
+            </div>
+            <span className="hidden shrink-0 text-[10px] text-pewter/70 sm:inline">
+              左右スワイプで切替
+            </span>
           </div>
         </div>
       </div>
 
-      {/* TOP5 本体 */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:pb-8">
-        <div className="mx-auto w-full max-w-[760px] space-y-3">
+      {/* TOP5 本体（左右スワイプで総合・年代を行き来可能） */}
+      <div
+        {...eraSwipe.handlers}
+        className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:pb-8"
+      >
+        <div
+          style={{
+            transform: eraSwipe.dragOffset ? `translateX(${eraSwipe.dragOffset}px)` : undefined,
+            transition: eraSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+          }}
+          className="mx-auto w-full max-w-[760px] space-y-3"
+        >
           {/* 見出しバー */}
           <div className="flex items-center justify-between gap-2 px-0.5">
             <div className="flex min-w-0 items-center gap-2">

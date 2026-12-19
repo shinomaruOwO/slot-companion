@@ -300,31 +300,6 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function drawCrownIcon(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  size: number,
-  color: string
-) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  const w = size;
-  const h = size * 0.72;
-  ctx.beginPath();
-  ctx.moveTo(-w * 0.5, h * 0.42);
-  ctx.lineTo(-w * 0.42, -h * 0.25);
-  ctx.lineTo(-w * 0.16, h * 0.05);
-  ctx.lineTo(0, -h * 0.45);
-  ctx.lineTo(w * 0.16, h * 0.05);
-  ctx.lineTo(w * 0.42, -h * 0.25);
-  ctx.lineTo(w * 0.5, h * 0.42);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.restore();
-}
-
 function drawMedalRibbon(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -447,20 +422,11 @@ function drawRankMedallion(
           : 'rgba(84, 36, 10, 0.42)';
     ctx.stroke();
 
-    if (rank === 1) {
-      drawCrownIcon(ctx, cx, cy - radius * 0.18, radius * 0.74, '#5E3803');
-      ctx.fillStyle = '#5E3803';
-      ctx.font = `800 ${Math.round(radius * 0.62)}px ${numFont}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('1', cx, cy + radius * 0.34);
-    } else {
-      ctx.fillStyle = rank === 2 ? '#1F2937' : '#431C06';
-      ctx.font = `800 ${Math.round(radius * 0.96)}px ${numFont}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(String(rank), cx, cy + 2);
-    }
+    ctx.fillStyle = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
+    ctx.font = `800 ${Math.round(radius * 0.96)}px ${numFont}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(rank), cx, cy + 2);
   } else {
     ctx.beginPath();
     ctx.arc(cx, cy, radius * 0.9, 0, Math.PI * 2);

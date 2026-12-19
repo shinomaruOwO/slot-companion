@@ -50,6 +50,7 @@ import { SubPageHeader } from '../../components/SubPageHeader';
 import { BottomSheet } from '../../components/BottomSheet';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import { buildMachineInfoUrl, getMachineInfoOpenMode } from '../../db/uiPrefs';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 
 interface MachineCatalogSubPageProps {
@@ -356,6 +357,31 @@ export function MachineCatalogSubPage({
     []
   );
 
+  const catalogGroupOrder = CATALOG_GROUP_OPTIONS.map((opt) => opt.id);
+  const catalogSwipe = useHorizontalSwipe({
+    enabled: !detailEntry && !confirmPlan,
+    onSwipeLeft: () => {
+      const idx = catalogGroupOrder.indexOf(catalogGroup);
+      if (idx >= 0 && idx < catalogGroupOrder.length - 1) {
+        const next = catalogGroupOrder[idx + 1];
+        if (next) {
+          setCatalogGroup(next);
+          setCatalogCategory('all');
+        }
+      }
+    },
+    onSwipeRight: () => {
+      const idx = catalogGroupOrder.indexOf(catalogGroup);
+      if (idx > 0) {
+        const prev = catalogGroupOrder[idx - 1];
+        if (prev) {
+          setCatalogGroup(prev);
+          setCatalogCategory('all');
+        }
+      }
+    },
+  });
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SubPageHeader
@@ -640,9 +666,20 @@ export function MachineCatalogSubPage({
         </div>
       </div>
 
-      {/* 機種一覧 */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8">
-        <div className="mx-auto w-full max-w-[1040px]">
+      {/* 機種一覧（左右スワイプでカテゴリー切替） */}
+      <div
+        {...catalogSwipe.handlers}
+        className="flex-1 overflow-y-auto px-3 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8"
+      >
+        <div
+          style={{
+            transform: catalogSwipe.dragOffset
+              ? `translateX(${catalogSwipe.dragOffset}px)`
+              : undefined,
+            transition: catalogSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+          }}
+          className="mx-auto w-full max-w-[1040px]"
+        >
           {catalogLoading ? (
             <div className="flex items-center justify-center gap-2 px-4 py-12 text-[13px] text-pewter">
               <Loader2 className="h-4 w-4 animate-spin text-brass" />

@@ -5,6 +5,7 @@ import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { getMonthPrefix } from '../session/calculations';
 import {
@@ -48,6 +49,12 @@ import { AnalyticsChartBody, type ChartMode } from './AnalyticsChartBody';
 import { AnalyticsSheets, type PickerTarget } from './AnalyticsSheets';
 
 type BreakdownGroup = 'timeline' | 'entity' | 'insights' | 'group';
+const BREAKDOWN_GROUP_ORDER: readonly BreakdownGroup[] = [
+  'timeline',
+  'entity',
+  'insights',
+  'group',
+];
 type TimelineSubTab = 'period' | 'weekday';
 type EntitySubTab = 'machine' | 'hall';
 type InsightsSubTab = 'ranking' | 'trends';
@@ -114,6 +121,24 @@ export function AnalyticsScreen({
   const [shareOpen, setShareOpen] = useState(false);
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+
+  const breakdownSwipe = useHorizontalSwipe({
+    enabled: !pickerTarget && !drilldown && !searchOpen && !shareOpen && !selectedSessionId,
+    onSwipeLeft: () => {
+      const idx = BREAKDOWN_GROUP_ORDER.indexOf(breakdownGroup);
+      if (idx >= 0 && idx < BREAKDOWN_GROUP_ORDER.length - 1) {
+        const next = BREAKDOWN_GROUP_ORDER[idx + 1];
+        if (next) setBreakdownGroup(next);
+      }
+    },
+    onSwipeRight: () => {
+      const idx = BREAKDOWN_GROUP_ORDER.indexOf(breakdownGroup);
+      if (idx > 0) {
+        const prev = BREAKDOWN_GROUP_ORDER[idx - 1];
+        if (prev) setBreakdownGroup(prev);
+      }
+    },
+  });
   const selectedSession =
     useLiveQuery(
       () => (selectedSessionId ? db.sessions.get(selectedSessionId) : undefined),
@@ -546,8 +571,17 @@ export function AnalyticsScreen({
         }
       />
 
-      {/* 内訳分析セクション */}
-      <section className="mt-4 lg:mt-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-obsidian">
+      {/* 内訳分析セクション（左右スワイプで4大タブ切替） */}
+      <section
+        {...breakdownSwipe.handlers}
+        style={{
+          transform: breakdownSwipe.dragOffset
+            ? `translateX(${breakdownSwipe.dragOffset}px)`
+            : undefined,
+          transition: breakdownSwipe.isSwiping ? 'none' : 'transform 180ms ease-out',
+        }}
+        className="mt-4 lg:mt-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-obsidian"
+      >
         <div className="flex items-center justify-between px-4 pb-2 lg:bg-panel/60 lg:py-2.5">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ
