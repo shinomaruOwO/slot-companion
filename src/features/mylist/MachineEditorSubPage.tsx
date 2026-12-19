@@ -1,13 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
+  Lock,
+  Pencil,
   Plus,
+  Search,
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { CompactSelect, type CompactSelectGroup } from '../../components/CompactSelect';
+import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import { createId } from '../../db/database';
 import {
   createMachinePreset,
@@ -21,10 +28,22 @@ import type {
   MachinePreset,
 } from '../../db/types';
 import {
+  type CatalogMachineEntry,
+  fetchMachineCatalog,
+  getCachedMachineCatalog,
+  getCatalogCategoryGroup,
+  getCatalogCategoryLabel,
   MACHINE_COUNTER_TEMPLATES,
   normalizeMachineCategory,
+  resolveCatalogEntry,
   type CounterTemplateDef,
 } from '../../db/presetCatalog';
+import {
+  buildMachineInfoUrl,
+  getMachineInfoOpenMode,
+  getMachineInfoSite,
+} from '../../db/uiPrefs';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   COUNTER_ICON_LIST,
   CounterIconBadge,
@@ -33,7 +52,36 @@ import {
   inferCounterRarity,
 } from '../counter/CounterIcons';
 import { SubPageHeader } from '../../components/SubPageHeader';
-import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
+
+const CATEGORY_SELECT_GROUPS: CompactSelectGroup[] = [
+  {
+    key: 'smart',
+    label: 'スマスロ',
+    options: [
+      { value: 'smart-at', label: 'スマスロ AT' },
+      { value: 'smart-bt', label: 'スマスロ BT' },
+      { value: 'smart-a-art', label: 'スマスロ A+ART・介入' },
+    ],
+  },
+  {
+    key: 'medal',
+    label: 'メダル機',
+    options: [
+      { value: 'juggler', label: 'ジャグラー' },
+      { value: 'medal-normal', label: 'メダル Aタイプ・介入' },
+      { value: 'medal-at', label: 'メダルAT' },
+    ],
+  },
+  {
+    key: 'pachinko',
+    label: 'パチンコ',
+    options: [
+      { value: 'pachinko-middle', label: 'ミドル・LT' },
+      { value: 'pachinko-light', label: 'ライトミドル' },
+      { value: 'pachinko-ama', label: '甘デジ・遊パチ' },
+    ],
+  },
+];
 
 export interface MachineEditorDraft {
   editingMachine: MachinePreset | null;
@@ -61,6 +109,10 @@ export function MachineEditorSubPage({
   onNotify,
 }: MachineEditorSubPageProps) {
   const editingMachine = draft.editingMachine;
+  const isExistingMachine = editingMachine !== null;
+  const [activeTab, setActiveTab] = useState<'detail' | 'edit'>(() =>
+    isExistingMachine && !draft.initialExpandedDefId ? 'detail' : 'edit'
+  );
   const [machineName, setMachineName] = useState(draft.name);
   const [machineCategory, setMachineCategory] = useState<MachineCategory | ''>(
     draft.category ? normalizeMachineCategory(draft.category) : ''
@@ -79,6 +131,42 @@ export function MachineEditorSubPage({
     () => new Set(draft.counterDefs.filter((d) => Boolean(d.rarity)).map((d) => d.id))
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const [catalogEntry, setCatalogEntry] = useState<CatalogMachineEntry | undefined>(() =>
+    resolveCatalogEntry(draft.name, draft.catalogId ?? editingMachine?.catalogId)
+  );
+
+  useEffect(() => {
+    const targetCatalogId = draft.catalogId ?? editingMachine?.catalogId;
+    const cached = getCachedMachineCatalog();
+    if (cached) {
+      setCatalogEntry(resolveCatalogEntry(machineName, targetCatalogId));
+      return;
+    }
+    let cancelled = false;
+    void fetchMachineCatalog()
+      .then(() => {
+        if (!cancelled) {
+          setCatalogEntry(resolveCatalogEntry(machineName, targetCatalogId));
+        }
+      })
+      .catch(() => {
+        // カタログ読込失敗時は保存済みデータのみ表示
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [machineName, draft.catalogId, editingMachine?.catalogId]);
+
+  const swipe = useHorizontalSwipe({
+    enabled: isExistingMachine,
+    onSwipeLeft: () => {
+      if (activeTab === 'detail') setActiveTab('edit');
+    },
+    onSwipeRight: () => {
+      if (activeTab === 'edit') setActiveTab('detail');
+    },
+  });
 
   const handleApplyCounterTemplate = (tpl: CounterTemplateDef) => {
     const added = tpl.createDefs(createId);
@@ -184,14 +272,15 @@ export function MachineEditorSubPage({
       }));
 
       if (editingMachine) {
+        // お気に入り既存機種では機種名・カテゴリーを固定し、カウンター項目とメモのみ更新
         await updateMachinePreset(editingMachine.id, {
-          name: trimmed,
-          category: machineCategory || null,
+          name: editingMachine.name,
+          category: editingMachine.category ?? null,
           memo: machineMemo,
           counterDefs: cleanedDefs,
           catalogCustomized: true,
         });
-        onNotify('機種を更新しました');
+        onNotify('カウンター・メモを保存しました');
       } else {
         await createMachinePreset({
           catalogId: draft.catalogId,
@@ -217,96 +306,318 @@ export function MachineEditorSubPage({
     onSaved();
   };
 
+  const preferredSite = getMachineInfoSite();
+  const openMode = getMachineInfoOpenMode();
+  const linkTargetProps =
+    openMode === 'chrome' ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
+  const chonboHref = buildMachineInfoUrl(
+    machineName,
+    'chonborista',
+    catalogEntry?.infoUrls,
+    openMode
+  );
+  const dmmHref = buildMachineInfoUrl(machineName, 'dmm', catalogEntry?.infoUrls, openMode);
+  const googleHref = buildMachineInfoUrl(machineName, 'google', catalogEntry?.infoUrls, openMode);
+  const isPachinko =
+    (machineCategory ? getCatalogCategoryGroup(machineCategory) : null) === 'pachinko';
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SubPageHeader
-        title={editingMachine ? '機種を編集' : '機種を追加'}
-        subtitle="判別・小役項目や解析メモはいつでも変更できます"
+        title={isExistingMachine ? editingMachine.name : '機種を追加'}
+        subtitle={
+          isExistingMachine
+            ? '左右スワイプで台詳細・解析とカウンター・メモ編集を切替'
+            : '判別・小役項目や解析メモはいつでも変更できます'
+        }
         onBack={onBack}
         maxWidthClass="max-w-[860px]"
         rightSlot={
-          <div className="flex items-center gap-1.5">
-            <MachineInfoLinkButton machineName={machineName} variant="compact" />
-            <button
-              type="button"
-              onClick={() => void handleSave()}
-              className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-            >
-              保存
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void handleSave()}
+            className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-50"
+          >
+            {saving ? '保存中…' : '保存'}
+          </button>
         }
       />
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
-        <div className="mx-auto w-full max-w-[860px] space-y-5">
-          <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
-            <div>
-              <label htmlFor="machine-name" className="block text-[13px] font-medium text-pewter">
-                機種名
-              </label>
-              <input
-                id="machine-name"
-                type="text"
-                value={machineName}
-                onChange={(e) => setMachineName(e.target.value)}
-                placeholder="例：スマスロモンキーターンV"
-                className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+      {/* 既存機種のみ：台詳細・解析 / カウンター・メモ編集 の2タブ */}
+      {isExistingMachine && (
+        <div className="shrink-0 border-b border-hairline bg-obsidian lg:bg-panel">
+          <div className="mx-auto grid w-full max-w-[860px] grid-cols-2 px-4 lg:px-6">
+            <button
+              type="button"
+              onClick={() => setActiveTab('detail')}
+              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+                activeTab === 'detail'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>台詳細・解析</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('edit')}
+              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+                activeTab === 'edit'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>カウンター・メモ編集</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        {...swipe.handlers}
+        style={
+          swipe.dragOffset !== 0
+            ? { transform: `translateX(${swipe.dragOffset}px)`, transition: 'none' }
+            : { transition: 'transform 180ms ease-out' }
+        }
+        className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8"
+      >
+        {isExistingMachine && activeTab === 'detail' ? (
+          <div className="mx-auto w-full max-w-[860px] space-y-4">
+            {/* 外部解析サイトボタン（押しやすい大型2ボタン＋Google検索） */}
+            <section className="space-y-2.5 rounded-[10px] border border-hairline bg-panel p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
+                  <BookOpen className="h-4 w-4 text-brass" />
+                  <span>解析サイトを開く</span>
+                </div>
+                <span className="text-[11px] text-pewter">
+                  {openMode === 'chrome' ? 'Chromeで直接起動' : '別タブで開く'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={chonboHref}
+                  {...linkTargetProps}
+                  className={`flex h-12 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13.5px] font-bold transition-colors ${
+                    preferredSite === 'chonborista'
+                      ? 'border-brass bg-brass text-on-brass active:bg-brass-pressed'
+                      : 'border-brass/45 bg-brass/12 text-brass active:bg-brass/20'
+                  }`}
+                >
+                  <span>ちょんぼりすた</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                </a>
+                <a
+                  href={dmmHref}
+                  {...linkTargetProps}
+                  className={`flex h-12 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13.5px] font-bold transition-colors ${
+                    preferredSite === 'dmm'
+                      ? 'border-brass bg-brass text-on-brass active:bg-brass-pressed'
+                      : 'border-hairline bg-obsidian text-chalk active:bg-panel-raised'
+                  }`}
+                >
+                  <span>DMMぱちタウン</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                </a>
+              </div>
+
+              <a
+                href={googleHref}
+                {...linkTargetProps}
+                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter active:text-chalk"
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>Googleで「{machineName}」の解析を検索</span>
+                <ExternalLink className="h-3 w-3 opacity-70" />
+              </a>
+            </section>
+
+            {/* 簡易スペック（コイン単価・初当り・機械割/ボーダー・天井・主な小役確率） */}
+            {catalogEntry?.quickSpec && (
+              <MachineQuickSpecCard
+                quickSpec={catalogEntry.quickSpec}
+                isPachinko={isPachinko}
               />
-            </div>
+            )}
 
-            <div>
-              <label
-                htmlFor="machine-category"
-                className="block text-[12px] font-medium text-pewter"
-              >
-                カテゴリー（任意）
-              </label>
-              <select
-                id="machine-category"
-                value={machineCategory}
-                onChange={(e) => setMachineCategory(e.target.value as MachineCategory | '')}
-                className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk focus:border-brass focus:outline-none"
-              >
-                <option value="">未分類</option>
-                <optgroup label="スマスロ">
-                  <option value="smart-at">スマスロ AT</option>
-                  <option value="smart-bt">スマスロ BT</option>
-                  <option value="smart-a-art">スマスロ A+ART・介入</option>
-                </optgroup>
-                <optgroup label="メダル機">
-                  <option value="juggler">ジャグラー</option>
-                  <option value="medal-normal">メダル Aタイプ・介入</option>
-                  <option value="medal-at">メダルAT</option>
-                </optgroup>
-                <optgroup label="パチンコ">
-                  <option value="pachinko-middle">ミドル・LT</option>
-                  <option value="pachinko-light">ライトミドル</option>
-                  <option value="pachinko-ama">甘デジ・遊パチ</option>
-                </optgroup>
-              </select>
-            </div>
-
-            <div>
-              <div className="text-[11px] font-medium text-pewter">
-                定番テンプレートから判別項目を挿入（1タップ）
+            {/* 自分の解析・カスタムメモ（横にスライドして編集できるプラスアルファ情報） */}
+            <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-semibold text-chalk">
+                  カスタムメモ・解析メモ
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('edit')}
+                  className="inline-flex items-center gap-1 rounded-[6px] border border-brass/45 bg-brass/10 px-2.5 py-1 text-[11px] font-semibold text-brass active:bg-brass/20"
+                >
+                  <Pencil className="h-3 w-3" />
+                  <span>{machineMemo.trim() ? 'メモを編集' : 'メモを追記'}</span>
+                </button>
               </div>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    onClick={() => handleApplyCounterTemplate(tpl)}
-                    title={tpl.description}
-                    className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
+              {machineMemo.trim() ? (
+                <p className="whitespace-pre-wrap rounded-[8px] border border-hairline bg-obsidian p-3 text-[12.5px] leading-relaxed text-chalk/90">
+                  {machineMemo.trim()}
+                </p>
+              ) : (
+                <p className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-[12px] text-pewter">
+                  まだメモはありません。「メモを追記」または左スワイプで自分用の狙い目・判別メモを追加できます。
+                </p>
+              )}
+            </section>
+
+            {/* 小役・判別カウンター項目一覧 */}
+            <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[12.5px] font-semibold text-chalk">
+                    設定判別カウンター項目
+                  </span>
+                  <span className="font-num text-[11px] font-semibold text-brass">
+                    {counterDefs.length}件
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('edit')}
+                  className="inline-flex items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 py-1 text-[11px] font-semibold text-chalk active:bg-panel-raised"
+                >
+                  <Pencil className="h-3 w-3 text-pewter" />
+                  <span>項目を編集</span>
+                </button>
+              </div>
+              {counterDefs.length === 0 ? (
+                <p className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-[12px] text-pewter">
+                  登録済みのカウンター項目はありません。「項目を編集」から追加できます。
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {counterDefs.map((d) => (
+                    <div
+                      key={d.id}
+                      className="rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5"
+                    >
+                      <div className="flex items-center gap-2">
+                        <CounterIconBadge icon={d.icon ?? inferCounterIcon(d.label)} size="sm" />
+                        <span className="text-[13px] font-semibold text-chalk">{d.label}</span>
+                        <span className="ml-auto shrink-0 rounded-[4px] border border-hairline bg-panel px-1.5 py-0.5 text-[10px] text-pewter">
+                          {d.kind === 'rate'
+                            ? `${d.denomLabel ?? '対象'} → ${d.numerLabel ?? '成功'}`
+                            : '回数カウント'}
+                        </span>
+                      </div>
+                      {d.referenceText.trim() && (
+                        <p className="mt-1.5 whitespace-pre-wrap text-[11.5px] leading-relaxed text-pewter">
+                          {d.referenceText}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        ) : (
+          <div className="mx-auto w-full max-w-[860px] space-y-5">
+            {isExistingMachine ? (
+              <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-[11px] text-pewter">
+                      <Lock className="h-3 w-3" />
+                      <span>機種名・カテゴリーは変更できません</span>
+                    </div>
+                    <div className="mt-1 truncate text-[15px] font-bold text-chalk">
+                      {editingMachine.name}
+                    </div>
+                  </div>
+                  {editingMachine.category && (
+                    <span className="shrink-0 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[11px] font-medium text-pewter">
+                      {getCatalogCategoryLabel(editingMachine.category)}
+                    </span>
+                  )}
+                </div>
+
+                <div className="border-t border-hairline/70 pt-3">
+                  <div className="text-[11px] font-medium text-pewter">
+                    定番テンプレートから判別項目を挿入（1タップ）
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => handleApplyCounterTemplate(tpl)}
+                        title={tpl.description}
+                        className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
+                      >
+                        <Plus className="h-3 w-3 text-brass" />
+                        <span>{tpl.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+                <div>
+                  <label htmlFor="machine-name" className="block text-[13px] font-medium text-pewter">
+                    機種名
+                  </label>
+                  <input
+                    id="machine-name"
+                    type="text"
+                    value={machineName}
+                    onChange={(e) => setMachineName(e.target.value)}
+                    placeholder="例：スマスロモンキーターンV"
+                    className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="machine-category"
+                    className="block text-[12px] font-medium text-pewter"
                   >
-                    <Plus className="h-3 w-3 text-brass" />
-                    <span>{tpl.label}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </section>
+                    カテゴリー（任意）
+                  </label>
+                  <CompactSelect
+                    id="machine-category"
+                    value={machineCategory}
+                    onChange={(val) => setMachineCategory(val as MachineCategory | '')}
+                    placeholder="未分類"
+                    groups={CATEGORY_SELECT_GROUPS}
+                    className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
+                    textClassName="text-[13px] font-medium"
+                  />
+                </div>
+
+                <div>
+                  <div className="text-[11px] font-medium text-pewter">
+                    定番テンプレートから判別項目を挿入（1タップ）
+                  </div>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
+                      <button
+                        key={tpl.id}
+                        type="button"
+                        onClick={() => handleApplyCounterTemplate(tpl)}
+                        title={tpl.description}
+                        className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
+                      >
+                        <Plus className="h-3 w-3 text-brass" />
+                        <span>{tpl.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
 
           {/* 判別・小役カウンター定義 */}
           <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
@@ -611,15 +922,20 @@ export function MachineEditorSubPage({
           </section>
 
           <section className="rounded-[10px] border border-hairline bg-panel p-4">
-            <label htmlFor="machine-memo" className="block text-[13px] font-medium text-pewter">
-              機種メモ（任意）
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label htmlFor="machine-memo" className="block text-[13px] font-medium text-pewter">
+                カスタムメモ・解析メモ（任意）
+              </label>
+              {isExistingMachine && (
+                <span className="text-[10.5px] text-pewter">「台詳細・解析」タブにも表示</span>
+              )}
+            </div>
             <textarea
               id="machine-memo"
-              rows={3}
+              rows={4}
               value={machineMemo}
               onChange={(e) => setMachineMemo(e.target.value)}
-              placeholder="例：天井G数、リセット恩恵、設定判別で見るポイントなど"
+              placeholder="例：天井G数、リセット恩恵、自分の狙い目・設定判別ポイントなど"
               className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
           </section>
@@ -653,7 +969,8 @@ export function MachineEditorSubPage({
               {editingMachine ? '変更を保存' : '機種を保存'}
             </button>
           </div>
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

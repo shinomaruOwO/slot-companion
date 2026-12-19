@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   BookOpen,
+  ChevronRight,
   Loader2,
   Pencil,
   Plus,
@@ -755,7 +756,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                               )}
                             </div>
                           </div>
-                          {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
+                          {!reorderMode && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
                         </button>
                         {reorderMode && (
                           <div className="flex shrink-0 items-center gap-1 pr-3">
