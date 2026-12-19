@@ -58,42 +58,13 @@
   --tag-over3-accent: #3B82F6;
 }
 
-/* 更新版（洗練）デザイン：ダーク */
+/* 更新版（試作）デザイン：元の色合いを維持しつつ枠線の馴染みのみ微調整 */
 :root[data-design='refined'] {
-  --color-obsidian: #131518;
-  --color-panel: #1C1F24;
-  --color-panel-raised: #242830;
-  --color-hairline: rgba(255, 255, 255, 0.075);
-  --color-control-border: rgba(255, 255, 255, 0.16);
-  --color-chalk: #EDF0F5;
-  --color-pewter: #939CA9;
-  --color-brass: #DCA84E;
-  --color-brass-pressed: #C4913A;
-  --color-on-brass: #131518;
-  --color-jade: #3EC282;
-  --color-crimson: #EE7070;
-  --tactile-key-shadow: #090A0D;
-  --tactile-key-highlight: rgba(255, 255, 255, 0.09);
-  --tactile-brass-shadow: #8A6320;
+  --color-hairline: rgba(255, 255, 255, 0.08);
 }
 
-/* 更新版（洗練）デザイン：ライト */
 :root[data-design='refined'][data-theme='light'] {
-  --color-obsidian: #F3F5F8;
-  --color-panel: #FFFFFF;
-  --color-panel-raised: #EBEEF3;
-  --color-hairline: rgba(21, 25, 33, 0.09);
-  --color-control-border: rgba(21, 25, 33, 0.2);
-  --color-chalk: #151921;
-  --color-pewter: #555E6D;
-  --color-brass: #966010;
-  --color-brass-pressed: #7C4F0C;
-  --color-on-brass: #FFFFFF;
-  --color-jade: #1962C6;
-  --color-crimson: #C52832;
-  --tactile-key-shadow: #C7D0DC;
-  --tactile-key-highlight: rgba(255, 255, 255, 0.9);
-  --tactile-brass-shadow: #6B4308;
+  --color-hairline: rgba(21, 25, 33, 0.1);
 }
 
 @layer base {

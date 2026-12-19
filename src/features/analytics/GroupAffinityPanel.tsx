@@ -1,6 +1,7 @@
 import { Users } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import type { GroupAffinitySummary } from './analytics';
 
@@ -9,6 +10,7 @@ interface GroupAffinityPanelProps {
 }
 
 export function GroupAffinityPanel({ affinity }: GroupAffinityPanelProps) {
+  const isRefined = useDesignPref() === 'refined';
   if (affinity.groupDaysCount === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center">
@@ -88,38 +90,63 @@ export function GroupAffinityPanel({ affinity }: GroupAffinityPanelProps) {
           </div>
         ) : (
           <div className="divide-y divide-hairline">
-            {affinity.members.map((m) => (
-              <div key={m.key} className="px-3.5 py-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      {m.isPreset && <FavoriteStar aria-label="登録済みメンバー" size="sm" />}
-                      <span className="truncate text-[14px] font-semibold text-chalk">
-                        {m.name}
-                      </span>
-                      <span className="shrink-0 font-num text-[11px] text-pewter">
-                        {m.days}回（{m.wins}勝{m.losses}敗 / {m.winRate}%）
-                      </span>
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-num text-[11px] text-pewter">
-                      <span>
-                        平均取り分 {formatYen(m.avgFinalProfit, { showSign: true })}
-                      </span>
-                      <span>
-                        相手平均 {formatYen(m.avgMemberOwnProfit, { showSign: true })}
-                      </span>
-                      <span>
-                        精算差額 {formatYen(m.totalTransfer, { showSign: true })}
-                      </span>
+            {(() => {
+              const maxMemberAbs = Math.max(
+                1,
+                ...affinity.members.map((m) => Math.abs(m.totalFinalProfit))
+              );
+              return affinity.members.map((m) => {
+                const barPct = Math.min(
+                  100,
+                  Math.max(4, (Math.abs(m.totalFinalProfit) / maxMemberAbs) * 100)
+                );
+                const barBg =
+                  m.totalFinalProfit > 0
+                    ? 'bg-jade/12'
+                    : m.totalFinalProfit < 0
+                      ? 'bg-crimson/12'
+                      : 'bg-pewter/8';
+                return (
+                  <div key={m.key} className="relative overflow-hidden px-3.5 py-3">
+                    {isRefined && m.totalFinalProfit !== 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${barBg}`}
+                        style={{ width: `${barPct}%` }}
+                      />
+                    )}
+                    <div className="relative flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          {m.isPreset && <FavoriteStar aria-label="登録済みメンバー" size="sm" />}
+                          <span className="truncate text-[14px] font-semibold text-chalk">
+                            {m.name}
+                          </span>
+                          <span className="shrink-0 font-num text-[11px] text-pewter">
+                            {m.days}回（{m.wins}勝{m.losses}敗 / {m.winRate}%）
+                          </span>
+                        </div>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 font-num text-[11px] text-pewter">
+                          <span>
+                            平均取り分 {formatYen(m.avgFinalProfit, { showSign: true })}
+                          </span>
+                          <span>
+                            相手平均 {formatYen(m.avgMemberOwnProfit, { showSign: true })}
+                          </span>
+                          <span>
+                            精算差額 {formatYen(m.totalTransfer, { showSign: true })}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-[10px] text-pewter">自分の取り分計</div>
+                        <AmountText amount={m.totalFinalProfit} className="text-[16px] font-bold" />
+                      </div>
                     </div>
                   </div>
-                  <div className="shrink-0 text-right">
-                    <div className="text-[10px] text-pewter">自分の取り分計</div>
-                    <AmountText amount={m.totalFinalProfit} className="text-[16px] font-bold" />
-                  </div>
-                </div>
-              </div>
-            ))}
+                );
+              });
+            })()}
           </div>
         )}
       </div>

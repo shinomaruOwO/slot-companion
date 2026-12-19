@@ -20,6 +20,21 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v2.4.1',
+    date: '2026.12.19',
+    title: '試作デザインの色合いを現行に統一・データ分析系すべてに背景透過バーを反映',
+    items: [
+      {
+        category: 'improve',
+        text: '設定タブのデザイン切替表記を「試作」に変更し、全体の配色を現行デザインと同じ色合いに戻しました',
+      },
+      {
+        category: 'improve',
+        text: '試作デザイン時、データ分析の日別・月別・機種別・店舗別・曜日別・ランキング・投資額帯別・ノリ打ち相性のすべてに背景透過データバーを反映しました',
+      },
+    ],
+  },
+  {
     version: 'v2.4.0',
     date: '2026.12.19',
     title: '設定画面から切り替えられる「更新版（洗練）」UIデザインを追加',

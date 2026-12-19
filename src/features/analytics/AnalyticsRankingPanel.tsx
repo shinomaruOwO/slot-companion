@@ -3,6 +3,7 @@ import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { SettingBadges } from '../../components/SettingTagSelector';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import type {
   BreakdownItem,
@@ -70,6 +71,7 @@ export function AnalyticsRankingPanel({
   onSelectDate,
   onSelectBreakdown,
 }: AnalyticsRankingPanelProps) {
+  const isRefined = useDesignPref() === 'refined';
   const [direction, setDirection] = useState<RankingDirection>('win');
   const [unit, setUnit] = useState<RankingUnit>('session');
   const [showAll, setShowAll] = useState(false);
@@ -104,6 +106,7 @@ export function AnalyticsRankingPanel({
 
   const renderRankingBody = (dir: RankingDirection) => {
     const barColor = dir === 'win' ? 'bg-jade' : 'bg-crimson';
+    const inlineBarBg = dir === 'win' ? 'bg-jade/12' : 'bg-crimson/12';
 
     if (unit === 'session') {
       const fullList = dir === 'win' ? sessionRankings.wins : sessionRankings.losses;
@@ -125,11 +128,18 @@ export function AnalyticsRankingPanel({
             {visible.map((entry) => {
               const pct = Math.min(100, Math.max(4, (Math.abs(entry.profit) / maxAbs) * 100));
               return (
-                <li key={entry.session.id}>
+                <li key={entry.session.id} className="relative overflow-hidden">
+                  {isRefined && (
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => onSelectSession(entry.session)}
-                    className="w-full px-3.5 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-4"
+                    className="relative w-full px-3.5 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-4"
                   >
                     <div className="flex items-start gap-2.5">
                       <RankBadge rank={entry.rank} direction={dir} />
@@ -163,12 +173,14 @@ export function AnalyticsRankingPanel({
                       </div>
                     </div>
 
-                    <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
-                      <div
-                        className={`h-full rounded-full ${barColor}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
+                    {!isRefined && (
+                      <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
+                        <div
+                          className={`h-full rounded-full ${barColor}`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    )}
                   </button>
                 </li>
               );
@@ -243,27 +255,36 @@ export function AnalyticsRankingPanel({
                     </div>
                   </div>
 
-                  <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
-                    <div
-                      className={`h-full rounded-full ${barColor}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                  {!isRefined && (
+                    <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
+                      <div
+                        className={`h-full rounded-full ${barColor}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  )}
                 </>
               );
 
               return (
-                <li key={entry.dateKey}>
+                <li key={entry.dateKey} className="relative overflow-hidden">
+                  {isRefined && (
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  )}
                   {onSelectDate ? (
                     <button
                       type="button"
                       onClick={() => onSelectDate(entry.dateKey)}
-                      className="w-full px-3.5 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-4"
+                      className="relative w-full px-3.5 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-4"
                     >
                       {inner}
                     </button>
                   ) : (
-                    <div className="px-3.5 py-2.5 lg:px-4">{inner}</div>
+                    <div className="relative px-3.5 py-2.5 lg:px-4">{inner}</div>
                   )}
                 </li>
               );
@@ -308,11 +329,18 @@ export function AnalyticsRankingPanel({
           {visible.map(({ rank, item }) => {
             const pct = Math.min(100, Math.max(4, (Math.abs(item.profit) / maxAbs) * 100));
             return (
-              <li key={item.key}>
+              <li key={item.key} className="relative overflow-hidden">
+                {isRefined && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => onSelectBreakdown(unit, item)}
-                  className="w-full px-3.5 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-4"
+                  className="relative w-full px-3.5 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-4"
                 >
                   <div className="flex items-start gap-2.5">
                     <RankBadge rank={rank} direction={dir} />
@@ -334,12 +362,14 @@ export function AnalyticsRankingPanel({
                     </div>
                   </div>
 
-                  <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
-                    <div
-                      className={`h-full rounded-full ${barColor}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
+                  {!isRefined && (
+                    <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
+                      <div
+                        className={`h-full rounded-full ${barColor}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  )}
                 </button>
               </li>
             );

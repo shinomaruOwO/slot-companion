@@ -1,5 +1,6 @@
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import type {
   BestWorstRecords,
@@ -27,6 +28,7 @@ export function AnalyticsTrendsPanel({
   onSelectDate,
   onSelectSession,
 }: AnalyticsTrendsPanelProps) {
+  const isRefined = useDesignPref() === 'refined';
   if (sessionCount === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
@@ -36,6 +38,7 @@ export function AnalyticsTrendsPanel({
   }
 
   const maxBucketCount = Math.max(1, ...profitDist.map((b) => b.count));
+  const maxBandAbs = Math.max(1, ...investmentBands.map((b) => Math.abs(b.totalProfit)));
 
   return (
     <div className="space-y-4 border-b border-hairline bg-obsidian px-4 py-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0 lg:border-b-0 lg:p-5">
@@ -249,41 +252,60 @@ export function AnalyticsTrendsPanel({
           </p>
         </div>
         <div className="divide-y divide-hairline">
-          {investmentBands.map((band) => (
-            <div
-              key={band.key}
-              className={`flex items-center justify-between gap-2 px-3 py-2.5 ${
-                band.count === 0 ? 'opacity-45' : ''
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="font-num text-[13px] font-semibold text-chalk">
-                    {band.label}
-                  </span>
-                  <span className="font-num text-[11px] text-pewter">
-                    {band.count > 0
-                      ? `${band.count}台（勝率${band.winRate}%）`
-                      : '稼働なし'}
-                  </span>
-                </div>
-                {band.count > 0 && (
-                  <div className="mt-0.5 font-num text-[11px] text-pewter">
-                    {band.wins}勝{band.losses}敗
-                    {band.draws > 0 ? `${band.draws}分` : ''} / 平均{' '}
-                    {formatYen(band.avgProfit, { showSign: true })}
+          {investmentBands.map((band) => {
+            const bandBarPct =
+              band.count > 0
+                ? Math.min(100, Math.max(4, (Math.abs(band.totalProfit) / maxBandAbs) * 100))
+                : 0;
+            const bandBarBg =
+              band.totalProfit > 0
+                ? 'bg-jade/12'
+                : band.totalProfit < 0
+                  ? 'bg-crimson/12'
+                  : 'bg-pewter/8';
+            return (
+              <div
+                key={band.key}
+                className={`relative flex items-center justify-between gap-2 overflow-hidden px-3 py-2.5 ${
+                  band.count === 0 ? 'opacity-45' : ''
+                }`}
+              >
+                {isRefined && band.count > 0 && band.totalProfit !== 0 && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${bandBarBg}`}
+                    style={{ width: `${bandBarPct}%` }}
+                  />
+                )}
+                <div className="relative min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="font-num text-[13px] font-semibold text-chalk">
+                      {band.label}
+                    </span>
+                    <span className="font-num text-[11px] text-pewter">
+                      {band.count > 0
+                        ? `${band.count}台（勝率${band.winRate}%）`
+                        : '稼働なし'}
+                    </span>
                   </div>
-                )}
+                  {band.count > 0 && (
+                    <div className="mt-0.5 font-num text-[11px] text-pewter">
+                      {band.wins}勝{band.losses}敗
+                      {band.draws > 0 ? `${band.draws}分` : ''} / 平均{' '}
+                      {formatYen(band.avgProfit, { showSign: true })}
+                    </div>
+                  )}
+                </div>
+                <div className="relative shrink-0 text-right">
+                  {band.count > 0 ? (
+                    <AmountText amount={band.totalProfit} className="text-[15px] font-bold" />
+                  ) : (
+                    <span className="font-num text-[13px] text-pewter">—</span>
+                  )}
+                </div>
               </div>
-              <div className="shrink-0 text-right">
-                {band.count > 0 ? (
-                  <AmountText amount={band.totalProfit} className="text-[15px] font-bold" />
-                ) : (
-                  <span className="font-num text-[13px] text-pewter">—</span>
-                )}
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

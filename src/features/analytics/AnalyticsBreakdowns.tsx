@@ -13,6 +13,12 @@ import {
   type ProfitBasis,
 } from './analytics';
 
+function getInlineBarBg(profit: number): string {
+  if (profit > 0) return 'bg-jade/12';
+  if (profit < 0) return 'bg-crimson/12';
+  return 'bg-pewter/8';
+}
+
 export function SessionCompactList({
   sessions,
   basis = 'personal',
@@ -22,6 +28,7 @@ export function SessionCompactList({
   basis?: ProfitBasis;
   onSelect: (session: SessionRecord) => void;
 }) {
+  const isRefined = useDesignPref() === 'refined';
   if (sessions.length === 0) {
     return (
       <div className="rounded-[8px] border border-hairline bg-obsidian px-4 py-8 text-center text-[13px] text-pewter">
@@ -29,16 +36,28 @@ export function SessionCompactList({
       </div>
     );
   }
+  const maxAbs = Math.max(
+    1,
+    ...sessions.map((s) => Math.abs(basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit))
+  );
   return (
     <ul className="divide-y divide-hairline overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
       {sessions.map((s) => {
         const displayProfit = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+        const barPct = Math.min(100, Math.max(4, (Math.abs(displayProfit) / maxAbs) * 100));
         return (
-          <li key={s.id}>
+          <li key={s.id} className="relative overflow-hidden">
+            {isRefined && displayProfit !== 0 && (
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(displayProfit)}`}
+                style={{ width: `${barPct}%` }}
+              />
+            )}
             <button
               type="button"
               onClick={() => onSelect(s)}
-              className="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left active:bg-panel"
+              className="relative flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left active:bg-panel"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -75,6 +94,7 @@ export function DailyTable({
   buckets: DailyBucket[];
   onSelectDate?: (dateKey: string) => void;
 }) {
+  const isRefined = useDesignPref() === 'refined';
   if (buckets.length === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
@@ -82,6 +102,8 @@ export function DailyTable({
       </div>
     );
   }
+
+  const maxAbs = Math.max(1, ...buckets.map((b) => Math.abs(b.profit)));
 
   return (
     <div className="border-b border-hairline bg-obsidian lg:border-b-0">
@@ -145,19 +167,28 @@ export function DailyTable({
             </div>
           );
 
+          const barPct = Math.min(100, Math.max(4, (Math.abs(b.profit) / maxAbs) * 100));
+
           return (
-            <li key={b.dateKey}>
+            <li key={b.dateKey} className="relative overflow-hidden">
+              {isRefined && b.profit !== 0 && (
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(b.profit)}`}
+                  style={{ width: `${barPct}%` }}
+                />
+              )}
               {onSelectDate ? (
                 <button
                   type="button"
                   onClick={() => onSelectDate(b.dateKey)}
-                  className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
+                  className="relative block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
                 >
                   {mobileInner}
                   {desktopInner}
                 </button>
               ) : (
-                <div className="px-4 py-2.5 lg:px-5 lg:py-3">
+                <div className="relative px-4 py-2.5 lg:px-5 lg:py-3">
                   {mobileInner}
                   {desktopInner}
                 </div>
@@ -177,6 +208,7 @@ export function MonthlyTable({
   buckets: MonthlyBucket[];
   onSelectMonth: (monthKey: string) => void;
 }) {
+  const isRefined = useDesignPref() === 'refined';
   const hasAny = buckets.some((b) => b.count > 0);
   if (!hasAny) {
     return (
@@ -185,6 +217,8 @@ export function MonthlyTable({
       </div>
     );
   }
+
+  const maxAbs = Math.max(1, ...buckets.map((b) => Math.abs(b.profit)));
 
   return (
     <div className="border-b border-hairline bg-obsidian lg:border-b-0">
@@ -198,12 +232,21 @@ export function MonthlyTable({
         <span />
       </div>
       <ul className="divide-y divide-hairline">
-        {buckets.map((b) => (
-          <li key={b.monthKey} className={b.count === 0 ? 'opacity-45' : ''}>
+        {buckets.map((b) => {
+          const barPct = b.count > 0 ? Math.min(100, Math.max(4, (Math.abs(b.profit) / maxAbs) * 100)) : 0;
+          return (
+          <li key={b.monthKey} className={`relative overflow-hidden ${b.count === 0 ? 'opacity-45' : ''}`}>
+            {isRefined && b.count > 0 && b.profit !== 0 && (
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(b.profit)}`}
+                style={{ width: `${barPct}%` }}
+              />
+            )}
             <button
               type="button"
               onClick={() => onSelectMonth(b.monthKey)}
-              className="block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
+              className="relative block w-full px-4 py-2.5 text-left transition-colors hover:bg-panel/70 active:bg-panel lg:px-5 lg:py-3"
             >
               {/* モバイル表示 */}
               <div className="flex w-full items-center justify-between gap-3 lg:hidden">
@@ -255,7 +298,8 @@ export function MonthlyTable({
               </div>
             </button>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </div>
   );
@@ -305,12 +349,7 @@ export function BreakdownList({
           const barPct = item.count > 0 ? Math.min(100, (Math.abs(item.profit) / maxAbs) * 100) : 0;
           const barColor =
             item.profit > 0 ? 'bg-jade' : item.profit < 0 ? 'bg-crimson' : 'bg-pewter/50';
-          const inlineBarBg =
-            item.profit > 0
-              ? 'bg-jade/10'
-              : item.profit < 0
-                ? 'bg-crimson/10'
-                : 'bg-pewter/8';
+          const inlineBarBg = getInlineBarBg(item.profit);
           const isFavorite = favoriteKeys ? favoriteKeys.has(item.key) : false;
 
           const mobileInner = (
@@ -394,10 +433,10 @@ export function BreakdownList({
               key={item.key}
               className={`relative overflow-hidden ${item.count === 0 ? 'opacity-45' : ''}`}
             >
-              {isRefined && item.count > 0 && (
+              {isRefined && item.count > 0 && item.profit !== 0 && (
                 <span
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] lg:hidden ${inlineBarBg}`}
+                  className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
                   style={{ width: `${Math.max(4, barPct)}%` }}
                 />
               )}

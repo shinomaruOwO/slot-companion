@@ -83,21 +83,17 @@ export function getDesignPref(): DesignPref {
   }
 }
 
-function updateThemeColorMeta(resolvedTheme: 'dark' | 'light', design: DesignPref): void {
+function updateThemeColorMeta(resolvedTheme: 'dark' | 'light'): void {
   if (typeof document === 'undefined') return;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  if (design === 'refined') {
-    meta.setAttribute('content', resolvedTheme === 'light' ? '#F3F5F8' : '#131518');
-  } else {
-    meta.setAttribute('content', resolvedTheme === 'light' ? '#F4F6F9' : '#141619');
-  }
+  meta.setAttribute('content', resolvedTheme === 'light' ? '#F4F6F9' : '#141619');
 }
 
 export function applyDesignPref(pref: DesignPref = getDesignPref()): DesignPref {
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.design = pref;
-    updateThemeColorMeta(resolveTheme(), pref);
+    updateThemeColorMeta(resolveTheme());
   }
   return pref;
 }
@@ -133,7 +129,7 @@ export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'ligh
   const resolved = resolveTheme(pref);
   if (typeof document !== 'undefined') {
     document.documentElement.dataset.theme = resolved;
-    updateThemeColorMeta(resolved, getDesignPref());
+    updateThemeColorMeta(resolved);
   }
   return resolved;
 }

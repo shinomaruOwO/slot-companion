@@ -109,7 +109,7 @@ export function SettingsScreen({
     setDesignPref(pref);
     onNotify(
       pref === 'refined'
-        ? 'UIデザインを「更新版（洗練）」に切り替えました'
+        ? 'UIデザインを「試作」に切り替えました'
         : 'UIデザインを「現行デザイン」に戻しました'
     );
   };
@@ -212,19 +212,19 @@ export function SettingsScreen({
             </div>
           </section>
 
-          {/* クイック操作：UIデザイン切替（現行 / 更新版） */}
+          {/* クイック操作：UIデザイン切替（現行 / 試作） */}
           <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[12.5px] font-semibold text-chalk">UIデザイン</span>
               <span className="text-[11px] font-medium text-brass">
-                {designPref === 'refined' ? '更新版（洗練）' : '現行デザイン'}
+                {designPref === 'refined' ? '試作' : '現行デザイン'}
               </span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
                   ['classic', '現行デザイン'],
-                  ['refined', '更新版（洗練）'],
+                  ['refined', '試作'],
                 ] as const
               ).map(([val, label]) => (
                 <button
@@ -242,7 +242,7 @@ export function SettingsScreen({
               ))}
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-pewter">
-              現行の使い心地を保ちつつ、配色コントラスト・枠線・お気に入り表示・押下反応・分析バーを洗練させた更新版をいつでも切り替えられます。
+              現行の色合いを保ちつつ、枠線・お気に入り表示・押下反応・データ系の背景透過バーを試作版としていつでも切り替えられます。
             </p>
           </section>
 
