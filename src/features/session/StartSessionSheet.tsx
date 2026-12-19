@@ -1,6 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Check, Coins, Loader2, Pencil, Plus, Search, X } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronDown,
+  Coins,
+  Loader2,
+  MapPin,
+  Pencil,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import { CompactSelect, type CompactSelectGroup } from '../../components/CompactSelect';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId, db } from '../../db/database';
@@ -30,8 +41,7 @@ import {
   startNewSession,
 } from '../../db/repositories';
 import type { MachineCategory, MachinePreset, SessionRecord } from '../../db/types';
-import { BottomSheet } from '../../components/BottomSheet';
-import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
+import { FieldError } from '../../components/FormFieldMeta';
 import {
   ExchangeRateSelector,
   parseMedalInputText,
@@ -120,6 +130,7 @@ export function StartSessionSheet({
   );
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
+  const [hallExpanded, setHallExpanded] = useState(false);
   const [creatingHall, setCreatingHall] = useState(false);
   const [newHallName, setNewHallName] = useState('');
   const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
@@ -127,6 +138,7 @@ export function StartSessionSheet({
 
   const [machineTab, setMachineTab] = useState<MachineSourceTab>('favorites');
   const [machineGroupFilter, setMachineGroupFilter] = useState<'all' | CatalogMachineGroup>('all');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [machineQuery, setMachineQuery] = useState('');
   const [selectedItemKey, setSelectedItemKey] = useState<string>('');
   const [manualMode, setManualMode] = useState(false);
@@ -139,10 +151,12 @@ export function StartSessionSheet({
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [togglingFavKey, setTogglingFavKey] = useState<string | null>(null);
 
+  const [carryInExpanded, setCarryInExpanded] = useState(false);
   const [carryInMedalsText, setCarryInMedalsText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [machineError, setMachineError] = useState<string | null>(null);
   const manualMachineInputRef = useRef<HTMLInputElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const [wasOpen, setWasOpen] = useState(false);
   const targetDateKey = defaultDateKey ?? toDateKey(new Date());
@@ -168,21 +182,24 @@ export function StartSessionSheet({
   if (open && !wasOpen) {
     setWasOpen(true);
     setSelectedHallId(defaultHallId);
+    setHallExpanded(false);
     setCreatingHall(false);
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    setMachineTab(favoriteMachinesAll.length > 0 ? 'favorites' : 'catalog');
+    // 常に「★ お気に入り」をデフォルト表示（DB読込タイミングに左右されない）
+    setMachineTab('favorites');
     setMachineGroupFilter('all');
+    setSearchOpen(false);
     setMachineQuery('');
     setSelectedItemKey('');
     setManualMode(false);
     setManualMachineName('');
     setManualMachineCategory('');
     setSaveUnregisteredMachine(false);
-    setCarryInMedalsText(
-      initialCarryInMedals && initialCarryInMedals > 0 ? String(initialCarryInMedals) : ''
-    );
+    const hasCarryIn = Boolean(initialCarryInMedals && initialCarryInMedals > 0);
+    setCarryInExpanded(hasCarryIn);
+    setCarryInMedalsText(hasCarryIn ? String(initialCarryInMedals) : '');
     setMachineError(null);
   } else if (!open && wasOpen) {
     setWasOpen(false);
@@ -226,7 +243,6 @@ export function StartSessionSheet({
     registeredByCatalogId.get(entry.catalogId) ??
     registeredByKey.get(normalizeCompareKey(entry.name));
 
-  // お気に入りタブ用の統一リスト（検索・カテゴリー分類対応）
   const favoriteDisplayItems = useMemo<SelectedMachineItem[]>(() => {
     const qTokens = machineQuery
       .trim()
@@ -244,7 +260,6 @@ export function StartSessionSheet({
       }
       const catalogEntry = findMatchingCatalogEntry(m, catalogItems) ?? undefined;
       if (qTokens.length > 0) {
-        // カタログ対応がある機種はクエリ検索エンジン（単価>=等も含む）で判定
         if (catalogEntry) {
           const hit = filterAndSortCatalogMachines([catalogEntry], { query: machineQuery });
           if (hit.length === 0) {
@@ -276,7 +291,6 @@ export function StartSessionSheet({
     return matched;
   }, [favoriteMachinesAll, machineGroupFilter, machineQuery, catalogItems]);
 
-  // 全機種タブ用の統一リスト
   const catalogDisplayItems = useMemo<SelectedMachineItem[]>(() => {
     const filtered = filterAndSortCatalogMachines(catalogItems, {
       query: machineQuery,
@@ -302,7 +316,6 @@ export function StartSessionSheet({
 
   const activeListItems = machineTab === 'favorites' ? favoriteDisplayItems : catalogDisplayItems;
 
-  // 選択中のアイテムを解決（タブを切り替えても選択を維持）
   const selectedItem = useMemo<SelectedMachineItem | null>(() => {
     if (!selectedItemKey || manualMode) return null;
     if (selectedItemKey.startsWith('preset:')) {
@@ -374,7 +387,6 @@ export function StartSessionSheet({
 
   const handleToggleFavoriteItem = async (item: SelectedMachineItem) => {
     if (togglingFavKey === item.key) return;
-    // 誤タップ防止：すでにお気に入り済みの場合はマイリストから解除してもらう
     if (item.preset?.isFavorite) {
       onNotify('お気に入りの解除はマイリストから機種を開いて行えます');
       return;
@@ -426,6 +438,7 @@ export function StartSessionSheet({
     });
     setSelectedHallId(created.id);
     setCreatingHall(false);
+    setHallExpanded(false);
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
@@ -499,140 +512,337 @@ export function StartSessionSheet({
     }
   };
 
+  if (!open) return null;
+
   return (
-    <BottomSheet
-      open={open}
-      onClose={onClose}
-      title="実戦を開始"
-      subtitle="各台ごとに記録・ノリ打ちは解散時に日単位でまとめて精算できます"
-      footer={
-        <button
-          type="button"
-          disabled={submitting}
-          onClick={handleStart}
-          className="tactile-brass h-13 w-full rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed"
-        >
-          {submitting ? '開始中…' : 'この内容で実戦を開始'}
-        </button>
-      }
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="実戦を開始"
+      className="fixed inset-0 z-50 flex flex-col bg-obsidian lg:items-center lg:justify-center lg:bg-black/75 lg:p-6"
     >
-      <div className="space-y-5">
-        {/* 店舗選択 */}
-        <div>
-          <div className="flex items-center justify-between">
-            <label
-              htmlFor="start-hall"
-              className="flex items-center text-[13px] font-medium text-pewter"
-            >
-              店舗
-              <OptionalBadge />
-            </label>
+      <div className="flex min-h-0 flex-1 flex-col bg-obsidian lg:max-h-[88dvh] lg:w-full lg:max-w-[680px] lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-hairline lg:shadow-2xl">
+        {/* 上部ヘッダー（×ボタンのみで閉じる・スワイプ誤閉じなし） */}
+        <header className="safe-top shrink-0 border-b border-hairline bg-panel">
+          <div className="flex items-center justify-between gap-2 px-4 py-3">
+            <div className="min-w-0">
+              <h2 className="text-[16px] font-bold tracking-tight text-chalk">実戦を開始</h2>
+              <p className="truncate text-[11px] text-pewter">
+                機種を選んでそのままスタート（×ボタンで閉じる）
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setCreatingHall((v) => !v)}
-              className="flex items-center gap-1 text-[12px] font-medium text-brass"
+              onClick={onClose}
+              aria-label="閉じる"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised active:text-chalk"
             >
-              <Plus className="h-3.5 w-3.5" />
-              {creatingHall ? '一覧から選ぶ' : '新規店舗を登録'}
+              <X className="h-4.5 w-4.5" />
             </button>
           </div>
 
-          {!creatingHall ? (
-            <>
-              <CompactSelect
-                id="start-hall"
-                value={selectedHallId}
-                onChange={setSelectedHallId}
-                options={hallSelectOptions}
-                className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
-                textClassName="text-[13.5px] font-medium"
-              />
-
-              {selectedHall && (selectedHall.exchangeRateLabel || selectedHall.replayMemo) && (
-                <div className="mt-2 rounded-[6px] border border-hairline bg-obsidian px-3 py-2 text-[12px]">
-                  {selectedHall.exchangeRateLabel && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-pewter">交換率</span>
-                      <span className="font-medium text-brass">
-                        {selectedHall.exchangeRateLabel}
-                      </span>
-                    </div>
-                  )}
-                  {selectedHall.replayMemo && (
-                    <p
-                      className={
-                        selectedHall.exchangeRateLabel ? 'mt-1 text-pewter' : 'text-pewter'
-                      }
-                    >
-                      {selectedHall.replayMemo}
-                    </p>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="mt-2 space-y-2.5 rounded-[8px] border border-hairline bg-obsidian p-3">
-              <input
-                type="text"
-                value={newHallName}
-                onChange={(e) => setNewHallName(e.target.value)}
-                placeholder="店舗名（例：アイランド秋葉原店）"
-                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-              <ExchangeRateSelector
-                compact
-                value={newHallRateDraft}
-                onChange={setNewHallRateDraft}
-              />
-              <input
-                type="text"
-                value={newHallReplayMemo}
-                onChange={(e) => setNewHallReplayMemo(e.target.value)}
-                placeholder="再プレイメモ（例：上限500枚/日）"
-                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
+          {/* 店舗：1行コンパクトバー（必要なときだけ展開） */}
+          <div className="border-t border-hairline/70 bg-obsidian/60 px-4 py-2">
+            <div className="flex items-center justify-between gap-2">
               <button
                 type="button"
-                onClick={handleQuickCreateHall}
-                className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
+                onClick={() => {
+                  setHallExpanded((prev) => !prev);
+                  setCreatingHall(false);
+                }}
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
               >
-                この店舗をマイリスト保存して選択
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-brass" />
+                <span className="shrink-0 text-[11.5px] font-medium text-pewter">店舗</span>
+                <span className="min-w-0 truncate text-[12.5px] font-semibold text-chalk">
+                  {selectedHall ? selectedHall.name : '指定なし'}
+                </span>
+                {selectedHall?.exchangeRateLabel && (
+                  <span className="shrink-0 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10px] font-medium text-brass">
+                    {selectedHall.exchangeRateLabel}
+                  </span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setHallExpanded((prev) => !prev);
+                  setCreatingHall(false);
+                }}
+                className="inline-flex shrink-0 items-center gap-0.5 rounded-[6px] border border-hairline bg-panel px-2 py-1 text-[11px] font-semibold text-pewter active:text-chalk"
+              >
+                <span>{hallExpanded ? '閉じる' : '変更'}</span>
+                <ChevronDown
+                  className={`h-3 w-3 transition-transform ${hallExpanded ? 'rotate-180' : ''}`}
+                />
               </button>
             </div>
-          )}
-        </div>
 
-        {/* 機種選択（★お気に入り / 📖全機種 の統一リストUI ＋ 手動入力切替） */}
-        <div>
-          <div className="flex items-center justify-between">
-            <span className="flex items-center text-[13px] font-medium text-pewter">
-              機種
-              <RequiredBadge />
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setManualMode((prev) => !prev);
-                setMachineError(null);
-              }}
-              className="flex items-center gap-1 text-[12px] font-medium text-brass"
-            >
-              {manualMode ? (
-                <>
+            {hallExpanded && (
+              <div className="mt-2 space-y-2 border-t border-hairline/60 pt-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-medium text-pewter">
+                    {creatingHall ? '新規店舗を登録' : 'マイリストから店舗を選択'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCreatingHall((v) => !v)}
+                    className="flex items-center gap-1 text-[11.5px] font-semibold text-brass"
+                  >
+                    <Plus className="h-3 w-3" />
+                    {creatingHall ? '一覧から選ぶ' : '新規店舗を登録'}
+                  </button>
+                </div>
+
+                {!creatingHall ? (
+                  <>
+                    <CompactSelect
+                      id="start-hall"
+                      value={selectedHallId}
+                      onChange={(val) => {
+                        setSelectedHallId(val);
+                        setHallExpanded(false);
+                      }}
+                      options={hallSelectOptions}
+                      className="h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 text-chalk"
+                      textClassName="text-[13px] font-medium"
+                    />
+                    {selectedHall?.replayMemo && (
+                      <p className="text-[11px] text-pewter">{selectedHall.replayMemo}</p>
+                    )}
+                  </>
+                ) : (
+                  <div className="space-y-2 rounded-[8px] border border-hairline bg-panel p-2.5">
+                    <input
+                      type="text"
+                      value={newHallName}
+                      onChange={(e) => setNewHallName(e.target.value)}
+                      placeholder="店舗名（例：アイランド秋葉原店）"
+                      className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                    />
+                    <ExchangeRateSelector
+                      compact
+                      value={newHallRateDraft}
+                      onChange={setNewHallRateDraft}
+                    />
+                    <input
+                      type="text"
+                      value={newHallReplayMemo}
+                      onChange={(e) => setNewHallReplayMemo(e.target.value)}
+                      placeholder="再プレイメモ（例：上限500枚/日）"
+                      className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleQuickCreateHall}
+                      className="h-9 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[12.5px] font-semibold text-brass"
+                    >
+                      この店舗を保存して選択
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </header>
+
+        {/* メイン領域：機種選択（残りスペースを100%活用） */}
+        <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-2">
+          {/* 2タブ（★お気に入り / 全機種）＋ 手動入力切替 */}
+          <div className="shrink-0 space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="grid flex-1 grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualMode(false);
+                    setMachineTab('favorites');
+                    setMachineError(null);
+                  }}
+                  className={`flex h-8.5 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    !manualMode && machineTab === 'favorites'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <FavoriteStar
+                    active
+                    size="sm"
+                    tone={!manualMode && machineTab === 'favorites' ? 'on-brass' : 'default'}
+                  />
+                  <span>お気に入り</span>
+                  <span
+                    className={`font-num text-[11px] ${
+                      !manualMode && machineTab === 'favorites'
+                        ? 'text-on-brass/80'
+                        : 'text-pewter/75'
+                    }`}
+                  >
+                    {favoriteMachinesAll.length}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManualMode(false);
+                    setMachineTab('catalog');
+                    setMachineError(null);
+                  }}
+                  className={`flex h-8.5 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    !manualMode && machineTab === 'catalog'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
                   <BookOpen className="h-3.5 w-3.5" />
-                  一覧から選ぶ
-                </>
-              ) : (
-                <>
-                  <Pencil className="h-3.5 w-3.5" />
-                  手動で入力
-                </>
-              )}
-            </button>
+                  <span>全機種</span>
+                  {catalogItems.length > 0 && (
+                    <span
+                      className={`font-num text-[11px] ${
+                        !manualMode && machineTab === 'catalog'
+                          ? 'text-on-brass/80'
+                          : 'text-pewter/75'
+                      }`}
+                    >
+                      {catalogItems.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setManualMode((prev) => !prev);
+                  setMachineError(null);
+                }}
+                aria-pressed={manualMode}
+                title="一覧にない機種を手動で入力"
+                className={`flex h-10.5 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  manualMode
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>手動</span>
+              </button>
+            </div>
+
+            {!manualMode && (
+              <>
+                {/* カテゴリー切替 ＋ 🔍検索トグル（普段は検索欄を折りたたんで一覧を広く） */}
+                <div className="flex items-center gap-1.5">
+                  <div className="grid flex-1 grid-cols-4 gap-1 rounded-[7px] border border-hairline bg-panel p-1">
+                    {CATALOG_GROUP_OPTIONS.map((opt) => {
+                      const active = machineGroupFilter === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setMachineGroupFilter(opt.id)}
+                          className={`h-7 rounded-[5px] text-[11px] font-semibold transition-colors ${
+                            active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={searchOpen ? '検索欄を閉じる' : '機種名で検索'}
+                    aria-expanded={searchOpen}
+                    onClick={() => {
+                      setSearchOpen((prev) => {
+                        const next = !prev;
+                        if (next) {
+                          window.setTimeout(() => searchInputRef.current?.focus(), 30);
+                        }
+                        return next;
+                      });
+                    }}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-[7px] border transition-colors ${
+                      searchOpen || machineQuery.trim()
+                        ? 'border-brass bg-brass/15 text-brass'
+                        : 'border-hairline bg-panel text-pewter active:text-chalk'
+                    }`}
+                  >
+                    <Search className="h-4 w-4" />
+                  </button>
+                </div>
+
+                {/* 折りたたみ式：機種名検索バー */}
+                {(searchOpen || machineQuery.trim().length > 0) && (
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-pewter" />
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={machineQuery}
+                      onChange={(e) => setMachineQuery(e.target.value)}
+                      placeholder={
+                        machineTab === 'favorites'
+                          ? 'お気に入り内を検索（機種名・メーカー）'
+                          : '全機種から検索（機種名・メーカー）'
+                      }
+                      className="h-10 w-full rounded-[7px] border border-hairline bg-panel pr-8 pl-8 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
+                    />
+                    {machineQuery && (
+                      <button
+                        type="button"
+                        aria-label="検索をクリア"
+                        onClick={() => setMachineQuery('')}
+                        className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-pewter"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* 選択中プレビュー（選択時のみスリム表示） */}
+                {selectedItem && (
+                  <div className="flex items-center justify-between gap-2 rounded-[7px] border border-brass/60 bg-brass/12 px-2.5 py-1.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 shrink-0 text-brass" />
+                      <span className="truncate text-[12.5px] font-semibold text-chalk">
+                        {selectedItem.name}
+                      </span>
+                      {selectedItem.coinPriceNum !== null && (
+                        <span className="shrink-0 font-num text-[10.5px] text-brass">
+                          単価{selectedItem.coinPriceNum.toFixed(1)}円
+                        </span>
+                      )}
+                    </div>
+                    {!selectedItem.isFavorite && (
+                      <button
+                        type="button"
+                        disabled={togglingFavKey === selectedItem.key}
+                        onClick={() => void handleToggleFavoriteItem(selectedItem)}
+                        aria-label="お気に入りに登録"
+                        className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[5px] border border-hairline bg-panel px-2 text-[10.5px] font-semibold text-pewter active:text-brass"
+                      >
+                        <FavoriteStar active={false} size="sm" />
+                        <span>登録</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
           </div>
 
+          {/* 機種リスト or 手動入力（残りの縦幅すべてを使う！） */}
           {manualMode ? (
-            <div className="mt-2 space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
+            <div className="mt-3 space-y-2.5 overflow-y-auto rounded-[8px] border border-hairline bg-panel p-3.5">
+              <label
+                htmlFor="start-machine-manual"
+                className="block text-[12px] font-semibold text-chalk"
+              >
+                機種名を手動で入力
+              </label>
               <input
                 ref={manualMachineInputRef}
                 id="start-machine-manual"
@@ -645,7 +855,7 @@ export function StartSessionSheet({
                   if (machineError && e.target.value.trim()) setMachineError(null);
                 }}
                 placeholder="機種名を入力（例：スマスロ リコリス・リコイル）"
-                className={`h-10 w-full rounded-[6px] border bg-panel px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:outline-none ${
+                className={`h-10 w-full rounded-[6px] border bg-obsidian px-3 text-[14px] text-chalk placeholder:text-pewter/50 focus:outline-none ${
                   machineError
                     ? 'border-crimson focus:border-crimson'
                     : 'border-hairline focus:border-brass'
@@ -674,7 +884,7 @@ export function StartSessionSheet({
                       }
                       placeholder="カテゴリー：未分類"
                       groups={MANUAL_CATEGORY_GROUPS}
-                      className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 text-chalk"
+                      className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2.5 text-chalk"
                       textClassName="text-[12.5px]"
                     />
                   )}
@@ -682,314 +892,196 @@ export function StartSessionSheet({
               )}
             </div>
           ) : (
-            <div className="mt-1.5 space-y-2.5">
-              {/* 2タブ切替：★お気に入り / 全機種 */}
-              <div className="grid grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMachineTab('favorites');
-                    setMachineError(null);
-                  }}
-                  className={`flex h-9 items-center justify-center gap-1.5 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    machineTab === 'favorites'
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  <FavoriteStar
-                    active
-                    size="sm"
-                    tone={machineTab === 'favorites' ? 'on-brass' : 'default'}
-                  />
-                  <span>お気に入り</span>
-                  <span
-                    className={`font-num text-[11px] ${
-                      machineTab === 'favorites' ? 'text-on-brass/80' : 'text-pewter/75'
-                    }`}
+            <div className="mt-2 flex min-h-0 flex-1 flex-col">
+              {machineTab === 'catalog' && catalogLoading ? (
+                <div className="flex flex-1 items-center justify-center gap-2 text-[12.5px] text-pewter">
+                  <Loader2 className="h-4 w-4 animate-spin text-brass" />
+                  機種一覧を読み込み中…
+                </div>
+              ) : machineTab === 'catalog' && catalogError ? (
+                <div className="mt-4 space-y-2 rounded-[8px] border border-crimson/30 bg-crimson/10 p-4 text-center text-[12px] text-crimson">
+                  <div>{catalogError}</div>
+                  <button
+                    type="button"
+                    onClick={() => void loadCatalog(true)}
+                    className="rounded-[5px] border border-crimson/40 px-3 py-1 text-[11.5px] font-semibold"
                   >
-                    {favoriteMachinesAll.length}
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMachineTab('catalog');
-                    setMachineError(null);
-                  }}
-                  className={`flex h-9 items-center justify-center gap-1.5 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    machineTab === 'catalog'
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>全機種</span>
-                  {catalogItems.length > 0 && (
-                    <span
-                      className={`font-num text-[11px] ${
-                        machineTab === 'catalog' ? 'text-on-brass/80' : 'text-pewter/75'
-                      }`}
-                    >
-                      {catalogItems.length}
-                    </span>
-                  )}
-                </button>
-              </div>
-
-              <div className="space-y-2.5 rounded-[8px] border border-hairline bg-obsidian p-2.5">
-                {/* 選択中の機種プレビュー */}
-                {selectedItem && (
-                  <div className="flex items-center justify-between gap-2 rounded-[7px] border border-brass/60 bg-brass/12 px-2.5 py-2">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-brass" />
-                        <span className="truncate text-[13px] font-semibold text-chalk">
-                          {selectedItem.name}
-                        </span>
-                      </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[10.5px] text-pewter">
-                        {selectedItem.category && (
-                          <span>{getCatalogCategoryLabel(selectedItem.category)}</span>
-                        )}
-                        {selectedItem.coinPriceNum !== null && (
-                          <span className="font-num text-brass">
-                            単価{selectedItem.coinPriceNum.toFixed(1)}円
-                          </span>
-                        )}
-                        {selectedItem.counterCount > 0 && (
-                          <span className="text-brass">判別 {selectedItem.counterCount}項目</span>
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      disabled={togglingFavKey === selectedItem.key}
-                      onClick={() => void handleToggleFavoriteItem(selectedItem)}
-                      aria-label="お気に入りを切り替え"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-hairline bg-panel active:scale-95"
-                    >
-                      <FavoriteStar active={selectedItem.isFavorite} size="md" glow />
-                    </button>
+                    再読み込み
+                  </button>
+                </div>
+              ) : activeListItems.length === 0 ? (
+                <div className="flex flex-1 flex-col items-center justify-center space-y-2.5 px-4 text-center">
+                  <p className="text-[12.5px] text-pewter">
+                    {machineTab === 'favorites' && favoriteMachinesAll.length === 0
+                      ? 'お気に入り登録済みの機種はまだありません'
+                      : '一致する機種が見つかりませんでした'}
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    {machineTab === 'favorites' && (
+                      <button
+                        type="button"
+                        onClick={() => setMachineTab('catalog')}
+                        className="rounded-[6px] border border-brass/50 bg-brass/15 px-3.5 py-1.5 text-[12px] font-semibold text-brass"
+                      >
+                        全機種から探す
+                      </button>
+                    )}
+                    {machineQuery.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setManualMachineName(machineQuery.trim());
+                          setManualMode(true);
+                        }}
+                        className="rounded-[6px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-chalk"
+                      >
+                        「{machineQuery.trim()}」を手動入力で開始
+                      </button>
+                    )}
                   </div>
-                )}
-
-                {/* カテゴリー分類（お気に入り・全機種共通） */}
-                <div className="grid grid-cols-4 gap-1 rounded-[7px] border border-hairline bg-panel p-1">
-                  {CATALOG_GROUP_OPTIONS.map((opt) => {
-                    const active = machineGroupFilter === opt.id;
+                </div>
+              ) : (
+                <div className="min-h-0 flex-1 space-y-1.5 overflow-y-auto overscroll-contain pb-2">
+                  {activeListItems.map((item) => {
+                    const isSelected = selectedItem?.key === item.key;
                     return (
                       <button
-                        key={opt.id}
+                        key={item.key}
                         type="button"
-                        onClick={() => setMachineGroupFilter(opt.id)}
-                        className={`h-7 rounded-[5px] text-[11px] font-semibold transition-colors ${
-                          active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                        onClick={() => {
+                          setSelectedItemKey(item.key);
+                          if (machineError) setMachineError(null);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded-[8px] border px-3 py-2.5 text-left transition-colors ${
+                          isSelected
+                            ? 'border-brass bg-brass/15'
+                            : 'border-hairline bg-panel active:border-brass/60'
                         }`}
                       >
-                        {opt.label}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
+                            {item.isFavorite && <FavoriteStar active size="sm" />}
+                            <span className="truncate text-[13.5px] font-semibold text-chalk">
+                              {item.name}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-pewter">
+                            {item.category && (
+                              <span>{getCatalogCategoryLabel(item.category)}</span>
+                            )}
+                            {item.coinPriceNum !== null && (
+                              <span className="font-num text-brass">
+                                単価{item.coinPriceNum.toFixed(1)}円
+                              </span>
+                            )}
+                            {item.firstHitDenom !== null && (
+                              <span className="font-num">
+                                1/{Math.round(item.firstHitDenom)}
+                              </span>
+                            )}
+                            {item.counterCount > 0 && (
+                              <span className="font-num text-pewter/80">
+                                判別{item.counterCount}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        {isSelected ? (
+                          <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[5px] bg-brass px-2 py-0.5 text-[11px] font-bold text-on-brass">
+                            <Check className="h-3 w-3" />
+                            選択中
+                          </span>
+                        ) : (
+                          <span className="shrink-0 text-[11px] font-medium text-pewter">選択</span>
+                        )}
                       </button>
                     );
                   })}
                 </div>
-
-                {/* 検索バー（お気に入り・全機種共通） */}
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-pewter" />
-                  <input
-                    type="text"
-                    value={machineQuery}
-                    onChange={(e) => setMachineQuery(e.target.value)}
-                    placeholder={
-                      machineTab === 'favorites'
-                        ? 'お気に入り内を検索（機種名・メーカー）'
-                        : '全機種から検索（機種名・メーカー）'
-                    }
-                    className="h-10 w-full rounded-[6px] border border-hairline bg-panel pr-8 pl-8 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
-                  />
-                  {machineQuery && (
-                    <button
-                      type="button"
-                      aria-label="検索をクリア"
-                      onClick={() => setMachineQuery('')}
-                      className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-pewter"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* 機種リスト本体 */}
-                {machineTab === 'catalog' && catalogLoading ? (
-                  <div className="flex items-center justify-center gap-2 py-6 text-[12.5px] text-pewter">
-                    <Loader2 className="h-4 w-4 animate-spin text-brass" />
-                    機種一覧を読み込み中…
-                  </div>
-                ) : machineTab === 'catalog' && catalogError ? (
-                  <div className="space-y-2 rounded-[6px] border border-crimson/30 bg-crimson/10 p-3 text-center text-[12px] text-crimson">
-                    <div>{catalogError}</div>
-                    <button
-                      type="button"
-                      onClick={() => void loadCatalog(true)}
-                      className="rounded-[5px] border border-crimson/40 px-3 py-1 text-[11.5px] font-semibold"
-                    >
-                      再読み込み
-                    </button>
-                  </div>
-                ) : activeListItems.length === 0 ? (
-                  <div className="space-y-2 py-4 text-center">
-                    <p className="text-[12px] text-pewter">
-                      {machineTab === 'favorites' && favoriteMachinesAll.length === 0
-                        ? 'お気に入り登録済みの機種はまだありません'
-                        : '一致する機種が見つかりませんでした'}
-                    </p>
-                    <div className="flex flex-wrap items-center justify-center gap-1.5">
-                      {machineTab === 'favorites' && (
-                        <button
-                          type="button"
-                          onClick={() => setMachineTab('catalog')}
-                          className="rounded-[6px] border border-brass/50 bg-brass/15 px-3 py-1.5 text-[12px] font-semibold text-brass"
-                        >
-                          全機種から探す
-                        </button>
-                      )}
-                      {machineQuery.trim() && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setManualMachineName(machineQuery.trim());
-                            setManualMode(true);
-                          }}
-                          className="rounded-[6px] border border-hairline bg-panel px-3 py-1.5 text-[12px] font-medium text-chalk"
-                        >
-                          「{machineQuery.trim()}」を手動入力で開始
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center justify-between text-[11px] text-pewter">
-                      <span>{activeListItems.length}件（タップで選択）</span>
-                    </div>
-                    <div className="max-h-56 space-y-1.5 overflow-y-auto pr-0.5">
-                      {activeListItems.slice(0, 60).map((item) => {
-                        const isSelected = selectedItem?.key === item.key;
-                        return (
-                          <button
-                            key={item.key}
-                            type="button"
-                            onClick={() => {
-                              setSelectedItemKey(item.key);
-                              if (machineError) setMachineError(null);
-                            }}
-                            className={`flex w-full items-center justify-between gap-2 rounded-[6px] border px-2.5 py-2 text-left transition-colors ${
-                              isSelected
-                                ? 'border-brass bg-brass/15'
-                                : 'border-hairline bg-panel active:border-brass/60'
-                            }`}
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1">
-                                {item.isFavorite && <FavoriteStar active size="sm" />}
-                                <span className="truncate text-[13px] font-semibold text-chalk">
-                                  {item.name}
-                                </span>
-                              </div>
-                              <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10.5px] text-pewter">
-                                {item.category && (
-                                  <span>{getCatalogCategoryLabel(item.category)}</span>
-                                )}
-                                {item.coinPriceNum !== null && (
-                                  <span className="font-num text-brass">
-                                    単価{item.coinPriceNum.toFixed(1)}円
-                                  </span>
-                                )}
-                                {item.firstHitDenom !== null && (
-                                  <span className="font-num">
-                                    1/{Math.round(item.firstHitDenom)}
-                                  </span>
-                                )}
-                                {item.counterCount > 0 && (
-                                  <span className="font-num text-pewter/80">
-                                    判別{item.counterCount}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            {isSelected ? (
-                              <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] bg-brass px-2 py-0.5 text-[10.5px] font-bold text-on-brass">
-                                <Check className="h-3 w-3" />
-                                選択中
-                              </span>
-                            ) : (
-                              <span className="shrink-0 text-[11px] font-medium text-pewter">
-                                選択
-                              </span>
-                            )}
-                          </button>
-                        );
-                      })}
-                      {activeListItems.length > 60 && (
-                        <p className="py-1 text-center text-[11px] text-pewter">
-                          ほか {activeListItems.length - 60}件あります。キーワードで絞り込んでください。
-                        </p>
-                      )}
-                    </div>
-                  </>
-                )}
-
-                <FieldError id="start-machine-error" message={machineError} />
-              </div>
+              )}
+              <FieldError id="start-machine-error" message={machineError} />
             </div>
           )}
         </div>
 
-        {/* 持ち込みメダル（台移動時や貯メダル開始用・任意） */}
-        <div
-          className={`rounded-[8px] border p-3 ${
-            carryInMedalsText
-              ? 'border-brass/40 bg-brass/10'
-              : 'border-hairline bg-obsidian/70'
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="start-carry-in-medals"
-              className="flex items-center gap-1.5 text-[12px] font-medium text-chalk"
+        {/* 下部固定フッター：持ち込みメダル（折りたたみ）＋ 開始ボタン */}
+        <footer className="safe-bottom shrink-0 space-y-2 border-t border-hairline bg-panel px-4 py-3">
+          {carryInExpanded ? (
+            <div className="space-y-1.5 rounded-[8px] border border-brass/35 bg-obsidian px-3 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="start-carry-in-medals"
+                  className="flex items-center gap-1.5 text-[11.5px] font-semibold text-chalk"
+                >
+                  <Coins className="h-3.5 w-3.5 text-brass" />
+                  持ち込みメダル（枚）
+                </label>
+                <div className="flex items-center gap-2">
+                  {carryInMedalsText && (
+                    <button
+                      type="button"
+                      onClick={() => setCarryInMedalsText('')}
+                      className="text-[11px] text-pewter active:text-chalk"
+                    >
+                      クリア
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setCarryInExpanded(false)}
+                    className="text-[11px] font-medium text-pewter active:text-chalk"
+                  >
+                    閉じる
+                  </button>
+                </div>
+              </div>
+              <input
+                id="start-carry-in-medals"
+                type="text"
+                inputMode="numeric"
+                value={carryInMedalsText}
+                onChange={(e) => setCarryInMedalsText(e.target.value.replace(/[^\d]/g, ''))}
+                placeholder="例：1200"
+                className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-3 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              />
+              {initialCarryInMedals && initialCarryInMedals > 0 && carryInMedalsText && (
+                <p className="text-[10.5px] text-brass">
+                  前の台の持ちメダルを引き継いでいます
+                </p>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCarryInExpanded(true)}
+              className="flex h-8 w-full items-center justify-between rounded-[7px] border border-hairline bg-obsidian px-3 text-[11.5px] text-pewter active:text-chalk"
             >
-              <Coins className="h-3.5 w-3.5 text-brass" />
-              持ち込みメダル（枚）
-              <OptionalBadge />
-            </label>
-            {carryInMedalsText && (
-              <button
-                type="button"
-                onClick={() => setCarryInMedalsText('')}
-                className="text-[11px] text-pewter active:text-chalk"
-              >
-                クリア
-              </button>
-            )}
-          </div>
-          <div className="mt-1.5 flex items-center gap-2">
-            <input
-              id="start-carry-in-medals"
-              type="text"
-              inputMode="numeric"
-              value={carryInMedalsText}
-              onChange={(e) => setCarryInMedalsText(e.target.value.replace(/[^\d]/g, ''))}
-              placeholder="台移動の持ちメダルがあれば入力（例：1200）"
-              className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-            />
-          </div>
-          {initialCarryInMedals && initialCarryInMedals > 0 && carryInMedalsText && (
-            <p className="mt-1 text-[11px] text-brass">
-              前の台の持ちメダルを引き継いでいます（このまま開始すると実戦画面に反映されます）
-            </p>
+              <span className="flex items-center gap-1.5">
+                <Coins className="h-3.5 w-3.5 text-brass" />
+                <span>
+                  {carryInMedalsText
+                    ? `持ち込みメダル：${Number(carryInMedalsText).toLocaleString('ja-JP')}枚`
+                    : '持ち込みメダルを追加（任意）'}
+                </span>
+              </span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
           )}
-        </div>
+
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={handleStart}
+            className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[15.5px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-60"
+          >
+            {submitting
+              ? '開始中…'
+              : resolvedMachineName
+                ? `「${resolvedMachineName}」で実戦を開始`
+                : 'この内容で実戦を開始'}
+          </button>
+        </footer>
       </div>
-    </BottomSheet>
+    </div>
   );
 }
