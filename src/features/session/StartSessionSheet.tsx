@@ -130,7 +130,6 @@ export function StartSessionSheet({
   );
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
-  const [hallExpanded, setHallExpanded] = useState(false);
   const [creatingHall, setCreatingHall] = useState(false);
   const [newHallName, setNewHallName] = useState('');
   const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
@@ -182,7 +181,6 @@ export function StartSessionSheet({
   if (open && !wasOpen) {
     setWasOpen(true);
     setSelectedHallId(defaultHallId);
-    setHallExpanded(false);
     setCreatingHall(false);
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
@@ -438,7 +436,6 @@ export function StartSessionSheet({
     });
     setSelectedHallId(created.id);
     setCreatingHall(false);
-    setHallExpanded(false);
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
@@ -541,106 +538,71 @@ export function StartSessionSheet({
             </button>
           </div>
 
-          {/* 店舗：1行コンパクトバー（必要なときだけ展開） */}
+          {/* 店舗：初めからプルダウンで1タップ選択 ＋ 新規登録ボタン */}
           <div className="border-t border-hairline/70 bg-obsidian/60 px-4 py-2">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setHallExpanded((prev) => !prev);
+            <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-pewter">
+                <MapPin className="h-3.5 w-3.5 text-brass" />
+                <span>店舗</span>
+              </div>
+              <CompactSelect
+                id="start-hall"
+                ariaLabel="店舗を選択"
+                value={selectedHallId}
+                onChange={(val) => {
+                  setSelectedHallId(val);
                   setCreatingHall(false);
                 }}
-                className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-              >
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-brass" />
-                <span className="shrink-0 text-[11.5px] font-medium text-pewter">店舗</span>
-                <span className="min-w-0 truncate text-[12.5px] font-semibold text-chalk">
-                  {selectedHall ? selectedHall.name : '指定なし'}
-                </span>
-                {selectedHall?.exchangeRateLabel && (
-                  <span className="shrink-0 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10px] font-medium text-brass">
-                    {selectedHall.exchangeRateLabel}
-                  </span>
-                )}
-              </button>
+                options={hallSelectOptions}
+                className="h-9 min-w-0 flex-1 rounded-[7px] border border-hairline bg-panel px-2.5 text-chalk"
+                textClassName="text-[12.5px] font-semibold"
+              />
               <button
                 type="button"
-                onClick={() => {
-                  setHallExpanded((prev) => !prev);
-                  setCreatingHall(false);
-                }}
-                className="inline-flex shrink-0 items-center gap-0.5 rounded-[6px] border border-hairline bg-panel px-2 py-1 text-[11px] font-semibold text-pewter active:text-chalk"
+                onClick={() => setCreatingHall((v) => !v)}
+                className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  creatingHall
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
               >
-                <span>{hallExpanded ? '閉じる' : '変更'}</span>
-                <ChevronDown
-                  className={`h-3 w-3 transition-transform ${hallExpanded ? 'rotate-180' : ''}`}
-                />
+                <Plus className="h-3.5 w-3.5" />
+                <span>{creatingHall ? '閉じる' : '新規'}</span>
               </button>
             </div>
 
-            {hallExpanded && (
-              <div className="mt-2 space-y-2 border-t border-hairline/60 pt-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-pewter">
-                    {creatingHall ? '新規店舗を登録' : 'マイリストから店舗を選択'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setCreatingHall((v) => !v)}
-                    className="flex items-center gap-1 text-[11.5px] font-semibold text-brass"
-                  >
-                    <Plus className="h-3 w-3" />
-                    {creatingHall ? '一覧から選ぶ' : '新規店舗を登録'}
-                  </button>
-                </div>
+            {!creatingHall && selectedHall?.replayMemo && (
+              <p className="mt-1 truncate text-[11px] text-pewter">{selectedHall.replayMemo}</p>
+            )}
 
-                {!creatingHall ? (
-                  <>
-                    <CompactSelect
-                      id="start-hall"
-                      value={selectedHallId}
-                      onChange={(val) => {
-                        setSelectedHallId(val);
-                        setHallExpanded(false);
-                      }}
-                      options={hallSelectOptions}
-                      className="h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 text-chalk"
-                      textClassName="text-[13px] font-medium"
-                    />
-                    {selectedHall?.replayMemo && (
-                      <p className="text-[11px] text-pewter">{selectedHall.replayMemo}</p>
-                    )}
-                  </>
-                ) : (
-                  <div className="space-y-2 rounded-[8px] border border-hairline bg-panel p-2.5">
-                    <input
-                      type="text"
-                      value={newHallName}
-                      onChange={(e) => setNewHallName(e.target.value)}
-                      placeholder="店舗名（例：アイランド秋葉原店）"
-                      className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                    />
-                    <ExchangeRateSelector
-                      compact
-                      value={newHallRateDraft}
-                      onChange={setNewHallRateDraft}
-                    />
-                    <input
-                      type="text"
-                      value={newHallReplayMemo}
-                      onChange={(e) => setNewHallReplayMemo(e.target.value)}
-                      placeholder="再プレイメモ（例：上限500枚/日）"
-                      className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleQuickCreateHall}
-                      className="h-9 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[12.5px] font-semibold text-brass"
-                    >
-                      この店舗を保存して選択
-                    </button>
-                  </div>
-                )}
+            {creatingHall && (
+              <div className="mt-2 space-y-2 rounded-[8px] border border-hairline bg-panel p-2.5">
+                <input
+                  type="text"
+                  value={newHallName}
+                  onChange={(e) => setNewHallName(e.target.value)}
+                  placeholder="店舗名（例：アイランド秋葉原店）"
+                  className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+                <ExchangeRateSelector
+                  compact
+                  value={newHallRateDraft}
+                  onChange={setNewHallRateDraft}
+                />
+                <input
+                  type="text"
+                  value={newHallReplayMemo}
+                  onChange={(e) => setNewHallReplayMemo(e.target.value)}
+                  placeholder="再プレイメモ（例：上限500枚/日）"
+                  className="h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-3 text-[13.5px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={handleQuickCreateHall}
+                  className="h-9 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[12.5px] font-semibold text-brass"
+                >
+                  この店舗を保存して選択
+                </button>
               </div>
             )}
           </div>

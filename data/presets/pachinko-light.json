@@ -45,46 +45,92 @@
     ]
   },
   {
-    "catalogId": "e-railgun-phase-next",
+    "catalogId": "e-tokyo-revengers-seiya",
     "category": "pachinko-light",
-    "name": "eとある科学の超電磁砲 PHASE NEXT",
+    "name": "e東京リベンジャーズ 聖夜決戦編",
     "aliases": [
-      "eレールガン",
-      "超電磁砲PHASE NEXT",
-      "レールガン"
+      "東リベ聖夜",
+      "e東リベ",
+      "東京リベンジャーズ聖夜"
     ],
-    "maker": "藤商事",
-    "releaseMonth": "2025-10",
+    "maker": "サミー",
+    "releaseMonth": "2026-07",
     "tags": [
       "スマパチ",
-      "LT"
+      "LT",
+      "ライトミドル"
     ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/fujishouji/241425/",
-      "dmm": "https://p-town.dmm.com/machines/4874"
+      "dmm": "https://p-town.dmm.com/machines/5026",
+      "chonborista": "https://chonborista.com/pachinko/sammy/259722/"
     },
     "quickSpec": {
-      "specType": "LT3.0プラス / LT突入25%・継続率約77%",
-      "firstHit": "LT中 1/86.8",
-      "payoutOrBorder": "4.0円等価 17.5回転/1k",
+      "specType": "約1/199.8 / LT搭載 / 上位RUSH継続約79%",
+      "firstHit": "通常時大当り確率 約1/199.8",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約16.8〜17.3回転/1k",
+      "ceilingAndQuit": "遊タイム非搭載 / ST11回＋残保留4個終了後やめ",
       "keyMetrics": [
-        "初当り後の突破チャレンジ(50%→50%)成功でLT突入",
-        "LTは125回・継続率約77%",
-        "大当りは全て1500個+α、約53%が3000個以上",
-        "賞球数 1&1&5&15 / 10C"
+        "RUSHチャレンジ「聖夜決戦」突入率50%（突破率約49%でLT突入）",
+        "LT「聖夜決戦CLIMAX」は継続率約79%（ST11回＋残保留4個）",
+        "LT中の大当りはALL約3,000個（残保留当選は約1,500個）"
       ]
     },
-    "memo": "ライトミドル〜LTスペック帯。ボーダー目安：等価約17回転/1k前後。",
+    "memo": "1/199.8のライトミドルでALL約3,000個のショートST（LT）を搭載。4.0円等価ボーダー目安は約16.8〜17.3回転/1k。",
     "counterDefs": [
       {
-        "id": "erailgun-rush",
+        "id": "e-toribe-seiya-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "pachinko",
         "rarity": "normal",
-        "denomLabel": "初当り",
+        "denomLabel": "当り回数",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時約1/199.8、聖夜決戦突入50%、突破率約49%でLT（継続約79%）。【数え方】通常当り時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-hikikomari-kyuketsuki",
+    "category": "pachinko-light",
+    "name": "eひきこまり吸血姫の悶々",
+    "aliases": [
+      "ひきこまり",
+      "eひきこまり",
+      "吸血姫の悶々"
+    ],
+    "maker": "藤商事",
+    "releaseMonth": "2026-05",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ライトミドル"
+    ],
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/machines/5006",
+      "chonborista": "https://chonborista.com/pachinko/fujishouji/257318/"
+    },
+    "quickSpec": {
+      "specType": "CZ約1/129 / LT搭載 / RUSH継続約77%",
+      "firstHit": "烈核解放CZ（C時短・大当り合算）約1/129（大当り確率 約1/348）",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約17.4回転/1k",
+      "ceilingAndQuit": "遊タイム非搭載 / ST144回（超孤紅の恤RUSH）終了後やめ",
+      "keyMetrics": [
+        "CZ成功期待度 約33%（抽選10回）",
+        "CZ成功時の約51%でLT「超孤紅の恤RUSH」直行",
+        "RUSH中大当りの約50%が平均約4,300個の「孤紅の恤BONUS」"
+      ]
+    },
+    "memo": "約1/129の烈核解放CZからLTを目指す1種2種混合スマパチ。4.0円等価ボーダー目安は約17.4回転/1k。",
+    "counterDefs": [
+      {
+        "id": "e-hikikomari-cz-lt",
+        "label": "CZ / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "CZ",
         "numerLabel": "LT突入",
-        "referenceText": "LT突入25%・継続率約77%・等価ボーダー17.5回転/1k【数え方】通常時初当りで「初当り+1」、LT突入で「LT突入+1」"
+        "referenceText": "CZ確率約1/129（成功約33%）、成功時の約51%でLT突入・継続約77%。【数え方】CZ当選時に分母+1、LT突入時に分子+1。"
       }
     ]
   },
@@ -132,6 +178,51 @@
     ]
   },
   {
+    "catalogId": "e-hokuto-muso5-mugen",
+    "category": "pachinko-light",
+    "name": "e真・北斗無双 第5章 夢幻闘双",
+    "aliases": [
+      "北斗無双5夢幻",
+      "e無双5夢幻",
+      "夢幻闘双"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-02",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ライトミドル"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sammy-pachinko/182512/",
+      "dmm": "https://p-town.dmm.com/machines/4927"
+    },
+    "quickSpec": {
+      "specType": "約1/159.8 / LT直行20% / 継続率約82%",
+      "firstHit": "通常時約1/159.8（右打ち中実質 約1/3.49）",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約17.0回転/1k",
+      "ceilingAndQuit": "遊タイム非搭載 / 時短1回＋残保留4個終了後やめ",
+      "keyMetrics": [
+        "LT「夢幻闘双」突入率20%・継続率約82%",
+        "右打ち中大当りはALL約1,500個〜最大約7,500個",
+        "時短1回＋残保留4個の超短期決戦仕様"
+      ]
+    },
+    "memo": "約1/159.8で突入率20%ながら継続率約82%・1,500〜7,500個出玉のLTを搭載。等価ボーダー目安は約17.0回転/1k。",
+    "counterDefs": [
+      {
+        "id": "e-muso5-mugen-lt",
+        "label": "夢幻闘双LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常当り",
+        "numerLabel": "LT突入",
+        "referenceText": "通常時約1/159.8、LT突入20%、継続約82%。【数え方】通常当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "p-kanokari-lt-light",
     "category": "pachinko-light",
     "name": "Pフィーバー彼女、お借りします LT-Light ver.",
@@ -175,6 +266,142 @@
     ]
   },
   {
+    "catalogId": "e-azur-lane-2-choujigen",
+    "category": "pachinko-light",
+    "name": "eアズールレーン2 THE ANIMATION 超次元",
+    "aliases": [
+      "アズレン2",
+      "eアズレン2",
+      "アズールレーン2"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2025-12",
+    "tags": [
+      "スマパチ",
+      "ライトミドル",
+      "LT",
+      "転落タイプ"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/245778/",
+      "dmm": "https://p-town.dmm.com/machines/4918"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合 / ライトミドル / LT転落タイプ",
+      "firstHit": "約1/169.9（ATTACK確率）",
+      "payoutOrBorder": "4.0円等価 約16.1〜17.4回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / RUSH終了後は残保留4個消化後やめ",
+      "keyMetrics": [
+        "大海戦ATTACKから決戦BIG BONUS突入 約40%",
+        "バトル勝利約50%でLT「共同戦線RUSH」突入",
+        "LT継続率約81%（転落約1/71.7・大当り約1/21.9）・平均3,000個超"
+      ]
+    },
+    "memo": "約1/169.9のライトミドルスマパチ。LT「共同戦線RUSH」は転落タイプで継続率約81%・平均約3,000個超。等価ボーダー約16.1〜17.4回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-azur-lane-2-lt",
+        "label": "LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "ATTACK確率約1/169.9、決戦BIG BONUS(約40%)から約50%でLT「共同戦線RUSH」(継続率約81%)突入。【数え方】ATTACK時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-railgun-phase-next",
+    "category": "pachinko-light",
+    "name": "eとある科学の超電磁砲 PHASE NEXT",
+    "aliases": [
+      "eレールガン",
+      "超電磁砲PHASE NEXT",
+      "レールガン"
+    ],
+    "maker": "藤商事",
+    "releaseMonth": "2025-10",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/fujishouji/241425/",
+      "dmm": "https://p-town.dmm.com/machines/4874"
+    },
+    "quickSpec": {
+      "specType": "LT3.0プラス / LT突入25%・継続率約77%",
+      "firstHit": "LT中 1/86.8",
+      "payoutOrBorder": "4.0円等価 17.5回転/1k",
+      "keyMetrics": [
+        "初当り後の突破チャレンジ(50%→50%)成功でLT突入",
+        "LTは125回・継続率約77%",
+        "大当りは全て1500個+α、約53%が3000個以上",
+        "賞球数 1&1&5&15 / 10C"
+      ]
+    },
+    "memo": "ライトミドル〜LTスペック帯。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "erailgun-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "LT突入",
+        "referenceText": "LT突入25%・継続率約77%・等価ボーダー17.5回転/1k【数え方】通常時初当りで「初当り+1」、LT突入で「LT突入+1」"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-saekano",
+    "category": "pachinko-light",
+    "name": "e冴えない彼女の育てかた",
+    "aliases": [
+      "冴えカノ",
+      "e冴えカノ",
+      "スマパチ冴えカノ"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2025-06",
+    "tags": [
+      "スマパチ",
+      "ライトミドル",
+      "LT",
+      "ST"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/daitogi/234133/",
+      "dmm": "https://p-town.dmm.com/machines/4808"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合 / ライトミドル / LT搭載",
+      "firstHit": "約1/179.6",
+      "payoutOrBorder": "4.0円等価 約16.6回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / RUSH終了後は残保留消化後やめ",
+      "keyMetrics": [
+        "RUSH突入率 約51%",
+        "下位ST55回・継続率約80%",
+        "LT「冴えてる彼女RUSH♭」ST86回・継続率約92%"
+      ]
+    },
+    "memo": "約1/179.6のライトミドルスマパチ。RUSH突入約51%からLT発動で継続率約92%の高継続STへ突入。等価ボーダー約16.6回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-saekano-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/179.6、RUSH突入率約51%・下位継続率約80%／LT継続率約92%。【数え方】通常大当り時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "p-bang-dream-light",
     "category": "pachinko-light",
     "name": "Pバンドリ！Light ver.",
@@ -208,6 +435,97 @@
         "denomLabel": "初当り",
         "numerLabel": "ST突入",
         "referenceText": "ライトミドル・ST「Girls Band Festival」継続率約80%（等価ボーダー目安約18.3回転/1k）。【数え方】初当り時に分母+1、ST突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-osu-bancho-otokono-itadaki",
+    "category": "pachinko-light",
+    "name": "eぱちんこ押忍！番長 漢の頂",
+    "aliases": [
+      "番長",
+      "押忍番長",
+      "漢の頂",
+      "e番長"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2025-01",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "1種2種混合"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/daito/230198/",
+      "dmm": "https://p-town.dmm.com/machines/4714"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合機（スマパチ）",
+      "firstHit": "約1/179.5",
+      "payoutOrBorder": "4.0円等価 約16.8〜17.1回/k",
+      "ceilingAndQuit": "遊タイムなし",
+      "keyMetrics": [
+        "通常時大当り確率 約1/179.5",
+        "右打ち中確率 約1/99.5",
+        "RUSH突入率 約25%〜33%（演出成功で頂RUSH）"
+      ]
+    },
+    "memo": "約1/179.5のライトミドル帯スマパチ。4.0円等価ボーダーは約16.8〜17.1回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-osu-bancho-rush-entry",
+        "label": "頂RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/179.5・右打ち中約1/99.5。【数え方】初当り時に分母+1、頂RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-sao-senkou-no-kiseki",
+    "category": "pachinko-light",
+    "name": "eソードアート・オンライン 閃光の軌跡",
+    "aliases": [
+      "SAO閃光",
+      "eSAO",
+      "閃光の軌跡"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2024-12",
+    "tags": [
+      "スマパチ",
+      "ライトミドル",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/221740/",
+      "dmm": "https://p-town.dmm.com/machines/4687"
+    },
+    "quickSpec": {
+      "specType": "スマパチ 1種2種混合 ライトミドル LT搭載",
+      "firstHit": "約1/199.9（右打ち中約1/59.9）",
+      "payoutOrBorder": "4.0円等価ボーダー：約16.9回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。ST＋残保留終了で即やめ可。",
+      "keyMetrics": [
+        "RUSH突入率：70%",
+        "SWORD RUSH継続率：約60%（ST50回＋残保留4個）",
+        "LT「LIGHTNING RUSH」継続率：約90%（ST115回＋残保留4個）"
+      ]
+    },
+    "memo": "約1/199.9ながらLT突入で継続率約90%のスマパチSAO。等価ボーダー目安は約16.9回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-sao-senkou-rush",
+        "label": "SWORD RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "当り回数",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/199.9・RUSH突入率70%・LT継続率約90%。【数え方】通常時大当りで分母+1、RUSH突入時に分子+1。"
       }
     ]
   },

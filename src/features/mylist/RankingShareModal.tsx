@@ -3,7 +3,6 @@ import {
   Camera,
   Check,
   Copy,
-  Crown,
   Download,
   Image as ImageIcon,
   Loader2,
@@ -42,6 +41,97 @@ interface RankingShareModalProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
+function RankMedalBadge({
+  rank,
+  compact,
+  isLight,
+}: {
+  rank: number;
+  compact: boolean;
+  isLight: boolean;
+}) {
+  const sizeClass = compact ? 'h-8 w-8' : 'h-9 w-9';
+
+  if (rank === 1 || rank === 2 || rank === 3) {
+    const idPrefix = `medal-${rank}-${compact ? 'c' : 'n'}`;
+    const stops =
+      rank === 1
+        ? ['#FFF4B8', '#F6C945', '#CE8E17', '#8D5B07']
+        : rank === 2
+          ? ['#FFFFFF', '#DCE3EC', '#9BA6B6', '#646F7E']
+          : ['#FCD5B5', '#D98A54', '#A15524', '#683010'];
+    const ribbon =
+      rank === 1 ? ['#C93B3B', '#9E2222'] : rank === 2 ? ['#3A5B8C', '#243D63'] : ['#8F4F24', '#633213'];
+    const textColor = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
+
+    return (
+      <svg
+        viewBox="0 0 40 44"
+        className={`${sizeClass} shrink-0 drop-shadow-xs`}
+        aria-label={`${rank}位メダル`}
+      >
+        <defs>
+          <radialGradient id={idPrefix} cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stopColor={stops[0]} />
+            <stop offset="38%" stopColor={stops[1]} />
+            <stop offset="80%" stopColor={stops[2]} />
+            <stop offset="100%" stopColor={stops[3]} />
+          </radialGradient>
+        </defs>
+        <polygon points="10,1 18,1 21,14 13,14" fill={ribbon[0]} />
+        <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
+        <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
+        <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
+        {rank === 1 ? (
+          <>
+            <polygon
+              points="13.5,23 14.5,17.5 17.8,20.2 20,16 22.2,20.2 25.5,17.5 26.5,23"
+              fill={textColor}
+            />
+            <text
+              x="20"
+              y="32.5"
+              textAnchor="middle"
+              fill={textColor}
+              fontSize="10.5"
+              fontWeight="800"
+              className="font-num"
+            >
+              1
+            </text>
+          </>
+        ) : (
+          <text
+            x="20"
+            y="29.5"
+            textAnchor="middle"
+            fill={textColor}
+            fontSize="14.5"
+            fontWeight="800"
+            className="font-num"
+          >
+            {rank}
+          </text>
+        )}
+      </svg>
+    );
+  }
+
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center rounded-full border font-num font-bold ${
+        compact ? 'h-7 w-7 text-[11px]' : 'h-8 w-8 text-[12px]'
+      } ${
+        isLight
+          ? 'border-[#DCE1E8] bg-[#F4F6F9] text-[#5A6372]'
+          : 'border-[#2B3038] bg-[#141619] text-[#8D96A3]'
+      }`}
+    >
+      {rank}
+    </div>
+  );
+}
+
 function PreviewCard({
   options,
   compact,
@@ -56,7 +146,7 @@ function PreviewCard({
     ? 'bg-gradient-to-b from-[#F4F6F9] to-[#EAEFF6] text-[#151921] border-[#DCE1E8]'
     : 'bg-gradient-to-b from-[#141619] to-[#191C22] text-[#ECEEF0] border-[#2B3038]';
   const accentText = isLight ? 'text-[#B45000]' : 'text-[#DFA94B]';
-  const accentBar = isLight ? 'bg-[#B45000]' : 'bg-[#DFA94B]';
+  const accentBar = 'bg-gradient-to-r from-[#B87A14] via-[#F9D66B] to-[#B87A14]';
   const badgeStyle = isLight
     ? 'border-[#B45000]/35 bg-[#B45000]/10 text-[#B45000]'
     : 'border-[#DFA94B]/45 bg-[#DFA94B]/15 text-[#DFA94B]';
@@ -103,30 +193,31 @@ function PreviewCard({
         <div className={compact ? 'space-y-1.5' : 'space-y-2'}>
           {options.items.map((entry) => {
             const isTop1 = entry.rank === 1;
+            const isTop2 = entry.rank === 2;
+            const isTop3 = entry.rank === 3;
             const cardStyle = isTop1
               ? isLight
-                ? 'border-[#B45000]/45 bg-gradient-to-br from-[#FFF7EC] to-[#FFFFFF]'
-                : 'border-[#DFA94B]/55 bg-gradient-to-br from-[#2B2418] to-[#1D2025]'
-              : isLight
-                ? 'border-[#DCE1E8] bg-[#FFFFFF]'
-                : 'border-[#2B3038] bg-[#1D2025]';
-
-            const medalStyle =
-              entry.rank === 1
+                ? 'border-[#D49B1A]/55 bg-gradient-to-br from-[#FFF9E8] to-[#FFFFFF]'
+                : 'border-[#F5C856]/60 bg-gradient-to-br from-[#2E2514] to-[#1D2025]'
+              : isTop2
                 ? isLight
-                  ? 'bg-[#B45000] text-white'
-                  : 'bg-[#DFA94B] text-[#141619]'
-                : entry.rank === 2
+                  ? 'border-[#8291A5]/48 bg-gradient-to-br from-[#F5F7FA] to-[#FFFFFF]'
+                  : 'border-[#CBD5E1]/40 bg-gradient-to-br from-[#232830] to-[#1D2025]'
+                : isTop3
                   ? isLight
-                    ? 'border border-[#151921]/30 bg-[#ECEFF4] text-[#151921]'
-                    : 'border border-[#ECEEF0]/40 bg-[#242830] text-[#ECEEF0]'
-                  : entry.rank === 3
-                    ? isLight
-                      ? 'border border-[#B45000]/40 bg-[#B45000]/10 text-[#B45000]'
-                      : 'border border-[#DFA94B]/45 bg-[#DFA94B]/15 text-[#DFA94B]'
-                    : isLight
-                      ? 'border border-[#DCE1E8] bg-[#F4F6F9] text-[#5A6372]'
-                      : 'border border-[#2B3038] bg-[#141619] text-[#8D96A3]';
+                    ? 'border-[#BA6E38]/48 bg-gradient-to-br from-[#FDF5EE] to-[#FFFFFF]'
+                    : 'border-[#D98A54]/45 bg-gradient-to-br from-[#281F1A] to-[#1D2025]'
+                  : isLight
+                    ? 'border-[#DCE1E8] bg-[#FFFFFF]'
+                    : 'border-[#2B3038] bg-[#1D2025]';
+
+            const leftBarStyle = isTop1
+              ? 'bg-gradient-to-b from-[#FFF0A8] via-[#F4C430] to-[#B87A14]'
+              : isTop2
+                ? 'bg-gradient-to-b from-[#F1F5F9] via-[#CBD5E1] to-[#64748B]'
+                : isTop3
+                  ? 'bg-gradient-to-b from-[#FBD3B3] via-[#D98A54] to-[#8A441A]'
+                  : '';
 
             const showStatRow = Boolean(options.showStats && entry.stat && entry.stat.count > 0);
             const showCommentRow = Boolean(options.showComments && entry.comment.trim());
@@ -148,22 +239,15 @@ function PreviewCard({
             return (
               <div
                 key={`${entry.rank}-${entry.machineName}`}
-                className={`rounded-[11px] border ${
+                className={`relative overflow-hidden rounded-[11px] border ${
                   compact ? 'px-2.5 py-2' : 'px-3 py-2.5'
-                } ${cardStyle}`}
+                } ${leftBarStyle ? 'pl-3.5' : ''} ${cardStyle}`}
               >
+                {leftBarStyle && (
+                  <div className={`absolute inset-y-0 left-0 w-1 ${leftBarStyle}`} />
+                )}
                 <div className="flex items-start gap-2.5">
-                  <div
-                    className={`flex shrink-0 items-center justify-center rounded-full font-num font-bold ${
-                      compact ? 'h-6 w-6 text-[11px]' : 'h-7 w-7 text-[12px]'
-                    } ${medalStyle}`}
-                  >
-                    {entry.rank === 1 ? (
-                      <Crown className={compact ? 'h-3.5 w-3.5' : 'h-4 w-4'} />
-                    ) : (
-                      entry.rank
-                    )}
-                  </div>
+                  <RankMedalBadge rank={entry.rank} compact={compact} isLight={isLight} />
 
                   <div className="min-w-0 flex-1">
                     <div

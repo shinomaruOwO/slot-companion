@@ -80,7 +80,7 @@ export function MachineCatalogSubPage({
   const [catalogCoinPrice, setCatalogCoinPrice] = useState<CatalogCoinPriceFilter>('all');
   const [catalogFirstHit, setCatalogFirstHit] = useState<CatalogFirstHitFilter>('all');
   const [catalogSort, setCatalogSort] = useState<CatalogSortOption>('default');
-  const [catalogFavoriteOnly, setCatalogFavoriteOnly] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [catalogTogglingFavId, setCatalogTogglingFavId] = useState<string | null>(null);
   const [detailEntry, setDetailEntry] = useState<CatalogMachineEntry | null>(null);
@@ -155,7 +155,7 @@ export function MachineCatalogSubPage({
       maker: catalogMaker,
       coinPrice: catalogCoinPrice,
       firstHit: catalogFirstHit,
-      favoriteOnly: catalogFavoriteOnly,
+      excludeFavorites: !showFavorites,
       sortBy: catalogSort,
       isFavorite: isEntryFavorite,
     });
@@ -168,7 +168,7 @@ export function MachineCatalogSubPage({
     catalogMaker,
     catalogCoinPrice,
     catalogFirstHit,
-    catalogFavoriteOnly,
+    showFavorites,
     catalogSort,
     registeredByCatalogId,
     registeredByNameKey,
@@ -188,7 +188,7 @@ export function MachineCatalogSubPage({
     catalogCoinPrice !== 'all' ||
     catalogFirstHit !== 'all' ||
     catalogSort !== 'default' ||
-    catalogFavoriteOnly;
+    showFavorites;
 
   const resetAllFilters = () => {
     setCatalogQuery('');
@@ -199,7 +199,7 @@ export function MachineCatalogSubPage({
     setCatalogCoinPrice('all');
     setCatalogFirstHit('all');
     setCatalogSort('default');
-    setCatalogFavoriteOnly(false);
+    setShowFavorites(false);
   };
 
   const { smartCatalogCount, medalCatalogCount, pachinkoCatalogCount, newCatalogCount } =
@@ -494,15 +494,21 @@ export function MachineCatalogSubPage({
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setCatalogFavoriteOnly((prev) => !prev)}
+              onClick={() => setShowFavorites((prev) => !prev)}
+              aria-pressed={showFavorites}
+              title={
+                showFavorites
+                  ? 'お気に入り登録済みの機種も表示中（タップで非表示）'
+                  : 'お気に入り登録済みの機種を非表示中（タップで表示）'
+              }
               className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-[6px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
-                catalogFavoriteOnly
+                showFavorites
                   ? 'favorite-machine-chip text-brass'
                   : 'border-hairline bg-obsidian text-pewter active:text-chalk'
               }`}
             >
-              <FavoriteStar active={catalogFavoriteOnly} size="sm" tone="filter" />
-              <span>お気に入り</span>
+              <FavoriteStar active={showFavorites} size="sm" tone="filter" />
+              <span>{showFavorites ? 'お気に入り表示中' : 'お気に入り表示'}</span>
               <span className="font-num text-[10.5px] opacity-80">{catalogFavoriteCount}</span>
             </button>
 
@@ -656,20 +662,32 @@ export function MachineCatalogSubPage({
           ) : filteredCatalog.length === 0 ? (
             <div className="space-y-3 px-4 py-12 text-center">
               <p className="text-[13px] text-pewter">
-                {catalogFavoriteOnly
-                  ? 'お気に入り登録済みの機種が見つかりませんでした（★ボタンで登録できます）'
+                {!showFavorites && catalogFavoriteCount > 0
+                  ? '条件に一致する未登録機種が見つかりませんでした（お気に入り機種は非表示中）'
                   : '条件に一致する機種が見つかりませんでした'}
               </p>
-              {hasAnyFilter && (
-                <button
-                  type="button"
-                  onClick={resetAllFilters}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-hairline bg-panel px-4 text-[12px] font-semibold text-chalk active:bg-panel-raised"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  絞り込みをリセット
-                </button>
-              )}
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {!showFavorites && catalogFavoriteCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowFavorites(true)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-brass/50 bg-brass/15 px-4 text-[12px] font-semibold text-brass active:bg-brass/25"
+                  >
+                    <FavoriteStar active size="sm" />
+                    お気に入りも表示する
+                  </button>
+                )}
+                {hasAnyFilter && (
+                  <button
+                    type="button"
+                    onClick={resetAllFilters}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-hairline bg-panel px-4 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    絞り込みをリセット
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <ul className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">

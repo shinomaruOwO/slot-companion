@@ -130,49 +130,6 @@
     ]
   },
   {
-    "catalogId": "p-unicorn-2-129",
-    "category": "pachinko-ama",
-    "name": "Pフィーバー機動戦士ガンダムユニコーン 再来-白き一角獣と黒き獅子- 129ver.",
-    "aliases": [
-      "ユニコーン2 129",
-      "ユニコーン129",
-      "ユニコーン甘"
-    ],
-    "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2025-05",
-    "tags": [
-      "LT"
-    ],
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/sankyo/235204/",
-      "dmm": "https://p-town.dmm.com/machines/4766"
-    },
-    "quickSpec": {
-      "specType": "1/129帯 / RUSH突入51%・継続約80% / LT継続約93%",
-      "payoutOrBorder": "約17.0回転/1k（4.0円等価）/ 20.5回転(2.5円)",
-      "ceilingAndQuit": "遊タイム記載なし。",
-      "keyMetrics": [
-        "覚醒HYPERは60回+残保4個で約1/41を引くゲーム性",
-        "LT「超覚醒HYPER」は100回+残保4個で継続約93%",
-        "RUSH中の4%（7R×2・1400個）でLT突入",
-        "賞球数 1&5&10/10C"
-      ]
-    },
-    "memo": "1/129帯のLT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
-    "counterDefs": [
-      {
-        "id": "uc129-rush",
-        "label": "覚醒HYPER / LT突入",
-        "kind": "rate",
-        "icon": "pachinko",
-        "rarity": "normal",
-        "denomLabel": "初当り",
-        "numerLabel": "RUSH突入",
-        "referenceText": "RUSH突入51%・継続約80%（LT継続約93%）・等価ボーダー約17.0回転/1k【数え方】通常時初当りで「初当り+1」、覚醒HYPER/LT突入で「RUSH突入+1」"
-      }
-    ]
-  },
-  {
     "catalogId": "p-steins-gate-mayushi",
     "category": "pachinko-ama",
     "name": "デカスタPシュタインズ・ゲート ゼロ まゆしぃば～じょん",
@@ -212,6 +169,49 @@
         "denomLabel": "初当り",
         "numerLabel": "RUSH突入",
         "referenceText": "RUSH突入50%・継続約60%（LT継続率約93%）・等価ボーダー29.5回転/1k【数え方】通常時初当りで「初当り+1」、RUSH/LT突入で「RUSH突入+1」"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-unicorn-2-129",
+    "category": "pachinko-ama",
+    "name": "Pフィーバー機動戦士ガンダムユニコーン 再来-白き一角獣と黒き獅子- 129ver.",
+    "aliases": [
+      "ユニコーン2 129",
+      "ユニコーン129",
+      "ユニコーン甘"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2025-05",
+    "tags": [
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/235204/",
+      "dmm": "https://p-town.dmm.com/machines/4766"
+    },
+    "quickSpec": {
+      "specType": "1/129帯 / RUSH突入51%・継続約80% / LT継続約93%",
+      "payoutOrBorder": "約17.0回転/1k（4.0円等価）/ 20.5回転(2.5円)",
+      "ceilingAndQuit": "遊タイム記載なし。",
+      "keyMetrics": [
+        "覚醒HYPERは60回+残保4個で約1/41を引くゲーム性",
+        "LT「超覚醒HYPER」は100回+残保4個で継続約93%",
+        "RUSH中の4%（7R×2・1400個）でLT突入",
+        "賞球数 1&5&10/10C"
+      ]
+    },
+    "memo": "1/129帯のLT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "uc129-rush",
+        "label": "覚醒HYPER / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "RUSH突入51%・継続約80%（LT継続約93%）・等価ボーダー約17.0回転/1k【数え方】通常時初当りで「初当り+1」、覚醒HYPER/LT突入で「RUSH突入+1」"
       }
     ]
   },

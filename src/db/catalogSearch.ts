@@ -249,6 +249,7 @@ export interface CatalogAdvancedFilterOptions {
   coinPrice?: CatalogCoinPriceFilter;
   firstHit?: CatalogFirstHitFilter;
   favoriteOnly?: boolean;
+  excludeFavorites?: boolean;
   sortBy?: CatalogSortOption;
   isFavorite?: (entry: CatalogMachineEntry) => boolean;
   referenceDate?: Date;
@@ -267,6 +268,7 @@ export function filterAndSortCatalogMachines(
     coinPrice = 'all',
     firstHit = 'all',
     favoriteOnly = false,
+    excludeFavorites = false,
     sortBy = 'default',
     isFavorite,
     referenceDate = new Date(),
@@ -278,6 +280,7 @@ export function filterAndSortCatalogMachines(
 
   const filtered = machines.filter((m) => {
     if (favoriteOnly && (!isFavorite || !isFavorite(m))) return false;
+    if (excludeFavorites && isFavorite && isFavorite(m)) return false;
     if (group !== 'all' && getCatalogCategoryGroup(m.category) !== group) return false;
     if (
       normalizedTargetCategory !== 'all' &&

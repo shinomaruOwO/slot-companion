@@ -21,7 +21,6 @@ import {
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
-  CATALOG_GROUP_OPTIONS,
   CATALOG_SUBCATEGORY_OPTIONS,
   fetchMachineCatalog,
   getCatalogCategoryGroup,
@@ -30,7 +29,6 @@ import {
   planCatalogSync,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
-  type CatalogMachineGroup,
   type CatalogSyncCandidate,
   type CatalogSyncPlan,
 } from '../../db/presetCatalog';
@@ -62,7 +60,8 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
 
   const [tab, setTab] = useState<MyListTab>('halls');
   const [reorderMode, setReorderMode] = useState(false);
-  const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | CatalogMachineGroup>('all');
+  const [machineMediaKind, setMachineMediaKind] = useState<'slot' | 'pachinko'>('slot');
+  const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | 'smart' | 'medal'>('all');
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
     'all'
   );
@@ -181,7 +180,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     const initialCategory =
       machineFilterCategory !== 'all'
         ? normalizeMachineCategory(machineFilterCategory)
-        : machineFilterGroup === 'pachinko'
+        : machineMediaKind === 'pachinko'
           ? 'pachinko-middle'
           : machineFilterGroup === 'smart'
             ? 'smart-at'
@@ -238,25 +237,6 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
     [machines]
   );
 
-  const filteredMachines = useMemo(() => {
-    const matched = myListMachines.filter((m) => {
-      if (machineFilterGroup === 'all') return true;
-      if (!m.category) return false;
-      if (getCatalogCategoryGroup(m.category) !== machineFilterGroup) return false;
-      if (
-        machineFilterCategory !== 'all' &&
-        normalizeMachineCategory(m.category) !== normalizeMachineCategory(machineFilterCategory)
-      ) {
-        return false;
-      }
-      return true;
-    });
-    if (reorderMode) return matched;
-    return [...matched].sort(
-      (a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite))
-    );
-  }, [myListMachines, machineFilterGroup, machineFilterCategory, reorderMode]);
-
   const mySmartMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'smart'
   ).length;
@@ -266,6 +246,31 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   const myPachinkoMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'pachinko'
   ).length;
+  const mySlotMachineCount = myListMachines.length - myPachinkoMachineCount;
+
+  const filteredMachines = useMemo(() => {
+    const matched = myListMachines.filter((m) => {
+      const group = m.category ? getCatalogCategoryGroup(m.category) : null;
+      if (machineMediaKind === 'pachinko') {
+        if (group !== 'pachinko') return false;
+      } else {
+        if (group === 'pachinko') return false;
+        if (machineFilterGroup !== 'all' && group !== machineFilterGroup) return false;
+      }
+      if (
+        machineFilterCategory !== 'all' &&
+        (!m.category ||
+          normalizeMachineCategory(m.category) !== normalizeMachineCategory(machineFilterCategory))
+      ) {
+        return false;
+      }
+      return true;
+    });
+    if (reorderMode) return matched;
+    return [...matched].sort(
+      (a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite))
+    );
+  }, [myListMachines, machineMediaKind, machineFilterGroup, machineFilterCategory, reorderMode]);
 
   const handleMovePreset = async (
     entity: 'halls' | 'machines' | 'members',
@@ -389,7 +394,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   : 'text-pewter active:text-chalk'
               }`}
             >
-              <span>お気に入り</span>
+              <span>機種</span>
               <span className="font-num text-[11px] text-pewter">{myListMachines.length}</span>
             </button>
             <button
@@ -576,55 +581,125 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 )}
 
                 {myListMachines.length > 0 && (
-                  <div className="space-y-1.5">
-                    <div className="grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
-                      {CATALOG_GROUP_OPTIONS.map((opt) => {
-                        const count =
-                          opt.id === 'all'
-                            ? myListMachines.length
-                            : opt.id === 'smart'
-                              ? mySmartMachineCount
-                              : opt.id === 'medal'
-                                ? myMedalMachineCount
-                                : myPachinkoMachineCount;
-                        const active = machineFilterGroup === opt.id;
+                  <div className="space-y-2">
+                    {/* スロット / パチンコ 2分割切替（ランキングと統一） */}
+                    <div className="grid grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1 lg:max-w-[340px]">
+                      {(
+                        [
+                          { id: 'slot', label: 'スロット', count: mySlotMachineCount },
+                          { id: 'pachinko', label: 'パチンコ', count: myPachinkoMachineCount },
+                        ] as const
+                      ).map((opt) => {
+                        const active = machineMediaKind === opt.id;
                         return (
                           <button
                             key={opt.id}
                             type="button"
                             onClick={() => {
-                              setMachineFilterGroup(opt.id);
+                              setMachineMediaKind(opt.id);
+                              setMachineFilterGroup('all');
                               setMachineFilterCategory('all');
                             }}
-                            className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11px] font-semibold transition-colors ${
-                              active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                            className={`flex h-9 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition-colors ${
+                              active
+                                ? 'bg-brass text-on-brass shadow-xs'
+                                : 'text-pewter hover:text-chalk active:text-chalk'
                             }`}
                           >
                             <span>{opt.label}</span>
                             <span
-                              className={`font-num text-[10px] ${
-                                active ? 'text-on-brass/80' : 'text-pewter/70'
+                              className={`rounded-full px-1.5 py-0.5 font-num text-[10.5px] font-bold ${
+                                active ? 'bg-on-brass/15 text-on-brass' : 'bg-panel text-pewter'
                               }`}
                             >
-                              {count}
+                              {opt.count}
                             </span>
                           </button>
                         );
                       })}
                     </div>
 
-                    {machineFilterGroup !== 'all' && (
+                    {machineMediaKind === 'slot' ? (
+                      <>
+                        <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
+                          {(
+                            [
+                              { id: 'all', label: 'すべて', count: mySlotMachineCount },
+                              { id: 'smart', label: 'スマスロ', count: mySmartMachineCount },
+                              { id: 'medal', label: 'メダル機', count: myMedalMachineCount },
+                            ] as const
+                          ).map((opt) => {
+                            const active = machineFilterGroup === opt.id;
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => {
+                                  setMachineFilterGroup(opt.id);
+                                  setMachineFilterCategory('all');
+                                }}
+                                className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11px] font-semibold transition-colors ${
+                                  active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
+                                }`}
+                              >
+                                <span>{opt.label}</span>
+                                <span
+                                  className={`font-num text-[10px] ${
+                                    active ? 'text-on-brass/80' : 'text-pewter/70'
+                                  }`}
+                                >
+                                  {opt.count}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {machineFilterGroup !== 'all' && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
+                              const subCount =
+                                sub.id === 'all'
+                                  ? machineFilterGroup === 'smart'
+                                    ? mySmartMachineCount
+                                    : myMedalMachineCount
+                                  : myListMachines.filter(
+                                      (m) =>
+                                        m.category &&
+                                        normalizeMachineCategory(m.category) === sub.id
+                                    ).length;
+                              const active = machineFilterCategory === sub.id;
+                              return (
+                                <button
+                                  key={sub.id}
+                                  type="button"
+                                  onClick={() => setMachineFilterCategory(sub.id)}
+                                  className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                                    active
+                                      ? 'border-brass bg-brass/15 text-brass'
+                                      : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                                  }`}
+                                >
+                                  <span>{sub.label}</span>
+                                  <span className="font-num text-[10px] opacity-75">
+                                    {subCount}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </>
+                    ) : (
                       <div className="flex flex-wrap items-center gap-1.5">
-                        {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
+                        {CATALOG_SUBCATEGORY_OPTIONS.pachinko.map((sub) => {
                           const subCount =
                             sub.id === 'all'
-                              ? machineFilterGroup === 'smart'
-                                ? mySmartMachineCount
-                                : machineFilterGroup === 'medal'
-                                  ? myMedalMachineCount
-                                  : myPachinkoMachineCount
+                              ? myPachinkoMachineCount
                               : myListMachines.filter(
-                                  (m) => m.category && normalizeMachineCategory(m.category) === sub.id
+                                  (m) =>
+                                    m.category &&
+                                    normalizeMachineCategory(m.category) === sub.id
                                 ).length;
                           const active = machineFilterCategory === sub.id;
                           return (

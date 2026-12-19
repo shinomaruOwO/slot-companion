@@ -39,6 +39,13 @@ interface CanvasPalette {
   rank1BgTop: string;
   rank1BgBottom: string;
   rank1Border: string;
+  rank2BgTop: string;
+  rank2BgBottom: string;
+  rank2CardBorder: string;
+  rank3BgTop: string;
+  rank3BgBottom: string;
+  rank3CardBorder: string;
+  spotlightColor: string;
   textPrimary: string;
   textSecondary: string;
   textMuted: string;
@@ -67,9 +74,16 @@ const DARK_PALETTE: CanvasPalette = {
   outerBorder: '#2B3038',
   cardBg: '#1D2025',
   cardBorder: '#2B3038',
-  rank1BgTop: '#2B2418',
+  rank1BgTop: '#2E2514',
   rank1BgBottom: '#1D2025',
-  rank1Border: 'rgba(223, 169, 75, 0.58)',
+  rank1Border: 'rgba(245, 200, 86, 0.65)',
+  rank2BgTop: '#232830',
+  rank2BgBottom: '#1D2025',
+  rank2CardBorder: 'rgba(203, 213, 225, 0.45)',
+  rank3BgTop: '#281F1A',
+  rank3BgBottom: '#1D2025',
+  rank3CardBorder: 'rgba(217, 138, 84, 0.48)',
+  spotlightColor: 'rgba(245, 200, 86, 0.12)',
   textPrimary: '#ECEEF0',
   textSecondary: '#B7BFC9',
   textMuted: '#8D96A3',
@@ -98,9 +112,16 @@ const LIGHT_PALETTE: CanvasPalette = {
   outerBorder: '#DCE1E8',
   cardBg: '#FFFFFF',
   cardBorder: '#DCE1E8',
-  rank1BgTop: '#FFF7EC',
+  rank1BgTop: '#FFF9E8',
   rank1BgBottom: '#FFFFFF',
-  rank1Border: 'rgba(180, 80, 0, 0.45)',
+  rank1Border: 'rgba(212, 155, 26, 0.55)',
+  rank2BgTop: '#F5F7FA',
+  rank2BgBottom: '#FFFFFF',
+  rank2CardBorder: 'rgba(130, 145, 165, 0.48)',
+  rank3BgTop: '#FDF5EE',
+  rank3BgBottom: '#FFFFFF',
+  rank3CardBorder: 'rgba(186, 110, 56, 0.48)',
+  spotlightColor: 'rgba(245, 196, 66, 0.16)',
   textPrimary: '#151921',
   textSecondary: '#3E4654',
   textMuted: '#5A6372',
@@ -153,9 +174,17 @@ export function buildRankingShareText(options: RankingShareOptions): string {
     lines.push('（登録なし）');
   } else {
     for (const item of options.items) {
+      const rankPrefix =
+        item.rank === 1
+          ? '🥇 1位'
+          : item.rank === 2
+            ? '🥈 2位'
+            : item.rank === 3
+              ? '🥉 3位'
+              : `${item.rank}位`;
       const metaParts = [item.categoryLabel, item.maker].filter(Boolean);
       const metaSuffix = metaParts.length > 0 ? `（${metaParts.join(' / ')}）` : '';
-      lines.push(`${item.rank}位 ${item.machineName}${metaSuffix}`);
+      lines.push(`${rankPrefix} ${item.machineName}${metaSuffix}`);
 
       if (options.showStats && item.stat && item.stat.count > 0) {
         const winRate = Math.round((item.stat.wins / item.stat.count) * 100);
@@ -296,6 +325,42 @@ function drawCrownIcon(
   ctx.restore();
 }
 
+function drawMedalRibbon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  leftColor: string,
+  rightColor: string
+) {
+  ctx.save();
+  const topY = cy - radius * 1.18;
+  const botY = cy - radius * 0.42;
+  const outerW = radius * 0.62;
+  const innerW = radius * 0.14;
+
+  // 左リボン
+  ctx.beginPath();
+  ctx.moveTo(cx - outerW, topY);
+  ctx.lineTo(cx - innerW, topY);
+  ctx.lineTo(cx + innerW * 0.5, botY);
+  ctx.lineTo(cx - outerW * 0.58, botY);
+  ctx.closePath();
+  ctx.fillStyle = leftColor;
+  ctx.fill();
+
+  // 右リボン
+  ctx.beginPath();
+  ctx.moveTo(cx + innerW, topY);
+  ctx.lineTo(cx + outerW, topY);
+  ctx.lineTo(cx + outerW * 0.58, botY);
+  ctx.lineTo(cx - innerW * 0.5, botY);
+  ctx.closePath();
+  ctx.fillStyle = rightColor;
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawRankMedallion(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -306,44 +371,107 @@ function drawRankMedallion(
   numFont: string
 ) {
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-  ctx.closePath();
 
-  if (rank === 1) {
-    ctx.fillStyle = palette.accent;
+  if (rank === 1 || rank === 2 || rank === 3) {
+    // リボン（メダルの上部）
+    const ribbonColors =
+      rank === 1
+        ? (['#C93B3B', '#9E2222'] as const)
+        : rank === 2
+          ? (['#3A5B8C', '#243D63'] as const)
+          : (['#8F4F24', '#633213'] as const);
+    drawMedalRibbon(ctx, cx, cy, radius, ribbonColors[0], ribbonColors[1]);
+
+    // メダル本体（立体メタリックグラデーション）
+    const metalGrad = ctx.createRadialGradient(
+      cx - radius * 0.32,
+      cy - radius * 0.35,
+      radius * 0.1,
+      cx,
+      cy,
+      radius
+    );
+    if (rank === 1) {
+      metalGrad.addColorStop(0, '#FFF4B8');
+      metalGrad.addColorStop(0.38, '#F6C945');
+      metalGrad.addColorStop(0.8, '#CE8E17');
+      metalGrad.addColorStop(1, '#8D5B07');
+    } else if (rank === 2) {
+      metalGrad.addColorStop(0, '#FFFFFF');
+      metalGrad.addColorStop(0.38, '#DCE3EC');
+      metalGrad.addColorStop(0.8, '#9BA6B6');
+      metalGrad.addColorStop(1, '#646F7E');
+    } else {
+      metalGrad.addColorStop(0, '#FCD5B5');
+      metalGrad.addColorStop(0.38, '#D98A54');
+      metalGrad.addColorStop(0.8, '#A15524');
+      metalGrad.addColorStop(1, '#683010');
+    }
+
+    ctx.shadowColor =
+      rank === 1
+        ? 'rgba(246, 201, 69, 0.38)'
+        : rank === 2
+          ? 'rgba(203, 213, 225, 0.25)'
+          : 'rgba(217, 138, 84, 0.25)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 3;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = metalGrad;
     ctx.fill();
-    drawCrownIcon(ctx, cx, cy + 1, radius * 1.12, palette.onAccent);
-  } else if (rank === 2) {
-    ctx.fillStyle = palette.rank2Bg;
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = palette.rank2Border;
+
+    // 影リセット＆外周ハイライト
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2;
+    ctx.strokeStyle =
+      rank === 1
+        ? 'rgba(255, 244, 184, 0.85)'
+        : rank === 2
+          ? 'rgba(255, 255, 255, 0.8)'
+          : 'rgba(252, 213, 181, 0.75)';
     ctx.stroke();
-    ctx.fillStyle = palette.rank2Text;
-    ctx.font = `700 ${Math.round(radius * 0.92)}px ${numFont}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('2', cx, cy + 1);
-  } else if (rank === 3) {
-    ctx.fillStyle = palette.accentSoftBg;
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = palette.accentSoftBorder;
+
+    // 内側の刻印リング
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.78, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle =
+      rank === 1
+        ? 'rgba(120, 74, 4, 0.45)'
+        : rank === 2
+          ? 'rgba(55, 65, 81, 0.35)'
+          : 'rgba(84, 36, 10, 0.42)';
     ctx.stroke();
-    ctx.fillStyle = palette.accent;
-    ctx.font = `700 ${Math.round(radius * 0.92)}px ${numFont}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('3', cx, cy + 1);
+
+    if (rank === 1) {
+      drawCrownIcon(ctx, cx, cy - radius * 0.18, radius * 0.74, '#5E3803');
+      ctx.fillStyle = '#5E3803';
+      ctx.font = `800 ${Math.round(radius * 0.62)}px ${numFont}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('1', cx, cy + radius * 0.34);
+    } else {
+      ctx.fillStyle = rank === 2 ? '#1F2937' : '#431C06';
+      ctx.font = `800 ${Math.round(radius * 0.96)}px ${numFont}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(rank), cx, cy + 2);
+    }
   } else {
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 0.9, 0, Math.PI * 2);
+    ctx.closePath();
     ctx.fillStyle = palette.rankOtherBg;
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = palette.rankOtherBorder;
     ctx.stroke();
     ctx.fillStyle = palette.rankOtherText;
-    ctx.font = `600 ${Math.round(radius * 0.88)}px ${numFont}`;
+    ctx.font = `700 ${Math.round(radius * 0.86)}px ${numFont}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(rank), cx, cy + 1);
@@ -478,9 +606,20 @@ export async function renderRankingShareCanvas(
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, totalHeight);
 
-  // 上部の装飾アクセントライン
-  ctx.fillStyle = palette.accent;
-  ctx.fillRect(0, 0, width, 8);
+  // 上部のスポットライト装飾
+  const spotGrad = ctx.createRadialGradient(width * 0.25, 0, 20, width * 0.35, 80, width * 0.85);
+  spotGrad.addColorStop(0, palette.spotlightColor);
+  spotGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = spotGrad;
+  ctx.fillRect(0, 0, width, 420);
+
+  // 上部のメタリックゴールド装飾ライン
+  const topBarGrad = ctx.createLinearGradient(0, 0, width, 0);
+  topBarGrad.addColorStop(0, '#B87A14');
+  topBarGrad.addColorStop(0.5, '#F9D66B');
+  topBarGrad.addColorStop(1, '#B87A14');
+  ctx.fillStyle = topBarGrad;
+  ctx.fillRect(0, 0, width, 10);
 
   // ヘッダー領域
   const mediaLabel = getRankingMediaLabel(options.mediaKind);
@@ -525,26 +664,64 @@ export async function renderRankingShareCanvas(
   for (const layout of layouts) {
     const { entry, nameLines, metaText, hasStat, commentLines, height } = layout;
     const isTop1 = entry.rank === 1;
+    const isTop2 = entry.rank === 2;
+    const isTop3 = entry.rank === 3;
 
     ctx.save();
     drawRoundedRect(ctx, padX, cursorY, cardWidth, height, 24);
-    if (isTop1) {
+    if (isTop1 || isTop2 || isTop3) {
       const topGrad = ctx.createLinearGradient(padX, cursorY, padX + cardWidth, cursorY + height);
-      topGrad.addColorStop(0, palette.rank1BgTop);
-      topGrad.addColorStop(1, palette.rank1BgBottom);
+      topGrad.addColorStop(
+        0,
+        isTop1 ? palette.rank1BgTop : isTop2 ? palette.rank2BgTop : palette.rank3BgTop
+      );
+      topGrad.addColorStop(
+        1,
+        isTop1 ? palette.rank1BgBottom : isTop2 ? palette.rank2BgBottom : palette.rank3BgBottom
+      );
       ctx.fillStyle = topGrad;
     } else {
       ctx.fillStyle = palette.cardBg;
     }
     ctx.fill();
     ctx.lineWidth = isTop1 ? 2.5 : 2;
-    ctx.strokeStyle = isTop1 ? palette.rank1Border : palette.cardBorder;
+    ctx.strokeStyle = isTop1
+      ? palette.rank1Border
+      : isTop2
+        ? palette.rank2CardBorder
+        : isTop3
+          ? palette.rank3CardBorder
+          : palette.cardBorder;
     ctx.stroke();
+
+    // TOP3 カード左側のメダルカラー・アクセントバー
+    if (isTop1 || isTop2 || isTop3) {
+      ctx.save();
+      drawRoundedRect(ctx, padX, cursorY, cardWidth, height, 24);
+      ctx.clip();
+      const barGrad = ctx.createLinearGradient(padX, cursorY, padX, cursorY + height);
+      if (isTop1) {
+        barGrad.addColorStop(0, '#FFF0A8');
+        barGrad.addColorStop(0.5, '#F4C430');
+        barGrad.addColorStop(1, '#B87A14');
+      } else if (isTop2) {
+        barGrad.addColorStop(0, '#F1F5F9');
+        barGrad.addColorStop(0.5, '#CBD5E1');
+        barGrad.addColorStop(1, '#64748B');
+      } else {
+        barGrad.addColorStop(0, '#FBD3B3');
+        barGrad.addColorStop(0.5, '#D98A54');
+        barGrad.addColorStop(1, '#8A441A');
+      }
+      ctx.fillStyle = barGrad;
+      ctx.fillRect(padX, cursorY, 9, height);
+      ctx.restore();
+    }
     ctx.restore();
 
-    // メダリオン
-    const medallionCx = padX + cardPadX + medallionRadius;
-    const medallionCy = cursorY + cardPadY + medallionRadius;
+    // メダリオン（リボン分だけ少し下に配置して見栄え良く）
+    const medallionCx = padX + cardPadX + medallionRadius + (isTop1 || isTop2 || isTop3 ? 4 : 0);
+    const medallionCy = cursorY + cardPadY + medallionRadius + (isTop1 || isTop2 || isTop3 ? 6 : 0);
     drawRankMedallion(ctx, medallionCx, medallionCy, medallionRadius, entry.rank, palette, numFont);
 
     const textX = padX + contentLeftOffset;

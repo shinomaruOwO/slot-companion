@@ -5,7 +5,6 @@ import {
   ArrowUp,
   BookmarkPlus,
   Check,
-  Crown,
   Loader2,
   MessageSquareText,
   Plus,
@@ -100,25 +99,68 @@ function isMediaMatch(category: MachineCategory | undefined, mediaKind: RankingM
 }
 
 function RankMedallion({ rank }: { rank: number }) {
-  if (rank === 1) {
+  if (rank === 1 || rank === 2 || rank === 3) {
+    const idPrefix = `list-medal-${rank}`;
+    const stops =
+      rank === 1
+        ? ['#FFF4B8', '#F6C945', '#CE8E17', '#8D5B07']
+        : rank === 2
+          ? ['#FFFFFF', '#DCE3EC', '#9BA6B6', '#646F7E']
+          : ['#FCD5B5', '#D98A54', '#A15524', '#683010'];
+    const ribbon =
+      rank === 1 ? ['#C93B3B', '#9E2222'] : rank === 2 ? ['#3A5B8C', '#243D63'] : ['#8F4F24', '#633213'];
+    const textColor = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
+
     return (
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass shadow-xs">
-        <Crown className="h-4 w-4" />
-      </div>
-    );
-  }
-  if (rank === 2) {
-    return (
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-chalk/40 bg-panel-raised font-num text-[13px] font-bold text-chalk">
-        2
-      </div>
-    );
-  }
-  if (rank === 3) {
-    return (
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-brass/50 bg-brass/15 font-num text-[13px] font-bold text-brass">
-        3
-      </div>
+      <svg
+        viewBox="0 0 40 44"
+        className="h-9 w-9 shrink-0 drop-shadow-xs"
+        aria-label={`${rank}位メダル`}
+      >
+        <defs>
+          <radialGradient id={idPrefix} cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stopColor={stops[0]} />
+            <stop offset="38%" stopColor={stops[1]} />
+            <stop offset="80%" stopColor={stops[2]} />
+            <stop offset="100%" stopColor={stops[3]} />
+          </radialGradient>
+        </defs>
+        <polygon points="10,1 18,1 21,14 13,14" fill={ribbon[0]} />
+        <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
+        <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
+        <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
+        {rank === 1 ? (
+          <>
+            <polygon
+              points="13.5,23 14.5,17.5 17.8,20.2 20,16 22.2,20.2 25.5,17.5 26.5,23"
+              fill={textColor}
+            />
+            <text
+              x="20"
+              y="32.5"
+              textAnchor="middle"
+              fill={textColor}
+              fontSize="10.5"
+              fontWeight="800"
+              className="font-num"
+            >
+              1
+            </text>
+          </>
+        ) : (
+          <text
+            x="20"
+            y="29.5"
+            textAnchor="middle"
+            fill={textColor}
+            fontSize="14.5"
+            fontWeight="800"
+            className="font-num"
+          >
+            {rank}
+          </text>
+        )}
+      </svg>
     );
   }
   return (

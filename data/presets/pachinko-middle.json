@@ -1,89 +1,177 @@
 [
   {
-    "catalogId": "e-lycoris-recoil",
+    "catalogId": "e-million-god-tenkuu",
     "category": "pachinko-middle",
-    "name": "eリコリス・リコイル",
+    "name": "eミリオンゴッド-天空の雷撃-",
     "aliases": [
-      "eリコリコ",
-      "パチンコリコリコ",
-      "リコリスリコイル"
+      "eミリオンゴッド",
+      "パチンコゴッド",
+      "天空の雷撃"
     ],
-    "maker": "ニューギン",
-    "releaseMonth": "2026-04",
+    "maker": "ユニバーサル",
+    "releaseMonth": "2026-12",
     "tags": [
       "スマパチ",
       "LT"
     ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/newgin/251935/",
-      "dmm": "https://p-town.dmm.com/machines/4982"
+      "chonborista": "https://chonborista.com/pachinko/universal/269567/",
+      "dmm": "https://p-town.dmm.com/machines/5103"
     },
     "quickSpec": {
-      "specType": "ミドル・直LT 1/259.7 / RUSH突入50%・継続約75%",
-      "firstHit": "通常時 1/259.7（RUSH突入1/519.4） / 右打ち中 1/97.1",
-      "payoutOrBorder": "約16.6回転/1k（4.0円等価）",
-      "ceilingAndQuit": "天井なし。SPECIAL LycoReco RUSHは132回転。",
+      "specType": "1/259.0（合算） / 図柄揃い1/1236.5 / 継続率約75% / LT搭載",
+      "firstHit": "通常時大当り合算 1/259.0（図柄揃い1/1236.5・ANGEL 1/327.6）",
+      "payoutOrBorder": "4.0円等価：30.2回転/1k（メモ目安：約17回転前後）",
       "keyMetrics": [
-        "RUSH中モードAは750個（50%でモードB移行）",
-        "モードBは50%で3,000個・50%で6,000個＋α（UD）",
-        "UDは6,000個＋3,000個上乗せ50%ループ（期待9,000個）",
-        "賞球 1＆6＆8＆15"
+        "図柄揃いはALL3,000個＋1G連チャンス",
+        "GOD GAMEは100回転・1/73.6、継続率約75%",
+        "GG中大当りの6.5%で1G連（6,000個以上）"
       ]
     },
-    "memo": "ミドル/LTスペック。出玉性能が高くランキング常連。ボーダー目安：等価約17回転/1k前後。",
+    "memo": "高出玉LTスペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
-        "id": "elycoris-rush",
-        "label": "RUSH / LT突入",
+        "id": "egod-rush",
+        "label": "GG / LT突入",
         "kind": "rate",
         "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "通常時1/259.7、直LT/RUSH突入率50%（実質1/519.4）・継続約75%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
+        "numerLabel": "GG突入",
+        "referenceText": "合算1/259.0（図柄揃い1/1236.5・ANGEL 1/327.6）。GG継続率約75%。【数え方】初当り時に分母+1、GOD GAME突入時に分子+1。"
       }
     ]
   },
   {
-    "catalogId": "e-rezero-onigakari-2",
+    "catalogId": "e-keiji-kumo",
     "category": "pachinko-middle",
-    "name": "e Re:ゼロから始める異世界生活 鬼がかり2",
+    "name": "e花の慶次～雲のかなたに",
     "aliases": [
-      "eリゼロ鬼2",
-      "リゼロ鬼がかり2",
-      "鬼がかり2"
+      "e花の慶次",
+      "慶次雲のかなたに",
+      "花の慶次"
     ],
-    "maker": "大都技研",
-    "releaseMonth": "2026-10",
+    "maker": "ニューギン",
+    "releaseMonth": "2026-12",
     "tags": [
       "スマパチ",
       "LT"
     ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/daitogi/265026/",
-      "dmm": "https://p-town.dmm.com/machines/5094"
+      "chonborista": "https://chonborista.com/pachinko/newgin/270437/",
+      "dmm": "https://p-town.dmm.com/machines/5134"
     },
     "quickSpec": {
-      "specType": "1/349.9 / RUSH突入55%・継続約77% / ST144回",
-      "firstHit": "通常時大当り 1/349.9",
-      "payoutOrBorder": "4.0円等価：16.0回転/1k",
+      "specType": "約1/399.9 / LT突入約75%・継続約83% / LT搭載",
+      "firstHit": "通常時実質大当り 約1/399.9（LT確率 約1/534.7）",
+      "payoutOrBorder": "4.0円等価：16.9回転/1k",
       "keyMetrics": [
-        "初当りの10%が3,000個、RUSH突入率55%",
-        "RUSH中(c時短込み1/99.9)大当りの25%が6,000個",
-        "出玉あり大当り継続率は約74%（Re:Start込み約77%）"
+        "戦モード中1/40.0・継続約74%（殿モード込み約83%）",
+        "戦モード中の図柄揃いは2,400個＋α",
+        "チャージ（300個・通常戻り）確率は約1/399.7"
       ]
     },
-    "memo": "ミドル/LTスペック・先バレ人気機。ボーダー目安：等価約17回転/1k前後。",
+    "memo": "ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
-        "id": "erezero2-rush",
+        "id": "ekeiji-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
-        "numerLabel": "突入",
-        "referenceText": "通常時1/349.9、RUSH突入率55%（初当り10%が3,000個）・継続約77%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
+        "numerLabel": "LT突入",
+        "referenceText": "実質大当り約1/399.9、LT突入約75%（LT確率約1/534.7）・継続約83%。【数え方】実質大当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-garo13-hagane",
+    "category": "pachinko-middle",
+    "name": "e牙狼13 ハガネを継ぐ者",
+    "aliases": [
+      "牙狼13",
+      "e牙狼13",
+      "ハガネを継ぐ者"
+    ],
+    "maker": "サンセイR&D",
+    "releaseMonth": "2026-12",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ミドル"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/84102/",
+      "dmm": "https://p-town.dmm.com/machines/5153"
+    },
+    "quickSpec": {
+      "specType": "図柄揃い約1/437 / LT搭載 / RUSH継続約75%",
+      "firstHit": "通常時図柄揃い確率 約1/437（GAROチャージ等除く）",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約16.7〜17.4回転/1k",
+      "ceilingAndQuit": "遊タイム非搭載 / 大当り後・LT抜け後の「玖千ノ宴」40回転消化後やめ",
+      "keyMetrics": [
+        "図柄揃いの約50%でLT「真魔戒RUSH」直行（ST130回・継続約75%）",
+        "LT中大当りの約45%が6,000個以上（6,000個or7,500個）",
+        "大当り後・LT抜け後は40回転のCZ「玖千ノ宴」へ移行"
+      ]
+    },
+    "memo": "新基準対応の牙狼スマパチ。LT中45%が6,000個以上かつ大当り後に40回転の「玖千ノ宴」を搭載。等価ボーダー目安は約16.7〜17.4回転/1k。",
+    "counterDefs": [
+      {
+        "id": "e-garo13-lt",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "図柄揃い",
+        "numerLabel": "LT突入",
+        "referenceText": "図柄揃い確率約1/437、LT突入率約50%、継続率約75%。【数え方】図柄揃い時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-shangri-la-frontier",
+    "category": "pachinko-middle",
+    "name": "eシャングリラ・フロンティア",
+    "aliases": [
+      "シャンフロ",
+      "eシャンフロ",
+      "シャングリラ・フロンティア"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2026-12",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ミドル"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sammy/269797/",
+      "dmm": "https://p-town.dmm.com/machines/5107"
+    },
+    "quickSpec": {
+      "specType": "図柄揃い約1/399.9 / LT3.0+ / RUSH継続約75%",
+      "firstHit": "図柄揃い 約1/399.9（RUSH中実質 約1/98.5）",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約17.0回転/1k",
+      "ceilingAndQuit": "遊タイム非搭載 / ST134回終了後やめ",
+      "keyMetrics": [
+        "RUSH（LT）突入率約54%（チャージ昇格含む）",
+        "ST134回・継続率約75%",
+        "RUSH中大当りの約50%が4,500個以上"
+      ]
+    },
+    "memo": "LT3.0プラス搭載のサミー製スマパチ。RUSH中大当りの約50%が4,500個以上の強力仕様。等価ボーダー目安は約17.0回転/1k。",
+    "counterDefs": [
+      {
+        "id": "e-shanfro-lt",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "図柄揃い",
+        "numerLabel": "LT突入",
+        "referenceText": "図柄揃い約1/399.9、LT突入約54%、継続約75%。【数え方】図柄揃い時に分母+1、LT突入時に分子+1。"
       }
     ]
   },
@@ -131,177 +219,134 @@
     ]
   },
   {
-    "catalogId": "e-eva-hajimari",
+    "catalogId": "e-rezero-onigakari-2",
     "category": "pachinko-middle",
-    "name": "e 新世紀エヴァンゲリオン ～はじまりの記憶～",
+    "name": "e Re:ゼロから始める異世界生活 鬼がかり2",
     "aliases": [
-      "eエヴァ",
-      "エヴァはじまりの記憶",
-      "エヴァ17"
+      "eリゼロ鬼2",
+      "リゼロ鬼がかり2",
+      "鬼がかり2"
     ],
-    "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2025-12",
+    "maker": "大都技研",
+    "releaseMonth": "2026-10",
     "tags": [
       "スマパチ",
       "LT"
     ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/bisty/245551/",
-      "dmm": "https://p-town.dmm.com/machines/4894"
+      "chonborista": "https://chonborista.com/pachinko/daitogi/265026/",
+      "dmm": "https://p-town.dmm.com/machines/5094"
     },
     "quickSpec": {
-      "specType": "1/399.9 / LT突入約61.4%・継続率約80%",
-      "firstHit": "図柄揃い 約1/399.9（ST中 1/99.6）",
-      "payoutOrBorder": "4.0円等価 16.7回転/1k",
+      "specType": "1/349.9 / RUSH突入55%・継続約77% / ST144回",
+      "firstHit": "通常時大当り 1/349.9",
+      "payoutOrBorder": "4.0円等価：16.0回転/1k",
       "keyMetrics": [
-        "初当り50.5%がST(157回)直行、非突入時は時短100回",
-        "時短100回引き戻し率約22%（トータルST突入約61.4%）",
-        "右打ち大当りは全て2,400個以上（0.5%で4,800個）",
-        "賞球数 1&5&15"
+        "初当りの10%が3,000個、RUSH突入率55%",
+        "RUSH中(c時短込み1/99.9)大当りの25%が6,000個",
+        "出玉あり大当り継続率は約74%（Re:Start込み約77%）"
       ]
     },
-    "memo": "エヴァシリーズのミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "memo": "ミドル/LTスペック・先バレ人気機。ボーダー目安：等価約17回転/1k前後。",
     "counterDefs": [
       {
-        "id": "eeva-rush",
-        "label": "ST / LT突入",
-        "kind": "rate",
-        "icon": "pachinko",
-        "rarity": "normal",
-        "denomLabel": "初当り",
-        "numerLabel": "ST突入",
-        "referenceText": "図柄揃い約1/399.9。直行50.5%＋時短100回引き戻し約22%でトータル突入約61.4%、継続約80%。【数え方】初当り時に分母+1、ST直行または引き戻し成功時に分子+1。"
-      }
-    ]
-  },
-  {
-    "catalogId": "e-million-god-tenkuu",
-    "category": "pachinko-middle",
-    "name": "eミリオンゴッド-天空の雷撃-",
-    "aliases": [
-      "eミリオンゴッド",
-      "パチンコゴッド",
-      "天空の雷撃"
-    ],
-    "maker": "ユニバーサル",
-    "releaseMonth": "2026-12",
-    "tags": [
-      "スマパチ",
-      "LT"
-    ],
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/universal/269567/",
-      "dmm": "https://p-town.dmm.com/machines/5103"
-    },
-    "quickSpec": {
-      "specType": "1/259.0（合算） / 図柄揃い1/1236.5 / 継続率約75% / LT搭載",
-      "firstHit": "通常時大当り合算 1/259.0（図柄揃い1/1236.5・ANGEL 1/327.6）",
-      "payoutOrBorder": "4.0円等価：30.2回転/1k（メモ目安：約17回転前後）",
-      "keyMetrics": [
-        "図柄揃いはALL3,000個＋1G連チャンス",
-        "GOD GAMEは100回転・1/73.6、継続率約75%",
-        "GG中大当りの6.5%で1G連（6,000個以上）"
-      ]
-    },
-    "memo": "高出玉LTスペック。ボーダー目安：等価約17回転/1k前後。",
-    "counterDefs": [
-      {
-        "id": "egod-rush",
-        "label": "GG / LT突入",
-        "kind": "rate",
-        "icon": "pachinko",
-        "rarity": "normal",
-        "denomLabel": "初当り",
-        "numerLabel": "GG突入",
-        "referenceText": "合算1/259.0（図柄揃い1/1236.5・ANGEL 1/327.6）。GG継続率約75%。【数え方】初当り時に分母+1、GOD GAME突入時に分子+1。"
-      }
-    ]
-  },
-  {
-    "catalogId": "e-madoka-3",
-    "category": "pachinko-middle",
-    "name": "e 魔法少女まどか☆マギカ3 時間遡行～始まりの願い～",
-    "aliases": [
-      "eまどマギ3",
-      "まどか3",
-      "まどマギ3"
-    ],
-    "maker": "京楽",
-    "releaseMonth": "2026-03",
-    "tags": [
-      "スマパチ",
-      "LT"
-    ],
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/kyoraku/250267/",
-      "dmm": "https://p-town.dmm.com/machines/4966"
-    },
-    "quickSpec": {
-      "specType": "LT搭載 / RUSH突入約70%・継続約50% / LT継続約80%",
-      "firstHit": "LT中 1/82.4（電サポ130回）",
-      "payoutOrBorder": "約20.0回転/1k（4.0円等価）",
-      "ceilingAndQuit": "天井なし。LT「アルティメット超RUSH」は130回転。",
-      "keyMetrics": [
-        "初当りの1%（虹7）はLT直行（1500個）",
-        "LT中大当りの75%は3,000個（5R×4回）、25%は5R",
-        "1K22回転なら日当1.5万円〜の期待値目安",
-        "賞球 1＆4＆5＆15 / 10C"
-      ]
-    },
-    "memo": "LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
-    "counterDefs": [
-      {
-        "id": "emadoka3-rush",
+        "id": "erezero2-rush",
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "pachinko",
         "rarity": "normal",
         "denomLabel": "初当り",
         "numerLabel": "突入",
-        "referenceText": "RUSH突入約70%（継続約50%）、LT継続約80%（初当りの1%はLT直行）。【数え方】初当り時に分母+1、RUSHまたはLT突入時に分子+1。"
+        "referenceText": "通常時1/349.9、RUSH突入率55%（初当り10%が3,000個）・継続約77%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
       }
     ]
   },
   {
-    "catalogId": "e-keiji-kumo",
+    "catalogId": "e-mushoku-tensei",
     "category": "pachinko-middle",
-    "name": "e花の慶次～雲のかなたに",
+    "name": "e無職転生 ～異世界行ったら本気だす～",
     "aliases": [
-      "e花の慶次",
-      "慶次雲のかなたに",
-      "花の慶次"
+      "無職転生",
+      "e無職転生"
     ],
     "maker": "ニューギン",
-    "releaseMonth": "2026-12",
+    "releaseMonth": "2026-07",
     "tags": [
       "スマパチ",
-      "LT"
+      "LT",
+      "ミドル"
     ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/newgin/270437/",
-      "dmm": "https://p-town.dmm.com/machines/5134"
+      "chonborista": "https://chonborista.com/pachinko/newgin-pachinko/184497/",
+      "dmm": "https://p-town.dmm.com/machines/5046"
     },
     "quickSpec": {
-      "specType": "約1/399.9 / LT突入約75%・継続約83% / LT搭載",
-      "firstHit": "通常時実質大当り 約1/399.9（LT確率 約1/534.7）",
-      "payoutOrBorder": "4.0円等価：16.9回転/1k",
+      "specType": "図柄揃い約1/399.6 / 直LT / RUSH継続約76.5%",
+      "firstHit": "図柄揃い 約1/399.6（魔力チャージ 約1/2730）",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約16.8回転/1k",
+      "ceilingAndQuit": "遊タイム非搭載 / ST130回終了後やめ",
       "keyMetrics": [
-        "戦モード中1/40.0・継続約74%（殿モード込み約83%）",
-        "戦モード中の図柄揃いは2,400個＋α",
-        "チャージ（300個・通常戻り）確率は約1/399.7"
+        "図柄揃いの約54%でLT直行（ST130回・継続約76.5%）",
+        "右打ち中実質確率 約1/90.4",
+        "RUSH中大当りの約50%が3,000個 or 6,000個"
       ]
     },
-    "memo": "ミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "memo": "図柄揃い1/399.6の直LTタイプスマパチ。RUSH中大当りの約50%が3,000個以上。等価ボーダー目安は約16.8回転/1k。",
     "counterDefs": [
       {
-        "id": "ekeiji-rush",
+        "id": "e-mushoku-lt",
         "label": "RUSH / LT突入",
         "kind": "rate",
         "icon": "pachinko",
         "rarity": "normal",
-        "denomLabel": "初当り",
+        "denomLabel": "図柄揃い",
         "numerLabel": "LT突入",
-        "referenceText": "実質大当り約1/399.9、LT突入約75%（LT確率約1/534.7）・継続約83%。【数え方】実質大当り時に分母+1、LT突入時に分子+1。"
+        "referenceText": "図柄揃い約1/399.6、LT突入約54%、継続約76.5%。【数え方】図柄揃い時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-hissatsu-shigotonin-6",
+    "category": "pachinko-middle",
+    "name": "eぱちんこ 必殺仕事人Ⅵ",
+    "aliases": [
+      "必殺仕事人6",
+      "e仕事人6",
+      "仕事人VI"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2026-07",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ミドル"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku-pachinko/152912/",
+      "dmm": "https://p-town.dmm.com/machines/5011"
+    },
+    "quickSpec": {
+      "specType": "約1/319.9 / LT搭載 / RUSH継続約75%",
+      "firstHit": "通常時約1/319.9（右打ち中 約1/88.3）",
+      "payoutOrBorder": "4.0円等価ボーダー目安 約16.6〜16.7回転/1k",
+      "ceilingAndQuit": "チャンスタイム引き戻し含めLT突入率約64.2%",
+      "keyMetrics": [
+        "RUSH（LT）突入率 約64.2%（直行＋引き戻し合算）",
+        "RUSH継続率 約75%",
+        "上位RUSH中は最大約6,000個の出玉獲得が可能"
+      ]
+    },
+    "memo": "名機『必殺仕事人Ⅲ』の演出法則を継承したLT搭載スマパチ。4.0円等価ボーダー目安は約16.6〜16.7回転/1k。",
+    "counterDefs": [
+      {
+        "id": "e-shigotonin6-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時約1/319.9、RUSH突入率約64.2%（引き戻し含む）、継続約75%。【数え方】通常当り時に分母+1、RUSH突入時に分子+1。"
       }
     ]
   },
@@ -352,6 +397,640 @@
     ]
   },
   {
+    "catalogId": "e-lycoris-recoil",
+    "category": "pachinko-middle",
+    "name": "eリコリス・リコイル",
+    "aliases": [
+      "eリコリコ",
+      "パチンコリコリコ",
+      "リコリスリコイル"
+    ],
+    "maker": "ニューギン",
+    "releaseMonth": "2026-04",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/newgin/251935/",
+      "dmm": "https://p-town.dmm.com/machines/4982"
+    },
+    "quickSpec": {
+      "specType": "ミドル・直LT 1/259.7 / RUSH突入50%・継続約75%",
+      "firstHit": "通常時 1/259.7（RUSH突入1/519.4） / 右打ち中 1/97.1",
+      "payoutOrBorder": "約16.6回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。SPECIAL LycoReco RUSHは132回転。",
+      "keyMetrics": [
+        "RUSH中モードAは750個（50%でモードB移行）",
+        "モードBは50%で3,000個・50%で6,000個＋α（UD）",
+        "UDは6,000個＋3,000個上乗せ50%ループ（期待9,000個）",
+        "賞球 1＆6＆8＆15"
+      ]
+    },
+    "memo": "ミドル/LTスペック。出玉性能が高くランキング常連。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "elycoris-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "通常時1/259.7、直LT/RUSH突入率50%（実質1/519.4）・継続約75%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-madoka-3",
+    "category": "pachinko-middle",
+    "name": "e 魔法少女まどか☆マギカ3 時間遡行～始まりの願い～",
+    "aliases": [
+      "eまどマギ3",
+      "まどか3",
+      "まどマギ3"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2026-03",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/250267/",
+      "dmm": "https://p-town.dmm.com/machines/4966"
+    },
+    "quickSpec": {
+      "specType": "LT搭載 / RUSH突入約70%・継続約50% / LT継続約80%",
+      "firstHit": "LT中 1/82.4（電サポ130回）",
+      "payoutOrBorder": "約20.0回転/1k（4.0円等価）",
+      "ceilingAndQuit": "天井なし。LT「アルティメット超RUSH」は130回転。",
+      "keyMetrics": [
+        "初当りの1%（虹7）はLT直行（1500個）",
+        "LT中大当りの75%は3,000個（5R×4回）、25%は5R",
+        "1K22回転なら日当1.5万円〜の期待値目安",
+        "賞球 1＆4＆5＆15 / 10C"
+      ]
+    },
+    "memo": "LT搭載スペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "emadoka3-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "RUSH突入約70%（継続約50%）、LT継続約80%（初当りの1%はLT直行）。【数え方】初当り時に分母+1、RUSHまたはLT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-eva-hajimari",
+    "category": "pachinko-middle",
+    "name": "e 新世紀エヴァンゲリオン ～はじまりの記憶～",
+    "aliases": [
+      "eエヴァ",
+      "エヴァはじまりの記憶",
+      "エヴァ17"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2025-12",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/bisty/245551/",
+      "dmm": "https://p-town.dmm.com/machines/4894"
+    },
+    "quickSpec": {
+      "specType": "1/399.9 / LT突入約61.4%・継続率約80%",
+      "firstHit": "図柄揃い 約1/399.9（ST中 1/99.6）",
+      "payoutOrBorder": "4.0円等価 16.7回転/1k",
+      "keyMetrics": [
+        "初当り50.5%がST(157回)直行、非突入時は時短100回",
+        "時短100回引き戻し率約22%（トータルST突入約61.4%）",
+        "右打ち大当りは全て2,400個以上（0.5%で4,800個）",
+        "賞球数 1&5&15"
+      ]
+    },
+    "memo": "エヴァシリーズのミドル/LTスペック。ボーダー目安：等価約17回転/1k前後。",
+    "counterDefs": [
+      {
+        "id": "eeva-rush",
+        "label": "ST / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "ST突入",
+        "referenceText": "図柄揃い約1/399.9。直行50.5%＋時短100回引き戻し約22%でトータル突入約61.4%、継続約80%。【数え方】初当り時に分母+1、ST直行または引き戻し成功時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-keiji-ougon-no-ichigeki",
+    "category": "pachinko-middle",
+    "name": "e花の慶次 黄金の一撃",
+    "aliases": [
+      "慶次黄金",
+      "e慶次黄金",
+      "黄金の一撃"
+    ],
+    "maker": "ニューギン",
+    "releaseMonth": "2025-11",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ST"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/newgin/243458/",
+      "dmm": "https://p-town.dmm.com/machines/4900"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合 / スマパチ / LT搭載",
+      "firstHit": "約1/399.76（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約16.5〜17.0回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / 殿MODE(時短100回)・RUSH終了後やめ",
+      "keyMetrics": [
+        "RUSH突入率 約59%（直撃50.1%＋時短100回引き戻し込み）",
+        "RUSH継続率約77%（ST143回）",
+        "LT「超天下無双RUSH」は約49.5%で6,000個超"
+      ]
+    },
+    "memo": "図柄揃い約1/399.76のスマパチ。RUSH突入約59%・ST143回継続率約77%で、LT中は約49.5%が6,000個超。等価ボーダー約16.5〜17.0回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-keiji-ougon-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.76（チャージ込み約1/348.6）、RUSH突入率約59%（直撃50.1%＋時短込み）・継続率約77%。【数え方】図柄揃い時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-blue-lock",
+    "category": "pachinko-middle",
+    "name": "eフィーバーブルーロック",
+    "aliases": [
+      "ブルーロック",
+      "eブルーロック",
+      "ブルロ"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2025-09",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "LT3.0プラス",
+      "1種2種混合"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/262056/",
+      "dmm": "https://p-town.dmm.com/machines/4837"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合機（LT3.0プラス・転落式）",
+      "firstHit": "約1/399.9（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約17.1回/k",
+      "ceilingAndQuit": "遊タイムなし・転落確率約1/108",
+      "keyMetrics": [
+        "トータル初当り確率 約1/349.9（図柄揃い約1/399.9）",
+        "エゴイストBATTLE（LT）突入率 約55%",
+        "RUSH継続率 約77%（1500〜9000個＋α）"
+      ]
+    },
+    "memo": "図柄揃い約1/399.9の転落式LT直行スマパチ。4.0円等価ボーダーは約17.1回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-blue-lock-lt-entry",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.9・LT突入率約55%・継続率約77%（転落約1/108）。【数え方】初当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-garo-12-kyokugen",
+    "category": "pachinko-middle",
+    "name": "e牙狼12 黄金騎士極限",
+    "aliases": [
+      "牙狼12",
+      "黄金騎士極限",
+      "ガロ12",
+      "e牙狼12"
+    ],
+    "maker": "サンセイR&D",
+    "releaseMonth": "2025-08",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "LT3.0プラス",
+      "1種2種混合"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sansei/237054/",
+      "dmm": "https://p-town.dmm.com/machines/4846"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合機（LT3.0プラス）",
+      "firstHit": "約1/437.4（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約17.0回/k",
+      "ceilingAndQuit": "遊タイムなし",
+      "keyMetrics": [
+        "初回図柄揃いの50%でLTチャレンジ（1回勝負）",
+        "LTチャレンジ成功で7500個＋魔戒CHANCE LT",
+        "魔戒CHANCE LT継続率 約76%（25%で7500個）"
+      ]
+    },
+    "memo": "図柄揃い約1/437.4のLT3.0プラス超荒波スペック。4.0円等価ボーダーは約17.0回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-garo-12-lt-entry",
+        "label": "LTチャレンジ / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/437.4・50%でLTチャレンジ・成功で魔戒CHANCE LT（継続率約76%）。【数え方】初当り時に分母+1、突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-megami-no-cafe-terrace",
+    "category": "pachinko-middle",
+    "name": "e女神のカフェテラス",
+    "aliases": [
+      "女神のカフェテラス",
+      "カフェテラス",
+      "eカフェテラス"
+    ],
+    "maker": "藤商事",
+    "releaseMonth": "2025-08",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "デカヘソ"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/fujishouji/272583/",
+      "dmm": "https://p-town.dmm.com/machines/5162"
+    },
+    "quickSpec": {
+      "specType": "BIGスタート（デカヘソ・LT搭載）",
+      "firstHit": "約1/399.8（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約26.4〜27.4回/k",
+      "ceilingAndQuit": "遊タイムなし・時短100回転",
+      "keyMetrics": [
+        "チャージ込み合算確率 約1/348",
+        "LT直行率 約40%（継続率 約75%）",
+        "右打ち大当りの約75%が3000個以上"
+      ]
+    },
+    "memo": "デカヘソ（BIGスタート）搭載のLT直行スマパチ。4.0円等価ボーダーは約26.4〜27.4回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-cafe-terrace-lt-entry",
+        "label": "LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.8・LT直行約40%・時短100回継続率約75%。【数え方】初当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-shaman-king",
+    "category": "pachinko-middle",
+    "name": "eシャーマンキング",
+    "aliases": [
+      "シャーマンキング",
+      "eマンキン",
+      "マンキン"
+    ],
+    "maker": "メーシー",
+    "releaseMonth": "2025-08",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ST"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/universal/237826/",
+      "dmm": "https://p-town.dmm.com/machines/4819"
+    },
+    "quickSpec": {
+      "specType": "スマパチ / LT搭載 / ST",
+      "firstHit": "約1/349.9",
+      "payoutOrBorder": "4.0円等価 約17.1回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / 時短20回・RUSH終了後やめ",
+      "keyMetrics": [
+        "LT突入率 約53%（時短20回引き戻し込み）",
+        "LT「シャーマンファイト」ST130回・継続率約83%",
+        "バトル勝利時は最大6,000個〜1,500個"
+      ]
+    },
+    "memo": "通常時約1/349.9のスマパチ。LT突入約53%・ST130回継続率約83%で勝利時は1,500〜6,000個。等価ボーダー約17.1回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-shaman-king-lt",
+        "label": "LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/349.9、LT「シャーマンファイト」突入率約53%（時短20回込み）・継続率約83%。【数え方】通常大当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-tokyo-revengers",
+    "category": "pachinko-middle",
+    "name": "e東京リベンジャーズ",
+    "aliases": [
+      "東リベ",
+      "東京リベンジャーズ",
+      "e東リベ"
+    ],
+    "maker": "サミー・銀座",
+    "releaseMonth": "2025-07",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/other/236111/",
+      "dmm": "https://p-town.dmm.com/machines/4796"
+    },
+    "quickSpec": {
+      "specType": "ミドル（LT搭載スマパチ）",
+      "firstHit": "約1/319.7",
+      "payoutOrBorder": "4.0円等価 約16.3〜16.5回/k",
+      "ceilingAndQuit": "遊タイムなし",
+      "keyMetrics": [
+        "RUSH突入率 約50%（時短引き戻し込み約61%）",
+        "RUSH継続率 約77%",
+        "上位ST・LT搭載のバランス型スペック"
+      ]
+    },
+    "memo": "約1/319.7のミドルスマパチ。時短引き戻し込み突入約61%、4.0円等価ボーダーは約16.3〜16.5回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-tokyo-revengers-rush-entry",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/319.7・RUSH突入率約50%（時短引き戻し込み約61%）・継続率約77%。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-enen-no-shouboutai-2-benimaru",
+    "category": "pachinko-middle",
+    "name": "eフィーバー炎炎ノ消防隊2 紅丸ver.",
+    "aliases": [
+      "炎炎2",
+      "炎炎ノ消防隊2",
+      "紅丸ver",
+      "e炎炎2"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2025-07",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "LT3.0プラス",
+      "1種2種混合"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/235550/",
+      "dmm": "https://p-town.dmm.com/machines/4811"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合機（LT3.0プラス・転落式）",
+      "firstHit": "約1/399.9（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約16.7回/k",
+      "ceilingAndQuit": "遊タイムなし・転落小当り約1/5.3",
+      "keyMetrics": [
+        "特図1大当り確率 約1/349.9（図柄揃い約1/399.9）",
+        "トータルLT突入率 約52%",
+        "炎上バトルモード継続率 約73%・超炎上BURST搭載"
+      ]
+    },
+    "memo": "LT3.0プラス搭載の転落式ハイミドル。4.0円等価ボーダーは約16.7回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-enen2-benimaru-lt-entry",
+        "label": "LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.9・トータルLT突入率約52%・継続率約73%。【数え方】初当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-magia-record",
+    "category": "pachinko-middle",
+    "name": "eマギアレコード 魔法少女まどか☆マギカ外伝",
+    "aliases": [
+      "マギレコ",
+      "eマギレコ",
+      "スマパチマギレコ"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2025-07",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ST"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/235619/",
+      "dmm": "https://p-town.dmm.com/machines/4836"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合 / スマパチ / LT搭載",
+      "firstHit": "約1/399.9（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約17〜18回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / RUSH終了後は残保留消化後やめ",
+      "keyMetrics": [
+        "RUSH(LT)突入率 50%",
+        "ST140回・継続率約83%（1G連込み）",
+        "右打ち大当り4回1セットで約800〜4,000個"
+      ]
+    },
+    "memo": "図柄揃い約1/399.9のLT特化型スマパチ。RUSH突入50%・ST140回で継続率約83%、等価ボーダーは約17〜18回/千円目安。",
+    "counterDefs": [
+      {
+        "id": "e-magia-record-lt",
+        "label": "LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.9（チャージ込み約1/349）、LT「コネクトRUSH」突入率50%・継続率約83%。【数え方】図柄揃い時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-kanokari",
+    "category": "pachinko-middle",
+    "name": "eフィーバー彼女、お借りします",
+    "aliases": [
+      "かのかり",
+      "彼女お借りします",
+      "eかのかり"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2025-06",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "超デカSTART"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/p-sankyo/88921/",
+      "dmm": "https://p-town.dmm.com/machines/4785"
+    },
+    "quickSpec": {
+      "specType": "スマパチ 1種2種混合 LT搭載（超デカSTART）",
+      "firstHit": "約1/349.9",
+      "payoutOrBorder": "4.0円等価ボーダー：約30.9〜31.0回前後（※超デカSTART参考値）",
+      "ceilingAndQuit": "遊タイムなし。RUSH終了・通常落ちで即やめ可。",
+      "keyMetrics": [
+        "RUSH突入率：図柄揃い時約52%（初当り全体では約37%）",
+        "DREAM RUSH継続率：約70%",
+        "LT「DREAM RUSH極」継続率：約82%"
+      ]
+    },
+    "memo": "2025年6月導入のスマパチ『eフィーバー彼女、お借りします』（LT-Light ver.ではない本体）。超デカSTARTを搭載したLT機。",
+    "counterDefs": [
+      {
+        "id": "e-kanokari-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "図柄揃い",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/349.9・図柄揃い時のRUSH突入率約52%（全体約37%）・LT継続率約82%。【数え方】図柄揃い時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-tokyo-ghoul-399",
+    "category": "pachinko-middle",
+    "name": "e東京喰種",
+    "aliases": [
+      "東京喰種",
+      "東京グール",
+      "e東京グール",
+      "トーキョーグール"
+    ],
+    "maker": "ビスティ",
+    "releaseMonth": "2025-04",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "1種2種混合"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/bisty/233156/",
+      "dmm": "https://p-town.dmm.com/machines/4782"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合機（LT直行タイプ）",
+      "firstHit": "約1/399.9（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約17.6回/k",
+      "ceilingAndQuit": "遊タイムなし・ST130回転",
+      "keyMetrics": [
+        "RUSH突入率 約51%（チャージ昇格込み）",
+        "HYPER喰種RUSH（ST130回）継続率 約75%",
+        "右打ち中はALL3000個以上（一部6000個＋α）"
+      ]
+    },
+    "memo": "図柄揃い約1/399.9のLT直行スマパチ。4.0円等価ボーダーは約17.6回/k目安。",
+    "counterDefs": [
+      {
+        "id": "e-tokyo-ghoul-rush-entry",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.9・RUSH突入率約51%（ST130回・継続率約75%）。【数え方】初当り時に分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-souten-no-ken-raryu",
+    "category": "pachinko-middle",
+    "name": "e蒼天の拳 羅龍",
+    "aliases": [
+      "蒼天の拳羅龍",
+      "e蒼天羅龍",
+      "羅龍"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2025-02",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ST"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sammy/228757/",
+      "dmm": "https://p-town.dmm.com/machines/4707"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合 / スマパチ / LT搭載",
+      "firstHit": "約1/399.1（図柄揃い）",
+      "payoutOrBorder": "4.0円等価 約16.5〜17.2回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / 時短50回・RUSH終了後やめ",
+      "keyMetrics": [
+        "RUSH(LT)突入率 約57.3%（時短50回引き戻し込み）",
+        "LT「真・蒼拳RUSH」ST140回・継続率約80%",
+        "右打ち大当りALL約2,400個＋10%で1G連"
+      ]
+    },
+    "memo": "図柄揃い約1/399.1のスマパチ。LT「真・蒼拳RUSH」はST140回・継続率約80%でALL約2,400個。等価ボーダー約16.5〜17.2回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-souten-raryu-lt",
+        "label": "LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.1、トータルRUSH(LT)突入率約57.3%（時短50回込み）・継続率約80%。【数え方】通常大当り時に分母+1、LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "e-symphogear-4",
     "category": "pachinko-middle",
     "name": "eフィーバー戦姫絶唱シンフォギア4 キャロルver.",
@@ -397,42 +1076,91 @@
     ]
   },
   {
-    "catalogId": "p-eva-15",
+    "catalogId": "p-sengoku-otome-7",
     "category": "pachinko-middle",
-    "name": "新世紀エヴァンゲリオン ～未来への咆哮～",
+    "name": "P戦国乙女7 終焉の関ヶ原",
     "aliases": [
-      "エヴァ15",
-      "未来への咆哮",
-      "エヴァ未来"
+      "戦国乙女7",
+      "乙女7",
+      "P乙女7"
     ],
-    "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2021-12",
+    "maker": "平和",
+    "releaseMonth": "2025-01",
+    "tags": [
+      "ミドル",
+      "LT"
+    ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/pachinko/sankyo/152168/",
-      "dmm": "https://p-town.dmm.com/machines/4021"
+      "chonborista": "https://chonborista.com/pachinko/heiwa/223935/",
+      "dmm": "https://p-town.dmm.com/machines/4685"
     },
     "quickSpec": {
-      "specType": "1/319.7 / V確ST突入約70%・継続率約81% / 遊タイム非搭載",
+      "specType": "ミドル / LT搭載",
       "firstHit": "約1/319.7",
-      "payoutOrBorder": "約17.8回/1k（出玉減なし条件で17.0〜17.2回）",
-      "ceilingAndQuit": "遊タイム非搭載。ST163回 or 時短100回・残保留消化後ヤメ。",
+      "payoutOrBorder": "4.0円等価 約17.8回/千円",
+      "ceilingAndQuit": "遊タイム非搭載 / RUSH終了後は残保留消化後やめ",
       "keyMetrics": [
-        "ヘソ確変59%・時短100回41%（引戻し込み約70%）",
-        "右打ち大当りは全て10R確変(払出1,500個)",
-        "賞球1&1&5&15、電サポ中は打ちっぱなしでOK"
+        "LTチャレンジ等移行率 約75%",
+        "LT「乙女RUSH」継続率約77%",
+        "右打ち大当りALL約2,000個＋α（約25%で上乗せ）"
       ]
     },
-    "memo": "不動の定番ミドル（1/319.7）。ST突入率約70%（時短引き戻し込み）・継続率約81%。ボーダー目安：等価約17.3回転/1k。",
+    "memo": "約1/319.7のミドル機。右打ち「乙女RUSH」は継続率約77%でALL約2,000個＋αの出玉性能。等価ボーダー約17.8回/千円。",
     "counterDefs": [
       {
-        "id": "eva15-st",
-        "label": "IMPACT MODE突入",
+        "id": "p-sengoku-otome-7-rush",
+        "label": "LTチャレンジ・RUSH突入",
         "kind": "rate",
         "icon": "pachinko",
         "rarity": "normal",
-        "denomLabel": "初当り",
-        "numerLabel": "ST突入",
-        "referenceText": "1/319.7。ヘソ確変59%＋時短100回引き戻し込み約70%、ST継続約81%。【数え方】初当り時に分母+1、ST直行または時短引き戻し時に分子+1。"
+        "denomLabel": "通常大当り",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/319.7、約75%でLTチャレンジ等へ移行しLT「乙女RUSH」継続率約77%。【数え方】通常大当り時に分母+1、突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-karakuri-circus-2-maou",
+    "category": "pachinko-middle",
+    "name": "eフィーバーからくりサーカス2 魔王ver.",
+    "aliases": [
+      "からくり2",
+      "からくり魔王",
+      "eからくり"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2024-11",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ハイミドル"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/252010/",
+      "dmm": "https://p-town.dmm.com/machines/4649"
+    },
+    "quickSpec": {
+      "specType": "スマパチ 1種2種混合 LT特化型",
+      "firstHit": "図柄揃い約1/399.9（チャージ合算約1/199.9）",
+      "payoutOrBorder": "4.0円等価ボーダー：約17.9〜18.0回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。ST135回終了で即やめ可。",
+      "keyMetrics": [
+        "LT「超悪魔RUSH」突入率：約52%",
+        "超悪魔RUSH継続率：約80%（ST135回）",
+        "右打ち大当りは90%以上が1500個以上"
+      ]
+    },
+    "memo": "図柄揃い約1/399.9のLT特化型スマパチ。等価ボーダー目安は約17.9〜18.0回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-karakuri-2-maou-lt",
+        "label": "超悪魔RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "図柄揃い",
+        "numerLabel": "突入",
+        "referenceText": "図柄揃い約1/399.9・超悪魔RUSH（LT）突入率約52%・継続率約80%。【数え方】図柄揃い時に分母+1、LT突入時に分子+1。"
       }
     ]
   },
@@ -473,6 +1201,271 @@
         "denomLabel": "初当り",
         "numerLabel": "突入",
         "referenceText": "1/319.6。時短150回引き戻し込みでトータルRUSH突入率約70%、継続約77%。【数え方】初当り時に分母+1、超電磁砲RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-hokuto-no-ken-10",
+    "category": "pachinko-middle",
+    "name": "e北斗の拳10",
+    "aliases": [
+      "北斗10",
+      "e北斗10",
+      "スマパチ北斗"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2024-08",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "転落型"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sammy/213284/",
+      "dmm": "https://p-town.dmm.com/machines/4567"
+    },
+    "quickSpec": {
+      "specType": "スマパチ 1種2種混合 LT搭載（転落型）",
+      "firstHit": "約1/348.6（右打ち中約1/40.0）",
+      "payoutOrBorder": "4.0円等価ボーダー：約17.0〜17.1回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。転落・通常落ちで即やめ可。",
+      "keyMetrics": [
+        "RUSH突入率：80%",
+        "BATTLE MODE継続率：約80%（転落1/136.9）",
+        "LT「HYPER BATTLE MODE」継続率：約89%（転落1/275.9）"
+      ]
+    },
+    "memo": "突入率80%＆上位LT継続率約89%のスマパチ北斗。等価ボーダー目安は約17.0〜17.1回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-hokuto-10-rush",
+        "label": "BATTLE MODE突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "当り回数",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/348.6・RUSH突入率80%・継続率約80%（LT約89%）。【数え方】通常時大当りで分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-gundam-unicorn-2-sairai",
+    "category": "pachinko-middle",
+    "name": "Pフィーバー機動戦士ガンダムユニコーン 再来-白き一角獣と黒き獅子-",
+    "aliases": [
+      "ユニコーン2",
+      "UC2",
+      "ガンダムUC再来"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2024-08",
+    "tags": [
+      "ミドル",
+      "転落型",
+      "3000発"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/213586/",
+      "dmm": "https://p-town.dmm.com/machines/4591"
+    },
+    "quickSpec": {
+      "specType": "転落小当り型 ミドルタイプ",
+      "firstHit": "約1/319.7",
+      "payoutOrBorder": "4.0円等価ボーダー：約16.6回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。転落・残保留終了で即やめ可。",
+      "keyMetrics": [
+        "RUSH突入率：約50.5%（うち20%で3000個＋RUSH）",
+        "RUSH継続率：約81%（残保留引き戻し込み）",
+        "賞球数：1&1&5&15"
+      ]
+    },
+    "memo": "初代ユニコーンのゲーム性を正統進化させた転落小当り型ミドル。等価ボーダー目安は約16.6回/千円。",
+    "counterDefs": [
+      {
+        "id": "p-uc2-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "当り回数",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/319.7・RUSH突入率約50.5%・継続率約81%。【数え方】通常時大当りで分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-rezero-season2",
+    "category": "pachinko-middle",
+    "name": "e Re:ゼロから始める異世界生活 season2",
+    "aliases": [
+      "リゼロ2",
+      "eリゼロ2",
+      "リゼロseason2"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2023-11",
+    "tags": [
+      "スマパチ",
+      "ハイミドル",
+      "3000発"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/daitogi/196769/",
+      "dmm": "https://p-town.dmm.com/machines/4972"
+    },
+    "quickSpec": {
+      "specType": "スマパチ 1種2種混合 ハイミドル",
+      "firstHit": "約1/349.9（右打ち中約1/99.9）",
+      "payoutOrBorder": "4.0円等価ボーダー：約16.3〜17.5回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。ST145回終了で即やめ可。",
+      "keyMetrics": [
+        "RUSH突入率：55%（3000個＋αスタート）",
+        "RUSH継続率：約77%（ST145回）",
+        "右打ち中の25%で約3000個＋α"
+      ]
+    },
+    "memo": "鬼がかりver.のゲーム性を正統進化させたスマパチ。等価ボーダー目安は約16.3〜17.5回/千円。",
+    "counterDefs": [
+      {
+        "id": "e-rezero-2-rush",
+        "label": "強欲RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "当り回数",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/349.9・RUSH突入率55%・継続率約77%。【数え方】通常時大当りで分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-hokuto-no-ken-bokyosei",
+    "category": "pachinko-middle",
+    "name": "P北斗の拳 暴凶星",
+    "aliases": [
+      "暴凶星",
+      "北斗暴凶星",
+      "P暴凶星"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2023-05",
+    "tags": [
+      "ミドル",
+      "3000発",
+      "1種2種混合"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sammy/184523/",
+      "dmm": "https://p-town.dmm.com/machines/4332"
+    },
+    "quickSpec": {
+      "specType": "1種2種混合 ミドルタイプ",
+      "firstHit": "約1/319.7（右打ち中約1/10.7）",
+      "payoutOrBorder": "4.0円等価ボーダー：約17.5〜18.0回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。時短10回＋残保留4個終了で即やめ可。",
+      "keyMetrics": [
+        "RUSH突入率：60%（全て1500個以上）",
+        "RUSH継続率：約75%（時短10回＋残保留4個）",
+        "右打ち大当りの約50.1%で3000個以上"
+      ]
+    },
+    "memo": "拳王（ラオウ）主役の出玉特化型ミドル機。等価ボーダー目安は約17.5〜18.0回/千円。",
+    "counterDefs": [
+      {
+        "id": "p-hokuto-bokyosei-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "当り回数",
+        "numerLabel": "突入",
+        "referenceText": "通常時約1/319.7・RUSH突入率60%・継続率約75%。【数え方】通常時大当りで分母+1、RUSH突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-ooumi-monogatari-5",
+    "category": "pachinko-middle",
+    "name": "P大海物語5",
+    "aliases": [
+      "大海5",
+      "大海物語5",
+      "P大海5"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2023-02",
+    "tags": [
+      "ミドル",
+      "確変ループ",
+      "王道"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sanyo/272207/",
+      "dmm": "https://p-town.dmm.com/machines/5098"
+    },
+    "quickSpec": {
+      "specType": "王道確変ループタイプ（ミドル）",
+      "firstHit": "約1/319.6",
+      "payoutOrBorder": "4.0円等価ボーダー：約17.8〜18.0回 / 千円",
+      "ceilingAndQuit": "遊タイムなし。時短100回終了で即やめ可。",
+      "keyMetrics": [
+        "確変突入率：60%（ヘソ・電チュー共通）",
+        "大当り出玉：10R約1500個 / 3R約450個",
+        "電サポ：大当り終了後100回（確変時は次回まで）"
+      ]
+    },
+    "memo": "王道の確変ループスペックでロングラン稼働する大海シリーズ第5弾。等価ボーダー目安は約17.8〜18.0回/千円。",
+    "counterDefs": [
+      {
+        "id": "p-ooumi5-kakuhen",
+        "label": "確変突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "当り回数",
+        "numerLabel": "確変",
+        "referenceText": "通常時約1/319.6・確変突入率60%・時短100回。【数え方】大当り時に分母+1、確変大当り時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-eva-15",
+    "category": "pachinko-middle",
+    "name": "新世紀エヴァンゲリオン ～未来への咆哮～",
+    "aliases": [
+      "エヴァ15",
+      "未来への咆哮",
+      "エヴァ未来"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2021-12",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/152168/",
+      "dmm": "https://p-town.dmm.com/machines/4021"
+    },
+    "quickSpec": {
+      "specType": "1/319.7 / V確ST突入約70%・継続率約81% / 遊タイム非搭載",
+      "firstHit": "約1/319.7",
+      "payoutOrBorder": "約17.8回/1k（出玉減なし条件で17.0〜17.2回）",
+      "ceilingAndQuit": "遊タイム非搭載。ST163回 or 時短100回・残保留消化後ヤメ。",
+      "keyMetrics": [
+        "ヘソ確変59%・時短100回41%（引戻し込み約70%）",
+        "右打ち大当りは全て10R確変(払出1,500個)",
+        "賞球1&1&5&15、電サポ中は打ちっぱなしでOK"
+      ]
+    },
+    "memo": "不動の定番ミドル（1/319.7）。ST突入率約70%（時短引き戻し込み）・継続率約81%。ボーダー目安：等価約17.3回転/1k。",
+    "counterDefs": [
+      {
+        "id": "eva15-st",
+        "label": "IMPACT MODE突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "ST突入",
+        "referenceText": "1/319.7。ヘソ確変59%＋時短100回引き戻し込み約70%、ST継続約81%。【数え方】初当り時に分母+1、ST直行または時短引き戻し時に分子+1。"
       }
     ]
   }
