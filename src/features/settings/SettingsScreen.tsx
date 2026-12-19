@@ -16,15 +16,11 @@ import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
 import {
   getMachineInfoOpenMode,
   getMachineInfoOpenModeLabel,
-  getMachineInfoSite,
-  getMachineInfoSiteLabel,
   getThemePref,
   isStandalonePwa,
   setMachineInfoOpenMode,
-  setMachineInfoSite,
   setThemePref,
   type MachineInfoOpenMode,
-  type MachineInfoSite,
   type ThemePref,
 } from '../../db/uiPrefs';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
@@ -56,9 +52,6 @@ export function SettingsScreen({
   const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
-  const [machineInfoSite, setMachineInfoSiteState] = useState<MachineInfoSite>(() =>
-    getMachineInfoSite()
-  );
   const [machineInfoOpenMode, setMachineInfoOpenModeState] = useState<MachineInfoOpenMode>(() =>
     getMachineInfoOpenMode()
   );
@@ -105,12 +98,6 @@ export function SettingsScreen({
           ? '外観テーマを「ダーク」にしました'
           : '外観テーマを「ライト」にしました'
     );
-  };
-
-  const handleMachineInfoSiteChange = (site: MachineInfoSite) => {
-    setMachineInfoSiteState(site);
-    setMachineInfoSite(site);
-    onNotify(`台情報リンク先を「${getMachineInfoSiteLabel(site)}」にしました`);
   };
 
   const handleMachineInfoOpenModeChange = (mode: MachineInfoOpenMode) => {
@@ -211,28 +198,27 @@ export function SettingsScreen({
             </div>
           </section>
 
-          {/* クイック操作：台情報リンク先 */}
+          {/* クイック操作：解析リンクの開き方 */}
           <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-chalk">台情報リンク先</span>
+              <span className="text-[13px] font-semibold text-chalk">解析リンクの開き方</span>
               <span className="text-[12px] font-medium text-brass">
-                {getMachineInfoSiteLabel(machineInfoSite)}
+                {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
               </span>
             </div>
-            <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
                 [
-                  ['chonborista', 'ちょんぼりすた'],
-                  ['dmm', 'DMMぱちタウン'],
-                  ['google', 'Google検索'],
+                  ['default', 'アプリ内表示（標準）'],
+                  ['chrome', 'Chromeで直接開く'],
                 ] as const
               ).map(([val, label]) => (
                 <button
                   key={val}
                   type="button"
-                  onClick={() => handleMachineInfoSiteChange(val)}
+                  onClick={() => handleMachineInfoOpenModeChange(val)}
                   className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    machineInfoSite === val
+                    machineInfoOpenMode === val
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
                   }`}
@@ -241,42 +227,9 @@ export function SettingsScreen({
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-pewter">
-              実戦画面・機種一覧・機種編集から1タップで開く解析サイトを選べます（収録機種は解析ページへ直接移動します）
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
+              Chrome導入済み端末では「Chromeで直接開く」にすると別アプリで起動し、カウンターと切り替えやすくなります
             </p>
-
-            <div className="mt-3 border-t border-hairline pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-chalk">リンクの開き方</span>
-                <span className="text-[11px] font-medium text-brass">
-                  {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
-                </span>
-              </div>
-              <div className="ui-segment-track mt-1.5 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-                {(
-                  [
-                    ['default', 'アプリ内表示（標準）'],
-                    ['chrome', 'Chromeで直接開く'],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => handleMachineInfoOpenModeChange(val)}
-                    className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                      machineInfoOpenMode === val
-                        ? 'bg-brass text-on-brass'
-                        : 'text-pewter active:text-chalk'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
-                Chrome導入済み端末では「Chromeで直接開く」にすると別アプリで起動し、カウンターと切り替えやすくなります
-              </p>
-            </div>
           </section>
 
           {/* 設定メニュー（サブ画面へ遷移） */}

@@ -42,7 +42,6 @@ import {
 import {
   buildMachineInfoUrl,
   getMachineInfoOpenMode,
-  getMachineInfoSite,
 } from '../../db/uiPrefs';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
@@ -313,7 +312,6 @@ export function MachineEditorSubPage({
     onSaved();
   };
 
-  const preferredSite = getMachineInfoSite();
   const openMode = getMachineInfoOpenMode();
   const linkTargetProps =
     openMode === 'chrome' ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
@@ -410,11 +408,7 @@ export function MachineEditorSubPage({
                 <a
                   href={chonboHref}
                   {...linkTargetProps}
-                  className={`flex h-12 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13.5px] font-bold transition-colors ${
-                    preferredSite === 'chonborista'
-                      ? 'border-brass bg-brass text-on-brass active:bg-brass-pressed'
-                      : 'border-brass/45 bg-brass/12 text-brass active:bg-brass/20'
-                  }`}
+                  className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[13.5px] font-bold text-brass transition-colors active:bg-brass/20"
                 >
                   <span>ちょんぼりすた</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />
@@ -422,11 +416,7 @@ export function MachineEditorSubPage({
                 <a
                   href={dmmHref}
                   {...linkTargetProps}
-                  className={`flex h-12 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13.5px] font-bold transition-colors ${
-                    preferredSite === 'dmm'
-                      ? 'border-brass bg-brass text-on-brass active:bg-brass-pressed'
-                      : 'border-hairline bg-obsidian text-chalk active:bg-panel-raised'
-                  }`}
+                  className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-control-border bg-obsidian px-3 text-[13.5px] font-bold text-chalk transition-colors active:border-brass active:text-brass"
                 >
                   <span>DMMぱちタウン</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" />

@@ -6,7 +6,6 @@ import { CUSTOM_COUNTER_PLUGIN_ID, deleteSession } from '../../db/repositories';
 import type { SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
-import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   calcAverageHitGames,
@@ -97,15 +96,6 @@ export function SessionDetailModal({
         isViewGroupAdjustment || !session.hallSnapshot.name
           ? session.dateKey
           : `${session.dateKey} / ${session.hallSnapshot.name}`
-      }
-      headerAction={
-        !isViewGroupAdjustment ? (
-          <MachineInfoLinkButton
-            machineName={session.machineName}
-            variant="icon"
-            className="h-11 w-11"
-          />
-        ) : undefined
       }
       footer={
         <div className="flex gap-2.5">

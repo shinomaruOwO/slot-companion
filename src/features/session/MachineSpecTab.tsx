@@ -14,7 +14,6 @@ import type { SessionRecord } from '../../db/types';
 import {
   buildMachineInfoUrl,
   getMachineInfoOpenMode,
-  getMachineInfoSite,
 } from '../../db/uiPrefs';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import { mergeCounterDefsWithPayload, parseSessionCounterPayload } from '../counter/counterHelpers';
@@ -80,7 +79,6 @@ export function MachineSpecTab({ session }: MachineSpecTabProps) {
     return merged.items.filter((i) => i.referenceText.trim().length > 0);
   }, [counterRecord, matchedMachine?.counterDefs, catalogEntry?.counterDefs]);
 
-  const preferredSite = getMachineInfoSite();
   const openMode = getMachineInfoOpenMode();
   const linkTargetProps =
     openMode === 'chrome' ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
@@ -128,11 +126,7 @@ export function MachineSpecTab({ session }: MachineSpecTabProps) {
             <a
               href={chonboHref}
               {...linkTargetProps}
-              className={`flex h-12 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13px] font-bold transition-colors ${
-                preferredSite === 'chonborista'
-                  ? 'border-brass bg-brass text-on-brass active:bg-brass-pressed'
-                  : 'border-control-border bg-obsidian text-chalk active:border-brass active:text-brass'
-              }`}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[13px] font-bold text-brass transition-colors active:bg-brass/20"
             >
               <span>ちょんぼりすた</span>
               <ExternalLink className="h-4 w-4 shrink-0" />
@@ -141,11 +135,7 @@ export function MachineSpecTab({ session }: MachineSpecTabProps) {
             <a
               href={dmmHref}
               {...linkTargetProps}
-              className={`flex h-12 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[13px] font-bold transition-colors ${
-                preferredSite === 'dmm'
-                  ? 'border-brass bg-brass text-on-brass active:bg-brass-pressed'
-                  : 'border-control-border bg-obsidian text-chalk active:border-brass active:text-brass'
-              }`}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-control-border bg-obsidian px-3 text-[13px] font-bold text-chalk transition-colors active:border-brass active:text-brass"
             >
               <span>DMMぱちタウン</span>
               <ExternalLink className="h-4 w-4 shrink-0" />
@@ -155,11 +145,7 @@ export function MachineSpecTab({ session }: MachineSpecTabProps) {
           <a
             href={googleHref}
             {...linkTargetProps}
-            className={`mt-2 flex h-9 items-center justify-center gap-1.5 rounded-[7px] border text-[12px] font-semibold transition-colors ${
-              preferredSite === 'google'
-                ? 'border-brass bg-brass/15 text-brass'
-                : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-            }`}
+            className="mt-2 flex h-9 items-center justify-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian text-[12px] font-semibold text-pewter transition-colors active:text-chalk"
           >
             <Search className="h-3.5 w-3.5" />
             <span>Googleで検索</span>

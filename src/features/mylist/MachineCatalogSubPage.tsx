@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ExternalLink,
   Loader2,
   Pencil,
   RefreshCw,
@@ -47,8 +48,8 @@ import {
 } from '../../db/presetCatalog';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { BottomSheet } from '../../components/BottomSheet';
-import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
+import { buildMachineInfoUrl, getMachineInfoOpenMode } from '../../db/uiPrefs';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 
 interface MachineCatalogSubPageProps {
@@ -822,7 +823,7 @@ export function MachineCatalogSubPage({
                         tone={isFavorite ? 'default' : 'on-brass'}
                       />
                     )}
-                    <span>{isFavorite ? 'お気に入り解除' : 'お気に入りに登録'}</span>
+                    <span>{isFavorite ? 'お気に入り済み' : 'お気に入りに登録'}</span>
                   </button>
                   <button
                     type="button"
@@ -835,19 +836,44 @@ export function MachineCatalogSubPage({
                     <Pencil className="h-3.5 w-3.5 text-pewter" />
                     <span>項目を編集</span>
                   </button>
-                  <MachineInfoLinkButton
-                    machineName={entry.name}
-                    catalogId={entry.catalogId}
-                    infoUrls={entry.infoUrls}
-                    variant="icon"
-                    className="h-10 w-10 rounded-[7px]"
-                  />
                 </div>
               ) : undefined
             }
           >
-            {entry && (
+            {entry && (() => {
+              const openMode = getMachineInfoOpenMode();
+              const linkTargetProps =
+                openMode === 'chrome'
+                  ? {}
+                  : { target: '_blank' as const, rel: 'noopener noreferrer' };
+              const chonboHref = buildMachineInfoUrl(
+                entry.name,
+                'chonborista',
+                entry.infoUrls,
+                openMode
+              );
+              const dmmHref = buildMachineInfoUrl(entry.name, 'dmm', entry.infoUrls, openMode);
+              return (
               <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={chonboHref}
+                    {...linkTargetProps}
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[13px] font-bold text-brass active:bg-brass/20"
+                  >
+                    <span>ちょんぼりすた</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                  <a
+                    href={dmmHref}
+                    {...linkTargetProps}
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-control-border bg-obsidian px-3 text-[13px] font-bold text-chalk active:border-brass active:text-brass"
+                  >
+                    <span>DMMぱちタウン</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                  </a>
+                </div>
+
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span
                     className={`rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${
@@ -935,7 +961,8 @@ export function MachineCatalogSubPage({
                   </div>
                 )}
               </div>
-            )}
+              );
+            })()}
           </BottomSheet>
         );
       })()}

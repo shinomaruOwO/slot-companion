@@ -10,7 +10,6 @@ import {
   undoLastSessionInvestment,
 } from '../../db/repositories';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
-import { MachineInfoLinkButton } from '../../components/MachineInfoLinkButton';
 import { formatElapsed, formatYen } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { MachineSpecTab } from './MachineSpecTab';
@@ -205,12 +204,6 @@ export function ActiveSessionScreen({
                 <span>{wakeLockEnabled ? '点灯' : '自動'}</span>
               </button>
             )}
-
-            <MachineInfoLinkButton
-              machineName={session.machineName}
-              variant="icon"
-              className="hit-44 h-9 w-9"
-            />
 
             {hasHallInfo && (
               <button
