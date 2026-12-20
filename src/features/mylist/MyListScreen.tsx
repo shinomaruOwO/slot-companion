@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDown,
@@ -10,7 +10,6 @@ import {
   Pencil,
   Plus,
   RefreshCw,
-  Trophy,
 } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId, db } from '../../db/database';
@@ -62,6 +61,57 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
 
   const [tab, setTab] = useState<MyListTab>('halls');
   const [reorderMode, setReorderMode] = useState(false);
+  const longPressTimerRef = useRef<number | null>(null);
+  const longPressTriggeredRef = useRef(false);
+  const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    longPressOriginRef.current = null;
+  };
+
+  useEffect(() => clearLongPressTimer, []);
+
+  const makeLongPressHandlers = (canReorder: boolean, onTap: () => void) => ({
+    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
+      if (reorderMode || !canReorder || e.button > 0) return;
+      clearLongPressTimer();
+      longPressTriggeredRef.current = false;
+      longPressOriginRef.current = { x: e.clientX, y: e.clientY };
+      longPressTimerRef.current = window.setTimeout(() => {
+        longPressTimerRef.current = null;
+        longPressTriggeredRef.current = true;
+        setReorderMode(true);
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(18);
+        }
+        onNotify('並び替えモードになりました（↑↓で移動）');
+      }, 450);
+    },
+    onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
+      const origin = longPressOriginRef.current;
+      if (!origin) return;
+      if (Math.abs(e.clientX - origin.x) > 10 || Math.abs(e.clientY - origin.y) > 10) {
+        clearLongPressTimer();
+      }
+    },
+    onPointerUp: clearLongPressTimer,
+    onPointerCancel: clearLongPressTimer,
+    onContextMenu: (e: { preventDefault: () => void }) => {
+      if (canReorder && !reorderMode) e.preventDefault();
+    },
+    onClick: () => {
+      if (longPressTriggeredRef.current) {
+        longPressTriggeredRef.current = false;
+        return;
+      }
+      if (reorderMode) return;
+      onTap();
+    },
+  });
   const [machineMediaKind, setMachineMediaKind] = useState<'slot' | 'pachinko'>('slot');
   const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | 'smart' | 'medal'>('all');
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
@@ -361,14 +411,13 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
               setTab('halls');
               setReorderMode(false);
             }}
-            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
               tab === 'halls'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            <span>店舗</span>
-            <span className="font-num text-[11px] text-pewter">{halls.length}</span>
+            店舗
           </button>
           <button
             type="button"
@@ -376,14 +425,13 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
               setTab('machines');
               setReorderMode(false);
             }}
-            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
               tab === 'machines'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            <span>機種</span>
-            <span className="font-num text-[11px] text-pewter">{myListMachines.length}</span>
+            機種
           </button>
           <button
             type="button"
@@ -391,14 +439,13 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
               setTab('members');
               setReorderMode(false);
             }}
-            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
               tab === 'members'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            <span>メンバー</span>
-            <span className="font-num text-[11px] text-pewter">{members.length}</span>
+            メンバー
           </button>
           <button
             type="button"
@@ -406,14 +453,13 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
               setTab('ranking');
               setReorderMode(false);
             }}
-            className={`flex h-11 items-center justify-center gap-1 text-[12px] font-semibold transition-colors sm:text-[13px] ${
+            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
               tab === 'ranking'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
             }`}
           >
-            <Trophy className="h-3.5 w-3.5 shrink-0 text-brass" />
-            <span className="truncate">ランキング</span>
+            ランキング
           </button>
         </div>
       </header>
@@ -438,39 +484,22 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
           }}
           className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-4"
         >
-          {/* コンパクト操作バー（並替・追加ボタン） */}
-          <div className="flex items-center justify-end gap-1.5 px-3 pt-2.5 pb-1 lg:px-0 lg:pt-0 lg:pb-3">
-            {((tab === 'halls' && halls.length > 1) ||
-              (tab === 'machines' && filteredMachines.length > 1) ||
-              (tab === 'members' && members.length > 1)) && (
+          {/* 並び替えモード中のみ完了バーを表示（通常時は長押しで起動） */}
+          {reorderMode && (
+            <div className="mx-3 mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2 lg:mx-0 lg:mt-0 lg:mb-3">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
+                <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+                <span>並び替え中（↑↓で順番を変更）</span>
+              </div>
               <button
                 type="button"
-                onClick={() => setReorderMode((v) => !v)}
-                className={`flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
-                  reorderMode
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter active:text-chalk'
-                }`}
+                onClick={() => setReorderMode(false)}
+                className="h-7 shrink-0 rounded-[6px] bg-brass px-3 text-[11.5px] font-bold text-on-brass active:bg-brass-pressed"
               >
-                <ArrowUpDown className="h-3.5 w-3.5" />
-                <span>{reorderMode ? '完了' : '並替'}</span>
+                完了
               </button>
-            )}
-            <button
-              type="button"
-              onClick={
-                tab === 'halls'
-                  ? openCreateHall
-                  : tab === 'machines'
-                    ? openCreateMachine
-                    : openCreateMember
-              }
-              className="flex h-8 items-center gap-1 rounded-[7px] bg-brass px-2.5 text-[12px] font-semibold text-on-brass active:bg-brass-pressed"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span>{tab === 'halls' ? '店舗を追加' : tab === 'machines' ? '手動追加' : 'メンバー追加'}</span>
-            </button>
-          </div>
+            </div>
+          )}
           {tab === 'halls' ? (
             halls.length === 0 ? (
               <div className="px-4 py-12 text-center">
@@ -495,8 +524,8 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                   >
                     <button
                       type="button"
-                      onClick={() => openEditHall(hall)}
-                      className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
+                      {...makeLongPressHandlers(halls.length > 1, () => openEditHall(hall))}
+                      className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-[14.5px] font-semibold text-chalk">
@@ -808,8 +837,10 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                         </div>
                         <button
                           type="button"
-                          onClick={() => openEditMachine(machine)}
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2.5 py-2.5 pr-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
+                          {...makeLongPressHandlers(filteredMachines.length > 1, () =>
+                            openEditMachine(machine)
+                          )}
+                          className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
                         >
                           <div className="min-w-0 flex-1">
                             <div className="truncate text-[14.5px] font-semibold text-chalk">
@@ -905,8 +936,8 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
                 >
                   <button
                     type="button"
-                    onClick={() => openEditMember(member)}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
+                    {...makeLongPressHandlers(members.length > 1, () => openEditMember(member))}
+                    className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[14.5px] font-semibold text-chalk">
@@ -965,6 +996,33 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         </div>
       </div>
       )}
+
+      {tab !== 'ranking' &&
+        !reorderMode &&
+        !hallSheetOpen &&
+        !memberSheetOpen &&
+        syncConfirmPlan === null && (
+          <button
+            type="button"
+            onClick={
+              tab === 'halls'
+                ? openCreateHall
+                : tab === 'machines'
+                  ? openCreateMachine
+                  : openCreateMember
+            }
+            aria-label={
+              tab === 'halls'
+                ? '店舗を追加'
+                : tab === 'machines'
+                  ? '機種を手動追加'
+                  : 'メンバーを追加'
+            }
+            className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex h-13 w-13 items-center justify-center rounded-full bg-brass text-on-brass shadow-lg ring-1 ring-black/15 transition-transform active:scale-95 active:bg-brass-pressed lg:right-8 lg:bottom-8"
+          >
+            <Plus className="h-6 w-6" />
+          </button>
+        )}
 
       <HallFormSheet
         open={hallSheetOpen}
