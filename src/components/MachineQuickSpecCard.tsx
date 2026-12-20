@@ -50,8 +50,9 @@ export function MachineQuickSpecCard({
   const metrics = quickSpec.keyMetrics ?? [];
   const settingTable = quickSpec.settingTable ?? [];
 
-  const [openSectionIdx, setOpenSectionIdx] = useState<number | null>(0);
+  const [openSectionIdx, setOpenSectionIdx] = useState<number | null>(null);
   const [openHintIdx, setOpenHintIdx] = useState<number | null>(null);
+  const [aimPointsOpen, setAimPointsOpen] = useState(false);
 
   const hasRichDetails =
     tags.length > 0 ||
@@ -149,28 +150,51 @@ export function MachineQuickSpecCard({
           </div>
         ))}
 
-        {/* 天井・リセット・狙い目・やめどきハイライト */}
+        {/* 天井・リセット・狙い目・やめどきハイライト（折りたたみ） */}
         {aimPoints.length > 0 && (
           <div className="px-3.5 py-3">
-            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-brass">
-              <Target className="h-3.5 w-3.5" />
-              <span>天井・リセット・狙い目・やめどき</span>
-            </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {aimPoints.map((pt) => (
-                <div
-                  key={pt.label}
-                  className="rounded-[8px] border border-hairline bg-obsidian/80 px-3 py-2"
-                >
-                  <div className="text-[10.5px] font-semibold text-pewter">{pt.label}</div>
-                  <div className="mt-0.5 font-num text-[13px] font-bold leading-snug text-chalk">
-                    {pt.value}
-                  </div>
-                  {pt.note && (
-                    <div className="mt-1 text-[11px] leading-relaxed text-pewter">{pt.note}</div>
-                  )}
+            <div className="overflow-hidden rounded-[8px] border border-hairline bg-obsidian/70">
+              <button
+                type="button"
+                aria-expanded={aimPointsOpen}
+                onClick={() => setAimPointsOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors active:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <Target className="h-3.5 w-3.5 shrink-0 text-brass" />
+                  <span className="text-[12.5px] font-semibold text-brass">
+                    天井・リセット・狙い目・やめどき
+                  </span>
+                  <span className="font-num text-[11px] text-pewter">
+                    ({aimPoints.length}項目)
+                  </span>
                 </div>
-              ))}
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-pewter transition-transform ${
+                    aimPointsOpen ? 'rotate-180 text-brass' : ''
+                  }`}
+                />
+              </button>
+              {aimPointsOpen && (
+                <div className="grid grid-cols-1 gap-2 border-t border-hairline p-2.5 sm:grid-cols-2">
+                  {aimPoints.map((pt) => (
+                    <div
+                      key={pt.label}
+                      className="rounded-[8px] border border-hairline bg-panel/80 px-3 py-2"
+                    >
+                      <div className="text-[10.5px] font-semibold text-pewter">{pt.label}</div>
+                      <div className="mt-0.5 font-num text-[13px] font-bold leading-snug text-chalk">
+                        {pt.value}
+                      </div>
+                      {pt.note && (
+                        <div className="mt-1 text-[11px] leading-relaxed text-pewter">
+                          {pt.note}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}

@@ -478,63 +478,81 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
         </header>
       ) : (
         <header className="shrink-0 border-b border-hairline bg-panel">
-          <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
-            <button
-              type="button"
-              onClick={() => {
-                setTab('halls');
-                setReorderMode(false);
-              }}
-              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-                tab === 'halls'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              店舗
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('machines');
-                setReorderMode(false);
-              }}
-              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-                tab === 'machines'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              機種
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('members');
-                setReorderMode(false);
-              }}
-              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-                tab === 'members'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              メンバー
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setTab('ranking');
-                setReorderMode(false);
-              }}
-              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-                tab === 'ranking'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              ランキング
-            </button>
+          <div className="mx-auto flex w-full max-w-[1040px] items-center lg:px-6">
+            <div className="grid min-w-0 flex-1 grid-cols-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('halls');
+                  setReorderMode(false);
+                }}
+                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                  tab === 'halls'
+                    ? 'border-b-2 border-brass text-chalk'
+                    : 'text-pewter active:text-chalk'
+                }`}
+              >
+                店舗
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('machines');
+                  setReorderMode(false);
+                }}
+                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                  tab === 'machines'
+                    ? 'border-b-2 border-brass text-chalk'
+                    : 'text-pewter active:text-chalk'
+                }`}
+              >
+                機種
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('members');
+                  setReorderMode(false);
+                }}
+                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                  tab === 'members'
+                    ? 'border-b-2 border-brass text-chalk'
+                    : 'text-pewter active:text-chalk'
+                }`}
+              >
+                メンバー
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab('ranking');
+                  setReorderMode(false);
+                }}
+                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                  tab === 'ranking'
+                    ? 'border-b-2 border-brass text-chalk'
+                    : 'text-pewter active:text-chalk'
+                }`}
+              >
+                ランキング
+              </button>
+            </div>
+            {onOpenNews && (
+              <button
+                type="button"
+                onClick={onOpenNews}
+                aria-label="パチスロニュースを開く"
+                className="hit-44 relative mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brass active:bg-obsidian/40"
+              >
+                <Newspaper className="h-4.5 w-4.5" />
+                {hasUnreadNews && (
+                  <span
+                    className="absolute top-2 right-2 h-2 w-2 rounded-full bg-crimson"
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            )}
           </div>
         </header>
       )}
