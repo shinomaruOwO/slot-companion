@@ -609,9 +609,9 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* 種別切替（スロット / パチンコ）＋ 年代タブ */}
-      <div className="border-b border-hairline bg-obsidian lg:bg-panel">
+      <div className="border-b border-hairline bg-panel">
         <div className="mx-auto w-full max-w-[1040px] space-y-2.5 px-4 py-3 lg:px-6">
-          <div className="grid grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-panel p-1 lg:max-w-[340px]">
+          <div className="grid grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1 lg:max-w-[340px]">
             {MEDIA_OPTIONS.map((opt) => {
               const active = mediaKind === opt.id;
               const total = opt.id === 'slot' ? mediaTotalCounts.slot : mediaTotalCounts.pachinko;

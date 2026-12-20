@@ -403,7 +403,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="border-b border-hairline bg-obsidian lg:bg-panel">
+      <header className="shrink-0 border-b border-hairline bg-panel">
         <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
           <button
             type="button"

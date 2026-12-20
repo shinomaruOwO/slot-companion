@@ -344,7 +344,7 @@ export function App() {
     activateRoute('home');
   };
 
-  const topSafeBgClass = route === 'home' || route === 'analytics' ? 'bg-panel' : 'bg-obsidian';
+  const topSafeBgClass = 'bg-panel';
 
   return (
     <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl md:max-w-[640px] lg:max-w-none lg:flex-row lg:shadow-none">
