@@ -6,6 +6,7 @@ import {
   formatDiagnosticsText,
   loadDiagnostics,
 } from '../../db/diagnostics';
+import { clearAllMediaAssets, getMediaAssetsSummary } from '../../db/repositories/mediaAssets';
 import {
   formatBytes,
   getStorageHealth,
@@ -45,6 +46,10 @@ export function DisplayPwaSubPage({
   const [showWhatsNewBanner, setShowWhatsNewBanner] = useState(() => getShowWhatsNewBannerPref());
   const [updatingApp, setUpdatingApp] = useState(false);
   const [storageHealth, setStorageHealth] = useState<StorageHealth | null>(null);
+  const [mediaSummary, setMediaSummary] = useState<{ count: number; totalBytes: number } | null>(
+    null
+  );
+  const [confirmClearMedia, setConfirmClearMedia] = useState(false);
   const [diagnosticCount, setDiagnosticCount] = useState(() => loadDiagnostics().length);
 
   useEffect(() => {
@@ -52,10 +57,22 @@ export function DisplayPwaSubPage({
     void getStorageHealth().then((health) => {
       if (active) setStorageHealth(health);
     });
+    void getMediaAssetsSummary().then((summary) => {
+      if (active) setMediaSummary(summary);
+    });
     return () => {
       active = false;
     };
   }, []);
+
+  const handleClearAllMedia = async () => {
+    await clearAllMediaAssets();
+    setMediaSummary({ count: 0, totalBytes: 0 });
+    setConfirmClearMedia(false);
+    const health = await getStorageHealth();
+    setStorageHealth(health);
+    onNotify('端末内の実戦写真をすべて削除しました');
+  };
 
   const handleRequestPersist = async () => {
     await requestPersistentStorage();
@@ -312,6 +329,50 @@ export function DisplayPwaSubPage({
                 )}
               </div>
             )}
+
+            <div className="flex items-center justify-between gap-2 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5">
+              <div className="min-w-0">
+                <div className="text-[12.5px] font-semibold text-chalk">
+                  実戦写真（端末ローカル）
+                </div>
+                <p className="mt-0.5 font-num text-[10.5px] text-pewter">
+                  {mediaSummary
+                    ? `${mediaSummary.count}枚 / ${formatBytes(mediaSummary.totalBytes)}（同期対象外）`
+                    : '計測中…'}
+                </p>
+              </div>
+              {mediaSummary && mediaSummary.count > 0 && (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {confirmClearMedia ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmClearMedia(false)}
+                        className="h-8 rounded-[6px] border border-hairline bg-panel px-2.5 text-[11px] text-pewter"
+                      >
+                        戻る
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleClearAllMedia()}
+                        className="h-8 rounded-[6px] bg-crimson px-2.5 text-[11px] font-semibold text-on-brass"
+                      >
+                        本当に削除
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearMedia(true)}
+                      className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[11px] font-semibold text-crimson active:bg-panel-raised"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>すべて削除</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
 
             <div className="flex items-center justify-between gap-2 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5">
               <div className="min-w-0">

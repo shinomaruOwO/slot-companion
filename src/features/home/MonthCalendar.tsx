@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatCompactCalendarYen, toDateKey } from '../session/calculations';
 import type { DaySettingBadge } from '../session/settingTags';
+import type { DayHallHighlight } from '../mylist/hallEvents';
 
 interface MonthCalendarProps {
   year: number;
@@ -12,6 +13,7 @@ interface MonthCalendarProps {
     string,
     { profit: number; count: number; isGroup?: boolean; settingBadge?: DaySettingBadge | null }
   >;
+  dayHighlights?: Map<string, DayHallHighlight[]>;
   onSelectDate: (dateKey: string) => void;
 }
 
@@ -23,6 +25,7 @@ export function MonthCalendar({
   selectedDateKey,
   todayDateKey,
   dailyTotals,
+  dayHighlights,
   onSelectDate,
 }: MonthCalendarProps) {
   const isRefined = useDesignPref() === 'refined';
@@ -80,6 +83,8 @@ export function MonthCalendar({
           }
 
           const stat = dailyTotals.get(cell.dateKey);
+          const highlights = dayHighlights?.get(cell.dateKey) ?? [];
+          const hasScheduledEvent = highlights.some((h) => h.hasScheduledEvent);
           const isSelected = cell.dateKey === selectedDateKey;
           const isToday = cell.dateKey === todayDateKey;
 
@@ -118,6 +123,15 @@ export function MonthCalendar({
               }`}
               className={`relative flex h-[52px] flex-col items-center justify-between px-0.5 py-1.5 transition-colors lg:h-[88px] lg:px-2 lg:py-2.5 ${cellBoxClass}`}
             >
+              {highlights.length > 0 && (
+                <span
+                  aria-hidden="true"
+                  title={highlights.map((h) => `${h.hallName}: ${h.tags.join('・')}`).join('\n')}
+                  className={`absolute top-1 right-1 h-1.5 w-1.5 rounded-full ${
+                    hasScheduledEvent ? 'bg-brass' : 'bg-jade/85'
+                  }`}
+                />
+              )}
               <div className="flex items-center gap-1">
                 <span
                   className={`font-num text-[13px] leading-none lg:text-[14.5px] ${

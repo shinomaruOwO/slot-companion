@@ -4,11 +4,13 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DayGroupSettlement, SessionRecord } from '../src/db/types';
 import {
+  calcDayCashflowSummary,
   calcDetailedGroupSettlement,
   calcEffectiveDayResult,
   calcMonthSummary,
   calcRoughTotalSettlement,
   calcSameDayInvestmentSummary,
+  calcSessionProfitWithMedals,
   convertMedalsToYen,
   formatMedals,
   parseMedalsPerThousandYen,
@@ -257,5 +259,108 @@ describe('calculations', () => {
     assert.equal(dayResult.totalInvestment, 15000);
     assert.equal(dayResult.finalRecovery, 40000);
     assert.equal(dayResult.finalProfit, 25000);
+  });
+});
+
+describe('calcSessionProfitWithMedals / calcDayCashflowSummary', () => {
+  it('引き継ぎメダル500枚で追加投資0・回収0なら新規投資0円かつ台収支-10,000円になる', () => {
+    const res = calcSessionProfitWithMedals({
+      cashInvestment: 0,
+      storedMedalInvestment: 0,
+      carryInMedals: 500,
+      cashRecovery: 0,
+      storedOutMedals: 0,
+      carryOutMedals: 0,
+      exchangeMedalsPerThousand: 50,
+    });
+    assert.equal(res.newInvestmentYen, 0);
+    assert.equal(res.netProfit, -10000);
+  });
+
+  it('1台目の持ちメダル移動と2台目の引き継ぎメダルが1日合計で二重計上されない', () => {
+    const first = calcSessionProfitWithMedals({
+      cashInvestment: 10000,
+      storedMedalInvestment: 0,
+      carryInMedals: 0,
+      cashRecovery: 0,
+      storedOutMedals: 0,
+      carryOutMedals: 500,
+      exchangeMedalsPerThousand: 50,
+    });
+    const second = calcSessionProfitWithMedals({
+      cashInvestment: 0,
+      storedMedalInvestment: 0,
+      carryInMedals: 500,
+      cashRecovery: 15000,
+      storedOutMedals: 0,
+      carryOutMedals: 0,
+      exchangeMedalsPerThousand: 50,
+    });
+    assert.equal(first.netProfit, 0);
+    assert.equal(second.netProfit, 5000);
+    assert.equal(first.netProfit + second.netProfit, 5000);
+    assert.equal(first.newInvestmentYen + second.newInvestmentYen, 10000);
+  });
+
+  it('貯メダル投資と同枚数の貯メダル預入なら収支±0円になる', () => {
+    const res = calcSessionProfitWithMedals({
+      cashInvestment: 0,
+      storedMedalInvestment: 460,
+      carryInMedals: 0,
+      cashRecovery: 0,
+      storedOutMedals: 460,
+      carryOutMedals: 0,
+      exchangeMedalsPerThousand: 52,
+    });
+    assert.equal(res.netProfit, 0);
+  });
+
+  it('1台目-20,000円→2台目投資10,000円・回収50,000円で最大ドローダウン-30,000円になる', () => {
+    const makeSession = (
+      id: string,
+      startedAt: number,
+      myInvestment: number,
+      myRecovery: number,
+      netProfit: number,
+      cashInvestment?: number,
+      storedMedalInvestment?: number
+    ): SessionRecord => ({
+      id,
+      status: 'completed',
+      dateKey: '2026-12-20',
+      startedAt,
+      endedAt: startedAt + 3600000,
+      hallId: 'hall-1',
+      hallSnapshot: {
+        name: 'テスト店',
+        exchangeRateType: 'equal',
+        loanMedals: 50,
+        exchangeMedals: 50,
+        exchangeRateLabel: '等価',
+        replayMemo: '',
+      },
+      machineName: 'テスト機種',
+      playStyle: 'solo',
+      myInvestment,
+      cashInvestment,
+      storedMedalInvestment,
+      investmentLogs: [],
+      myRecovery,
+      groupSettlement: null,
+      netProfit,
+      memo: '',
+      createdAt: startedAt,
+      updatedAt: startedAt,
+    });
+
+    const summary = calcDayCashflowSummary([
+      makeSession('s2', 2000, 10000, 50000, 40000, 10000, 0),
+      makeSession('s1', 1000, 20000, 0, -20000, 10000, 500),
+    ]);
+
+    assert.equal(summary.totalNewInvestment, 30000);
+    assert.equal(summary.cashInvestment, 20000);
+    assert.equal(summary.storedMedalInvestment, 500);
+    assert.equal(summary.maxDrawdown, -30000);
   });
 });

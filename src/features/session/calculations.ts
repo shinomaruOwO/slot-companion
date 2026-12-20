@@ -1,6 +1,7 @@
 import type {
   DayGroupSettlement,
   GroupMemberResult,
+  HallSnapshot,
   MachinePreset,
   SessionRecord,
 } from '../../db/types';
@@ -162,6 +163,148 @@ export function convertMedalsToYen(
   if (medals <= 0 || medalsPerThousandYen <= 0) return 0;
   const raw = (medals / medalsPerThousandYen) * 1000;
   return Math.floor(raw / roundUnit) * roundUnit;
+}
+
+/**
+ * 1プッシュ（1,000円相当）あたりの貸出枚数を返す（未設定時は50枚）
+ */
+export function resolveLoanMedalsPerPush(hallSnapshot: HallSnapshot): number {
+  if (
+    typeof hallSnapshot.loanMedals === 'number' &&
+    Number.isFinite(hallSnapshot.loanMedals) &&
+    hallSnapshot.loanMedals > 0
+  ) {
+    return hallSnapshot.loanMedals;
+  }
+  return 50;
+}
+
+/**
+ * 1,000円あたりの交換枚数を返す（未設定時はラベル解析または貸出枚数へフォールバック）
+ */
+export function resolveExchangeMedalsPerThousandValue(hallSnapshot: HallSnapshot): number {
+  if (
+    typeof hallSnapshot.exchangeMedals === 'number' &&
+    Number.isFinite(hallSnapshot.exchangeMedals) &&
+    hallSnapshot.exchangeMedals > 0
+  ) {
+    return hallSnapshot.exchangeMedals;
+  }
+  const parsed = parseMedalsPerThousandYen(hallSnapshot.exchangeRateLabel);
+  if (parsed !== null && Number.isFinite(parsed) && parsed > 0) {
+    return parsed;
+  }
+  return resolveLoanMedalsPerPush(hallSnapshot);
+}
+
+/**
+ * メダル枚数を交換レートで正確な円換算値（四捨五入）に変換する
+ */
+export function calcMedalsExactYen(medals: number, exchangeMedalsPerThousand: number): number {
+  if (medals <= 0 || exchangeMedalsPerThousand <= 0) return 0;
+  return Math.round((medals / exchangeMedalsPerThousand) * 1000);
+}
+
+export interface SessionProfitWithMedalsResult {
+  newInvestmentYen: number;
+  storedInYen: number;
+  carryInYen: number;
+  storedOutYen: number;
+  carryOutYen: number;
+  netProfit: number;
+}
+
+/**
+ * 現金・貯メダル・引き継ぎメダルを分離して台単位の収支（円）と新規投資額（円）を算出する
+ * - 新規投資額 = 現金投資 + 貯メダル投資（引き継ぎメダルは含めない）
+ * - 台収支 = (現金回収 + 貯メダル預入換算 + 引き継ぎ出換算) - (現金投資 + 貯メダル投資換算 + 引き継ぎ入換算)
+ */
+export function calcSessionProfitWithMedals(params: {
+  cashInvestment: number;
+  storedMedalInvestment: number;
+  carryInMedals: number;
+  cashRecovery: number;
+  storedOutMedals: number;
+  carryOutMedals: number;
+  exchangeMedalsPerThousand: number;
+}): SessionProfitWithMedalsResult {
+  const cashInvestment = Math.max(0, Math.round(params.cashInvestment));
+  const storedMedalInvestment = Math.max(0, Math.round(params.storedMedalInvestment));
+  const carryInMedals = Math.max(0, Math.round(params.carryInMedals));
+  const cashRecovery = Math.max(0, Math.round(params.cashRecovery));
+  const storedOutMedals = Math.max(0, Math.round(params.storedOutMedals));
+  const carryOutMedals = Math.max(0, Math.round(params.carryOutMedals));
+
+  const storedInYen = calcMedalsExactYen(storedMedalInvestment, params.exchangeMedalsPerThousand);
+  const carryInYen = calcMedalsExactYen(carryInMedals, params.exchangeMedalsPerThousand);
+  const storedOutYen = calcMedalsExactYen(storedOutMedals, params.exchangeMedalsPerThousand);
+  const carryOutYen = calcMedalsExactYen(carryOutMedals, params.exchangeMedalsPerThousand);
+
+  const newInvestmentYen = cashInvestment + storedInYen;
+  const totalInYen = newInvestmentYen + carryInYen;
+  const totalOutYen = cashRecovery + storedOutYen + carryOutYen;
+
+  return {
+    newInvestmentYen,
+    storedInYen,
+    carryInYen,
+    storedOutYen,
+    carryOutYen,
+    netProfit: totalOutYen - totalInYen,
+  };
+}
+
+export interface DayCashflowSummary {
+  cashInvestment: number;
+  storedMedalInvestment: number;
+  storedInvestmentYen: number;
+  totalNewInvestment: number;
+  maxDrawdown: number;
+}
+
+/**
+ * 1日の完了済み実戦推移から、現金投資・貯メダル投資・最大ドローダウン（0以下の負数）を算出する
+ */
+export function calcDayCashflowSummary(sessions: SessionRecord[]): DayCashflowSummary {
+  const completed = sessions
+    .filter((s) => s.status === 'completed' && !isLegacyGroupAdjustmentName(s))
+    .sort((a, b) => a.startedAt - b.startedAt);
+
+  let cashInvestment = 0;
+  let storedMedalInvestment = 0;
+  let storedInvestmentYen = 0;
+  let totalNewInvestment = 0;
+
+  let running = 0;
+  let minRunning = 0;
+
+  for (const s of completed) {
+    const storedMedals = Math.max(0, Math.round(s.storedMedalInvestment ?? 0));
+    const exchangeRate = resolveExchangeMedalsPerThousandValue(s.hallSnapshot);
+    const storedYen = calcMedalsExactYen(storedMedals, exchangeRate);
+    const cashInv =
+      typeof s.cashInvestment === 'number' && Number.isFinite(s.cashInvestment)
+        ? Math.max(0, Math.round(s.cashInvestment))
+        : Math.max(0, s.myInvestment - storedYen);
+
+    cashInvestment += cashInv;
+    storedMedalInvestment += storedMedals;
+    storedInvestmentYen += storedYen;
+    totalNewInvestment += s.myInvestment;
+
+    // この台で新規投資した時点での最大持ち出しを評価してから、台終了時の収支を加算する
+    minRunning = Math.min(minRunning, running - s.myInvestment);
+    running += s.netProfit;
+    minRunning = Math.min(minRunning, running);
+  }
+
+  return {
+    cashInvestment,
+    storedMedalInvestment,
+    storedInvestmentYen,
+    totalNewInvestment,
+    maxDrawdown: minRunning,
+  };
 }
 
 export interface EffectiveDayResult {

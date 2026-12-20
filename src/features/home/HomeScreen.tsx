@@ -19,6 +19,12 @@ import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
 import { HomeDashboardView } from './HomeDashboardView';
 import { DaySessionList } from './DaySessionList';
+import {
+  collectHallEventsForDate,
+  collectHallEventsForMonth,
+  DayEventAddSheet,
+  HallGuideSheet,
+} from '../mylist/HallGuideSheet';
 
 // 大型シートは開くタイミングまで遅延読み込みして初回バンドルを軽量化
 const SessionDetailModal = lazy(() =>
@@ -69,6 +75,8 @@ export function HomeScreen({
   const [groupSheetOpen, setGroupSheetOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [homeViewMode, setHomeViewModeState] = useState<HomeViewMode>(() => getHomeViewMode());
+  const [guideHallId, setGuideHallId] = useState<string | null>(null);
+  const [addEventOpen, setAddEventOpen] = useState(false);
 
   const handleChangeHomeViewMode = useCallback((nextMode: HomeViewMode) => {
     setHomeViewModeState(nextMode);
@@ -136,6 +144,20 @@ export function HomeScreen({
           .toArray(),
       [monthPrefix]
     ) ?? [];
+
+  const allHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
+  const monthHighlights = useMemo(
+    () => collectHallEventsForMonth(viewYear, viewMonthIndex, allHalls),
+    [viewYear, viewMonthIndex, allHalls]
+  );
+  const selectedDayHighlights = useMemo(
+    () => collectHallEventsForDate(selectedDateKey, allHalls),
+    [selectedDateKey, allHalls]
+  );
+  const guideHall = useMemo(
+    () => (guideHallId ? allHalls.find((h) => h.id === guideHallId) ?? null : null),
+    [guideHallId, allHalls]
+  );
 
   // 年月ピッカーを開いている間のみ全期間を取得して各月インジケータ表示
   const pickerSessions =
@@ -343,6 +365,7 @@ export function HomeScreen({
                 selectedDateKey={selectedDateKey}
                 todayDateKey={todayDateKey}
                 dailyTotals={dailyTotals}
+                dayHighlights={monthHighlights}
                 onSelectDate={handleSelectDateKey}
               />
 
@@ -352,12 +375,16 @@ export function HomeScreen({
                   dateKey={selectedDateKey}
                   sessions={selectedDaySessions}
                   effectiveDay={selectedEffectiveDay}
+                  dayHighlights={selectedDayHighlights}
+                  hasHalls={allHalls.length > 0}
                   loading={monthSessionsLoading}
                   onPrevDay={() => shiftSelectedDay(-1)}
                   onNextDay={() => shiftSelectedDay(1)}
                   onSelectSession={handleSelectSession}
                   onAddPastSession={() => setManualSheetOpen(true)}
                   onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+                  onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
+                  onAddDayEvent={() => setAddEventOpen(true)}
                 />
               </div>
             </div>
@@ -411,12 +438,16 @@ export function HomeScreen({
               dateKey={selectedDateKey}
               sessions={selectedDaySessions}
               effectiveDay={selectedEffectiveDay}
+              dayHighlights={selectedDayHighlights}
+              hasHalls={allHalls.length > 0}
               loading={monthSessionsLoading}
               onPrevDay={() => shiftSelectedDay(-1)}
               onNextDay={() => shiftSelectedDay(1)}
               onSelectSession={handleSelectSession}
               onAddPastSession={() => setManualSheetOpen(true)}
               onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+              onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
+              onAddDayEvent={() => setAddEventOpen(true)}
             />
           </div>
         </div>
@@ -478,6 +509,22 @@ export function HomeScreen({
           />
         </Suspense>
       )}
+
+      <HallGuideSheet
+        open={guideHall !== null}
+        hall={guideHall}
+        defaultDateKey={selectedDateKey}
+        onClose={() => setGuideHallId(null)}
+        onNotify={onNotify}
+      />
+
+      <DayEventAddSheet
+        open={addEventOpen}
+        dateKey={selectedDateKey}
+        halls={allHalls}
+        onClose={() => setAddEventOpen(false)}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

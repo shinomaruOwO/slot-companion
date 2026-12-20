@@ -3,6 +3,19 @@ export type ExchangeRateType = 'none' | 'equal' | 'non_equal';
 /** 旧スキーマ互換読み込み用 */
 export type LegacyExchangeRateType = ExchangeRateType | '5.6' | 'custom';
 
+export type HallSpecialDayRule =
+  | { type: 'digit'; digit: number } // 0〜9の付く日（例: 5 -> 5日・15日・25日）
+  | { type: 'zorome' } // ゾロ目（11日・22日、および月日ゾロ目 1/1〜12/12）
+  | { type: 'weekday'; weekday: number } // 毎週◯曜（0=日〜6=土）
+  | { type: 'month_day'; day: number }; // 毎月◯日（1〜31）
+
+export interface HallScheduledEvent {
+  id: string;
+  dateKey: string; // YYYY-MM-DD
+  title: string; // 例: DMMぱちタウン取材
+  memo?: string;
+}
+
 export interface HallPreset {
   id: string;
   name: string;
@@ -11,6 +24,10 @@ export interface HallPreset {
   exchangeMedals?: number | null; // 1,000円あたりの回収・交換枚数（例: 52, 46）
   exchangeRateLabel: string;
   replayMemo: string;
+  storedMedals?: number; // 現在の貯メダル残高（枚）
+  specialDayRules?: HallSpecialDayRule[]; // 特定日ルール
+  tendencyMemo?: string; // 傾向・強い取材・狙い目機種メモ
+  scheduledEvents?: HallScheduledEvent[]; // 単発イベント・取材予定
   sortOrder?: number;
   createdAt: number;
   updatedAt: number;
@@ -77,6 +94,13 @@ export interface MachineInfoUrls {
   dmm?: string;
 }
 
+export interface MachineSettingSpecRow {
+  setting: 1 | 2 | 3 | 4 | 5 | 6;
+  firstHit?: string;
+  subProb?: string;
+  payout?: string;
+}
+
 export interface MachineQuickSpec {
   /** 基本スペック（例: AT / 純増約4.0枚 / 50枚あたり約32G） */
   specType?: string;
@@ -90,6 +114,14 @@ export interface MachineQuickSpec {
   ceilingAndQuit?: string;
   /** 主要な小役確率・設定差ポイント */
   keyMetrics?: string[];
+  /** 設定1〜6一覧表の列見出し */
+  settingTableLabels?: {
+    firstHit?: string;
+    subProb?: string;
+    payout?: string;
+  };
+  /** 設定1〜6ごとの確率・機械割表 */
+  settingTable?: MachineSettingSpecRow[];
 }
 
 export interface MachinePreset {
@@ -162,9 +194,13 @@ export type PlayStyle = 'solo' | 'group';
 
 export type SessionStatus = 'active' | 'completed';
 
+export type InvestmentSource = 'cash' | 'stored';
+
 export interface InvestmentLog {
   id: string;
-  amount: number; // +1000, +5000, +10000, -1000 など
+  amount: number; // +1000, +5000, +10000, -1000 など（円換算額）
+  source?: InvestmentSource; // 'cash' | 'stored'（未設定時は 'cash' 扱い）
+  medals?: number; // 投入メダル枚数（任意）
   at: number;
 }
 
@@ -206,13 +242,17 @@ export interface SessionRecord {
   machineName: string;
   machineCategory?: MachineCategory;
   playStyle: PlayStyle;
-  myInvestment: number;
+  myInvestment: number; // その台で新規に投入した総額（現金投資 + 貯メダル投資の円換算、引き継ぎメダルは含まない）
+  cashInvestment?: number; // この台での現金投資（円）
+  storedMedalInvestment?: number; // この台での貯メダル投資（枚）
   investmentLogs: InvestmentLog[];
-  myRecovery: number;
+  myRecovery: number; // 換金した金額（円）
   /** 前の台から持ち込んだ持ちメダル（枚） */
   carryInMedals?: number | null;
   /** 実戦中・終了時の持ちメダル／回収枚数（枚） */
   recoveryMedals?: number | null;
+  /** 終了時に貯メダルへ預入した枚数（枚） */
+  storedOutMedals?: number | null;
   /** 換金せず次の台へ持ちメダル移動して終了したか */
   carriedOutToNext?: boolean;
   groupSettlement: GroupSettlement | null;
@@ -307,4 +347,24 @@ export interface BackupPayload {
     machineRankings?: MachineRankingList[];
     tombstones?: SyncTombstone[];
   };
+}
+
+export type MediaAssetKind = 'session_photo';
+
+/**
+ * 端末ローカル専用の画像アセット（クラウド同期・JSONバックアップ対象外）
+ */
+export interface MediaAssetRecord {
+  id: string;
+  ownerKey: string;
+  kind: MediaAssetKind;
+  label: string;
+  mimeType: string;
+  blob: Blob;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  sortOrder: number;
+  createdAt: number;
+  updatedAt: number;
 }

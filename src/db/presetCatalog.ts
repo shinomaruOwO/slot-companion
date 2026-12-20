@@ -8,6 +8,7 @@ import type {
   MachineInfoUrls,
   MachinePreset,
   MachineQuickSpec,
+  MachineSettingSpecRow,
 } from './types';
 
 export type CatalogMachineGroup = 'smart' | 'medal' | 'pachinko';
@@ -462,13 +463,51 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
             .map((k) => k.trim())
             .slice(0, 8)
         : [];
+      let settingTableLabels: MachineQuickSpec['settingTableLabels'];
+      if (
+        qs.settingTableLabels &&
+        typeof qs.settingTableLabels === 'object' &&
+        !Array.isArray(qs.settingTableLabels)
+      ) {
+        const lbl = qs.settingTableLabels as Record<string, unknown>;
+        const fh = pickStr(lbl.firstHit);
+        const sp = pickStr(lbl.subProb);
+        const po = pickStr(lbl.payout);
+        if (fh || sp || po) {
+          settingTableLabels = {
+            ...(fh ? { firstHit: fh } : {}),
+            ...(sp ? { subProb: sp } : {}),
+            ...(po ? { payout: po } : {}),
+          };
+        }
+      }
+      const settingTable: MachineSettingSpecRow[] = Array.isArray(qs.settingTable)
+        ? qs.settingTable
+            .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object')
+            .map((row): MachineSettingSpecRow | null => {
+              const s = row.setting;
+              if (s !== 1 && s !== 2 && s !== 3 && s !== 4 && s !== 5 && s !== 6) return null;
+              const firstHitVal = pickStr(row.firstHit);
+              const subProbVal = pickStr(row.subProb);
+              const payoutVal = pickStr(row.payout);
+              if (!firstHitVal && !subProbVal && !payoutVal) return null;
+              return {
+                setting: s,
+                ...(firstHitVal ? { firstHit: firstHitVal } : {}),
+                ...(subProbVal ? { subProb: subProbVal } : {}),
+                ...(payoutVal ? { payout: payoutVal } : {}),
+              };
+            })
+            .filter((row): row is MachineSettingSpecRow => row !== null)
+        : [];
       if (
         specType ||
         coinPrice ||
         firstHit ||
         payoutOrBorder ||
         ceilingAndQuit ||
-        keyMetrics.length > 0
+        keyMetrics.length > 0 ||
+        settingTable.length > 0
       ) {
         quickSpec = {
           ...(specType ? { specType } : {}),
@@ -477,6 +516,8 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
           ...(payoutOrBorder ? { payoutOrBorder } : {}),
           ...(ceilingAndQuit ? { ceilingAndQuit } : {}),
           ...(keyMetrics.length > 0 ? { keyMetrics } : {}),
+          ...(settingTableLabels ? { settingTableLabels } : {}),
+          ...(settingTable.length > 0 ? { settingTable } : {}),
         };
       }
     }

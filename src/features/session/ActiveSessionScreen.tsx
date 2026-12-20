@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, Clock, Info, Sun, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
-import type { SessionRecord } from '../../db/types';
+import type { InvestmentSource, SessionRecord } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
   adjustSessionInvestment,
@@ -10,7 +10,13 @@ import {
   undoLastSessionInvestment,
 } from '../../db/repositories';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
-import { formatElapsed, formatYen } from './calculations';
+import {
+  formatElapsed,
+  formatMedals,
+  formatYen,
+  resolveExchangeMedalsPerThousandValue,
+  resolveLoanMedalsPerPush,
+} from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { MachineSpecTab } from './MachineSpecTab';
 import { CounterTab } from '../counter/CounterTab';
@@ -39,6 +45,10 @@ export function ActiveSessionScreen({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [investSource, setInvestSource] = useState<InvestmentSource>(() => {
+    const last = session.investmentLogs[session.investmentLogs.length - 1];
+    return last?.source ?? 'cash';
+  });
   const [wakeLockEnabled, setWakeLockEnabled] = useState(() => {
     try {
       return window.localStorage.getItem('slot-companion-wakelock') === '1';
@@ -115,14 +125,26 @@ export function ActiveSessionScreen({
   );
   const hitCount = parseSessionCounterPayload(counterRecord)?.hitLogs?.length ?? 0;
 
+  const matchedHall = useLiveQuery(
+    async () => (session.hallId ? db.halls.get(session.hallId) : undefined),
+    [session.hallId]
+  );
+  const loanMedals = resolveLoanMedalsPerPush(session.hallSnapshot);
+  const exchangeMedals = resolveExchangeMedalsPerThousandValue(session.hallSnapshot);
+
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
     return () => window.clearInterval(timer);
   }, []);
 
   const lastLog = session.investmentLogs[session.investmentLogs.length - 1];
-  const undoAmount = lastLog && lastLog.amount > 0 ? lastLog.amount : 1000;
-  const undoLabel = `-${undoAmount >= 1000 && undoAmount % 1000 === 0 ? `${undoAmount / 1000}k` : `${undoAmount}`}`;
+  const undoLabel = (() => {
+    if (lastLog && lastLog.source === 'stored' && (lastLog.medals ?? 0) > 0) {
+      return `-${lastLog.medals}枚`;
+    }
+    const amt = lastLog && lastLog.amount > 0 ? lastLog.amount : 1000;
+    return `-${amt >= 1000 && amt % 1000 === 0 ? `${amt / 1000}k` : `${amt}`}`;
+  })();
 
   const hasHallInfo =
     Boolean(session.hallSnapshot.exchangeRateLabel) || Boolean(session.hallSnapshot.replayMemo);
@@ -143,14 +165,21 @@ export function ActiveSessionScreen({
     thresholdPx: 60,
   });
 
-  const handleAdjust = async (delta: number) => {
-    await adjustSessionInvestment(session.id, delta);
+  const handlePushInvestment = async (pushes: number) => {
+    await adjustSessionInvestment(session.id, {
+      source: investSource,
+      pushes,
+      loanMedals,
+      exchangeMedals,
+    });
   };
 
   const handleUndo = async () => {
     const undone = await undoLastSessionInvestment(session.id);
-    if (undone > 0) {
-      onNotify(`${formatYen(undone)} を取り消しました`);
+    if (undone.source === 'stored' && undone.medals > 0) {
+      onNotify(`貯メダル ${formatMedals(undone.medals)} を取り消しました`);
+    } else if (undone.amount > 0) {
+      onNotify(`現金 ${formatYen(undone.amount)} を取り消しました`);
     }
   };
 
@@ -343,9 +372,13 @@ export function ActiveSessionScreen({
               onNotify={onNotify}
             />
             <InvestmentKeypad
-              canUndo={session.myInvestment > 0}
+              source={investSource}
+              onChangeSource={setInvestSource}
+              loanMedals={loanMedals}
+              hallStoredMedals={matchedHall?.storedMedals ?? null}
+              canUndo={session.myInvestment > 0 || (session.storedMedalInvestment ?? 0) > 0}
               undoLabel={undoLabel}
-              onAdjust={handleAdjust}
+              onPush={(pushes) => void handlePushInvestment(pushes)}
               onUndo={() => void handleUndo()}
               onFinish={onOpenFinish}
             />

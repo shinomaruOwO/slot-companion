@@ -10,6 +10,7 @@ import {
   updateActiveSessionMeta,
 } from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
+import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import {
   SettingBadges,
   SettingTagSelector,
@@ -415,6 +416,9 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
             </div>
           )}
         </section>
+
+        {/* 実戦写真・メモ画像（端末ローカル専用） */}
+        <SessionPhotoGallery sessionId={session.id} onNotify={onNotify} />
       </div>
 
       {/* 追加・編集ボトムシート */}

@@ -5,8 +5,11 @@ import { completeSession, deleteSession } from '../../db/repositories';
 import type { ConfirmedSettingTag, EstimatedSetting, SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import {
+  calcMedalsExactYen,
+  calcSessionProfitWithMedals,
   convertMedalsToYen,
   formatMedals,
   formatYen,
@@ -47,8 +50,14 @@ export function FinishSessionSheet({
   onDiscarded,
   onNotify,
 }: FinishSessionSheetProps) {
-  const [investmentText, setInvestmentText] = useState(String(session?.myInvestment ?? 0));
+  const [cashInvestText, setCashInvestText] = useState(
+    String(session?.cashInvestment ?? session?.myInvestment ?? 0)
+  );
+  const [storedInvestMedalsText, setStoredInvestMedalsText] = useState(
+    String(session?.storedMedalInvestment ?? 0)
+  );
   const [recoveryText, setRecoveryText] = useState('');
+  const [storedOutMedalsText, setStoredOutMedalsText] = useState('');
   const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(
     session?.confirmedSetting ?? null
   );
@@ -69,12 +78,19 @@ export function FinishSessionSheet({
   const [syncedSessionKey, setSyncedSessionKey] = useState('');
   const currentKey =
     session && open
-      ? `${session.id}:${session.myInvestment}:${session.recoveryMedals ?? ''}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
+      ? `${session.id}:${session.myInvestment}:${session.cashInvestment ?? ''}:${session.storedMedalInvestment ?? ''}:${session.recoveryMedals ?? ''}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
       : '';
   if (open && session && currentKey !== syncedSessionKey) {
     setSyncedSessionKey(currentKey);
-    setInvestmentText(String(session.myInvestment));
+    const initStoredIn = session.storedMedalInvestment ?? 0;
+    const initCash =
+      session.cashInvestment !== undefined
+        ? session.cashInvestment
+        : Math.max(0, session.myInvestment - initStoredIn * 20);
+    setCashInvestText(String(initCash));
+    setStoredInvestMedalsText(initStoredIn > 0 ? String(initStoredIn) : '');
     setRecoveryText('');
+    setStoredOutMedalsText('');
     setConfirmedSetting(session.confirmedSetting ?? null);
     setEstimatedSetting(session.estimatedSetting ?? null);
     setMemo(session.memo);
@@ -92,19 +108,68 @@ export function FinishSessionSheet({
     setConfirmDiscard(false);
   }
 
-  const myInvestment = parseNonNegativeInt(investmentText);
+  const cashInvestment = parseNonNegativeInt(cashInvestText);
+  const storedMedalInvestment = parseNonNegativeInt(storedInvestMedalsText);
   const myRecovery = parseNonNegativeInt(recoveryText);
+  const storedOutMedals = parseNonNegativeInt(storedOutMedalsText);
   const parsedMedals = parseOptionalNonNegativeInt(medalsText);
   const carryInMedals =
     session?.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
-  const isCarryOutCandidate = parsedMedals !== null && parsedMedals > 0 && myRecovery === 0;
-  const previewNetProfit = myRecovery - myInvestment;
+  const exchangeRate = Number.parseFloat(ratePer1000Text) || 50;
+  const isCarryOutCandidate =
+    parsedMedals !== null && parsedMedals > 0 && myRecovery === 0 && storedOutMedals === 0;
+
+  const profitPreview = useMemo(
+    () =>
+      calcSessionProfitWithMedals({
+        cashInvestment,
+        storedMedalInvestment,
+        carryInMedals: carryInMedals ?? 0,
+        cashRecovery: myRecovery,
+        storedOutMedals,
+        carryOutMedals: 0,
+        exchangeMedalsPerThousand: exchangeRate,
+      }),
+    [
+      cashInvestment,
+      storedMedalInvestment,
+      carryInMedals,
+      myRecovery,
+      storedOutMedals,
+      exchangeRate,
+    ]
+  );
+
+  // 「次の台へ」ボタン用（持ちメダル移動を想定したときの台収支）
+  const carryOutProfitPreview = useMemo(
+    () =>
+      isCarryOutCandidate && parsedMedals !== null
+        ? calcSessionProfitWithMedals({
+            cashInvestment,
+            storedMedalInvestment,
+            carryInMedals: carryInMedals ?? 0,
+            cashRecovery: 0,
+            storedOutMedals: 0,
+            carryOutMedals: parsedMedals,
+            exchangeMedalsPerThousand: exchangeRate,
+          }).netProfit
+        : profitPreview.netProfit,
+    [
+      isCarryOutCandidate,
+      parsedMedals,
+      cashInvestment,
+      storedMedalInvestment,
+      carryInMedals,
+      exchangeRate,
+      profitPreview.netProfit,
+    ]
+  );
+  const previewNetProfit = carryOutProfitPreview;
 
   const convertedMedalYen = useMemo(() => {
     const medals = parsedMedals ?? 0;
-    const rate = Number.parseFloat(ratePer1000Text) || 50;
-    return convertMedalsToYen(medals, rate, roundUnit);
-  }, [parsedMedals, ratePer1000Text, roundUnit]);
+    return convertMedalsToYen(medals, exchangeRate, roundUnit);
+  }, [parsedMedals, exchangeRate, roundUnit]);
 
   if (!session) return null;
 
@@ -115,22 +180,43 @@ export function FinishSessionSheet({
 
   const handleApplyMedalYen = () => {
     setRecoveryText(String(convertedMedalYen));
+    setStoredOutMedalsText('');
     setShowMedalCalc(false);
-    onNotify(`枚数換算（${formatYen(convertedMedalYen)}）を回収額に反映しました`);
+    onNotify(`枚数換算（${formatYen(convertedMedalYen)}）を換金回収額に反映しました`);
+  };
+
+  const handleApplyStoredOut = () => {
+    if (!parsedMedals || parsedMedals <= 0) return;
+    setStoredOutMedalsText(String(parsedMedals));
+    setRecoveryText('');
+    onNotify(`${formatMedals(parsedMedals)}を貯メダル預入に反映しました`);
   };
 
   const handleSave = async (action: FinishNextAction) => {
     setSaving(true);
     try {
       const carryOut = action === 'next_machine' && isCarryOutCandidate;
+      const finalProfitResult = calcSessionProfitWithMedals({
+        cashInvestment,
+        storedMedalInvestment,
+        carryInMedals: carryInMedals ?? 0,
+        cashRecovery: myRecovery,
+        storedOutMedals: carryOut ? 0 : storedOutMedals,
+        carryOutMedals: carryOut ? (parsedMedals ?? 0) : 0,
+        exchangeMedalsPerThousand: exchangeRate,
+      });
+
       await completeSession(session.id, {
-        myInvestment,
+        myInvestment: finalProfitResult.newInvestmentYen,
+        cashInvestment,
+        storedMedalInvestment,
         myRecovery,
         recoveryMedals: parsedMedals,
+        storedOutMedals: !carryOut && storedOutMedals > 0 ? storedOutMedals : null,
         carriedOutToNext: carryOut,
         playStyle: 'solo',
         groupSettlement: null,
-        netProfit: myRecovery - myInvestment,
+        netProfit: finalProfitResult.netProfit,
         confirmedSetting,
         estimatedSetting,
         memo,
@@ -275,7 +361,7 @@ export function FinishSessionSheet({
                 レート設定 ({ratePer1000Text}枚/1k)
               </button>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 id="finish-medals"
                 type="number"
@@ -283,21 +369,30 @@ export function FinishSessionSheet({
                 value={medalsText}
                 onChange={(e) => setMedalsText(e.target.value)}
                 placeholder="例：1850（任意）"
-                className="h-10 min-w-0 flex-1 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[18px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                className="h-10 min-w-[110px] flex-1 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[18px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
               />
               {parsedMedals !== null && parsedMedals > 0 && (
-                <button
-                  type="button"
-                  onClick={handleApplyMedalYen}
-                  className="h-10 shrink-0 rounded-[7px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
-                >
-                  {formatYen(convertedMedalYen)} を反映
-                </button>
+                <div className="flex shrink-0 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={handleApplyMedalYen}
+                    className="h-10 rounded-[7px] bg-brass px-2.5 text-[11.5px] font-bold text-on-brass active:bg-brass-pressed"
+                  >
+                    換金 {formatYen(convertedMedalYen)}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleApplyStoredOut}
+                    className="h-10 rounded-[7px] border border-jade/50 bg-jade/15 px-2.5 text-[11.5px] font-bold text-jade active:bg-jade/25"
+                  >
+                    貯メダル預入
+                  </button>
+                </div>
               )}
             </div>
             {isCarryOutCandidate && (
               <p className="text-[11px] leading-snug text-brass">
-                換金せず次の台へ持ち込む場合は、回収（円）を0円のまま下の「次の台へ」を押してください。
+                換金・貯メダル預入せず次の台へ持ち込む場合は、下の「{formatMedals(parsedMedals)}で次の台へ」を押してください。
               </p>
             )}
             {showMedalCalc && (
@@ -335,21 +430,43 @@ export function FinishSessionSheet({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="finish-invest" className="block text-[12px] text-pewter">
-                投資（円）
+              <label htmlFor="finish-cash-invest" className="block text-[12px] text-pewter">
+                現金投資（円）
               </label>
               <input
-                id="finish-invest"
+                id="finish-cash-invest"
                 type="number"
                 inputMode="numeric"
-                value={investmentText}
-                onChange={(e) => setInvestmentText(e.target.value)}
+                value={cashInvestText}
+                onChange={(e) => setCashInvestText(e.target.value)}
                 className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk focus:border-brass focus:outline-none"
               />
             </div>
             <div>
+              <label htmlFor="finish-stored-invest" className="block text-[12px] text-pewter">
+                貯メダル投資（枚）
+              </label>
+              <input
+                id="finish-stored-invest"
+                type="number"
+                inputMode="numeric"
+                value={storedInvestMedalsText}
+                onChange={(e) => setStoredInvestMedalsText(e.target.value)}
+                placeholder="0"
+                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+              />
+              {storedMedalInvestment > 0 && (
+                <div className="mt-0.5 font-num text-[10.5px] text-jade">
+                  換算 {formatYen(calcMedalsExactYen(storedMedalInvestment, exchangeRate))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
               <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
-                回収（円）
+                換金回収（円）
               </label>
               <input
                 id="finish-recovery"
@@ -360,6 +477,25 @@ export function FinishSessionSheet({
                 placeholder="0"
                 className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
               />
+            </div>
+            <div>
+              <label htmlFor="finish-stored-out" className="block text-[12px] text-pewter">
+                貯メダル預入（枚）
+              </label>
+              <input
+                id="finish-stored-out"
+                type="number"
+                inputMode="numeric"
+                value={storedOutMedalsText}
+                onChange={(e) => setStoredOutMedalsText(e.target.value)}
+                placeholder="0"
+                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+              />
+              {storedOutMedals > 0 && (
+                <div className="mt-0.5 font-num text-[10.5px] text-jade">
+                  換算 {formatYen(calcMedalsExactYen(storedOutMedals, exchangeRate))}
+                </div>
+              )}
             </div>
           </div>
 
@@ -423,6 +559,9 @@ export function FinishSessionSheet({
             className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
           />
         </div>
+
+        {/* 実戦写真・メモ画像 */}
+        <SessionPhotoGallery sessionId={session.id} compact onNotify={onNotify} />
 
         {/* 誤開始の取り消し */}
         <div className="border-t border-hairline pt-3">

@@ -419,6 +419,30 @@ export function normalizeBackupPayload(
     const existingTargetRecord = group.find((g) => g.id === targetId);
     const mergedHallSortOrder =
       sorted.find((item) => typeof item.sortOrder === 'number')?.sortOrder;
+    const rawStoredMedals = sorted.find(
+      (item) => typeof item.storedMedals === 'number' && Number.isFinite(item.storedMedals)
+    )?.storedMedals;
+    const mergedStoredMedals =
+      rawStoredMedals !== undefined ? Math.max(0, Math.round(rawStoredMedals)) : undefined;
+    const mergedSpecialDayRules = sorted.find(
+      (item) => Array.isArray(item.specialDayRules) && item.specialDayRules.length > 0
+    )?.specialDayRules;
+    const mergedTendencyMemo =
+      sorted.find((item) => typeof item.tendencyMemo === 'string' && item.tendencyMemo.trim())
+        ?.tendencyMemo?.trim() ?? undefined;
+    const eventMap = new Map<string, NonNullable<HallPreset['scheduledEvents']>[number]>();
+    for (const item of sorted) {
+      for (const ev of item.scheduledEvents ?? []) {
+        if (ev && typeof ev.id === 'string' && typeof ev.dateKey === 'string' && typeof ev.title === 'string') {
+          if (!eventMap.has(ev.id)) eventMap.set(ev.id, ev);
+        }
+      }
+    }
+    const mergedScheduledEvents =
+      eventMap.size > 0
+        ? Array.from(eventMap.values()).sort((a, b) => a.dateKey.localeCompare(b.dateKey))
+        : undefined;
+
     const candidateHall: HallPreset = {
       id: targetId,
       name: canonicalName,
@@ -427,6 +451,10 @@ export function normalizeBackupPayload(
       exchangeMedals: mergedRate.exchangeMedals,
       exchangeRateLabel: mergedRate.exchangeRateLabel,
       replayMemo: mergedMemo,
+      ...(mergedStoredMedals !== undefined ? { storedMedals: mergedStoredMedals } : {}),
+      ...(mergedSpecialDayRules ? { specialDayRules: mergedSpecialDayRules } : {}),
+      ...(mergedTendencyMemo ? { tendencyMemo: mergedTendencyMemo } : {}),
+      ...(mergedScheduledEvents ? { scheduledEvents: mergedScheduledEvents } : {}),
       ...(mergedHallSortOrder !== undefined ? { sortOrder: mergedHallSortOrder } : {}),
       createdAt: earliestCreatedAt,
       updatedAt: maxUpdatedAt,
@@ -441,6 +469,12 @@ export function normalizeBackupPayload(
       existingTargetRecord.exchangeMedals === candidateHall.exchangeMedals &&
       existingTargetRecord.exchangeRateLabel === candidateHall.exchangeRateLabel &&
       existingTargetRecord.replayMemo === candidateHall.replayMemo &&
+      existingTargetRecord.storedMedals === candidateHall.storedMedals &&
+      existingTargetRecord.tendencyMemo === candidateHall.tendencyMemo &&
+      (existingTargetRecord.specialDayRules?.length ?? 0) ===
+        (candidateHall.specialDayRules?.length ?? 0) &&
+      (existingTargetRecord.scheduledEvents?.length ?? 0) ===
+        (candidateHall.scheduledEvents?.length ?? 0) &&
       existingTargetRecord.sortOrder === candidateHall.sortOrder;
 
     if (!isSameAsExisting) {

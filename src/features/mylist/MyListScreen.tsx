@@ -1,29 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  BookOpen,
-  ChevronRight,
-  Loader2,
-  Pencil,
-  Plus,
-  RefreshCw,
-} from 'lucide-react';
-import { FavoriteStar } from '../../components/FavoriteStar';
+import { ArrowUpDown, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import {
-  applyCatalogSyncToMachines,
-  reorderPresets,
-} from '../../db/repositories';
+import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
-  CATALOG_SUBCATEGORY_OPTIONS,
   fetchMachineCatalog,
   getCatalogCategoryGroup,
-  getCatalogCategoryLabel,
   normalizeMachineCategory,
   planCatalogSync,
   type CatalogMachineCategory,
@@ -35,10 +19,14 @@ import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { MachineRankingView } from './MachineRankingView';
 import { HallFormSheet } from './HallFormSheet';
+import { HallGuideSheet } from './HallGuideSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import { MachineCatalogSubPage } from './MachineCatalogSubPage';
 import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSubPage';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
+import { HallsTabView } from './HallsTabView';
+import { MachinesTabView } from './MachinesTabView';
+import { MembersTabView } from './MembersTabView';
 
 type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
 const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
@@ -121,8 +109,14 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
   // 店舗・メンバーシート状態
   const [hallSheetOpen, setHallSheetOpen] = useState(false);
   const [editingHall, setEditingHall] = useState<HallPreset | null>(null);
+  const [guideHallId, setGuideHallId] = useState<string | null>(null);
   const [memberSheetOpen, setMemberSheetOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<MemberPreset | null>(null);
+
+  const guideHall = useMemo(
+    () => (guideHallId ? halls.find((h) => h.id === guideHallId) ?? null : null),
+    [guideHallId, halls]
+  );
 
   // 機種エディタサブ画面ドラフト
   const [machineEditorDraft, setMachineEditorDraft] = useState<MachineEditorDraft | null>(null);
@@ -139,6 +133,7 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
       tab !== 'ranking' &&
       !reorderMode &&
       !hallSheetOpen &&
+      !guideHallId &&
       !memberSheetOpen &&
       syncConfirmPlan === null,
     onSwipeLeft: () => {
@@ -501,497 +496,74 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
             </div>
           )}
           {tab === 'halls' ? (
-            halls.length === 0 ? (
-              <div className="px-4 py-12 text-center">
-                <p className="text-[14px] text-chalk">登録済みの店舗はまだありません</p>
-                <p className="mt-1.5 text-[12px] text-pewter">
-                  よく行く店舗を登録しておくと、実戦開始や過去記録の入力時にすぐ選べます。
-                </p>
-                <button
-                  type="button"
-                  onClick={openCreateHall}
-                  className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
-                >
-                  最初の店舗を登録
-                </button>
-              </div>
-            ) : (
-              <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
-                {halls.map((hall, idx) => (
-                  <li
-                    key={hall.id}
-                    className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
-                  >
-                    <button
-                      type="button"
-                      {...makeLongPressHandlers(halls.length > 1, () => openEditHall(hall))}
-                      className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[14.5px] font-semibold text-chalk">
-                          {hall.name}
-                        </div>
-                        <div className="mt-1 flex items-center gap-1.5">
-                          {hall.exchangeRateLabel && (
-                            <span className="shrink-0 rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10.5px] font-medium text-brass">
-                              {hall.exchangeRateLabel}
-                            </span>
-                          )}
-                          {hall.replayMemo ? (
-                            <span className="min-w-0 truncate text-[11.5px] text-pewter">
-                              {hall.replayMemo}
-                            </span>
-                          ) : !hall.exchangeRateLabel ? (
-                            <span className="text-[11px] text-pewter/55">交換率・メモ未設定</span>
-                          ) : null}
-                        </div>
-                      </div>
-                      {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
-                    </button>
-                    {reorderMode && (
-                      <div className="flex shrink-0 items-center gap-1 pr-3">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() =>
-                            void handleMovePreset(
-                              'halls',
-                              halls.map((h) => h.id),
-                              halls.map((h) => h.id),
-                              idx,
-                              -1
-                            )
-                          }
-                          aria-label="上へ移動"
-                          className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                        >
-                          <ArrowUp className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === halls.length - 1}
-                          onClick={() =>
-                            void handleMovePreset(
-                              'halls',
-                              halls.map((h) => h.id),
-                              halls.map((h) => h.id),
-                              idx,
-                              1
-                            )
-                          }
-                          aria-label="下へ移動"
-                          className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                        >
-                          <ArrowDown className="h-4 w-4" />
-                        </button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )
+            <HallsTabView
+              halls={halls}
+              reorderMode={reorderMode}
+              makeLongPressHandlers={makeLongPressHandlers}
+              onOpenCreateHall={openCreateHall}
+              onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
+              onOpenEditHall={openEditHall}
+              onMoveHall={(idx, delta) =>
+                void handleMovePreset(
+                  'halls',
+                  halls.map((h) => h.id),
+                  halls.map((h) => h.id),
+                  idx,
+                  delta
+                )
+              }
+            />
           ) : tab === 'machines' ? (
-            <div className="lg:space-y-4">
-              <div className="space-y-2.5 border-b border-hairline bg-panel/60 px-4 py-3 lg:rounded-[10px] lg:border lg:bg-panel/80">
-                <button
-                  type="button"
-                  onClick={() => openSubPage('catalog')}
-                  className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-brass/40 bg-brass/10 px-3.5 py-2.5 text-left active:bg-brass/20"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <BookOpen className="h-4 w-4 shrink-0 text-brass" />
-                    <div className="min-w-0">
-                      <div className="text-[13px] font-semibold text-chalk">
-                        機種一覧から探す
-                        {catalogEntries && catalogEntries.length > 0 && (
-                          <span className="ml-1.5 font-num text-[11.5px] font-medium text-brass">
-                            {catalogEntries.length}機種
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-0.5 truncate text-[11px] text-pewter">
-                        コイン単価・初当たり確率で絞り込み、★お気に入り登録や詳細確認ができます
-                      </p>
-                    </div>
-                  </div>
-                  <span className="shrink-0 rounded-[6px] bg-brass px-2.5 py-1 text-[11.5px] font-semibold text-on-brass">
-                    開く
-                  </span>
-                </button>
-
-                {machines.length > 0 && pendingCatalogUpdateCount > 0 && (
-                  <button
-                    type="button"
-                    disabled={catalogSyncing}
-                    onClick={() => void handleOneTapCatalogSync()}
-                    className="flex w-full items-center justify-between gap-2 rounded-[8px] border border-jade/45 bg-jade/10 px-3 py-2 text-left transition-colors active:bg-jade/20 disabled:opacity-60"
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      {catalogSyncing ? (
-                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-jade" />
-                      ) : (
-                        <RefreshCw className="h-3.5 w-3.5 shrink-0 text-jade" />
-                      )}
-                      <span className="truncate text-[12px] font-semibold text-chalk">
-                        {catalogSyncing
-                          ? '最新の機種一覧を確認中…'
-                          : `機種一覧に更新あり（${pendingCatalogUpdateCount}件）`}
-                      </span>
-                    </div>
-                    <span className="shrink-0 rounded-[5px] bg-jade px-2.5 py-0.5 text-[11px] font-semibold text-obsidian">
-                      {catalogSyncing ? '確認中' : '反映'}
-                    </span>
-                  </button>
-                )}
-
-                {myListMachines.length > 0 && (
-                  <div className="space-y-2">
-                    {/* スロット / パチンコ 2分割切替（ランキングと統一） */}
-                    <div className="grid grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1 lg:max-w-[340px]">
-                      {(
-                        [
-                          { id: 'slot', label: 'スロット', count: mySlotMachineCount },
-                          { id: 'pachinko', label: 'パチンコ', count: myPachinkoMachineCount },
-                        ] as const
-                      ).map((opt) => {
-                        const active = machineMediaKind === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => {
-                              setMachineMediaKind(opt.id);
-                              setMachineFilterGroup('all');
-                              setMachineFilterCategory('all');
-                            }}
-                            className={`flex h-9 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition-colors ${
-                              active
-                                ? 'bg-brass text-on-brass shadow-xs'
-                                : 'text-pewter hover:text-chalk active:text-chalk'
-                            }`}
-                          >
-                            <span>{opt.label}</span>
-                            <span
-                              className={`rounded-full px-1.5 py-0.5 font-num text-[10.5px] font-bold ${
-                                active ? 'bg-on-brass/15 text-on-brass' : 'bg-panel text-pewter'
-                              }`}
-                            >
-                              {opt.count}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {machineMediaKind === 'slot' ? (
-                      <>
-                        <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
-                          {(
-                            [
-                              { id: 'all', label: 'すべて', count: mySlotMachineCount },
-                              { id: 'smart', label: 'スマスロ', count: mySmartMachineCount },
-                              { id: 'medal', label: 'メダル機', count: myMedalMachineCount },
-                            ] as const
-                          ).map((opt) => {
-                            const active = machineFilterGroup === opt.id;
-                            return (
-                              <button
-                                key={opt.id}
-                                type="button"
-                                onClick={() => {
-                                  setMachineFilterGroup(opt.id);
-                                  setMachineFilterCategory('all');
-                                }}
-                                className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11px] font-semibold transition-colors ${
-                                  active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
-                                }`}
-                              >
-                                <span>{opt.label}</span>
-                                <span
-                                  className={`font-num text-[10px] ${
-                                    active ? 'text-on-brass/80' : 'text-pewter/70'
-                                  }`}
-                                >
-                                  {opt.count}
-                                </span>
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        {machineFilterGroup !== 'all' && (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            {CATALOG_SUBCATEGORY_OPTIONS[machineFilterGroup].map((sub) => {
-                              const subCount =
-                                sub.id === 'all'
-                                  ? machineFilterGroup === 'smart'
-                                    ? mySmartMachineCount
-                                    : myMedalMachineCount
-                                  : myListMachines.filter(
-                                      (m) =>
-                                        m.category &&
-                                        normalizeMachineCategory(m.category) === sub.id
-                                    ).length;
-                              const active = machineFilterCategory === sub.id;
-                              return (
-                                <button
-                                  key={sub.id}
-                                  type="button"
-                                  onClick={() => setMachineFilterCategory(sub.id)}
-                                  className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
-                                    active
-                                      ? 'border-brass bg-brass/15 text-brass'
-                                      : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                                  }`}
-                                >
-                                  <span>{sub.label}</span>
-                                  <span className="font-num text-[10px] opacity-75">
-                                    {subCount}
-                                  </span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    ) : (
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {CATALOG_SUBCATEGORY_OPTIONS.pachinko.map((sub) => {
-                          const subCount =
-                            sub.id === 'all'
-                              ? myPachinkoMachineCount
-                              : myListMachines.filter(
-                                  (m) =>
-                                    m.category &&
-                                    normalizeMachineCategory(m.category) === sub.id
-                                ).length;
-                          const active = machineFilterCategory === sub.id;
-                          return (
-                            <button
-                              key={sub.id}
-                              type="button"
-                              onClick={() => setMachineFilterCategory(sub.id)}
-                              className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
-                                active
-                                  ? 'border-brass bg-brass/15 text-brass'
-                                  : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                              }`}
-                            >
-                              <span>{sub.label}</span>
-                              <span className="font-num text-[10px] opacity-75">{subCount}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {myListMachines.length === 0 ? (
-                <div className="px-4 py-12 text-center">
-                  <p className="text-[14px] text-chalk">お気に入り機種はまだありません</p>
-                  <p className="mt-1.5 text-[12px] text-pewter">
-                    上の「機種一覧から探す」で ★ を押して登録するか、手動で独自機種を登録できます。
-                  </p>
-                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => openSubPage('catalog')}
-                      className="h-11 rounded-[8px] bg-brass px-5 text-[14px] font-semibold text-on-brass active:bg-brass-pressed"
-                    >
-                      機種一覧から探す
-                    </button>
-                    <button
-                      type="button"
-                      onClick={openCreateMachine}
-                      className="h-11 rounded-[8px] border border-hairline bg-panel px-4 text-[13.5px] font-medium text-chalk active:bg-panel-raised"
-                    >
-                      手動で登録
-                    </button>
-                  </div>
-                </div>
-              ) : filteredMachines.length === 0 ? (
-                <div className="px-4 py-10 text-center text-[13px] text-pewter">
-                  このカテゴリーにお気に入り登録済みの機種はありません
-                </div>
-              ) : (
-                <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
-                  {filteredMachines.map((machine, idx) => {
-                    const defCount = machine.counterDefs?.length ?? 0;
-                    const isFavorite = Boolean(machine.isFavorite);
-                    return (
-                      <li
-                        key={machine.id}
-                        className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
-                          isFavorite
-                            ? 'favorite-machine-card'
-                            : 'border-hairline bg-panel'
-                        }`}
-                      >
-                        <div
-                          aria-hidden="true"
-                          className="flex h-12 w-10 shrink-0 items-center justify-center pl-1.5"
-                        >
-                          <FavoriteStar active={isFavorite} size="lg" glow />
-                        </div>
-                        <button
-                          type="button"
-                          {...makeLongPressHandlers(filteredMachines.length > 1, () =>
-                            openEditMachine(machine)
-                          )}
-                          className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-[14.5px] font-semibold text-chalk">
-                              {machine.name}
-                            </div>
-                            <div className="mt-1 flex items-center gap-1.5">
-                              {machine.category && (
-                                <span
-                                  className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
-                                    getCatalogCategoryGroup(machine.category) === 'pachinko'
-                                      ? 'border-jade/35 bg-jade/10 text-jade'
-                                      : 'border-hairline bg-obsidian text-pewter'
-                                  }`}
-                                >
-                                  {getCatalogCategoryLabel(machine.category)}
-                                </span>
-                              )}
-                              {defCount > 0 ? (
-                                <span className="font-num text-[11px] font-medium text-brass">
-                                  判別 {defCount}項目
-                                </span>
-                              ) : (
-                                <span className="text-[11px] text-pewter/55">判別未設定</span>
-                              )}
-                            </div>
-                          </div>
-                          {!reorderMode && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
-                        </button>
-                        {reorderMode && (
-                          <div className="flex shrink-0 items-center gap-1 pr-3">
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() =>
-                                void handleMovePreset(
-                                  'machines',
-                                  filteredMachines.map((m) => m.id),
-                                  machines.map((m) => m.id),
-                                  idx,
-                                  -1
-                                )
-                              }
-                              aria-label="上へ移動"
-                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-chalk active:border-brass disabled:opacity-30"
-                            >
-                              <ArrowUp className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === filteredMachines.length - 1}
-                              onClick={() =>
-                                void handleMovePreset(
-                                  'machines',
-                                  filteredMachines.map((m) => m.id),
-                                  machines.map((m) => m.id),
-                                  idx,
-                                  1
-                                )
-                              }
-                              aria-label="下へ移動"
-                              className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-chalk active:border-brass disabled:opacity-30"
-                            >
-                              <ArrowDown className="h-4 w-4" />
-                            </button>
-                          </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          ) : members.length === 0 ? (
-            <div className="px-4 py-12 text-center">
-              <p className="text-[14px] text-chalk">登録済みのノリ打ちメンバーはまだありません</p>
-              <p className="mt-1.5 text-[12px] text-pewter">
-                よく一緒に打つ友達を登録しておくと、ノリ精算時に1タップで選べて相性分析にも反映されます。
-              </p>
-              <button
-                type="button"
-                onClick={openCreateMember}
-                className="mt-5 h-11 rounded-[8px] border border-hairline bg-panel px-5 text-[14px] font-medium text-chalk active:bg-panel-raised"
-              >
-                最初のメンバーを登録
-              </button>
-            </div>
+            <MachinesTabView
+              machines={machines}
+              myListMachines={myListMachines}
+              filteredMachines={filteredMachines}
+              mySlotMachineCount={mySlotMachineCount}
+              mySmartMachineCount={mySmartMachineCount}
+              myMedalMachineCount={myMedalMachineCount}
+              myPachinkoMachineCount={myPachinkoMachineCount}
+              machineMediaKind={machineMediaKind}
+              machineFilterGroup={machineFilterGroup}
+              machineFilterCategory={machineFilterCategory}
+              onChangeMediaKind={setMachineMediaKind}
+              onChangeFilterGroup={setMachineFilterGroup}
+              onChangeFilterCategory={setMachineFilterCategory}
+              catalogEntries={catalogEntries}
+              pendingCatalogUpdateCount={pendingCatalogUpdateCount}
+              catalogSyncing={catalogSyncing}
+              onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
+              onOpenCatalog={() => openSubPage('catalog')}
+              onOpenCreateMachine={openCreateMachine}
+              onOpenEditMachine={openEditMachine}
+              reorderMode={reorderMode}
+              makeLongPressHandlers={makeLongPressHandlers}
+              onMoveMachine={(idx, delta) =>
+                void handleMovePreset(
+                  'machines',
+                  filteredMachines.map((m) => m.id),
+                  machines.map((m) => m.id),
+                  idx,
+                  delta
+                )
+              }
+            />
           ) : (
-            <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
-              {members.map((member, idx) => (
-                <li
-                  key={member.id}
-                  className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
-                >
-                  <button
-                    type="button"
-                    {...makeLongPressHandlers(members.length > 1, () => openEditMember(member))}
-                    className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-[14.5px] font-semibold text-chalk">
-                        {member.name}
-                      </div>
-                      {member.memo ? (
-                        <p className="mt-1 truncate text-[11.5px] text-pewter">{member.memo}</p>
-                      ) : (
-                        <p className="mt-1 text-[11px] text-pewter/55">メモなし</p>
-                      )}
-                    </div>
-                    {!reorderMode && <Pencil className="h-4 w-4 shrink-0 text-pewter" />}
-                  </button>
-                  {reorderMode && (
-                    <div className="flex shrink-0 items-center gap-1 pr-3">
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() =>
-                          void handleMovePreset(
-                            'members',
-                            members.map((m) => m.id),
-                            members.map((m) => m.id),
-                            idx,
-                            -1
-                          )
-                        }
-                        aria-label="上へ移動"
-                        className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                      >
-                        <ArrowUp className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === members.length - 1}
-                        onClick={() =>
-                          void handleMovePreset(
-                            'members',
-                            members.map((m) => m.id),
-                            members.map((m) => m.id),
-                            idx,
-                            1
-                          )
-                        }
-                        aria-label="下へ移動"
-                        className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-                      >
-                        <ArrowDown className="h-4 w-4" />
-                      </button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <MembersTabView
+              members={members}
+              reorderMode={reorderMode}
+              makeLongPressHandlers={makeLongPressHandlers}
+              onOpenCreateMember={openCreateMember}
+              onOpenEditMember={openEditMember}
+              onMoveMember={(idx, delta) =>
+                void handleMovePreset(
+                  'members',
+                  members.map((m) => m.id),
+                  members.map((m) => m.id),
+                  idx,
+                  delta
+                )
+              }
+            />
           )}
         </div>
       </div>
@@ -1028,6 +600,14 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         open={hallSheetOpen}
         editingHall={editingHall}
         onClose={() => setHallSheetOpen(false)}
+        onNotify={onNotify}
+      />
+
+      <HallGuideSheet
+        open={guideHall !== null}
+        hall={guideHall}
+        onClose={() => setGuideHallId(null)}
+        onEditHall={openEditHall}
         onNotify={onNotify}
       />
 

@@ -307,6 +307,19 @@
         "REG確率(1/354.2〜1/234.9)が設定判別の軸",
         "ブドウ確率(1/6.25〜1/5.92)のカウントも重要",
         "シリーズ屈指の甘いボーナス合算が魅力"
+      ],
+      "settingTableLabels": {
+        "firstHit": "BIG",
+        "subProb": "REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        { "setting": 1, "firstHit": "1/259.0", "subProb": "1/354.2", "payout": "97.2%" },
+        { "setting": 2, "firstHit": "1/258.0", "subProb": "1/332.7", "payout": "98.2%" },
+        { "setting": 3, "firstHit": "1/257.0", "subProb": "1/306.2", "payout": "99.4%" },
+        { "setting": 4, "firstHit": "1/254.0", "subProb": "1/268.6", "payout": "101.6%" },
+        { "setting": 5, "firstHit": "1/247.3", "subProb": "1/247.3", "payout": "103.8%" },
+        { "setting": 6, "firstHit": "1/234.9", "subProb": "1/234.9", "payout": "106.5%" }
       ]
     },
     "memo": "シリーズ屈指の甘いボーナス合算（1/149.6〜1/117.4）。REG確率（1/354.2〜1/234.9）とブドウ確率（1/6.25〜1/5.92）が軸。",
@@ -365,6 +378,19 @@
         "ブドウ確率(1/6.04〜1/5.79)が判別の軸",
         "REG確率(1/397.2〜1/256.0、単独＆チェリー重複)",
         "中押し手順でフル攻略可能"
+      ],
+      "settingTableLabels": {
+        "firstHit": "BIG",
+        "subProb": "REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        { "setting": 1, "firstHit": "1/273.1", "subProb": "1/397.2", "payout": "97.0%" },
+        { "setting": 2, "firstHit": "1/270.8", "subProb": "1/362.1", "payout": "98.1%" },
+        { "setting": 3, "firstHit": "1/263.2", "subProb": "1/332.7", "payout": "99.9%" },
+        { "setting": 4, "firstHit": "1/254.0", "subProb": "1/300.6", "payout": "102.9%" },
+        { "setting": 5, "firstHit": "1/239.2", "subProb": "1/273.1", "payout": "105.8%" },
+        { "setting": 6, "firstHit": "1/226.0", "subProb": "1/256.0", "payout": "108.4%" }
       ]
     },
     "memo": "中押し手順でフル攻略可能。ブドウ確率（1/6.04〜1/5.79）とREG確率（1/397.2〜1/256.0、単独＆チェリー重複）が軸。",
@@ -423,6 +449,19 @@
         "ブドウ確率(1/5.90〜1/5.66)と単独REGが王道",
         "単独REGは1/655.4〜1/327.7の大きな設定差",
         "ジャグラーシリーズ内でも高設定域の割が高い"
+      ],
+      "settingTableLabels": {
+        "firstHit": "BIG",
+        "subProb": "REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        { "setting": 1, "firstHit": "1/273.1", "subProb": "1/409.6", "payout": "97.0%" },
+        { "setting": 2, "firstHit": "1/270.8", "subProb": "1/385.5", "payout": "98.0%" },
+        { "setting": 3, "firstHit": "1/266.4", "subProb": "1/336.1", "payout": "99.9%" },
+        { "setting": 4, "firstHit": "1/254.0", "subProb": "1/290.0", "payout": "102.8%" },
+        { "setting": 5, "firstHit": "1/240.1", "subProb": "1/268.6", "payout": "105.3%" },
+        { "setting": 6, "firstHit": "1/229.1", "subProb": "1/229.1", "payout": "109.4%" }
       ]
     },
     "memo": "ブドウ確率（1/5.90〜1/5.66）と単独REG確率（1/655.4〜1/327.7）が設定判別の王道。",
@@ -480,6 +519,19 @@
         "BIG確率(1/266.4〜1/219.9)が設定判別の軸",
         "REG確率(1/439.8〜1/262.1)とブドウ確率で判断",
         "ブドウ確率の目安は1/5.94〜1/5.66"
+      ],
+      "settingTableLabels": {
+        "firstHit": "BIG",
+        "subProb": "REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        { "setting": 1, "firstHit": "1/266.4", "subProb": "1/439.8", "payout": "97.0%" },
+        { "setting": 2, "firstHit": "1/259.0", "subProb": "1/407.1", "payout": "98.5%" },
+        { "setting": 3, "firstHit": "1/256.0", "subProb": "1/366.1", "payout": "99.8%" },
+        { "setting": 4, "firstHit": "1/249.2", "subProb": "1/322.8", "payout": "102.0%" },
+        { "setting": 5, "firstHit": "1/240.1", "subProb": "1/299.3", "payout": "104.3%" },
+        { "setting": 6, "firstHit": "1/219.9", "subProb": "1/262.1", "payout": "109.0%" }
       ]
     },
     "memo": "BIG確率（1/266.4〜1/219.9）とREG確率（1/439.8〜1/262.1）、ブドウ確率（1/5.94〜1/5.66）で総合判別。",
@@ -538,6 +590,19 @@
         "REG確率(1/439.8〜1/255.0)が設定判別の軸",
         "設定6のみブドウ確率が優遇(1/6.02 vs 1/5.78)",
         "ベース約34G、チェリー重複と単独の把握が重要"
+      ],
+      "settingTableLabels": {
+        "firstHit": "BIG",
+        "subProb": "REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        { "setting": 1, "firstHit": "1/273.1", "subProb": "1/439.8", "payout": "97.0%" },
+        { "setting": 2, "firstHit": "1/269.7", "subProb": "1/399.6", "payout": "98.0%" },
+        { "setting": 3, "firstHit": "1/269.7", "subProb": "1/331.0", "payout": "99.5%" },
+        { "setting": 4, "firstHit": "1/259.0", "subProb": "1/315.1", "payout": "101.1%" },
+        { "setting": 5, "firstHit": "1/259.0", "subProb": "1/255.0", "payout": "103.3%" },
+        { "setting": 6, "firstHit": "1/255.0", "subProb": "1/255.0", "payout": "105.5%" }
       ]
     },
     "memo": "6号機定番アイム。REG確率（1/439.8〜1/255.0）と設定6のみ優遇されるブドウ確率（1/6.02 vs 1/5.78）が軸。",

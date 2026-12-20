@@ -6,7 +6,7 @@ import {
   updateHallPreset,
 } from '../../db/repositories';
 import { normalizeExchangeRateFields } from '../../db/normalize';
-import type { HallPreset } from '../../db/types';
+import type { HallPreset, HallSpecialDayRule } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
 import {
@@ -14,6 +14,21 @@ import {
   parseMedalInputText,
   type ExchangeRateDraft,
 } from '../../components/ExchangeRateSelector';
+import {
+  formatSpecialDayRuleLabel,
+  serializeSpecialDayRuleKey,
+} from './hallEvents';
+
+const DIGIT_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
+const WEEKDAY_OPTIONS = [
+  { weekday: 0, label: '日' },
+  { weekday: 1, label: '月' },
+  { weekday: 2, label: '火' },
+  { weekday: 3, label: '水' },
+  { weekday: 4, label: '木' },
+  { weekday: 5, label: '金' },
+  { weekday: 6, label: '土' },
+] as const;
 
 const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
   type: 'none',
@@ -33,6 +48,9 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
   const [nameError, setNameError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [rateDraft, setRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
+  const [storedMedalsText, setStoredMedalsText] = useState('');
+  const [specialDayRules, setSpecialDayRules] = useState<HallSpecialDayRule[]>([]);
+  const [tendencyMemo, setTendencyMemo] = useState('');
   const [replayMemo, setReplayMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -51,13 +69,33 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
             ? String(normalizedRate.exchangeMedals)
             : '',
       });
+      setStoredMedalsText(
+        editingHall.storedMedals !== undefined && editingHall.storedMedals > 0
+          ? String(editingHall.storedMedals)
+          : ''
+      );
+      setSpecialDayRules(editingHall.specialDayRules ? [...editingHall.specialDayRules] : []);
+      setTendencyMemo(editingHall.tendencyMemo ?? '');
       setReplayMemo(editingHall.replayMemo);
     } else {
       setHallName('');
       setRateDraft(EMPTY_RATE_DRAFT);
+      setStoredMedalsText('');
+      setSpecialDayRules([]);
+      setTendencyMemo('');
       setReplayMemo('');
     }
   }, [open, editingHall]);
+
+  const toggleRule = (rule: HallSpecialDayRule) => {
+    const key = serializeSpecialDayRuleKey(rule);
+    setSpecialDayRules((prev) => {
+      const exists = prev.some((r) => serializeSpecialDayRuleKey(r) === key);
+      return exists
+        ? prev.filter((r) => serializeSpecialDayRuleKey(r) !== key)
+        : [...prev, rule];
+    });
+  };
 
   const [saving, setSaving] = useState(false);
 
@@ -74,6 +112,8 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
       const loanMedals = parseMedalInputText(rateDraft.loanText);
       const exchangeMedals =
         rateDraft.type === 'equal' ? loanMedals : parseMedalInputText(rateDraft.exchangeText);
+      const storedDigits = storedMedalsText.replace(/[^\d]/g, '');
+      const storedMedals = storedDigits ? Number.parseInt(storedDigits, 10) || 0 : 0;
 
       if (editingHall) {
         await updateHallPreset(editingHall.id, {
@@ -82,6 +122,9 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
           loanMedals,
           exchangeMedals,
           replayMemo,
+          storedMedals,
+          specialDayRules,
+          tendencyMemo,
         });
         onNotify('店舗を更新しました');
       } else {
@@ -91,6 +134,9 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
           loanMedals,
           exchangeMedals,
           replayMemo,
+          storedMedals,
+          specialDayRules,
+          tendencyMemo,
         });
         onNotify('マイリストに店舗を追加しました');
       }
@@ -177,6 +223,115 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
             <OptionalBadge />
           </span>
           <ExchangeRateSelector value={rateDraft} onChange={setRateDraft} />
+        </div>
+
+        <div>
+          <label htmlFor="hall-stored-medals" className="flex items-center text-[13px] font-medium text-pewter">
+            現在の貯メダル残高（枚）
+            <OptionalBadge />
+          </label>
+          <input
+            id="hall-stored-medals"
+            type="number"
+            inputMode="numeric"
+            value={storedMedalsText}
+            onChange={(e) => setStoredMedalsText(e.target.value)}
+            placeholder="例：1500（実戦終了時に自動更新）"
+            className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[13px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <span className="flex items-center text-[13px] font-medium text-pewter">
+            特定日（強い日）
+            <OptionalBadge />
+          </span>
+          <div className="mt-1.5 space-y-2 rounded-[8px] border border-hairline bg-obsidian/70 p-2.5">
+            <div className="grid grid-cols-5 gap-1">
+              {DIGIT_OPTIONS.map((digit) => {
+                const rule: HallSpecialDayRule = { type: 'digit', digit };
+                const active = specialDayRules.some(
+                  (r) => serializeSpecialDayRuleKey(r) === serializeSpecialDayRuleKey(rule)
+                );
+                return (
+                  <button
+                    key={digit}
+                    type="button"
+                    onClick={() => toggleRule(rule)}
+                    className={`h-8 rounded-[6px] border font-num text-[11.5px] font-semibold transition-colors ${
+                      active
+                        ? 'border-brass bg-brass/20 text-brass'
+                        : 'border-hairline bg-panel text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {digit}の日
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1">
+              <button
+                type="button"
+                onClick={() => toggleRule({ type: 'zorome' })}
+                className={`h-8 rounded-[6px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  specialDayRules.some((r) => r.type === 'zorome')
+                    ? 'border-brass bg-brass/20 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                ゾロ目
+              </button>
+              {WEEKDAY_OPTIONS.map((w) => {
+                const rule: HallSpecialDayRule = { type: 'weekday', weekday: w.weekday };
+                const active = specialDayRules.some(
+                  (r) => serializeSpecialDayRuleKey(r) === serializeSpecialDayRuleKey(rule)
+                );
+                return (
+                  <button
+                    key={w.weekday}
+                    type="button"
+                    onClick={() => toggleRule(rule)}
+                    className={`h-8 min-w-[32px] flex-1 rounded-[6px] border text-[11.5px] font-semibold transition-colors ${
+                      active
+                        ? 'border-brass bg-brass/20 text-brass'
+                        : 'border-hairline bg-panel text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {w.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {specialDayRules.length > 0 && (
+              <div className="flex flex-wrap gap-1 border-t border-hairline/70 pt-2">
+                {specialDayRules.map((rule) => (
+                  <span
+                    key={serializeSpecialDayRuleKey(rule)}
+                    className="rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10.5px] font-medium text-brass"
+                  >
+                    {formatSpecialDayRuleLabel(rule)}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="hall-tendency" className="flex items-center text-[13px] font-medium text-pewter">
+            傾向・強い取材・狙い目機種
+            <OptionalBadge />
+          </label>
+          <textarea
+            id="hall-tendency"
+            rows={3}
+            value={tendencyMemo}
+            onChange={(e) => setTendencyMemo(e.target.value)}
+            placeholder="例：DMM取材が強い。5の付く日はジャグラー・スマスロ北斗が厚め。"
+            className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+          />
         </div>
 
         <div>

@@ -8,7 +8,13 @@ import {
 } from '../normalize';
 import { clearTombstone, recordTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSync';
-import type { ExchangeRateType, HallPreset, HallSnapshot } from '../types';
+import type {
+  ExchangeRateType,
+  HallPreset,
+  HallScheduledEvent,
+  HallSnapshot,
+  HallSpecialDayRule,
+} from '../types';
 
 export function formatExchangeRateLabel(
   type: ExchangeRateType,
@@ -18,12 +24,21 @@ export function formatExchangeRateLabel(
   return formatStructuredExchangeRateLabel(type, loanMedals, exchangeMedals);
 }
 
+function normalizeStoredMedalsValue(val?: number | null): number | undefined {
+  if (val === undefined || val === null || !Number.isFinite(val)) return undefined;
+  return Math.max(0, Math.round(val));
+}
+
 export async function createHallPreset(input: {
   name: string;
   exchangeRateType: ExchangeRateType;
   loanMedals?: number | null;
   exchangeMedals?: number | null;
   replayMemo: string;
+  storedMedals?: number | null;
+  specialDayRules?: HallSpecialDayRule[];
+  tendencyMemo?: string;
+  scheduledEvents?: HallScheduledEvent[];
 }): Promise<HallPreset> {
   const now = Date.now();
   const canonicalName = canonicalizeHallName(input.name) || input.name.trim();
@@ -33,6 +48,12 @@ export async function createHallPreset(input: {
     loanMedals: input.loanMedals,
     exchangeMedals: input.exchangeMedals,
   });
+  const storedMedals = normalizeStoredMedalsValue(input.storedMedals);
+  const tendencyMemo = input.tendencyMemo?.trim();
+  const specialDayRules =
+    input.specialDayRules && input.specialDayRules.length > 0 ? input.specialDayRules : undefined;
+  const scheduledEvents =
+    input.scheduledEvents && input.scheduledEvents.length > 0 ? input.scheduledEvents : undefined;
 
   const saved = await db.transaction('rw', [db.halls, db.sessions], async () => {
     const existingList = await db.halls.toArray();
@@ -49,6 +70,26 @@ export async function createHallPreset(input: {
         exchangeRateLabel:
           rate.exchangeRateType !== 'none' ? rate.exchangeRateLabel : matched.exchangeRateLabel,
         replayMemo: input.replayMemo.trim() || matched.replayMemo,
+        ...(storedMedals !== undefined
+          ? { storedMedals }
+          : matched.storedMedals !== undefined
+            ? { storedMedals: matched.storedMedals }
+            : {}),
+        ...(specialDayRules
+          ? { specialDayRules }
+          : matched.specialDayRules
+            ? { specialDayRules: matched.specialDayRules }
+            : {}),
+        ...(tendencyMemo
+          ? { tendencyMemo }
+          : matched.tendencyMemo
+            ? { tendencyMemo: matched.tendencyMemo }
+            : {}),
+        ...(scheduledEvents
+          ? { scheduledEvents }
+          : matched.scheduledEvents
+            ? { scheduledEvents: matched.scheduledEvents }
+            : {}),
         updatedAt: now,
       };
       await db.halls.put(updated);
@@ -79,6 +120,10 @@ export async function createHallPreset(input: {
       exchangeMedals: rate.exchangeMedals,
       exchangeRateLabel: rate.exchangeRateLabel,
       replayMemo: input.replayMemo.trim(),
+      ...(storedMedals !== undefined ? { storedMedals } : {}),
+      ...(specialDayRules ? { specialDayRules } : {}),
+      ...(tendencyMemo ? { tendencyMemo } : {}),
+      ...(scheduledEvents ? { scheduledEvents } : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -114,6 +159,10 @@ export async function updateHallPreset(
     loanMedals?: number | null;
     exchangeMedals?: number | null;
     replayMemo: string;
+    storedMedals?: number | null;
+    specialDayRules?: HallSpecialDayRule[];
+    tendencyMemo?: string;
+    scheduledEvents?: HallScheduledEvent[];
   }
 ): Promise<void> {
   const now = Date.now();
@@ -124,6 +173,16 @@ export async function updateHallPreset(
     loanMedals: input.loanMedals,
     exchangeMedals: input.exchangeMedals,
   });
+  const hasStoredMedalsInput = input.storedMedals !== undefined;
+  const nextStoredMedals = normalizeStoredMedalsValue(input.storedMedals);
+  const hasRulesInput = input.specialDayRules !== undefined;
+  const nextRules =
+    input.specialDayRules && input.specialDayRules.length > 0 ? input.specialDayRules : undefined;
+  const hasTendencyInput = input.tendencyMemo !== undefined;
+  const nextTendency = input.tendencyMemo?.trim() || undefined;
+  const hasEventsInput = input.scheduledEvents !== undefined;
+  const nextEvents =
+    input.scheduledEvents && input.scheduledEvents.length > 0 ? input.scheduledEvents : undefined;
 
   let deletedDupId: { id: string; updatedAt: number } | null = null;
 
@@ -146,8 +205,40 @@ export async function updateHallPreset(
         exchangeMedals: rate.exchangeMedals,
         exchangeRateLabel: rate.exchangeRateLabel,
         replayMemo: input.replayMemo.trim() || otherSameName.replayMemo,
+        ...(hasStoredMedalsInput
+          ? { storedMedals: nextStoredMedals }
+          : otherSameName.storedMedals !== undefined
+            ? { storedMedals: otherSameName.storedMedals }
+            : {}),
+        ...(hasRulesInput
+          ? nextRules
+            ? { specialDayRules: nextRules }
+            : {}
+          : otherSameName.specialDayRules
+            ? { specialDayRules: otherSameName.specialDayRules }
+            : {}),
+        ...(hasTendencyInput
+          ? nextTendency
+            ? { tendencyMemo: nextTendency }
+            : {}
+          : otherSameName.tendencyMemo
+            ? { tendencyMemo: otherSameName.tendencyMemo }
+            : {}),
+        ...(hasEventsInput
+          ? nextEvents
+            ? { scheduledEvents: nextEvents }
+            : {}
+          : otherSameName.scheduledEvents
+            ? { scheduledEvents: otherSameName.scheduledEvents }
+            : {}),
         updatedAt: now,
       };
+      if (hasStoredMedalsInput && nextStoredMedals === undefined) {
+        delete targetHall.storedMedals;
+      }
+      if (hasRulesInput && !nextRules) delete targetHall.specialDayRules;
+      if (hasTendencyInput && !nextTendency) delete targetHall.tendencyMemo;
+      if (hasEventsInput && !nextEvents) delete targetHall.scheduledEvents;
       await db.halls.put(targetHall);
       await db.halls.delete(id);
       deletedDupId = { id, updatedAt: prev?.updatedAt ?? 0 };
@@ -160,6 +251,34 @@ export async function updateHallPreset(
         exchangeMedals: rate.exchangeMedals,
         exchangeRateLabel: rate.exchangeRateLabel,
         replayMemo: input.replayMemo.trim(),
+        ...(hasStoredMedalsInput
+          ? nextStoredMedals !== undefined
+            ? { storedMedals: nextStoredMedals }
+            : {}
+          : prev?.storedMedals !== undefined
+            ? { storedMedals: prev.storedMedals }
+            : {}),
+        ...(hasRulesInput
+          ? nextRules
+            ? { specialDayRules: nextRules }
+            : {}
+          : prev?.specialDayRules
+            ? { specialDayRules: prev.specialDayRules }
+            : {}),
+        ...(hasTendencyInput
+          ? nextTendency
+            ? { tendencyMemo: nextTendency }
+            : {}
+          : prev?.tendencyMemo
+            ? { tendencyMemo: prev.tendencyMemo }
+            : {}),
+        ...(hasEventsInput
+          ? nextEvents
+            ? { scheduledEvents: nextEvents }
+            : {}
+          : prev?.scheduledEvents
+            ? { scheduledEvents: prev.scheduledEvents }
+            : {}),
         ...(prev?.sortOrder !== undefined ? { sortOrder: prev.sortOrder } : {}),
         createdAt: prev?.createdAt ?? now,
         updatedAt: now,
@@ -287,4 +406,76 @@ export async function renameHallAcrossSessions(
   }
   if (count > 0 || removedDup) scheduleAutoRepoSync();
   return count;
+}
+
+/**
+ * 店舗の貯メダル残高を増減する（0未満にはならない）
+ */
+export async function adjustHallStoredMedals(hallId: string, deltaMedals: number): Promise<void> {
+  if (!hallId || !Number.isFinite(deltaMedals) || deltaMedals === 0) return;
+  let updated = false;
+  await db.transaction('rw', db.halls, async () => {
+    const hall = await db.halls.get(hallId);
+    if (!hall) return;
+    const current = Math.max(0, Math.round(hall.storedMedals ?? 0));
+    const next = Math.max(0, Math.round(current + deltaMedals));
+    if (next === current && hall.storedMedals !== undefined) return;
+    await db.halls.update(hallId, {
+      storedMedals: next,
+      updatedAt: Date.now(),
+    });
+    updated = true;
+  });
+  if (updated) {
+    scheduleAutoRepoSync();
+  }
+}
+
+export async function addHallScheduledEvent(
+  hallId: string,
+  event: { dateKey: string; title: string; memo?: string }
+): Promise<HallScheduledEvent | null> {
+  const title = event.title.trim();
+  if (!hallId || !event.dateKey || !title) return null;
+
+  const created: HallScheduledEvent = {
+    id: createId(),
+    dateKey: event.dateKey,
+    title,
+    ...(event.memo?.trim() ? { memo: event.memo.trim() } : {}),
+  };
+
+  let saved = false;
+  await db.transaction('rw', db.halls, async () => {
+    const hall = await db.halls.get(hallId);
+    if (!hall) return;
+    const nextEvents = [...(hall.scheduledEvents ?? []), created].sort((a, b) =>
+      a.dateKey.localeCompare(b.dateKey)
+    );
+    await db.halls.update(hallId, {
+      scheduledEvents: nextEvents,
+      updatedAt: Date.now(),
+    });
+    saved = true;
+  });
+
+  if (saved) scheduleAutoRepoSync();
+  return saved ? created : null;
+}
+
+export async function deleteHallScheduledEvent(hallId: string, eventId: string): Promise<void> {
+  if (!hallId || !eventId) return;
+  let removed = false;
+  await db.transaction('rw', db.halls, async () => {
+    const hall = await db.halls.get(hallId);
+    if (!hall || !hall.scheduledEvents?.length) return;
+    const nextEvents = hall.scheduledEvents.filter((e) => e.id !== eventId);
+    if (nextEvents.length === hall.scheduledEvents.length) return;
+    await db.halls.update(hallId, {
+      scheduledEvents: nextEvents.length > 0 ? nextEvents : undefined,
+      updatedAt: Date.now(),
+    });
+    removed = true;
+  });
+  if (removed) scheduleAutoRepoSync();
 }

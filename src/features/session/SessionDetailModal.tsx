@@ -6,6 +6,7 @@ import { CUSTOM_COUNTER_PLUGIN_ID, deleteSession } from '../../db/repositories';
 import type { SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
+import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   calcAverageHitGames,
@@ -389,6 +390,9 @@ export function SessionDetailModal({
             </p>
           </div>
         )}
+
+        {/* 実戦写真・メモ画像 */}
+        <SessionPhotoGallery sessionId={session.id} onNotify={onNotify} />
       </div>
     </BottomSheet>
   );

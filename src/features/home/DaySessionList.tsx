@@ -1,13 +1,15 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRight, ChevronLeft, ChevronRight, Coins, Plus, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Coins, Plus, Sparkles, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
+import type { DayHallHighlight } from '../mylist/hallEvents';
 import {
+  calcDayCashflowSummary,
   formatMedals,
   formatTimeHM,
   formatYen,
@@ -19,12 +21,16 @@ interface DaySessionListProps {
   dateKey: string;
   sessions: SessionRecord[];
   effectiveDay: EffectiveDayResult | null;
+  dayHighlights?: DayHallHighlight[];
+  hasHalls?: boolean;
   loading?: boolean;
   onPrevDay?: () => void;
   onNextDay?: () => void;
   onSelectSession: (session: SessionRecord) => void;
   onAddPastSession: () => void;
   onOpenGroupSettlement: () => void;
+  onSelectHallHighlight?: (hallId: string) => void;
+  onAddDayEvent?: () => void;
 }
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
@@ -39,12 +45,16 @@ export function DaySessionList({
   dateKey,
   sessions,
   effectiveDay,
+  dayHighlights = [],
+  hasHalls = false,
   loading = false,
   onPrevDay,
   onNextDay,
   onSelectSession,
   onAddPastSession,
   onOpenGroupSettlement,
+  onSelectHallHighlight,
+  onAddDayEvent,
 }: DaySessionListProps) {
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const favoriteLookup = useMemo(() => {
@@ -68,6 +78,7 @@ export function DaySessionList({
   const dayTotalRecovery = effectiveDay
     ? effectiveDay.finalRecovery
     : sessions.reduce((sum, s) => sum + s.myRecovery, 0);
+  const cashflow = useMemo(() => calcDayCashflowSummary(sessions), [sessions]);
   const hasDaySettlement = Boolean(effectiveDay?.daySettlement);
   const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
 
@@ -128,18 +139,65 @@ export function DaySessionList({
         </div>
       </div>
 
-      {/* 日別サマリー帯（総投資・総回収・台数） */}
+      {/* 注目店舗・イベントバー */}
+      {(dayHighlights.length > 0 || (hasHalls && onAddDayEvent)) && (
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline bg-panel/45 px-3 py-2">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {dayHighlights.length > 0 ? (
+              dayHighlights.map((h) => (
+                <button
+                  key={h.hallId}
+                  type="button"
+                  onClick={() => onSelectHallHighlight?.(h.hallId)}
+                  className="inline-flex max-w-full items-center gap-1 rounded-[6px] border border-brass/40 bg-brass/12 px-2 py-1 text-left text-[11px] font-semibold text-chalk active:bg-brass/20"
+                >
+                  <Sparkles className="h-3 w-3 shrink-0 text-brass" />
+                  <span className="truncate">{h.hallName}</span>
+                  <span className="shrink-0 text-brass">· {h.tags.slice(0, 2).join('/')}</span>
+                </button>
+              ))
+            ) : (
+              <span className="text-[11px] text-pewter/75">この日の特定日・取材予定はありません</span>
+            )}
+          </div>
+          {hasHalls && onAddDayEvent && (
+            <button
+              type="button"
+              onClick={onAddDayEvent}
+              className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-[5px] border border-hairline bg-obsidian px-2 text-[10.5px] font-semibold text-pewter active:border-brass active:text-brass"
+            >
+              <Plus className="h-3 w-3" />
+              <span>取材/予定</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* 日別サマリー帯（総投資・総回収・最大凹み・台数） */}
       {sessions.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline bg-obsidian/55 px-4 py-1.5 text-[11.5px] font-num">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-pewter">
               総投資{' '}
               <span className="font-semibold text-chalk">{formatYen(dayTotalInvestment)}</span>
+              {cashflow.storedMedalInvestment > 0 && (
+                <span className="ml-1 text-[10.5px] text-jade">
+                  (現金{formatYen(cashflow.cashInvestment)}＋貯{formatMedals(cashflow.storedMedalInvestment)})
+                </span>
+              )}
             </span>
             <span className="text-pewter">
               総回収{' '}
               <span className="font-semibold text-chalk">{formatYen(dayTotalRecovery)}</span>
             </span>
+            {cashflow.maxDrawdown < 0 && (
+              <span className="text-pewter">
+                最大凹み{' '}
+                <span className="font-semibold text-crimson">
+                  {formatYen(cashflow.maxDrawdown)}
+                </span>
+              </span>
+            )}
           </div>
           <span className="text-[11px] text-pewter">{sessions.length}台</span>
         </div>

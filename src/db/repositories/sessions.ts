@@ -8,16 +8,19 @@ import {
 } from '../normalize';
 import { recordTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSync';
+import { deleteSessionPhotos } from './mediaAssets';
 import type {
   ConfirmedSettingTag,
   EstimatedSetting,
   GroupSettlement,
   HallSnapshot,
+  InvestmentSource,
   MachineCategory,
   PlayStyle,
   SessionRecord,
 } from '../types';
-import { toDateKey } from '../../features/session/calculations';
+import { calcMedalsExactYen, toDateKey } from '../../features/session/calculations';
+import { adjustHallStoredMedals } from './halls';
 
 async function resolveSessionHallAndMachine(input: {
   hallId: string | null;
@@ -150,22 +153,69 @@ export async function updateSessionMedals(
   });
 }
 
-export async function adjustSessionInvestment(sessionId: string, delta: number): Promise<void> {
+export type AdjustSessionInvestmentInput =
+  | number
+  | {
+      source: InvestmentSource;
+      pushes: number;
+      loanMedals: number;
+      exchangeMedals: number;
+    };
+
+export async function adjustSessionInvestment(
+  sessionId: string,
+  deltaOrInput: AdjustSessionInvestmentInput
+): Promise<void> {
   await db.transaction('rw', db.sessions, async () => {
     const current = await db.sessions.get(sessionId);
     if (!current) return;
 
-    const nextInvestment = Math.max(0, current.myInvestment + delta);
-    const actualDelta = nextInvestment - current.myInvestment;
-    if (actualDelta === 0) return;
+    let source: InvestmentSource = 'cash';
+    let deltaYen = 0;
+    let deltaMedals: number | undefined;
+
+    if (typeof deltaOrInput === 'number') {
+      deltaYen = deltaOrInput;
+    } else {
+      source = deltaOrInput.source;
+      const pushes = Math.max(0, deltaOrInput.pushes);
+      const medals = Math.round(pushes * deltaOrInput.loanMedals);
+      deltaMedals = medals;
+      deltaYen =
+        source === 'stored'
+          ? calcMedalsExactYen(medals, deltaOrInput.exchangeMedals)
+          : Math.round(pushes * 1000);
+    }
+
+    const nextInvestment = Math.max(0, current.myInvestment + deltaYen);
+    const actualDeltaYen = nextInvestment - current.myInvestment;
+    if (actualDeltaYen === 0 && (!deltaMedals || deltaMedals === 0)) return;
+
+    const currentCash = current.cashInvestment ?? current.myInvestment;
+    const currentStoredMedals = current.storedMedalInvestment ?? 0;
+
+    const nextCash =
+      source === 'cash' ? Math.max(0, currentCash + actualDeltaYen) : currentCash;
+    const nextStoredMedals =
+      source === 'stored' && deltaMedals !== undefined
+        ? Math.max(0, currentStoredMedals + deltaMedals)
+        : currentStoredMedals;
 
     const nextLogs = [
       ...current.investmentLogs,
-      { id: createId(), amount: actualDelta, at: Date.now() },
+      {
+        id: createId(),
+        amount: actualDeltaYen,
+        source,
+        ...(deltaMedals !== undefined ? { medals: deltaMedals } : {}),
+        at: Date.now(),
+      },
     ];
 
     await db.sessions.update(sessionId, {
       myInvestment: nextInvestment,
+      cashInvestment: nextCash,
+      storedMedalInvestment: nextStoredMedals,
       investmentLogs: nextLogs,
       netProfit: current.status === 'active' ? -nextInvestment : current.netProfit,
       updatedAt: Date.now(),
@@ -174,24 +224,44 @@ export async function adjustSessionInvestment(sessionId: string, delta: number):
 }
 
 /**
- * 直前の投資打刻を1回分取り消す（例：+10k の直後なら1タップで10,000円戻す）
- * ログが無いが投資額が残っている場合は -1000 へフォールバックする
+ * 直前の投資打刻を1回分取り消す（現金・貯メダル両対応）
  */
-export async function undoLastSessionInvestment(sessionId: string): Promise<number> {
-  let undoneAmount = 0;
+export async function undoLastSessionInvestment(
+  sessionId: string
+): Promise<{ amount: number; source: InvestmentSource; medals: number }> {
+  let result: { amount: number; source: InvestmentSource; medals: number } = {
+    amount: 0,
+    source: 'cash',
+    medals: 0,
+  };
   await db.transaction('rw', db.sessions, async () => {
     const current = await db.sessions.get(sessionId);
-    if (!current || current.myInvestment <= 0) return;
+    if (!current || (current.myInvestment <= 0 && (current.storedMedalInvestment ?? 0) <= 0)) {
+      return;
+    }
 
     const logs = [...current.investmentLogs];
     if (logs.length > 0) {
       const last = logs[logs.length - 1];
-      if (last && last.amount > 0) {
+      if (last && (last.amount > 0 || (last.medals ?? 0) > 0)) {
         logs.pop();
+        const source: InvestmentSource = last.source ?? 'cash';
         const nextInvestment = Math.max(0, current.myInvestment - last.amount);
-        undoneAmount = current.myInvestment - nextInvestment;
+        const undoneYen = current.myInvestment - nextInvestment;
+        const currentCash = current.cashInvestment ?? current.myInvestment;
+        const currentStoredMedals = current.storedMedalInvestment ?? 0;
+        const lastMedals = last.medals ?? 0;
+        const nextCash =
+          source === 'cash' ? Math.max(0, currentCash - undoneYen) : currentCash;
+        const nextStoredMedals =
+          source === 'stored' ? Math.max(0, currentStoredMedals - lastMedals) : currentStoredMedals;
+        const undoneMedals = currentStoredMedals - nextStoredMedals;
+
+        result = { amount: undoneYen, source, medals: undoneMedals };
         await db.sessions.update(sessionId, {
           myInvestment: nextInvestment,
+          cashInvestment: nextCash,
+          storedMedalInvestment: nextStoredMedals,
           investmentLogs: logs,
           netProfit: current.status === 'active' ? -nextInvestment : current.netProfit,
           updatedAt: Date.now(),
@@ -201,19 +271,22 @@ export async function undoLastSessionInvestment(sessionId: string): Promise<numb
     }
 
     const nextInvestment = Math.max(0, current.myInvestment - 1000);
-    undoneAmount = current.myInvestment - nextInvestment;
+    const undoneAmount = current.myInvestment - nextInvestment;
     if (undoneAmount <= 0) return;
+    const currentCash = current.cashInvestment ?? current.myInvestment;
+    result = { amount: undoneAmount, source: 'cash', medals: 0 };
     await db.sessions.update(sessionId, {
       myInvestment: nextInvestment,
+      cashInvestment: Math.max(0, currentCash - undoneAmount),
       investmentLogs: [
         ...current.investmentLogs,
-        { id: createId(), amount: -undoneAmount, at: Date.now() },
+        { id: createId(), amount: -undoneAmount, source: 'cash', at: Date.now() },
       ],
       netProfit: current.status === 'active' ? -nextInvestment : current.netProfit,
       updatedAt: Date.now(),
     });
   });
-  return undoneAmount;
+  return result;
 }
 
 export async function updateActiveSessionMeta(
@@ -254,8 +327,11 @@ export async function completeSession(
   sessionId: string,
   input: {
     myInvestment: number;
+    cashInvestment?: number;
+    storedMedalInvestment?: number;
     myRecovery: number;
     recoveryMedals?: number | null;
+    storedOutMedals?: number | null;
     carriedOutToNext?: boolean;
     playStyle: PlayStyle;
     groupSettlement: GroupSettlement | null;
@@ -266,12 +342,25 @@ export async function completeSession(
   }
 ): Promise<void> {
   const now = Date.now();
+  const existing = await db.sessions.get(sessionId);
+  const storedOut = normalizeOptionalMedals(input.storedOutMedals);
+  const storedIn = Math.max(0, Math.round(input.storedMedalInvestment ?? existing?.storedMedalInvestment ?? 0));
+  const cashInv =
+    input.cashInvestment !== undefined
+      ? Math.max(0, Math.round(input.cashInvestment))
+      : existing?.cashInvestment;
+
   await db.sessions.update(sessionId, {
     status: 'completed',
     endedAt: now,
     myInvestment: input.myInvestment,
+    ...(cashInv !== undefined ? { cashInvestment: cashInv } : {}),
+    ...(storedIn > 0 || existing?.storedMedalInvestment !== undefined
+      ? { storedMedalInvestment: storedIn }
+      : {}),
     myRecovery: input.myRecovery,
     recoveryMedals: normalizeOptionalMedals(input.recoveryMedals),
+    storedOutMedals: storedOut,
     carriedOutToNext: Boolean(input.carriedOutToNext),
     playStyle: input.playStyle,
     groupSettlement: input.groupSettlement,
@@ -281,6 +370,13 @@ export async function completeSession(
     memo: input.memo.trim(),
     updatedAt: now,
   });
+
+  if (existing?.hallId) {
+    const deltaMedals = (storedOut ?? 0) - storedIn;
+    if (deltaMedals !== 0) {
+      await adjustHallStoredMedals(existing.hallId, deltaMedals);
+    }
+  }
   scheduleAutoRepoSync();
 }
 
@@ -397,5 +493,6 @@ export async function deleteSession(sessionId: string): Promise<void> {
   for (const c of counterEntries) {
     recordTombstone('counterRecords', c.id, c.updatedAt);
   }
+  await deleteSessionPhotos(sessionId);
   scheduleAutoRepoSync();
 }

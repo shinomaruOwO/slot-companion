@@ -33,8 +33,13 @@ export function MachineQuickSpecCard({
     });
   }
   const metrics = quickSpec.keyMetrics ?? [];
+  const settingTable = quickSpec.settingTable ?? [];
+  const hasSettingTable = settingTable.length > 0;
+  const showFirstHitCol = settingTable.some((r) => Boolean(r.firstHit));
+  const showSubProbCol = settingTable.some((r) => Boolean(r.subProb));
+  const showPayoutCol = settingTable.some((r) => Boolean(r.payout));
 
-  if (!hasTopRow && rows.length === 0 && metrics.length === 0) {
+  if (!hasTopRow && rows.length === 0 && metrics.length === 0 && !hasSettingTable) {
     return null;
   }
 
@@ -67,6 +72,76 @@ export function MachineQuickSpecCard({
             </div>
           </div>
         ))}
+
+        {hasSettingTable && (
+          <div className="px-3.5 py-2.5">
+            <div className="mb-1.5 text-[11px] font-medium text-pewter">
+              設定別スペック表（設定1〜6）
+            </div>
+            <div className="overflow-hidden rounded-[7px] border border-hairline bg-obsidian">
+              <table className="w-full border-collapse text-center font-num text-[12px]">
+                <thead>
+                  <tr className="border-b border-hairline bg-panel/70 text-[10.5px] font-semibold text-pewter">
+                    <th className="px-2 py-1.5">設定</th>
+                    {showFirstHitCol && (
+                      <th className="px-2 py-1.5">
+                        {quickSpec.settingTableLabels?.firstHit ?? '初当り'}
+                      </th>
+                    )}
+                    {showSubProbCol && (
+                      <th className="px-2 py-1.5">
+                        {quickSpec.settingTableLabels?.subProb ?? 'AT・REG'}
+                      </th>
+                    )}
+                    {showPayoutCol && (
+                      <th className="px-2 py-1.5">
+                        {quickSpec.settingTableLabels?.payout ?? '機械割'}
+                      </th>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-hairline/70">
+                  {settingTable.map((row) => {
+                    const isHigh = row.setting >= 5;
+                    return (
+                      <tr
+                        key={row.setting}
+                        className={isHigh ? 'bg-brass/6 text-chalk' : 'text-chalk/90'}
+                      >
+                        <td
+                          className={`px-2 py-1.5 font-bold ${
+                            row.setting === 6
+                              ? 'text-brass'
+                              : row.setting === 5
+                                ? 'text-jade'
+                                : 'text-pewter'
+                          }`}
+                        >
+                          {row.setting}
+                        </td>
+                        {showFirstHitCol && (
+                          <td className="px-2 py-1.5">{row.firstHit ?? '—'}</td>
+                        )}
+                        {showSubProbCol && (
+                          <td className="px-2 py-1.5">{row.subProb ?? '—'}</td>
+                        )}
+                        {showPayoutCol && (
+                          <td
+                            className={`px-2 py-1.5 font-semibold ${
+                              isHigh ? 'text-brass' : ''
+                            }`}
+                          >
+                            {row.payout ?? '—'}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {metrics.length > 0 && (
           <div className="px-3.5 py-2.5">
