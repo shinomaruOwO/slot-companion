@@ -101,6 +101,30 @@ export interface MachineSettingSpecRow {
   payout?: string;
 }
 
+export interface MachineQuickSpecAimPoint {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+export type MachineQuickSpecHintTier = 'confirm' | 'high' | 'mode' | 'default';
+
+export interface MachineQuickSpecHintItem {
+  trigger: string;
+  meaning: string;
+  tier?: MachineQuickSpecHintTier;
+}
+
+export interface MachineQuickSpecHintGroup {
+  category: string;
+  items: MachineQuickSpecHintItem[];
+}
+
+export interface MachineQuickSpecSection {
+  title: string;
+  items: { label?: string; text: string }[];
+}
+
 export interface MachineQuickSpec {
   /** 基本スペック（例: AT / 純増約4.0枚 / 50枚あたり約32G） */
   specType?: string;
@@ -122,6 +146,16 @@ export interface MachineQuickSpec {
   };
   /** 設定1〜6ごとの確率・機械割表 */
   settingTable?: MachineSettingSpecRow[];
+  /** 特徴バッジ（例: スマスロAT, リセ天井短縮） */
+  tags?: string[];
+  /** 天井・リセット・狙い目・やめどきの構造化ハイライト */
+  aimPoints?: MachineQuickSpecAimPoint[];
+  /** 確定系・設定示唆・終了画面・トロフィー等 */
+  settingHints?: MachineQuickSpecHintGroup[];
+  /** モード・周期・上位AT・判別の軸などの深掘り解析 */
+  detailSections?: MachineQuickSpecSection[];
+  /** 解析更新日（YYYY-MM-DD） */
+  updatedAt?: string;
 }
 
 export interface MachinePreset {

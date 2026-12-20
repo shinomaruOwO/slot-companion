@@ -8,6 +8,11 @@ import type {
   MachineInfoUrls,
   MachinePreset,
   MachineQuickSpec,
+  MachineQuickSpecAimPoint,
+  MachineQuickSpecHintGroup,
+  MachineQuickSpecHintItem,
+  MachineQuickSpecHintTier,
+  MachineQuickSpecSection,
   MachineSettingSpecRow,
 } from './types';
 
@@ -185,6 +190,28 @@ export interface CatalogAnnouncement {
   date: string;
   addedCount: number;
   machines: CatalogAnnouncementMachine[];
+}
+
+export type NewsletterCategory = 'new_machine' | 'analysis' | 'topic';
+
+export interface NewsletterItem {
+  headline: string;
+  detail: string;
+  catalogId?: string;
+}
+
+export interface NewsletterSection {
+  category: NewsletterCategory;
+  title: string;
+  items: NewsletterItem[];
+}
+
+export interface NewsletterIssue {
+  id: string;
+  date: string;
+  title: string;
+  summary: string;
+  sections: NewsletterSection[];
 }
 
 export interface CounterTemplateDef {
@@ -461,7 +488,78 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
         ? qs.keyMetrics
             .filter((k): k is string => typeof k === 'string' && k.trim().length > 0)
             .map((k) => k.trim())
-            .slice(0, 8)
+            .slice(0, 12)
+        : [];
+      const tags = Array.isArray(qs.tags)
+        ? qs.tags
+            .filter((t): t is string => typeof t === 'string' && t.trim().length > 0)
+            .map((t) => t.trim())
+            .slice(0, 10)
+        : [];
+      const updatedAt = pickStr(qs.updatedAt);
+      const aimPoints: MachineQuickSpecAimPoint[] = Array.isArray(qs.aimPoints)
+        ? qs.aimPoints
+            .filter((row): row is Record<string, unknown> => Boolean(row) && typeof row === 'object')
+            .map((row): MachineQuickSpecAimPoint | null => {
+              const label = pickStr(row.label);
+              const value = pickStr(row.value);
+              const note = pickStr(row.note);
+              if (!label || !value) return null;
+              return { label, value, ...(note ? { note } : {}) };
+            })
+            .filter((row): row is MachineQuickSpecAimPoint => row !== null)
+        : [];
+      const validHintTiers = new Set<MachineQuickSpecHintTier>(['confirm', 'high', 'mode', 'default']);
+      const settingHints: MachineQuickSpecHintGroup[] = Array.isArray(qs.settingHints)
+        ? qs.settingHints
+            .filter((grp): grp is Record<string, unknown> => Boolean(grp) && typeof grp === 'object')
+            .map((grp): MachineQuickSpecHintGroup | null => {
+              const category = pickStr(grp.category);
+              if (!category || !Array.isArray(grp.items)) return null;
+              const items: MachineQuickSpecHintItem[] = grp.items
+                .filter(
+                  (item): item is Record<string, unknown> =>
+                    Boolean(item) && typeof item === 'object'
+                )
+                .map((item): MachineQuickSpecHintItem | null => {
+                  const trigger = pickStr(item.trigger);
+                  const meaning = pickStr(item.meaning);
+                  if (!trigger || !meaning) return null;
+                  const rawTier = pickStr(item.tier);
+                  const tier =
+                    rawTier && validHintTiers.has(rawTier as MachineQuickSpecHintTier)
+                      ? (rawTier as MachineQuickSpecHintTier)
+                      : undefined;
+                  return { trigger, meaning, ...(tier ? { tier } : {}) };
+                })
+                .filter((item): item is MachineQuickSpecHintItem => item !== null);
+              if (items.length === 0) return null;
+              return { category, items };
+            })
+            .filter((grp): grp is MachineQuickSpecHintGroup => grp !== null)
+        : [];
+      const detailSections: MachineQuickSpecSection[] = Array.isArray(qs.detailSections)
+        ? qs.detailSections
+            .filter((sec): sec is Record<string, unknown> => Boolean(sec) && typeof sec === 'object')
+            .map((sec): MachineQuickSpecSection | null => {
+              const title = pickStr(sec.title);
+              if (!title || !Array.isArray(sec.items)) return null;
+              const items = sec.items
+                .filter(
+                  (item): item is Record<string, unknown> =>
+                    Boolean(item) && typeof item === 'object'
+                )
+                .map((item): { label?: string; text: string } | null => {
+                  const text = pickStr(item.text);
+                  if (!text) return null;
+                  const label = pickStr(item.label);
+                  return { ...(label ? { label } : {}), text };
+                })
+                .filter((item): item is { label?: string; text: string } => item !== null);
+              if (items.length === 0) return null;
+              return { title, items };
+            })
+            .filter((sec): sec is MachineQuickSpecSection => sec !== null)
         : [];
       let settingTableLabels: MachineQuickSpec['settingTableLabels'];
       if (
@@ -507,7 +605,12 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
         payoutOrBorder ||
         ceilingAndQuit ||
         keyMetrics.length > 0 ||
-        settingTable.length > 0
+        settingTable.length > 0 ||
+        tags.length > 0 ||
+        aimPoints.length > 0 ||
+        settingHints.length > 0 ||
+        detailSections.length > 0 ||
+        updatedAt
       ) {
         quickSpec = {
           ...(specType ? { specType } : {}),
@@ -518,6 +621,11 @@ export function validateMachineCatalog(raw: unknown): MachineCatalogPayload {
           ...(keyMetrics.length > 0 ? { keyMetrics } : {}),
           ...(settingTableLabels ? { settingTableLabels } : {}),
           ...(settingTable.length > 0 ? { settingTable } : {}),
+          ...(tags.length > 0 ? { tags } : {}),
+          ...(aimPoints.length > 0 ? { aimPoints } : {}),
+          ...(settingHints.length > 0 ? { settingHints } : {}),
+          ...(detailSections.length > 0 ? { detailSections } : {}),
+          ...(updatedAt ? { updatedAt } : {}),
         };
       }
     }
@@ -920,4 +1028,100 @@ export function hasUnreadCatalogAnnouncement(announcements: readonly CatalogAnno
   const latest = announcements[0];
   if (!latest) return false;
   return getLastSeenCatalogAnnouncementId() !== latest.id;
+}
+
+export function sanitizeNewsletters(raw: unknown): NewsletterIssue[] {
+  if (!Array.isArray(raw)) return [];
+  const validCategories = new Set<NewsletterCategory>(['new_machine', 'analysis', 'topic']);
+  const issues: NewsletterIssue[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const obj = item as Record<string, unknown>;
+    const id = typeof obj.id === 'string' ? obj.id.trim() : '';
+    const date = typeof obj.date === 'string' ? obj.date.trim() : '';
+    const title = typeof obj.title === 'string' ? obj.title.trim() : '';
+    const summary = typeof obj.summary === 'string' ? obj.summary.trim() : '';
+    if (!id || !date || !title) continue;
+
+    const sections: NewsletterSection[] = [];
+    if (Array.isArray(obj.sections)) {
+      for (const sec of obj.sections) {
+        if (!sec || typeof sec !== 'object' || Array.isArray(sec)) continue;
+        const so = sec as Record<string, unknown>;
+        const secTitle = typeof so.title === 'string' ? so.title.trim() : '';
+        const rawCat = typeof so.category === 'string' ? so.category.trim() : 'topic';
+        const category = validCategories.has(rawCat as NewsletterCategory)
+          ? (rawCat as NewsletterCategory)
+          : 'topic';
+        if (!secTitle || !Array.isArray(so.items)) continue;
+        const items: NewsletterItem[] = [];
+        for (const it of so.items) {
+          if (!it || typeof it !== 'object' || Array.isArray(it)) continue;
+          const io = it as Record<string, unknown>;
+          const headline = typeof io.headline === 'string' ? io.headline.trim() : '';
+          const detail = typeof io.detail === 'string' ? io.detail.trim() : '';
+          if (!headline || !detail) continue;
+          const catalogId =
+            typeof io.catalogId === 'string' && io.catalogId.trim()
+              ? io.catalogId.trim()
+              : undefined;
+          items.push({ headline, detail, ...(catalogId ? { catalogId } : {}) });
+        }
+        if (items.length > 0) {
+          sections.push({ category, title: secTitle, items });
+        }
+      }
+    }
+    issues.push({ id, date, title, summary, sections });
+  }
+  return issues;
+}
+
+export async function fetchNewsletters(): Promise<NewsletterIssue[]> {
+  const base =
+    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
+      ? import.meta.env.BASE_URL
+      : '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  const url = `${normalizedBase}presets/news.json?t=${Date.now()}`;
+
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(url, {
+      cache: 'no-cache',
+      signal: controller.signal,
+    });
+    if (!res.ok) return [];
+    const json: unknown = await res.json();
+    if (!json || typeof json !== 'object' || Array.isArray(json)) return [];
+    return sanitizeNewsletters((json as Record<string, unknown>).issues);
+  } catch {
+    return [];
+  } finally {
+    globalThis.clearTimeout(timer);
+  }
+}
+
+export function getLastSeenNewsletterId(): string | null {
+  try {
+    return window.localStorage.getItem(STORAGE_KEYS.LAST_SEEN_NEWSLETTER_ID);
+  } catch {
+    return null;
+  }
+}
+
+export function markNewsletterSeen(id: string): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEYS.LAST_SEEN_NEWSLETTER_ID, id);
+  } catch {
+    // 無視
+  }
+}
+
+export function hasUnreadNewsletter(issues: readonly NewsletterIssue[]): boolean {
+  const latest = issues[0];
+  if (!latest) return false;
+  return getLastSeenNewsletterId() !== latest.id;
 }

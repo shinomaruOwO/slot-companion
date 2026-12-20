@@ -13,6 +13,7 @@ export const STORAGE_KEYS = {
   LAST_SEEN_CHANGELOG_VERSION: 'slot-companion:last-seen-changelog-version',
   SHOW_WHATS_NEW_BANNER: 'slot-companion:show-whats-new-banner',
   LAST_SEEN_CATALOG_ANNOUNCEMENT_ID: 'slot-companion:last-seen-catalog-announcement-id',
+  LAST_SEEN_NEWSLETTER_ID: 'slot-companion:last-seen-newsletter-id',
   MACHINE_INFO_SITE: 'slot-companion:machine-info-site',
   MACHINE_INFO_OPEN_MODE: 'slot-companion:machine-info-open-mode',
   MIGRATED_MYLIST_FAVORITES_V1: 'slot-companion:migrated-mylist-favorites-v1',

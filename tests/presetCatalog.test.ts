@@ -490,3 +490,25 @@ test('planCatalogSync が未編集・独自編集済み・旧データ・最新�
   assert.equal(plan.upToDateCount, 1);
   assert.equal(plan.unmatchedCount, 1);
 });
+
+test('拡張 quickSpec（otome5 / monkey-turn-v）が正しくバリデーション・保持されること', () => {
+  const catalog = validateMachineCatalog(rawCatalog);
+
+  const otome5 = catalog.machines.find((m) => m.catalogId === 'otome5');
+  assert.ok(otome5?.quickSpec);
+  assert.equal(otome5.quickSpec.settingTable?.length, 6);
+  assert.ok((otome5.quickSpec.tags?.length ?? 0) >= 3);
+  assert.ok((otome5.quickSpec.aimPoints?.length ?? 0) >= 4);
+  assert.ok((otome5.quickSpec.settingHints?.length ?? 0) >= 1);
+  assert.ok((otome5.quickSpec.detailSections?.length ?? 0) >= 3);
+  assert.equal(otome5.quickSpec.updatedAt, '2026-12-20');
+
+  const monkey = catalog.machines.find((m) => m.catalogId === 'monkey-turn-v');
+  assert.ok(monkey?.quickSpec);
+  assert.equal(monkey.quickSpec.settingTable?.length, 5);
+  assert.ok((monkey.quickSpec.tags?.length ?? 0) >= 3);
+  assert.ok((monkey.quickSpec.aimPoints?.length ?? 0) >= 4);
+  assert.ok((monkey.quickSpec.settingHints?.length ?? 0) >= 2);
+  assert.ok((monkey.quickSpec.detailSections?.length ?? 0) >= 3);
+  assert.equal(monkey.quickSpec.updatedAt, '2026-12-20');
+});

@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = process.cwd();
@@ -125,6 +125,20 @@ function main() {
   writeFileSync(join(OUTPUT_DIR, 'machines.json'), JSON.stringify(fullPayload), 'utf-8');
 
   const fullKb = (Buffer.byteLength(JSON.stringify(fullPayload), 'utf-8') / 1024).toFixed(1);
+
+  // 4. 週刊パチスロニュースレター（data/news.json が存在する場合）
+  const newsSrcPath = join(ROOT, 'data', 'news.json');
+  if (existsSync(newsSrcPath)) {
+    const newsList = JSON.parse(readFileSync(newsSrcPath, 'utf-8'));
+    if (Array.isArray(newsList)) {
+      writeFileSync(
+        join(OUTPUT_DIR, 'news.json'),
+        JSON.stringify({ updatedAt: meta.updatedAt, issues: newsList }),
+        'utf-8'
+      );
+    }
+  }
+
   console.log(
     `Built preset catalog: ${allMachines.length} machines (smart: ${groups.smart.length}, medal: ${groups.medal.length}, pachinko: ${groups.pachinko.length}) -> machines.json (${fullKb} KB) + group chunks`
   );

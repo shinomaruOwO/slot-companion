@@ -1,9 +1,7 @@
 name: Auto Update Machine Catalog
 
 on:
-  schedule:
-    # 毎週月曜 09:00 JST（00:00 UTC）に実行
-    - cron: '0 0 * * 1'
+  # 定期実行は Antigravity Automations（週2回：月・木 09:00 JST）へ移行。手動実行のみ残す
   workflow_dispatch:
     inputs:
       target_months:

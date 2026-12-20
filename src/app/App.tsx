@@ -19,9 +19,13 @@ import {
 } from '../data/changelog';
 import {
   fetchCatalogAnnouncements,
+  fetchNewsletters,
   hasUnreadCatalogAnnouncement,
+  hasUnreadNewsletter,
   markCatalogAnnouncementSeen,
+  markNewsletterSeen,
   type CatalogAnnouncement,
+  type NewsletterIssue,
 } from '../db/presetCatalog';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
@@ -130,6 +134,9 @@ export function App() {
   const [catalogAnnouncements, setCatalogAnnouncements] = useState<CatalogAnnouncement[]>([]);
   const [catalogAnnouncementBannerVisible, setCatalogAnnouncementBannerVisible] = useState(false);
   const [catalogAnnouncementSheetOpen, setCatalogAnnouncementSheetOpen] = useState(false);
+  const [newsletters, setNewsletters] = useState<NewsletterIssue[]>([]);
+  const [newsletterBannerVisible, setNewsletterBannerVisible] = useState(false);
+  const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
@@ -202,6 +209,18 @@ export function App() {
         // お知らせ取得エラーは無視
       });
 
+    void fetchNewsletters()
+      .then((issues) => {
+        if (disposed || issues.length === 0) return;
+        setNewsletters(issues);
+        if (hasUnreadNewsletter(issues)) {
+          setNewsletterBannerVisible(true);
+        }
+      })
+      .catch(() => {
+        // ニュース取得エラーは無視
+      });
+
     const handleOnline = () => {
       void runBgSync('resume');
     };
@@ -243,12 +262,14 @@ export function App() {
   };
 
   const latestCatalogAnnouncement = catalogAnnouncements[0] ?? null;
+  const latestNewsletter = newsletters[0] ?? null;
 
   const handleOpenCatalogAnnouncement = () => {
     if (latestCatalogAnnouncement) {
       markCatalogAnnouncementSeen(latestCatalogAnnouncement.id);
     }
     setCatalogAnnouncementBannerVisible(false);
+    setAnnouncementInitialTab('catalog');
     setCatalogAnnouncementSheetOpen(true);
   };
 
@@ -259,11 +280,28 @@ export function App() {
     setCatalogAnnouncementBannerVisible(false);
   };
 
+  const handleOpenNewsletter = () => {
+    if (latestNewsletter) {
+      markNewsletterSeen(latestNewsletter.id);
+    }
+    setNewsletterBannerVisible(false);
+    setAnnouncementInitialTab('news');
+    setCatalogAnnouncementSheetOpen(true);
+  };
+
+  const handleDismissNewsletter = () => {
+    if (latestNewsletter) {
+      markNewsletterSeen(latestNewsletter.id);
+    }
+    setNewsletterBannerVisible(false);
+  };
+
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
   const showBackupReminder =
     !appUpdateAvailable &&
     !whatsNewBannerVisible &&
+    !newsletterBannerVisible &&
     !catalogAnnouncementBannerVisible &&
     !reminderDismissed &&
     route === 'home' &&
@@ -435,6 +473,35 @@ export function App() {
 
           {!(appUpdateAvailable && !appUpdateDismissed) &&
             !whatsNewBannerVisible &&
+            newsletterBannerVisible &&
+            latestNewsletter && (
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/35 bg-brass/12 px-3.5 py-2 text-[11px]">
+                <span className="truncate font-medium text-chalk">
+                  解析ニュース <span className="font-num font-bold text-brass">{latestNewsletter.date}号</span> が届いています
+                </span>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={handleOpenNewsletter}
+                    className="rounded-[5px] bg-brass px-2.5 py-0.5 font-bold text-on-brass active:bg-brass-pressed"
+                  >
+                    読む
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDismissNewsletter}
+                    className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
+                    aria-label="閉じる"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            )}
+
+          {!(appUpdateAvailable && !appUpdateDismissed) &&
+            !whatsNewBannerVisible &&
+            !newsletterBannerVisible &&
             catalogAnnouncementBannerVisible &&
             latestCatalogAnnouncement && (
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/12 px-3.5 py-2 text-[11px]">
@@ -533,7 +600,15 @@ export function App() {
                 }
               >
                 <Suspense fallback={<ScreenLoadingFallback />}>
-                  <MyListScreen onNotify={notify} />
+                  <MyListScreen
+                    onNotify={notify}
+                    onOpenNews={
+                      newsletters.length > 0 || catalogAnnouncements.length > 0
+                        ? handleOpenNewsletter
+                        : undefined
+                    }
+                    hasUnreadNews={newsletterBannerVisible}
+                  />
                 </Suspense>
               </div>
             )}
@@ -614,16 +689,19 @@ export function App() {
           />
         </Suspense>
       )}
-      {catalogAnnouncementSheetOpen && catalogAnnouncements.length > 0 && (
-        <Suspense fallback={null}>
-          <CatalogAnnouncementSheet
-            open={catalogAnnouncementSheetOpen}
-            announcements={catalogAnnouncements}
-            onClose={() => setCatalogAnnouncementSheetOpen(false)}
-            onOpenMyList={() => activateRoute('halls')}
-          />
-        </Suspense>
-      )}
+      {catalogAnnouncementSheetOpen &&
+        (catalogAnnouncements.length > 0 || newsletters.length > 0) && (
+          <Suspense fallback={null}>
+            <CatalogAnnouncementSheet
+              open={catalogAnnouncementSheetOpen}
+              announcements={catalogAnnouncements}
+              newsletters={newsletters}
+              initialTab={announcementInitialTab}
+              onClose={() => setCatalogAnnouncementSheetOpen(false)}
+              onOpenMyList={() => activateRoute('halls')}
+            />
+          </Suspense>
+        )}
     </div>
   );
 }

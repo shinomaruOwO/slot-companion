@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowUpDown, Plus } from 'lucide-react';
+import { ArrowUpDown, Newspaper, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
@@ -35,9 +35,11 @@ const MYLIST_SUB_PAGES = ['catalog', 'machine-edit'] as const;
 
 interface MyListScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  onOpenNews?: () => void;
+  hasUnreadNews?: boolean;
 }
 
-export function MyListScreen({ onNotify }: MyListScreenProps) {
+export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: MyListScreenProps) {
   const isRefined = useDesignPref() === 'refined';
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('mylist', MYLIST_SUB_PAGES);
 
@@ -404,28 +406,44 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
         <header className="shrink-0 bg-obsidian px-4 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-[28px] font-bold tracking-tight text-chalk">マイリスト</h1>
-            {tab !== 'ranking' && !reorderMode && (
-              <button
-                type="button"
-                onClick={
-                  tab === 'halls'
-                    ? openCreateHall
-                    : tab === 'machines'
-                      ? openCreateMachine
-                      : openCreateMember
-                }
-                aria-label={
-                  tab === 'halls'
-                    ? '店舗を追加'
-                    : tab === 'machines'
-                      ? '機種を手動追加'
-                      : 'メンバーを追加'
-                }
-                className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass active:opacity-80"
-              >
-                <Plus className="h-5 w-5" />
-              </button>
-            )}
+            <div className="flex items-center gap-2">
+              {onOpenNews && (
+                <button
+                  type="button"
+                  onClick={onOpenNews}
+                  aria-label="解析ニュースを開く"
+                  className="hit-44 relative flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+                >
+                  <Newspaper className="h-4 w-4 text-brass" />
+                  <span>ニュース</span>
+                  {hasUnreadNews && (
+                    <span className="h-2 w-2 rounded-full bg-crimson" aria-hidden="true" />
+                  )}
+                </button>
+              )}
+              {tab !== 'ranking' && !reorderMode && (
+                <button
+                  type="button"
+                  onClick={
+                    tab === 'halls'
+                      ? openCreateHall
+                      : tab === 'machines'
+                        ? openCreateMachine
+                        : openCreateMember
+                  }
+                  aria-label={
+                    tab === 'halls'
+                      ? '店舗を追加'
+                      : tab === 'machines'
+                        ? '機種を手動追加'
+                        : 'メンバーを追加'
+                  }
+                  className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass active:opacity-80"
+                >
+                  <Plus className="h-5 w-5" />
+                </button>
+              )}
+            </div>
           </div>
           <div
             role="tablist"
