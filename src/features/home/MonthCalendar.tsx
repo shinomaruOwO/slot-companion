@@ -82,7 +82,7 @@ export function MonthCalendar({
             return (
               <div
                 key={`empty-${idx}`}
-                className="h-[52px] lg:h-[88px]"
+                className={isRefined ? 'h-[58px] lg:h-[88px]' : 'h-[56px] lg:h-[88px]'}
               />
             );
           }
@@ -122,7 +122,11 @@ export function MonthCalendar({
               aria-label={`${cell.dateKey}${isToday ? ' 今日' : ''}${
                 stat ? ` 収支 ${formatCompactCalendarYen(stat.profit)}` : ' 稼働なし'
               }`}
-              className={`relative flex h-[52px] flex-col items-center justify-between px-0.5 py-1.5 transition-colors lg:h-[88px] lg:px-2 lg:py-2.5 ${cellBoxClass}`}
+              className={`relative flex flex-col items-center justify-between transition-colors ${
+                isRefined
+                  ? 'h-[58px] px-0.5 py-1 lg:h-[88px] lg:px-2 lg:py-2.5'
+                  : 'h-[56px] px-0.5 py-1 lg:h-[88px] lg:px-2 lg:py-2.5'
+              } ${cellBoxClass}`}
             >
               {highlights.length > 0 && (
                 <span
@@ -133,65 +137,99 @@ export function MonthCalendar({
                   }`}
                 />
               )}
-              <div className="flex items-center gap-1">
-                {isRefined ? (
-                  <span
-                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-num text-[13px] leading-none lg:h-7 lg:w-7 lg:text-[14px] ${
-                      isSelected
-                        ? 'bg-brass font-bold text-on-brass'
-                        : isToday
-                          ? 'bg-brass/15 font-bold text-brass'
-                          : 'font-medium text-chalk/90'
-                    }`}
-                  >
-                    {cell.day}
-                  </span>
-                ) : (
-                  <span
-                    className={`font-num text-[13px] leading-none lg:text-[14.5px] ${
-                      isSelected
-                        ? 'font-bold text-brass'
-                        : isToday
-                          ? 'font-bold text-chalk'
-                          : 'font-medium text-pewter'
-                    }`}
-                  >
-                    {cell.day}
-                  </span>
-                )}
-                {isToday && (
-                  <>
-                    {!isRefined && (
-                      <span
-                        className="h-1 w-1 rounded-full bg-brass"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="sr-only">今日</span>
-                  </>
-                )}
-                {stat?.settingBadge ? (
-                  <span
-                    className={`rounded-[3px] px-1 font-num text-[8px] font-bold leading-tight ${stat.settingBadge.calendarClass}`}
-                    title={stat.settingBadge.title}
-                  >
-                    {stat.settingBadge.compactLabel}
-                  </span>
-                ) : (
-                  stat?.isGroup && (
+              {isRefined ? (
+                <>
+                  <div className="flex items-center justify-center">
                     <span
-                      className="rounded-[3px] bg-brass/20 px-1 text-[8px] font-bold leading-tight text-brass"
-                      title="ノリ打ち日"
+                      className={`inline-flex h-[22px] w-[22px] items-center justify-center rounded-full font-num text-[12.5px] leading-none lg:h-7 lg:w-7 lg:text-[14px] ${
+                        isSelected
+                          ? 'bg-brass font-bold text-on-brass'
+                          : isToday
+                            ? 'bg-brass/15 font-bold text-brass'
+                            : 'font-medium text-chalk/90'
+                      }`}
                     >
-                      ノリ
+                      {cell.day}
                     </span>
-                  )
-                )}
-              </div>
+                    {isToday && <span className="sr-only">今日</span>}
+                  </div>
 
-              <div className={`w-full truncate text-center font-num text-[12px] font-semibold leading-none lg:text-[14px] ${profitColor}`}>
-                {stat ? formatCompactCalendarYen(stat.profit) : ''}
-              </div>
+                  <div className="flex min-h-[11px] items-center justify-center">
+                    {stat?.settingBadge ? (
+                      <span
+                        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-[1px] font-num text-[8px] font-bold leading-none ${stat.settingBadge.calendarClass}`}
+                        title={stat.settingBadge.title}
+                      >
+                        {stat.settingBadge.compactLabel}
+                      </span>
+                    ) : (
+                      stat?.isGroup && (
+                        <span
+                          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-brass/20 px-1.5 py-[1px] text-[8px] font-bold leading-none text-brass"
+                          title="ノリ打ち日"
+                        >
+                          ノリ
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  <div
+                    className={`w-full truncate text-center font-num text-[11px] font-semibold leading-none lg:text-[14px] ${profitColor}`}
+                  >
+                    {stat ? formatCompactCalendarYen(stat.profit) : ''}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-center">
+                    <span
+                      className={`relative font-num text-[13px] leading-none lg:text-[14.5px] ${
+                        isSelected
+                          ? 'font-bold text-brass'
+                          : isToday
+                            ? 'font-bold text-chalk'
+                            : 'font-medium text-pewter'
+                      }`}
+                    >
+                      {cell.day}
+                      {isToday && (
+                        <span
+                          className="absolute top-0.5 -right-2 h-1 w-1 rounded-full bg-brass"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                    {isToday && <span className="sr-only">今日</span>}
+                  </div>
+
+                  <div className="flex min-h-[11px] items-center justify-center">
+                    {stat?.settingBadge ? (
+                      <span
+                        className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] px-1 py-[1px] font-num text-[8px] font-bold leading-none ${stat.settingBadge.calendarClass}`}
+                        title={stat.settingBadge.title}
+                      >
+                        {stat.settingBadge.compactLabel}
+                      </span>
+                    ) : (
+                      stat?.isGroup && (
+                        <span
+                          className="inline-flex shrink-0 items-center whitespace-nowrap rounded-[3px] bg-brass/20 px-1 py-[1px] text-[8px] font-bold leading-none text-brass"
+                          title="ノリ打ち日"
+                        >
+                          ノリ
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  <div
+                    className={`w-full truncate text-center font-num text-[11.5px] font-semibold leading-none lg:text-[14px] ${profitColor}`}
+                  >
+                    {stat ? formatCompactCalendarYen(stat.profit) : ''}
+                  </div>
+                </>
+              )}
             </button>
           );
         })}

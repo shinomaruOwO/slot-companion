@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Trash2 } from 'lucide-react';
+import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
 import { CUSTOM_COUNTER_PLUGIN_ID, deleteSession } from '../../db/repositories';
 import type { SessionRecord } from '../../db/types';
@@ -53,12 +53,14 @@ export function SessionDetailModal({
 
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [hitLogsOpen, setHitLogsOpen] = useState(false);
 
   const [syncedId, setSyncedId] = useState<string | null>(null);
   if (session && session.id !== syncedId) {
     setSyncedId(session.id);
     setEditing(false);
     setConfirmDelete(false);
+    setHitLogsOpen(false);
   }
   if (!session && syncedId !== null) {
     setSyncedId(null);
@@ -286,45 +288,58 @@ export function SessionDetailModal({
           const logs = savedCounterPayload.hitLogs;
           const avgGames = calcAverageHitGames(logs);
           return (
-            <div className="divide-y divide-hairline rounded-[8px] border border-hairline bg-obsidian text-[13px]">
-              <div className="flex items-center justify-between px-3.5 py-2">
+            <div className="overflow-hidden rounded-[8px] border border-hairline bg-obsidian text-[13px]">
+              <button
+                type="button"
+                onClick={() => setHitLogsOpen((v) => !v)}
+                aria-expanded={hitLogsOpen}
+                className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left active:bg-panel-raised/50"
+              >
                 <span className="text-[12px] font-semibold text-brass">
                   当たり履歴（{logs.length}回）
                 </span>
-                {avgGames !== null && (
-                  <span className="font-num text-[12px] text-pewter">
-                    平均 {avgGames.toLocaleString('ja-JP')}G
-                  </span>
-                )}
-              </div>
-              {logs.map((entry, idx) => (
-                <div key={entry.id} className="flex items-start gap-2.5 px-3.5 py-2.5">
-                  <span className="w-6 shrink-0 font-num text-[11px] text-pewter">
-                    #{idx + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="font-num text-[14px] font-semibold text-chalk">
-                        {entry.games !== null ? `${entry.games.toLocaleString('ja-JP')}G` : '—G'}
+                <span className="flex items-center gap-1.5 font-num text-[12px] text-pewter">
+                  {avgGames !== null && <span>平均 {avgGames.toLocaleString('ja-JP')}G</span>}
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                      hitLogsOpen ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </span>
+              </button>
+              {hitLogsOpen && (
+                <div className="divide-y divide-hairline border-t border-hairline">
+                  {logs.map((entry, idx) => (
+                    <div key={entry.id} className="flex items-start gap-2.5 px-3.5 py-2.5">
+                      <span className="w-6 shrink-0 font-num text-[11px] text-pewter">
+                        #{idx + 1}
                       </span>
-                      {entry.hitType && (
-                        <span className="rounded-[4px] border border-brass/40 bg-brass/10 px-1.5 py-0.2 text-[11px] font-medium text-brass">
-                          {entry.hitType}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                          <span className="font-num text-[14px] font-semibold text-chalk">
+                            {entry.games !== null ? `${entry.games.toLocaleString('ja-JP')}G` : '—G'}
+                          </span>
+                          {entry.hitType && (
+                            <span className="rounded-[4px] border border-brass/40 bg-brass/10 px-1.5 py-0.2 text-[11px] font-medium text-brass">
+                              {entry.hitType}
+                            </span>
+                          )}
+                          {entry.trigger && <span className="text-chalk">{entry.trigger}</span>}
+                        </div>
+                        {entry.memo && (
+                          <p className="mt-0.5 text-[11px] text-pewter">{entry.memo}</p>
+                        )}
+                      </div>
+                      {entry.medals !== null && (
+                        <span className="shrink-0 font-num text-[12px] font-semibold text-jade">
+                          {entry.medals.toLocaleString('ja-JP')}枚
                         </span>
                       )}
-                      {entry.trigger && <span className="text-chalk">{entry.trigger}</span>}
                     </div>
-                    {entry.memo && (
-                      <p className="mt-0.5 text-[11px] text-pewter">{entry.memo}</p>
-                    )}
-                  </div>
-                  {entry.medals !== null && (
-                    <span className="shrink-0 font-num text-[12px] font-semibold text-jade">
-                      {entry.medals.toLocaleString('ja-JP')}枚
-                    </span>
-                  )}
+                  ))}
                 </div>
-              ))}
+              )}
             </div>
           );
         })()}
