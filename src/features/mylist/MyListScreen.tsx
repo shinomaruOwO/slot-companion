@@ -15,6 +15,7 @@ import {
   type CatalogSyncCandidate,
   type CatalogSyncPlan,
 } from '../../db/presetCatalog';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { MachineRankingView } from './MachineRankingView';
@@ -37,6 +38,7 @@ interface MyListScreenProps {
 }
 
 export function MyListScreen({ onNotify }: MyListScreenProps) {
+  const isRefined = useDesignPref() === 'refined';
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('mylist', MYLIST_SUB_PAGES);
 
   const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
@@ -398,66 +400,126 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 border-b border-hairline bg-panel">
-        <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('halls');
-              setReorderMode(false);
-            }}
-            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-              tab === 'halls'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
+      {isRefined ? (
+        <header className="shrink-0 bg-obsidian px-4 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-[28px] font-bold tracking-tight text-chalk">マイリスト</h1>
+            {tab !== 'ranking' && !reorderMode && (
+              <button
+                type="button"
+                onClick={
+                  tab === 'halls'
+                    ? openCreateHall
+                    : tab === 'machines'
+                      ? openCreateMachine
+                      : openCreateMember
+                }
+                aria-label={
+                  tab === 'halls'
+                    ? '店舗を追加'
+                    : tab === 'machines'
+                      ? '機種を手動追加'
+                      : 'メンバーを追加'
+                }
+                className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass active:opacity-80"
+              >
+                <Plus className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+          <div
+            role="tablist"
+            aria-label="マイリスト表示切替"
+            className="ui-segment-track mt-2.5 grid w-full grid-cols-4"
           >
-            店舗
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('machines');
-              setReorderMode(false);
-            }}
-            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-              tab === 'machines'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            機種
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('members');
-              setReorderMode(false);
-            }}
-            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-              tab === 'members'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            メンバー
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('ranking');
-              setReorderMode(false);
-            }}
-            className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
-              tab === 'ranking'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            ランキング
-          </button>
-        </div>
-      </header>
+            {(
+              [
+                ['halls', '店舗'],
+                ['machines', '機種'],
+                ['members', 'メンバー'],
+                ['ranking', 'ランキング'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={tab === key}
+                onClick={() => {
+                  setTab(key);
+                  setReorderMode(false);
+                }}
+                className={`h-8 text-[12.5px] font-semibold ${
+                  tab === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </header>
+      ) : (
+        <header className="shrink-0 border-b border-hairline bg-panel">
+          <div className="mx-auto grid w-full max-w-[1040px] grid-cols-4 lg:px-6">
+            <button
+              type="button"
+              onClick={() => {
+                setTab('halls');
+                setReorderMode(false);
+              }}
+              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                tab === 'halls'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              店舗
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('machines');
+                setReorderMode(false);
+              }}
+              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                tab === 'machines'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              機種
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('members');
+                setReorderMode(false);
+              }}
+              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                tab === 'members'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              メンバー
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('ranking');
+                setReorderMode(false);
+              }}
+              className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                tab === 'ranking'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              ランキング
+            </button>
+          </div>
+        </header>
+      )}
 
       {tab === 'ranking' ? (
         <MachineRankingView
@@ -569,7 +631,8 @@ export function MyListScreen({ onNotify }: MyListScreenProps) {
       </div>
       )}
 
-      {tab !== 'ranking' &&
+      {!isRefined &&
+        tab !== 'ranking' &&
         !reorderMode &&
         !hallSheetOpen &&
         !memberSheetOpen &&

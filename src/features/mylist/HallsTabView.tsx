@@ -1,6 +1,7 @@
 import type { PointerEvent } from 'react';
 import { ArrowDown, ArrowUp, ChevronRight, Pencil, Sparkles } from 'lucide-react';
 import type { HallPreset } from '../../db/types';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatSpecialDayRuleLabel, serializeSpecialDayRuleKey } from './hallEvents';
 
 export type LongPressButtonHandlers = {
@@ -31,6 +32,7 @@ export function HallsTabView({
   onOpenEditHall,
   onMoveHall,
 }: HallsTabViewProps) {
+  const isRefined = useDesignPref() === 'refined';
   if (halls.length === 0) {
     return (
       <div className="px-4 py-12 text-center">
@@ -50,7 +52,13 @@ export function HallsTabView({
   }
 
   return (
-    <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
+    <ul
+      className={
+        isRefined
+          ? 'mx-3 mt-2 divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0'
+          : 'space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0'
+      }
+    >
       {halls.map((hall, idx) => {
         const rules = hall.specialDayRules ?? [];
         const visibleRules = rules.slice(0, 2);
@@ -58,7 +66,11 @@ export function HallsTabView({
         return (
         <li
           key={hall.id}
-          className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
+          className={
+            isRefined
+              ? 'flex items-center'
+              : 'flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel'
+          }
         >
           <button
             type="button"

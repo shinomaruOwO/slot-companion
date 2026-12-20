@@ -58,27 +58,69 @@
   --tag-over3-accent: #3B82F6;
 }
 
-/* 更新版（試作）デザイン：元の色合いを維持しつつ枠線・カード・ボタンの質感を最適化 */
+/* 更新版（試作）デザイン：モダンiOS標準アプリ風 × iOSシステムカラー基調（ダーク/ライト両対応） */
 :root[data-design='refined'] {
-  --color-hairline: rgba(255, 255, 255, 0.08);
-  --refined-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --color-obsidian: #000000;
+  --color-panel: #1C1C1E;
+  --color-panel-raised: #2C2C2E;
+  --color-hairline: rgba(84, 84, 88, 0.42);
+  --color-control-border: rgba(142, 142, 147, 0.45);
+  --color-chalk: #FFFFFF;
+  --color-pewter: #98989F;
+  --color-brass: #0A84FF;
+  --color-brass-pressed: #0070E0;
+  --color-on-brass: #FFFFFF;
+  --color-jade: #30D158;
+  --color-crimson: #FF453A;
+  --color-saturday: #64D2FF;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'IBM Plex Sans JP', sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Barlow Semi Condensed', sans-serif;
+  --ios-glass-bg: rgba(28, 28, 30, 0.78);
+  --ios-glass-border: rgba(255, 255, 255, 0.14);
+  --ios-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --tactile-key-shadow: rgba(0, 0, 0, 0.28);
+  --tactile-brass-shadow: transparent;
+  --ios-segment-track: rgba(118, 118, 128, 0.24);
+  --ios-segment-thumb: #3A3A3C;
+  --ios-segment-thumb-text: #FFFFFF;
+  --refined-card-shadow: var(--ios-card-shadow);
   --refined-btn-border: rgba(255, 255, 255, 0.14);
-  --refined-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.28);
-  --refined-brass-shadow: inset 0 1px 0 rgba(255, 248, 228, 0.3), 0 2px 0 #8d6522, 0 3px 8px rgba(0, 0, 0, 0.24);
-  --refined-brass-shadow-active: inset 0 1px 0 rgba(255, 248, 228, 0.2), 0 0 0 #8d6522;
-  --refined-track-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.36);
-  --refined-thumb-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 3px rgba(0, 0, 0, 0.32);
+  --refined-btn-shadow: none;
+  --refined-brass-shadow: none;
+  --refined-brass-shadow-active: none;
+  --refined-track-shadow: none;
+  --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
 }
 
 :root[data-design='refined'][data-theme='light'] {
-  --color-hairline: rgba(21, 25, 33, 0.1);
-  --refined-card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.03);
-  --refined-btn-border: rgba(21, 25, 33, 0.18);
-  --refined-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 23, 42, 0.06);
-  --refined-brass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 0 #863a00, 0 2px 6px rgba(180, 80, 0, 0.16);
-  --refined-brass-shadow-active: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 0 #863a00;
-  --refined-track-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.09);
-  --refined-thumb-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  --color-obsidian: #F2F2F7;
+  --color-panel: #FFFFFF;
+  --color-panel-raised: #E5E5EA;
+  --color-hairline: rgba(60, 60, 67, 0.14);
+  --color-control-border: rgba(60, 60, 67, 0.28);
+  --color-chalk: #000000;
+  --color-pewter: #6C6C70;
+  --color-brass: #007AFF;
+  --color-brass-pressed: #0062CC;
+  --color-on-brass: #FFFFFF;
+  --color-jade: #248A3D;
+  --color-crimson: #D70015;
+  --color-saturday: #0071A4;
+  --ios-glass-bg: rgba(250, 250, 252, 0.82);
+  --ios-glass-border: rgba(60, 60, 67, 0.12);
+  --ios-card-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
+  --tactile-key-shadow: rgba(0, 0, 0, 0.08);
+  --tactile-brass-shadow: transparent;
+  --ios-segment-track: rgba(118, 118, 128, 0.14);
+  --ios-segment-thumb: #FFFFFF;
+  --ios-segment-thumb-text: #000000;
+  --refined-card-shadow: var(--ios-card-shadow);
+  --refined-btn-border: rgba(60, 60, 67, 0.16);
+  --refined-btn-shadow: none;
+  --refined-brass-shadow: none;
+  --refined-brass-shadow-active: none;
+  --refined-track-shadow: none;
+  --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
 }
 
 @layer base {
@@ -387,14 +429,21 @@
   box-shadow: none;
 }
 
-/* 更新版（試作）：カード（精密パネル質感・角丸の秩序化） */
+/* 更新版（試作）：すりガラスサーフェス＆カード角丸の秩序化 */
+.ios-glass {
+  background-color: var(--ios-glass-bg, var(--color-panel));
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-color: var(--ios-glass-border, var(--color-hairline));
+}
+
 :root[data-design='refined'] :is(section, div, button, li).bg-panel.rounded-\[10px\] {
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--refined-card-shadow);
 }
 
 :root[data-design='refined'] :is(section, div, button, li).bg-panel.rounded-\[8px\] {
-  border-radius: 10px;
+  border-radius: 14px;
   box-shadow: var(--refined-card-shadow);
 }
 
@@ -403,51 +452,79 @@
 }
 
 :root[data-design='refined'] button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active {
-  transform: scale(0.992);
+  transform: scale(0.985);
 }
 
-/* 更新版（試作）：プライマリブラスボタン（真鍮スイッチ質感） */
+/* 更新版（試作）：プライマリボタン（iOSフラット＋微小スケール） */
 :root[data-design='refined'] button.bg-brass:not(.tactile-brass) {
   box-shadow: var(--refined-brass-shadow);
-  transition: transform 75ms ease-out, box-shadow 75ms ease-out, background-color 100ms ease-out;
+  transition: transform 80ms ease-out, background-color 100ms ease-out, opacity 100ms ease-out;
 }
 
 :root[data-design='refined'] button.bg-brass:not(.tactile-brass):active {
-  transform: translateY(1.5px);
-  box-shadow: var(--refined-brass-shadow-active);
+  transform: scale(0.97);
 }
 
-/* 更新版（試作）：セカンダリボタン（硬い枠線を馴染ませ、面ハイライト＋沈み込み） */
+:root[data-design='refined'] .tactile-brass {
+  box-shadow: none;
+  transition: transform 80ms ease-out, background-color 100ms ease-out, opacity 100ms ease-out;
+}
+
+:root[data-design='refined'] .tactile-brass:active {
+  transform: scale(0.98);
+  box-shadow: none;
+}
+
+/* 更新版（試作）：セカンダリボタン（iOSソフト枠線＋微小スケール） */
 :root[data-design='refined'] button.border-control-border {
   border-color: var(--refined-btn-border);
   box-shadow: var(--refined-btn-shadow);
-  transition: transform 75ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out;
+  transition: transform 80ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out;
 }
 
 :root[data-design='refined'] button.border-control-border:active {
-  transform: translateY(1px);
+  transform: scale(0.98);
 }
 
-/* 更新版（試作）：セグメント切替（凹んだ溝＋浮き上がりスイッチ） */
+/* 更新版（試作）：セグメント切替（iOS標準ニュートラルグレーサム＆トラック） */
 :root[data-design='refined'] .ui-segment-track {
-  border-color: var(--color-hairline);
+  border-color: transparent;
   border-radius: 10px;
+  padding: 2px;
+  background-color: var(--ios-segment-track);
   box-shadow: var(--refined-track-shadow);
 }
 
 :root[data-design='refined'] .ui-segment-track > button {
-  border-radius: 7px;
-  transition: background-color 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
+  border-radius: 8px;
+  transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out;
 }
 
 :root[data-design='refined'] .ui-segment-track > button.bg-brass,
 :root[data-design='refined'] .ui-segment-track > button.bg-panel {
+  background-color: var(--ios-segment-thumb);
+  color: var(--ios-segment-thumb-text);
   box-shadow: var(--refined-thumb-shadow);
   transform: none;
 }
 
 :root[data-design='refined'] .ui-segment-track > button.bg-brass:active {
   transform: none;
+}
+
+/* 更新版（試作）：スクロールバーを極細に、タッチ端末では非表示 */
+:root[data-design='refined'] ::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+@media (pointer: coarse) {
+  :root[data-design='refined'] * {
+    scrollbar-width: none;
+  }
+  :root[data-design='refined'] ::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -475,7 +552,8 @@
 
 /* iOS「透明度を下げる」設定への追従（操作層の可読性を確保） */
 @media (prefers-reduced-transparency: reduce) {
-  nav.nav-surface {
+  nav.nav-surface,
+  .ios-glass {
     background-color: var(--color-panel);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

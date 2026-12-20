@@ -23,6 +23,7 @@ import {
   type MachineInfoOpenMode,
   type ThemePref,
 } from '../../db/uiPrefs';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { updateAndReloadApp } from '../../pwa/updater';
 import { CloudSyncSubPage } from './CloudSyncSubPage';
@@ -45,6 +46,7 @@ export function SettingsScreen({
   onChangelogSeen,
   onSyncErrorChange,
 }: SettingsScreenProps) {
+  const isRefined = useDesignPref() === 'refined';
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('settings', SETTINGS_SUB_PAGES);
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
@@ -151,28 +153,44 @@ export function SettingsScreen({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 border-b border-hairline bg-panel">
-        <div className="mx-auto flex w-full max-w-[860px] items-baseline justify-between gap-2 px-4 py-3 lg:px-6">
-          <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定</h1>
-          <span className="font-num text-[11px] text-pewter">
-            {__APP_VERSION__}
-          </span>
-        </div>
-      </header>
+      {isRefined ? (
+        <header className="shrink-0 bg-obsidian px-4 pt-3 pb-1 lg:px-6 lg:pt-4">
+          <div className="mx-auto w-full max-w-[860px]">
+            <h1 className="text-[28px] font-bold tracking-tight text-chalk">設定</h1>
+          </div>
+        </header>
+      ) : (
+        <header className="shrink-0 border-b border-hairline bg-panel">
+          <div className="mx-auto flex w-full max-w-[860px] items-baseline justify-between gap-2 px-4 py-3 lg:px-6">
+            <h1 className="text-[18px] font-semibold tracking-tight text-chalk">設定</h1>
+            <span className="font-num text-[11px] text-pewter">
+              {__APP_VERSION__}
+            </span>
+          </div>
+        </header>
+      )}
 
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[860px] space-y-5">
           {/* クイック操作：外観テーマ */}
-          <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
+          <section
+            className={
+              isRefined
+                ? 'rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]'
+                : 'rounded-[10px] border border-hairline bg-panel p-3.5'
+            }
+          >
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12.5px] font-semibold text-chalk">外観テーマ</span>
-              <span className="text-[11px] font-medium text-brass">
-                {themePref === 'system'
-                  ? '端末に合わせる'
-                  : themePref === 'dark'
-                    ? 'ダーク固定'
-                    : 'ライト固定'}
-              </span>
+              <span className="text-[13px] font-semibold text-chalk">外観テーマ</span>
+              {!isRefined && (
+                <span className="text-[11px] font-medium text-brass">
+                  {themePref === 'system'
+                    ? '端末に合わせる'
+                    : themePref === 'dark'
+                      ? 'ダーク固定'
+                      : 'ライト固定'}
+                </span>
+              )}
             </div>
             <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
@@ -199,44 +217,69 @@ export function SettingsScreen({
           </section>
 
           {/* クイック操作：解析リンクの開き方 */}
-          <section className="rounded-[10px] border border-hairline bg-panel p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-chalk">解析リンクの開き方</span>
-              <span className="text-[12px] font-medium text-brass">
-                {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
-              </span>
-            </div>
-            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-              {(
-                [
-                  ['default', 'アプリ内表示（標準）'],
-                  ['chrome', 'Chromeで直接開く'],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleMachineInfoOpenModeChange(val)}
-                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    machineInfoOpenMode === val
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
-              Chrome導入済み端末では「Chromeで直接開く」にすると別アプリで起動し、カウンターと切り替えやすくなります
-            </p>
-          </section>
+          <div>
+            <section
+              className={
+                isRefined
+                  ? 'rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]'
+                  : 'rounded-[10px] border border-hairline bg-panel p-3.5'
+              }
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-chalk">解析リンクの開き方</span>
+                {!isRefined && (
+                  <span className="text-[12px] font-medium text-brass">
+                    {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
+                  </span>
+                )}
+              </div>
+              <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+                {(
+                  [
+                    ['default', 'アプリ内表示（標準）'],
+                    ['chrome', 'Chromeで直接開く'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => handleMachineInfoOpenModeChange(val)}
+                    className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                      machineInfoOpenMode === val
+                        ? 'bg-brass text-on-brass'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {!isRefined && (
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
+                  Chrome導入済み端末では「Chromeで直接開く」にすると別アプリで起動し、カウンターと切り替えやすくなります
+                </p>
+              )}
+            </section>
+            {isRefined && (
+              <p className="px-3 pt-1.5 text-[11.5px] leading-relaxed text-pewter">
+                別ブラウザで開くと実戦カウンターと切り替えやすくなります
+              </p>
+            )}
+          </div>
 
           {/* 設定メニュー（サブ画面へ遷移） */}
           <section className="space-y-2">
-            <h2 className="px-0.5 text-[12px] font-medium text-pewter">データ管理・同期</h2>
+            <h2 className={`text-[12px] font-medium text-pewter ${isRefined ? 'px-3' : 'px-0.5'}`}>
+              データ管理・同期
+            </h2>
 
-            <div className="overflow-hidden rounded-[10px] border border-hairline bg-panel divide-y divide-hairline">
+            <div
+              className={
+                isRefined
+                  ? 'divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]'
+                  : 'divide-y divide-hairline overflow-hidden rounded-[10px] border border-hairline bg-panel'
+              }
+            >
               <div className="flex items-center justify-between gap-2 px-3.5 py-3">
                 <button
                   type="button"
@@ -265,7 +308,11 @@ export function SettingsScreen({
                       type="button"
                       disabled={syncing}
                       onClick={() => void handleQuickSync()}
-                      className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+                      className={
+                        isRefined
+                          ? 'hit-44 inline-flex h-7 items-center gap-1 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50'
+                          : 'hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50'
+                      }
                     >
                       <RefreshCw
                         className={`h-3 w-3 text-brass ${syncing ? 'animate-spin' : ''}`}
@@ -311,8 +358,16 @@ export function SettingsScreen({
           </section>
 
           <section className="space-y-2">
-            <h2 className="px-0.5 text-[12px] font-medium text-pewter">アプリ設定</h2>
-            <div className="overflow-hidden rounded-[10px] border border-hairline bg-panel divide-y divide-hairline">
+            <h2 className={`text-[12px] font-medium text-pewter ${isRefined ? 'px-3' : 'px-0.5'}`}>
+              アプリ設定
+            </h2>
+            <div
+              className={
+                isRefined
+                  ? 'divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]'
+                  : 'divide-y divide-hairline overflow-hidden rounded-[10px] border border-hairline bg-panel'
+              }
+            >
               <div className="flex items-center justify-between gap-2 px-3.5 py-3">
                 <button
                   type="button"
@@ -343,7 +398,11 @@ export function SettingsScreen({
                     type="button"
                     disabled={updatingApp}
                     onClick={() => void handleQuickUpdateApp()}
-                    className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+                    className={
+                      isRefined
+                        ? 'hit-44 inline-flex h-7 items-center gap-1 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50'
+                        : 'hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50'
+                    }
                   >
                     <RefreshCw
                       className={`h-3 w-3 text-brass ${updatingApp ? 'animate-spin' : ''}`}

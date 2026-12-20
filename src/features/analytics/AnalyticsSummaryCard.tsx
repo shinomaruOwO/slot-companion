@@ -49,7 +49,13 @@ export function AnalyticsSummaryCard({
         : '';
 
   return (
-    <section className="overflow-x-clip border-b border-hairline bg-panel lg:rounded-[10px] lg:border">
+    <section
+      className={
+        isRefined
+          ? 'mx-3 mt-1 overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0'
+          : 'overflow-x-clip border-b border-hairline bg-panel lg:rounded-[10px] lg:border'
+      }
+    >
       <div
         key={slideAnim?.key ?? 'init'}
         className={slideAnimClass}
@@ -95,23 +101,29 @@ export function AnalyticsSummaryCard({
         {chartContent && <div>{chartContent}</div>}
 
         {/* 6指標コンパクトグリッド（モバイル3列×2行 / PC6列×1行） */}
-        <div className="grid grid-cols-3 gap-px border-t border-hairline bg-hairline lg:grid-cols-6">
-          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
-            <div className="text-[10px] text-pewter lg:text-[11px]">総投資</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
+        <div
+          className={
+            isRefined
+              ? 'grid grid-cols-3 gap-x-2 gap-y-3 border-t border-hairline/60 px-4 py-3 lg:grid-cols-6 lg:px-5'
+              : 'grid grid-cols-3 gap-px border-t border-hairline bg-hairline lg:grid-cols-6'
+          }
+        >
+          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+            <div className="text-[10.5px] text-pewter lg:text-[11px]">総投資</div>
+            <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {formatYen(summary.totalInvestment)}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
-            <div className="text-[10px] text-pewter lg:text-[11px]">総回収</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
+          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+            <div className="text-[10.5px] text-pewter lg:text-[11px]">総回収</div>
+            <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {formatYen(summary.totalRecovery)}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
-            <div className="text-[10px] text-pewter lg:text-[11px]">回収率</div>
+          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+            <div className="text-[10.5px] text-pewter lg:text-[11px]">回収率</div>
             <div
-              className={`mt-0.5 font-num text-[14px] font-semibold lg:text-[16px] ${
+              className={`mt-0.5 font-num text-[14.5px] font-semibold lg:text-[16px] ${
                 summary.returnRate === null
                   ? 'text-pewter'
                   : isRefined
@@ -125,9 +137,9 @@ export function AnalyticsSummaryCard({
             </div>
           </div>
 
-          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
-            <div className="text-[10px] text-pewter lg:text-[11px]">日別勝率</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
+          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+            <div className="text-[10.5px] text-pewter lg:text-[11px]">日別勝率</div>
+            <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {summary.activeDays > 0 ? (
                 <>
                   {summary.dayWinRate}%
@@ -141,22 +153,22 @@ export function AnalyticsSummaryCard({
               )}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
-            <div className="text-[10px] text-pewter lg:text-[11px]">1日平均</div>
+          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+            <div className="text-[10.5px] text-pewter lg:text-[11px]">1日平均</div>
             <div className="mt-0.5">
               {summary.activeDays > 0 ? (
                 <AmountText
                   amount={summary.avgProfitPerDay}
-                  className="text-[14px] font-semibold lg:text-[16px]"
+                  className="text-[14.5px] font-semibold lg:text-[16px]"
                 />
               ) : (
-                <span className="font-num text-[14px] text-pewter lg:text-[16px]">—</span>
+                <span className="font-num text-[14.5px] text-pewter lg:text-[16px]">—</span>
               )}
             </div>
           </div>
-          <div className="bg-panel px-3 py-2 lg:px-4 lg:py-2.5">
-            <div className="text-[10px] text-pewter lg:text-[11px]">稼働 / 台数</div>
-            <div className="mt-0.5 font-num text-[14px] font-semibold text-chalk lg:text-[16px]">
+          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+            <div className="text-[10.5px] text-pewter lg:text-[11px]">稼働 / 台数</div>
+            <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {summary.activeDays}日
               <span className="ml-1 text-[10.5px] font-normal text-pewter lg:text-[11.5px]">
                 / {summary.count}台
@@ -166,7 +178,11 @@ export function AnalyticsSummaryCard({
         </div>
 
         {/* 補助指標（台別勝率・1台平均・最高/最低・ノリ精算参考） */}
-        <div className="space-y-1 border-t border-hairline bg-obsidian/55 px-3.5 py-2 text-[11px] text-pewter lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1 lg:space-y-0 lg:px-5 lg:py-2.5 lg:text-[12px]">
+        <div
+          className={`space-y-1 border-t border-hairline/60 px-4 py-2.5 text-[11px] text-pewter lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1 lg:space-y-0 lg:px-5 lg:py-2.5 lg:text-[12px] ${
+            isRefined ? 'bg-panel-raised/35' : 'bg-obsidian/55'
+          }`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:gap-x-5">
             <span className="font-num">
               台別勝率{' '}

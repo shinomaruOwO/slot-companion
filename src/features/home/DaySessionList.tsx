@@ -7,6 +7,7 @@ import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import type { DayHallHighlight } from '../mylist/hallEvents';
 import {
   calcDayCashflowSummary,
@@ -56,6 +57,7 @@ export function DaySessionList({
   onSelectHallHighlight,
   onAddDayEvent,
 }: DaySessionListProps) {
+  const isRefined = useDesignPref() === 'refined';
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const favoriteLookup = useMemo(() => {
     const ids = new Set<string>();
@@ -82,66 +84,94 @@ export function DaySessionList({
   const hasDaySettlement = Boolean(effectiveDay?.daySettlement);
   const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
 
-  return (
-    <section className="flex-1 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel/35">
-      <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-3 py-2">
-        <div className="flex min-w-0 items-center gap-1">
-          {onPrevDay && (
-            <button
-              type="button"
-              onClick={onPrevDay}
-              aria-label="前の日"
-              className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
-            >
-              <ChevronLeft className="h-4 w-4 shrink-0" />
-            </button>
-          )}
-          <div className="flex min-w-0 items-baseline gap-2">
-            <h2 className="shrink-0 text-[13px] font-semibold text-chalk">
-              {formatDateHeading(dateKey)}
-            </h2>
-            {hasAnyActivity && (
-              <AmountText amount={dayTotal} className="truncate text-[15px] font-bold" />
-            )}
-          </div>
-          {onNextDay && (
-            <button
-              type="button"
-              onClick={onNextDay}
-              aria-label="次の日"
-              className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-panel-raised active:text-chalk"
-            >
-              <ChevronRight className="h-4 w-4 shrink-0" />
-            </button>
-          )}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
+  const dayHeader = (
+    <div
+      className={
+        isRefined
+          ? 'flex items-center justify-between gap-2 px-1 pb-2'
+          : 'flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-3 py-2'
+      }
+    >
+      <div className="flex min-w-0 items-center gap-1">
+        {onPrevDay && (
           <button
             type="button"
-            onClick={onOpenGroupSettlement}
-            className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold ${
-              hasDaySettlement
-                ? 'border-brass bg-brass/15 text-brass'
-                : 'border-control-border bg-obsidian text-pewter active:border-brass active:text-brass'
-            }`}
+            onClick={onPrevDay}
+            aria-label="前の日"
+            className={`hit-44 flex h-8 w-7 shrink-0 items-center justify-center ${
+              isRefined ? 'rounded-full' : 'rounded-[6px]'
+            } text-pewter active:bg-panel-raised active:text-chalk`}
           >
-            <Users className="h-3.5 w-3.5" />
-            <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
+            <ChevronLeft className="h-4 w-4 shrink-0" />
           </button>
+        )}
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h2 className={`shrink-0 ${isRefined ? 'text-[14px] font-bold' : 'text-[13px] font-semibold'} text-chalk`}>
+            {formatDateHeading(dateKey)}
+          </h2>
+          {hasAnyActivity && (
+            <AmountText amount={dayTotal} className="truncate text-[15px] font-bold" />
+          )}
+        </div>
+        {onNextDay && (
           <button
             type="button"
-            onClick={onAddPastSession}
-            className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised"
+            onClick={onNextDay}
+            aria-label="次の日"
+            className={`hit-44 flex h-8 w-7 shrink-0 items-center justify-center ${
+              isRefined ? 'rounded-full' : 'rounded-[6px]'
+            } text-pewter active:bg-panel-raised active:text-chalk`}
           >
-            <Plus className="h-3.5 w-3.5" />
-            追加
+            <ChevronRight className="h-4 w-4 shrink-0" />
           </button>
-        </div>
+        )}
       </div>
+      <div className="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          onClick={onOpenGroupSettlement}
+          className={`hit-44 inline-flex h-8 items-center gap-1 ${
+            isRefined
+              ? `rounded-full px-2.5 text-[11px] font-semibold ${
+                  hasDaySettlement
+                    ? 'bg-brass/15 text-brass'
+                    : 'bg-panel text-pewter shadow-xs active:text-brass'
+                }`
+              : `rounded-[6px] border px-2 text-[11px] font-semibold ${
+                  hasDaySettlement
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-control-border bg-obsidian text-pewter active:border-brass active:text-brass'
+                }`
+          }`}
+        >
+          <Users className="h-3.5 w-3.5" />
+          <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onAddPastSession}
+          className={
+            isRefined
+              ? 'hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-brass px-3 text-[12px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed'
+              : 'hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised'
+          }
+        >
+          <Plus className="h-3.5 w-3.5" />
+          追加
+        </button>
+      </div>
+    </div>
+  );
 
-      {/* 注目店舗・イベントバー */}
-      {(dayHighlights.length > 0 || (hasHalls && onAddDayEvent)) && (
-        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline bg-panel/45 px-3 py-2">
+  const dayCardContent = (
+    <>
+      {/* 注目店舗・イベントバー（refined時は登録がある日のみ表示してノイズ削減） */}
+      {(isRefined ? dayHighlights.length > 0 : dayHighlights.length > 0 || (hasHalls && onAddDayEvent)) && (
+        <div
+          className={`flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline ${
+            isRefined ? 'bg-panel-raised/30 px-3.5 py-2.5' : 'bg-panel/45 px-3 py-2'
+          }`}
+        >
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {dayHighlights.length > 0 ? (
               dayHighlights.map((h) => (
@@ -149,7 +179,11 @@ export function DaySessionList({
                   key={h.hallId}
                   type="button"
                   onClick={() => onSelectHallHighlight?.(h.hallId)}
-                  className="inline-flex max-w-full items-center gap-1 rounded-[6px] border border-brass/40 bg-brass/12 px-2 py-1 text-left text-[11px] font-semibold text-chalk active:bg-brass/20"
+                  className={`inline-flex max-w-full items-center gap-1 ${
+                    isRefined
+                      ? 'rounded-full bg-brass/12 px-2.5 py-1'
+                      : 'rounded-[6px] border border-brass/40 bg-brass/12 px-2 py-1'
+                  } text-left text-[11px] font-semibold text-chalk active:bg-brass/20`}
                 >
                   <Sparkles className="h-3 w-3 shrink-0 text-brass" />
                   <span className="truncate">{h.hallName}</span>
@@ -164,7 +198,11 @@ export function DaySessionList({
             <button
               type="button"
               onClick={onAddDayEvent}
-              className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-[5px] border border-hairline bg-obsidian px-2 text-[10.5px] font-semibold text-pewter active:border-brass active:text-brass"
+              className={`inline-flex h-7 shrink-0 items-center gap-0.5 ${
+                isRefined
+                  ? 'rounded-full bg-panel-raised px-2.5 text-[10.5px] font-semibold text-pewter active:text-brass'
+                  : 'rounded-[5px] border border-hairline bg-obsidian px-2 text-[10.5px] font-semibold text-pewter active:border-brass active:text-brass'
+              }`}
             >
               <Plus className="h-3 w-3" />
               <span>取材/予定</span>
@@ -175,7 +213,11 @@ export function DaySessionList({
 
       {/* 日別サマリー帯（総投資・総回収・最大凹み・台数） */}
       {sessions.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline bg-obsidian/55 px-4 py-1.5 text-[11.5px] font-num">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline ${
+            isRefined ? 'bg-panel-raised/20 px-4 py-2' : 'bg-obsidian/55 px-4 py-1.5'
+          } text-[11.5px] font-num`}
+        >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-pewter">
               総投資{' '}
@@ -250,14 +292,18 @@ export function DaySessionList({
           <button
             type="button"
             onClick={onAddPastSession}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-brass/50 bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:bg-brass/20"
+            className={`inline-flex h-9 items-center gap-1.5 ${
+              isRefined
+                ? 'rounded-full bg-brass/14 px-4 text-[12px] font-semibold text-brass active:bg-brass/20'
+                : 'rounded-[7px] border border-brass/50 bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:bg-brass/20'
+            }`}
           >
             <Plus className="h-3.5 w-3.5" />
             この日に実戦を追加
           </button>
         </div>
       ) : (
-        <ul className="divide-y divide-hairline border-b border-hairline">
+        <ul className={`divide-y divide-hairline ${isRefined ? '' : 'border-b border-hairline'}`}>
           {sessions.map((session) => {
             const barClass =
               session.netProfit > 0
@@ -275,14 +321,18 @@ export function DaySessionList({
                 <button
                   type="button"
                   onClick={() => onSelectSession(session)}
-                  className="relative flex w-full items-center justify-between gap-3 py-3 pr-4 pl-4 text-left active:bg-panel"
+                  className={`relative flex w-full items-center justify-between gap-3 py-3 text-left ${
+                    isRefined
+                      ? 'px-4 active:bg-panel-raised/60'
+                      : 'pr-4 pl-4 active:bg-panel'
+                  }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`session-accent-bar absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] ${barClass}`}
                   />
 
-                  <div className="min-w-0 flex-1 pl-1">
+                  <div className={`min-w-0 flex-1 ${isRefined ? '' : 'pl-1'}`}>
                     <div className="flex items-center gap-1.5">
                       {isFavoriteMachine && (
                         <FavoriteStar aria-label="お気に入り台" size="md" />
@@ -340,14 +390,19 @@ export function DaySessionList({
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <AmountText
-                      amount={session.netProfit}
-                      className="block text-[19px] font-bold leading-none"
-                    />
-                    <div className="mt-1 whitespace-nowrap font-num text-[11px] text-pewter/75">
-                      {formatTimeHM(session.startedAt)}
+                  <div className="flex shrink-0 items-center gap-1.5 text-right">
+                    <div>
+                      <AmountText
+                        amount={session.netProfit}
+                        className="block text-[19px] font-bold leading-none"
+                      />
+                      <div className="mt-1 whitespace-nowrap font-num text-[11px] text-pewter/75">
+                        {formatTimeHM(session.startedAt)}
+                      </div>
                     </div>
+                    {isRefined && (
+                      <ChevronRight className="h-4 w-4 shrink-0 text-pewter/45" aria-hidden="true" />
+                    )}
                   </div>
                 </button>
               </li>
@@ -355,6 +410,37 @@ export function DaySessionList({
           })}
         </ul>
       )}
+
+      {isRefined && dayHighlights.length === 0 && hasHalls && onAddDayEvent && (
+        <div className="border-t border-hairline/60 px-4 py-2 text-center">
+          <button
+            type="button"
+            onClick={onAddDayEvent}
+            className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brass active:opacity-70"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>この日に取材・予定を登録</span>
+          </button>
+        </div>
+      )}
+    </>
+  );
+
+  if (isRefined) {
+    return (
+      <section className="mx-3 mt-3 flex-1 lg:mx-0 lg:mt-0">
+        {dayHeader}
+        <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">
+          {dayCardContent}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="flex-1 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel/35">
+      {dayHeader}
+      {dayCardContent}
     </section>
   );
 }

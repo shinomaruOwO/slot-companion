@@ -9,6 +9,7 @@ import {
   Share2,
   SlidersHorizontal,
 } from 'lucide-react';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import {
   formatMonthLabelJa,
   type AnalyticsScope,
@@ -82,6 +83,7 @@ export function AnalyticsHeader({
   onOpenSearch,
   onOpenShare,
 }: AnalyticsHeaderProps) {
+  const isRefined = useDesignPref() === 'refined';
   const [filterOpen, setFilterOpen] = useState(false);
 
   const basisShort = profitBasis === 'personal' ? '個人' : '精算後';
@@ -90,7 +92,7 @@ export function AnalyticsHeader({
   const hasCustomFilter = profitBasis !== 'settled' || styleFilter !== 'all';
 
   return (
-    <header className="border-b border-hairline bg-panel">
+    <header className={isRefined ? 'bg-obsidian' : 'border-b border-hairline bg-panel'}>
       <div className="lg:mx-auto lg:max-w-[1360px] lg:px-6">
         {/* 1行目：期間ナビ ＋ (PC時は期間切替・集計基準・稼働対象を常時表示) ＋ 検索 */}
         <div className="flex items-center justify-between gap-1.5 px-2.5 py-2 lg:flex-wrap lg:gap-3 lg:px-0 lg:py-2.5">
@@ -197,10 +199,16 @@ export function AnalyticsHeader({
               type="button"
               onClick={() => setFilterOpen((v) => !v)}
               aria-expanded={filterOpen}
-              className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition-colors lg:hidden ${
-                filterOpen || hasCustomFilter
-                  ? 'border-brass bg-brass/12 text-brass'
-                  : 'border-control-border bg-obsidian text-chalk active:bg-panel-raised'
+              className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors lg:hidden ${
+                isRefined
+                  ? filterOpen || hasCustomFilter
+                    ? 'bg-brass/15 text-brass'
+                    : 'bg-panel text-chalk shadow-xs active:bg-panel-raised'
+                  : `border ${
+                      filterOpen || hasCustomFilter
+                        ? 'border-brass bg-brass/12 text-brass'
+                        : 'border-control-border bg-obsidian text-chalk active:bg-panel-raised'
+                    }`
               }`}
             >
               <SlidersHorizontal className="h-3 w-3 shrink-0" />
@@ -275,7 +283,11 @@ export function AnalyticsHeader({
               type="button"
               onClick={onOpenShare}
               aria-label="収支を画像でシェア・保存"
-              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full border border-brass/50 bg-brass/15 text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-semibold"
+              className={`hit-44 flex h-8 w-8 items-center justify-center rounded-full transition-colors lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-semibold ${
+                isRefined
+                  ? 'bg-panel text-brass shadow-xs active:bg-panel-raised'
+                  : 'border border-brass/50 bg-brass/15 text-brass hover:bg-brass/25 active:bg-brass/30'
+              }`}
             >
               <Share2 className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">シェア</span>
@@ -285,7 +297,11 @@ export function AnalyticsHeader({
               type="button"
               onClick={onOpenSearch}
               aria-label="実戦を検索"
-              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full border border-control-border bg-obsidian text-pewter transition-colors hover:border-brass hover:text-brass active:border-brass active:text-brass lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-medium"
+              className={`hit-44 flex h-8 w-8 items-center justify-center rounded-full transition-colors lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-medium ${
+                isRefined
+                  ? 'bg-panel text-pewter shadow-xs active:bg-panel-raised active:text-chalk'
+                  : 'border border-control-border bg-obsidian text-pewter hover:border-brass hover:text-brass active:border-brass active:text-brass'
+              }`}
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden lg:inline">検索</span>
@@ -352,23 +368,44 @@ export function AnalyticsHeader({
           </div>
         )}
 
-        {/* モバイル時のみ：2行目スリム4期間下線タブ */}
-        <div className="grid grid-cols-4 border-t border-hairline lg:hidden">
-          {SCOPE_OPTIONS.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => onChangeScope(opt.value)}
-              className={`h-11 text-[12px] font-semibold transition-colors ${
-                scope === opt.value
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        {/* モバイル時のみ：4期間切替（refined時はiOS標準セグメント） */}
+        {isRefined ? (
+          <div className="px-3 pb-2 lg:hidden">
+            <div role="tablist" aria-label="集計期間" className="ui-segment-track grid grid-cols-4">
+              {SCOPE_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={scope === opt.value}
+                  onClick={() => onChangeScope(opt.value)}
+                  className={`h-8 text-[12px] font-semibold ${
+                    scope === opt.value ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-4 border-t border-hairline lg:hidden">
+            {SCOPE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => onChangeScope(opt.value)}
+                className={`h-11 text-[12px] font-semibold transition-colors ${
+                  scope === opt.value
+                    ? 'border-b-2 border-brass text-chalk'
+                    : 'text-pewter active:text-chalk'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* 期間指定コントロールバー（rangeモード時のみ展開） */}
         {scope === 'range' && (

@@ -42,6 +42,7 @@ import {
 } from '../../db/repositories';
 import type { MachineCategory, MachinePreset, SessionRecord } from '../../db/types';
 import { FieldError } from '../../components/FormFieldMeta';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   ExchangeRateSelector,
@@ -119,6 +120,7 @@ export function StartSessionSheet({
   onStarted,
   onNotify,
 }: StartSessionSheetProps) {
+  const isRefined = useDesignPref() === 'refined';
   const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
   const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
@@ -533,25 +535,46 @@ export function StartSessionSheet({
       role="dialog"
       aria-modal="true"
       aria-label="実戦を開始"
-      className="fixed inset-0 z-50 flex flex-col bg-obsidian lg:items-center lg:justify-center lg:bg-black/75 lg:p-6"
+      className={
+        isRefined
+          ? 'fixed inset-0 z-50 flex flex-col justify-end bg-black/55 pt-10 backdrop-blur-[2px] lg:items-center lg:justify-center lg:p-6'
+          : 'fixed inset-0 z-50 flex flex-col bg-obsidian lg:items-center lg:justify-center lg:bg-black/75 lg:p-6'
+      }
     >
-      <div className="flex min-h-0 flex-1 flex-col bg-obsidian lg:max-h-[88dvh] lg:w-full lg:max-w-[680px] lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-hairline lg:shadow-2xl">
+      <div
+        className={
+          isRefined
+            ? 'sheet-panel flex min-h-0 flex-1 flex-col overflow-hidden rounded-t-[28px] bg-obsidian shadow-2xl lg:max-h-[88dvh] lg:w-full lg:max-w-[680px] lg:rounded-[22px]'
+            : 'flex min-h-0 flex-1 flex-col bg-obsidian lg:max-h-[88dvh] lg:w-full lg:max-w-[680px] lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-hairline lg:shadow-2xl'
+        }
+      >
         {/* 上部ヘッダー（×ボタンのみで閉じる・スワイプ誤閉じなし） */}
-        <header className="safe-top shrink-0 border-b border-hairline bg-panel">
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
+        <header className={`${isRefined ? '' : 'safe-top '}shrink-0 border-b border-hairline bg-panel`}>
+          {isRefined && (
+            <div className="flex justify-center pt-2 pb-0.5 lg:hidden">
+              <span aria-hidden="true" className="h-[5px] w-9 rounded-full bg-pewter/35" />
+            </div>
+          )}
+          <div className={`flex items-center justify-between gap-2 px-4 ${isRefined ? 'pt-1.5 pb-3 lg:py-3' : 'py-3'}`}>
             <div className="min-w-0">
-              <h2 className="text-[16px] font-bold tracking-tight text-chalk">実戦を開始</h2>
-              <p className="truncate text-[11px] text-pewter">
-                機種を選んでそのままスタート（×ボタンで閉じる）
-              </p>
+              <h2 className="text-[17px] font-bold tracking-tight text-chalk">実戦を開始</h2>
+              {!isRefined && (
+                <p className="truncate text-[11px] text-pewter">
+                  機種を選んでそのままスタート（×ボタンで閉じる）
+                </p>
+              )}
             </div>
             <button
               type="button"
               onClick={onClose}
               aria-label="閉じる"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised active:text-chalk"
+              className={
+                isRefined
+                  ? 'hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised text-pewter active:opacity-70'
+                  : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised active:text-chalk'
+              }
             >
-              <X className="h-4.5 w-4.5" />
+              <X className={isRefined ? 'h-4 w-4' : 'h-4.5 w-4.5'} />
             </button>
           </div>
 
@@ -630,7 +653,7 @@ export function StartSessionSheet({
           {/* 2タブ（★お気に入り / 全機種）＋ 手動入力切替 */}
           <div className="shrink-0 space-y-2">
             <div className="flex items-center gap-2">
-              <div className="grid flex-1 grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
+              <div className="ui-segment-track grid flex-1 grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -647,13 +670,15 @@ export function StartSessionSheet({
                   <FavoriteStar
                     active
                     size="sm"
-                    tone={!manualMode && machineTab === 'favorites' ? 'on-brass' : 'default'}
+                    tone={!manualMode && machineTab === 'favorites' && !isRefined ? 'on-brass' : 'default'}
                   />
                   <span>お気に入り</span>
                   <span
                     className={`font-num text-[11px] ${
                       !manualMode && machineTab === 'favorites'
-                        ? 'text-on-brass/80'
+                        ? isRefined
+                          ? 'text-chalk/75'
+                          : 'text-on-brass/80'
                         : 'text-pewter/75'
                     }`}
                   >
@@ -679,7 +704,9 @@ export function StartSessionSheet({
                     <span
                       className={`font-num text-[11px] ${
                         !manualMode && machineTab === 'catalog'
-                          ? 'text-on-brass/80'
+                          ? isRefined
+                            ? 'text-chalk/75'
+                            : 'text-on-brass/80'
                           : 'text-pewter/75'
                       }`}
                     >
@@ -712,7 +739,7 @@ export function StartSessionSheet({
               <>
                 {/* カテゴリー切替 ＋ 🔍検索トグル（普段は検索欄を折りたたんで一覧を広く） */}
                 <div className="flex items-center gap-1.5">
-                  <div className="grid flex-1 grid-cols-4 gap-1 rounded-[7px] border border-hairline bg-panel p-1">
+                  <div className="ui-segment-track grid flex-1 grid-cols-4 gap-1 rounded-[7px] border border-hairline bg-panel p-1">
                     {CATALOG_GROUP_OPTIONS.map((opt) => {
                       const active = machineGroupFilter === opt.id;
                       return (
@@ -1058,7 +1085,15 @@ export function StartSessionSheet({
             type="button"
             disabled={submitting}
             onClick={handleStart}
-            className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[15.5px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-60"
+            className={
+              isRefined
+                ? `h-12 w-full rounded-full text-[15.5px] font-bold transition-colors disabled:opacity-60 ${
+                    resolvedMachineName
+                      ? 'bg-brass text-on-brass active:bg-brass-pressed'
+                      : 'bg-panel-raised text-pewter active:text-chalk'
+                  }`
+                : 'tactile-brass h-12 w-full rounded-[10px] bg-brass text-[15.5px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-60'
+            }
           >
             {submitting
               ? '開始中…'

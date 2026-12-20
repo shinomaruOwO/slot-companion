@@ -54,7 +54,13 @@ export function MonthCalendar({
   }, [year, monthIndex]);
 
   return (
-    <section className="border-b border-hairline bg-obsidian px-2 pt-2 pb-2.5 lg:rounded-[10px] lg:border lg:bg-panel/35 lg:p-3.5">
+    <section
+      className={
+        isRefined
+          ? 'mx-3 mt-2.5 rounded-[20px] bg-panel px-2.5 pt-3 pb-2.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0 lg:p-4'
+          : 'border-b border-hairline bg-obsidian px-2 pt-2 pb-2.5 lg:rounded-[10px] lg:border lg:bg-panel/35 lg:p-3.5'
+      }
+    >
       {/* 曜日ヘッダー */}
       <div className="grid grid-cols-7 pb-1 text-center lg:pb-2">
         {WEEKDAYS.map((w, idx) => (
@@ -70,14 +76,13 @@ export function MonthCalendar({
       </div>
 
       {/* 日付グリッド */}
-      <div className={isRefined ? 'grid grid-cols-7 gap-y-0' : 'grid grid-cols-7 gap-[3px] lg:gap-1.5'}>
+      <div className={isRefined ? 'grid grid-cols-7 gap-1' : 'grid grid-cols-7 gap-[3px] lg:gap-1.5'}>
         {cells.map((cell, idx) => {
-          const isNewWeek = idx >= 7;
           if (!cell) {
             return (
               <div
                 key={`empty-${idx}`}
-                className={`h-[52px] lg:h-[88px] ${isRefined && isNewWeek ? 'border-t border-hairline' : ''}`}
+                className="h-[52px] lg:h-[88px]"
               />
             );
           }
@@ -98,11 +103,7 @@ export function MonthCalendar({
                   : 'text-pewter';
 
           const cellBoxClass = isRefined
-            ? `${isNewWeek ? 'border-t border-hairline' : ''} ${
-                isSelected
-                  ? 'bg-panel-raised'
-                  : 'bg-transparent hover:bg-panel/60 active:bg-panel'
-              }`
+            ? 'rounded-[12px] bg-transparent hover:bg-panel-raised/40 active:bg-panel-raised/60'
             : `rounded-[6px] border lg:rounded-[8px] ${
                 isSelected
                   ? 'border-brass bg-brass/12'
@@ -133,25 +134,39 @@ export function MonthCalendar({
                 />
               )}
               <div className="flex items-center gap-1">
-                <span
-                  className={`font-num text-[13px] leading-none lg:text-[14.5px] ${
-                    isSelected
-                      ? isRefined
-                        ? 'font-bold text-chalk'
-                        : 'font-bold text-brass'
-                      : isToday
-                        ? 'font-bold text-chalk'
-                        : 'font-medium text-pewter'
-                  }`}
-                >
-                  {cell.day}
-                </span>
+                {isRefined ? (
+                  <span
+                    className={`inline-flex h-6 w-6 items-center justify-center rounded-full font-num text-[13px] leading-none lg:h-7 lg:w-7 lg:text-[14px] ${
+                      isSelected
+                        ? 'bg-brass font-bold text-on-brass'
+                        : isToday
+                          ? 'bg-brass/15 font-bold text-brass'
+                          : 'font-medium text-chalk/90'
+                    }`}
+                  >
+                    {cell.day}
+                  </span>
+                ) : (
+                  <span
+                    className={`font-num text-[13px] leading-none lg:text-[14.5px] ${
+                      isSelected
+                        ? 'font-bold text-brass'
+                        : isToday
+                          ? 'font-bold text-chalk'
+                          : 'font-medium text-pewter'
+                    }`}
+                  >
+                    {cell.day}
+                  </span>
+                )}
                 {isToday && (
                   <>
-                    <span
-                      className="h-1 w-1 rounded-full bg-brass"
-                      aria-hidden="true"
-                    />
+                    {!isRefined && (
+                      <span
+                        className="h-1 w-1 rounded-full bg-brass"
+                        aria-hidden="true"
+                      />
+                    )}
                     <span className="sr-only">今日</span>
                   </>
                 )}
