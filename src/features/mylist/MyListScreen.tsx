@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowUpDown, Newspaper, Plus } from 'lucide-react';
+import { ArrowUpDown, Images, Newspaper, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
@@ -24,6 +24,7 @@ import { HallGuideSheet } from './HallGuideSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import { MachineCatalogSubPage } from './MachineCatalogSubPage';
 import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSubPage';
+import { PhotoAlbumSubPage } from './PhotoAlbumSubPage';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 import { HallsTabView } from './HallsTabView';
 import { MachinesTabView } from './MachinesTabView';
@@ -31,7 +32,7 @@ import { MembersTabView } from './MembersTabView';
 
 type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
 const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
-const MYLIST_SUB_PAGES = ['catalog', 'machine-edit'] as const;
+const MYLIST_SUB_PAGES = ['catalog', 'machine-edit', 'photos'] as const;
 
 interface MyListScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -400,19 +401,32 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
     );
   }
 
+  // サブ画面4：思い出ギャラリー（全実戦写真一覧）
+  if (subPage === 'photos') {
+    return <PhotoAlbumSubPage onBack={closeSubPage} />;
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {isRefined ? (
         <header className="shrink-0 bg-obsidian px-4 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-[28px] font-bold tracking-tight text-chalk">マイリスト</h1>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => openSubPage('photos')}
+                aria-label="思い出ギャラリーを開く"
+                className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-hairline bg-panel text-brass active:bg-panel-raised"
+              >
+                <Images className="h-4 w-4" />
+              </button>
               {onOpenNews && (
                 <button
                   type="button"
                   onClick={onOpenNews}
                   aria-label="パチスロニュースを開く"
-                  className="hit-44 relative flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+                  className="hit-44 relative flex h-9 items-center gap-1 rounded-full border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised"
                 >
                   <Newspaper className="h-4 w-4 text-brass" />
                   <span>ニュース</span>
@@ -486,7 +500,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
                   setTab('halls');
                   setReorderMode(false);
                 }}
-                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
                   tab === 'halls'
                     ? 'border-b-2 border-brass text-chalk'
                     : 'text-pewter active:text-chalk'
@@ -500,7 +514,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
                   setTab('machines');
                   setReorderMode(false);
                 }}
-                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
                   tab === 'machines'
                     ? 'border-b-2 border-brass text-chalk'
                     : 'text-pewter active:text-chalk'
@@ -514,7 +528,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
                   setTab('members');
                   setReorderMode(false);
                 }}
-                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
                   tab === 'members'
                     ? 'border-b-2 border-brass text-chalk'
                     : 'text-pewter active:text-chalk'
@@ -528,7 +542,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
                   setTab('ranking');
                   setReorderMode(false);
                 }}
-                className={`flex h-12 items-center justify-center text-[14px] font-bold transition-colors ${
+                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
                   tab === 'ranking'
                     ? 'border-b-2 border-brass text-chalk'
                     : 'text-pewter active:text-chalk'
@@ -537,22 +551,32 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
                 ランキング
               </button>
             </div>
-            {onOpenNews && (
+            <div className="mr-1 flex shrink-0 items-center">
               <button
                 type="button"
-                onClick={onOpenNews}
-                aria-label="パチスロニュースを開く"
-                className="hit-44 relative mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-brass active:bg-obsidian/40"
+                onClick={() => openSubPage('photos')}
+                aria-label="思い出ギャラリーを開く"
+                className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-brass active:bg-obsidian/40"
               >
-                <Newspaper className="h-4.5 w-4.5" />
-                {hasUnreadNews && (
-                  <span
-                    className="absolute top-2 right-2 h-2 w-2 rounded-full bg-crimson"
-                    aria-hidden="true"
-                  />
-                )}
+                <Images className="h-4.5 w-4.5" />
               </button>
-            )}
+              {onOpenNews && (
+                <button
+                  type="button"
+                  onClick={onOpenNews}
+                  aria-label="パチスロニュースを開く"
+                  className="hit-44 relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-brass active:bg-obsidian/40"
+                >
+                  <Newspaper className="h-4.5 w-4.5" />
+                  {hasUnreadNews && (
+                    <span
+                      className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-crimson"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </header>
       )}

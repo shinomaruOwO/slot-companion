@@ -106,8 +106,8 @@ export function SettingsScreen({
     setDesignPref(pref);
     onNotify(
       pref === 'refined'
-        ? 'UIデザインを「試作（iOS風）」に切り替えました'
-        : 'UIデザインを「現行デザイン」に戻しました'
+        ? 'UIデザインを「クリアデザイン」に切り替えました'
+        : 'UIデザインを「スタンダードモード」に切り替えました'
     );
   };
 
@@ -222,14 +222,14 @@ export function SettingsScreen({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[13px] font-semibold text-chalk">UIデザイン</span>
                 {!isRefined && (
-                  <span className="text-[11px] font-medium text-brass">現行デザイン</span>
+                  <span className="text-[11px] font-medium text-brass">スタンダードモード</span>
                 )}
               </div>
               <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
                 {(
                   [
-                    ['classic', '現行デザイン'],
-                    ['refined', '試作（iOS風）'],
+                    ['classic', 'スタンダードモード'],
+                    ['refined', 'クリアデザイン'],
                   ] as const
                 ).map(([val, label]) => (
                   <button
