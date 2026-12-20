@@ -10,7 +10,7 @@ import type { MediaAssetRecord } from '../db/types';
 import { useBlobUrl, useSessionPhotos } from '../hooks/useMediaBlobUrl';
 import { ImageLightboxModal } from './ImageLightboxModal';
 
-const PHOTO_LABEL_PRESETS = ['確定画面', 'グラフ', 'データ', '思い出', 'その他'] as const;
+const PHOTO_LABEL_PRESETS = ['確定画面', '枚数オーバー', 'グラフ', 'データ', '思い出', 'その他'] as const;
 
 interface PhotoCardProps {
   item: MediaAssetRecord;
