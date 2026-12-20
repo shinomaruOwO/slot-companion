@@ -71,7 +71,7 @@ export function CatalogAnnouncementSheet({
   }, [open, latestAnnouncement, latestNewsletter]);
 
   const sheetTitle =
-    activeTab === 'news' && hasNews ? 'スロログ 解析ニュース' : '新台追加のお知らせ';
+    activeTab === 'news' && hasNews ? 'パチスロニュース' : '新台追加のお知らせ';
   const sheetSubtitle =
     activeTab === 'news' && latestNewsletter
       ? `${latestNewsletter.date} 号`
@@ -120,7 +120,7 @@ export function CatalogAnnouncementSheet({
               }`}
             >
               <Newspaper className="h-3.5 w-3.5" />
-              <span>解析ニュース</span>
+              <span>パチスロニュース</span>
             </button>
             <button
               type="button"

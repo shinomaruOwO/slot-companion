@@ -411,7 +411,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
                 <button
                   type="button"
                   onClick={onOpenNews}
-                  aria-label="解析ニュースを開く"
+                  aria-label="パチスロニュースを開く"
                   className="hit-44 relative flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
                 >
                   <Newspaper className="h-4 w-4 text-brass" />

@@ -477,7 +477,7 @@ export function App() {
             latestNewsletter && (
               <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/35 bg-brass/12 px-3.5 py-2 text-[11px]">
                 <span className="truncate font-medium text-chalk">
-                  解析ニュース <span className="font-num font-bold text-brass">{latestNewsletter.date}号</span> が届いています
+                  パチスロニュース <span className="font-num font-bold text-brass">{latestNewsletter.date}号</span> が届いています
                 </span>
                 <div className="flex shrink-0 items-center gap-2">
                   <button
