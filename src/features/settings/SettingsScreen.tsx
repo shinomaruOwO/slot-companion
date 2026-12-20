@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  Camera,
   ChevronRight,
   FileText,
   GitBranch,
@@ -14,15 +15,11 @@ import { dedupePresetsAndNormalize } from '../../db/seed';
 import { getLastBackupAt } from '../../db/backup';
 import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
 import {
-  getMachineInfoOpenMode,
-  getMachineInfoOpenModeLabel,
   getThemePref,
   isStandalonePwa,
   setDesignPref,
-  setMachineInfoOpenMode,
   setThemePref,
   type DesignPref,
-  type MachineInfoOpenMode,
   type ThemePref,
 } from '../../db/uiPrefs';
 import { useDesignPref } from '../../hooks/useDesignPref';
@@ -30,10 +27,11 @@ import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { updateAndReloadApp } from '../../pwa/updater';
 import { CloudSyncSubPage } from './CloudSyncSubPage';
 import { BackupSubPage } from './BackupSubPage';
+import { StorageSubPage } from './StorageSubPage';
 import { DisplayPwaSubPage } from './DisplayPwaSubPage';
 import { ChangelogSubPage } from './ChangelogSubPage';
 
-const SETTINGS_SUB_PAGES = ['sync', 'backup', 'display', 'changelog'] as const;
+const SETTINGS_SUB_PAGES = ['sync', 'backup', 'storage', 'display', 'changelog'] as const;
 
 interface SettingsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -53,13 +51,12 @@ export function SettingsScreen({
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('settings', SETTINGS_SUB_PAGES);
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
+  const photoCount =
+    useLiveQuery(() => db.mediaAssets.where('kind').equals('session_photo').count(), []) ?? 0;
   const [syncConfig, setSyncConfig] = useState(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
-  const [machineInfoOpenMode, setMachineInfoOpenModeState] = useState<MachineInfoOpenMode>(() =>
-    getMachineInfoOpenMode()
-  );
 
   const isStandalone = isStandalonePwa();
   const lastBackupAt = getLastBackupAt();
@@ -114,12 +111,6 @@ export function SettingsScreen({
     );
   };
 
-  const handleMachineInfoOpenModeChange = (mode: MachineInfoOpenMode) => {
-    setMachineInfoOpenModeState(mode);
-    setMachineInfoOpenMode(mode);
-    onNotify(`台情報の開き方を「${getMachineInfoOpenModeLabel(mode)}」にしました`);
-  };
-
   if (subPage === 'sync') {
     return (
       <CloudSyncSubPage
@@ -138,14 +129,12 @@ export function SettingsScreen({
     return <BackupSubPage onBack={closeSubPage} onNotify={onNotify} />;
   }
 
+  if (subPage === 'storage') {
+    return <StorageSubPage onBack={closeSubPage} onNotify={onNotify} />;
+  }
+
   if (subPage === 'display') {
-    return (
-      <DisplayPwaSubPage
-        onBack={closeSubPage}
-        onNotify={onNotify}
-        onOpenChangelog={() => openSubPage('changelog')}
-      />
-    );
+    return <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />;
   }
 
   if (subPage === 'changelog') {
@@ -184,7 +173,7 @@ export function SettingsScreen({
 
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[860px] space-y-5">
-          {/* クイック操作：外観テーマ */}
+          {/* クイック操作：外観テーマ・UIデザイン（1枚のカードに統合） */}
           <section
             className={
               isRefined
@@ -192,109 +181,33 @@ export function SettingsScreen({
                 : 'rounded-[10px] border border-hairline bg-panel p-3.5'
             }
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-chalk">外観テーマ</span>
-              {!isRefined && (
-                <span className="text-[11px] font-medium text-brass">
-                  {themePref === 'system'
-                    ? '端末に合わせる'
-                    : themePref === 'dark'
-                      ? 'ダーク固定'
-                      : 'ライト固定'}
-                </span>
-              )}
-            </div>
-            <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-              {(
-                [
-                  ['system', '端末に合わせる'],
-                  ['dark', 'ダーク'],
-                  ['light', 'ライト'],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleThemeChange(val)}
-                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    themePref === val
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* クイック操作：UIデザイン */}
-          <section
-            className={
-              isRefined
-                ? 'rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]'
-                : 'rounded-[10px] border border-hairline bg-panel p-3.5'
-            }
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[13px] font-semibold text-chalk">UIデザイン</span>
-              {!isRefined && (
-                <span className="text-[11px] font-medium text-brass">現行デザイン</span>
-              )}
-            </div>
-            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-              {(
-                [
-                  ['classic', '現行デザイン'],
-                  ['refined', '試作（iOS風）'],
-                ] as const
-              ).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => handleDesignChange(val)}
-                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                    designPref === val
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          {/* クイック操作：解析リンクの開き方 */}
-          <div>
-            <section
-              className={
-                isRefined
-                  ? 'rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]'
-                  : 'rounded-[10px] border border-hairline bg-panel p-3.5'
-              }
-            >
+            <div>
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold text-chalk">解析リンクの開き方</span>
+                <span className="text-[13px] font-semibold text-chalk">外観テーマ</span>
                 {!isRefined && (
-                  <span className="text-[12px] font-medium text-brass">
-                    {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
+                  <span className="text-[11px] font-medium text-brass">
+                    {themePref === 'system'
+                      ? '端末に合わせる'
+                      : themePref === 'dark'
+                        ? 'ダーク固定'
+                        : 'ライト固定'}
                   </span>
                 )}
               </div>
-              <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+              <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
                 {(
                   [
-                    ['default', 'アプリ内表示（標準）'],
-                    ['chrome', 'Chromeで直接開く'],
+                    ['system', '端末に合わせる'],
+                    ['dark', 'ダーク'],
+                    ['light', 'ライト'],
                   ] as const
                 ).map(([val, label]) => (
                   <button
                     key={val}
                     type="button"
-                    onClick={() => handleMachineInfoOpenModeChange(val)}
+                    onClick={() => handleThemeChange(val)}
                     className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                      machineInfoOpenMode === val
+                      themePref === val
                         ? 'bg-brass text-on-brass'
                         : 'text-pewter active:text-chalk'
                     }`}
@@ -303,18 +216,38 @@ export function SettingsScreen({
                   </button>
                 ))}
               </div>
-              {!isRefined && (
-                <p className="mt-1.5 text-[11.5px] leading-relaxed text-pewter">
-                  Chrome導入済み端末では「Chromeで直接開く」にすると別アプリで起動し、カウンターと切り替えやすくなります
-                </p>
-              )}
-            </section>
-            {isRefined && (
-              <p className="px-3 pt-1.5 text-[11.5px] leading-relaxed text-pewter">
-                別ブラウザで開くと実戦カウンターと切り替えやすくなります
-              </p>
-            )}
-          </div>
+            </div>
+
+            <div className="mt-3.5 border-t border-hairline pt-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-chalk">UIデザイン</span>
+                {!isRefined && (
+                  <span className="text-[11px] font-medium text-brass">現行デザイン</span>
+                )}
+              </div>
+              <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+                {(
+                  [
+                    ['classic', '現行デザイン'],
+                    ['refined', '試作（iOS風）'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => handleDesignChange(val)}
+                    className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                      designPref === val
+                        ? 'bg-brass text-on-brass'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {/* 設定メニュー（サブ画面へ遷移） */}
           <section className="space-y-2">
@@ -403,6 +336,27 @@ export function SettingsScreen({
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
               </button>
+
+              <button
+                type="button"
+                onClick={() => openSubPage('storage')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                    <Camera className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      ストレージ・実戦写真
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      実戦写真 {photoCount}枚・端末容量と診断ログ
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
             </div>
           </section>
 
@@ -429,7 +383,7 @@ export function SettingsScreen({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2">
                       <span className="text-[14px] font-semibold text-chalk">
-                        表示・アプリ更新
+                        表示・動作設定
                       </span>
                       {isStandalone && (
                         <span className="rounded-[4px] bg-jade/12 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
@@ -438,7 +392,7 @@ export function SettingsScreen({
                       )}
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      最新版への更新・iOS上部余白の調整
+                      解析リンク・お知らせ・上部余白・更新
                     </div>
                   </div>
                 </button>
@@ -495,6 +449,27 @@ export function SettingsScreen({
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
                       {LATEST_CHANGELOG.title}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSubPage('storage')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                    <Camera className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      ストレージ・実戦写真
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      実戦写真 {photoCount}枚・端末容量と診断ログ
                     </div>
                   </div>
                 </div>

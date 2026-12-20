@@ -25,6 +25,7 @@ import type { BackupPayload } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { scheduleAutoRepoSync } from '../../db/cloudSync';
+import { useDesignPref } from '../../hooks/useDesignPref';
 import { downloadSessionsCsv } from './csvExport';
 
 interface BackupSubPageProps {
@@ -33,6 +34,7 @@ interface BackupSubPageProps {
 }
 
 export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
+  const isRefined = useDesignPref() === 'refined';
   const counts =
     useLiveQuery(async () => {
       const [halls, machines, members, sessions, counters, settlements, rankings] =
@@ -173,8 +175,16 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
         <div className="mx-auto w-full max-w-[860px] space-y-5">
           {/* 端末内の保存件数 */}
           <section>
-            <h2 className="text-[13px] font-medium text-pewter">端末内の保存件数</h2>
-            <div className="mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-[8px] border border-hairline bg-hairline">
+            <h2 className={`text-[12.5px] font-medium text-pewter ${isRefined ? 'px-2' : ''}`}>
+              端末内の保存件数
+            </h2>
+            <div
+              className={`mt-2 grid grid-cols-3 gap-px overflow-hidden bg-hairline ${
+                isRefined
+                  ? 'rounded-[18px] shadow-[var(--ios-card-shadow)]'
+                  : 'rounded-[8px] border border-hairline'
+              }`}
+            >
               <div className="bg-panel px-3 py-2.5">
                 <div className="text-[10px] text-pewter">実戦記録</div>
                 <div className="mt-0.5 font-num text-[20px] font-semibold text-chalk">
@@ -216,12 +226,24 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
 
           {/* ローカルファイル エクスポート / インポート */}
           <section>
-            <h2 className="text-[13px] font-medium text-pewter">ローカルバックアップ / CSV</h2>
-            <div className="mt-2 space-y-2">
+            <h2 className={`text-[12.5px] font-medium text-pewter ${isRefined ? 'px-2' : ''}`}>
+              ローカルバックアップ / CSV
+            </h2>
+            <div
+              className={
+                isRefined
+                  ? 'mt-2 divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]'
+                  : 'mt-2 space-y-2'
+              }
+            >
               <button
                 type="button"
                 onClick={handleExport}
-                className="flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised"
+                className={
+                  isRefined
+                    ? 'flex w-full items-center justify-between px-4 py-3 text-left active:bg-panel-raised'
+                    : 'flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised'
+                }
               >
                 <div className="flex items-center gap-3">
                   <Download className="h-4 w-4 text-brass" />
@@ -238,7 +260,11 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
                 <button
                   type="button"
                   onClick={handleShareExport}
-                  className="flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised"
+                  className={
+                    isRefined
+                      ? 'flex w-full items-center justify-between px-4 py-3 text-left active:bg-panel-raised'
+                      : 'flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised'
+                  }
                 >
                   <div className="flex items-center gap-3">
                     <Share2 className="h-4 w-4 text-jade" />
@@ -257,7 +283,11 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised"
+                className={
+                  isRefined
+                    ? 'flex w-full items-center justify-between px-4 py-3 text-left active:bg-panel-raised'
+                    : 'flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised'
+                }
               >
                 <div className="flex items-center gap-3">
                   <Upload className="h-4 w-4 text-chalk" />
@@ -278,7 +308,11 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised"
+                className={
+                  isRefined
+                    ? 'flex w-full items-center justify-between px-4 py-3 text-left active:bg-panel-raised'
+                    : 'flex h-12 w-full items-center justify-between rounded-[8px] border border-hairline bg-panel px-4 text-left active:bg-panel-raised'
+                }
               >
                 <div className="flex items-center gap-3">
                   <FileSpreadsheet className="h-4 w-4 text-pewter" />
@@ -292,7 +326,13 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
           </section>
 
           {/* バックアップリマインド設定 */}
-          <section className="rounded-[8px] border border-hairline bg-panel p-3.5">
+          <section
+            className={
+              isRefined
+                ? 'rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]'
+                : 'rounded-[8px] border border-hairline bg-panel p-3.5'
+            }
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-[13px] font-semibold text-chalk">
                 <Bell className="h-4 w-4 text-brass" />

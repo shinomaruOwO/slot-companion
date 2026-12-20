@@ -20,6 +20,7 @@ import {
   type GitRepoSyncConfig,
 } from '../../db/cloudSync';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import { useDesignPref } from '../../hooks/useDesignPref';
 
 interface CloudSyncSubPageProps {
   onBack: () => void;
@@ -28,6 +29,7 @@ interface CloudSyncSubPageProps {
 }
 
 export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncSubPageProps) {
+  const isRefined = useDesignPref() === 'refined';
   const [syncConfig, setSyncConfig] = useState<GitRepoSyncConfig>(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
   const [showRepoHelp, setShowRepoHelp] = useState(false);
@@ -109,7 +111,11 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
             type="button"
             disabled={syncing}
             onClick={() => void handleSyncNow()}
-            className="inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50"
+            className={
+              isRefined
+                ? 'hit-44 inline-flex h-8 items-center gap-1.5 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50'
+                : 'inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50'
+            }
           >
             <RefreshCw className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? '同期中' : '今すぐ同期'}</span>
@@ -141,7 +147,13 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
             </p>
           )}
 
-          <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+          <section
+            className={
+              isRefined
+                ? 'space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]'
+                : 'space-y-3 rounded-[10px] border border-hairline bg-panel p-4'
+            }
+          >
             <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
               <div className="min-w-0">
                 <div className="font-medium text-chalk">自動双方向同期を有効にする</div>
@@ -259,7 +271,13 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
           </section>
 
           {/* 緊急用：強制上書きオプション */}
-          <section className="rounded-[10px] border border-hairline bg-panel p-4">
+          <section
+            className={
+              isRefined
+                ? 'rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]'
+                : 'rounded-[10px] border border-hairline bg-panel p-4'
+            }
+          >
             <button
               type="button"
               onClick={() => {
