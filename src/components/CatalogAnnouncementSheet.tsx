@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Newspaper, Sparkles } from 'lucide-react';
+import { ChevronDown, Newspaper, Sparkles } from 'lucide-react';
 import { BottomSheet } from './BottomSheet';
 import {
   getCatalogCategoryLabel,
@@ -47,6 +47,19 @@ export function CatalogAnnouncementSheet({
   const [activeTab, setActiveTab] = useState<'news' | 'catalog'>(
     initialTab ?? (hasNews ? 'news' : 'catalog')
   );
+  const [expandedItems, setExpandedItems] = useState<Set<string>>(() => new Set());
+
+  const toggleItem = (key: string) => {
+    setExpandedItems((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -55,6 +68,7 @@ export function CatalogAnnouncementSheet({
     } else {
       setActiveTab(hasNews ? 'news' : 'catalog');
     }
+    setExpandedItems(new Set());
   }, [open, initialTab, hasNews]);
 
   const latestAnnouncement = announcements[0];
@@ -181,20 +195,35 @@ export function CatalogAnnouncementSheet({
                           </span>
                           <span className="text-[11.5px] font-bold text-chalk">{sec.title}</span>
                         </div>
-                        <ul className="space-y-2">
-                          {sec.items.map((item) => (
-                            <li
-                              key={`${sec.title}-${item.headline}`}
-                              className="border-t border-hairline/60 pt-1.5 first:border-t-0 first:pt-0"
-                            >
-                              <div className="text-[12px] font-semibold text-chalk">
-                                {item.headline}
-                              </div>
-                              <div className="mt-0.5 text-[11.5px] leading-relaxed text-pewter">
-                                {item.detail}
-                              </div>
-                            </li>
-                          ))}
+                        <ul className="divide-y divide-hairline/60">
+                          {sec.items.map((item) => {
+                            const itemKey = `${issue.id}::${sec.title}::${item.headline}`;
+                            const isOpen = expandedItems.has(itemKey);
+                            return (
+                              <li key={itemKey} className="first:pt-0">
+                                <button
+                                  type="button"
+                                  aria-expanded={isOpen}
+                                  onClick={() => toggleItem(itemKey)}
+                                  className="flex w-full items-center justify-between gap-2 py-2 text-left transition-colors active:opacity-80"
+                                >
+                                  <span className="text-[12px] font-semibold leading-snug text-chalk">
+                                    {item.headline}
+                                  </span>
+                                  <ChevronDown
+                                    className={`h-4 w-4 shrink-0 text-pewter transition-transform ${
+                                      isOpen ? 'rotate-180 text-brass' : ''
+                                    }`}
+                                  />
+                                </button>
+                                {isOpen && (
+                                  <div className="pb-2 text-[11.5px] leading-relaxed text-pewter">
+                                    {item.detail}
+                                  </div>
+                                )}
+                              </li>
+                            );
+                          })}
                         </ul>
                       </div>
                     );
