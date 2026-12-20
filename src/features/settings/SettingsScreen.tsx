@@ -18,8 +18,10 @@ import {
   getMachineInfoOpenModeLabel,
   getThemePref,
   isStandalonePwa,
+  setDesignPref,
   setMachineInfoOpenMode,
   setThemePref,
+  type DesignPref,
   type MachineInfoOpenMode,
   type ThemePref,
 } from '../../db/uiPrefs';
@@ -46,7 +48,8 @@ export function SettingsScreen({
   onChangelogSeen,
   onSyncErrorChange,
 }: SettingsScreenProps) {
-  const isRefined = useDesignPref() === 'refined';
+  const designPref = useDesignPref();
+  const isRefined = designPref === 'refined';
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('settings', SETTINGS_SUB_PAGES);
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
@@ -99,6 +102,15 @@ export function SettingsScreen({
         : pref === 'dark'
           ? '外観テーマを「ダーク」にしました'
           : '外観テーマを「ライト」にしました'
+    );
+  };
+
+  const handleDesignChange = (pref: DesignPref) => {
+    setDesignPref(pref);
+    onNotify(
+      pref === 'refined'
+        ? 'UIデザインを「試作（iOS風）」に切り替えました'
+        : 'UIデザインを「現行デザイン」に戻しました'
     );
   };
 
@@ -206,6 +218,43 @@ export function SettingsScreen({
                   onClick={() => handleThemeChange(val)}
                   className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
                     themePref === val
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* クイック操作：UIデザイン */}
+          <section
+            className={
+              isRefined
+                ? 'rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]'
+                : 'rounded-[10px] border border-hairline bg-panel p-3.5'
+            }
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[13px] font-semibold text-chalk">UIデザイン</span>
+              {!isRefined && (
+                <span className="text-[11px] font-medium text-brass">現行デザイン</span>
+              )}
+            </div>
+            <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+              {(
+                [
+                  ['classic', '現行デザイン'],
+                  ['refined', '試作（iOS風）'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleDesignChange(val)}
+                  className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                    designPref === val
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
                   }`}

@@ -15,14 +15,11 @@ import {
 } from '../../db/storageHealth';
 import {
   DEFAULT_STANDALONE_TOP_EXTRA_PX,
-  getDesignPref,
   getShowWhatsNewBannerPref,
   getTopInsetExtraPref,
   isStandalonePwa,
-  setDesignPref,
   setShowWhatsNewBannerPref,
   setTopInsetExtraPref,
-  type DesignPref,
   type TopInsetExtraOption,
 } from '../../db/uiPrefs';
 import { updateAndReloadApp } from '../../pwa/updater';
@@ -42,7 +39,6 @@ export function DisplayPwaSubPage({
   const [topInsetPref, setTopInsetPref] = useState<TopInsetExtraOption>(() =>
     getTopInsetExtraPref()
   );
-  const [designPref, setDesignPrefState] = useState<DesignPref>(() => getDesignPref());
   const [showWhatsNewBanner, setShowWhatsNewBanner] = useState(() => getShowWhatsNewBannerPref());
   const [updatingApp, setUpdatingApp] = useState(false);
   const [storageHealth, setStorageHealth] = useState<StorageHealth | null>(null);
@@ -121,16 +117,6 @@ export function DisplayPwaSubPage({
       enabled
         ? 'アップデート初回のお知らせバナーをONにしました'
         : 'アップデート初回のお知らせバナーをOFFにしました'
-    );
-  };
-
-  const handleDesignChange = (pref: DesignPref) => {
-    setDesignPrefState(pref);
-    setDesignPref(pref);
-    onNotify(
-      pref === 'refined'
-        ? 'UIデザインを「試作（iOS風）」に切り替えました'
-        : 'UIデザインを「現行デザイン」に戻しました'
     );
   };
 
@@ -403,48 +389,6 @@ export function DisplayPwaSubPage({
               </div>
             </div>
           </section>
-
-          {/* 控えめな折りたたみオプション：試作UIデザイン切替 */}
-          <details className="rounded-[10px] border border-hairline bg-panel/60 px-4 py-3">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[12px] font-medium text-pewter select-none">
-              <span>高度な表示設定（実験的）</span>
-              <span className="text-[11px] text-pewter/80">
-                {designPref === 'refined' ? '試作（iOS風） 有効' : '現行デザイン'}
-              </span>
-            </summary>
-            <div className="mt-3 space-y-2 border-t border-hairline pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-semibold text-chalk">UIデザイン</span>
-                <span className="text-[11px] font-medium text-brass">
-                  {designPref === 'refined' ? '試作（iOS風）' : '現行デザイン'}
-                </span>
-              </div>
-              <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-                {(
-                  [
-                    ['classic', '現行デザイン'],
-                    ['refined', '試作（iOS風）'],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => handleDesignChange(val)}
-                    className={`h-8 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
-                      designPref === val
-                        ? 'bg-brass text-on-brass'
-                        : 'text-pewter active:text-chalk'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] leading-relaxed text-pewter">
-                通常は現行デザインのままで問題ありません。試作版ではiPhone標準アプリ風のすりガラスナビ・丸みカード・iOSシステムカラーを試せます。
-              </p>
-            </div>
-          </details>
         </div>
       </div>
     </div>
