@@ -88,9 +88,13 @@ export function MonthSummaryStrip({
                 onClick={onOpenPhotoAlbum}
                 aria-label="思い出ギャラリーを開く"
                 title="思い出ギャラリーを開く"
-                className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-brass shadow-xs active:bg-panel-raised"
+                className="hit-44 inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-panel px-2.5 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised"
               >
-                <Images className="h-4 w-4 shrink-0" />
+                <Images className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  思い出
+                  <span className={isCurrentMonth ? '' : 'hidden sm:inline'}>ギャラリー</span>
+                </span>
               </button>
             </div>
           </div>
@@ -143,9 +147,10 @@ export function MonthSummaryStrip({
               onClick={onOpenPhotoAlbum}
               aria-label="思い出ギャラリーを開く"
               title="思い出ギャラリーを開く"
-              className="hit-44 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-brass shadow-xs active:bg-panel-raised lg:flex"
+              className="hit-44 hidden h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:inline-flex"
             >
-              <Images className="h-4 w-4 shrink-0" />
+              <Images className="h-3.5 w-3.5 shrink-0" />
+              <span>思い出ギャラリー</span>
             </button>
           </div>
         </div>
@@ -279,9 +284,12 @@ export function MonthSummaryStrip({
             onClick={onOpenPhotoAlbum}
             aria-label="思い出ギャラリーを開く"
             title="思い出ギャラリーを開く"
-            className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] border border-control-border bg-obsidian text-brass active:border-brass active:bg-panel-raised sm:w-8"
+            className="hit-44 inline-flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[6px] border border-control-border bg-obsidian px-1.5 text-[11px] font-semibold text-brass active:border-brass active:bg-panel-raised sm:px-2"
           >
-            <Images className="h-4 w-4 shrink-0" />
+            <Images className="h-3.5 w-3.5 shrink-0" />
+            <span className={isCurrentMonth ? '' : 'hidden sm:inline'}>
+              思い出<span className="hidden lg:inline">ギャラリー</span>
+            </span>
           </button>
         </div>
       </div>
