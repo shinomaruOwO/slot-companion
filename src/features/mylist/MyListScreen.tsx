@@ -403,7 +403,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
 
   // サブ画面4：思い出ギャラリー（全実戦写真一覧）
   if (subPage === 'photos') {
-    return <PhotoAlbumSubPage onBack={closeSubPage} />;
+    return <PhotoAlbumSubPage onBack={closeSubPage} onNotify={onNotify} />;
   }
 
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Newspaper, Sparkles } from 'lucide-react';
+import { ChevronDown, ExternalLink, Newspaper, Sparkles } from 'lucide-react';
 import { BottomSheet } from './BottomSheet';
 import {
   getCatalogCategoryLabel,
@@ -217,8 +217,53 @@ export function CatalogAnnouncementSheet({
                                   />
                                 </button>
                                 {isOpen && (
-                                  <div className="pb-2 text-[11.5px] leading-relaxed text-pewter">
-                                    {item.detail}
+                                  <div className="space-y-2 pb-2 text-[11.5px] leading-relaxed text-pewter">
+                                    <p>{item.detail}</p>
+                                    {item.paragraphs?.map((p, i) => (
+                                      <p key={i}>{p}</p>
+                                    ))}
+                                    {item.table && (
+                                      <div className="overflow-x-auto rounded-[6px] border border-hairline/80">
+                                        {item.table.caption && (
+                                          <div className="bg-obsidian/70 px-2 py-1 text-[10.5px] font-bold text-chalk">
+                                            {item.table.caption}
+                                          </div>
+                                        )}
+                                        <table className="w-full border-collapse text-center text-[11px]">
+                                          <thead>
+                                            <tr className="bg-obsidian/70 text-brass">
+                                              {item.table.headers.map((h, i) => (
+                                                <th key={i} className="px-2 py-1 font-bold whitespace-nowrap">
+                                                  {h}
+                                                </th>
+                                              ))}
+                                            </tr>
+                                          </thead>
+                                          <tbody className="font-num text-chalk">
+                                            {item.table.rows.map((row, ri) => (
+                                              <tr key={ri} className="border-t border-hairline/60">
+                                                {row.map((cell, ci) => (
+                                                  <td key={ci} className="px-2 py-1 whitespace-nowrap">
+                                                    {cell}
+                                                  </td>
+                                                ))}
+                                              </tr>
+                                            ))}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    )}
+                                    {item.sourceUrl && (
+                                      <a
+                                        href={item.sourceUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-brass underline-offset-2 active:underline"
+                                      >
+                                        <ExternalLink className="h-3 w-3" />
+                                        {item.sourceLabel ?? '元記事を見る'}
+                                      </a>
+                                    )}
                                   </div>
                                 )}
                               </li>

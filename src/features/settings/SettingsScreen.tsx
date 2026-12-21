@@ -17,9 +17,7 @@ import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
 import {
   getThemePref,
   isStandalonePwa,
-  setDesignPref,
   setThemePref,
-  type DesignPref,
   type ThemePref,
 } from '../../db/uiPrefs';
 import { useDesignPref } from '../../hooks/useDesignPref';
@@ -99,15 +97,6 @@ export function SettingsScreen({
         : pref === 'dark'
           ? '外観テーマを「ダーク」にしました'
           : '外観テーマを「ライト」にしました'
-    );
-  };
-
-  const handleDesignChange = (pref: DesignPref) => {
-    setDesignPref(pref);
-    onNotify(
-      pref === 'refined'
-        ? 'UIデザインを「クリアデザイン」に切り替えました'
-        : 'UIデザインを「スタンダードモード」に切り替えました'
     );
   };
 
@@ -208,36 +197,6 @@ export function SettingsScreen({
                     onClick={() => handleThemeChange(val)}
                     className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
                       themePref === val
-                        ? 'bg-brass text-on-brass'
-                        : 'text-pewter active:text-chalk'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-3.5 border-t border-hairline pt-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[13px] font-semibold text-chalk">UIデザイン</span>
-                {!isRefined && (
-                  <span className="text-[11px] font-medium text-brass">スタンダードモード</span>
-                )}
-              </div>
-              <div className="ui-segment-track mt-2 grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
-                {(
-                  [
-                    ['classic', 'スタンダードモード'],
-                    ['refined', 'クリアデザイン'],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => handleDesignChange(val)}
-                    className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
-                      designPref === val
                         ? 'bg-brass text-on-brass'
                         : 'text-pewter active:text-chalk'
                     }`}

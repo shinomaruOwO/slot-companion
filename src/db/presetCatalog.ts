@@ -198,6 +198,19 @@ export interface NewsletterItem {
   headline: string;
   detail: string;
   catalogId?: string;
+  /** 記事本文の追加段落（任意） */
+  paragraphs?: string[];
+  /** 記事内の表（任意） */
+  table?: NewsletterTable;
+  /** 元記事などの参照リンク（任意・http/https のみ） */
+  sourceUrl?: string;
+  sourceLabel?: string;
+}
+
+export interface NewsletterTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
 }
 
 export interface NewsletterSection {
@@ -1065,7 +1078,44 @@ export function sanitizeNewsletters(raw: unknown): NewsletterIssue[] {
             typeof io.catalogId === 'string' && io.catalogId.trim()
               ? io.catalogId.trim()
               : undefined;
-          items.push({ headline, detail, ...(catalogId ? { catalogId } : {}) });
+          const paragraphs = Array.isArray(io.paragraphs)
+            ? io.paragraphs
+                .filter((p): p is string => typeof p === 'string' && p.trim().length > 0)
+                .map((p) => p.trim())
+            : [];
+          let table: NewsletterTable | undefined;
+          if (io.table && typeof io.table === 'object' && !Array.isArray(io.table)) {
+            const t = io.table as Record<string, unknown>;
+            const headers = Array.isArray(t.headers)
+              ? t.headers.filter((h): h is string => typeof h === 'string')
+              : [];
+            const rows = Array.isArray(t.rows)
+              ? t.rows
+                  .filter((r): r is unknown[] => Array.isArray(r))
+                  .map((r) => r.map((c) => (typeof c === 'string' ? c : String(c ?? ''))))
+              : [];
+            if (headers.length > 0 && rows.length > 0) {
+              const caption =
+                typeof t.caption === 'string' && t.caption.trim() ? t.caption.trim() : undefined;
+              table = { headers, rows, ...(caption ? { caption } : {}) };
+            }
+          }
+          const sourceUrl =
+            typeof io.sourceUrl === 'string' && /^https?:\/\//i.test(io.sourceUrl.trim())
+              ? io.sourceUrl.trim()
+              : undefined;
+          const sourceLabel =
+            typeof io.sourceLabel === 'string' && io.sourceLabel.trim()
+              ? io.sourceLabel.trim()
+              : undefined;
+          items.push({
+            headline,
+            detail,
+            ...(catalogId ? { catalogId } : {}),
+            ...(paragraphs.length > 0 ? { paragraphs } : {}),
+            ...(table ? { table } : {}),
+            ...(sourceUrl ? { sourceUrl, ...(sourceLabel ? { sourceLabel } : {}) } : {}),
+          });
         }
         if (items.length > 0) {
           sections.push({ category, title: secTitle, items });

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { Camera } from 'lucide-react';
 import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatCompactCalendarYen, toDateKey } from '../session/calculations';
 import type { DaySettingBadge } from '../session/settingTags';
@@ -14,6 +15,8 @@ interface MonthCalendarProps {
     { profit: number; count: number; isGroup?: boolean; settingBadge?: DaySettingBadge | null }
   >;
   dayHighlights?: Map<string, DayHallHighlight[]>;
+  /** 日付ごとの実戦写真枚数（写真がある日にカメラ印を表示） */
+  photoCounts?: Map<string, number>;
   onSelectDate: (dateKey: string) => void;
 }
 
@@ -26,6 +29,7 @@ export function MonthCalendar({
   todayDateKey,
   dailyTotals,
   dayHighlights,
+  photoCounts,
   onSelectDate,
 }: MonthCalendarProps) {
   const isRefined = useDesignPref() === 'refined';
@@ -90,6 +94,7 @@ export function MonthCalendar({
           const stat = dailyTotals.get(cell.dateKey);
           const highlights = dayHighlights?.get(cell.dateKey) ?? [];
           const hasScheduledEvent = highlights.some((h) => h.hasScheduledEvent);
+          const photoCount = photoCounts?.get(cell.dateKey) ?? 0;
           const isSelected = cell.dateKey === selectedDateKey;
           const isToday = cell.dateKey === todayDateKey;
 
@@ -128,6 +133,15 @@ export function MonthCalendar({
                   : 'h-[56px] px-0.5 py-1 lg:h-[88px] lg:px-2 lg:py-2.5'
               } ${cellBoxClass}`}
             >
+              {photoCount > 0 && (
+                <span
+                  className="absolute top-1 left-1 text-brass"
+                  title={`写真 ${photoCount}枚`}
+                  aria-label={`写真 ${photoCount}枚`}
+                >
+                  <Camera className="h-2.5 w-2.5 lg:h-3.5 lg:w-3.5" aria-hidden="true" />
+                </span>
+              )}
               {highlights.length > 0 && (
                 <span
                   aria-hidden="true"

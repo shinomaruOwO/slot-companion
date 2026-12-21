@@ -76,14 +76,12 @@ export function resolveTheme(pref: ThemePref = getThemePref()): 'dark' | 'light'
   return 'dark';
 }
 
+/**
+ * UIデザインは「クリアデザイン（refined）」に統一。
+ * 保存済みの classic 設定も含め、常に refined を返す。
+ */
 export function getDesignPref(): DesignPref {
-  try {
-    const raw = window.localStorage.getItem(DESIGN_PREF_KEY);
-    if (raw === 'refined' || raw === 'classic') return raw;
-    return 'classic';
-  } catch {
-    return 'classic';
-  }
+  return 'refined';
 }
 
 function updateThemeColorMeta(

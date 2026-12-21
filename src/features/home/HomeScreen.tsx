@@ -3,7 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
 import type { SessionRecord } from '../../db/types';
+import { Images } from 'lucide-react';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
+import { PhotoAlbumSubPage } from '../mylist/PhotoAlbumSubPage';
+import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settingTags';
@@ -186,6 +189,24 @@ export function HomeScreen({
     [completedMonthSessions, monthSettlements]
   );
 
+  const [albumOpen, setAlbumOpen] = useState(false);
+  const monthPhotos = useLiveQuery(
+    () => db.mediaAssets.where('kind').equals('session_photo').toArray(),
+    []
+  );
+  const photoCountByDate = useMemo(() => {
+    const countByKey = new Map<string, number>();
+    for (const p of monthPhotos ?? []) {
+      countByKey.set(p.ownerKey, (countByKey.get(p.ownerKey) ?? 0) + 1);
+    }
+    const map = new Map<string, number>();
+    for (const s of monthSessions) {
+      const n = countByKey.get(resolveSessionMediaKey(s.id));
+      if (n) map.set(s.dateKey, (map.get(s.dateKey) ?? 0) + n);
+    }
+    return map;
+  }, [monthPhotos, monthSessions]);
+
   const dailyTotals = useMemo(() => {
     const map = new Map<
       string,
@@ -357,6 +378,17 @@ export function HomeScreen({
             onOpenAnalyticsForMonth={() => onOpenAnalyticsForMonth(monthPrefix)}
           />
 
+          <div className="flex justify-end px-3 pt-1.5 lg:px-6">
+            <button
+              type="button"
+              onClick={() => setAlbumOpen(true)}
+              className="flex h-7 items-center gap-1 rounded-full border border-brass/40 px-2.5 text-[11px] font-semibold text-brass active:bg-brass/18"
+            >
+              <Images className="h-3.5 w-3.5" />
+              思い出ギャラリー
+            </button>
+          </div>
+
           {homeViewMode === 'calendar' ? (
             <div className="lg:mx-auto lg:grid lg:max-w-[1360px] lg:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-6 lg:px-6 lg:py-5">
               <MonthCalendar
@@ -366,6 +398,7 @@ export function HomeScreen({
                 todayDateKey={todayDateKey}
                 dailyTotals={dailyTotals}
                 dayHighlights={monthHighlights}
+                photoCounts={photoCountByDate}
                 onSelectDate={handleSelectDateKey}
               />
 
@@ -464,6 +497,12 @@ export function HomeScreen({
         basis="settled"
         onSelectMonth={handleSelectPickerMonth}
       />
+
+      {albumOpen && (
+        <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
+          <PhotoAlbumSubPage onBack={() => setAlbumOpen(false)} onNotify={onNotify} />
+        </div>
+      )}
 
       {selectedSession && (
         <Suspense fallback={null}>

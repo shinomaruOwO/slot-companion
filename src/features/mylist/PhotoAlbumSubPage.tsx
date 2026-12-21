@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Images } from 'lucide-react';
+import { Images, ArrowDownUp, NotebookText } from 'lucide-react';
+import { SessionDetailModal } from '../session/SessionDetailModal';
 import { db } from '../../db/database';
 import type { MediaAssetRecord, SessionRecord } from '../../db/types';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
@@ -12,19 +13,16 @@ interface AlbumCardProps {
   item: MediaAssetRecord;
   session?: SessionRecord;
   onOpen: () => void;
+  onOpenSession?: () => void;
 }
 
-function AlbumPhotoCard({ item, session, onOpen }: AlbumCardProps) {
+function AlbumPhotoCard({ item, session, onOpen, onOpenSession }: AlbumCardProps) {
   const url = useBlobUrl(item.blob);
   const label = item.label?.trim() || '実戦写真';
 
   return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className="group flex flex-col overflow-hidden rounded-[9px] border border-hairline bg-panel text-left transition-colors active:border-brass/60"
-    >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian">
+    <div className="group flex flex-col overflow-hidden rounded-[9px] border border-hairline bg-panel text-left transition-colors active:border-brass/60">
+      <button type="button" onClick={onOpen} className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian">
         {url ? (
           <img
             src={url}
@@ -41,7 +39,7 @@ function AlbumPhotoCard({ item, session, onOpen }: AlbumCardProps) {
         <span className="absolute top-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-[4px] border border-brass/40 bg-obsidian/85 px-1.5 py-0.5 text-[10px] font-bold text-brass backdrop-blur-xs">
           {label}
         </span>
-      </div>
+      </button>
       <div className="min-w-0 px-2 py-1.5">
         <div className="truncate text-[11.5px] font-semibold text-chalk">
           {session?.machineName || '実戦メモ'}
@@ -52,25 +50,36 @@ function AlbumPhotoCard({ item, session, onOpen }: AlbumCardProps) {
             <span className="truncate">{session.hallSnapshot.name}</span>
           )}
         </div>
+        {session && onOpenSession && (
+          <button
+            type="button"
+            onClick={onOpenSession}
+            className="mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-[6px] border border-brass/40 text-[10.5px] font-semibold text-brass active:bg-brass/18"
+          >
+            <NotebookText className="h-3 w-3" />
+            当時の実戦を見る
+          </button>
+        )}
       </div>
-    </button>
+    </div>
   );
 }
 
 interface PhotoAlbumSubPageProps {
   onBack: () => void;
+  onNotify?: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
 /**
  * マイリスト右上アイコンから開く「思い出ギャラリー（全実戦写真一覧）」
  * タグ絞り込みと全画面スワイプ閲覧に対応（端末内ローカル保存のみ）。
  */
-export function PhotoAlbumSubPage({ onBack }: PhotoAlbumSubPageProps) {
+export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) {
   const photos =
     useLiveQuery(
       async () => {
         const list = await db.mediaAssets.where('kind').equals('session_photo').toArray();
-        return list.sort((a, b) => b.createdAt - a.createdAt);
+        return list;
       },
       []
     ) ?? [];
@@ -95,12 +104,30 @@ export function PhotoAlbumSubPage({ onBack }: PhotoAlbumSubPageProps) {
   }, [photos]);
 
   const [selectedTag, setSelectedTag] = useState<string>('all');
+  const [newestFirst, setNewestFirst] = useState(true);
+  const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const filteredPhotos = useMemo(() => {
-    if (selectedTag === 'all') return photos;
-    return photos.filter((p) => (p.label?.trim() || '実戦写真') === selectedTag);
-  }, [photos, selectedTag]);
+    const base =
+      selectedTag === 'all'
+        ? photos
+        : photos.filter((p) => (p.label?.trim() || '実戦写真') === selectedTag);
+    const dayKey = (p: MediaAssetRecord) =>
+      sessionByMediaKey.get(p.ownerKey)?.dateKey ??
+      new Date(p.createdAt).toISOString().slice(0, 10);
+    const dir = newestFirst ? -1 : 1;
+    return [...base].sort((a, b) => {
+      const ka = dayKey(a);
+      const kb = dayKey(b);
+      if (ka !== kb) return ka < kb ? dir : -dir;
+      return (a.createdAt - b.createdAt) * dir;
+    });
+  }, [photos, selectedTag, sessionByMediaKey, newestFirst]);
+
+  const openSession = openSessionId
+    ? sessions.find((s) => s.id === openSessionId) ?? null
+    : null;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -112,6 +139,18 @@ export function PhotoAlbumSubPage({ onBack }: PhotoAlbumSubPageProps) {
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 pb-24 lg:px-6 lg:pb-8">
         <div className="mx-auto w-full max-w-[1040px] space-y-3">
+          <button
+            type="button"
+            onClick={() => {
+              setNewestFirst((v) => !v);
+              setLightboxIndex(null);
+            }}
+            className="flex h-8 items-center gap-1 rounded-full border border-hairline bg-panel px-3 text-[11.5px] font-semibold text-chalk"
+          >
+            <ArrowDownUp className="h-3.5 w-3.5" />
+            日付順：{newestFirst ? '新しい順' : '古い順'}
+          </button>
+
           {tagCounts.length > 0 && (
             <div className="flex gap-1.5 overflow-x-auto pb-1">
               <button
@@ -159,6 +198,10 @@ export function PhotoAlbumSubPage({ onBack }: PhotoAlbumSubPageProps) {
                   item={item}
                   session={sessionByMediaKey.get(item.ownerKey)}
                   onOpen={() => setLightboxIndex(idx)}
+                  onOpenSession={() => {
+                    const s = sessionByMediaKey.get(item.ownerKey);
+                    if (s) setOpenSessionId(s.id);
+                  }}
                 />
               ))}
             </div>
@@ -182,6 +225,14 @@ export function PhotoAlbumSubPage({ onBack }: PhotoAlbumSubPageProps) {
         open={lightboxIndex !== null}
         onClose={() => setLightboxIndex(null)}
       />
+
+      {openSession && (
+        <SessionDetailModal
+          session={openSession}
+          onClose={() => setOpenSessionId(null)}
+          onNotify={onNotify ?? (() => {})}
+        />
+      )}
     </div>
   );
 }
