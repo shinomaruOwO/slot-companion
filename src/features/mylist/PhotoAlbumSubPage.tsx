@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Images, ArrowDownUp, NotebookText } from 'lucide-react';
-import { SessionDetailModal } from '../session/SessionDetailModal';
 import { db } from '../../db/database';
 import type { MediaAssetRecord, SessionRecord } from '../../db/types';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useBlobUrl } from '../../hooks/useMediaBlobUrl';
 import { ImageLightboxModal } from '../../components/ImageLightboxModal';
 import { SubPageHeader } from '../../components/SubPageHeader';
+
+const SessionDetailModal = lazy(() =>
+  import('../session/SessionDetailModal').then((m) => ({ default: m.SessionDetailModal }))
+);
 
 interface AlbumCardProps {
   item: MediaAssetRecord;
@@ -227,11 +230,13 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
       />
 
       {openSession && (
-        <SessionDetailModal
-          session={openSession}
-          onClose={() => setOpenSessionId(null)}
-          onNotify={onNotify ?? (() => {})}
-        />
+        <Suspense fallback={null}>
+          <SessionDetailModal
+            session={openSession}
+            onClose={() => setOpenSessionId(null)}
+            onNotify={onNotify ?? (() => {})}
+          />
+        </Suspense>
       )}
     </div>
   );

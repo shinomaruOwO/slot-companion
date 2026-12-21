@@ -5,7 +5,6 @@ import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/ui
 import type { SessionRecord } from '../../db/types';
 import { Images } from 'lucide-react';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
-import { PhotoAlbumSubPage } from '../mylist/PhotoAlbumSubPage';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
@@ -40,6 +39,9 @@ const DayGroupSettlementSheet = lazy(() =>
   import('../session/DayGroupSettlementSheet').then((m) => ({
     default: m.DayGroupSettlementSheet,
   }))
+);
+const PhotoAlbumSubPage = lazy(() =>
+  import('../mylist/PhotoAlbumSubPage').then((m) => ({ default: m.PhotoAlbumSubPage }))
 );
 
 interface HomeScreenProps {
@@ -500,7 +502,9 @@ export function HomeScreen({
 
       {albumOpen && (
         <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
-          <PhotoAlbumSubPage onBack={() => setAlbumOpen(false)} onNotify={onNotify} />
+          <Suspense fallback={null}>
+            <PhotoAlbumSubPage onBack={() => setAlbumOpen(false)} onNotify={onNotify} />
+          </Suspense>
         </div>
       )}
 
