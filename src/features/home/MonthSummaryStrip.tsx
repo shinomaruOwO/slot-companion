@@ -1,4 +1,4 @@
-import { BarChart3, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Images } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import type { HomeViewMode } from '../../db/uiPrefs';
 import { useDesignPref } from '../../hooks/useDesignPref';
@@ -15,7 +15,7 @@ interface MonthSummaryStripProps {
   onNextMonth: () => void;
   onJumpToday: () => void;
   onOpenMonthPicker: () => void;
-  onOpenAnalyticsForMonth: () => void;
+  onOpenPhotoAlbum: () => void;
 }
 
 export function MonthSummaryStrip({
@@ -29,7 +29,7 @@ export function MonthSummaryStrip({
   onNextMonth,
   onJumpToday,
   onOpenMonthPicker,
-  onOpenAnalyticsForMonth,
+  onOpenPhotoAlbum,
 }: MonthSummaryStripProps) {
   const isRefined = useDesignPref() === 'refined';
   const summaryHeading = isCurrentMonth
@@ -41,7 +41,7 @@ export function MonthSummaryStrip({
       <section className="bg-obsidian pb-1">
         {/* iOS風ナビゲーションヘッダー */}
         <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-3 pt-2 pb-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:px-6 lg:py-2.5">
-          {/* 1段目: 年月ナビ ＋（モバイル時）今月・分析ボタン */}
+          {/* 1段目: 年月ナビ ＋（モバイル時）今月・思い出ギャラリーボタン */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex shrink-0 items-center">
               <button
@@ -85,12 +85,12 @@ export function MonthSummaryStrip({
               )}
               <button
                 type="button"
-                onClick={onOpenAnalyticsForMonth}
-                aria-label={`${monthIndex + 1}月のデータ分析を開く`}
-                title={`${monthIndex + 1}月のデータ分析を開く`}
+                onClick={onOpenPhotoAlbum}
+                aria-label="思い出ギャラリーを開く"
+                title="思い出ギャラリーを開く"
                 className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-brass shadow-xs active:bg-panel-raised"
               >
-                <BarChart3 className="h-4 w-4 shrink-0" />
+                <Images className="h-4 w-4 shrink-0" />
               </button>
             </div>
           </div>
@@ -140,12 +140,12 @@ export function MonthSummaryStrip({
             </div>
             <button
               type="button"
-              onClick={onOpenAnalyticsForMonth}
-              aria-label={`${monthIndex + 1}月のデータ分析を開く`}
-              title={`${monthIndex + 1}月のデータ分析を開く`}
+              onClick={onOpenPhotoAlbum}
+              aria-label="思い出ギャラリーを開く"
+              title="思い出ギャラリーを開く"
               className="hit-44 hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel text-brass shadow-xs active:bg-panel-raised lg:flex"
             >
-              <BarChart3 className="h-4 w-4 shrink-0" />
+              <Images className="h-4 w-4 shrink-0" />
             </button>
           </div>
         </div>
@@ -276,12 +276,12 @@ export function MonthSummaryStrip({
           </div>
           <button
             type="button"
-            onClick={onOpenAnalyticsForMonth}
-            aria-label={`${monthIndex + 1}月のデータ分析を開く`}
-            title={`${monthIndex + 1}月のデータ分析を開く`}
+            onClick={onOpenPhotoAlbum}
+            aria-label="思い出ギャラリーを開く"
+            title="思い出ギャラリーを開く"
             className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] border border-control-border bg-obsidian text-brass active:border-brass active:bg-panel-raised sm:w-8"
           >
-            <BarChart3 className="h-4 w-4 shrink-0" />
+            <Images className="h-4 w-4 shrink-0" />
           </button>
         </div>
       </div>

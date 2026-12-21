@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
 import type { SessionRecord } from '../../db/types';
-import { Images } from 'lucide-react';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
@@ -50,7 +49,6 @@ interface HomeScreenProps {
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
   jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
-  onOpenAnalyticsForMonth: (monthKey: string) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -60,7 +58,6 @@ export function HomeScreen({
   openGroupSettlementRequest,
   jumpToDateRequest,
   resetToTodayNonce = 0,
-  onOpenAnalyticsForMonth,
   onNotify,
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
@@ -377,19 +374,8 @@ export function HomeScreen({
             onNextMonth={() => shiftMonth(1)}
             onJumpToday={handleJumpToday}
             onOpenMonthPicker={() => setMonthPickerOpen(true)}
-            onOpenAnalyticsForMonth={() => onOpenAnalyticsForMonth(monthPrefix)}
+            onOpenPhotoAlbum={() => setAlbumOpen(true)}
           />
-
-          <div className="flex justify-end px-3 pt-1.5 lg:px-6">
-            <button
-              type="button"
-              onClick={() => setAlbumOpen(true)}
-              className="flex h-7 items-center gap-1 rounded-full border border-brass/40 px-2.5 text-[11px] font-semibold text-brass active:bg-brass/18"
-            >
-              <Images className="h-3.5 w-3.5" />
-              思い出ギャラリー
-            </button>
-          </div>
 
           {homeViewMode === 'calendar' ? (
             <div className="lg:mx-auto lg:grid lg:max-w-[1360px] lg:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-6 lg:px-6 lg:py-5">

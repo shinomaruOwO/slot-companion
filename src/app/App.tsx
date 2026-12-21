@@ -118,10 +118,6 @@ export function App() {
   } | null>(null);
   const [homeResetNonce, setHomeResetNonce] = useState(0);
   const [analyticsResetToYearNonce, setAnalyticsResetToYearNonce] = useState(0);
-  const [analyticsJumpRequest, setAnalyticsJumpRequest] = useState<{
-    monthKey: string;
-    nonce: number;
-  } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [reminderDismissed, setReminderDismissed] = useState(false);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
@@ -360,7 +356,6 @@ export function App() {
       return;
     }
     if (nextRoute === 'analytics') {
-      setAnalyticsJumpRequest(null);
       if (route === 'analytics') {
         clearSubRouteHash();
         setAnalyticsResetToYearNonce((n) => n + 1);
@@ -369,11 +364,6 @@ export function App() {
     }
     clearSubRouteHash();
     activateRoute(nextRoute);
-  };
-
-  const handleOpenAnalyticsForMonth = (monthKey: string) => {
-    setAnalyticsJumpRequest({ monthKey, nonce: Date.now() });
-    activateRoute('analytics');
   };
 
   const handleJumpHomeToDate = (dateKey: string) => {
@@ -571,7 +561,6 @@ export function App() {
                 openGroupSettlementRequest={groupSettleRequest}
                 jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
-                onOpenAnalyticsForMonth={handleOpenAnalyticsForMonth}
                 onNotify={notify}
               />
             </div>
@@ -585,7 +574,6 @@ export function App() {
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <AnalyticsScreen
                     onNotify={notify}
-                    jumpToMonthRequest={analyticsJumpRequest}
                     resetToYearNonce={analyticsResetToYearNonce}
                     onJumpToDate={handleJumpHomeToDate}
                   />
