@@ -6,6 +6,7 @@ import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { SessionPhotoBadge } from '../../components/SessionPhotoBadge';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import type { DayHallHighlight } from '../mylist/hallEvents';
 import {
@@ -22,6 +23,7 @@ interface DaySessionListProps {
   sessions: SessionRecord[];
   effectiveDay: EffectiveDayResult | null;
   dayHighlights?: DayHallHighlight[];
+  photoCountsBySession?: Map<string, number>;
   hasHalls?: boolean;
   loading?: boolean;
   onPrevDay?: () => void;
@@ -46,6 +48,7 @@ export function DaySessionList({
   sessions,
   effectiveDay,
   dayHighlights = [],
+  photoCountsBySession,
   hasHalls = false,
   loading = false,
   onPrevDay,
@@ -260,6 +263,7 @@ export function DaySessionList({
             const isFavoriteMachine =
               (session.machineId ? favoriteLookup.ids.has(session.machineId) : false) ||
               favoriteLookup.names.has(normalizeCompareKey(session.machineName));
+            const photoCount = photoCountsBySession?.get(session.id) ?? 0;
 
             return (
               <li key={session.id}>
@@ -332,8 +336,9 @@ export function DaySessionList({
                         amount={session.netProfit}
                         className="block text-[19px] font-bold leading-none"
                       />
-                      <div className="mt-1 whitespace-nowrap font-num text-[11px] text-pewter/75">
-                        {formatTimeHM(session.startedAt)}
+                      <div className="mt-1 flex items-center justify-end gap-1.5 whitespace-nowrap font-num text-[11px] text-pewter/75">
+                        <SessionPhotoBadge count={photoCount} />
+                        <span>{formatTimeHM(session.startedAt)}</span>
                       </div>
                     </div>
                     <ChevronRight className="h-4 w-4 shrink-0 text-pewter/45" aria-hidden="true" />

@@ -66,6 +66,11 @@ const CatalogAnnouncementSheet = lazy(() =>
     default: m.CatalogAnnouncementSheet,
   }))
 );
+const PhotoAlbumSubPage = lazy(() =>
+  import('../features/mylist/PhotoAlbumSubPage').then((m) => ({
+    default: m.PhotoAlbumSubPage,
+  }))
+);
 
 function ScreenLoadingFallback() {
   const [visible, setVisible] = useState(false);
@@ -132,6 +137,7 @@ export function App() {
   const [newsletters, setNewsletters] = useState<NewsletterIssue[]>([]);
   const [newsletterBannerVisible, setNewsletterBannerVisible] = useState(false);
   const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
+  const [photoAlbumOpen, setPhotoAlbumOpen] = useState(false);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
@@ -139,6 +145,8 @@ export function App() {
   }, []);
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
+  const totalPhotoCount =
+    useLiveQuery(() => db.mediaAssets.where('kind').equals('session_photo').count(), []) ?? 0;
 
   useEffect(() => {
     applyTopInsetExtraPref();
@@ -278,6 +286,10 @@ export function App() {
   };
 
   const handleOpenNewsletter = () => {
+    if (newsletters.length === 0 && catalogAnnouncements.length === 0) {
+      notify('現在表示できるニュースはありません');
+      return;
+    }
     if (latestNewsletter) {
       markNewsletterSeen(latestNewsletter.id);
     }
@@ -403,8 +415,13 @@ export function App() {
             route={route}
             activeSession={activeSession}
             settingsHasError={syncHasError}
+            photoCount={totalPhotoCount}
+            hasUnreadNews={newsletterBannerVisible}
+            latestNewsDate={latestNewsletter?.date ?? null}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
+            onOpenPhotoAlbum={() => setPhotoAlbumOpen(true)}
+            onOpenNews={handleOpenNewsletter}
           />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
@@ -445,6 +462,11 @@ export function App() {
                 openGroupSettlementRequest={groupSettleRequest}
                 jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
+                photoCount={totalPhotoCount}
+                hasUnreadNews={newsletterBannerVisible}
+                latestNewsDate={latestNewsletter?.date ?? null}
+                onOpenPhotoAlbum={() => setPhotoAlbumOpen(true)}
+                onOpenNews={handleOpenNewsletter}
                 onNotify={notify}
               />
             </div>
@@ -476,12 +498,6 @@ export function App() {
                   <MyListScreen
                     isActive={route === 'halls' && !showActiveFullscreen}
                     onNotify={notify}
-                    onOpenNews={
-                      newsletters.length > 0 || catalogAnnouncements.length > 0
-                        ? handleOpenNewsletter
-                        : undefined
-                    }
-                    hasUnreadNews={newsletterBannerVisible}
                   />
                 </Suspense>
               </div>
@@ -554,6 +570,13 @@ export function App() {
             onNotify={notify}
           />
         </Suspense>
+      )}
+      {photoAlbumOpen && (
+        <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
+          <Suspense fallback={null}>
+            <PhotoAlbumSubPage onBack={() => setPhotoAlbumOpen(false)} onNotify={notify} />
+          </Suspense>
+        </div>
       )}
       {changelogSheetOpen && (
         <Suspense fallback={null}>

@@ -44,9 +44,6 @@ const DayGroupSettlementSheet = lazy(() =>
     default: m.DayGroupSettlementSheet,
   }))
 );
-const PhotoAlbumSubPage = lazy(() =>
-  import('../mylist/PhotoAlbumSubPage').then((m) => ({ default: m.PhotoAlbumSubPage }))
-);
 
 interface HomeScreenProps {
   isActive?: boolean;
@@ -55,6 +52,11 @@ interface HomeScreenProps {
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
   jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
+  photoCount?: number;
+  hasUnreadNews?: boolean;
+  latestNewsDate?: string | null;
+  onOpenPhotoAlbum: () => void;
+  onOpenNews?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -65,6 +67,11 @@ export function HomeScreen({
   openGroupSettlementRequest,
   jumpToDateRequest,
   resetToTodayNonce = 0,
+  photoCount = 0,
+  hasUnreadNews = false,
+  latestNewsDate = null,
+  onOpenPhotoAlbum,
+  onOpenNews,
   onNotify,
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
@@ -197,23 +204,26 @@ export function HomeScreen({
     [completedMonthSessions, monthSettlements]
   );
 
-  const [albumOpen, setAlbumOpen] = useState(false);
   const monthPhotos = useActiveLiveQuery(
     () => db.mediaAssets.where('kind').equals('session_photo').toArray(),
     [],
     isActive
   );
-  const photoCountByDate = useMemo(() => {
+  const { photoCountByDate, photoCountBySessionId } = useMemo(() => {
     const countByKey = new Map<string, number>();
     for (const p of monthPhotos ?? []) {
       countByKey.set(p.ownerKey, (countByKey.get(p.ownerKey) ?? 0) + 1);
     }
-    const map = new Map<string, number>();
+    const byDate = new Map<string, number>();
+    const bySession = new Map<string, number>();
     for (const s of monthSessions) {
       const n = countByKey.get(resolveSessionMediaKey(s.id));
-      if (n) map.set(s.dateKey, (map.get(s.dateKey) ?? 0) + n);
+      if (n) {
+        byDate.set(s.dateKey, (byDate.get(s.dateKey) ?? 0) + n);
+        bySession.set(s.id, n);
+      }
     }
-    return map;
+    return { photoCountByDate: byDate, photoCountBySessionId: bySession };
   }, [monthPhotos, monthSessions]);
 
   const dailyTotals = useMemo(() => {
@@ -379,12 +389,16 @@ export function HomeScreen({
             isCurrentMonth={isCurrentMonth}
             summary={summary}
             viewMode={homeViewMode}
+            photoCount={photoCount}
+            hasUnreadNews={hasUnreadNews}
+            latestNewsDate={latestNewsDate}
             onChangeViewMode={handleChangeHomeViewMode}
             onPrevMonth={() => shiftMonth(-1)}
             onNextMonth={() => shiftMonth(1)}
             onJumpToday={handleJumpToday}
             onOpenMonthPicker={() => setMonthPickerOpen(true)}
-            onOpenPhotoAlbum={() => setAlbumOpen(true)}
+            onOpenPhotoAlbum={onOpenPhotoAlbum}
+            onOpenNews={onOpenNews}
           />
 
           {homeViewMode === 'calendar' ? (
@@ -407,6 +421,7 @@ export function HomeScreen({
                   sessions={selectedDaySessions}
                   effectiveDay={selectedEffectiveDay}
                   dayHighlights={selectedDayHighlights}
+                  photoCountsBySession={photoCountBySessionId}
                   hasHalls={allHalls.length > 0}
                   loading={monthSessionsLoading}
                   onPrevDay={() => shiftSelectedDay(-1)}
@@ -426,6 +441,7 @@ export function HomeScreen({
                 isCurrentMonth={isCurrentMonth}
                 summary={summary}
                 effectiveDays={effectiveDays}
+                photoCountsBySession={photoCountBySessionId}
                 loading={monthSessionsLoading}
                 onSelectSession={handleSelectSession}
                 onAddPastSession={(targetDateKey) => {
@@ -470,6 +486,7 @@ export function HomeScreen({
               sessions={selectedDaySessions}
               effectiveDay={selectedEffectiveDay}
               dayHighlights={selectedDayHighlights}
+              photoCountsBySession={photoCountBySessionId}
               hasHalls={allHalls.length > 0}
               loading={monthSessionsLoading}
               onPrevDay={() => shiftSelectedDay(-1)}
@@ -495,14 +512,6 @@ export function HomeScreen({
         basis="settled"
         onSelectMonth={handleSelectPickerMonth}
       />
-
-      {albumOpen && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
-          <Suspense fallback={null}>
-            <PhotoAlbumSubPage onBack={() => setAlbumOpen(false)} onNotify={onNotify} />
-          </Suspense>
-        </div>
-      )}
 
       {selectedSession && (
         <Suspense fallback={null}>

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronLeft, ChevronRight, Images } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Images, Newspaper } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import type { HomeViewMode } from '../../db/uiPrefs';
 import { formatYen, type MonthSummary } from '../session/calculations';
@@ -9,12 +9,25 @@ interface MonthSummaryStripProps {
   isCurrentMonth: boolean;
   summary: MonthSummary;
   viewMode: HomeViewMode;
+  photoCount?: number;
+  hasUnreadNews?: boolean;
+  latestNewsDate?: string | null;
   onChangeViewMode: (mode: HomeViewMode) => void;
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onJumpToday: () => void;
   onOpenMonthPicker: () => void;
   onOpenPhotoAlbum: () => void;
+  onOpenNews?: () => void;
+}
+
+function formatNewsShortDate(raw: string | null | undefined): string {
+  if (!raw) return '新台・解析';
+  const match = raw.match(/(\d{1,2})[-./](\d{1,2})$/);
+  if (match) {
+    return `${Number(match[1])}/${Number(match[2])}号`;
+  }
+  return raw;
 }
 
 export function MonthSummaryStrip({
@@ -23,12 +36,16 @@ export function MonthSummaryStrip({
   isCurrentMonth,
   summary,
   viewMode,
+  photoCount = 0,
+  hasUnreadNews = false,
+  latestNewsDate = null,
   onChangeViewMode,
   onPrevMonth,
   onNextMonth,
   onJumpToday,
   onOpenMonthPicker,
   onOpenPhotoAlbum,
+  onOpenNews,
 }: MonthSummaryStripProps) {
   const summaryHeading = isCurrentMonth
     ? '今月の合計収支'
@@ -80,19 +97,6 @@ export function MonthSummaryStrip({
                   今月
                 </button>
               )}
-              <button
-                type="button"
-                onClick={onOpenPhotoAlbum}
-                aria-label="思い出ギャラリーを開く"
-                title="思い出ギャラリーを開く"
-                className="hit-44 inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-panel px-2.5 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised"
-              >
-                <Images className="h-3.5 w-3.5 shrink-0" />
-                <span>
-                  思い出
-                  <span className={isCurrentMonth ? '' : 'hidden sm:inline'}>ギャラリー</span>
-                </span>
-              </button>
             </div>
           </div>
 
@@ -139,16 +143,6 @@ export function MonthSummaryStrip({
                 ボード
               </button>
             </div>
-            <button
-              type="button"
-              onClick={onOpenPhotoAlbum}
-              aria-label="思い出ギャラリーを開く"
-              title="思い出ギャラリーを開く"
-              className="hit-44 hidden h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:inline-flex"
-            >
-              <Images className="h-3.5 w-3.5 shrink-0" />
-              <span>思い出ギャラリー</span>
-            </button>
           </div>
         </div>
 
@@ -194,6 +188,61 @@ export function MonthSummaryStrip({
               </div>
             </div>
           </div>
+        </div>
+
+        {/* モバイル用クイック導線：思い出ギャラリー & ニュース */}
+        <div
+          className={`mx-auto mt-2.5 grid max-w-[1360px] gap-2.5 px-3 lg:hidden ${
+            onOpenNews ? 'grid-cols-2' : 'grid-cols-1'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={onOpenPhotoAlbum}
+            aria-label="思い出ギャラリーを開く"
+            className="flex items-center gap-2.5 rounded-[16px] bg-panel px-3 py-2.5 text-left shadow-[var(--ios-card-shadow)] active:bg-panel-raised"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-brass/14 text-brass">
+              <Images className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-semibold leading-tight text-chalk">
+                思い出ギャラリー
+              </span>
+              <span className="mt-0.5 block truncate font-num text-[10.5px] text-pewter">
+                {photoCount > 0 ? `全 ${photoCount}枚` : '写真を残す'}
+              </span>
+            </span>
+          </button>
+
+          {onOpenNews && (
+            <button
+              type="button"
+              onClick={onOpenNews}
+              aria-label="パチスロニュースを開く"
+              className="flex items-center gap-2.5 rounded-[16px] bg-panel px-3 py-2.5 text-left shadow-[var(--ios-card-shadow)] active:bg-panel-raised"
+            >
+              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-jade/12 text-jade">
+                <Newspaper className="h-4 w-4" aria-hidden="true" />
+                {hasUnreadNews && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-crimson ring-2 ring-panel"
+                  />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[12.5px] font-semibold leading-tight text-chalk">
+                  ニュース
+                </span>
+                <span className="mt-0.5 block truncate font-num text-[10.5px] text-pewter">
+                  {hasUnreadNews
+                    ? `未読 · ${formatNewsShortDate(latestNewsDate)}`
+                    : formatNewsShortDate(latestNewsDate)}
+                </span>
+              </span>
+            </button>
+          )}
         </div>
       </section>
   );

@@ -6,6 +6,7 @@ import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { SessionPhotoBadge } from '../../components/SessionPhotoBadge';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   formatTimeHM,
@@ -20,6 +21,7 @@ interface HomeDashboardViewProps {
   isCurrentMonth: boolean;
   summary: MonthSummary;
   effectiveDays: EffectiveDayResult[];
+  photoCountsBySession?: Map<string, number>;
   loading?: boolean;
   onSelectSession: (session: SessionRecord) => void;
   onAddPastSession: (dateKey?: string) => void;
@@ -56,6 +58,7 @@ export function HomeDashboardView({
   isCurrentMonth,
   summary,
   effectiveDays,
+  photoCountsBySession,
   loading = false,
   onSelectSession,
   onAddPastSession,
@@ -102,6 +105,7 @@ export function HomeDashboardView({
     const isFavoriteMachine =
       (s.machineId ? favoriteLookup.ids.has(s.machineId) : false) ||
       favoriteLookup.names.has(normalizeCompareKey(s.machineName));
+    const photoCount = photoCountsBySession?.get(s.id) ?? 0;
 
     return (
       <button
@@ -116,7 +120,7 @@ export function HomeDashboardView({
         />
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className={`shrink-0 whitespace-nowrap font-num text-[11px] font-semibold ${weekdayClass(weekdayIndex)}`}>
               {grouped ? formatTimeHM(s.startedAt) : `${label} ${formatTimeHM(s.startedAt)}`}
             </span>
@@ -124,6 +128,7 @@ export function HomeDashboardView({
               confirmedSetting={s.confirmedSetting}
               estimatedSetting={s.estimatedSetting}
             />
+            <SessionPhotoBadge count={photoCount} />
           </div>
 
           <div className="mt-0.5 flex items-center gap-1.5">

@@ -30,7 +30,7 @@ export const CHANGELOG: ChangelogEntry[] = [
   {
     version: 'v4.2.0',
     date: '2026.12.22',
-    title: '実戦写真のGitHubクラウド同期対応・アプリ読み込み高速化',
+    title: '実戦写真のGitHub同期・思い出ギャラリー/ニュース導線改善・高速化',
     items: [
       {
         category: 'new',
@@ -41,6 +41,11 @@ export const CHANGELOG: ChangelogEntry[] = [
         category: 'new',
         heading: '写真同期のON/OFF・一括取得・端末キャッシュ解放を追加',
         text: '設定の「GitHub クラウド同期」で写真同期の切り替えや未取得写真の一括ダウンロードができます。「ストレージ・実戦写真」からはGitHub上の写真を残したまま端末容量だけを空けられます。',
+      },
+      {
+        category: 'improve',
+        heading: '思い出ギャラリー・ニュースの導線統一と実戦カードへの写真バッジ追加',
+        text: 'スマホではホーム画面に「思い出ギャラリー」と「ニュース」の2列カード、PCでは左サイドバーに常設して迷わず開けるようにしました。カレンダー下の実戦リストやボードの各カードにも写真枚数のカメラバッジを表示します。',
       },
       {
         category: 'improve',

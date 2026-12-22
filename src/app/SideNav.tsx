@@ -1,4 +1,4 @@
-import { BarChart3, Bookmark, CalendarDays, Play, Settings } from 'lucide-react';
+import { BarChart3, Bookmark, CalendarDays, Images, Newspaper, Play, Settings } from 'lucide-react';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
 import type { NavRoute } from './BottomNav';
@@ -7,8 +7,13 @@ interface SideNavProps {
   route: NavRoute;
   activeSession: SessionRecord | null;
   settingsHasError?: boolean;
+  photoCount?: number;
+  hasUnreadNews?: boolean;
+  latestNewsDate?: string | null;
   onNavigate: (route: NavRoute) => void;
   onStartOrResume: () => void;
+  onOpenPhotoAlbum?: () => void;
+  onOpenNews?: () => void;
 }
 
 const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: typeof CalendarDays }[] = [
@@ -18,12 +23,26 @@ const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: type
   { key: 'settings', label: '設定', description: '同期・バックアップ・外観', icon: Settings },
 ];
 
+function formatNewsShortDate(raw: string | null | undefined): string {
+  if (!raw) return '新台・解析';
+  const match = raw.match(/(\d{1,2})[-./](\d{1,2})$/);
+  if (match) {
+    return `${Number(match[1])}/${Number(match[2])}号`;
+  }
+  return raw;
+}
+
 export function SideNav({
   route,
   activeSession,
   settingsHasError = false,
+  photoCount = 0,
+  hasUnreadNews = false,
+  latestNewsDate = null,
   onNavigate,
   onStartOrResume,
+  onOpenPhotoAlbum,
+  onOpenNews,
 }: SideNavProps) {
   return (
     <aside
@@ -115,6 +134,62 @@ export function SideNav({
             </button>
           );
         })}
+
+        {(onOpenPhotoAlbum || onOpenNews) && (
+          <div className="mt-3 space-y-1 border-t border-hairline pt-3">
+            {onOpenPhotoAlbum && (
+              <button
+                type="button"
+                onClick={onOpenPhotoAlbum}
+                className="flex w-full items-center gap-3 rounded-[9px] px-3 py-2 text-left text-pewter transition-colors hover:bg-panel-raised hover:text-chalk"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-brass/14 text-brass">
+                  <Images className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12.5px] font-medium leading-tight text-chalk/90">
+                    思い出ギャラリー
+                  </div>
+                  <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
+                    {photoCount > 0 ? `全 ${photoCount}枚` : '写真を残す'}
+                  </div>
+                </div>
+                {photoCount > 0 && (
+                  <span className="shrink-0 rounded-full bg-brass/14 px-1.5 py-0.5 font-num text-[10px] font-bold text-brass">
+                    {photoCount}
+                  </span>
+                )}
+              </button>
+            )}
+            {onOpenNews && (
+              <button
+                type="button"
+                onClick={onOpenNews}
+                className="flex w-full items-center gap-3 rounded-[9px] px-3 py-2 text-left text-pewter transition-colors hover:bg-panel-raised hover:text-chalk"
+              >
+                <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-jade/12 text-jade">
+                  <Newspaper className="h-4 w-4" />
+                  {hasUnreadNews && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-crimson ring-2 ring-panel"
+                    />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12.5px] font-medium leading-tight text-chalk/90">
+                    ニュース
+                  </div>
+                  <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
+                    {hasUnreadNews
+                      ? `未読 · ${formatNewsShortDate(latestNewsDate)}`
+                      : formatNewsShortDate(latestNewsDate)}
+                  </div>
+                </div>
+              </button>
+            )}
+          </div>
+        )}
       </nav>
 
       {/* フッター */}
