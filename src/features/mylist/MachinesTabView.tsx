@@ -68,26 +68,31 @@ export function MachinesTabView({
         <button
           type="button"
           onClick={onOpenCatalog}
-          className="flex w-full items-center justify-between gap-3 rounded-[8px] border border-brass/40 bg-brass/10 px-3.5 py-2.5 text-left active:bg-brass/20"
+          className="flex w-full items-center justify-between gap-3 rounded-[11px] border border-brass/45 bg-brass/12 px-3.5 py-3 text-left transition-colors hover:bg-brass/16 active:bg-brass/22"
         >
-          <div className="flex min-w-0 items-center gap-2.5">
-            <BookOpen className="h-4 w-4 shrink-0 text-brass" />
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-brass/35 bg-brass/18 text-brass">
+              <BookOpen className="h-5 w-5" />
+            </span>
             <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-chalk">
-                機種一覧から探す
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[14.5px] font-bold tracking-tight text-chalk">
+                  機種一覧から探す
+                </span>
                 {catalogEntries && catalogEntries.length > 0 && (
-                  <span className="ml-1.5 font-num text-[11.5px] font-medium text-brass">
+                  <span className="rounded-full border border-brass/35 bg-obsidian/80 px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
                     {catalogEntries.length}機種
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 truncate text-[11px] text-pewter">
-                コイン単価・初当たり確率で絞り込み、★お気に入り登録や詳細確認ができます
+              <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
+                新台・スペック検索や★お気に入り登録
               </p>
             </div>
           </div>
-          <span className="shrink-0 rounded-[6px] bg-brass px-2.5 py-1 text-[11.5px] font-semibold text-on-brass">
-            開く
+          <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-bold text-on-brass">
+            <span>開く</span>
+            <ChevronRight className="h-4 w-4 shrink-0" />
           </span>
         </button>
 

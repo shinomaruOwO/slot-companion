@@ -92,8 +92,8 @@ export function AnalyticsHeader({
   return (
     <header className="bg-obsidian">
       <div className="lg:mx-auto lg:max-w-[1360px] lg:px-6">
-        {/* 1行目：期間ナビ ＋ (PC時は期間切替・集計基準・稼働対象を常時表示) ＋ 検索 */}
-        <div className="flex items-center justify-between gap-1.5 px-2.5 py-2 lg:flex-wrap lg:gap-3 lg:px-0 lg:py-2.5">
+        {/* 1行目：期間ナビ ＋ (PC時は期間切替・検索・シェア) */}
+        <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-1.5 lg:px-0 lg:py-2.5">
           <div className="flex shrink-0 items-center gap-2 lg:gap-3">
             {scope === 'month' ? (
               <div className="flex shrink-0 items-center">
@@ -101,23 +101,23 @@ export function AnalyticsHeader({
                   type="button"
                   onClick={() => onShiftMonth(-1)}
                   aria-label="前月"
-                  className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
+                  className="hit-44 flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
                 >
                   <ChevronLeft className="h-5 w-5 shrink-0" />
                 </button>
                 <button
                   type="button"
                   onClick={onOpenSingleMonthPicker}
-                  className="hit-44 inline-flex h-8 shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[7px] px-1.5 font-num text-[16px] font-semibold tracking-tight text-chalk transition-colors hover:bg-panel-raised active:bg-panel-raised lg:text-[17px]"
+                  className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 font-num text-[18px] font-bold tracking-tight text-chalk transition-colors hover:bg-panel-raised active:bg-panel-raised"
                 >
                   <span className="whitespace-nowrap">{formatMonthLabelJa(selectedMonthKey)}</span>
-                  <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-brass" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onShiftMonth(1)}
                   aria-label="翌月"
-                  className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
+                  className="hit-44 flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk"
                 >
                   <ChevronRight className="h-5 w-5 shrink-0" />
                 </button>
@@ -129,11 +129,11 @@ export function AnalyticsHeader({
                   disabled={selectedYear <= minYear}
                   onClick={() => onShiftYear(-1)}
                   aria-label="前年"
-                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
+                  className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
-                <h1 className="min-w-[74px] text-center font-num text-[18px] font-semibold tracking-tight text-chalk">
+                <h1 className="min-w-[78px] text-center font-num text-[18px] font-bold tracking-tight text-chalk">
                   {selectedYear}年
                 </h1>
                 <button
@@ -141,13 +141,13 @@ export function AnalyticsHeader({
                   disabled={selectedYear >= maxYear}
                   onClick={() => onShiftYear(1)}
                   aria-label="翌年"
-                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
+                  className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter transition-colors hover:bg-panel-raised hover:text-chalk active:bg-panel-raised active:text-chalk disabled:opacity-35"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
               </div>
             ) : (
-              <h1 className="truncate px-1.5 text-[16px] font-semibold tracking-tight text-chalk lg:text-[17px]">
+              <h1 className="truncate px-1.5 text-[18px] font-bold tracking-tight text-chalk">
                 {scopeTitle}データ
               </h1>
             )}
@@ -156,20 +156,20 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={onJumpCurrentMonth}
-                className="hidden h-7 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-brass transition-colors hover:bg-panel-raised lg:inline-flex lg:items-center"
+                className="hidden h-8 rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs transition-colors hover:bg-panel-raised lg:inline-flex lg:items-center"
               >
                 今月
               </button>
             )}
 
-            {/* PC時：4期間セグメントをツールバー内に常時配置 */}
-            <div className="hidden items-center rounded-[7px] border border-hairline bg-obsidian p-0.5 lg:inline-flex">
+            {/* PC時：4期間セグメント */}
+            <div className="hidden items-center rounded-[8px] border border-hairline bg-obsidian p-0.5 lg:inline-flex">
               {SCOPE_OPTIONS.map((opt) => (
                 <button
                   key={opt.value}
                   type="button"
                   onClick={() => onChangeScope(opt.value)}
-                  className={`h-7 rounded-[5px] px-2.5 text-[12px] font-semibold transition-colors ${
+                  className={`h-7 rounded-[6px] px-2.5 text-[12px] font-semibold transition-colors ${
                     scope === opt.value
                       ? 'bg-panel text-brass shadow-xs'
                       : 'text-pewter hover:text-chalk'
@@ -186,111 +186,158 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={onJumpCurrentMonth}
-                className="hit-44 h-8 rounded-[6px] border border-control-border bg-obsidian px-2 text-[11px] font-semibold text-brass active:bg-panel-raised lg:hidden"
+                className="hit-44 h-8 rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:hidden"
               >
                 今月
               </button>
             )}
 
-            {/* モバイル時：折りたたみフィルタボタン */}
+            {/* PC時のみ右上に明確なラベル付きアクション */}
             <button
               type="button"
-              onClick={() => setFilterOpen((v) => !v)}
-              aria-expanded={filterOpen}
-              className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition-colors lg:hidden ${
-                filterOpen || hasCustomFilter
-                  ? 'bg-brass/15 text-brass'
-                  : 'bg-panel text-chalk shadow-xs active:bg-panel-raised'
-              }`}
+              onClick={onOpenSearch}
+              aria-label="実戦を検索"
+              className="hidden h-8 items-center gap-1.5 rounded-full bg-panel px-3 text-[12px] font-semibold text-chalk shadow-xs transition-colors hover:bg-panel-raised lg:inline-flex"
             >
-              <SlidersHorizontal className="h-3 w-3 shrink-0" />
-              <span>
-                {basisShort} · {styleShort}
-              </span>
-              {filterOpen ? (
-                <ChevronUp className="h-3 w-3 shrink-0" />
-              ) : (
-                <ChevronDown className="h-3 w-3 shrink-0" />
-              )}
+              <Search className="h-3.5 w-3.5 text-brass" />
+              <span>検索</span>
             </button>
-
-            {/* PC時：集計基準＋対象稼働を常時表示 */}
-            <div className="hidden items-center gap-2 lg:flex">
-              <fieldset
-                aria-label="集計基準"
-                className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5"
-              >
-                <button
-                  type="button"
-                  onClick={() => onChangeProfitBasis('settled')}
-                  className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
-                    profitBasis === 'settled'
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter hover:text-chalk'
-                  }`}
-                >
-                  精算後
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeProfitBasis('personal')}
-                  className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
-                    profitBasis === 'personal'
-                      ? 'bg-brass text-on-brass'
-                      : 'text-pewter hover:text-chalk'
-                  }`}
-                >
-                  個人実収支
-                </button>
-              </fieldset>
-
-              <fieldset
-                aria-label="対象稼働"
-                className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5"
-              >
-                {(
-                  [
-                    ['all', 'すべて'],
-                    ['solo', 'ピン日'],
-                    ['group', 'ノリ日'],
-                  ] as const
-                ).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => onChangeStyleFilter(val)}
-                    className={`h-7 rounded-[5px] px-2 text-[11.5px] font-semibold transition-colors ${
-                      styleFilter === val
-                        ? 'bg-panel text-brass shadow-xs'
-                        : 'text-pewter hover:text-chalk'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </fieldset>
-            </div>
 
             <button
               type="button"
               onClick={onOpenShare}
               aria-label="収支を画像でシェア・保存"
-              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-panel text-brass shadow-xs transition-colors active:bg-panel-raised lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-semibold"
+              className="hidden h-8 items-center gap-1.5 rounded-full bg-brass/15 px-3 text-[12px] font-semibold text-brass transition-colors hover:bg-brass/25 lg:inline-flex"
             >
               <Share2 className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">シェア</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              aria-label="実戦を検索"
-              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-panel text-pewter shadow-xs transition-colors active:bg-panel-raised active:text-chalk lg:w-auto lg:gap-1.5 lg:rounded-[7px] lg:px-2.5 lg:text-[12px] lg:font-medium"
-            >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">検索</span>
+              <span>シェア</span>
             </button>
           </div>
+        </div>
+
+        {/* PC時 2行目：集計基準・対象稼働を専用バーに整理 */}
+        <div className="hidden items-center gap-4 border-t border-hairline/70 py-2 lg:flex">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-medium text-pewter">集計基準</span>
+            <fieldset
+              aria-label="集計基準"
+              className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeProfitBasis('settled')}
+                className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  profitBasis === 'settled'
+                    ? 'bg-brass text-on-brass'
+                    : 'text-pewter hover:text-chalk'
+                }`}
+              >
+                精算後
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeProfitBasis('personal')}
+                className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  profitBasis === 'personal'
+                    ? 'bg-brass text-on-brass'
+                    : 'text-pewter hover:text-chalk'
+                }`}
+              >
+                個人実収支
+              </button>
+            </fieldset>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-medium text-pewter">対象稼働</span>
+            <fieldset
+              aria-label="対象稼働"
+              className="inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5"
+            >
+              {(
+                [
+                  ['all', 'すべて'],
+                  ['solo', 'ピン日'],
+                  ['group', 'ノリ日'],
+                ] as const
+              ).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => onChangeStyleFilter(val)}
+                  className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
+                    styleFilter === val
+                      ? 'bg-panel text-brass shadow-xs'
+                      : 'text-pewter hover:text-chalk'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </fieldset>
+          </div>
+        </div>
+
+        {/* モバイル時：4期間切替（iOS標準セグメント） */}
+        <div className="px-3 pb-2 lg:hidden">
+          <div role="tablist" aria-label="集計期間" className="ui-segment-track grid grid-cols-4">
+            {SCOPE_OPTIONS.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                role="tab"
+                aria-selected={scope === opt.value}
+                onClick={() => onChangeScope(opt.value)}
+                className={`h-8 text-[12px] font-semibold ${
+                  scope === opt.value ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* モバイル時：わかりやすいラベル付き 3 アクション（絞込・検索・シェア） */}
+        <div className="grid grid-cols-3 gap-2 px-3 pb-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setFilterOpen((v) => !v)}
+            aria-expanded={filterOpen}
+            className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[12px] font-semibold transition-colors ${
+              filterOpen || hasCustomFilter
+                ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
+                : 'bg-panel text-chalk shadow-xs active:bg-panel-raised'
+            }`}
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+            <span className="truncate">{hasCustomFilter ? `${basisShort}/${styleShort}` : '絞込'}</span>
+            {filterOpen ? (
+              <ChevronUp className="h-3 w-3 shrink-0" />
+            ) : (
+              <ChevronDown className="h-3 w-3 shrink-0" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="実戦を検索"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[12px] font-semibold text-chalk shadow-xs transition-colors active:bg-panel-raised"
+          >
+            <Search className="h-3.5 w-3.5 shrink-0 text-brass" />
+            <span>検索</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenShare}
+            aria-label="収支を画像でシェア・保存"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[12px] font-semibold text-chalk shadow-xs transition-colors active:bg-panel-raised"
+          >
+            <Share2 className="h-3.5 w-3.5 shrink-0 text-brass" />
+            <span>シェア</span>
+          </button>
         </div>
 
         {/* モバイル時のみ：折りたたみフィルタ（集計基準・対象稼働） */}
@@ -351,26 +398,6 @@ export function AnalyticsHeader({
             </div>
           </div>
         )}
-
-        {/* モバイル時のみ：4期間切替（iOS標準セグメント） */}
-        <div className="px-3 pb-2 lg:hidden">
-          <div role="tablist" aria-label="集計期間" className="ui-segment-track grid grid-cols-4">
-            {SCOPE_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                role="tab"
-                aria-selected={scope === opt.value}
-                onClick={() => onChangeScope(opt.value)}
-                className={`h-8 text-[12px] font-semibold ${
-                  scope === opt.value ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
         {/* 期間指定コントロールバー（rangeモード時のみ展開） */}
         {scope === 'range' && (

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowUpDown, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
+import type { HallCatalogEntry } from '../../data/hallCatalog';
+import { applyCatalogSyncToMachines, createHallPreset, reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
@@ -35,10 +36,23 @@ const MYLIST_SUB_PAGES = ['catalog', 'machine-edit'] as const;
 interface MyListScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  openCatalogMachineRequest?: { catalogId: string; nonce: number } | null;
 }
 
-export function MyListScreen({ isActive = true, onNotify }: MyListScreenProps) {
+export function MyListScreen({
+  isActive = true,
+  onNotify,
+  openCatalogMachineRequest,
+}: MyListScreenProps) {
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('mylist', MYLIST_SUB_PAGES);
+  const lastHandledCatalogReqRef = useRef<number>(0);
+
+  useEffect(() => {
+    if (!openCatalogMachineRequest) return;
+    if (openCatalogMachineRequest.nonce === lastHandledCatalogReqRef.current) return;
+    lastHandledCatalogReqRef.current = openCatalogMachineRequest.nonce;
+    openSubPage('catalog');
+  }, [openCatalogMachineRequest, openSubPage]);
 
   const rawHalls = useActiveLiveQuery(() => db.halls.toArray(), [], isActive) ?? [];
   const rawMachines = useActiveLiveQuery(() => db.machines.toArray(), [], isActive) ?? [];
@@ -244,6 +258,19 @@ export function MyListScreen({ isActive = true, onNotify }: MyListScreenProps) {
     setHallSheetOpen(true);
   };
 
+  const handleAddHallFromCatalog = async (entry: HallCatalogEntry) => {
+    const saved = await createHallPreset({
+      name: entry.name,
+      exchangeRateType: entry.exchangeRateType,
+      loanMedals: entry.loanMedals,
+      exchangeMedals: entry.exchangeMedals,
+      replayMemo: entry.replayMemo,
+      specialDayRules: entry.specialDayRules,
+      tendencyMemo: entry.tendencyMemo,
+    });
+    onNotify(`「${saved.name}」をマイリストに追加しました`);
+  };
+
   const openCreateMember = () => {
     setEditingMember(null);
     setMemberSheetOpen(true);
@@ -379,6 +406,7 @@ export function MyListScreen({ isActive = true, onNotify }: MyListScreenProps) {
         onBack={closeSubPage}
         onEditFromCatalog={handleEditFromCatalog}
         onCatalogLoaded={setCatalogEntries}
+        openMachineRequest={openCatalogMachineRequest}
         onNotify={onNotify}
       />
     );
@@ -399,9 +427,9 @@ export function MyListScreen({ isActive = true, onNotify }: MyListScreenProps) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 bg-obsidian px-4 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
+      <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-[28px] font-bold tracking-tight text-chalk">マイリスト</h1>
+            <h1 className="text-[18px] font-bold tracking-tight text-chalk">マイリスト</h1>
             <div className="flex items-center gap-1.5">
               {tab !== 'ranking' && !reorderMode && (
                 <button
@@ -503,6 +531,7 @@ export function MyListScreen({ isActive = true, onNotify }: MyListScreenProps) {
               onOpenCreateHall={openCreateHall}
               onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
               onOpenEditHall={openEditHall}
+              onAddFromCatalog={(entry) => void handleAddHallFromCatalog(entry)}
               onMoveHall={(idx, delta) =>
                 void handleMovePreset(
                   'halls',

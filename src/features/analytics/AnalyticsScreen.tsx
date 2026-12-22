@@ -613,57 +613,20 @@ export function AnalyticsScreen({
           }}
         >
         <div className="flex items-center justify-between px-1 pb-2">
-          <h2 className="text-[13px] font-semibold text-chalk">
+          <h2 className="text-[14px] font-bold text-chalk">
             内訳データ
             {(activeBreakdownView === 'machine' ||
               activeBreakdownView === 'hall' ||
               activeBreakdownView === 'ranking') && (
-              <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで詳細）</span>
+              <span className="ml-1.5 text-[11.5px] font-normal text-pewter">（タップで詳細）</span>
             )}
             {activeBreakdownView === 'period' && scope === 'month' && onJumpToDate && (
-              <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで当日へ）</span>
+              <span className="ml-1.5 text-[11.5px] font-normal text-pewter">（タップで当日へ）</span>
             )}
             {activeBreakdownView === 'period' && scope !== 'month' && (
-              <span className="ml-1.5 text-[11px] font-normal text-pewter">（タップで月別へ）</span>
+              <span className="ml-1.5 text-[11.5px] font-normal text-pewter">（タップで月別へ）</span>
             )}
           </h2>
-          {(activeBreakdownView === 'machine' || activeBreakdownView === 'hall') && (
-            <div className="flex gap-1.5">
-              <button
-                type="button"
-                onClick={() => setSortKey('profit_desc')}
-                className={`hit-44 h-7 rounded-[5px] border px-2 text-[11px] font-medium ${
-                  sortKey === 'profit_desc'
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-panel text-pewter'
-                }`}
-              >
-                勝ち額順
-              </button>
-              <button
-                type="button"
-                onClick={() => setSortKey('profit_asc')}
-                className={`hit-44 h-7 rounded-[5px] border px-2 text-[11px] font-medium ${
-                  sortKey === 'profit_asc'
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-panel text-pewter'
-                }`}
-              >
-                負け額順
-              </button>
-              <button
-                type="button"
-                onClick={() => setSortKey('count')}
-                className={`hit-44 h-7 rounded-[5px] border px-2 text-[11px] font-medium ${
-                  sortKey === 'count'
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-panel text-pewter'
-                }`}
-              >
-                稼働順
-              </button>
-            </div>
-          )}
         </div>
 
         {/* 4大タブ（推移 / 機種・店舗 / ランキング・傾向 / ノリ打ち） */}
@@ -680,7 +643,7 @@ export function AnalyticsScreen({
               key={key}
               type="button"
               onClick={() => setBreakdownGroup(key)}
-              className={`h-8 whitespace-nowrap px-1.5 text-[12px] font-semibold ${
+              className={`h-10 whitespace-nowrap px-1.5 text-[12.5px] font-bold sm:text-[13px] ${
                 breakdownGroup === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
               }`}
             >
@@ -693,7 +656,7 @@ export function AnalyticsScreen({
 
         {/* サブ切替バー（グループ内の切替） */}
         {breakdownGroup === 'timeline' && (
-          <div className="flex items-center gap-1.5 border-b border-hairline bg-obsidian/70 px-4 py-2">
+          <div className="grid grid-cols-2 gap-2 border-b border-hairline bg-obsidian/70 p-2.5">
             {(
               [
                 ['period', scope === 'month' ? '日別推移' : '月別推移'],
@@ -704,7 +667,7 @@ export function AnalyticsScreen({
                 key={subKey}
                 type="button"
                 onClick={() => setTimelineSubTab(subKey)}
-                className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                className={`h-10 rounded-[9px] border px-3 text-[13px] font-semibold transition-colors ${
                   timelineSubTab === subKey
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -717,8 +680,8 @@ export function AnalyticsScreen({
         )}
 
         {breakdownGroup === 'entity' && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-obsidian/70 px-4 py-2">
-            <div className="flex items-center gap-1.5">
+          <div className="space-y-2 border-b border-hairline bg-obsidian/70 p-2.5">
+            <div className="grid grid-cols-2 gap-2">
               {(
                 [
                   ['machine', '機種別'],
@@ -729,7 +692,7 @@ export function AnalyticsScreen({
                   key={subKey}
                   type="button"
                   onClick={() => setEntitySubTab(subKey)}
-                  className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                  className={`h-10 rounded-[9px] border px-3 text-[13px] font-semibold transition-colors ${
                     entitySubTab === subKey
                       ? 'border-brass bg-brass/15 text-brass'
                       : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -740,11 +703,35 @@ export function AnalyticsScreen({
               ))}
             </div>
 
+            <div className="grid grid-cols-3 gap-1.5">
+              {(
+                [
+                  ['profit_desc', '勝ち額順'],
+                  ['profit_asc', '負け額順'],
+                  ['count', '稼働順'],
+                ] as const
+              ).map(([k, label]) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setSortKey(k)}
+                  className={`h-9 rounded-[8px] border px-2 text-[12px] font-semibold transition-colors ${
+                    sortKey === k
+                      ? 'border-brass bg-brass/15 text-brass'
+                      : 'border-hairline bg-panel text-pewter active:text-chalk'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
             {entitySubTab === 'machine' && (
               <button
                 type="button"
+                aria-pressed={favoriteMachinesOnly}
                 onClick={() => setFavoriteMachinesOnly((v) => !v)}
-                className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
                   favoriteMachinesOnly
                     ? 'favorite-machine-chip text-brass'
                     : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -755,14 +742,14 @@ export function AnalyticsScreen({
                   size="sm"
                   tone="filter"
                 />
-                <span>お気に入りのみ</span>
+                <span>{favoriteMachinesOnly ? 'お気に入り機種のみ表示中' : 'お気に入り機種のみ表示'}</span>
               </button>
             )}
           </div>
         )}
 
         {breakdownGroup === 'insights' && (
-          <div className="flex items-center gap-1.5 border-b border-hairline bg-obsidian/70 px-4 py-2">
+          <div className="grid grid-cols-2 gap-2 border-b border-hairline bg-obsidian/70 p-2.5">
             {(
               [
                 ['ranking', '収支ランキング'],
@@ -773,7 +760,7 @@ export function AnalyticsScreen({
                 key={subKey}
                 type="button"
                 onClick={() => setInsightsSubTab(subKey)}
-                className={`h-7 rounded-[6px] border px-3 text-[11.5px] font-semibold transition-colors ${
+                className={`h-10 rounded-[9px] border px-3 text-[13px] font-semibold transition-colors ${
                   insightsSubTab === subKey
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-hairline bg-panel text-pewter active:text-chalk'

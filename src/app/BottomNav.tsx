@@ -38,7 +38,7 @@ export function BottomNav({
           }`}
         >
           <CalendarDays className="h-[22px] w-[22px]" />
-          <span className="mt-0.5 truncate">収支</span>
+          <span className="mt-0.5 truncate">カレンダー</span>
         </button>
 
         <button

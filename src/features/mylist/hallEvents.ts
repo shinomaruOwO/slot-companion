@@ -54,6 +54,8 @@ export interface DayHallHighlight {
   hallName: string;
   tags: string[];
   hasScheduledEvent: boolean;
+  scheduledEvents: { id: string; title: string; memo?: string }[];
+  specialDayLabels: string[];
 }
 
 export function collectHallEventsForDate(
@@ -63,11 +65,19 @@ export function collectHallEventsForDate(
   const results: DayHallHighlight[] = [];
   for (const hall of halls) {
     const tags: string[] = [];
+    const scheduledEvents: { id: string; title: string; memo?: string }[] = [];
+    const specialDayLabels: string[] = [];
     let hasScheduledEvent = false;
 
     for (const ev of hall.scheduledEvents ?? []) {
-      if (ev.dateKey === dateKey && ev.title.trim()) {
-        tags.push(ev.title.trim());
+      const title = ev.title.trim();
+      if (ev.dateKey === dateKey && title) {
+        tags.push(title);
+        scheduledEvents.push({
+          id: ev.id,
+          title,
+          ...(ev.memo?.trim() ? { memo: ev.memo.trim() } : {}),
+        });
         hasScheduledEvent = true;
       }
     }
@@ -75,6 +85,9 @@ export function collectHallEventsForDate(
     for (const rule of hall.specialDayRules ?? []) {
       if (matchesSpecialDayRule(dateKey, rule)) {
         const label = formatSpecialDayRuleLabel(rule);
+        if (!specialDayLabels.includes(label)) {
+          specialDayLabels.push(label);
+        }
         if (!tags.includes(label)) {
           tags.push(label);
         }
@@ -87,6 +100,8 @@ export function collectHallEventsForDate(
         hallName: hall.name,
         tags,
         hasScheduledEvent,
+        scheduledEvents,
+        specialDayLabels,
       });
     }
   }

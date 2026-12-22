@@ -141,9 +141,9 @@ export function SettingsScreen({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 bg-obsidian px-4 pt-3 pb-1 lg:px-6 lg:pt-4">
+      <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:px-6 lg:pt-4">
         <div className="mx-auto w-full max-w-[860px]">
-          <h1 className="text-[28px] font-bold tracking-tight text-chalk">設定</h1>
+          <h1 className="text-[18px] font-bold tracking-tight text-chalk">設定</h1>
         </div>
       </header>
 

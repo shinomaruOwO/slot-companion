@@ -132,15 +132,15 @@ export function MonthSummaryStrip({
               <button
                 type="button"
                 role="tab"
-                aria-selected={viewMode === 'board'}
-                onClick={() => onChangeViewMode('board')}
+                aria-selected={viewMode === 'events'}
+                onClick={() => onChangeViewMode('events')}
                 className={`hit-44 h-full whitespace-nowrap rounded-[7px] px-2.5 transition-colors ${
-                  viewMode === 'board'
+                  viewMode === 'events'
                     ? 'bg-panel text-chalk shadow-xs'
                     : 'text-pewter active:text-chalk'
                 }`}
               >
-                ボード
+                イベント日
               </button>
             </div>
           </div>

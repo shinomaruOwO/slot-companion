@@ -137,6 +137,10 @@ export function App() {
   const [newsletters, setNewsletters] = useState<NewsletterIssue[]>([]);
   const [newsletterBannerVisible, setNewsletterBannerVisible] = useState(false);
   const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
+  const [catalogMachineRequest, setCatalogMachineRequest] = useState<{
+    catalogId: string;
+    nonce: number;
+  } | null>(null);
   const [photoAlbumOpen, setPhotoAlbumOpen] = useState(false);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
 
@@ -297,6 +301,15 @@ export function App() {
     setAnnouncementInitialTab('news');
     setCatalogAnnouncementSheetOpen(true);
   };
+
+  const handleOpenCatalogMachine = useCallback(
+    (catalogId: string) => {
+      setCatalogMachineRequest({ catalogId, nonce: Date.now() });
+      setVisitedRoutes((prev) => (prev.halls ? prev : { ...prev, halls: true }));
+      setRoute('halls');
+    },
+    []
+  );
 
   const handleDismissNewsletter = () => {
     if (latestNewsletter) {
@@ -467,6 +480,7 @@ export function App() {
                 latestNewsDate={latestNewsletter?.date ?? null}
                 onOpenPhotoAlbum={() => setPhotoAlbumOpen(true)}
                 onOpenNews={handleOpenNewsletter}
+                onOpenMyList={() => activateRoute('halls')}
                 onNotify={notify}
               />
             </div>
@@ -497,6 +511,7 @@ export function App() {
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <MyListScreen
                     isActive={route === 'halls' && !showActiveFullscreen}
+                    openCatalogMachineRequest={catalogMachineRequest}
                     onNotify={notify}
                   />
                 </Suspense>
@@ -596,6 +611,7 @@ export function App() {
               initialTab={announcementInitialTab}
               onClose={() => setCatalogAnnouncementSheetOpen(false)}
               onOpenMyList={() => activateRoute('halls')}
+              onOpenCatalogMachine={handleOpenCatalogMachine}
             />
           </Suspense>
         )}

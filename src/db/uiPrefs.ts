@@ -11,7 +11,7 @@ export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
-export type HomeViewMode = 'calendar' | 'board';
+export type HomeViewMode = 'calendar' | 'events';
 export type MachineInfoSite = 'chonborista' | 'dmm' | 'google';
 export type MachineInfoOpenMode = 'default' | 'chrome';
 
@@ -119,7 +119,7 @@ export function watchSystemTheme(): () => void {
 export function getHomeViewMode(): HomeViewMode {
   try {
     const raw = window.localStorage.getItem(HOME_VIEW_PREF_KEY);
-    if (raw === 'board' || raw === 'calendar') return raw;
+    if (raw === 'events' || raw === 'board') return 'events';
     return 'calendar';
   } catch {
     return 'calendar';

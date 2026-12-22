@@ -19,7 +19,7 @@ import {
 import { parseMonthKey } from '../analytics/analytics';
 import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
-import { HomeDashboardView } from './HomeDashboardView';
+import { HomeEventsView } from './HomeEventsView';
 import { DaySessionList } from './DaySessionList';
 import {
   collectHallEventsForDate,
@@ -57,6 +57,7 @@ interface HomeScreenProps {
   latestNewsDate?: string | null;
   onOpenPhotoAlbum: () => void;
   onOpenNews?: () => void;
+  onOpenMyList?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -72,6 +73,7 @@ export function HomeScreen({
   latestNewsDate = null,
   onOpenPhotoAlbum,
   onOpenNews,
+  onOpenMyList,
   onNotify,
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
@@ -435,34 +437,31 @@ export function HomeScreen({
               </div>
             </div>
           ) : (
-            <div className="lg:mx-auto lg:max-w-[1360px] lg:px-6 lg:py-4">
-              <HomeDashboardView
-                monthIndex={viewMonthIndex}
-                isCurrentMonth={isCurrentMonth}
-                summary={summary}
-                effectiveDays={effectiveDays}
-                photoCountsBySession={photoCountBySessionId}
-                loading={monthSessionsLoading}
-                onSelectSession={handleSelectSession}
-                onAddPastSession={(targetDateKey) => {
-                  if (targetDateKey) {
-                    handleSelectDateKey(targetDateKey);
-                  } else if (isCurrentMonth) {
-                    handleSelectDateKey(todayDateKey);
-                  } else if (!selectedDateKey.startsWith(monthPrefix)) {
-                    const latestInMonth = [...effectiveDays].sort((a, b) =>
-                      b.dateKey.localeCompare(a.dateKey)
-                    )[0]?.dateKey;
-                    handleSelectDateKey(latestInMonth ?? `${monthPrefix}-01`);
-                  }
-                  setManualSheetOpen(true);
-                }}
-                onOpenGroupSettlement={(targetDateKey) => {
+            <HomeEventsView
+              year={viewYear}
+              monthIndex={viewMonthIndex}
+              todayDateKey={todayDateKey}
+              isCurrentMonth={isCurrentMonth}
+              halls={allHalls}
+              monthHighlights={monthHighlights}
+              dailyTotals={dailyTotals}
+              onSelectHall={(hallId) => setGuideHallId(hallId)}
+              onAddEventForDate={(targetDateKey) => {
+                if (targetDateKey) {
                   handleSelectDateKey(targetDateKey);
-                  setGroupSheetOpen(true);
-                }}
-              />
-            </div>
+                } else if (isCurrentMonth) {
+                  handleSelectDateKey(todayDateKey);
+                } else if (!selectedDateKey.startsWith(monthPrefix)) {
+                  handleSelectDateKey(`${monthPrefix}-01`);
+                }
+                setAddEventOpen(true);
+              }}
+              onJumpToDateCalendar={(targetDateKey) => {
+                handleSelectDateKey(targetDateKey);
+                handleChangeHomeViewMode('calendar');
+              }}
+              onOpenMyList={onOpenMyList}
+            />
           )}
         </div>
       </div>

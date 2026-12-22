@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, Layers, Sparkles, Target } from 'lucide-react';
+import { ChevronDown, Layers, Sparkles, Table2, Target } from 'lucide-react';
 import type { MachineQuickSpec, MachineQuickSpecHintTier } from '../db/types';
 
 interface MachineQuickSpecCardProps {
@@ -53,6 +53,7 @@ export function MachineQuickSpecCard({
   const [openSectionIdx, setOpenSectionIdx] = useState<number | null>(null);
   const [openHintIdx, setOpenHintIdx] = useState<number | null>(null);
   const [aimPointsOpen, setAimPointsOpen] = useState(false);
+  const [settingTableOpen, setSettingTableOpen] = useState(false);
 
   const hasRichDetails =
     tags.length > 0 ||
@@ -199,73 +200,92 @@ export function MachineQuickSpecCard({
           </div>
         )}
 
-        {/* 設定別スペック表 */}
+        {/* 設定別スペック表（折りたたみ） */}
         {hasSettingTable && (
-          <div className="px-3.5 py-2.5">
-            <div className="mb-1.5 text-[11px] font-medium text-pewter">
-              設定別スペック表（設定1〜6）
-            </div>
-            <div className="overflow-hidden rounded-[7px] border border-hairline bg-obsidian">
-              <table className="w-full border-collapse text-center font-num text-[12px]">
-                <thead>
-                  <tr className="border-b border-hairline bg-panel/70 text-[10.5px] font-semibold text-pewter">
-                    <th className="px-2 py-1.5">設定</th>
-                    {showFirstHitCol && (
-                      <th className="px-2 py-1.5">
-                        {quickSpec.settingTableLabels?.firstHit ?? '初当り'}
-                      </th>
-                    )}
-                    {showSubProbCol && (
-                      <th className="px-2 py-1.5">
-                        {quickSpec.settingTableLabels?.subProb ?? 'AT・REG'}
-                      </th>
-                    )}
-                    {showPayoutCol && (
-                      <th className="px-2 py-1.5">
-                        {quickSpec.settingTableLabels?.payout ?? '機械割'}
-                      </th>
-                    )}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-hairline/70">
-                  {settingTable.map((row) => {
-                    const isHigh = row.setting >= 5;
-                    return (
-                      <tr
-                        key={row.setting}
-                        className={isHigh ? 'bg-brass/6 text-chalk' : 'text-chalk/90'}
-                      >
-                        <td
-                          className={`px-2 py-1.5 font-bold ${
-                            row.setting === 6
-                              ? 'text-brass'
-                              : row.setting === 5
-                                ? 'text-jade'
-                                : 'text-pewter'
-                          }`}
-                        >
-                          {row.setting}
-                        </td>
+          <div className="px-3.5 py-3">
+            <div className="overflow-hidden rounded-[8px] border border-hairline bg-obsidian/70">
+              <button
+                type="button"
+                aria-expanded={settingTableOpen}
+                onClick={() => setSettingTableOpen((prev) => !prev)}
+                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors active:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-1.5">
+                  <Table2 className="h-3.5 w-3.5 shrink-0 text-brass" />
+                  <span className="text-[12.5px] font-semibold text-chalk">
+                    設定別スペック表（設定1〜6）
+                  </span>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-pewter transition-transform ${
+                    settingTableOpen ? 'rotate-180 text-brass' : ''
+                  }`}
+                />
+              </button>
+              {settingTableOpen && (
+                <div className="overflow-x-auto border-t border-hairline bg-obsidian">
+                  <table className="w-full border-collapse text-center font-num text-[12px]">
+                    <thead>
+                      <tr className="border-b border-hairline bg-panel/70 text-[10.5px] font-semibold text-pewter">
+                        <th className="px-2 py-1.5">設定</th>
                         {showFirstHitCol && (
-                          <td className="px-2 py-1.5">{row.firstHit ?? '—'}</td>
+                          <th className="px-2 py-1.5">
+                            {quickSpec.settingTableLabels?.firstHit ?? '初当り'}
+                          </th>
                         )}
                         {showSubProbCol && (
-                          <td className="px-2 py-1.5">{row.subProb ?? '—'}</td>
+                          <th className="px-2 py-1.5">
+                            {quickSpec.settingTableLabels?.subProb ?? 'AT・REG'}
+                          </th>
                         )}
                         {showPayoutCol && (
-                          <td
-                            className={`px-2 py-1.5 font-semibold ${
-                              isHigh ? 'text-brass' : ''
-                            }`}
-                          >
-                            {row.payout ?? '—'}
-                          </td>
+                          <th className="px-2 py-1.5">
+                            {quickSpec.settingTableLabels?.payout ?? '機械割'}
+                          </th>
                         )}
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                    </thead>
+                    <tbody className="divide-y divide-hairline/70">
+                      {settingTable.map((row) => {
+                        const isHigh = row.setting >= 5;
+                        return (
+                          <tr
+                            key={row.setting}
+                            className={isHigh ? 'bg-brass/6 text-chalk' : 'text-chalk/90'}
+                          >
+                            <td
+                              className={`px-2 py-1.5 font-bold ${
+                                row.setting === 6
+                                  ? 'text-brass'
+                                  : row.setting === 5
+                                    ? 'text-jade'
+                                    : 'text-pewter'
+                              }`}
+                            >
+                              {row.setting}
+                            </td>
+                            {showFirstHitCol && (
+                              <td className="px-2 py-1.5">{row.firstHit ?? '—'}</td>
+                            )}
+                            {showSubProbCol && (
+                              <td className="px-2 py-1.5">{row.subProb ?? '—'}</td>
+                            )}
+                            {showPayoutCol && (
+                              <td
+                                className={`px-2 py-1.5 font-semibold ${
+                                  isHigh ? 'text-brass' : ''
+                                }`}
+                              >
+                                {row.payout ?? '—'}
+                              </td>
+                            )}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           </div>
         )}

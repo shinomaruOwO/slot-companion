@@ -52,11 +52,15 @@ describe('hallEvents', () => {
     const dec05 = collectHallEventsForDate('2026-12-05', halls);
     assert.equal(dec05.length, 1);
     assert.deepEqual(dec05[0]?.tags, ['5の付く日']);
+    assert.deepEqual(dec05[0]?.specialDayLabels, ['5の付く日']);
+    assert.deepEqual(dec05[0]?.scheduledEvents, []);
     assert.equal(dec05[0]?.hasScheduledEvent, false);
 
     const dec20 = collectHallEventsForDate('2026-12-20', halls);
     assert.equal(dec20.length, 1);
     assert.deepEqual(dec20[0]?.tags, ['DMM取材']);
+    assert.deepEqual(dec20[0]?.specialDayLabels, []);
+    assert.deepEqual(dec20[0]?.scheduledEvents, [{ id: 'e1', title: 'DMM取材' }]);
     assert.equal(dec20[0]?.hasScheduledEvent, true);
 
     const monthMap = collectHallEventsForMonth(2026, 11, halls); // 12月 (monthIndex=11)
