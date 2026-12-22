@@ -1,7 +1,6 @@
 import { BarChart3, Bookmark, CalendarDays, Play, Settings } from 'lucide-react';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
-import { useDesignPref } from '../hooks/useDesignPref';
 
 export type NavRoute = 'home' | 'analytics' | 'halls' | 'settings';
 
@@ -20,27 +19,16 @@ export function BottomNav({
   onNavigate,
   onStartOrResume,
 }: BottomNavProps) {
-  const isRefined = useDesignPref() === 'refined';
   const activeTabClass = 'font-semibold text-brass';
   const inactiveTabClass = 'text-pewter active:text-chalk';
-  const tabItemRadiusClass = isRefined ? 'rounded-[20px]' : 'rounded-[8px]';
+  const tabItemRadiusClass = 'rounded-[20px]';
 
   return (
     <nav
       aria-label="メインナビゲーション"
-      className={
-        isRefined
-          ? 'pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] lg:hidden'
-          : 'nav-surface safe-bottom fixed inset-x-0 bottom-0 z-40 flex justify-center border-t border-hairline bg-panel/95 backdrop-blur-sm lg:hidden'
-      }
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] lg:hidden"
     >
-      <div
-        className={
-          isRefined
-            ? 'pointer-events-auto ios-glass flex w-full max-w-[440px] items-center gap-1 rounded-[28px] border px-2 py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.28)]'
-            : 'flex w-full max-w-[480px] items-center gap-1 px-1.5 py-1 md:max-w-[640px]'
-        }
-      >
+      <div className="pointer-events-auto ios-glass flex w-full max-w-[440px] items-center gap-1 rounded-[28px] border px-2 py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
         <button
           type="button"
           onClick={() => onNavigate('home')}
@@ -69,9 +57,7 @@ export function BottomNav({
           <button
             type="button"
             onClick={onStartOrResume}
-            className={`flex h-10 items-center justify-center gap-1 ${
-              isRefined ? 'rounded-full shadow-sm' : 'rounded-[10px]'
-            } bg-brass px-2.5 text-on-brass transition-colors active:bg-brass-pressed ${
+            className={`flex h-10 items-center justify-center gap-1 rounded-full bg-brass px-2.5 text-on-brass shadow-sm transition-colors active:bg-brass-pressed ${
               activeSession ? 'w-[102px] sm:w-[116px]' : 'w-[86px] sm:w-[98px]'
             }`}
           >

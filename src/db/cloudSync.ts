@@ -5,160 +5,49 @@ import {
   recordLastBackupNow,
   validateBackupJson,
 } from './backup';
-import { normalizeBackupPayload } from './normalize';
+import {
+  loadRepoSyncConfig,
+  saveRepoSyncConfig,
+  type GitRepoSyncConfig,
+  type SyncDirection,
+} from './cloudSyncState';
+import { db } from './database';
 import { recordDiagnostic } from './diagnostics';
-import { STORAGE_KEYS } from './storageKeys';
-import type { BackupPayload } from './types';
+import {
+  blobToBase64,
+  buildRemoteMediaPath,
+  captureTokenExpirationHeader,
+  createGitBlob,
+  createGitCommit,
+  createGitTree,
+  decodeBase64ToUtf8,
+  encodePathSegments,
+  encodeUtf8ToBase64,
+  FETCH_TIMEOUT_MS,
+  fetchContentsFileBase64,
+  fetchWithTimeout,
+  getBranchHeadCommit,
+  getCommitTreeSha,
+  githubHeaders,
+  listTreeBlobPaths,
+  normalizeRepoPath,
+  parseRepoSlug,
+  updateBranchRef,
+  type GitTreeEntry,
+} from './githubApi';
+import { normalizeBackupPayload } from './normalize';
+import { extractSessionIdFromMediaOwnerKey } from './syncMerge';
+import type { BackupPayload, MediaAssetMeta } from './types';
 
-const REPO_SYNC_CONFIG_KEY = STORAGE_KEYS.GITHUB_REPO_SYNC_CONFIG;
-const FETCH_TIMEOUT_MS = 15000;
-
-async function fetchWithTimeout(input: string, init: RequestInit): Promise<Response> {
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-  try {
-    return await fetch(input, { ...init, signal: controller.signal });
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error(`通信がタイムアウトしました（${Math.round(FETCH_TIMEOUT_MS / 1000)}秒）`);
-    }
-    throw err;
-  } finally {
-    globalThis.clearTimeout(timer);
-  }
-}
-
-export type SyncDirection = 'up' | 'down' | 'both' | 'noop';
-
-export interface GitRepoSyncConfig {
-  enabled: boolean;
-  repo: string; // 例: username/slot-companion-data
-  branch: string; // 例: main または data
-  filePath: string; // 例: slot-companion-data.json
-  token: string; // Fine-grained PAT (Contents: Read and write)
-  autoSync: boolean;
-  lastSha: string | null;
-  lastSyncedAt: string | null;
-  lastDirection: SyncDirection | null;
-  lastSummary: string | null;
-  lastError: string | null;
-  tokenExpiresAt?: string | null;
-}
-
-const DEFAULT_CONFIG: GitRepoSyncConfig = {
-  enabled: false,
-  repo: '',
-  branch: 'main',
-  filePath: 'slot-companion-data.json',
-  token: '',
-  autoSync: true,
-  lastSha: null,
-  lastSyncedAt: null,
-  lastDirection: null,
-  lastSummary: null,
-  lastError: null,
-  tokenExpiresAt: null,
+export {
+  loadRepoSyncConfig,
+  saveRepoSyncConfig,
+  type GitRepoSyncConfig,
+  type SyncDirection,
 };
 
-export function loadRepoSyncConfig(): GitRepoSyncConfig {
-  try {
-    const raw = window.localStorage.getItem(REPO_SYNC_CONFIG_KEY);
-    if (!raw) return { ...DEFAULT_CONFIG };
-    const parsed = JSON.parse(raw) as Partial<GitRepoSyncConfig>;
-    return {
-      enabled: Boolean(parsed.enabled),
-      repo: typeof parsed.repo === 'string' ? parsed.repo : '',
-      branch:
-        typeof parsed.branch === 'string' && parsed.branch.trim()
-          ? parsed.branch.trim()
-          : 'main',
-      filePath:
-        typeof parsed.filePath === 'string' && parsed.filePath.trim()
-          ? parsed.filePath.trim()
-          : 'slot-companion-data.json',
-      token: typeof parsed.token === 'string' ? parsed.token : '',
-      autoSync: parsed.autoSync !== false,
-      lastSha: typeof parsed.lastSha === 'string' ? parsed.lastSha : null,
-      lastSyncedAt: typeof parsed.lastSyncedAt === 'string' ? parsed.lastSyncedAt : null,
-      lastDirection: parsed.lastDirection ?? null,
-      lastSummary: typeof parsed.lastSummary === 'string' ? parsed.lastSummary : null,
-      lastError: typeof parsed.lastError === 'string' ? parsed.lastError : null,
-      tokenExpiresAt: typeof parsed.tokenExpiresAt === 'string' ? parsed.tokenExpiresAt : null,
-    };
-  } catch {
-    return { ...DEFAULT_CONFIG };
-  }
-}
-
-export function saveRepoSyncConfig(config: GitRepoSyncConfig): void {
-  try {
-    window.localStorage.setItem(REPO_SYNC_CONFIG_KEY, JSON.stringify(config));
-  } catch {
-    // 無視
-  }
-}
-
-function parseRepoSlug(repo: string): { owner: string; name: string } | null {
-  const cleaned = repo
-    .trim()
-    .replace(/^https?:\/\/github\.com\//i, '')
-    .replace(/\.git$/i, '')
-    .replace(/^\/+|\/+$/g, '');
-  const parts = cleaned.split('/').filter(Boolean);
-  const owner = parts[0];
-  const name = parts[1];
-  if (parts.length !== 2 || !owner || !name) return null;
-  return { owner, name };
-}
-
-function encodeUtf8ToBase64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const slice = bytes.subarray(i, i + chunkSize);
-    binary += String.fromCharCode(...slice);
-  }
-  return btoa(binary);
-}
-
-function decodeBase64ToUtf8(base64: string): string {
-  const cleaned = base64.replace(/\s+/g, '');
-  const binary = atob(cleaned);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder('utf-8').decode(bytes);
-}
-
-function githubHeaders(token: string): HeadersInit {
-  return {
-    Accept: 'application/vnd.github+json',
-    Authorization: `Bearer ${token.trim()}`,
-    'Content-Type': 'application/json',
-    'X-GitHub-Api-Version': '2022-11-28',
-  };
-}
-
-function encodePathSegments(filePath: string): string {
-  return filePath
-    .replace(/^\/+/, '')
-    .split('/')
-    .map((seg) => encodeURIComponent(seg))
-    .join('/');
-}
-
-function captureTokenExpirationHeader(res: Response): void {
-  const raw = res.headers.get('github-authentication-token-expiration');
-  if (!raw) return;
-  const trimmed = raw.trim();
-  if (!trimmed) return;
-  const latest = loadRepoSyncConfig();
-  if (latest.tokenExpiresAt !== trimmed) {
-    saveRepoSyncConfig({ ...latest, tokenExpiresAt: trimmed });
-  }
-}
+const MAX_MEDIA_UPLOADS_PER_COMMIT = 10;
+const MEDIA_UPLOAD_CONCURRENCY = 2;
 
 export function getTokenExpirationWarning(
   tokenExpiresAt: string | null | undefined,
@@ -197,67 +86,11 @@ async function fetchRemoteFile(
   | { ok: true; exists: true; sha: string; payload: BackupPayload }
   | { ok: false; error: string }
 > {
-  const encodedPath = encodePathSegments(filePath);
-  const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
-    name
-  )}/contents/${encodedPath}?ref=${encodeURIComponent(branch)}`;
+  const res = await fetchContentsFileBase64(owner, name, branch, filePath, token);
+  if (!res.ok) return { ok: false, error: res.error };
+  if (!res.exists) return { ok: true, exists: false };
 
-  const res = await fetchWithTimeout(url, {
-    method: 'GET',
-    headers: githubHeaders(token),
-    cache: 'no-store',
-  });
-  captureTokenExpirationHeader(res);
-
-  if (res.status === 404) {
-    return { ok: true, exists: false };
-  }
-
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`;
-    try {
-      const errJson = (await res.json()) as { message?: string };
-      if (errJson?.message) detail = `${errJson.message} (${res.status})`;
-    } catch {
-      // 無視
-    }
-    return { ok: false, error: `GitHub取得エラー: ${detail}` };
-  }
-
-  const data = (await res.json()) as {
-    sha?: string;
-    content?: string;
-    encoding?: string;
-  };
-  if (!data.sha) {
-    return { ok: false, error: 'リモートファイルのSHAを取得できませんでした' };
-  }
-
-  let rawText = '';
-  if (typeof data.content === 'string' && data.content.trim()) {
-    rawText = decodeBase64ToUtf8(data.content);
-  } else {
-    // 1MB超ファイル対応：Git Blobs APIから直接取得
-    const blobRes = await fetchWithTimeout(
-      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
-        name
-      )}/git/blobs/${encodeURIComponent(data.sha)}`,
-      {
-        method: 'GET',
-        headers: githubHeaders(token),
-        cache: 'no-store',
-      }
-    );
-    if (!blobRes.ok) {
-      return { ok: false, error: `大容量ファイル取得エラー (HTTP ${blobRes.status})` };
-    }
-    const blobJson = (await blobRes.json()) as { content?: string };
-    if (!blobJson.content) {
-      return { ok: false, error: 'リモートデータの中身が空でした' };
-    }
-    rawText = decodeBase64ToUtf8(blobJson.content);
-  }
-
+  const rawText = decodeBase64ToUtf8(res.content);
   const validated = validateBackupJson(rawText);
   if (!validated.ok) {
     return { ok: false, error: validated.error };
@@ -266,7 +99,7 @@ async function fetchRemoteFile(
   return {
     ok: true,
     exists: true,
-    sha: data.sha,
+    sha: res.sha,
     payload: validated.payload,
   };
 }
@@ -280,10 +113,7 @@ async function putRemoteFile(
   payload: BackupPayload,
   sha: string | undefined,
   commitMessage: string
-): Promise<
-  | { ok: true; sha: string }
-  | { ok: false; conflict: boolean; error: string }
-> {
+): Promise<{ ok: true; sha: string } | { ok: false; conflict: boolean; error: string }> {
   const encodedPath = encodePathSegments(filePath);
   const url = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(
     name
@@ -328,6 +158,8 @@ export interface RepoSyncResult {
   direction?: SyncDirection;
   pulledCount?: number;
   pushedCount?: number;
+  uploadedPhotosCount?: number;
+  deletedPhotosCount?: number;
   summary?: string;
   error?: string;
 }
@@ -371,6 +203,7 @@ export function clearRepoSyncConfig(): GitRepoSyncConfig {
     filePath: 'slot-companion-data.json',
     token: '',
     autoSync: true,
+    syncPhotos: true,
     lastSha: null,
     lastSyncedAt: null,
     lastDirection: null,
@@ -387,19 +220,339 @@ function stripActiveForRemote(rawPayload: BackupPayload): BackupPayload {
     payload.data.sessions.filter((s) => s.status === 'active').map((s) => s.id)
   );
   if (activeIds.size === 0) return payload;
+  const nextMedia = payload.data.mediaAssets?.filter((m) => {
+    const sid = extractSessionIdFromMediaOwnerKey(m.ownerKey);
+    return sid === null || !activeIds.has(sid);
+  });
   return {
     ...payload,
     data: {
       ...payload.data,
       sessions: payload.data.sessions.filter((s) => s.status !== 'active'),
       counterRecords: payload.data.counterRecords.filter((c) => !activeIds.has(c.sessionId)),
+      ...(nextMedia !== undefined ? { mediaAssets: nextMedia } : {}),
     },
+  };
+}
+
+function formatPhotoDeltaSuffix(uploaded: number, deleted: number): string {
+  if (uploaded === 0 && deleted === 0) return '';
+  const parts: string[] = [];
+  if (uploaded > 0) parts.push(`+${uploaded}枚`);
+  if (deleted > 0) parts.push(`-${deleted}枚`);
+  return `（写真 ${parts.join(' / ')}）`;
+}
+
+function stripUnsyncedMediaAssets(payload: BackupPayload): BackupPayload {
+  if (!payload.data.mediaAssets) return payload;
+  return {
+    ...payload,
+    data: {
+      ...payload.data,
+      mediaAssets: payload.data.mediaAssets.filter((m) => Boolean(m.remotePath && m.remoteSha)),
+    },
+  };
+}
+
+async function runWithConcurrency<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let nextIndex = 0;
+
+  const runner = async () => {
+    while (nextIndex < items.length) {
+      const idx = nextIndex;
+      nextIndex += 1;
+      const item = items[idx];
+      if (item === undefined) continue;
+      results[idx] = await worker(item);
+    }
+  };
+
+  const count = Math.min(Math.max(1, limit), items.length);
+  await Promise.all(Array.from({ length: count }, () => runner()));
+  return results;
+}
+
+interface PendingPhotoUpload {
+  meta: MediaAssetMeta;
+  remotePath: string;
+  blob: Blob;
+}
+
+async function collectPendingMediaChanges(
+  filePath: string,
+  basePayload: BackupPayload,
+  previousRemoteMedia: readonly MediaAssetMeta[]
+): Promise<{ pendingUploads: PendingPhotoUpload[]; pathsToDelete: string[] }> {
+  const mediaList = basePayload.data.mediaAssets ?? [];
+  const needUpload = mediaList.filter((m) => !m.remotePath || !m.remoteSha);
+  const pendingUploads: PendingPhotoUpload[] = [];
+
+  if (needUpload.length > 0) {
+    const localRecords = await db.mediaAssets.bulkGet(needUpload.map((m) => m.id));
+    for (let i = 0; i < needUpload.length; i += 1) {
+      const meta = needUpload[i];
+      const rec = localRecords[i];
+      if (!meta || !rec?.blob || !(rec.blob instanceof Blob)) continue;
+      const remotePath = meta.remotePath?.trim() || buildRemoteMediaPath(filePath, meta);
+      pendingUploads.push({ meta, remotePath, blob: rec.blob });
+    }
+  }
+
+  const survivingRemotePaths = new Set<string>();
+  for (const m of mediaList) {
+    if (m.remotePath) survivingRemotePaths.add(normalizeRepoPath(m.remotePath));
+  }
+  const deleteSet = new Set<string>();
+  for (const prev of previousRemoteMedia) {
+    if (!prev.remotePath) continue;
+    const normalized = normalizeRepoPath(prev.remotePath);
+    if (normalized && !survivingRemotePaths.has(normalized)) {
+      deleteSet.add(normalized);
+    }
+  }
+
+  return { pendingUploads, pathsToDelete: Array.from(deleteSet) };
+}
+
+type BatchCommitResult =
+  | {
+      ok: true;
+      committed: boolean;
+      sha: string | null;
+      uploadedCount: number;
+      deletedCount: number;
+    }
+  | {
+      ok: false;
+      conflict: boolean;
+      branchMissing?: boolean;
+      error: string;
+    };
+
+async function commitMediaAndJsonBatched(params: {
+  owner: string;
+  name: string;
+  branch: string;
+  filePath: string;
+  token: string;
+  basePayload: BackupPayload;
+  pendingUploads: PendingPhotoUpload[];
+  pathsToDelete: string[];
+  commitMessageBase: string;
+  forceCommitJsonWhenNoRealDelete: boolean;
+}): Promise<BatchCommitResult> {
+  const {
+    owner,
+    name,
+    branch,
+    filePath,
+    token,
+    basePayload,
+    pendingUploads,
+    pathsToDelete,
+    commitMessageBase,
+    forceCommitJsonWhenNoRealDelete,
+  } = params;
+
+  const normalizedJsonPath = normalizeRepoPath(filePath);
+  const uploadChunks: PendingPhotoUpload[][] = [];
+  if (pendingUploads.length === 0) {
+    uploadChunks.push([]);
+  } else {
+    for (let i = 0; i < pendingUploads.length; i += MAX_MEDIA_UPLOADS_PER_COMMIT) {
+      uploadChunks.push(pendingUploads.slice(i, i + MAX_MEDIA_UPLOADS_PER_COMMIT));
+    }
+  }
+
+  const uploadedLinks = new Map<string, { remotePath: string; remoteSha: string }>();
+  let totalUploaded = 0;
+  let totalDeleted = 0;
+  let latestJsonSha: string | null = null;
+  let committedAny = false;
+
+  for (let chunkIdx = 0; chunkIdx < uploadChunks.length; chunkIdx += 1) {
+    const chunk = uploadChunks[chunkIdx] ?? [];
+    const isFirstChunk = chunkIdx === 0;
+
+    // 1. まず現在のブランチHEADとベースTreeを確認
+    const headRes = await getBranchHeadCommit(owner, name, branch, token);
+    if (!headRes.ok) {
+      return { ok: false, conflict: false, error: headRes.error };
+    }
+    if (!headRes.exists) {
+      return {
+        ok: false,
+        conflict: false,
+        branchMissing: true,
+        error: 'リモートブランチが未作成です',
+      };
+    }
+
+    const commitTreeRes = await getCommitTreeSha(owner, name, headRes.commitSha, token);
+    if (!commitTreeRes.ok) {
+      return { ok: false, conflict: false, error: commitTreeRes.error };
+    }
+
+    // 2. 削除対象がある場合、実在するblobパスのみに絞って GitHub Trees API の 422 を防ぐ
+    let verifiedDeletes: string[] = [];
+    if (isFirstChunk && pathsToDelete.length > 0) {
+      const treeListRes = await listTreeBlobPaths(owner, name, commitTreeRes.treeSha, token);
+      if (!treeListRes.ok) {
+        return { ok: false, conflict: false, error: treeListRes.error };
+      }
+      verifiedDeletes = pathsToDelete.filter((p) => treeListRes.paths.has(p));
+    }
+
+    if (chunk.length === 0 && verifiedDeletes.length === 0 && !forceCommitJsonWhenNoRealDelete) {
+      continue;
+    }
+
+    // 3. このチャンクの画像バイナリを並列2で Git Blob としてアップロード
+    const uploadedEntries = await runWithConcurrency(
+      chunk,
+      MEDIA_UPLOAD_CONCURRENCY,
+      async (item) => {
+        const b64 = await blobToBase64(item.blob);
+        const res = await createGitBlob(owner, name, token, b64, 'base64');
+        return { item, res };
+      }
+    );
+
+    const chunkLinked: Array<{ id: string; remotePath: string; remoteSha: string }> = [];
+    const treeEntries: GitTreeEntry[] = [];
+    for (const entry of uploadedEntries) {
+      if (!entry.res.ok) {
+        return { ok: false, conflict: false, error: entry.res.error };
+      }
+      const normalizedPath = normalizeRepoPath(entry.item.remotePath);
+      chunkLinked.push({
+        id: entry.item.meta.id,
+        remotePath: normalizedPath,
+        remoteSha: entry.res.sha,
+      });
+      treeEntries.push({
+        path: normalizedPath,
+        mode: '100644',
+        type: 'blob',
+        sha: entry.res.sha,
+      });
+    }
+
+    for (const delPath of verifiedDeletes) {
+      treeEntries.push({
+        path: delPath,
+        mode: '100644',
+        type: 'blob',
+        sha: null,
+      });
+    }
+
+    // 4. このチャンクまでにアップロード完了した写真のみを含めた同期JSONを生成して Blob 化
+    const effectiveLinks = new Map(uploadedLinks);
+    for (const link of chunkLinked) {
+      effectiveLinks.set(link.id, { remotePath: link.remotePath, remoteSha: link.remoteSha });
+    }
+
+    const chunkMediaAssets: MediaAssetMeta[] = [];
+    for (const m of basePayload.data.mediaAssets ?? []) {
+      const link = effectiveLinks.get(m.id);
+      if (link) {
+        chunkMediaAssets.push({
+          ...m,
+          remotePath: link.remotePath,
+          remoteSha: link.remoteSha,
+        });
+      } else if (m.remotePath && m.remoteSha) {
+        chunkMediaAssets.push(m);
+      }
+    }
+    chunkMediaAssets.sort((a, b) => a.id.localeCompare(b.id));
+
+    const chunkPayload: BackupPayload = {
+      ...basePayload,
+      data: {
+        ...basePayload.data,
+        mediaAssets: chunkMediaAssets,
+      },
+    };
+
+    const jsonBlobRes = await createGitBlob(
+      owner,
+      name,
+      token,
+      JSON.stringify(chunkPayload, null, 2),
+      'utf-8',
+      FETCH_TIMEOUT_MS
+    );
+    if (!jsonBlobRes.ok) {
+      return { ok: false, conflict: false, error: jsonBlobRes.error };
+    }
+
+    treeEntries.push({
+      path: normalizedJsonPath,
+      mode: '100644',
+      type: 'blob',
+      sha: jsonBlobRes.sha,
+    });
+
+    // 5. Tree → Commit → Ref 更新（1コミットに集約）
+    const newTreeRes = await createGitTree(owner, name, token, commitTreeRes.treeSha, treeEntries);
+    if (!newTreeRes.ok) {
+      return { ok: false, conflict: false, error: newTreeRes.error };
+    }
+
+    const suffix = formatPhotoDeltaSuffix(chunkLinked.length, verifiedDeletes.length);
+    const partLabel =
+      uploadChunks.length > 1 ? ` [${chunkIdx + 1}/${uploadChunks.length}]` : '';
+    const commitRes = await createGitCommit(
+      owner,
+      name,
+      token,
+      `${commitMessageBase}${suffix}${partLabel}`,
+      newTreeRes.treeSha,
+      headRes.commitSha
+    );
+    if (!commitRes.ok) {
+      return { ok: false, conflict: false, error: commitRes.error };
+    }
+
+    const refRes = await updateBranchRef(owner, name, branch, token, commitRes.commitSha);
+    if (!refRes.ok) {
+      return { ok: false, conflict: refRes.conflict, error: refRes.error };
+    }
+
+    // 6. コミット確定後にのみローカルへ remotePath / remoteSha を書き戻す（updatedAt は変更しない）
+    for (const link of chunkLinked) {
+      uploadedLinks.set(link.id, { remotePath: link.remotePath, remoteSha: link.remoteSha });
+      await db.mediaAssets.update(link.id, {
+        remotePath: link.remotePath,
+        remoteSha: link.remoteSha,
+      });
+    }
+
+    committedAny = true;
+    latestJsonSha = jsonBlobRes.sha;
+    totalUploaded += chunkLinked.length;
+    totalDeleted += verifiedDeletes.length;
+  }
+
+  return {
+    ok: true,
+    committed: committedAny,
+    sha: latestJsonSha,
+    uploadedCount: totalUploaded,
+    deletedCount: totalDeleted,
   };
 }
 
 /**
  * GitHub リポジトリとの双方向自動同期（Pull → レコード単位マージ → 必要時のみPush）
- * 競合（409）発生時は自動で1回再取得・再マージしてリトライする
+ * 競合（409 / 422）発生時は自動で1回再取得・再マージしてリトライする
  */
 export async function syncWithGitHubRepo(
   trigger: 'manual' | 'startup' | 'resume' | 'save',
@@ -435,7 +588,11 @@ export async function syncWithGitHubRepo(
       pendingOfflineSync = true;
       ensureOnlineRetryListener();
     }
-    return { ok: false, skipped: trigger !== 'manual', error: 'オフラインのため同期を保留しました' };
+    return {
+      ok: false,
+      skipped: trigger !== 'manual',
+      error: 'オフラインのため同期を保留しました',
+    };
   }
   if (inFlight) {
     if (trigger === 'save') {
@@ -462,53 +619,164 @@ export async function syncWithGitHubRepo(
         return { ok: false, error: remoteRes.error };
       }
 
-      // リモートにファイルがまだ無い場合 → 初回コミット作成（進行中セッションは送信しない）
+      // リモートにファイルがまだ無い場合 → 初回コミット作成（進行中セッション・写真は送信しない）
       if (!remoteRes.exists) {
-        const localPayload = await exportBackupPayload();
+        const localPayload = await exportBackupPayload({ includeMediaAssets: config.syncPhotos });
         const stamp = new Date().toLocaleString('ja-JP');
         const initialRemotePayload = stripActiveForRemote(localPayload);
-        const putRes = await putRemoteFile(
-          slug.owner,
-          slug.name,
-          config.branch,
-          config.filePath,
-          config.token,
-          initialRemotePayload,
-          undefined,
-          `chore(sync): initial backup (${stamp})`
-        );
-        if (!putRes.ok) {
-          if (putRes.conflict && attempt === 0) continue;
-          patchRepoSyncStatus(config, { lastError: putRes.error });
-          return { ok: false, error: putRes.error };
+        const { pendingUploads } = config.syncPhotos
+          ? await collectPendingMediaChanges(config.filePath, initialRemotePayload, [])
+          : { pendingUploads: [] };
+
+        let finalSha = '';
+        let uploadedPhotos = 0;
+
+        if (config.syncPhotos && pendingUploads.length > 0) {
+          const headRes = await getBranchHeadCommit(
+            slug.owner,
+            slug.name,
+            config.branch,
+            config.token
+          );
+          if (!headRes.ok) {
+            patchRepoSyncStatus(config, { lastError: headRes.error });
+            return { ok: false, error: headRes.error };
+          }
+          if (!headRes.exists) {
+            // 完全空リポジトリ：先に初回JSON（未送信写真は除外）を作成してブランチを生やす
+            const seedPut = await putRemoteFile(
+              slug.owner,
+              slug.name,
+              config.branch,
+              config.filePath,
+              config.token,
+              stripUnsyncedMediaAssets(initialRemotePayload),
+              undefined,
+              `chore(sync): initial backup (${stamp})`
+            );
+            if (!seedPut.ok) {
+              if (seedPut.conflict && attempt === 0) continue;
+              patchRepoSyncStatus(config, { lastError: seedPut.error });
+              return { ok: false, error: seedPut.error };
+            }
+            finalSha = seedPut.sha;
+          }
+
+          const batchRes = await commitMediaAndJsonBatched({
+            owner: slug.owner,
+            name: slug.name,
+            branch: config.branch,
+            filePath: config.filePath,
+            token: config.token,
+            basePayload: initialRemotePayload,
+            pendingUploads,
+            pathsToDelete: [],
+            commitMessageBase: `chore(sync): initial backup (${stamp})`,
+            forceCommitJsonWhenNoRealDelete: true,
+          });
+          if (!batchRes.ok) {
+            if (batchRes.conflict && attempt === 0) continue;
+            patchRepoSyncStatus(config, { lastError: batchRes.error });
+            return { ok: false, error: batchRes.error };
+          }
+          if (batchRes.sha) finalSha = batchRes.sha;
+          uploadedPhotos = batchRes.uploadedCount;
+        } else {
+          const putRes = await putRemoteFile(
+            slug.owner,
+            slug.name,
+            config.branch,
+            config.filePath,
+            config.token,
+            stripUnsyncedMediaAssets(initialRemotePayload),
+            undefined,
+            `chore(sync): initial backup (${stamp})`
+          );
+          if (!putRes.ok) {
+            if (putRes.conflict && attempt === 0) continue;
+            patchRepoSyncStatus(config, { lastError: putRes.error });
+            return { ok: false, error: putRes.error };
+          }
+          finalSha = putRes.sha;
         }
+
         const syncedAt = recordLastBackupNow();
-        const summary = '初回データをクラウドへ作成しました';
+        const summary = `初回データをクラウドへ作成しました${formatPhotoDeltaSuffix(uploadedPhotos, 0)}`;
         const autoEnableOnFirst = trigger === 'manual' && !config.lastSyncedAt;
         patchRepoSyncStatus(config, {
           ...(autoEnableOnFirst ? { enabled: true, autoSync: true } : {}),
-          lastSha: putRes.sha,
+          lastSha: finalSha,
           lastSyncedAt: syncedAt,
           lastDirection: 'up',
           lastSummary: summary,
           lastError: null,
         });
-        return { ok: true, direction: 'up', pushedCount: localPayload.data.sessions.length, summary };
+        return {
+          ok: true,
+          direction: 'up',
+          pushedCount: localPayload.data.sessions.length,
+          uploadedPhotosCount: uploadedPhotos,
+          deletedPhotosCount: 0,
+          summary,
+        };
       }
 
       // Dexie トランザクション内で最新ローカルを再読込して原子的に双方向マージ＆適用
-      const reconciled = await reconcileAndApplyRemotePayload(remoteRes.payload);
+      const reconciled = await reconcileAndApplyRemotePayload(remoteRes.payload, {
+        includeMediaAssets: config.syncPhotos,
+      });
+
+      const previousRemoteMedia = remoteRes.payload.data.mediaAssets ?? [];
+      const { pendingUploads, pathsToDelete } = config.syncPhotos
+        ? await collectPendingMediaChanges(
+            config.filePath,
+            reconciled.remotePayload,
+            previousRemoteMedia
+          )
+        : { pendingUploads: [], pathsToDelete: [] };
 
       let finalSha = remoteRes.sha;
-      if (reconciled.remoteChanged) {
+      let uploadedPhotos = 0;
+      let deletedPhotos = 0;
+      let remoteWritten = false;
+
+      if (config.syncPhotos && (pendingUploads.length > 0 || pathsToDelete.length > 0)) {
         const stamp = new Date().toLocaleString('ja-JP');
+        const batchRes = await commitMediaAndJsonBatched({
+          owner: slug.owner,
+          name: slug.name,
+          branch: config.branch,
+          filePath: config.filePath,
+          token: config.token,
+          basePayload: reconciled.remotePayload,
+          pendingUploads,
+          pathsToDelete,
+          commitMessageBase: `chore(sync): update data (${stamp})`,
+          forceCommitJsonWhenNoRealDelete: reconciled.remoteChanged,
+        });
+        if (!batchRes.ok) {
+          if (batchRes.conflict && attempt === 0) continue;
+          patchRepoSyncStatus(config, { lastError: batchRes.error });
+          return { ok: false, error: batchRes.error };
+        }
+        if (batchRes.committed && batchRes.sha) {
+          finalSha = batchRes.sha;
+          remoteWritten = true;
+        }
+        uploadedPhotos = batchRes.uploadedCount;
+        deletedPhotos = batchRes.deletedCount;
+      } else if (reconciled.remoteChanged) {
+        const stamp = new Date().toLocaleString('ja-JP');
+        const payloadToPut = config.syncPhotos
+          ? stripUnsyncedMediaAssets(reconciled.remotePayload)
+          : reconciled.remotePayload;
         const putRes = await putRemoteFile(
           slug.owner,
           slug.name,
           config.branch,
           config.filePath,
           config.token,
-          reconciled.remotePayload,
+          payloadToPut,
           remoteRes.sha,
           `chore(sync): update data (${stamp})`
         );
@@ -520,25 +788,31 @@ export async function syncWithGitHubRepo(
           return { ok: false, error: putRes.error };
         }
         finalSha = putRes.sha;
+        remoteWritten = true;
       }
 
+      const photoChanged = uploadedPhotos > 0 || deletedPhotos > 0;
+      const effectiveRemoteChanged = remoteWritten || photoChanged;
       const direction: SyncDirection =
-        reconciled.localChanged && reconciled.remoteChanged
+        reconciled.localChanged && effectiveRemoteChanged
           ? 'both'
           : reconciled.localChanged
             ? 'down'
-            : reconciled.remoteChanged
+            : effectiveRemoteChanged
               ? 'up'
               : 'noop';
 
+      const photoSuffix = formatPhotoDeltaSuffix(uploadedPhotos, deletedPhotos);
       const summary =
         direction === 'noop'
           ? '最新状態です（差分なし）'
           : direction === 'down'
-            ? `リモートから最新データを取り込みました`
+            ? 'リモートから最新データを取り込みました'
             : direction === 'up'
-              ? `変更をクラウドへ同期しました`
-              : `双方向マージしてクラウドへ同期しました`;
+              ? photoChanged && !reconciled.remoteChanged
+                ? `写真をクラウドへ同期しました${photoSuffix}`
+                : `変更をクラウドへ同期しました${photoSuffix}`
+              : `双方向マージしてクラウドへ同期しました${photoSuffix}`;
 
       const syncedAt = recordLastBackupNow();
       const autoEnableOnFirst = trigger === 'manual' && !config.lastSyncedAt;
@@ -556,6 +830,8 @@ export async function syncWithGitHubRepo(
         direction,
         pulledCount: reconciled.pulledCount,
         pushedCount: reconciled.pushedCount,
+        uploadedPhotosCount: uploadedPhotos,
+        deletedPhotosCount: deletedPhotos,
         summary,
       };
     }
@@ -652,7 +928,7 @@ export async function forcePushToGitHubRepo(
   inFlight = true;
   try {
     const [localPayload, remoteRes] = await Promise.all([
-      exportBackupPayload(),
+      exportBackupPayload({ includeMediaAssets: config.syncPhotos }),
       fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
     ]);
     if (!remoteRes.ok) {
@@ -660,31 +936,133 @@ export async function forcePushToGitHubRepo(
       return { ok: false, error: remoteRes.error };
     }
     const stamp = new Date().toLocaleString('ja-JP');
-    const putRes = await putRemoteFile(
-      slug.owner,
-      slug.name,
-      config.branch,
-      config.filePath,
-      config.token,
-      stripActiveForRemote(localPayload),
-      remoteRes.exists ? remoteRes.sha : undefined,
-      `chore(sync): force overwrite from device (${stamp})`
-    );
-    if (!putRes.ok) {
-      saveRepoSyncConfig({ ...config, lastError: putRes.error });
-      return { ok: false, error: putRes.error };
+    const stripped = stripActiveForRemote(localPayload);
+
+    let finalSha = remoteRes.exists ? remoteRes.sha : '';
+    let uploadedPhotos = 0;
+    let deletedPhotos = 0;
+
+    if (config.syncPhotos) {
+      const previousRemoteMedia = remoteRes.exists ? (remoteRes.payload.data.mediaAssets ?? []) : [];
+      const { pendingUploads, pathsToDelete } = await collectPendingMediaChanges(
+        config.filePath,
+        stripped,
+        previousRemoteMedia
+      );
+
+      if (pendingUploads.length > 0 || pathsToDelete.length > 0) {
+        if (!remoteRes.exists) {
+          const headRes = await getBranchHeadCommit(
+            slug.owner,
+            slug.name,
+            config.branch,
+            config.token
+          );
+          if (!headRes.ok) {
+            saveRepoSyncConfig({ ...config, lastError: headRes.error });
+            return { ok: false, error: headRes.error };
+          }
+          if (!headRes.exists) {
+            const seedPut = await putRemoteFile(
+              slug.owner,
+              slug.name,
+              config.branch,
+              config.filePath,
+              config.token,
+              stripUnsyncedMediaAssets(stripped),
+              undefined,
+              `chore(sync): force overwrite from device (${stamp})`
+            );
+            if (!seedPut.ok) {
+              saveRepoSyncConfig({ ...config, lastError: seedPut.error });
+              return { ok: false, error: seedPut.error };
+            }
+            finalSha = seedPut.sha;
+          }
+        }
+
+        const batchRes = await commitMediaAndJsonBatched({
+          owner: slug.owner,
+          name: slug.name,
+          branch: config.branch,
+          filePath: config.filePath,
+          token: config.token,
+          basePayload: stripped,
+          pendingUploads,
+          pathsToDelete,
+          commitMessageBase: `chore(sync): force overwrite from device (${stamp})`,
+          forceCommitJsonWhenNoRealDelete: true,
+        });
+        if (!batchRes.ok) {
+          saveRepoSyncConfig({ ...config, lastError: batchRes.error });
+          return { ok: false, error: batchRes.error };
+        }
+        if (batchRes.sha) finalSha = batchRes.sha;
+        uploadedPhotos = batchRes.uploadedCount;
+        deletedPhotos = batchRes.deletedCount;
+      } else {
+        const putRes = await putRemoteFile(
+          slug.owner,
+          slug.name,
+          config.branch,
+          config.filePath,
+          config.token,
+          stripUnsyncedMediaAssets(stripped),
+          remoteRes.exists ? remoteRes.sha : undefined,
+          `chore(sync): force overwrite from device (${stamp})`
+        );
+        if (!putRes.ok) {
+          saveRepoSyncConfig({ ...config, lastError: putRes.error });
+          return { ok: false, error: putRes.error };
+        }
+        finalSha = putRes.sha;
+      }
+    } else {
+      const preservedMedia = remoteRes.exists ? remoteRes.payload.data.mediaAssets : undefined;
+      const payloadWithPreservedMedia: BackupPayload = {
+        ...stripped,
+        data: {
+          ...stripped.data,
+          ...(preservedMedia !== undefined ? { mediaAssets: preservedMedia } : {}),
+        },
+      };
+      const putRes = await putRemoteFile(
+        slug.owner,
+        slug.name,
+        config.branch,
+        config.filePath,
+        config.token,
+        payloadWithPreservedMedia,
+        remoteRes.exists ? remoteRes.sha : undefined,
+        `chore(sync): force overwrite from device (${stamp})`
+      );
+      if (!putRes.ok) {
+        saveRepoSyncConfig({ ...config, lastError: putRes.error });
+        return { ok: false, error: putRes.error };
+      }
+      finalSha = putRes.sha;
     }
+
     const syncedAt = recordLastBackupNow();
-    const summary = '端末データでクラウドを上書き保存しました';
+    const summary = `端末データでクラウドを上書き保存しました${formatPhotoDeltaSuffix(
+      uploadedPhotos,
+      deletedPhotos
+    )}`;
     saveRepoSyncConfig({
       ...config,
-      lastSha: putRes.sha,
+      lastSha: finalSha,
       lastSyncedAt: syncedAt,
       lastDirection: 'up',
       lastSummary: summary,
       lastError: null,
     });
-    return { ok: true, direction: 'up', summary };
+    return {
+      ok: true,
+      direction: 'up',
+      uploadedPhotosCount: uploadedPhotos,
+      deletedPhotosCount: deletedPhotos,
+      summary,
+    };
   } catch (err) {
     const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
     const nextErr = `通信エラー: ${msg}`;

@@ -105,12 +105,13 @@ export function buildWeekdayBreakdownFromDays(
     else item.draws += 1;
   }
 
-  return order.map((dow) => {
-    const item = buckets.get(dow)!;
+  return order.flatMap((dow) => {
+    const item = buckets.get(dow);
+    if (!item) return [];
     item.winRate = item.count > 0 ? Math.round((item.wins / item.count) * 100) : 0;
     item.avgProfit = item.count > 0 ? Math.round(item.profit / item.count) : 0;
     item.returnRate =
       item.investment > 0 ? Math.round((item.recovery / item.investment) * 1000) / 10 : null;
-    return item;
+    return [item];
   });
 }

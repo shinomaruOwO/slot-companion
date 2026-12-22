@@ -3,8 +3,6 @@ import type { MachineInfoUrls } from './types';
 
 const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
 const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
-const DESIGN_PREF_KEY = STORAGE_KEYS.DESIGN_PREF;
-const DESIGN_CHANGE_EVENT = 'slot-companion:design-change';
 const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
 const MACHINE_INFO_SITE_KEY = STORAGE_KEYS.MACHINE_INFO_SITE;
 const MACHINE_INFO_OPEN_MODE_KEY = STORAGE_KEYS.MACHINE_INFO_OPEN_MODE;
@@ -13,7 +11,6 @@ export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
-export type DesignPref = 'classic' | 'refined';
 export type HomeViewMode = 'calendar' | 'board';
 export type MachineInfoSite = 'chonborista' | 'dmm' | 'google';
 export type MachineInfoOpenMode = 'default' | 'chrome';
@@ -76,61 +73,11 @@ export function resolveTheme(pref: ThemePref = getThemePref()): 'dark' | 'light'
   return 'dark';
 }
 
-/**
- * UIデザインは「クリアデザイン（refined）」に統一。
- * 保存済みの classic 設定も含め、常に refined を返す。
- */
-export function getDesignPref(): DesignPref {
-  return 'refined';
-}
-
-function updateThemeColorMeta(
-  resolvedTheme: 'dark' | 'light',
-  designPref: DesignPref = getDesignPref()
-): void {
+function updateThemeColorMeta(resolvedTheme: 'dark' | 'light'): void {
   if (typeof document === 'undefined') return;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  if (designPref === 'refined') {
-    meta.setAttribute('content', resolvedTheme === 'light' ? '#F2F2F7' : '#000000');
-    return;
-  }
-  meta.setAttribute('content', resolvedTheme === 'light' ? '#F4F6F9' : '#141619');
-}
-
-export function applyDesignPref(pref: DesignPref = getDesignPref()): DesignPref {
-  if (typeof document !== 'undefined') {
-    document.documentElement.dataset.design = pref;
-    updateThemeColorMeta(resolveTheme(), pref);
-  }
-  return pref;
-}
-
-export function setDesignPref(pref: DesignPref): DesignPref {
-  try {
-    window.localStorage.setItem(DESIGN_PREF_KEY, pref);
-  } catch {
-    // 無視
-  }
-  const applied = applyDesignPref(pref);
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent<DesignPref>(DESIGN_CHANGE_EVENT, { detail: applied }));
-  }
-  return applied;
-}
-
-export function subscribeDesignPref(listener: () => void): () => void {
-  if (typeof window === 'undefined') return () => {};
-  const onDesignChange = () => listener();
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === DESIGN_PREF_KEY) listener();
-  };
-  window.addEventListener(DESIGN_CHANGE_EVENT, onDesignChange);
-  window.addEventListener('storage', onStorage);
-  return () => {
-    window.removeEventListener(DESIGN_CHANGE_EVENT, onDesignChange);
-    window.removeEventListener('storage', onStorage);
-  };
+  meta.setAttribute('content', resolvedTheme === 'light' ? '#F2F2F7' : '#000000');
 }
 
 export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'light' {

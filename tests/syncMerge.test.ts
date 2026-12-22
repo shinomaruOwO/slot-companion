@@ -303,4 +303,153 @@ describe('syncMerge.reconcilePayloads', () => {
     assert.equal(res.mergedPayload.data.sessions.find((s) => s.id === 's-same')?.status, 'active');
     assert.equal(res.remotePayload.data.sessions.find((s) => s.id === 's-same')?.status, 'completed');
   });
+
+  it('mediaAssets の双方向マージ・リモート参照保持・削除トゥームストーン・冪等性が動作する', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+    local.data.sessions = [makeSession({ id: 's1', status: 'completed', updatedAt: 1000 })];
+    remote.data.sessions = [makeSession({ id: 's1', status: 'completed', updatedAt: 1000 })];
+
+    local.data.mediaAssets = [
+      {
+        id: 'm1',
+        ownerKey: 'session:s1',
+        kind: 'session_photo',
+        label: '新タグ',
+        mimeType: 'image/webp',
+        width: 100,
+        height: 100,
+        sizeBytes: 200,
+        sortOrder: 0,
+        createdAt: 1000,
+        updatedAt: 5000,
+      },
+      {
+        id: 'm-del',
+        ownerKey: 'session:s1',
+        kind: 'session_photo',
+        label: '消される',
+        mimeType: 'image/webp',
+        width: 100,
+        height: 100,
+        sizeBytes: 200,
+        sortOrder: 1,
+        createdAt: 1000,
+        updatedAt: 1000,
+      },
+    ];
+    remote.data.mediaAssets = [
+      {
+        id: 'm1',
+        ownerKey: 'session:s1',
+        kind: 'session_photo',
+        label: '旧タグ',
+        mimeType: 'image/webp',
+        width: 100,
+        height: 100,
+        sizeBytes: 200,
+        sortOrder: 0,
+        remotePath: 'media/2026-12/m1.webp',
+        remoteSha: 'sha-m1',
+        createdAt: 1000,
+        updatedAt: 2000,
+      },
+      {
+        id: 'm-remote-only',
+        ownerKey: 'session:s1',
+        kind: 'session_photo',
+        label: 'リモートのみ',
+        mimeType: 'image/webp',
+        width: 100,
+        height: 100,
+        sizeBytes: 200,
+        sortOrder: 2,
+        remotePath: 'media/2026-12/m-remote-only.webp',
+        remoteSha: 'sha-r',
+        createdAt: 1000,
+        updatedAt: 3000,
+      },
+    ];
+    remote.data.tombstones = [{ entity: 'mediaAssets', key: 'm-del', deletedAt: 4000 }];
+
+    const first = reconcilePayloads(local, remote);
+    assert.equal(first.localChanged, true);
+    assert.equal(first.remoteChanged, true);
+    assert.equal(first.mergedPayload.data.mediaAssets?.length, 2);
+
+    const m1 = first.mergedPayload.data.mediaAssets?.find((m) => m.id === 'm1');
+    assert.equal(m1?.label, '新タグ');
+    assert.equal(m1?.remotePath, 'media/2026-12/m1.webp');
+    assert.equal(m1?.remoteSha, 'sha-m1');
+    assert.equal(
+      first.mergedPayload.data.mediaAssets?.some((m) => m.id === 'm-del'),
+      false
+    );
+
+    const second = reconcilePayloads(first.mergedPayload, first.remotePayload);
+    assert.equal(second.localChanged, false);
+    assert.equal(second.remoteChanged, false);
+  });
+
+  it('進行中セッションの写真はローカル保護され、includeMediaAssets: false ではリモート写真を温存する', () => {
+    const local = emptyPayload();
+    const remote = emptyPayload();
+    local.data.sessions = [makeSession({ id: 's-act', status: 'active', updatedAt: 1000 })];
+    local.data.mediaAssets = [
+      {
+        id: 'm-act',
+        ownerKey: 'session:s-act',
+        kind: 'session_photo',
+        label: '進行中写真',
+        mimeType: 'image/webp',
+        width: 100,
+        height: 100,
+        sizeBytes: 200,
+        sortOrder: 0,
+        createdAt: 1000,
+        updatedAt: 1000,
+      },
+    ];
+    remote.data.sessions = [makeSession({ id: 's-done', status: 'completed', updatedAt: 1000 })];
+    remote.data.mediaAssets = [
+      {
+        id: 'm-done',
+        ownerKey: 'session:s-done',
+        kind: 'session_photo',
+        label: '完了写真',
+        mimeType: 'image/webp',
+        width: 100,
+        height: 100,
+        sizeBytes: 200,
+        sortOrder: 0,
+        remotePath: 'media/2026-12/m-done.webp',
+        remoteSha: 'sha-done',
+        createdAt: 1000,
+        updatedAt: 1000,
+      },
+    ];
+
+    const resOn = reconcilePayloads(local, remote);
+    assert.equal(
+      resOn.mergedPayload.data.mediaAssets?.some((m) => m.id === 'm-act'),
+      true
+    );
+    assert.equal(
+      resOn.remotePayload.data.mediaAssets?.some((m) => m.id === 'm-act'),
+      false
+    );
+
+    local.data.tombstones = [{ entity: 'mediaAssets', key: 'm-done', deletedAt: 9999 }];
+    const resOff = reconcilePayloads(local, remote, { includeMediaAssets: false });
+    assert.equal(
+      resOff.remotePayload.data.mediaAssets?.some((m) => m.id === 'm-done'),
+      true
+    );
+    assert.equal(
+      resOff.remotePayload.data.tombstones?.some(
+        (t) => t.entity === 'mediaAssets' && t.key === 'm-done'
+      ),
+      false
+    );
+  });
 });

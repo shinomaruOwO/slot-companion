@@ -35,8 +35,9 @@ export function buildCumulativeSeriesFromDays(
   const firstDay = sorted[0];
   const lastDay = sorted[sorted.length - 1];
   const spansMultiYear =
-    Boolean(firstDay && lastDay) &&
-    firstDay!.dateKey.slice(0, 4) !== lastDay!.dateKey.slice(0, 4);
+    firstDay !== undefined &&
+    lastDay !== undefined &&
+    firstDay.dateKey.slice(0, 4) !== lastDay.dateKey.slice(0, 4);
 
   return sorted.map((d) => {
     const primary = getDayMetricsForBasis(d, basis);

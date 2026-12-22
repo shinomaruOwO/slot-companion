@@ -1,21 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import {
-  ArrowDown,
-  ArrowUp,
-  BookmarkPlus,
-  Check,
-  Loader2,
-  MessageSquareText,
-  Plus,
-  RefreshCw,
-  Search,
-  Share2,
-  Sparkles,
-  Trash2,
-  Trophy,
-} from 'lucide-react';
-import { FavoriteStar } from '../../components/FavoriteStar';
+import { Share2, Trophy } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
   createMachinePreset,
@@ -39,12 +24,13 @@ import type {
   RankingEraKey,
   RankingMediaKind,
 } from '../../db/types';
-import { BottomSheet } from '../../components/BottomSheet';
 import { CompactSelect } from '../../components/CompactSelect';
-import { AmountText } from '../../components/AmountText';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { RankingShareModal } from './RankingShareModal';
 import type { RankingShareEntry } from './rankingShare';
+import { RankingSlotCard, type MachineStatSummary } from './RankingSlotCard';
+import { RankingMachinePickerSheet, type PickerCandidate } from './RankingMachinePickerSheet';
+import { RankingCommentSheet } from './RankingCommentSheet';
 
 interface MachineRankingViewProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -73,92 +59,10 @@ const ERA_OPTIONS: readonly { id: RankingEraKey; label: string; shortLabel: stri
   ...YEAR_ERA_OPTIONS,
 ] as const;
 
-const COMMENT_CHIPS = [
-  '演出が神',
-  '出玉感◎',
-  'BGM最高',
-  'ゲーム性が面白い',
-  '設定狙い向き',
-  '甘い・遊びやすい',
-  '思い出の1台',
-] as const;
-
-interface MachineStatSummary {
-  count: number;
-  wins: number;
-  totalProfit: number;
-}
-
-interface PickerCandidate {
-  key: string;
-  name: string;
-  catalogId?: string;
-  machineId?: string;
-  category?: MachineCategory;
-  maker?: string;
-  releaseMonth?: string;
-  aliases: string[];
-  tags: string[];
-  fromPreset: boolean;
-  catalogEntry?: CatalogMachineEntry;
-}
-
 function isMediaMatch(category: MachineCategory | undefined, mediaKind: RankingMediaKind): boolean {
   if (!category) return mediaKind === 'slot';
   const group = getCatalogCategoryGroup(category);
   return mediaKind === 'pachinko' ? group === 'pachinko' : group !== 'pachinko';
-}
-
-function RankMedallion({ rank }: { rank: number }) {
-  if (rank === 1 || rank === 2 || rank === 3) {
-    const idPrefix = `list-medal-${rank}`;
-    const stops =
-      rank === 1
-        ? ['#FFF4B8', '#F6C945', '#CE8E17', '#8D5B07']
-        : rank === 2
-          ? ['#FFFFFF', '#DCE3EC', '#9BA6B6', '#646F7E']
-          : ['#FCD5B5', '#D98A54', '#A15524', '#683010'];
-    const ribbon =
-      rank === 1 ? ['#C93B3B', '#9E2222'] : rank === 2 ? ['#3A5B8C', '#243D63'] : ['#8F4F24', '#633213'];
-    const textColor = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
-
-    return (
-      <svg
-        viewBox="0 0 40 44"
-        className="h-9 w-9 shrink-0 drop-shadow-xs"
-        aria-label={`${rank}位メダル`}
-      >
-        <defs>
-          <radialGradient id={idPrefix} cx="35%" cy="32%" r="68%">
-            <stop offset="0%" stopColor={stops[0]} />
-            <stop offset="38%" stopColor={stops[1]} />
-            <stop offset="80%" stopColor={stops[2]} />
-            <stop offset="100%" stopColor={stops[3]} />
-          </radialGradient>
-        </defs>
-        <polygon points="10,1 18,1 21,14 13,14" fill={ribbon[0]} />
-        <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
-        <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
-        <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
-        <text
-          x="20"
-          y="29.5"
-          textAnchor="middle"
-          fill={textColor}
-          fontSize="14.5"
-          fontWeight="800"
-          className="font-num"
-        >
-          {rank}
-        </text>
-      </svg>
-    );
-  }
-  return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-obsidian font-num text-[12.5px] font-semibold text-pewter">
-      {rank}
-    </div>
-  );
 }
 
 export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingViewProps) {
@@ -764,201 +668,24 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
             {Array.from({ length: MACHINE_RANKING_MAX_ITEMS }, (_, idx) => {
               const rank = idx + 1;
               const item = currentItems[idx];
-
-              if (!item) {
-                const isNextSlot = idx === currentItems.length;
-                return (
-                  <button
-                    key={`empty-${rank}`}
-                    type="button"
-                    onClick={() => openPickerForSlot(null)}
-                    className={`flex w-full items-center justify-between gap-3 rounded-[12px] border border-dashed px-3.5 py-3 text-left transition-colors ${
-                      isNextSlot
-                        ? 'border-brass/50 bg-brass/5 hover:bg-brass/10 active:bg-brass/15'
-                        : 'border-hairline/80 bg-panel/40 hover:bg-panel/70 active:bg-panel'
-                    }`}
-                  >
-                    <div className="flex items-center gap-3">
-                      <RankMedallion rank={rank} />
-                      <div>
-                        <div
-                          className={`text-[13px] font-semibold ${
-                            isNextSlot ? 'text-brass' : 'text-pewter'
-                          }`}
-                        >
-                          {rank}位を選ぶ
-                        </div>
-                        <div className="text-[11px] text-pewter/80">
-                          {isNextSlot
-                            ? 'カタログ・マイ機種・自由入力から登録'
-                            : '空き枠（タップで追加）'}
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] ${
-                        isNextSlot
-                          ? 'bg-brass/15 text-brass'
-                          : 'border border-hairline bg-obsidian text-pewter'
-                      }`}
-                    >
-                      <Plus className="h-4 w-4" />
-                    </span>
-                  </button>
-                );
-              }
-
-              const stat = statsByKey.get(normalizeCompareKey(item.machineName));
-              const catLabel = item.category
-                ? getCatalogCategoryLabel(normalizeMachineCategory(item.category))
-                : null;
-              const isFavorite =
-                (item.machineId ? favoriteLookup.ids.has(item.machineId) : false) ||
-                (item.catalogId ? favoriteLookup.catalogIds.has(item.catalogId) : false) ||
-                favoriteLookup.names.has(normalizeCompareKey(item.machineName));
-
               return (
-                <div
-                  key={item.id}
-                  className={`rounded-[12px] border p-3.5 transition-colors ${
-                    isFavorite
-                      ? 'favorite-machine-card'
-                      : rank === 1
-                        ? 'border-brass/50 bg-gradient-to-br from-brass/10 via-panel to-panel'
-                        : 'border-hairline bg-panel'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <RankMedallion rank={rank} />
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            {isFavorite && (
-                              <FavoriteStar aria-label="お気に入り台" size="md" />
-                            )}
-                            <span className="truncate text-[14.5px] font-bold text-chalk">
-                              {item.machineName}
-                            </span>
-                          </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
-                            {catLabel && (
-                              <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10px] font-medium text-chalk/80">
-                                {catLabel}
-                              </span>
-                            )}
-                            {item.maker && <span>{item.maker}</span>}
-                            {item.releaseMonth && (
-                              <span className="font-num text-pewter/80">{item.releaseMonth}</span>
-                            )}
-                          </div>
-                        </div>
-
-                        {/* 順位入替ボタン */}
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => void handleMoveItem(idx, -1)}
-                            aria-label="順位を上げる"
-                            className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-chalk disabled:opacity-30 active:bg-panel-raised"
-                          >
-                            <ArrowUp className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === currentItems.length - 1}
-                            onClick={() => void handleMoveItem(idx, 1)}
-                            aria-label="順位を下げる"
-                            className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-chalk disabled:opacity-30 active:bg-panel-raised"
-                          >
-                            <ArrowDown className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* 実戦成績バッジ（自動連携） */}
-                      {stat && stat.count > 0 && (
-                        <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-[7px] border border-hairline/80 bg-obsidian/70 px-2.5 py-1 text-[11px]">
-                          <span className="text-pewter">
-                            実戦 <span className="font-num font-semibold text-chalk">{stat.count}</span>回
-                          </span>
-                          <span className="text-hairline">|</span>
-                          <span className="text-pewter">
-                            勝率{' '}
-                            <span className="font-num font-semibold text-chalk">
-                              {Math.round((stat.wins / stat.count) * 100)}%
-                            </span>
-                          </span>
-                          <span className="text-hairline">|</span>
-                          <AmountText
-                            amount={stat.totalProfit}
-                            className="font-num text-[11.5px] font-bold"
-                          />
-                        </div>
-                      )}
-
-                      {/* 推しポイント・ひとことコメント */}
-                      {item.comment ? (
-                        <button
-                          type="button"
-                          onClick={() => openEditComment(idx)}
-                          className="mt-2.5 block w-full rounded-[8px] border border-hairline/70 bg-obsidian/50 px-3 py-2 text-left text-[12px] leading-relaxed text-chalk/90 active:bg-obsidian"
-                        >
-                          {item.comment}
-                        </button>
-                      ) : null}
-
-                      {/* アクション行 */}
-                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openEditComment(idx)}
-                          className="flex h-8 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
-                        >
-                          <MessageSquareText className="h-3.5 w-3.5" />
-                          <span>{item.comment ? 'コメント編集' : '推しポイントを書く'}</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openPickerForSlot(idx)}
-                          className="flex h-8 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
-                        >
-                          <RefreshCw className="h-3.5 w-3.5" />
-                          <span>差替</span>
-                        </button>
-                        {confirmRemoveIdx === idx ? (
-                          <div className="ml-auto flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => setConfirmRemoveIdx(null)}
-                              className="h-8 rounded-[7px] border border-hairline bg-obsidian px-2 text-[11px] text-pewter"
-                            >
-                              戻る
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleRemoveItem(idx)}
-                              className="h-8 rounded-[7px] bg-crimson px-2.5 text-[11px] font-semibold text-white"
-                            >
-                              外す
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmRemoveIdx(idx)}
-                            aria-label="ランキングから外す"
-                            className="ml-auto flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-pewter hover:text-crimson active:bg-panel-raised"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <RankingSlotCard
+                  key={item ? item.id : `empty-${rank}`}
+                  rank={rank}
+                  index={idx}
+                  item={item}
+                  totalItems={currentItems.length}
+                  stat={item ? statsByKey.get(normalizeCompareKey(item.machineName)) : undefined}
+                  favoriteLookup={favoriteLookup}
+                  confirmingRemove={confirmRemoveIdx === idx}
+                  onAddEmpty={() => openPickerForSlot(null)}
+                  onMove={(delta) => void handleMoveItem(idx, delta)}
+                  onEditComment={() => openEditComment(idx)}
+                  onReplace={() => openPickerForSlot(idx)}
+                  onRequestRemove={() => setConfirmRemoveIdx(idx)}
+                  onCancelRemove={() => setConfirmRemoveIdx(null)}
+                  onConfirmRemove={() => void handleRemoveItem(idx)}
+                />
               );
             })}
           </div>
@@ -970,237 +697,44 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
       </div>
 
       {/* 機種選択ボトムシート */}
-      <BottomSheet
+      <RankingMachinePickerSheet
         open={pickerOpen}
+        mediaKind={mediaKind}
+        era={era}
+        eraLabel={currentEraMeta.label}
+        pickerTargetIndex={pickerTargetIndex}
+        currentItemsCount={currentItems.length}
+        pickerQuery={pickerQuery}
+        onChangeQuery={setPickerQuery}
+        pickerAllEras={pickerAllEras}
+        onToggleAllEras={() => setPickerAllEras((v) => !v)}
+        pickerPlayedOnly={pickerPlayedOnly}
+        onTogglePlayedOnly={() => setPickerPlayedOnly((v) => !v)}
+        pickerCandidates={pickerCandidates}
+        hasExactCandidate={hasExactCandidate}
+        catalogLoading={catalogLoading}
+        catalogItemsCount={catalogItems.length}
+        catalogError={catalogError}
+        currentRankIndexByKey={currentRankIndexByKey}
+        statsByKey={statsByKey}
         onClose={() => setPickerOpen(false)}
-        title={
-          pickerTargetIndex !== null
-            ? `${pickerTargetIndex + 1}位の機種を差し替え`
-            : `${currentItems.length + 1}位の機種を選ぶ`
-        }
-        subtitle={`${mediaKind === 'slot' ? 'スロット' : 'パチンコ'}・${currentEraMeta.label}`}
-      >
-        <div className="space-y-3">
-          {/* 検索バー */}
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pewter" />
-            <input
-              type="text"
-              value={pickerQuery}
-              onChange={(e) => setPickerQuery(e.target.value)}
-              placeholder="機種名・略称・メーカーで検索…"
-              className="h-10 w-full rounded-[9px] border border-hairline bg-obsidian pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/70 focus:border-brass focus:outline-none sm:text-[13px]"
-            />
-          </div>
-
-          {/* 絞り込みトグル */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {era !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setPickerAllEras((v) => !v)}
-                className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
-                  pickerAllEras
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter'
-                }`}
-              >
-                {pickerAllEras ? '全年代を表示中' : `${currentEraMeta.label}のみ`}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setPickerPlayedOnly((v) => !v)}
-              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
-                pickerPlayedOnly
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-hairline bg-obsidian text-pewter'
-              }`}
-            >
-              実戦ありのみ
-            </button>
-            <span className="ml-auto font-num text-[11px] text-pewter">
-              {pickerCandidates.length}件
-            </span>
-          </div>
-
-          {/* 自由入力での追加ボタン（検索語があり完全一致しないとき） */}
-          {trimmedPickerQuery.length > 0 && !hasExactCandidate && (
-            <button
-              type="button"
-              onClick={() =>
-                void handleSelectCandidate({
-                  name: trimmedPickerQuery,
-                  category: mediaKind === 'pachinko' ? 'pachinko-middle' : 'smart-at',
-                })
-              }
-              className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-brass/50 bg-brass/10 px-3 py-2.5 text-left active:bg-brass/20"
-            >
-              <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-chalk">
-                  「{trimmedPickerQuery}」をそのまま登録
-                </div>
-                <div className="text-[11px] text-pewter">カタログ外の機種も自由に追加できます</div>
-              </div>
-              <Plus className="h-4 w-4 shrink-0 text-brass" />
-            </button>
-          )}
-
-          {/* 候補リスト */}
-          {catalogLoading && catalogItems.length === 0 ? (
-            <div className="flex items-center justify-center gap-2 py-10 text-[12px] text-pewter">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>カタログを読み込み中…</span>
-            </div>
-          ) : catalogError && pickerCandidates.length === 0 ? (
-            <div className="rounded-[10px] border border-crimson/40 bg-crimson/10 p-3 text-[12px] text-chalk">
-              {catalogError}
-            </div>
-          ) : pickerCandidates.length === 0 ? (
-            <div className="py-8 text-center text-[12.5px] text-pewter">
-              該当する機種がありません。検索欄から自由入力でも登録できます。
-            </div>
-          ) : (
-            <div className="max-h-[52vh] space-y-1.5 overflow-y-auto pr-0.5">
-              {pickerCandidates.map((c) => {
-                const alreadyIdx = currentRankIndexByKey.get(c.key);
-                const isAlreadyRanked =
-                  alreadyIdx !== undefined && alreadyIdx !== pickerTargetIndex;
-                const stat = statsByKey.get(c.key);
-
-                return (
-                  <button
-                    key={c.key}
-                    type="button"
-                    disabled={isAlreadyRanked}
-                    onClick={() => void handleSelectCandidate(c)}
-                    className={`flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
-                      isAlreadyRanked
-                        ? 'border-hairline/60 bg-obsidian/40 opacity-55'
-                        : 'border-hairline bg-obsidian hover:border-brass/50 active:bg-panel-raised'
-                    }`}
-                  >
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5">
-                        <span className="truncate text-[13px] font-semibold text-chalk">
-                          {c.name}
-                        </span>
-                        {c.fromPreset && (
-                          <span className="shrink-0 rounded-[4px] bg-brass/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-brass">
-                            マイ機種
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-pewter">
-                        {c.category && (
-                          <span>{getCatalogCategoryLabel(normalizeMachineCategory(c.category))}</span>
-                        )}
-                        {c.maker && <span>{c.maker}</span>}
-                        {c.releaseMonth && <span className="font-num">{c.releaseMonth}</span>}
-                        {stat && stat.count > 0 && (
-                          <span className="font-num text-chalk/80">
-                            実戦{stat.count}回
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {isAlreadyRanked ? (
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-panel-raised px-2 py-0.5 font-num text-[10.5px] font-semibold text-pewter">
-                        <Check className="h-3 w-3" />
-                        {alreadyIdx + 1}位
-                      </span>
-                    ) : (
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-brass/15 text-brass">
-                        <Plus className="h-3.5 w-3.5" />
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </BottomSheet>
+        onSelectCandidate={(candidate) => void handleSelectCandidate(candidate)}
+      />
 
       {/* コメント編集・マイ機種追加ボトムシート */}
-      <BottomSheet
+      <RankingCommentSheet
         open={editingIndex !== null && editingItem !== null}
+        editingIndex={editingIndex}
+        editingItem={editingItem}
+        commentDraft={commentDraft}
+        hasPreset={editingItemHasPreset}
+        addingPreset={addingPreset}
+        onChangeComment={setCommentDraft}
+        onAppendChip={handleAppendCommentChip}
+        onSave={() => void handleSaveComment()}
+        onAddToMyPreset={(item) => void handleAddToMyPreset(item)}
         onClose={() => setEditingIndex(null)}
-        title={editingItem ? `${(editingIndex ?? 0) + 1}位：${editingItem.machineName}` : 'コメント編集'}
-        subtitle="推しポイントや思い出メモを残せます"
-        footer={
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => setEditingIndex(null)}
-              className="h-10 rounded-[8px] border border-hairline bg-panel px-4 text-[13px] font-semibold text-pewter"
-            >
-              キャンセル
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSaveComment()}
-              className="h-10 rounded-[8px] bg-brass px-5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-            >
-              保存する
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          <div>
-            <label className="mb-1.5 block text-[12px] font-semibold text-pewter">
-              ひとことコメント
-            </label>
-            <textarea
-              rows={3}
-              value={commentDraft}
-              onChange={(e) => setCommentDraft(e.target.value)}
-              placeholder="例：AT中の自力感が最高、万枚出した思い出の台…"
-              className="w-full rounded-[9px] border border-hairline bg-obsidian px-3 py-2 text-[13px] text-chalk placeholder:text-pewter/60 focus:border-brass focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <div className="mb-1.5 flex items-center gap-1 text-[11.5px] text-pewter">
-              <Sparkles className="h-3.5 w-3.5 text-brass" />
-              <span>タップでタグ追記</span>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {COMMENT_CHIPS.map((chip) => (
-                <button
-                  key={chip}
-                  type="button"
-                  onClick={() => handleAppendCommentChip(chip)}
-                  className="rounded-full border border-hairline bg-obsidian px-2.5 py-1 text-[11.5px] font-medium text-chalk/85 active:border-brass active:text-brass"
-                >
-                  + {chip}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {editingItem && !editingItemHasPreset && (
-            <div className="rounded-[10px] border border-hairline bg-obsidian/70 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="text-[12px] text-pewter">
-                  この機種はまだマイリストに未登録です
-                </div>
-                <button
-                  type="button"
-                  disabled={addingPreset}
-                  onClick={() => void handleAddToMyPreset(editingItem)}
-                  className="flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-brass/50 bg-brass/15 px-2.5 text-[11.5px] font-semibold text-brass disabled:opacity-50"
-                >
-                  <BookmarkPlus className="h-3.5 w-3.5" />
-                  <span>マイリストに追加</span>
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </BottomSheet>
+      />
       {/* シェア・画像保存＆スクショ用モーダル */}
       <RankingShareModal
         open={shareOpen}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { MediaAssetRecord } from '../db/types';
-import { useBlobUrl } from '../hooks/useMediaBlobUrl';
+import { useMediaAssetUrl } from '../hooks/useMediaBlobUrl';
 
 interface ImageLightboxModalProps {
   items: MediaAssetRecord[];
@@ -47,11 +47,14 @@ export function ImageLightboxModal({
   }, [open, items.length, onClose]);
 
   const currentItem = open ? (items[index] ?? null) : null;
-  const blobUrl = useBlobUrl(currentItem?.blob);
+  const { url: blobUrl, status, error, retry } = useMediaAssetUrl(currentItem, {
+    priority: 'high',
+  });
 
-  if (!open || !currentItem || !blobUrl) return null;
+  if (!open || !currentItem) return null;
 
   const hasMultiple = items.length > 1;
+  const isReady = status === 'ready' && Boolean(blobUrl);
 
   return (
     <div
@@ -74,19 +77,21 @@ export function ImageLightboxModal({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setZoomed((z) => !z)}
-            aria-label={zoomed ? '画面に合わせる' : '拡大して細部を見る'}
-            className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold ${
-              zoomed
-                ? 'border-brass bg-brass/25 text-brass'
-                : 'border-white/20 bg-white/10 text-white active:bg-white/20'
-            }`}
-          >
-            {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
-            <span>{zoomed ? '全体表示' : '拡大'}</span>
-          </button>
+          {isReady && (
+            <button
+              type="button"
+              onClick={() => setZoomed((z) => !z)}
+              aria-label={zoomed ? '画面に合わせる' : '拡大して細部を見る'}
+              className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold ${
+                zoomed
+                  ? 'border-brass bg-brass/25 text-brass'
+                  : 'border-white/20 bg-white/10 text-white active:bg-white/20'
+              }`}
+            >
+              {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
+              <span>{zoomed ? '全体表示' : '拡大'}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -102,29 +107,50 @@ export function ImageLightboxModal({
       {/* 画像本体（フィット表示 ⇄ 2倍拡大スクロール） */}
       <div
         className={`relative min-h-0 flex-1 ${
-          zoomed ? 'overflow-auto' : 'flex items-center justify-center overflow-hidden p-3'
+          zoomed && isReady ? 'overflow-auto' : 'flex items-center justify-center overflow-hidden p-3'
         }`}
       >
-        <button
-          type="button"
-          onClick={() => setZoomed((z) => !z)}
-          aria-label={zoomed ? '全体表示に戻す' : '画像を拡大する'}
-          className={
-            zoomed
-              ? 'block min-w-full cursor-zoom-out p-2 text-left'
-              : 'flex h-full w-full cursor-zoom-in items-center justify-center'
-          }
-        >
-          <img
-            src={blobUrl}
-            alt={currentItem.label || '参考画像'}
+        {isReady && blobUrl ? (
+          <button
+            type="button"
+            onClick={() => setZoomed((z) => !z)}
+            aria-label={zoomed ? '全体表示に戻す' : '画像を拡大する'}
             className={
               zoomed
-                ? 'h-auto w-[180vw] max-w-none rounded-[6px] sm:w-[1300px]'
-                : 'max-h-full max-w-full rounded-[6px] object-contain'
+                ? 'block min-w-full cursor-zoom-out p-2 text-left'
+                : 'flex h-full w-full cursor-zoom-in items-center justify-center'
             }
-          />
-        </button>
+          >
+            <img
+              src={blobUrl}
+              alt={currentItem.label || '参考画像'}
+              className={
+                zoomed
+                  ? 'h-auto w-[180vw] max-w-none rounded-[6px] sm:w-[1300px]'
+                  : 'max-h-full max-w-full rounded-[6px] object-contain'
+              }
+            />
+          </button>
+        ) : status === 'error' ? (
+          <div className="flex flex-col items-center gap-3 px-6 text-center text-white/85">
+            <p className="text-[13px]">{error || '写真を取得できませんでした'}</p>
+            <button
+              type="button"
+              onClick={retry}
+              className="inline-flex h-10 items-center gap-1.5 rounded-[8px] border border-brass bg-brass/20 px-4 text-[12.5px] font-semibold text-brass active:bg-brass/30"
+            >
+              <RefreshCw className="h-4 w-4" />
+              <span>再試行</span>
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-2 text-white/75">
+            <Loader2 className="h-7 w-7 animate-spin text-brass" />
+            <span className="text-[12.5px]">
+              {status === 'loading' ? 'GitHubから写真を取得中...' : '画像データがありません'}
+            </span>
+          </div>
+        )}
 
         {hasMultiple && !zoomed && (
           <>

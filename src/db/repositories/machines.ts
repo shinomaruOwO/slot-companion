@@ -362,7 +362,7 @@ export async function renameMachineAcrossSessions(
     }
 
     const targets = await db.sessions
-      .filter((s) => s.machineName.trim() === src || (Boolean(srcPreset) && s.machineId === srcPreset!.id))
+      .filter((s) => s.machineName.trim() === src || (srcPreset !== undefined && s.machineId === srcPreset.id))
       .toArray();
     for (const s of targets) {
       await db.sessions.update(s.id, {
@@ -435,8 +435,9 @@ export async function applyCatalogSyncToMachines(
     for (const s of sessions) {
       const sKey = normalizeCompareKey(canonicalizeMachineName(s.machineName));
       let matched: MachinePreset | null = null;
-      if (s.machineId && updatedMap.has(s.machineId)) {
-        matched = updatedMap.get(s.machineId)!.machine;
+      const directEntry = s.machineId ? updatedMap.get(s.machineId) : undefined;
+      if (directEntry) {
+        matched = directEntry.machine;
       } else if (sKey) {
         for (const info of updatedMap.values()) {
           if (sKey === info.oldCompareKey || sKey === info.newCompareKey) {
@@ -471,8 +472,9 @@ export async function applyCatalogSyncToMachines(
       const nextItems = rk.items.map((item) => {
         const iKey = normalizeCompareKey(canonicalizeMachineName(item.machineName));
         let matched: MachinePreset | null = null;
-        if (item.machineId && updatedMap.has(item.machineId)) {
-          matched = updatedMap.get(item.machineId)!.machine;
+        const directEntry = item.machineId ? updatedMap.get(item.machineId) : undefined;
+        if (directEntry) {
+          matched = directEntry.machine;
         } else if (iKey) {
           for (const info of updatedMap.values()) {
             if (iKey === info.oldCompareKey || iKey === info.newCompareKey) {

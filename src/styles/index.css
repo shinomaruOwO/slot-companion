@@ -1,65 +1,6 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #141619;
-  --color-panel: #1D2025;
-  --color-panel-raised: #242830;
-  --color-hairline: #2B3038;
-  --color-control-border: #687180;
-  --color-chalk: #ECEEF0;
-  --color-pewter: #8D96A3;
-  --color-brass: #DFA94B;
-  --color-brass-pressed: #C69237;
-  --color-on-brass: #141619;
-  --color-jade: #3CC27E;
-  --color-crimson: #E05E5E;
-  --color-saturday: #6C9BD2;
-
-  --font-sans: 'IBM Plex Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
-  --font-num: 'Barlow Semi Condensed', 'IBM Plex Sans JP', -apple-system, sans-serif;
-}
-
-:root {
-  color-scheme: dark;
-  --tactile-key-shadow: #0b0d10;
-  --tactile-key-highlight: rgba(255, 255, 255, 0.07);
-  --tactile-brass-shadow: #8d6522;
-  --tag-over6-text: #F8D678;
-  --tag-over6-accent: #F4C455;
-  --tag-over5-text: #D8B4FF;
-  --tag-over5-accent: #C68BFF;
-  --tag-over3-text: #7FC0F5;
-  --tag-over3-accent: #5FA8E8;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --color-obsidian: #F4F6F9;
-  --color-panel: #FFFFFF;
-  --color-panel-raised: #ECEFF4;
-  --color-hairline: #DCE1E8;
-  --color-control-border: #818A98;
-  --color-chalk: #151921;
-  --color-pewter: #5A6372;
-  --color-brass: #B45000;
-  --color-brass-pressed: #9A4300;
-  --color-on-brass: #FFFFFF;
-  --color-jade: #1D6CE0;
-  --color-crimson: #C81E32;
-  --color-saturday: #2558B0;
-  --tactile-key-shadow: #C7D0DC;
-  --tactile-key-highlight: rgba(255, 255, 255, 0.9);
-  --tactile-brass-shadow: #863A00;
-  --tag-over6-text: #9A4300;
-  --tag-over6-accent: #B45000;
-  --tag-over5-text: #6D28D9;
-  --tag-over5-accent: #8B5CF6;
-  --tag-over3-text: #1D6CE0;
-  --tag-over3-accent: #3B82F6;
-}
-
-/* 更新版（試作）デザイン：モダンiOS標準アプリ風 × iOSシステムカラー基調（ダーク/ライト両対応） */
-:root[data-design='refined'] {
   --color-obsidian: #000000;
   --color-panel: #1C1C1E;
   --color-panel-raised: #2C2C2E;
@@ -73,13 +14,25 @@
   --color-jade: #30D158;
   --color-crimson: #FF453A;
   --color-saturday: #64D2FF;
+
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'IBM Plex Sans JP', sans-serif;
   --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Barlow Semi Condensed', sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --tactile-key-shadow: rgba(0, 0, 0, 0.28);
+  --tactile-key-highlight: rgba(255, 255, 255, 0.07);
+  --tactile-brass-shadow: transparent;
+  --tag-over6-text: #F8D678;
+  --tag-over6-accent: #F4C455;
+  --tag-over5-text: #D8B4FF;
+  --tag-over5-accent: #C68BFF;
+  --tag-over3-text: #7FC0F5;
+  --tag-over3-accent: #5FA8E8;
   --ios-glass-bg: rgba(28, 28, 30, 0.78);
   --ios-glass-border: rgba(255, 255, 255, 0.14);
   --ios-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
-  --tactile-key-shadow: rgba(0, 0, 0, 0.28);
-  --tactile-brass-shadow: transparent;
   --ios-segment-track: rgba(118, 118, 128, 0.24);
   --ios-segment-thumb: #3A3A3C;
   --ios-segment-thumb-text: #FFFFFF;
@@ -92,7 +45,8 @@
   --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
 }
 
-:root[data-design='refined'][data-theme='light'] {
+:root[data-theme='light'] {
+  color-scheme: light;
   --color-obsidian: #F2F2F7;
   --color-panel: #FFFFFF;
   --color-panel-raised: #E5E5EA;
@@ -106,11 +60,18 @@
   --color-jade: #248A3D;
   --color-crimson: #D70015;
   --color-saturday: #0071A4;
+  --tactile-key-shadow: rgba(0, 0, 0, 0.08);
+  --tactile-key-highlight: rgba(255, 255, 255, 0.9);
+  --tactile-brass-shadow: transparent;
+  --tag-over6-text: #9A4300;
+  --tag-over6-accent: #B45000;
+  --tag-over5-text: #6D28D9;
+  --tag-over5-accent: #8B5CF6;
+  --tag-over3-text: #1D6CE0;
+  --tag-over3-accent: #3B82F6;
   --ios-glass-bg: rgba(250, 250, 252, 0.82);
   --ios-glass-border: rgba(60, 60, 67, 0.12);
   --ios-card-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
-  --tactile-key-shadow: rgba(0, 0, 0, 0.08);
-  --tactile-brass-shadow: transparent;
   --ios-segment-track: rgba(118, 118, 128, 0.14);
   --ios-segment-thumb: #FFFFFF;
   --ios-segment-thumb-text: #000000;
@@ -150,12 +111,6 @@
     border-color: var(--color-control-border);
   }
 
-  /* WCAG 2.2 AA (2.4.7 / 2.4.11): キーボード操作時のフォーカス可視化を全コントロールで保証（プログラム用 tabindex=-1 は除外） */
-  :is(button, a, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible {
-    outline: 2px solid var(--color-brass) !important;
-    outline-offset: 2px;
-  }
-
   input[type='number']::-webkit-inner-spin-button,
   input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
@@ -165,6 +120,12 @@
   input[type='number'] {
     -moz-appearance: textfield;
   }
+}
+
+/* WCAG 2.2 AA (2.4.7 / 2.4.11): キーボード操作時のフォーカス可視化を全コントロールで保証（@layer utilities に負けないようレイヤー外に配置） */
+:is(button, a, input, select, textarea, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--color-brass);
+  outline-offset: 2px;
 }
 
 /* iOS Safari での入力時自動ズームを確実に防止（@layer utilities の text-[14px] や sm:text-[13px] 等に負けないようレイヤー外に配置、17px以上の大きい数字入力は維持） */
@@ -209,8 +170,8 @@
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 4px;
+    height: 4px;
   }
 
   ::-webkit-scrollbar-track {
@@ -224,6 +185,15 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background-color: var(--color-pewter);
+  }
+}
+
+@media (pointer: coarse) {
+  * {
+    scrollbar-width: none;
+  }
+  ::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -246,8 +216,8 @@
     0 1px 0 var(--tactile-key-shadow);
 }
 
-/* 更新版（洗練）デザイン：iOS無振動環境向けの80ms視覚的押下レシート */
-:root[data-design='refined'] .tactile-key.tactile-receipt {
+/* iOS無振動環境向けの80ms視覚的押下レシート */
+.tactile-key.tactile-receipt {
   transform: translateY(2px);
   border-color: var(--color-brass);
   background-color: var(--color-panel-raised);
@@ -257,17 +227,13 @@
 }
 
 .tactile-brass {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 245, 220, 0.32),
-    0 3px 0 var(--tactile-brass-shadow);
-  transition: transform 70ms ease-out, box-shadow 70ms ease-out, background-color 100ms ease-out;
+  box-shadow: none;
+  transition: transform 80ms ease-out, background-color 100ms ease-out, opacity 100ms ease-out;
 }
 
 .tactile-brass:active {
-  transform: translateY(2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 245, 220, 0.2),
-    0 1px 0 var(--tactile-brass-shadow);
+  transform: scale(0.98);
+  box-shadow: none;
 }
 
 @keyframes counterFlashPlus {
@@ -354,82 +320,29 @@
   animation: slideInFromLeft 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* お気に入り台の金色枠カード・チップ */
+/* お気に入り台・左端カラー帯・設定バッジ */
 .favorite-machine-card {
-  border-color: rgba(232, 184, 91, 0.82);
-  background: linear-gradient(
-    135deg,
-    rgba(223, 169, 75, 0.13) 0%,
-    rgba(29, 32, 37, 0.96) 55%,
-    rgba(223, 169, 75, 0.08) 100%
-  );
-  box-shadow:
-    0 0 0 1px rgba(244, 196, 85, 0.28),
-    0 0 14px rgba(223, 169, 75, 0.18),
-    inset 0 1px 0 rgba(255, 226, 156, 0.22);
-}
-
-.favorite-machine-chip {
-  border-color: rgba(232, 184, 91, 0.78);
-  background: linear-gradient(
-    135deg,
-    rgba(223, 169, 75, 0.18) 0%,
-    rgba(223, 169, 75, 0.08) 100%
-  );
-  box-shadow:
-    0 0 0 1px rgba(244, 196, 85, 0.2),
-    0 0 10px rgba(223, 169, 75, 0.16);
-}
-
-:root[data-theme='light'] .favorite-machine-card {
-  border-color: rgba(196, 122, 14, 0.72);
-  background: linear-gradient(
-    135deg,
-    rgba(245, 196, 81, 0.16) 0%,
-    #ffffff 55%,
-    rgba(245, 196, 81, 0.1) 100%
-  );
-  box-shadow:
-    0 0 0 1px rgba(196, 122, 14, 0.22),
-    0 2px 10px rgba(180, 108, 0, 0.14),
-    inset 0 1px 0 rgba(255, 248, 225, 0.85);
-}
-
-:root[data-theme='light'] .favorite-machine-chip {
-  border-color: rgba(196, 122, 14, 0.68);
-  background: linear-gradient(
-    135deg,
-    rgba(245, 196, 81, 0.22) 0%,
-    rgba(245, 196, 81, 0.09) 100%
-  );
-  box-shadow:
-    0 0 0 1px rgba(196, 122, 14, 0.16),
-    0 1px 6px rgba(180, 108, 0, 0.12);
-}
-
-/* 更新版（洗練）デザイン：お気に入りの発光グロー＆グラデ撤去、左端カラー帯非表示 */
-:root[data-design='refined'] .favorite-machine-card {
   border-color: var(--color-hairline);
   background: var(--color-panel);
   box-shadow: inset 3px 0 0 var(--color-brass);
 }
 
-:root[data-design='refined'] .favorite-machine-chip {
+.favorite-machine-chip {
   border-color: color-mix(in srgb, var(--color-brass) 42%, transparent);
   background: color-mix(in srgb, var(--color-brass) 12%, transparent);
   box-shadow: none;
 }
 
-:root[data-design='refined'] .session-accent-bar {
+.session-accent-bar {
   display: none;
 }
 
-:root[data-design='refined'] .setting-plate-badge {
+.setting-plate-badge {
   font-weight: 600;
   box-shadow: none;
 }
 
-/* 更新版（試作）：すりガラスサーフェス＆カード角丸の秩序化 */
+/* すりガラスサーフェス＆カード角丸の秩序化 */
 .ios-glass {
   background-color: var(--ios-glass-bg, var(--color-panel));
   backdrop-filter: saturate(180%) blur(20px);
@@ -437,57 +350,35 @@
   border-color: var(--ios-glass-border, var(--color-hairline));
 }
 
-:root[data-design='refined'] :is(section, div, button, li).bg-panel.rounded-\[10px\] {
+:is(section, div, button, li).bg-panel.rounded-\[10px\] {
   border-radius: 16px;
   box-shadow: var(--refined-card-shadow);
 }
 
-:root[data-design='refined'] :is(section, div, button, li).bg-panel.rounded-\[8px\] {
+:is(section, div, button, li).bg-panel.rounded-\[8px\] {
   border-radius: 14px;
   box-shadow: var(--refined-card-shadow);
 }
 
-:root[data-design='refined'] button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key) {
-  transition: transform 90ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
-}
-
-:root[data-design='refined'] button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active {
-  transform: scale(0.985);
-}
-
-/* 更新版（試作）：プライマリボタン（iOSフラット＋微小スケール） */
-:root[data-design='refined'] button.bg-brass:not(.tactile-brass) {
+/* プライマリボタン（iOSフラット＋微小スケール） */
+button.bg-brass:not(.tactile-brass) {
   box-shadow: var(--refined-brass-shadow);
   transition: transform 80ms ease-out, background-color 100ms ease-out, opacity 100ms ease-out;
 }
 
-:root[data-design='refined'] button.bg-brass:not(.tactile-brass):active {
-  transform: scale(0.97);
-}
-
-:root[data-design='refined'] .tactile-brass {
-  box-shadow: none;
-  transition: transform 80ms ease-out, background-color 100ms ease-out, opacity 100ms ease-out;
-}
-
-:root[data-design='refined'] .tactile-brass:active {
-  transform: scale(0.98);
-  box-shadow: none;
-}
-
-/* 更新版（試作）：セカンダリボタン（iOSソフト枠線＋微小スケール） */
-:root[data-design='refined'] button.border-control-border {
+/* セカンダリボタン（iOSソフト枠線＋微小スケール） */
+button.border-control-border {
   border-color: var(--refined-btn-border);
   box-shadow: var(--refined-btn-shadow);
   transition: transform 80ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out;
 }
 
-:root[data-design='refined'] button.border-control-border:active {
+button.border-control-border:active {
   transform: scale(0.98);
 }
 
-/* 更新版（試作）：セグメント切替（iOS標準ニュートラルグレーサム＆トラック） */
-:root[data-design='refined'] .ui-segment-track {
+/* セグメント切替（iOS標準ニュートラルグレーサム＆トラック） */
+.ui-segment-track {
   border-color: transparent;
   border-radius: 10px;
   padding: 2px;
@@ -495,47 +386,41 @@
   box-shadow: var(--refined-track-shadow);
 }
 
-:root[data-design='refined'] .ui-segment-track > button {
+.ui-segment-track > button {
   border-radius: 8px;
   transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out;
 }
 
-:root[data-design='refined'] .ui-segment-track > button.bg-brass,
-:root[data-design='refined'] .ui-segment-track > button.bg-panel {
+.ui-segment-track > button.bg-brass,
+.ui-segment-track > button.bg-panel {
   background-color: var(--ios-segment-thumb);
   color: var(--ios-segment-thumb-text);
   box-shadow: var(--refined-thumb-shadow);
   transform: none;
 }
 
-:root[data-design='refined'] .ui-segment-track > button.bg-brass:active {
+button.bg-brass:not(.tactile-brass):active {
+  transform: scale(0.97);
+}
+
+.ui-segment-track > button.bg-brass:active {
   transform: none;
 }
 
-/* 更新版（試作）：スクロールバーを極細に、タッチ端末では非表示 */
-:root[data-design='refined'] ::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
+button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key) {
+  transition: transform 90ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
 }
 
-@media (pointer: coarse) {
-  :root[data-design='refined'] * {
-    scrollbar-width: none;
-  }
-  :root[data-design='refined'] ::-webkit-scrollbar {
-    display: none;
-  }
+button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active {
+  transform: scale(0.985);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-design='refined'] button.bg-panel:active,
-  :root[data-design='refined'] button.bg-brass:active,
-  :root[data-design='refined'] button.border-control-border:active {
+  button.bg-panel:active,
+  button.bg-brass:active,
+  button.border-control-border:active {
     transform: none;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .tactile-key,
   .tactile-brass {
     transition: none;

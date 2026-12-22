@@ -231,7 +231,7 @@ function matchesTextToken(entry: CatalogMachineEntry, token: string): boolean {
   if (entry.maker && normalizeSearchKey(entry.maker).includes(token)) return true;
   if (entry.aliases.some((alias) => normalizeSearchKey(alias).includes(token))) return true;
   if ((entry.tags ?? []).some((tag) => normalizeSearchKey(tag).includes(token))) return true;
-  if (entry.releaseMonth && entry.releaseMonth.startsWith(token)) return true;
+  if (entry.releaseMonth?.startsWith(token)) return true;
   if (entry.quickSpec?.specType && normalizeSearchKey(entry.quickSpec.specType).includes(token)) {
     return true;
   }
@@ -279,8 +279,8 @@ export function filterAndSortCatalogMachines(
     category === 'all' ? 'all' : normalizeMachineCategory(category);
 
   const filtered = machines.filter((m) => {
-    if (favoriteOnly && (!isFavorite || !isFavorite(m))) return false;
-    if (excludeFavorites && isFavorite && isFavorite(m)) return false;
+    if (favoriteOnly && !isFavorite?.(m)) return false;
+    if (excludeFavorites && isFavorite?.(m)) return false;
     if (group !== 'all' && getCatalogCategoryGroup(m.category) !== group) return false;
     if (
       normalizedTargetCategory !== 'all' &&

@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent } from 'react';
-import { Camera, Loader2, Pencil, Tag, Trash2 } from 'lucide-react';
+import { Camera, Loader2, Pencil, RefreshCw, Tag, Trash2 } from 'lucide-react';
+import { loadRepoSyncConfig } from '../db/cloudSyncState';
 import {
   addSessionPhotos,
   deleteMediaAsset,
@@ -7,7 +8,7 @@ import {
   updateMediaAssetLabel,
 } from '../db/repositories/mediaAssets';
 import type { MediaAssetRecord } from '../db/types';
-import { useBlobUrl, useSessionPhotos } from '../hooks/useMediaBlobUrl';
+import { useMediaAssetUrl, useSessionPhotos } from '../hooks/useMediaBlobUrl';
 import { BottomSheet } from './BottomSheet';
 import { ImageLightboxModal } from './ImageLightboxModal';
 
@@ -37,29 +38,38 @@ interface PhotoCardProps {
 }
 
 function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProps) {
-  const url = useBlobUrl(item.blob);
+  const { url, status, retry } = useMediaAssetUrl(item);
 
   return (
     <div className="overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="relative block aspect-[4/3] w-full overflow-hidden bg-panel active:opacity-85"
-      >
-        {url ? (
-          <img
-            src={url}
-            alt={item.label || '実戦写真'}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-[11px] text-pewter">
-            読込中...
-          </div>
-        )}
-      </button>
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-panel">
+        <button
+          type="button"
+          onClick={status === 'error' ? retry : onOpen}
+          className="block h-full w-full active:opacity-85"
+          aria-label={status === 'error' ? '写真を再取得する' : item.label || '実戦写真'}
+        >
+          {url ? (
+            <img
+              src={url}
+              alt={item.label || '実戦写真'}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          ) : status === 'error' ? (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center text-[10px] text-pewter">
+              <RefreshCw className="h-4 w-4 text-brass" />
+              <span>再試行</span>
+            </div>
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] text-pewter">
+              <Loader2 className="h-4 w-4 animate-spin text-brass/80" />
+              <span>{status === 'loading' ? '取得中...' : '未取得'}</span>
+            </div>
+          )}
+        </button>
+      </div>
 
       <div className="flex items-center justify-between gap-1 border-t border-hairline px-2 py-1.5">
         <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-chalk">
@@ -87,8 +97,18 @@ function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProp
 }
 
 function PhotoTagPreviewThumb({ item }: { item: MediaAssetRecord }) {
-  const url = useBlobUrl(item.blob);
-  if (!url) return null;
+  const { url, status } = useMediaAssetUrl(item);
+  if (!url) {
+    if (status === 'loading') {
+      return (
+        <div className="mx-auto flex aspect-[4/3] w-full max-w-[220px] items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-[11px] text-pewter">
+          <Loader2 className="mr-1.5 h-4 w-4 animate-spin text-brass/80" />
+          <span>取得中...</span>
+        </div>
+      );
+    }
+    return null;
+  }
   return (
     <div className="mx-auto w-full max-w-[220px] overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
       <img
@@ -108,7 +128,7 @@ interface SessionPhotoGalleryProps {
 
 /**
  * 実戦記録の写真添付ギャラリー（確定画面・AT終了画面・スランプグラフなど）
- * 端末ローカル専用（クラウド同期・シェア書き出し対象外）
+ * GitHub写真同期ON時はメタデータと media/ フォルダの画像を差分同期する
  */
 export function SessionPhotoGallery({
   sessionId,
@@ -117,6 +137,10 @@ export function SessionPhotoGallery({
 }: SessionPhotoGalleryProps) {
   const photos = useSessionPhotos(sessionId);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const syncConfig = loadRepoSyncConfig();
+  const isPhotoSyncActive = Boolean(
+    syncConfig.enabled && syncConfig.syncPhotos && syncConfig.repo.trim() && syncConfig.token.trim()
+  );
 
   const [busy, setBusy] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -253,7 +277,9 @@ export function SessionPhotoGallery({
       )}
 
       <p className="text-[10.5px] leading-relaxed text-pewter/80">
-        ※写真は端末内のみに保存され、クラウド同期やシェア画像には含まれません。
+        {isPhotoSyncActive
+          ? '※写真はGitHubクラウド同期の対象です（シェア画像には含まれません）。'
+          : '※現在は端末内のみに保存されます。設定の「GitHub クラウド同期」で写真同期を有効にできます。'}
       </p>
 
       <ImageLightboxModal

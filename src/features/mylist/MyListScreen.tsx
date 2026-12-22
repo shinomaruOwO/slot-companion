@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowUpDown, Images, Newspaper, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
@@ -15,7 +14,7 @@ import {
   type CatalogSyncCandidate,
   type CatalogSyncPlan,
 } from '../../db/presetCatalog';
-import { useDesignPref } from '../../hooks/useDesignPref';
+import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { MachineRankingView } from './MachineRankingView';
@@ -35,18 +34,23 @@ const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 
 const MYLIST_SUB_PAGES = ['catalog', 'machine-edit', 'photos'] as const;
 
 interface MyListScreenProps {
+  isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   onOpenNews?: () => void;
   hasUnreadNews?: boolean;
 }
 
-export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: MyListScreenProps) {
-  const isRefined = useDesignPref() === 'refined';
+export function MyListScreen({
+  isActive = true,
+  onNotify,
+  onOpenNews,
+  hasUnreadNews = false,
+}: MyListScreenProps) {
   const { subPage, openSubPage, closeSubPage } = useHashSubRoute('mylist', MYLIST_SUB_PAGES);
 
-  const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
-  const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
-  const rawMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
+  const rawHalls = useActiveLiveQuery(() => db.halls.toArray(), [], isActive) ?? [];
+  const rawMachines = useActiveLiveQuery(() => db.machines.toArray(), [], isActive) ?? [];
+  const rawMembers = useActiveLiveQuery(() => db.members.toArray(), [], isActive) ?? [];
 
   const halls = sortPresetsByOrder(rawHalls);
   const machines = sortPresetsByOrder(rawMachines);
@@ -58,15 +62,15 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
   const longPressTriggeredRef = useRef(false);
   const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
 
-  const clearLongPressTimer = () => {
+  const clearLongPressTimer = useCallback(() => {
     if (longPressTimerRef.current !== null) {
       window.clearTimeout(longPressTimerRef.current);
       longPressTimerRef.current = null;
     }
     longPressOriginRef.current = null;
-  };
+  }, []);
 
-  useEffect(() => clearLongPressTimer, []);
+  useEffect(() => clearLongPressTimer, [clearLongPressTimer]);
 
   const makeLongPressHandlers = (canReorder: boolean, onTap: () => void) => ({
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
@@ -408,8 +412,7 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {isRefined ? (
-        <header className="shrink-0 bg-obsidian px-4 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
+      <header className="shrink-0 bg-obsidian px-4 pt-3 pb-2 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-[28px] font-bold tracking-tight text-chalk">マイリスト</h1>
             <div className="flex items-center gap-1.5">
@@ -490,96 +493,6 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
             ))}
           </div>
         </header>
-      ) : (
-        <header className="shrink-0 border-b border-hairline bg-panel">
-          <div className="mx-auto flex w-full max-w-[1040px] items-center lg:px-6">
-            <div className="grid min-w-0 flex-1 grid-cols-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('halls');
-                  setReorderMode(false);
-                }}
-                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
-                  tab === 'halls'
-                    ? 'border-b-2 border-brass text-chalk'
-                    : 'text-pewter active:text-chalk'
-                }`}
-              >
-                店舗
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('machines');
-                  setReorderMode(false);
-                }}
-                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
-                  tab === 'machines'
-                    ? 'border-b-2 border-brass text-chalk'
-                    : 'text-pewter active:text-chalk'
-                }`}
-              >
-                機種
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('members');
-                  setReorderMode(false);
-                }}
-                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
-                  tab === 'members'
-                    ? 'border-b-2 border-brass text-chalk'
-                    : 'text-pewter active:text-chalk'
-                }`}
-              >
-                メンバー
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setTab('ranking');
-                  setReorderMode(false);
-                }}
-                className={`flex h-12 items-center justify-center text-[13px] font-bold transition-colors ${
-                  tab === 'ranking'
-                    ? 'border-b-2 border-brass text-chalk'
-                    : 'text-pewter active:text-chalk'
-                }`}
-              >
-                ランキング
-              </button>
-            </div>
-            <div className="mr-1 flex shrink-0 items-center">
-              <button
-                type="button"
-                onClick={() => openSubPage('photos')}
-                aria-label="思い出ギャラリーを開く"
-                className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-brass active:bg-obsidian/40"
-              >
-                <Images className="h-4.5 w-4.5" />
-              </button>
-              {onOpenNews && (
-                <button
-                  type="button"
-                  onClick={onOpenNews}
-                  aria-label="パチスロニュースを開く"
-                  className="hit-44 relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-brass active:bg-obsidian/40"
-                >
-                  <Newspaper className="h-4.5 w-4.5" />
-                  {hasUnreadNews && (
-                    <span
-                      className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-crimson"
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        </header>
-      )}
 
       {tab === 'ranking' ? (
         <MachineRankingView
@@ -691,34 +604,6 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
       </div>
       )}
 
-      {!isRefined &&
-        tab !== 'ranking' &&
-        !reorderMode &&
-        !hallSheetOpen &&
-        !memberSheetOpen &&
-        syncConfirmPlan === null && (
-          <button
-            type="button"
-            onClick={
-              tab === 'halls'
-                ? openCreateHall
-                : tab === 'machines'
-                  ? openCreateMachine
-                  : openCreateMember
-            }
-            aria-label={
-              tab === 'halls'
-                ? '店舗を追加'
-                : tab === 'machines'
-                  ? '機種を手動追加'
-                  : 'メンバーを追加'
-            }
-            className="fixed right-4 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 flex h-13 w-13 items-center justify-center rounded-full bg-brass text-on-brass shadow-lg ring-1 ring-black/15 transition-transform active:scale-95 active:bg-brass-pressed lg:right-8 lg:bottom-8"
-          >
-            <Plus className="h-6 w-6" />
-          </button>
-        )}
-
       <HallFormSheet
         open={hallSheetOpen}
         editingHall={editingHall}
@@ -726,13 +611,15 @@ export function MyListScreen({ onNotify, onOpenNews, hasUnreadNews = false }: My
         onNotify={onNotify}
       />
 
-      <HallGuideSheet
-        open={guideHall !== null}
-        hall={guideHall}
-        onClose={() => setGuideHallId(null)}
-        onEditHall={openEditHall}
-        onNotify={onNotify}
-      />
+      {guideHall && (
+        <HallGuideSheet
+          open
+          hall={guideHall}
+          onClose={() => setGuideHallId(null)}
+          onEditHall={openEditHall}
+          onNotify={onNotify}
+        />
+      )}
 
       <MemberFormSheet
         open={memberSheetOpen}

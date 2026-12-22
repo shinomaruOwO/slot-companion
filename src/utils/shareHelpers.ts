@@ -1,3 +1,59 @@
+export type ShareTheme = 'dark' | 'light';
+
+export interface BaseSharePalette {
+  bgTop: string;
+  bgBottom: string;
+  cardBg: string;
+  cardBorder: string;
+  textPrimary: string;
+  textSecondary: string;
+  textMuted: string;
+  accent: string;
+  accentSoftBg: string;
+  accentSoftBorder: string;
+  pillBg: string;
+  pillBorder: string;
+  positive: string;
+  negative: string;
+  divider: string;
+}
+
+export const BASE_SHARE_DARK_PALETTE: BaseSharePalette = {
+  bgTop: '#141619',
+  bgBottom: '#191C22',
+  cardBg: '#1D2025',
+  cardBorder: '#2B3038',
+  textPrimary: '#ECEEF0',
+  textSecondary: '#B7BFC9',
+  textMuted: '#8D96A3',
+  accent: '#DFA94B',
+  accentSoftBg: 'rgba(223, 169, 75, 0.16)',
+  accentSoftBorder: 'rgba(223, 169, 75, 0.45)',
+  pillBg: '#141619',
+  pillBorder: '#2B3038',
+  positive: '#3CC27E',
+  negative: '#E05E5E',
+  divider: '#2B3038',
+};
+
+export const BASE_SHARE_LIGHT_PALETTE: BaseSharePalette = {
+  bgTop: '#F4F6F9',
+  bgBottom: '#EAEFF6',
+  cardBg: '#FFFFFF',
+  cardBorder: '#DCE1E8',
+  textPrimary: '#151921',
+  textSecondary: '#3E4654',
+  textMuted: '#5A6372',
+  accent: '#B45000',
+  accentSoftBg: 'rgba(180, 80, 0, 0.10)',
+  accentSoftBorder: 'rgba(180, 80, 0, 0.35)',
+  pillBg: '#F4F6F9',
+  pillBorder: '#DCE1E8',
+  positive: '#1D6CE0',
+  negative: '#C81E32',
+  divider: '#DCE1E8',
+};
+
 export function formatShareDateLabel(date: Date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');

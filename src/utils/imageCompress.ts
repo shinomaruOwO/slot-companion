@@ -65,7 +65,7 @@ export async function compressImageFile(
   file: File,
   options: CompressImageOptions
 ): Promise<CompressedImageResult> {
-  if (!file.type || !file.type.startsWith('image/')) {
+  if (!file.type?.startsWith('image/')) {
     throw new Error('画像ファイルを選択してください');
   }
 

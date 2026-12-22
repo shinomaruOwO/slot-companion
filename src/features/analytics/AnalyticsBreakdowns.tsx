@@ -3,7 +3,6 @@ import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import {
   getSessionPersonalProfit,
@@ -28,7 +27,6 @@ export function SessionCompactList({
   basis?: ProfitBasis;
   onSelect: (session: SessionRecord) => void;
 }) {
-  const isRefined = useDesignPref() === 'refined';
   if (sessions.length === 0) {
     return (
       <div className="rounded-[8px] border border-hairline bg-obsidian px-4 py-8 text-center text-[13px] text-pewter">
@@ -47,7 +45,7 @@ export function SessionCompactList({
         const barPct = Math.min(100, Math.max(4, (Math.abs(displayProfit) / maxAbs) * 100));
         return (
           <li key={s.id} className="relative overflow-hidden">
-            {isRefined && displayProfit !== 0 && (
+            {displayProfit !== 0 && (
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(displayProfit)}`}
@@ -94,7 +92,6 @@ export function DailyTable({
   buckets: DailyBucket[];
   onSelectDate?: (dateKey: string) => void;
 }) {
-  const isRefined = useDesignPref() === 'refined';
   if (buckets.length === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
@@ -171,7 +168,7 @@ export function DailyTable({
 
           return (
             <li key={b.dateKey} className="relative overflow-hidden">
-              {isRefined && b.profit !== 0 && (
+              {b.profit !== 0 && (
                 <span
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(b.profit)}`}
@@ -208,7 +205,6 @@ export function MonthlyTable({
   buckets: MonthlyBucket[];
   onSelectMonth: (monthKey: string) => void;
 }) {
-  const isRefined = useDesignPref() === 'refined';
   const hasAny = buckets.some((b) => b.count > 0);
   if (!hasAny) {
     return (
@@ -236,7 +232,7 @@ export function MonthlyTable({
           const barPct = b.count > 0 ? Math.min(100, Math.max(4, (Math.abs(b.profit) / maxAbs) * 100)) : 0;
           return (
           <li key={b.monthKey} className={`relative overflow-hidden ${b.count === 0 ? 'opacity-45' : ''}`}>
-            {isRefined && b.count > 0 && b.profit !== 0 && (
+            {b.count > 0 && b.profit !== 0 && (
               <span
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(b.profit)}`}
@@ -320,7 +316,6 @@ export function BreakdownList({
   favoriteKeys?: ReadonlySet<string>;
   onSelectItem?: (item: BreakdownItem) => void;
 }) {
-  const isRefined = useDesignPref() === 'refined';
   const visible = showZeroRows ? items : items.filter((i) => i.count > 0);
   const hasData = items.some((i) => i.count > 0);
 
@@ -382,15 +377,6 @@ export function BreakdownList({
                   )}
                 </div>
               </div>
-
-              {!isRefined && item.count > 0 && (
-                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-panel">
-                  <div
-                    className={`h-full rounded-full ${barColor}`}
-                    style={{ width: `${Math.max(4, barPct)}%` }}
-                  />
-                </div>
-              )}
             </div>
           );
 
@@ -433,7 +419,7 @@ export function BreakdownList({
               key={item.key}
               className={`relative overflow-hidden ${item.count === 0 ? 'opacity-45' : ''}`}
             >
-              {isRefined && item.count > 0 && item.profit !== 0 && (
+              {item.count > 0 && item.profit !== 0 && (
                 <span
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}

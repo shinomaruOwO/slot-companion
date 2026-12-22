@@ -24,7 +24,26 @@ export default defineConfig(({ mode }) => {
       __APP_BUILD_TIME__: JSON.stringify(buildTime),
       __APP_VERSION__: JSON.stringify(appVersion),
     },
-  plugins: [
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (
+              id.includes('node_modules/react/') ||
+              id.includes('node_modules/react-dom/') ||
+              id.includes('node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (id.includes('node_modules/dexie/') || id.includes('node_modules/dexie-react-hooks/')) {
+              return 'vendor-dexie';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
+    plugins: [
     react(),
     tailwindcss(),
     VitePWA({
@@ -34,8 +53,8 @@ export default defineConfig(({ mode }) => {
         name: 'スロログ',
         short_name: 'スロログ',
         description: '暗いホール内で片手操作でき、PCの大画面でも使えるパチスロ収支管理・設定判別アプリ',
-        theme_color: '#141619',
-        background_color: '#141619',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         start_url: '.',
         scope: '.',

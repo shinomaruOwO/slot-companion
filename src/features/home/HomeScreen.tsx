@@ -5,6 +5,7 @@ import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/ui
 import type { SessionRecord } from '../../db/types';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
+import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settingTags';
@@ -23,11 +24,15 @@ import { DaySessionList } from './DaySessionList';
 import {
   collectHallEventsForDate,
   collectHallEventsForMonth,
-  DayEventAddSheet,
-  HallGuideSheet,
-} from '../mylist/HallGuideSheet';
+} from '../mylist/hallEvents';
 
 // 大型シートは開くタイミングまで遅延読み込みして初回バンドルを軽量化
+const HallGuideSheet = lazy(() =>
+  import('../mylist/HallGuideSheet').then((m) => ({ default: m.HallGuideSheet }))
+);
+const DayEventAddSheet = lazy(() =>
+  import('../mylist/HallGuideSheet').then((m) => ({ default: m.DayEventAddSheet }))
+);
 const SessionDetailModal = lazy(() =>
   import('../session/SessionDetailModal').then((m) => ({ default: m.SessionDetailModal }))
 );
@@ -44,6 +49,7 @@ const PhotoAlbumSubPage = lazy(() =>
 );
 
 interface HomeScreenProps {
+  isActive?: boolean;
   selectedDateKey: string;
   onSelectDateKey: (dateKey: string) => void;
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
@@ -53,6 +59,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({
+  isActive = true,
   selectedDateKey,
   onSelectDateKey,
   openGroupSettlementRequest,
@@ -126,28 +133,30 @@ export function HomeScreen({
   }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey]);
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
-  const rawMonthSessions = useLiveQuery(
+  const rawMonthSessions = useActiveLiveQuery(
     () =>
       db.sessions
         .where('dateKey')
         .between(`${monthPrefix}-01`, `${monthPrefix}-31`, true, true)
         .toArray(),
-    [monthPrefix]
+    [monthPrefix],
+    isActive
   );
   const monthSessionsLoading = rawMonthSessions === undefined;
   const monthSessions = rawMonthSessions ?? [];
 
   const monthSettlements =
-    useLiveQuery(
+    useActiveLiveQuery(
       () =>
         db.dayGroupSettlements
           .where('dateKey')
           .between(`${monthPrefix}-01`, `${monthPrefix}-31`, true, true)
           .toArray(),
-      [monthPrefix]
+      [monthPrefix],
+      isActive
     ) ?? [];
 
-  const allHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
+  const allHalls = useActiveLiveQuery(() => db.halls.toArray(), [], isActive) ?? [];
   const monthHighlights = useMemo(
     () => collectHallEventsForMonth(viewYear, viewMonthIndex, allHalls),
     [viewYear, viewMonthIndex, allHalls]
@@ -189,9 +198,10 @@ export function HomeScreen({
   );
 
   const [albumOpen, setAlbumOpen] = useState(false);
-  const monthPhotos = useLiveQuery(
+  const monthPhotos = useActiveLiveQuery(
     () => db.mediaAssets.where('kind').equals('session_photo').toArray(),
-    []
+    [],
+    isActive
   );
   const photoCountByDate = useMemo(() => {
     const countByKey = new Map<string, number>();
@@ -539,21 +549,29 @@ export function HomeScreen({
         </Suspense>
       )}
 
-      <HallGuideSheet
-        open={guideHall !== null}
-        hall={guideHall}
-        defaultDateKey={selectedDateKey}
-        onClose={() => setGuideHallId(null)}
-        onNotify={onNotify}
-      />
+      {guideHall && (
+        <Suspense fallback={null}>
+          <HallGuideSheet
+            open={guideHall !== null}
+            hall={guideHall}
+            defaultDateKey={selectedDateKey}
+            onClose={() => setGuideHallId(null)}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
 
-      <DayEventAddSheet
-        open={addEventOpen}
-        dateKey={selectedDateKey}
-        halls={allHalls}
-        onClose={() => setAddEventOpen(false)}
-        onNotify={onNotify}
-      />
+      {addEventOpen && (
+        <Suspense fallback={null}>
+          <DayEventAddSheet
+            open={addEventOpen}
+            dateKey={selectedDateKey}
+            halls={allHalls}
+            onClose={() => setAddEventOpen(false)}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

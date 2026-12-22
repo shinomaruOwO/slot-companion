@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { X } from 'lucide-react';
-import { useDesignPref } from '../hooks/useDesignPref';
 
 // 複数シートが重なった際に最前面シートだけ Escape で閉じるためのスタック
 const openSheetStack: symbol[] = [];
@@ -24,7 +23,6 @@ export function BottomSheet({
   children,
   footer,
 }: BottomSheetProps) {
-  const isRefined = useDesignPref() === 'refined';
   const [dragY, setDragY] = useState(0);
   const [dragging, setDragging] = useState(false);
 
@@ -160,7 +158,7 @@ export function BottomSheet({
   const handleTouchEnd = () => {
     const start = touchStartRef.current;
     touchStartRef.current = null;
-    if (!start || start.locked !== 'drag') {
+    if (start?.locked !== 'drag') {
       dragYRef.current = 0;
       setDragging(false);
       setDragY(0);
@@ -194,16 +192,10 @@ export function BottomSheet({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className={`sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col border-t border-hairline bg-panel text-chalk shadow-2xl focus:outline-none md:max-h-[86dvh] md:max-w-[540px] md:overflow-hidden md:border ${
-          isRefined ? 'rounded-t-[28px] md:rounded-[20px]' : 'rounded-t-[16px] md:rounded-[14px]'
-        }`}
+        className="sheet-panel flex max-h-[92dvh] w-full max-w-[480px] flex-col rounded-t-[28px] border-t border-hairline bg-panel text-chalk shadow-2xl focus:outline-none md:max-h-[86dvh] md:max-w-[540px] md:overflow-hidden md:rounded-[20px] md:border"
         style={{
           transform: dragY > 0 ? `translateY(${dragY}px)` : undefined,
-          transition: dragging
-            ? 'none'
-            : isRefined
-              ? 'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)'
-              : 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.32, 0.72, 0, 1)',
         }}
         onClick={(e) => e.stopPropagation()}
         onTouchMove={handleTouchMove}
@@ -216,14 +208,7 @@ export function BottomSheet({
           className="cursor-grab touch-none border-b border-hairline active:cursor-grabbing md:cursor-default"
         >
           <div className="flex justify-center pt-2 pb-1 md:hidden">
-            <span
-              aria-hidden="true"
-              className={
-                isRefined
-                  ? 'h-[5px] w-9 rounded-full bg-pewter/35'
-                  : 'h-1 w-10 rounded-full bg-pewter/35'
-              }
-            />
+            <span aria-hidden="true" className="h-[5px] w-9 rounded-full bg-pewter/35" />
           </div>
           <div className="flex items-start justify-between gap-3 px-4 pt-1 pb-3 md:pt-3.5">
             <div className="min-w-0">
@@ -238,11 +223,7 @@ export function BottomSheet({
                 type="button"
                 onClick={onClose}
                 aria-label="閉じる"
-                className={
-                  isRefined
-                    ? 'hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised text-pewter active:opacity-70'
-                    : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised'
-                }
+                className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised text-pewter active:opacity-70"
               >
                 <X className="h-4 w-4" />
               </button>

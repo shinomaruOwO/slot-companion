@@ -47,7 +47,7 @@ export function MonthlyBarChart({
     if (isScrollable && scrollRef.current) {
       scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
     }
-  }, [isScrollable, buckets.length]);
+  }, [isScrollable]);
 
   const hasAnyData = buckets.some((b) => b.count > 0);
 

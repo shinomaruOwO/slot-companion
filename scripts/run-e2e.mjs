@@ -2,9 +2,9 @@
 /**
  * クリティカルパス E2E 自動テスト（Playwright）
  * 1. 初期表示（エラー0・CSP違反0・viewportズーム許容）
- * 2. BottomSheet のアクセシビリティ（role=dialog・フォーカストラップ・Escape閉じ）
- * 3. 実戦開始 → 投資入力 → 終了精算 の基本フロー
- * 4. 設定画面のデータ保護・診断ログ表示
+ * 2. 実戦開始（手動入力） → 投資入力（+5,000円） → 終了精算（BottomSheet フォーカストラップ & 回収入力） → ホーム反映
+ * 3. データ画面・設定画面（ストレージ・ローカル診断ログ）遷移
+ * 4. BottomSheet の Escape 閉じ確認
  */
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -19,8 +19,8 @@ function findBrowserExecutable() {
     process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
     '/usr/bin/google-chrome',
@@ -89,13 +89,10 @@ async function main() {
       throw new Error(`Invalid viewport meta: ${viewportContent}`);
     }
 
-    // 2. 実戦開始シートを開いて dialog / Escape 閉じを確認
-    const startBtn = page.getByRole('button', { name: /実戦開始/ }).first();
-    await startBtn.click();
-    const dialog = page.getByRole('dialog');
-    await dialog.waitFor({ state: 'visible', timeout: 5000 });
-
-    // フォーカストラップ: Tab キー後もフォーカスが dialog 内に留まる
+    // 2. 年月ピッカー（BottomSheet）の dialog / フォーカストラップ / Escape 閉じを確認
+    await page.getByRole('button', { name: '年月を選択' }).click();
+    const pickerDialog = page.getByRole('dialog');
+    await pickerDialog.waitFor({ state: 'visible', timeout: 5000 });
     await page.keyboard.press('Tab');
     const focusInsideDialog = await page.evaluate(() => {
       const dlg = document.querySelector('[role="dialog"]');
@@ -104,15 +101,44 @@ async function main() {
     if (!focusInsideDialog) {
       throw new Error('BottomSheet 内でフォーカストラップが機能していません');
     }
-
-    // Escape で閉じる
     await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'hidden', timeout: 5000 });
+    await pickerDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 3. 設定 → 表示・アプリ更新で「データ保護・診断ログ」が表示されること
-    await page.getByRole('button', { name: '設定' }).first().click();
-    await page.getByText('表示・アプリ更新').first().click();
-    await page.getByText('データ保護・診断ログ').waitFor({ state: 'visible', timeout: 5000 });
+    // 3. 実戦開始（手動入力） → 投資入力 → 終了精算 → ホーム反映
+    await page.getByRole('navigation', { name: 'メインナビゲーション' }).locator('button', { hasText: '実戦' }).click();
+    const startDialog = page.getByRole('dialog', { name: '実戦を開始' });
+    await startDialog.waitFor({ state: 'visible', timeout: 5000 });
+
+    await startDialog.getByRole('button', { name: '手動' }).click();
+    await page.locator('#start-machine-manual').fill('E2Eテスト機種');
+    await startDialog.getByRole('button', { name: '「E2Eテスト機種」で実戦を開始' }).click();
+
+    // 実戦中画面で現金 +5,000円を追加
+    const add5kBtn = page.getByRole('button', { name: '現金 5,000円追加' });
+    await add5kBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await add5kBtn.click();
+    await page.getByText('¥5,000').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 終了精算シートを開き回収 12,000円を入力して記録
+    await page.getByRole('button', { name: '実戦を終了' }).click();
+    const finishDialog = page.getByRole('dialog', { name: '実戦を終了' });
+    await finishDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await page.locator('#finish-recovery').fill('12000');
+    await finishDialog.getByRole('button', { name: '実戦を記録', exact: true }).click();
+    await finishDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // ホーム画面に戻って記録が表示されること（PC用hiddenリストを除き可視要素を検証）
+    await page.getByText('E2Eテスト機種').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('+¥7,000').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 4. データ画面へ遷移して表示エラーがないこと
+    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'データ' }).click();
+    await page.getByText('内訳データ').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 5. 設定 → ストレージ・実戦写真で「ローカル診断ログ」が表示されること
+    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: /設定/ }).click();
+    await page.getByText('ストレージ・実戦写真').first().click();
+    await page.getByText('ローカル診断ログ').waitFor({ state: 'visible', timeout: 5000 });
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors detected: ${pageErrors.join(' | ')}`);
@@ -121,7 +147,9 @@ async function main() {
       throw new Error(`CSP violations detected: ${cspErrors.join(' | ')}`);
     }
 
-    console.log('[E2E] OK: 初期表示・CSP・Viewport・BottomSheetフォーカストラップ/Escape・設定画面を検証完了');
+    console.log(
+      '[E2E] OK: 初期表示・CSP・Viewport・BottomSheet(フォーカストラップ/Escape)・実戦開始〜投資〜精算〜反映・データ画面・設定画面を検証完了'
+    );
   } finally {
     if (browser) await browser.close();
     server.kill('SIGTERM');

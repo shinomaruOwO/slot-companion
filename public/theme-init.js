@@ -7,13 +7,10 @@
         window.matchMedia &&
         window.matchMedia('(prefers-color-scheme: light)').matches);
     var theme = isLight ? 'light' : 'dark';
-    var rawDesign = window.localStorage.getItem('slot-companion:design-pref');
-    var design = rawDesign === 'refined' ? 'refined' : 'classic';
     document.documentElement.dataset.theme = theme;
-    document.documentElement.dataset.design = design;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', isLight ? '#F4F6F9' : '#141619');
+      meta.setAttribute('content', isLight ? '#F2F2F7' : '#000000');
     }
   } catch (e) {
     // ストレージアクセス不可環境ではデフォルトテーマを維持

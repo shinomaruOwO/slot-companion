@@ -419,7 +419,7 @@ export function ProfitShareModal({
 
   const canShareFiles = useMemo(() => canShareImageFiles(), []);
   const canCopyImg = useMemo(() => canCopyImageToClipboard(), []);
-  const dateLabel = useMemo(() => formatShareDateLabel(), [open]);
+  const dateLabel = open ? formatShareDateLabel() : '';
 
   useEffect(() => {
     if (!open) return;

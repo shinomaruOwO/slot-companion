@@ -259,7 +259,7 @@ export function filterAndSanitizeNewMachines(rawCandidates, existingMachines, al
       continue;
     }
 
-    let catalogId = slugifyCatalogId(raw.catalogId, category);
+    const catalogId = slugifyCatalogId(raw.catalogId, category);
     if (existingIds.has(catalogId)) {
       skipped.push({ name, reason: `既存カタログと catalogId が重複 (${catalogId})` });
       continue;

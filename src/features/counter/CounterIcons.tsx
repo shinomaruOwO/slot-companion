@@ -28,8 +28,15 @@ const ICON_META_MAP = new Map<CounterIconId, CounterIconMeta>(
   COUNTER_ICON_LIST.map((m) => [m.id, m])
 );
 
+const DEFAULT_ICON_META: CounterIconMeta = COUNTER_ICON_LIST[COUNTER_ICON_LIST.length - 1] ?? {
+  id: 'medal',
+  label: 'メダル',
+  color: '#CBD5E1',
+  bg: 'rgba(203,213,225,0.15)',
+};
+
 export function getCounterIconMeta(id?: CounterIconId): CounterIconMeta {
-  return ICON_META_MAP.get(id ?? 'medal') ?? ICON_META_MAP.get('medal')!;
+  return ICON_META_MAP.get(id ?? 'medal') ?? DEFAULT_ICON_META;
 }
 
 export function inferCounterIcon(label: string): CounterIconId {

@@ -7,11 +7,18 @@ import type {
   HallPreset,
   MachinePreset,
   MachineRankingList,
+  MediaAssetMeta,
   MemberPreset,
   SessionRecord,
   SyncEntityType,
   SyncTombstone,
 } from './types';
+
+export function extractSessionIdFromMediaOwnerKey(ownerKey: string): string | null {
+  if (!ownerKey.startsWith('session:')) return null;
+  const sid = ownerKey.slice('session:'.length).trim();
+  return sid && sid !== 'unknown' ? sid : null;
+}
 
 const TOMBSTONES_KEY = STORAGE_KEYS.SYNC_TOMBSTONES;
 const MAX_TOMBSTONES = 1000;
@@ -95,7 +102,8 @@ function mergeCollection<T extends { updatedAt: number }>(
   remoteItems: T[],
   getKey: (item: T) => string,
   tombstoneMap: Map<string, number>,
-  localOnlyPredicate?: (item: T) => boolean
+  localOnlyPredicate?: (item: T) => boolean,
+  resolveWinner?: (winner: T, other: T) => T
 ): {
   mergedLocal: T[];
   mergedRemote: T[];
@@ -144,12 +152,14 @@ function mergeCollection<T extends { updatedAt: number }>(
     let winner: T | null = null;
     if (l && r) {
       if (l.updatedAt > r.updatedAt) {
-        winner = l;
+        winner = resolveWinner ? resolveWinner(l, r) : l;
       } else if (r.updatedAt > l.updatedAt) {
-        winner = r;
+        winner = resolveWinner ? resolveWinner(r, l) : r;
       } else {
         // 同時刻なら内容が同じか確認、違えばリモート側で収束
-        winner = stableStringify(l) === stableStringify(r) ? l : r;
+        const picked = stableStringify(l) === stableStringify(r) ? l : r;
+        const other = picked === l ? r : l;
+        winner = resolveWinner ? resolveWinner(picked, other) : picked;
       }
     } else {
       winner = l ?? r ?? null;
@@ -191,20 +201,28 @@ export interface ReconcileResult {
   pushedCount: number;
 }
 
+export interface ReconcileOptions {
+  includeMediaAssets?: boolean;
+}
+
 /**
  * ローカルデータとリモートデータをレコード単位（updatedAt ＋ 削除トゥームストーン）で双方向マージする
  */
 export function reconcilePayloads(
   local: BackupPayload,
-  remote: BackupPayload
+  remote: BackupPayload,
+  options?: ReconcileOptions
 ): ReconcileResult {
+  const includeMediaAssets = options?.includeMediaAssets !== false;
+
   // トゥームストーンを統合（実時刻タイムスタンプかつ期限切れは除外）
+  // 写真同期OFF端末ではローカルの mediaAssets トゥームストーンを混ぜず、リモートの写真を誤削除しない
   const cutoff = Date.now() - TOMBSTONE_TTL_MS;
   const tombstoneMap = new Map<string, number>();
-  const allTombstones = [
-    ...(local.data.tombstones ?? []),
-    ...(remote.data.tombstones ?? []),
-  ];
+  const localTombstones = includeMediaAssets
+    ? (local.data.tombstones ?? [])
+    : (local.data.tombstones ?? []).filter((t) => t.entity !== 'mediaAssets');
+  const allTombstones = [...localTombstones, ...(remote.data.tombstones ?? [])];
   for (const t of allTombstones) {
     if (t.deletedAt > 1_000_000_000_000 && t.deletedAt < cutoff) continue;
     const k = `${t.entity}:${t.key}`;
@@ -269,6 +287,34 @@ export function reconcilePayloads(
     tombstoneMap
   );
 
+  const preserveRemoteLink = (winner: MediaAssetMeta, other: MediaAssetMeta): MediaAssetMeta => {
+    const remotePath = winner.remotePath || other.remotePath;
+    const remoteSha = winner.remoteSha || other.remoteSha;
+    if (remotePath === winner.remotePath && remoteSha === winner.remoteSha) {
+      return winner;
+    }
+    return {
+      ...winner,
+      ...(remotePath ? { remotePath } : {}),
+      ...(remoteSha ? { remoteSha } : {}),
+    };
+  };
+
+  const mediaRes = includeMediaAssets
+    ? mergeCollection<MediaAssetMeta>(
+        'mediaAssets',
+        local.data.mediaAssets ?? [],
+        remote.data.mediaAssets ?? [],
+        (x) => x.id,
+        tombstoneMap,
+        (m) => {
+          const sid = extractSessionIdFromMediaOwnerKey(m.ownerKey);
+          return sid !== null && activeSessionIds.has(sid);
+        },
+        preserveRemoteLink
+      )
+    : null;
+
   // 統合済みトゥームストーン配列（新しい順に上限件数へ絞った上で決定論的ソート）
   const mergedTombstones: SyncTombstone[] = Array.from(tombstoneMap.entries())
     .map(([composite, deletedAt]) => {
@@ -298,6 +344,9 @@ export function reconcilePayloads(
       counterRecords: countersRes.mergedLocal,
       dayGroupSettlements: settlementsRes.mergedLocal,
       machineRankings: rankingsRes.mergedLocal,
+      ...(includeMediaAssets && mediaRes
+        ? { mediaAssets: mediaRes.mergedLocal }
+        : {}),
       tombstones: mergedTombstones,
     },
   };
@@ -305,7 +354,7 @@ export function reconcilePayloads(
   const normalized = normalizeBackupPayload(rawMergedLocal);
   const finalLocalPayload = normalized.payload;
 
-  // リモート送信ペイロードからは進行中（active）セッションと紐づくカウンターを除外。
+  // リモート送信ペイロードからは進行中（active）セッションと紐づくカウンター・写真を除外。
   // ローカルactiveと同IDのリモートcompletedセッションが存在する場合は mergedRemote 側から復元保持する。
   const finalActiveIds = new Set(
     finalLocalPayload.data.sessions.filter((s) => s.status === 'active').map((s) => s.id)
@@ -316,6 +365,28 @@ export function reconcilePayloads(
   const remoteCountersOverlappingLocalActive = countersRes.mergedRemote.filter((c) =>
     remoteCompletedOverlappingLocalActive.some((s) => s.id === c.sessionId)
   );
+
+  let finalRemoteMediaAssets: MediaAssetMeta[] | undefined;
+  if (includeMediaAssets && mediaRes) {
+    const overlappingCompletedIds = new Set(
+      remoteCompletedOverlappingLocalActive.map((s) => s.id)
+    );
+    const remoteMediaOverlappingLocalActive = mediaRes.mergedRemote.filter((m) => {
+      const sid = extractSessionIdFromMediaOwnerKey(m.ownerKey);
+      return sid !== null && overlappingCompletedIds.has(sid);
+    });
+    finalRemoteMediaAssets = [
+      ...(finalLocalPayload.data.mediaAssets ?? []).filter((m) => {
+        const sid = extractSessionIdFromMediaOwnerKey(m.ownerKey);
+        return sid === null || !finalActiveIds.has(sid);
+      }),
+      ...remoteMediaOverlappingLocalActive,
+    ].sort((a, b) => a.id.localeCompare(b.id));
+  } else if (remote.data.mediaAssets !== undefined) {
+    // 写真同期OFF時はリモート側の mediaAssets メタデータをそのまま温存する
+    finalRemoteMediaAssets = remote.data.mediaAssets;
+  }
+
   const finalRemotePayload: BackupPayload = {
     ...finalLocalPayload,
     data: {
@@ -328,10 +399,11 @@ export function reconcilePayloads(
         ...finalLocalPayload.data.counterRecords.filter((c) => !finalActiveIds.has(c.sessionId)),
         ...remoteCountersOverlappingLocalActive,
       ],
+      ...(finalRemoteMediaAssets !== undefined ? { mediaAssets: finalRemoteMediaAssets } : {}),
     },
   };
 
-  const canonicalizeDataForDiff = (d: BackupPayload['data']) => ({
+  const canonicalizeDataForDiff = (d: BackupPayload['data'], compareTombstonesMedia: boolean) => ({
     halls: [...d.halls].sort((a, b) => a.id.localeCompare(b.id)),
     machines: [...(d.machines ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
     members: [...(d.members ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
@@ -341,9 +413,12 @@ export function reconcilePayloads(
       a.dateKey.localeCompare(b.dateKey)
     ),
     machineRankings: [...(d.machineRankings ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
-    tombstones: [...(d.tombstones ?? [])].sort(
-      (a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)
-    ),
+    ...(includeMediaAssets
+      ? { mediaAssets: [...(d.mediaAssets ?? [])].sort((a, b) => a.id.localeCompare(b.id)) }
+      : {}),
+    tombstones: [...(d.tombstones ?? [])]
+      .filter((t) => compareTombstonesMedia || t.entity !== 'mediaAssets')
+      .sort((a, b) => a.entity.localeCompare(b.entity) || a.key.localeCompare(b.key)),
   });
 
   const localChanged =
@@ -354,8 +429,9 @@ export function reconcilePayloads(
     countersRes.localChanged ||
     settlementsRes.localChanged ||
     rankingsRes.localChanged ||
-    stableStringify(canonicalizeDataForDiff(local.data)) !==
-      stableStringify(canonicalizeDataForDiff(finalLocalPayload.data));
+    (mediaRes?.localChanged ?? false) ||
+    stableStringify(canonicalizeDataForDiff(local.data, includeMediaAssets)) !==
+      stableStringify(canonicalizeDataForDiff(finalLocalPayload.data, includeMediaAssets));
 
   const remoteChanged =
     hallsRes.remoteChanged ||
@@ -365,8 +441,9 @@ export function reconcilePayloads(
     countersRes.remoteChanged ||
     settlementsRes.remoteChanged ||
     rankingsRes.remoteChanged ||
-    stableStringify(canonicalizeDataForDiff(remote.data)) !==
-      stableStringify(canonicalizeDataForDiff(finalRemotePayload.data));
+    (mediaRes?.remoteChanged ?? false) ||
+    stableStringify(canonicalizeDataForDiff(remote.data, true)) !==
+      stableStringify(canonicalizeDataForDiff(finalRemotePayload.data, true));
 
   const pulledCount =
     hallsRes.pulledCount +
@@ -375,7 +452,8 @@ export function reconcilePayloads(
     sessionsRes.pulledCount +
     countersRes.pulledCount +
     settlementsRes.pulledCount +
-    rankingsRes.pulledCount;
+    rankingsRes.pulledCount +
+    (mediaRes?.pulledCount ?? 0);
 
   const pushedCount =
     hallsRes.pushedCount +
@@ -384,7 +462,8 @@ export function reconcilePayloads(
     sessionsRes.pushedCount +
     countersRes.pushedCount +
     settlementsRes.pushedCount +
-    rankingsRes.pushedCount;
+    rankingsRes.pushedCount +
+    (mediaRes?.pushedCount ?? 0);
 
   return {
     mergedPayload: finalLocalPayload,

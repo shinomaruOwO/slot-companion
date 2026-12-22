@@ -1,10 +1,11 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Images, ArrowDownUp, NotebookText } from 'lucide-react';
+import { Images, ArrowDownUp, Loader2, NotebookText, RefreshCw } from 'lucide-react';
+import { loadRepoSyncConfig } from '../../db/cloudSyncState';
 import { db } from '../../db/database';
 import type { MediaAssetRecord, SessionRecord } from '../../db/types';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
-import { useBlobUrl } from '../../hooks/useMediaBlobUrl';
+import { useMediaAssetUrl } from '../../hooks/useMediaBlobUrl';
 import { ImageLightboxModal } from '../../components/ImageLightboxModal';
 import { SubPageHeader } from '../../components/SubPageHeader';
 
@@ -20,12 +21,17 @@ interface AlbumCardProps {
 }
 
 function AlbumPhotoCard({ item, session, onOpen, onOpenSession }: AlbumCardProps) {
-  const url = useBlobUrl(item.blob);
+  const { url, status, retry } = useMediaAssetUrl(item);
   const label = item.label?.trim() || '実戦写真';
 
   return (
     <div className="group flex flex-col overflow-hidden rounded-[9px] border border-hairline bg-panel text-left transition-colors active:border-brass/60">
-      <button type="button" onClick={onOpen} className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian">
+      <button
+        type="button"
+        onClick={status === 'error' ? retry : onOpen}
+        className="relative aspect-[4/3] w-full overflow-hidden bg-obsidian"
+        aria-label={status === 'error' ? '写真を再取得する' : label}
+      >
         {url ? (
           <img
             src={url}
@@ -34,9 +40,15 @@ function AlbumPhotoCard({ item, session, onOpen, onOpenSession }: AlbumCardProps
             decoding="async"
             className="h-full w-full object-cover"
           />
+        ) : status === 'error' ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-[11px] text-pewter">
+            <RefreshCw className="h-4 w-4 text-brass" />
+            <span>取得に失敗・タップで再試行</span>
+          </div>
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-[11px] text-pewter">
-            読込中...
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] text-pewter">
+            <Loader2 className="h-4 w-4 animate-spin text-brass/80" />
+            <span>{status === 'loading' ? 'GitHubから取得中...' : '未取得'}</span>
           </div>
         )}
         <span className="absolute top-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-[4px] border border-brass/40 bg-obsidian/85 px-1.5 py-0.5 text-[10px] font-bold text-brass backdrop-blur-xs">
@@ -132,11 +144,16 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
     ? sessions.find((s) => s.id === openSessionId) ?? null
     : null;
 
+  const syncConfig = loadRepoSyncConfig();
+  const isPhotoSyncActive = Boolean(
+    syncConfig.enabled && syncConfig.syncPhotos && syncConfig.repo.trim() && syncConfig.token.trim()
+  );
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <SubPageHeader
         title="思い出ギャラリー"
-        subtitle={`全 ${photos.length} 枚（端末内保存）`}
+        subtitle={`全 ${photos.length} 枚（${isPhotoSyncActive ? 'GitHub同期ON' : '端末内保存'}）`}
         onBack={onBack}
       />
 

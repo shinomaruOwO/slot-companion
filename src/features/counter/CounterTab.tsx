@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, Coins, Info, LayoutGrid, List, Plus, RotateCcw } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
+import { STORAGE_KEYS } from '../../db/storageKeys';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import {
   type CatalogMachineEntry,
@@ -21,37 +22,26 @@ import {
   updateMachinePreset,
   updateSessionMedals,
 } from '../../db/repositories';
-import { SettingBadges } from '../../components/SettingTagSelector';
 import {
   calcSameDayInvestmentSummary,
   convertMedalsToYen,
-  formatMedals,
-  formatTimeHM,
-  formatYen,
   parseMedalsPerThousandYen,
 } from '../session/calculations';
-import { HapticTapControl } from './haptics';
 import { findCounterPluginForMachine } from './registry';
 import {
   buildCombinedCounterSummaries,
-  formatPerGameProb,
-  formatRatePercent,
   mergeCounterDefsWithPayload,
   parseSessionCounterPayload,
 } from './counterHelpers';
-import {
-  CounterIconBadge,
-  getCounterIconMeta,
-  inferCounterIcon,
-  inferCounterRarity,
-} from './CounterIcons';
+import { CounterSummaryPanel } from './CounterSummaryPanel';
+import { CounterItemsGrid } from './CounterItemsGrid';
 import { QuickAddCounterItemForm, type QuickAddCounterDraft } from './QuickAddCounterItemForm';
 import { CounterReferenceSheet } from './CounterReferenceSheet';
 
 type CountViewMode = 'tile' | 'list';
 type TapMode = 'plus' | 'minus';
 
-const VIEW_MODE_KEY = 'slot-companion:counter-view-mode';
+const VIEW_MODE_KEY = STORAGE_KEYS.COUNTER_VIEW_MODE;
 
 function readStoredViewMode(): CountViewMode {
   try {
@@ -415,664 +405,84 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
       {/* メインスクロール領域 */}
       <div className="flex-1 space-y-3 overflow-y-auto px-3 py-2.5 pb-6">
         {/* コンパクト投資＆消化G数サマリーパネル */}
-        <section className="rounded-[10px] border border-hairline bg-panel p-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
-                <span>
-                  {sameDayInvestment.otherMachineCount > 0
-                    ? `この台の投資（${formatTimeHM(session.startedAt)}〜）`
-                    : `総投資（${formatTimeHM(session.startedAt)}〜）`}
-                </span>
-                {(session.confirmedSetting || session.estimatedSetting) && (
-                  <button
-                    type="button"
-                    onClick={onOpenRecords}
-                    className="inline-flex items-center"
-                    aria-label="履歴・設定メモを開く"
-                  >
-                    <SettingBadges
-                      confirmedSetting={session.confirmedSetting}
-                      estimatedSetting={session.estimatedSetting}
-                      size="sm"
-                    />
-                  </button>
-                )}
-              </div>
-              <div className="mt-1 font-num text-[26px] font-bold leading-none tracking-tight text-chalk">
-                {formatYen(session.myInvestment)}
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[11px]">
-                <span
-                  className={
-                    sameDayInvestment.otherMachineCount > 0
-                      ? 'font-semibold text-brass'
-                      : 'text-pewter'
-                  }
-                >
-                  本日総投資{' '}
-                  <span className="font-num font-bold">
-                    {formatYen(sameDayInvestment.totalInvestment)}
-                  </span>
-                </span>
-                {sameDayInvestment.otherMachineCount > 0 && (
-                  <span className="font-num text-[10px] text-pewter">
-                    （{sameDayInvestment.currentMachineIndex}台目・他台{' '}
-                    {formatYen(sameDayInvestment.otherInvestment)}）
-                  </span>
-                )}
-              </div>
-            </div>
+        <CounterSummaryPanel
+          session={session}
+          payload={payload}
+          sameDayInvestment={sameDayInvestment}
+          gamesEditorOpen={gamesEditorOpen}
+          medalsEditorOpen={medalsEditorOpen}
+          medalsText={medalsText}
+          carryInMedals={carryInMedals}
+          currentMedals={currentMedals}
+          estimatedMedalYen={estimatedMedalYen}
+          undoCount={undoStack.length}
+          isMinus={isMinus}
+          hasCountItems={countItems.length > 0}
+          viewMode={viewMode}
+          showSpecButton={Boolean(onOpenSpec || hasAnyGuide)}
+          logsDrawerOpen={logsDrawerOpen}
+          startGamesText={startGamesText}
+          currentGamesText={currentGamesText}
+          effectiveStartGames={effectiveStartGames}
+          effectiveCurrentGames={effectiveCurrentGames}
+          recentLogs={recentLogs}
+          onOpenRecords={onOpenRecords}
+          onToggleGamesEditor={() => setGamesEditorOpen((v) => !v)}
+          onToggleMedalsEditor={() => setMedalsEditorOpen((v) => !v)}
+          onChangeMedalsText={setMedalsText}
+          onCommitMedalsText={(val) => void commitMedalsText(val)}
+          onSetZeroMedals={() => {
+            setMedalsText('0');
+            void updateSessionMedals(session.id, 0);
+          }}
+          onAdjustMedals={(delta) => void adjustMedals(delta)}
+          onIncrementGames={(delta) => void incrementCurrentGames(delta)}
+          onUndo={() => void handleUndoCounter()}
+          onToggleTapMode={() => setTapMode(isMinus ? 'plus' : 'minus')}
+          onToggleViewMode={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
+          onOpenSpecOrRef={() => (onOpenSpec ? onOpenSpec() : setShowAllRefSheet(true))}
+          onToggleLogsDrawer={() => setLogsDrawerOpen((v) => !v)}
+          onFocusStartGames={() => {
+            setStartGamesText(
+              payload.startGames === null || payload.startGames === undefined
+                ? '0'
+                : String(payload.startGames)
+            );
+          }}
+          onChangeStartGamesText={setStartGamesText}
+          onBlurStartGames={() => {
+            const nextStart = startGamesText === '' ? 0 : Number.parseInt(startGamesText, 10);
+            setStartGamesText(String(nextStart));
+            void updateGameRange(nextStart, effectiveCurrentGames);
+          }}
+          onFocusCurrentGames={() => {
+            setCurrentGamesText(
+              effectiveCurrentGames === null ? '' : String(effectiveCurrentGames)
+            );
+          }}
+          onChangeCurrentGamesText={setCurrentGamesText}
+          onBlurCurrentGames={() => {
+            const nextCur =
+              currentGamesText === '' ? null : Number.parseInt(currentGamesText, 10);
+            void updateGameRange(effectiveStartGames, nextCur);
+          }}
+        />
 
-            <button
-              type="button"
-              onClick={() => setGamesEditorOpen((v) => !v)}
-              className="shrink-0 rounded-[7px] border border-transparent px-1.5 py-0.5 text-right active:border-hairline active:bg-obsidian"
-              aria-label="開始G・現在Gの入力欄を開閉"
-            >
-              <div className="text-[11px] text-pewter">
-                消化G数 <span className="text-[10px] text-brass">{gamesEditorOpen ? '▲' : '編集'}</span>
-              </div>
-              <div className="mt-1 flex items-baseline justify-end gap-1 font-num">
-                <span className="text-[26px] font-bold leading-none text-jade">
-                  {payload.totalGames !== null ? payload.totalGames.toLocaleString('ja-JP') : '—'}
-                </span>
-                <span className="text-[12px] text-pewter">G</span>
-              </div>
-            </button>
-          </div>
-
-          {/* 持ちメダルバー（タップで編集・クイック増減を開閉） */}
-          <button
-            type="button"
-            onClick={() => setMedalsEditorOpen((v) => !v)}
-            aria-label="持ちメダルの入力欄を開閉"
-            className="mt-2 flex w-full items-center justify-between gap-2 rounded-[7px] border border-hairline bg-obsidian/70 px-2.5 py-1.5 text-left active:border-brass/60"
-          >
-            <div className="flex min-w-0 items-center gap-1.5">
-              <Coins className="h-3.5 w-3.5 shrink-0 text-brass" />
-              <span className="text-[11px] font-medium text-pewter">持ちメダル</span>
-              {carryInMedals !== null && (
-                <span className="truncate rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.2 font-num text-[10px] font-semibold text-brass">
-                  持込 {formatMedals(carryInMedals)}
-                </span>
-              )}
-            </div>
-            <div className="flex shrink-0 items-baseline gap-1.5 font-num">
-              <span className="text-[15px] font-bold text-chalk">
-                {currentMedals !== null ? formatMedals(currentMedals) : '—枚'}
-              </span>
-              {estimatedMedalYen !== null && (
-                <span className="text-[11px] text-pewter">≒ {formatYen(estimatedMedalYen)}</span>
-              )}
-              <span className="font-sans text-[10px] text-brass">
-                {medalsEditorOpen ? '▲' : '編集'}
-              </span>
-            </div>
-          </button>
-
-          {/* 展開：持ちメダルの直接入力＆クイック増減 */}
-          {medalsEditorOpen && (
-            <div className="mt-2 space-y-2 rounded-[7px] border border-brass/30 bg-obsidian/90 p-2">
-              <div className="flex items-center gap-1.5">
-                <div className="relative flex-1">
-                  <input
-                    id="counter-current-medals"
-                    type="text"
-                    inputMode="numeric"
-                    value={medalsText}
-                    onChange={(e) => setMedalsText(e.target.value.replace(/[^\d]/g, ''))}
-                    onBlur={() => void commitMedalsText(medalsText)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                    }}
-                    placeholder="現在の持ちメダル（枚）"
-                    className="h-9 w-full rounded-[6px] border border-hairline bg-panel pr-7 pl-2.5 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                  />
-                  <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-[11px] text-pewter">
-                    枚
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMedalsText('0');
-                    void updateSessionMedals(session.id, 0);
-                  }}
-                  className="h-9 shrink-0 rounded-[6px] border border-hairline bg-panel px-2.5 text-[11px] font-semibold text-pewter active:text-chalk"
-                >
-                  0枚
-                </button>
-              </div>
-              <div className="grid grid-cols-5 gap-1">
-                {([-500, -100, 100, 500, 1000] as const).map((delta) => (
-                  <HapticTapControl
-                    key={delta}
-                    vibrateMs={10}
-                    ariaLabel={`持ちメダルを${delta > 0 ? `+${delta}` : delta}枚`}
-                    onTap={() => void adjustMedals(delta)}
-                    className={`tactile-key flex h-8 items-center justify-center rounded-[6px] border font-num text-[11px] font-semibold ${
-                      delta < 0
-                        ? 'border-hairline bg-panel text-pewter active:text-chalk'
-                        : 'border-brass/35 bg-brass/10 text-chalk active:bg-brass/20'
-                    }`}
-                  >
-                    {delta > 0 ? `+${delta}` : delta}
-                  </HapticTapControl>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ツール行（G数クイック加算 / −1モード / 戻す / タイル・リスト / 解析 / 投資ログ） */}
-          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-hairline pt-2">
-            <div className="flex items-center gap-1">
-              <HapticTapControl
-                vibrateMs={10}
-                ariaLabel="現在Gを100減算"
-                onTap={() => void incrementCurrentGames(-100)}
-                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-1.5 font-num text-[11px] font-semibold text-pewter active:text-chalk"
-              >
-                -100
-              </HapticTapControl>
-              <HapticTapControl
-                vibrateMs={10}
-                ariaLabel="現在Gに50加算"
-                onTap={() => void incrementCurrentGames(50)}
-                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised px-1.5 font-num text-[11px] font-semibold text-chalk"
-              >
-                +50
-              </HapticTapControl>
-              <HapticTapControl
-                vibrateMs={10}
-                ariaLabel="現在Gに100加算"
-                onTap={() => void incrementCurrentGames(100)}
-                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised px-2 font-num text-[11px] font-semibold text-chalk"
-              >
-                +100G
-              </HapticTapControl>
-              <HapticTapControl
-                vibrateMs={10}
-                ariaLabel="現在Gに500加算"
-                onTap={() => void incrementCurrentGames(500)}
-                className="tactile-key flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-panel-raised px-2 font-num text-[11px] font-semibold text-chalk"
-              >
-                +500G
-              </HapticTapControl>
-            </div>
-
-            <div className="flex items-center gap-1">
-              {undoStack.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => void handleUndoCounter()}
-                  aria-label="直前のカウントを取り消す"
-                  className="inline-flex h-7 items-center gap-0.5 rounded-[6px] border border-hairline bg-obsidian px-2 text-[11px] font-semibold text-pewter active:text-chalk"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>戻す</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setTapMode(isMinus ? 'plus' : 'minus')}
-                className={`flex h-7 items-center rounded-[6px] border px-2 text-[11px] font-semibold transition-colors ${
-                  isMinus
-                    ? 'border-crimson bg-crimson/20 text-crimson'
-                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                }`}
-              >
-                −1
-              </button>
-
-              {countItems.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
-                  aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : '2列タイル表示へ切替'}
-                  className="flex h-7 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-2 text-pewter active:text-chalk"
-                >
-                  {viewMode === 'tile' ? (
-                    <List className="h-3.5 w-3.5" />
-                  ) : (
-                    <LayoutGrid className="h-3.5 w-3.5" />
-                  )}
-                </button>
-              )}
-
-              {(onOpenSpec || hasAnyGuide) && (
-                <button
-                  type="button"
-                  onClick={() => (onOpenSpec ? onOpenSpec() : setShowAllRefSheet(true))}
-                  className="inline-flex h-7 items-center gap-1 rounded-[6px] border border-brass/50 bg-brass/12 px-2 text-[11px] font-semibold text-brass active:bg-brass/20"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>解析・詳細</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setLogsDrawerOpen((v) => !v)}
-                className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-semibold ${
-                  logsDrawerOpen
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                }`}
-              >
-                <span>ログ</span>
-                <span className="font-num">{session.investmentLogs.length}</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 展開：開始G → 現在G の直接入力（ローカルstate保持＋blur/Enter確定で入力安定化） */}
-          {gamesEditorOpen && (
-            <div className="mt-2 grid grid-cols-11 items-end gap-1.5 border-t border-hairline pt-2">
-              <div className="col-span-5">
-                <label htmlFor="counter-start-games" className="block text-[10px] text-pewter">
-                  開始G
-                </label>
-                <input
-                  id="counter-start-games"
-                  type="text"
-                  inputMode="numeric"
-                  value={startGamesText}
-                  onFocus={() => {
-                    setStartGamesText(
-                      payload.startGames === null || payload.startGames === undefined
-                        ? '0'
-                        : String(payload.startGames)
-                    );
-                  }}
-                  onChange={(e) => {
-                    setStartGamesText(e.target.value.replace(/[^\d]/g, ''));
-                  }}
-                  onBlur={() => {
-                    const nextStart = startGamesText === '' ? 0 : Number.parseInt(startGamesText, 10);
-                    setStartGamesText(String(nextStart));
-                    void updateGameRange(nextStart, effectiveCurrentGames);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                  }}
-                  className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                />
-              </div>
-              <div className="col-span-1 pb-2 text-center text-[11px] text-pewter">→</div>
-              <div className="col-span-5">
-                <label htmlFor="counter-current-games" className="block text-[10px] text-pewter">
-                  現在G
-                </label>
-                <input
-                  id="counter-current-games"
-                  type="text"
-                  inputMode="numeric"
-                  value={currentGamesText}
-                  onFocus={() => {
-                    setCurrentGamesText(
-                      effectiveCurrentGames === null ? '' : String(effectiveCurrentGames)
-                    );
-                  }}
-                  onChange={(e) => {
-                    setCurrentGamesText(e.target.value.replace(/[^\d]/g, ''));
-                  }}
-                  onBlur={() => {
-                    const nextCur =
-                      currentGamesText === '' ? null : Number.parseInt(currentGamesText, 10);
-                    void updateGameRange(effectiveStartGames, nextCur);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                  }}
-                  placeholder="現在G"
-                  className="mt-0.5 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2 text-right font-num text-[14px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                />
-              </div>
-            </div>
-          )}
-
-          {/* 展開：直近の投資ログ */}
-          {logsDrawerOpen && (
-            <div className="mt-2 border-t border-hairline pt-2">
-              <div className="flex items-center justify-between text-[10px] text-pewter">
-                <span>直近の投資ログ</span>
-                <span>自動保存済み</span>
-              </div>
-              {recentLogs.length === 0 ? (
-                <p className="mt-1 text-[11px] text-pewter/60">まだ投資の記録はありません</p>
-              ) : (
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  {recentLogs.map((log) => (
-                    <span
-                      key={log.id}
-                      className="inline-flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-1.5 py-0.5 font-num text-[11px]"
-                    >
-                      <span className="text-pewter">{formatTimeHM(log.at)}</span>
-                      <span className={log.amount > 0 ? 'font-semibold text-chalk' : 'text-crimson'}>
-                        {log.amount > 0 ? `+${log.amount / 1000}k` : `${log.amount / 1000}k`}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-        </section>
-
-        {/* 複数項目の自動合算バー */}
-        {combinedSummaries.length > 0 && (
-          <section className="space-y-1.5">
-            {combinedSummaries.map((g) => {
-              const prob =
-                g.kind === 'count'
-                  ? formatPerGameProb(g.totalCount, payload.totalGames)
-                  : null;
-              return (
-                <div
-                  key={`${g.kind}:${g.groupName}`}
-                  className="flex items-center justify-between rounded-[9px] border border-brass/35 bg-brass/10 px-3 py-2"
-                >
-                  <span className="text-[12px] font-semibold text-brass">{g.groupName}</span>
-                  {g.kind === 'rate' ? (
-                    <div className="flex items-baseline gap-2 font-num">
-                      <span className="text-[12px] text-pewter">
-                        {g.totalHits}/{g.totalCount}
-                      </span>
-                      <span className="text-[19px] font-bold text-chalk">
-                        {formatRatePercent(g.totalHits, g.totalCount)}
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex items-baseline gap-2 font-num">
-                      <span className="text-[12px] text-pewter">{g.totalCount}回</span>
-                      <span className="text-[19px] font-bold text-jade">{prob ?? '1/—'}</span>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </section>
-        )}
-
-        {/* 当選率・発光率カウンター */}
-        {rateItems.length > 0 && (
-          <section className="space-y-2.5">
-            <h2 className="text-[11px] font-semibold text-pewter">当選率・発光率</h2>
-
-            {rateItems.map((item) => {
-              const denomLabel = item.denomLabel || '試行';
-              const numerLabel = item.numerLabel || '当選';
-              const pctText = formatRatePercent(item.hits, item.count);
-              const refOpen = Boolean(expandedRefIds[item.defId]);
-              const iconId = item.icon ?? inferCounterIcon(item.label);
-              const rarity = item.rarity ?? inferCounterRarity(item.label);
-              const isFlashing = flashState?.id === item.defId;
-              const flashClass = isFlashing
-                ? flashState.tone === 'minus'
-                  ? 'counter-flash-minus'
-                  : 'counter-flash-plus'
-                : '';
-
-              return (
-                <div
-                  key={item.defId}
-                  className={`rounded-[10px] border bg-panel p-2.5 ${flashClass} ${
-                    isMinus
-                      ? 'border-crimson/50'
-                      : rarity === 'strong'
-                        ? 'border-brass/55'
-                        : 'border-hairline'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
-                      <h3 className="truncate text-[13px] font-semibold text-chalk">
-                        {item.label}
-                      </h3>
-                      {item.referenceText && (
-                        <button
-                          type="button"
-                          onClick={() => toggleRef(item.defId)}
-                          aria-label={`${item.label}の解析値を見る`}
-                          className={`inline-flex h-6 shrink-0 items-center gap-0.5 rounded-[5px] border px-1.5 text-[10px] font-medium ${
-                            refOpen
-                              ? 'border-brass bg-brass/15 text-brass'
-                              : 'border-hairline bg-obsidian text-pewter'
-                          }`}
-                        >
-                          <Info className="h-3 w-3" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 items-baseline gap-1.5 font-num">
-                      <span className="text-[12px] text-pewter">
-                        {item.hits}/{item.count}
-                      </span>
-                      <span className="text-[21px] font-bold leading-none text-brass">
-                        {pctText}
-                      </span>
-                    </div>
-                  </div>
-
-                  {refOpen && item.referenceText && (
-                    <div className="mt-2 rounded-[6px] border border-brass/30 bg-obsidian px-2.5 py-2 text-[11px] leading-relaxed text-chalk">
-                      {item.referenceText}
-                    </div>
-                  )}
-
-                  <div className="mt-2.5 grid grid-cols-2 gap-2">
-                    <HapticTapControl
-                      vibrateMs={10}
-                      ariaLabel={`${item.label} ${denomLabel}${isMinus ? 'マイナス1' : 'のみプラス1'}`}
-                      onTap={() =>
-                        void handleAdjustRate(item.defId, isMinus ? -1 : 1, 0)
-                      }
-                      className={`tactile-key flex h-11 items-center justify-center rounded-[8px] border px-2 text-[12px] font-semibold ${
-                        isMinus
-                          ? 'border-crimson/60 bg-crimson/15 text-crimson'
-                          : 'border-hairline bg-panel-raised text-chalk active:bg-obsidian'
-                      }`}
-                    >
-                      <span className="truncate">
-                        {denomLabel}
-                        {isMinus ? ' −1' : 'のみ +1'}
-                      </span>
-                    </HapticTapControl>
-                    <HapticTapControl
-                      vibrateMs={10}
-                      ariaLabel={`${item.label} ${numerLabel}${isMinus ? '取消' : 'プラス1'}`}
-                      onTap={() =>
-                        void handleAdjustRate(
-                          item.defId,
-                          isMinus ? -1 : 1,
-                          isMinus ? -1 : 1
-                        )
-                      }
-                      className={`flex h-11 items-center justify-center rounded-[8px] px-2 text-[12px] font-bold ${
-                        isMinus
-                          ? 'tactile-key border border-crimson/60 bg-crimson/20 text-crimson'
-                          : 'tactile-brass bg-brass text-on-brass active:bg-brass-pressed'
-                      }`}
-                    >
-                      <span className="truncate">
-                        {numerLabel}
-                        {isMinus ? ' 取消' : ' +1'}
-                      </span>
-                    </HapticTapControl>
-                  </div>
-                </div>
-              );
-            })}
-          </section>
-        )}
-
-        {/* 小役・回数カウント（2列タイル / 詳細リスト） */}
-        {countItems.length > 0 && (
-          <section className="space-y-2">
-            <div className="flex items-center justify-between text-[11px] text-pewter">
-              <span className="font-semibold">小役・回数カウント（カード全体タップ）</span>
-            </div>
-
-            {viewMode === 'tile' ? (
-              <div className="grid grid-cols-2 gap-2">
-                {countItems.map((item) => {
-                  const iconId = item.icon ?? inferCounterIcon(item.label);
-                  const rarity = item.rarity ?? inferCounterRarity(item.label);
-                  const meta = getCounterIconMeta(iconId);
-                  const isStrong = rarity === 'strong';
-                  const probText = item.showPerGame
-                    ? formatPerGameProb(item.count, payload.totalGames) ?? '1/—'
-                    : '回数のみ';
-                  const isFlashing = flashState?.id === item.defId;
-                  const flashClass = isFlashing
-                    ? flashState.tone === 'minus'
-                      ? 'counter-flash-minus'
-                      : 'counter-flash-plus'
-                    : '';
-
-                  return (
-                    <HapticTapControl
-                      key={item.defId}
-                      vibrateMs={10}
-                      ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
-                      onTap={() => void handleTapCountItem(item.defId)}
-                      className={`tactile-key relative flex flex-col justify-between rounded-[11px] border p-2.5 text-left ${flashClass} ${
-                        isMinus
-                          ? 'border-crimson/70 bg-crimson/10'
-                          : isStrong
-                            ? 'border-brass/65 bg-brass/8'
-                            : 'border-hairline bg-panel'
-                      }`}
-                      style={
-                        !isMinus
-                          ? {
-                              borderTopWidth: '2.5px',
-                              borderTopColor: isStrong ? 'var(--color-brass)' : meta.color,
-                            }
-                          : undefined
-                      }
-                    >
-                      <div className="flex items-center justify-between gap-1.5">
-                        <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
-                        <span
-                          className={`rounded-[4px] px-1.5 py-0.5 font-num text-[10px] font-bold ${
-                            isMinus
-                              ? 'bg-crimson/20 text-crimson'
-                              : isStrong
-                                ? 'bg-brass/20 text-brass'
-                                : 'bg-obsidian text-pewter'
-                          }`}
-                        >
-                          {isMinus ? '−1' : '+1'}
-                        </span>
-                      </div>
-
-                      <div className="mt-2 truncate text-[12px] font-semibold text-chalk">
-                        {item.label}
-                      </div>
-
-                      <div className="mt-1 flex items-baseline justify-between gap-1 font-num">
-                        <span className="text-[24px] font-bold leading-none text-chalk">
-                          {item.count}
-                        </span>
-                        <span
-                          className="truncate text-[12px] font-semibold"
-                          style={{
-                            color: item.showPerGame
-                              ? isStrong
-                                ? 'var(--color-brass)'
-                                : meta.color
-                              : 'var(--color-pewter)',
-                          }}
-                        >
-                          {probText}
-                        </span>
-                      </div>
-                    </HapticTapControl>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {countItems.map((item) => {
-                  const iconId = item.icon ?? inferCounterIcon(item.label);
-                  const rarity = item.rarity ?? inferCounterRarity(item.label);
-                  const meta = getCounterIconMeta(iconId);
-                  const isStrong = rarity === 'strong';
-                  const probText = item.showPerGame
-                    ? formatPerGameProb(item.count, payload.totalGames)
-                    : null;
-                  const isFlashing = flashState?.id === item.defId;
-                  const flashClass = isFlashing
-                    ? flashState.tone === 'minus'
-                      ? 'counter-flash-minus'
-                      : 'counter-flash-plus'
-                    : '';
-
-                  return (
-                    <HapticTapControl
-                      key={item.defId}
-                      vibrateMs={10}
-                      ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
-                      onTap={() => void handleTapCountItem(item.defId)}
-                      className={`tactile-key flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left ${flashClass} ${
-                        isMinus
-                          ? 'border-crimson/70 bg-crimson/10'
-                          : isStrong
-                            ? 'border-brass/65 bg-brass/8'
-                            : 'border-hairline bg-panel'
-                      }`}
-                      style={
-                        !isMinus
-                          ? {
-                              borderLeftWidth: '3px',
-                              borderLeftColor: isStrong ? 'var(--color-brass)' : meta.color,
-                            }
-                          : undefined
-                      }
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <CounterIconBadge icon={iconId} rarity={rarity} size="md" />
-                        <div className="min-w-0">
-                          <div className="truncate text-[13px] font-semibold text-chalk">
-                            {item.label}
-                          </div>
-                          <div
-                            className="font-num text-[11px] font-semibold"
-                            style={{
-                              color: probText
-                                ? isStrong
-                                  ? 'var(--color-brass)'
-                                  : meta.color
-                                : 'var(--color-pewter)',
-                            }}
-                          >
-                            {probText ?? '回数メモ'}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-baseline gap-1.5 font-num">
-                        <span className="text-[26px] font-bold leading-none text-chalk">
-                          {item.count}
-                        </span>
-                        <span
-                          className={`text-[11px] font-bold ${
-                            isMinus ? 'text-crimson' : 'text-brass'
-                          }`}
-                        >
-                          {isMinus ? '−1' : '+1'}
-                        </span>
-                      </div>
-                    </HapticTapControl>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        )}
+        <CounterItemsGrid
+          totalGames={payload.totalGames}
+          combinedSummaries={combinedSummaries}
+          rateItems={rateItems}
+          countItems={countItems}
+          viewMode={viewMode}
+          isMinus={isMinus}
+          expandedRefIds={expandedRefIds}
+          flashState={flashState}
+          onToggleRef={toggleRef}
+          onAdjustRate={(defId, deltaCount, deltaHits) =>
+            void handleAdjustRate(defId, deltaCount, deltaHits)
+          }
+          onTapCountItem={(defId) => void handleTapCountItem(defId)}
+        />
 
         {/* 項目が空のとき */}
         {payload.items.length === 0 && !addingItem && (

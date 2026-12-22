@@ -91,15 +91,15 @@ export async function dedupePresetsAndNormalize(): Promise<{
       ]);
 
       if (next.halls.length > 0) await db.halls.bulkPut(next.halls);
-      if ((next.machines ?? []).length > 0) await db.machines.bulkPut(next.machines!);
-      if ((next.members ?? []).length > 0) await db.members.bulkPut(next.members!);
+      if (next.machines && next.machines.length > 0) await db.machines.bulkPut(next.machines);
+      if (next.members && next.members.length > 0) await db.members.bulkPut(next.members);
       if (next.sessions.length > 0) await db.sessions.bulkPut(next.sessions);
       if (next.counterRecords.length > 0) await db.counterRecords.bulkPut(next.counterRecords);
-      if ((next.dayGroupSettlements ?? []).length > 0) {
-        await db.dayGroupSettlements.bulkPut(next.dayGroupSettlements!);
+      if (next.dayGroupSettlements && next.dayGroupSettlements.length > 0) {
+        await db.dayGroupSettlements.bulkPut(next.dayGroupSettlements);
       }
-      if ((next.machineRankings ?? []).length > 0) {
-        await db.machineRankings.bulkPut(next.machineRankings!);
+      if (next.machineRankings && next.machineRankings.length > 0) {
+        await db.machineRankings.bulkPut(next.machineRankings);
       }
     }
   );

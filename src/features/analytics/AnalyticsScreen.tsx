@@ -5,7 +5,7 @@ import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
-import { useDesignPref } from '../../hooks/useDesignPref';
+import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { getMonthPrefix } from '../session/calculations';
@@ -72,6 +72,7 @@ const BREAKDOWN_VIEW_ORDER: readonly BreakdownViewStep[] = [
 ];
 
 interface AnalyticsScreenProps {
+  isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   jumpToMonthRequest?: { monthKey: string; nonce: number } | null;
   resetToYearNonce?: number;
@@ -79,22 +80,23 @@ interface AnalyticsScreenProps {
 }
 
 export function AnalyticsScreen({
+  isActive = true,
   onNotify,
   jumpToMonthRequest,
   resetToYearNonce = 0,
   onJumpToDate,
 }: AnalyticsScreenProps) {
-  const isRefined = useDesignPref() === 'refined';
   const { today: now } = useTodayDate();
   const currentYear = now.getFullYear();
   const currentMonthKey = getMonthPrefix(now.getFullYear(), now.getMonth());
 
-  const rawSessions = useLiveQuery(() => db.sessions.toArray(), []);
+  const rawSessions = useActiveLiveQuery(() => db.sessions.toArray(), [], isActive);
   const sessionsLoading = rawSessions === undefined;
   const allSessions = rawSessions ?? [];
-  const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
-  const allMembers = useLiveQuery(() => db.members.toArray(), []) ?? [];
-  const allMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
+  const allSettlements =
+    useActiveLiveQuery(() => db.dayGroupSettlements.toArray(), [], isActive) ?? [];
+  const allMembers = useActiveLiveQuery(() => db.members.toArray(), [], isActive) ?? [];
+  const allMachines = useActiveLiveQuery(() => db.machines.toArray(), [], isActive) ?? [];
 
   const [scope, setScope] = useState<AnalyticsScope>('year');
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(currentMonthKey);
@@ -525,11 +527,7 @@ export function AnalyticsScreen({
               type="button"
               onClick={() => setChartMode('slump')}
               className={`hit-44 h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
-                chartMode === 'slump'
-                  ? isRefined
-                    ? 'bg-panel text-chalk shadow-xs'
-                    : 'bg-panel text-brass shadow-xs'
-                  : 'text-pewter'
+                chartMode === 'slump' ? 'bg-panel text-chalk shadow-xs' : 'text-pewter'
               }`}
             >
               累計推移
@@ -538,11 +536,7 @@ export function AnalyticsScreen({
               type="button"
               onClick={() => setChartMode('bar')}
               className={`hit-44 h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
-                chartMode === 'bar'
-                  ? isRefined
-                    ? 'bg-panel text-chalk shadow-xs'
-                    : 'bg-panel text-brass shadow-xs'
-                  : 'text-pewter'
+                chartMode === 'bar' ? 'bg-panel text-chalk shadow-xs' : 'text-pewter'
               }`}
             >
               {scope === 'month' ? '日別棒' : '月別棒'}
@@ -608,11 +602,7 @@ export function AnalyticsScreen({
       {/* 内訳分析セクション（左右スワイプでサブタブ含む全7画面を切替） */}
       <section
         {...breakdownSwipe.handlers}
-        className={
-          isRefined
-            ? 'mx-3 mt-4 overflow-x-clip lg:mx-0 lg:mt-0'
-            : 'mt-4 overflow-x-clip lg:mt-0 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-obsidian'
-        }
+        className="mx-3 mt-4 overflow-x-clip lg:mx-0 lg:mt-0"
       >
         <div
           style={{
@@ -622,11 +612,7 @@ export function AnalyticsScreen({
             transition: breakdownSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
           }}
         >
-        <div
-          className={`flex items-center justify-between pb-2 ${
-            isRefined ? 'px-1' : 'px-4 lg:bg-panel/60 lg:py-2.5'
-          }`}
-        >
+        <div className="flex items-center justify-between px-1 pb-2">
           <h2 className="text-[13px] font-semibold text-chalk">
             内訳データ
             {(activeBreakdownView === 'machine' ||
@@ -681,61 +667,29 @@ export function AnalyticsScreen({
         </div>
 
         {/* 4大タブ（推移 / 機種・店舗 / ランキング・傾向 / ノリ打ち） */}
-        {isRefined ? (
-          <div className="ui-segment-track mb-2.5 grid grid-cols-4">
-            {(
-              [
-                ['timeline', '推移'],
-                ['entity', '機種・店舗'],
-                ['insights', 'ランク・傾向'],
-                ['group', 'ノリ打ち'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setBreakdownGroup(key)}
-                className={`h-8 whitespace-nowrap px-1.5 text-[12px] font-semibold ${
-                  breakdownGroup === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-4 border-y border-hairline bg-panel">
-            {(
-              [
-                ['timeline', '推移'],
-                ['entity', '機種・店舗'],
-                ['insights', 'ランク・傾向'],
-                ['group', 'ノリ打ち'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setBreakdownGroup(key)}
-                className={`h-10 whitespace-nowrap px-1.5 text-[12px] font-semibold transition-colors ${
-                  breakdownGroup === key
-                    ? 'border-b-2 border-brass text-chalk'
-                    : 'text-pewter active:text-chalk'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="ui-segment-track mb-2.5 grid grid-cols-4">
+          {(
+            [
+              ['timeline', '推移'],
+              ['entity', '機種・店舗'],
+              ['insights', 'ランク・傾向'],
+              ['group', 'ノリ打ち'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setBreakdownGroup(key)}
+              className={`h-8 whitespace-nowrap px-1.5 text-[12px] font-semibold ${
+                breakdownGroup === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
 
-        <div
-          className={
-            isRefined
-              ? 'overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]'
-              : ''
-          }
-        >
+        <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">
 
         {/* サブ切替バー（グループ内の切替） */}
         {breakdownGroup === 'timeline' && (

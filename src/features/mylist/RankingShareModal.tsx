@@ -328,7 +328,7 @@ export function RankingShareModal({
 
   const canShareFiles = useMemo(() => canShareImageFiles(), []);
   const canCopyImg = useMemo(() => canCopyImageToClipboard(), []);
-  const dateLabel = useMemo(() => formatShareDateLabel(), [open]);
+  const dateLabel = open ? formatShareDateLabel() : '';
 
   // モーダルを開いたときに初期化
   useEffect(() => {

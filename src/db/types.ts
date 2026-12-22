@@ -359,12 +359,36 @@ export type SyncEntityType =
   | 'sessions'
   | 'counterRecords'
   | 'dayGroupSettlements'
-  | 'machineRankings';
+  | 'machineRankings'
+  | 'mediaAssets';
 
 export interface SyncTombstone {
   entity: SyncEntityType;
-  key: string; // halls/machines/members/sessions/counterRecords/machineRankings は id、dayGroupSettlements は dateKey
+  key: string; // halls/machines/members/sessions/counterRecords/machineRankings/mediaAssets は id、dayGroupSettlements は dateKey
   deletedAt: number;
+}
+
+export type MediaAssetKind = 'session_photo';
+
+/**
+ * 同期JSON（slot-companion-data.json）に保存する軽量な画像メタデータ（バイナリblobは含まない）
+ */
+export interface MediaAssetMeta {
+  id: string;
+  ownerKey: string;
+  kind: MediaAssetKind;
+  label: string;
+  mimeType: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  sortOrder: number;
+  /** リポジトリ内の相対パス（例: media/2026-12/<id>.webp） */
+  remotePath?: string;
+  /** リポジトリ上の Git Blob SHA */
+  remoteSha?: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface BackupPayload {
@@ -379,26 +403,16 @@ export interface BackupPayload {
     counterRecords: CounterRecord[];
     dayGroupSettlements?: DayGroupSettlement[];
     machineRankings?: MachineRankingList[];
+    mediaAssets?: MediaAssetMeta[];
     tombstones?: SyncTombstone[];
   };
 }
 
-export type MediaAssetKind = 'session_photo';
-
 /**
- * 端末ローカル専用の画像アセット（クラウド同期・JSONバックアップ対象外）
+ * 端末 IndexedDB に保存する画像アセットレコード
+ * - クラウド同期ON時はメタデータのみ同期JSONに載せ、画像本体は media/YYYY-MM/<id>.<ext> へ個別保存する
+ * - 他端末で未取得（またはキャッシュ解放済み）の場合は blob が null / undefined となる
  */
-export interface MediaAssetRecord {
-  id: string;
-  ownerKey: string;
-  kind: MediaAssetKind;
-  label: string;
-  mimeType: string;
-  blob: Blob;
-  width: number;
-  height: number;
-  sizeBytes: number;
-  sortOrder: number;
-  createdAt: number;
-  updatedAt: number;
+export interface MediaAssetRecord extends MediaAssetMeta {
+  blob?: Blob | null;
 }

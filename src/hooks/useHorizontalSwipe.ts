@@ -89,7 +89,7 @@ export function useHorizontalSwipe({
   const finish = () => {
     const st = stateRef.current;
     stateRef.current = null;
-    if (!st || st.locked !== 'horizontal') {
+    if (st?.locked !== 'horizontal') {
       setIsSwiping(false);
       setDragOffset(0);
       return;

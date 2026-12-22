@@ -1,16 +1,28 @@
 import { db } from './database';
 import { normalizeBackupPayload } from './normalize';
-import { STORAGE_KEYS } from './storageKeys';
-import type { BackupPayload } from './types';
+import type { BackupPayload, MediaAssetMeta, MediaAssetRecord } from './types';
 import {
   loadLocalTombstones,
   reconcilePayloads,
   saveLocalTombstones,
+  type ReconcileOptions,
   type ReconcileResult,
 } from './syncMerge';
+import {
+  getBackupReminderDays,
+  getDaysSinceLastBackup,
+  getLastBackupAt,
+  recordLastBackupNow,
+  setBackupReminderDays,
+} from './backupReminder';
 
-const LAST_BACKUP_AT_KEY = STORAGE_KEYS.LAST_BACKUP_AT;
-const REMINDER_DAYS_KEY = STORAGE_KEYS.BACKUP_REMINDER_DAYS;
+export {
+  getBackupReminderDays,
+  getDaysSinceLastBackup,
+  getLastBackupAt,
+  recordLastBackupNow,
+  setBackupReminderDays,
+};
 
 function formatLocalDateStamp(d: Date): string {
   const y = d.getFullYear();
@@ -19,52 +31,28 @@ function formatLocalDateStamp(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-export function recordLastBackupNow(): string {
-  const iso = new Date().toISOString();
-  try {
-    window.localStorage.setItem(LAST_BACKUP_AT_KEY, iso);
-  } catch {
-    // 無視
-  }
-  return iso;
+export function toMediaAssetMeta(record: MediaAssetRecord): MediaAssetMeta {
+  return {
+    id: record.id,
+    ownerKey: record.ownerKey,
+    kind: record.kind,
+    label: record.label,
+    mimeType: record.mimeType,
+    width: record.width,
+    height: record.height,
+    sizeBytes: record.sizeBytes,
+    sortOrder: record.sortOrder,
+    ...(record.remotePath ? { remotePath: record.remotePath } : {}),
+    ...(record.remoteSha ? { remoteSha: record.remoteSha } : {}),
+    createdAt: record.createdAt,
+    updatedAt: record.updatedAt,
+  };
 }
 
-export function getLastBackupAt(): string | null {
-  try {
-    return window.localStorage.getItem(LAST_BACKUP_AT_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function getBackupReminderDays(): number {
-  try {
-    const raw = window.localStorage.getItem(REMINDER_DAYS_KEY);
-    if (raw === null) return 14;
-    const n = Number.parseInt(raw, 10);
-    return Number.isFinite(n) && n >= 0 ? n : 14;
-  } catch {
-    return 14;
-  }
-}
-
-export function setBackupReminderDays(days: number): void {
-  try {
-    window.localStorage.setItem(REMINDER_DAYS_KEY, String(Math.max(0, days)));
-  } catch {
-    // 無視
-  }
-}
-
-export function getDaysSinceLastBackup(): number | null {
-  const iso = getLastBackupAt();
-  if (!iso) return null;
-  const ts = Date.parse(iso);
-  if (Number.isNaN(ts)) return null;
-  return Math.max(0, Math.floor((Date.now() - ts) / (1000 * 60 * 60 * 24)));
-}
-
-export async function exportBackupPayload(): Promise<BackupPayload> {
+export async function exportBackupPayload(options?: {
+  includeMediaAssets?: boolean;
+}): Promise<BackupPayload> {
+  const includeMediaAssets = options?.includeMediaAssets !== false;
   const [
     halls,
     machines,
@@ -73,6 +61,7 @@ export async function exportBackupPayload(): Promise<BackupPayload> {
     counterRecords,
     dayGroupSettlements,
     machineRankings,
+    mediaRecords,
   ] = await Promise.all([
     db.halls.toArray(),
     db.machines.toArray(),
@@ -81,6 +70,7 @@ export async function exportBackupPayload(): Promise<BackupPayload> {
     db.counterRecords.toArray(),
     db.dayGroupSettlements.toArray(),
     db.machineRankings.toArray(),
+    includeMediaAssets ? db.mediaAssets.toArray() : Promise.resolve(undefined),
   ]);
 
   return {
@@ -95,6 +85,7 @@ export async function exportBackupPayload(): Promise<BackupPayload> {
       counterRecords,
       dayGroupSettlements,
       machineRankings,
+      ...(mediaRecords !== undefined ? { mediaAssets: mediaRecords.map(toMediaAssetMeta) } : {}),
       tombstones: loadLocalTombstones(),
     },
   };
@@ -185,6 +176,8 @@ export function validateBackupJson(rawText: string):
       !Array.isArray(candidate.data.dayGroupSettlements)) ||
     (candidate.data.machineRankings !== undefined &&
       !Array.isArray(candidate.data.machineRankings)) ||
+    (candidate.data.mediaAssets !== undefined &&
+      !Array.isArray(candidate.data.mediaAssets)) ||
     (candidate.data.tombstones !== undefined && !Array.isArray(candidate.data.tombstones))
   ) {
     return { ok: false, error: '店舗・機種・実戦履歴・判別データの配列が揃っていません。' };
@@ -216,8 +209,7 @@ export function validateBackupJson(rawText: string):
   }
 
   if (
-    candidate.data.dayGroupSettlements &&
-    candidate.data.dayGroupSettlements.some(
+    candidate.data.dayGroupSettlements?.some(
       (d) => !isRecord(d) || typeof d.dateKey !== 'string' || d.dateKey.length === 0
     )
   ) {
@@ -225,8 +217,23 @@ export function validateBackupJson(rawText: string):
   }
 
   if (
-    candidate.data.tombstones &&
-    candidate.data.tombstones.some(
+    candidate.data.mediaAssets?.some(
+      (m) =>
+        !isRecord(m) ||
+        typeof m.id !== 'string' ||
+        m.id.length === 0 ||
+        typeof m.ownerKey !== 'string' ||
+        m.ownerKey.length === 0 ||
+        m.kind !== 'session_photo' ||
+        typeof m.mimeType !== 'string' ||
+        m.mimeType.length === 0
+    )
+  ) {
+    return { ok: false, error: '実戦写真メタデータの形式が正しくありません。' };
+  }
+
+  if (
+    candidate.data.tombstones?.some(
       (t) =>
         !isRecord(t) ||
         typeof t.entity !== 'string' ||
@@ -249,6 +256,8 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
   const members = payload.data.members ?? [];
   const dayGroupSettlements = payload.data.dayGroupSettlements ?? [];
   const machineRankings = payload.data.machineRankings ?? [];
+  const hasMediaAssets = Array.isArray(payload.data.mediaAssets);
+  const mediaAssets = payload.data.mediaAssets ?? [];
   await db.transaction(
     'rw',
     [
@@ -259,8 +268,15 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
       db.counterRecords,
       db.dayGroupSettlements,
       db.machineRankings,
+      db.mediaAssets,
     ],
     async () => {
+      const existingMedia = hasMediaAssets ? await db.mediaAssets.toArray() : [];
+      const existingBlobById = new Map<string, Blob | null>();
+      for (const item of existingMedia) {
+        existingBlobById.set(item.id, item.blob ?? null);
+      }
+
       await Promise.all([
         db.halls.clear(),
         db.machines.clear(),
@@ -269,6 +285,7 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
         db.counterRecords.clear(),
         db.dayGroupSettlements.clear(),
         db.machineRankings.clear(),
+        ...(hasMediaAssets ? [db.mediaAssets.clear()] : []),
       ]);
 
       if (payload.data.halls.length > 0) {
@@ -292,6 +309,14 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
       if (machineRankings.length > 0) {
         await db.machineRankings.bulkPut(machineRankings);
       }
+      if (hasMediaAssets && mediaAssets.length > 0) {
+        await db.mediaAssets.bulkPut(
+          mediaAssets.map((meta) => ({
+            ...meta,
+            blob: existingBlobById.get(meta.id) ?? null,
+          }))
+        );
+      }
     }
   );
   saveLocalTombstones(payload.data.tombstones ?? []);
@@ -302,84 +327,122 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
  * 差分レコードのみを原子的に適用する（通信中のローカル更新の消失を防止）。
  */
 export async function reconcileAndApplyRemotePayload(
-  remotePayload: BackupPayload
+  remotePayload: BackupPayload,
+  options?: ReconcileOptions
 ): Promise<ReconcileResult> {
+  const includeMediaAssets = options?.includeMediaAssets !== false;
   let result!: ReconcileResult;
 
-  await db.transaction(
-    'rw',
-    [
-      db.halls,
-      db.machines,
-      db.members,
-      db.sessions,
-      db.counterRecords,
-      db.dayGroupSettlements,
-      db.machineRankings,
-    ],
-    async () => {
-      const [
-        existingHalls,
-        existingMachines,
-        existingMembers,
-        existingSessions,
-        existingCounters,
-        existingSettlements,
-        existingRankings,
-      ] = await Promise.all([
-        db.halls.toArray(),
-        db.machines.toArray(),
-        db.members.toArray(),
-        db.sessions.toArray(),
-        db.counterRecords.toArray(),
-        db.dayGroupSettlements.toArray(),
-        db.machineRankings.toArray(),
-      ]);
+  const tables = includeMediaAssets
+    ? [
+        db.halls,
+        db.machines,
+        db.members,
+        db.sessions,
+        db.counterRecords,
+        db.dayGroupSettlements,
+        db.machineRankings,
+        db.mediaAssets,
+      ]
+    : [
+        db.halls,
+        db.machines,
+        db.members,
+        db.sessions,
+        db.counterRecords,
+        db.dayGroupSettlements,
+        db.machineRankings,
+      ];
 
-      const latestLocal: BackupPayload = {
-        app: 'slot-companion',
-        schemaVersion: 6,
-        exportedAt: new Date().toISOString(),
-        data: {
-          halls: existingHalls,
-          machines: existingMachines,
-          members: existingMembers,
-          sessions: existingSessions,
-          counterRecords: existingCounters,
-          dayGroupSettlements: existingSettlements,
-          machineRankings: existingRankings,
-          tombstones: loadLocalTombstones(),
-        },
-      };
+  await db.transaction('rw', tables, async () => {
+    const [
+      existingHalls,
+      existingMachines,
+      existingMembers,
+      existingSessions,
+      existingCounters,
+      existingSettlements,
+      existingRankings,
+      existingMediaAssets,
+    ] = await Promise.all([
+      db.halls.toArray(),
+      db.machines.toArray(),
+      db.members.toArray(),
+      db.sessions.toArray(),
+      db.counterRecords.toArray(),
+      db.dayGroupSettlements.toArray(),
+      db.machineRankings.toArray(),
+      includeMediaAssets ? db.mediaAssets.toArray() : Promise.resolve([] as MediaAssetRecord[]),
+    ]);
 
-      result = reconcilePayloads(latestLocal, remotePayload);
-      if (!result.localChanged) return;
+    const latestLocal: BackupPayload = {
+      app: 'slot-companion',
+      schemaVersion: 6,
+      exportedAt: new Date().toISOString(),
+      data: {
+        halls: existingHalls,
+        machines: existingMachines,
+        members: existingMembers,
+        sessions: existingSessions,
+        counterRecords: existingCounters,
+        dayGroupSettlements: existingSettlements,
+        machineRankings: existingRankings,
+        ...(includeMediaAssets ? { mediaAssets: existingMediaAssets.map(toMediaAssetMeta) } : {}),
+        tombstones: loadLocalTombstones(),
+      },
+    };
 
-      const next = result.mergedPayload.data;
+    result = reconcilePayloads(latestLocal, remotePayload, { includeMediaAssets });
+    if (!result.localChanged) return;
 
-      const applyDiff = async <T extends { id: string }>(
-        table: { bulkPut: (items: T[]) => Promise<unknown>; bulkDelete: (keys: string[]) => Promise<unknown> },
-        prevItems: T[],
-        nextItems: T[]
-      ) => {
-        const nextIds = new Set(nextItems.map((x) => x.id));
-        const toDelete = prevItems.filter((x) => !nextIds.has(x.id)).map((x) => x.id);
-        if (toDelete.length > 0) await table.bulkDelete(toDelete);
-        if (nextItems.length > 0) await table.bulkPut(nextItems);
-      };
+    const next = result.mergedPayload.data;
 
-      await applyDiff(db.halls, existingHalls, next.halls);
-      await applyDiff(db.machines, existingMachines, next.machines ?? []);
-      await applyDiff(db.members, existingMembers, next.members ?? []);
-      await applyDiff(db.sessions, existingSessions, next.sessions);
-      await applyDiff(db.counterRecords, existingCounters, next.counterRecords);
-      await applyDiff(db.dayGroupSettlements, existingSettlements, next.dayGroupSettlements ?? []);
-      await applyDiff(db.machineRankings, existingRankings, next.machineRankings ?? []);
+    const applyDiff = async <T extends { id: string }>(
+      table: {
+        bulkPut: (items: T[]) => Promise<unknown>;
+        bulkDelete: (keys: string[]) => Promise<unknown>;
+      },
+      prevItems: T[],
+      nextItems: T[]
+    ) => {
+      const nextIds = new Set(nextItems.map((x) => x.id));
+      const toDelete = prevItems.filter((x) => !nextIds.has(x.id)).map((x) => x.id);
+      if (toDelete.length > 0) await table.bulkDelete(toDelete);
+      if (nextItems.length > 0) await table.bulkPut(nextItems);
+    };
+
+    await applyDiff(db.halls, existingHalls, next.halls);
+    await applyDiff(db.machines, existingMachines, next.machines ?? []);
+    await applyDiff(db.members, existingMembers, next.members ?? []);
+    await applyDiff(db.sessions, existingSessions, next.sessions);
+    await applyDiff(db.counterRecords, existingCounters, next.counterRecords);
+    await applyDiff(db.dayGroupSettlements, existingSettlements, next.dayGroupSettlements ?? []);
+    await applyDiff(db.machineRankings, existingRankings, next.machineRankings ?? []);
+
+    if (includeMediaAssets) {
+      const prevBlobById = new Map<string, Blob | null>();
+      for (const item of existingMediaAssets) {
+        prevBlobById.set(item.id, item.blob ?? null);
+      }
+      const nextMediaRecords: MediaAssetRecord[] = (next.mediaAssets ?? []).map((meta) => ({
+        ...meta,
+        blob: prevBlobById.get(meta.id) ?? null,
+      }));
+      await applyDiff(db.mediaAssets, existingMediaAssets, nextMediaRecords);
     }
-  );
+  });
 
   if (result.localChanged) {
-    saveLocalTombstones(result.mergedPayload.data.tombstones ?? []);
+    if (includeMediaAssets) {
+      saveLocalTombstones(result.mergedPayload.data.tombstones ?? []);
+    } else {
+      // 写真同期OFF端末ではローカルの mediaAssets トゥームストーンを保持したまま統合する
+      const localMediaTombstones = loadLocalTombstones().filter((t) => t.entity === 'mediaAssets');
+      const mergedWithoutMedia = (result.mergedPayload.data.tombstones ?? []).filter(
+        (t) => t.entity !== 'mediaAssets'
+      );
+      saveLocalTombstones([...mergedWithoutMedia, ...localMediaTombstones]);
+    }
   }
 
   return result;

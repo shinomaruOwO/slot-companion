@@ -7,7 +7,6 @@ import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import type { DayHallHighlight } from '../mylist/hallEvents';
 import {
   calcDayCashflowSummary,
@@ -57,7 +56,6 @@ export function DaySessionList({
   onSelectHallHighlight,
   onAddDayEvent,
 }: DaySessionListProps) {
-  const isRefined = useDesignPref() === 'refined';
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const favoriteLookup = useMemo(() => {
     const ids = new Set<string>();
@@ -85,28 +83,20 @@ export function DaySessionList({
   const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
 
   const dayHeader = (
-    <div
-      className={
-        isRefined
-          ? 'flex items-center justify-between gap-2 px-1 pb-2'
-          : 'flex items-center justify-between gap-2 border-b border-hairline bg-panel/60 px-3 py-2'
-      }
-    >
+    <div className="flex items-center justify-between gap-2 px-1 pb-2">
       <div className="flex min-w-0 items-center gap-1">
         {onPrevDay && (
           <button
             type="button"
             onClick={onPrevDay}
             aria-label="前の日"
-            className={`hit-44 flex h-8 w-7 shrink-0 items-center justify-center ${
-              isRefined ? 'rounded-full' : 'rounded-[6px]'
-            } text-pewter active:bg-panel-raised active:text-chalk`}
+            className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
           >
             <ChevronLeft className="h-4 w-4 shrink-0" />
           </button>
         )}
         <div className="flex min-w-0 items-baseline gap-2">
-          <h2 className={`shrink-0 ${isRefined ? 'text-[14px] font-bold' : 'text-[13px] font-semibold'} text-chalk`}>
+          <h2 className="shrink-0 text-[14px] font-bold text-chalk">
             {formatDateHeading(dateKey)}
           </h2>
           {hasAnyActivity && (
@@ -118,9 +108,7 @@ export function DaySessionList({
             type="button"
             onClick={onNextDay}
             aria-label="次の日"
-            className={`hit-44 flex h-8 w-7 shrink-0 items-center justify-center ${
-              isRefined ? 'rounded-full' : 'rounded-[6px]'
-            } text-pewter active:bg-panel-raised active:text-chalk`}
+            className="hit-44 flex h-8 w-7 shrink-0 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
           >
             <ChevronRight className="h-4 w-4 shrink-0" />
           </button>
@@ -130,18 +118,10 @@ export function DaySessionList({
         <button
           type="button"
           onClick={onOpenGroupSettlement}
-          className={`hit-44 inline-flex h-8 items-center gap-1 ${
-            isRefined
-              ? `rounded-full px-2.5 text-[11px] font-semibold ${
-                  hasDaySettlement
-                    ? 'bg-brass/15 text-brass'
-                    : 'bg-panel text-pewter shadow-xs active:text-brass'
-                }`
-              : `rounded-[6px] border px-2 text-[11px] font-semibold ${
-                  hasDaySettlement
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-obsidian text-pewter active:border-brass active:text-brass'
-                }`
+          className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold ${
+            hasDaySettlement
+              ? 'bg-brass/15 text-brass'
+              : 'bg-panel text-pewter shadow-xs active:text-brass'
           }`}
         >
           <Users className="h-3.5 w-3.5" />
@@ -150,11 +130,7 @@ export function DaySessionList({
         <button
           type="button"
           onClick={onAddPastSession}
-          className={
-            isRefined
-              ? 'hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-brass px-3 text-[12px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed'
-              : 'hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] border border-control-border bg-obsidian px-2.5 text-[12px] font-medium text-brass active:bg-panel-raised'
-          }
+          className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-brass px-3 text-[12px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed"
         >
           <Plus className="h-3.5 w-3.5" />
           追加
@@ -165,44 +141,28 @@ export function DaySessionList({
 
   const dayCardContent = (
     <>
-      {/* 注目店舗・イベントバー（refined時は登録がある日のみ表示してノイズ削減） */}
-      {(isRefined ? dayHighlights.length > 0 : dayHighlights.length > 0 || (hasHalls && onAddDayEvent)) && (
-        <div
-          className={`flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline ${
-            isRefined ? 'bg-panel-raised/30 px-3.5 py-2.5' : 'bg-panel/45 px-3 py-2'
-          }`}
-        >
+      {/* 注目店舗・イベントバー（登録がある日のみ表示） */}
+      {dayHighlights.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline bg-panel-raised/30 px-3.5 py-2.5">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-            {dayHighlights.length > 0 ? (
-              dayHighlights.map((h) => (
-                <button
-                  key={h.hallId}
-                  type="button"
-                  onClick={() => onSelectHallHighlight?.(h.hallId)}
-                  className={`inline-flex max-w-full items-center gap-1 ${
-                    isRefined
-                      ? 'rounded-full bg-brass/12 px-2.5 py-1'
-                      : 'rounded-[6px] border border-brass/40 bg-brass/12 px-2 py-1'
-                  } text-left text-[11px] font-semibold text-chalk active:bg-brass/20`}
-                >
-                  <Sparkles className="h-3 w-3 shrink-0 text-brass" />
-                  <span className="truncate">{h.hallName}</span>
-                  <span className="shrink-0 text-brass">· {h.tags.slice(0, 2).join('/')}</span>
-                </button>
-              ))
-            ) : (
-              <span className="text-[11px] text-pewter/75">この日の特定日・取材予定はありません</span>
-            )}
+            {dayHighlights.map((h) => (
+              <button
+                key={h.hallId}
+                type="button"
+                onClick={() => onSelectHallHighlight?.(h.hallId)}
+                className="inline-flex max-w-full items-center gap-1 rounded-full bg-brass/12 px-2.5 py-1 text-left text-[11px] font-semibold text-chalk active:bg-brass/20"
+              >
+                <Sparkles className="h-3 w-3 shrink-0 text-brass" />
+                <span className="truncate">{h.hallName}</span>
+                <span className="shrink-0 text-brass">· {h.tags.slice(0, 2).join('/')}</span>
+              </button>
+            ))}
           </div>
           {hasHalls && onAddDayEvent && (
             <button
               type="button"
               onClick={onAddDayEvent}
-              className={`inline-flex h-7 shrink-0 items-center gap-0.5 ${
-                isRefined
-                  ? 'rounded-full bg-panel-raised px-2.5 text-[10.5px] font-semibold text-pewter active:text-brass'
-                  : 'rounded-[5px] border border-hairline bg-obsidian px-2 text-[10.5px] font-semibold text-pewter active:border-brass active:text-brass'
-              }`}
+              className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-panel-raised px-2.5 text-[10.5px] font-semibold text-pewter active:text-brass"
             >
               <Plus className="h-3 w-3" />
               <span>取材/予定</span>
@@ -213,11 +173,7 @@ export function DaySessionList({
 
       {/* 日別サマリー帯（総投資・総回収・最大凹み・台数） */}
       {sessions.length > 0 && (
-        <div
-          className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline ${
-            isRefined ? 'bg-panel-raised/20 px-4 py-2' : 'bg-obsidian/55 px-4 py-1.5'
-          } text-[11.5px] font-num`}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline bg-panel-raised/20 px-4 py-2 text-[11.5px] font-num">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-pewter">
               総投資{' '}
@@ -292,26 +248,15 @@ export function DaySessionList({
           <button
             type="button"
             onClick={onAddPastSession}
-            className={`inline-flex h-9 items-center gap-1.5 ${
-              isRefined
-                ? 'rounded-full bg-brass/14 px-4 text-[12px] font-semibold text-brass active:bg-brass/20'
-                : 'rounded-[7px] border border-brass/50 bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:bg-brass/20'
-            }`}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/14 px-4 text-[12px] font-semibold text-brass active:bg-brass/20"
           >
             <Plus className="h-3.5 w-3.5" />
             この日に実戦を追加
           </button>
         </div>
       ) : (
-        <ul className={`divide-y divide-hairline ${isRefined ? '' : 'border-b border-hairline'}`}>
+        <ul className="divide-y divide-hairline">
           {sessions.map((session) => {
-            const barClass =
-              session.netProfit > 0
-                ? 'bg-jade'
-                : session.netProfit < 0
-                  ? 'bg-crimson'
-                  : 'bg-pewter/50';
-
             const isFavoriteMachine =
               (session.machineId ? favoriteLookup.ids.has(session.machineId) : false) ||
               favoriteLookup.names.has(normalizeCompareKey(session.machineName));
@@ -321,18 +266,9 @@ export function DaySessionList({
                 <button
                   type="button"
                   onClick={() => onSelectSession(session)}
-                  className={`relative flex w-full items-center justify-between gap-3 py-3 text-left ${
-                    isRefined
-                      ? 'px-4 active:bg-panel-raised/60'
-                      : 'pr-4 pl-4 active:bg-panel'
-                  }`}
+                  className="relative flex w-full items-center justify-between gap-3 px-4 py-3 text-left active:bg-panel-raised/60"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`session-accent-bar absolute inset-y-2 left-0 w-[3px] rounded-r-[2px] ${barClass}`}
-                  />
-
-                  <div className={`min-w-0 flex-1 ${isRefined ? '' : 'pl-1'}`}>
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       {isFavoriteMachine && (
                         <FavoriteStar aria-label="お気に入り台" size="md" />
@@ -400,9 +336,7 @@ export function DaySessionList({
                         {formatTimeHM(session.startedAt)}
                       </div>
                     </div>
-                    {isRefined && (
-                      <ChevronRight className="h-4 w-4 shrink-0 text-pewter/45" aria-hidden="true" />
-                    )}
+                    <ChevronRight className="h-4 w-4 shrink-0 text-pewter/45" aria-hidden="true" />
                   </div>
                 </button>
               </li>
@@ -411,7 +345,7 @@ export function DaySessionList({
         </ul>
       )}
 
-      {isRefined && dayHighlights.length === 0 && hasHalls && onAddDayEvent && (
+      {dayHighlights.length === 0 && hasHalls && onAddDayEvent && (
         <div className="border-t border-hairline/60 px-4 py-2 text-center">
           <button
             type="button"
@@ -426,21 +360,12 @@ export function DaySessionList({
     </>
   );
 
-  if (isRefined) {
-    return (
-      <section className="mx-3 mt-3 flex-1 lg:mx-0 lg:mt-0">
-        {dayHeader}
-        <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">
-          {dayCardContent}
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section className="flex-1 lg:overflow-hidden lg:rounded-[10px] lg:border lg:border-hairline lg:bg-panel/35">
+    <section className="mx-3 mt-3 flex-1 lg:mx-0 lg:mt-0">
       {dayHeader}
-      {dayCardContent}
+      <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">
+        {dayCardContent}
+      </div>
     </section>
   );
 }

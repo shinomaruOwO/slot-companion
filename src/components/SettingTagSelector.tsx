@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { ConfirmedSettingTag, EstimatedSetting } from '../db/types';
-import { useDesignPref } from '../hooks/useDesignPref';
 import {
   CONFIRMED_SETTING_OPTIONS,
   ESTIMATED_SETTING_OPTIONS,
@@ -164,7 +163,6 @@ export function SettingBadges({
   estimatedSetting,
   size = 'xs',
 }: SettingBadgesProps) {
-  const isRefined = useDesignPref() === 'refined';
   const confirmed = getConfirmedSettingOption(confirmedSetting);
   if (!confirmed && !estimatedSetting) return null;
 
@@ -179,7 +177,7 @@ export function SettingBadges({
         <span
           className={`setting-plate-badge inline-flex items-center gap-0.5 rounded-[4px] border font-num font-bold leading-tight ${sizeClass} ${confirmed.badgeClass}`}
         >
-          {isRefined && <span aria-hidden="true" className="text-[8px]">◆</span>}
+          <span aria-hidden="true" className="text-[8px]">◆</span>
           {confirmed.label}
         </span>
       )}

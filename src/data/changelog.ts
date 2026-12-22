@@ -1,4 +1,9 @@
-import { STORAGE_KEYS } from '../db/storageKeys';
+export {
+  getLastSeenChangelogVersion,
+  hasUnreadChangelog,
+  LATEST_CHANGELOG_VERSION,
+  markChangelogSeen,
+} from './changelogMeta';
 
 export type ChangeCategory = 'new' | 'improve' | 'fix';
 
@@ -22,6 +27,28 @@ export interface ChangelogEntry {
  * バージョン番号は package.json の version と揃える（vX.Y.Z）。
  */
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: 'v4.2.0',
+    date: '2026.12.22',
+    title: '実戦写真のGitHubクラウド同期対応・アプリ読み込み高速化',
+    items: [
+      {
+        category: 'new',
+        heading: '実戦写真をGitHubへ自動同期し、PCや別端末から閲覧可能に',
+        text: '実戦に添付した写真がクラウドへ保存され、スマホで撮った写真をPC版スロログの思い出ギャラリー・実戦詳細やGitHub上の月別フォルダからそのまま見られます。',
+      },
+      {
+        category: 'new',
+        heading: '写真同期のON/OFF・一括取得・端末キャッシュ解放を追加',
+        text: '設定の「GitHub クラウド同期」で写真同期の切り替えや未取得写真の一括ダウンロードができます。「ストレージ・実戦写真」からはGitHub上の写真を残したまま端末容量だけを空けられます。',
+      },
+      {
+        category: 'improve',
+        heading: 'アプリの起動・表示スピードを大幅改善',
+        text: '内部構成の整理と読み込み最適化により、初回表示のデータ量を削減しました。',
+      },
+    ],
+  },
   {
     version: 'v4.1.0',
     date: '2026.12.21',
@@ -344,32 +371,3 @@ export const LATEST_CHANGELOG: ChangelogEntry = CHANGELOG[0] ?? {
   title: '初期リリース',
   items: [],
 };
-
-/**
- * 最後に確認したパッチノートのバージョンを取得
- */
-export function getLastSeenChangelogVersion(): string | null {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * 指定バージョン（省略時は最新）のパッチノートを既読として記録
- */
-export function markChangelogSeen(version: string = LATEST_CHANGELOG.version): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION, version);
-  } catch {
-    // ストレージ無効時は無視
-  }
-}
-
-/**
- * 最新バージョンのパッチノートが未読かどうかを判定
- */
-export function hasUnreadChangelog(): boolean {
-  return getLastSeenChangelogVersion() !== LATEST_CHANGELOG.version;
-}

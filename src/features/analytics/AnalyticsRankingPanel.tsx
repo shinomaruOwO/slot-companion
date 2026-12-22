@@ -3,7 +3,6 @@ import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { SettingBadges } from '../../components/SettingTagSelector';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import type {
   BreakdownItem,
@@ -71,7 +70,6 @@ export function AnalyticsRankingPanel({
   onSelectDate,
   onSelectBreakdown,
 }: AnalyticsRankingPanelProps) {
-  const isRefined = useDesignPref() === 'refined';
   const [direction, setDirection] = useState<RankingDirection>('win');
   const [unit, setUnit] = useState<RankingUnit>('session');
   const [showAll, setShowAll] = useState(false);
@@ -105,7 +103,6 @@ export function AnalyticsRankingPanel({
           : hallRankings.losses.length;
 
   const renderRankingBody = (dir: RankingDirection) => {
-    const barColor = dir === 'win' ? 'bg-jade' : 'bg-crimson';
     const inlineBarBg = dir === 'win' ? 'bg-jade/12' : 'bg-crimson/12';
 
     if (unit === 'session') {
@@ -129,13 +126,11 @@ export function AnalyticsRankingPanel({
               const pct = Math.min(100, Math.max(4, (Math.abs(entry.profit) / maxAbs) * 100));
               return (
                 <li key={entry.session.id} className="relative overflow-hidden">
-                  {isRefined && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
+                    style={{ width: `${pct}%` }}
+                  />
                   <button
                     type="button"
                     onClick={() => onSelectSession(entry.session)}
@@ -172,15 +167,6 @@ export function AnalyticsRankingPanel({
                         <AmountText amount={entry.profit} className="text-[16.5px] font-bold" />
                       </div>
                     </div>
-
-                    {!isRefined && (
-                      <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
-                        <div
-                          className={`h-full rounded-full ${barColor}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    )}
                   </button>
                 </li>
               );
@@ -254,27 +240,16 @@ export function AnalyticsRankingPanel({
                       {onSelectDate && <ChevronRight className="h-4 w-4 text-pewter/60" />}
                     </div>
                   </div>
-
-                  {!isRefined && (
-                    <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
-                      <div
-                        className={`h-full rounded-full ${barColor}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  )}
                 </>
               );
 
               return (
                 <li key={entry.dateKey} className="relative overflow-hidden">
-                  {isRefined && (
-                    <span
-                      aria-hidden="true"
-                      className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
-                      style={{ width: `${pct}%` }}
-                    />
-                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
+                    style={{ width: `${pct}%` }}
+                  />
                   {onSelectDate ? (
                     <button
                       type="button"
@@ -330,13 +305,11 @@ export function AnalyticsRankingPanel({
             const pct = Math.min(100, Math.max(4, (Math.abs(item.profit) / maxAbs) * 100));
             return (
               <li key={item.key} className="relative overflow-hidden">
-                {isRefined && (
-                  <span
-                    aria-hidden="true"
-                    className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
-                    style={{ width: `${pct}%` }}
-                  />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
+                  style={{ width: `${pct}%` }}
+                />
                 <button
                   type="button"
                   onClick={() => onSelectBreakdown(unit, item)}
@@ -361,15 +334,6 @@ export function AnalyticsRankingPanel({
                       </div>
                     </div>
                   </div>
-
-                  {!isRefined && (
-                    <div className="mt-2 ml-8.5 h-1.5 overflow-hidden rounded-full bg-panel">
-                      <div
-                        className={`h-full rounded-full ${barColor}`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  )}
                 </button>
               </li>
             );

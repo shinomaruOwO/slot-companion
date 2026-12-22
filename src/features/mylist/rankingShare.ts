@@ -1,5 +1,31 @@
 import type { RankingEraKey, RankingMediaKind } from '../../db/types';
 import { formatYen } from '../session/calculations';
+import {
+  BASE_SHARE_DARK_PALETTE,
+  BASE_SHARE_LIGHT_PALETTE,
+  canCopyImageToClipboard,
+  canShareImageFiles,
+  canvasToPngBlob,
+  copyImageToClipboard as copyRankingImageToClipboard,
+  copyTextToClipboard,
+  downloadImageBlob as downloadRankingImageBlob,
+  drawRoundedRect,
+  formatShareDateCompact,
+  formatShareDateLabel,
+  shareImageFile as shareRankingImageFile,
+  type BaseSharePalette,
+  type ShareTheme,
+} from '../../utils/shareHelpers';
+
+export {
+  canCopyImageToClipboard,
+  canShareImageFiles,
+  copyRankingImageToClipboard,
+  copyTextToClipboard,
+  downloadRankingImageBlob,
+  formatShareDateLabel,
+  shareRankingImageFile,
+};
 
 export interface RankingShareStat {
   count: number;
@@ -17,7 +43,7 @@ export interface RankingShareEntry {
   stat?: RankingShareStat | null;
 }
 
-export type RankingShareTheme = 'dark' | 'light';
+export type RankingShareTheme = ShareTheme;
 
 export interface RankingShareOptions {
   mediaKind: RankingMediaKind;
@@ -30,12 +56,8 @@ export interface RankingShareOptions {
   dateLabel?: string;
 }
 
-interface CanvasPalette {
-  bgTop: string;
-  bgBottom: string;
+interface CanvasPalette extends BaseSharePalette {
   outerBorder: string;
-  cardBg: string;
-  cardBorder: string;
   rank1BgTop: string;
   rank1BgBottom: string;
   rank1Border: string;
@@ -46,34 +68,20 @@ interface CanvasPalette {
   rank3BgBottom: string;
   rank3CardBorder: string;
   spotlightColor: string;
-  textPrimary: string;
-  textSecondary: string;
-  textMuted: string;
-  accent: string;
   onAccent: string;
-  accentSoftBg: string;
-  accentSoftBorder: string;
-  pillBg: string;
-  pillBorder: string;
   commentBg: string;
   commentBorder: string;
-  positive: string;
-  negative: string;
   rank2Bg: string;
   rank2Border: string;
   rank2Text: string;
   rankOtherBg: string;
   rankOtherBorder: string;
   rankOtherText: string;
-  divider: string;
 }
 
 const DARK_PALETTE: CanvasPalette = {
-  bgTop: '#141619',
-  bgBottom: '#191C22',
+  ...BASE_SHARE_DARK_PALETTE,
   outerBorder: '#2B3038',
-  cardBg: '#1D2025',
-  cardBorder: '#2B3038',
   rank1BgTop: '#2E2514',
   rank1BgBottom: '#1D2025',
   rank1Border: 'rgba(245, 200, 86, 0.65)',
@@ -84,34 +92,20 @@ const DARK_PALETTE: CanvasPalette = {
   rank3BgBottom: '#1D2025',
   rank3CardBorder: 'rgba(217, 138, 84, 0.48)',
   spotlightColor: 'rgba(245, 200, 86, 0.12)',
-  textPrimary: '#ECEEF0',
-  textSecondary: '#B7BFC9',
-  textMuted: '#8D96A3',
-  accent: '#DFA94B',
   onAccent: '#141619',
-  accentSoftBg: 'rgba(223, 169, 75, 0.16)',
-  accentSoftBorder: 'rgba(223, 169, 75, 0.45)',
-  pillBg: '#141619',
-  pillBorder: '#2B3038',
   commentBg: 'rgba(20, 22, 25, 0.65)',
   commentBorder: 'rgba(43, 48, 56, 0.85)',
-  positive: '#3CC27E',
-  negative: '#E05E5E',
   rank2Bg: '#242830',
   rank2Border: 'rgba(236, 238, 240, 0.42)',
   rank2Text: '#ECEEF0',
   rankOtherBg: '#141619',
   rankOtherBorder: '#2B3038',
   rankOtherText: '#8D96A3',
-  divider: '#2B3038',
 };
 
 const LIGHT_PALETTE: CanvasPalette = {
-  bgTop: '#F4F6F9',
-  bgBottom: '#EAEFF6',
+  ...BASE_SHARE_LIGHT_PALETTE,
   outerBorder: '#DCE1E8',
-  cardBg: '#FFFFFF',
-  cardBorder: '#DCE1E8',
   rank1BgTop: '#FFF9E8',
   rank1BgBottom: '#FFFFFF',
   rank1Border: 'rgba(212, 155, 26, 0.55)',
@@ -122,37 +116,19 @@ const LIGHT_PALETTE: CanvasPalette = {
   rank3BgBottom: '#FFFFFF',
   rank3CardBorder: 'rgba(186, 110, 56, 0.48)',
   spotlightColor: 'rgba(245, 196, 66, 0.16)',
-  textPrimary: '#151921',
-  textSecondary: '#3E4654',
-  textMuted: '#5A6372',
-  accent: '#B45000',
   onAccent: '#FFFFFF',
-  accentSoftBg: 'rgba(180, 80, 0, 0.10)',
-  accentSoftBorder: 'rgba(180, 80, 0, 0.35)',
-  pillBg: '#F4F6F9',
-  pillBorder: '#DCE1E8',
   commentBg: '#F4F6F9',
   commentBorder: '#DCE1E8',
-  positive: '#1D6CE0',
-  negative: '#C81E32',
   rank2Bg: '#ECEFF4',
   rank2Border: 'rgba(21, 25, 33, 0.30)',
   rank2Text: '#151921',
   rankOtherBg: '#F4F6F9',
   rankOtherBorder: '#DCE1E8',
   rankOtherText: '#5A6372',
-  divider: '#DCE1E8',
 };
 
 export function getRankingMediaLabel(mediaKind: RankingMediaKind): string {
   return mediaKind === 'pachinko' ? 'パチンコ' : 'スロット';
-}
-
-export function formatShareDateLabel(date: Date = new Date()): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}/${m}/${d}`;
 }
 
 export function buildRankingImageFilename(
@@ -160,10 +136,7 @@ export function buildRankingImageFilename(
   eraId: RankingEraKey,
   date: Date = new Date()
 ): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `ranking-${mediaKind}-${eraId}-${y}${m}${d}.png`;
+  return `ranking-${mediaKind}-${eraId}-${formatShareDateCompact(date)}.png`;
 }
 
 export function buildRankingShareText(options: RankingShareOptions): string {
@@ -280,24 +253,6 @@ function ellipsisToFit(
     }
   }
   return ellipsis;
-}
-
-function drawRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number
-) {
-  const radius = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.arcTo(x + w, y, x + w, y + h, radius);
-  ctx.arcTo(x + w, y + h, x, y + h, radius);
-  ctx.arcTo(x, y + h, x, y, radius);
-  ctx.arcTo(x, y, x + w, y, radius);
-  ctx.closePath();
 }
 
 function drawMedalRibbon(
@@ -860,100 +815,5 @@ export async function renderRankingShareCanvas(
 
 export async function createRankingShareBlob(options: RankingShareOptions): Promise<Blob> {
   const canvas = await renderRankingShareCanvas(options);
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new Error('画像の生成に失敗しました'));
-          return;
-        }
-        resolve(blob);
-      },
-      'image/png',
-      1
-    );
-  });
-}
-
-export function canShareImageFiles(): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') {
-    return false;
-  }
-  if (typeof navigator.canShare !== 'function' || typeof File === 'undefined') {
-    return false;
-  }
-  try {
-    const dummy = new File([new Uint8Array([1])], 'test.png', { type: 'image/png' });
-    return navigator.canShare({ files: [dummy] });
-  } catch {
-    return false;
-  }
-}
-
-export function canCopyImageToClipboard(): boolean {
-  return (
-    typeof navigator !== 'undefined' &&
-    Boolean(navigator.clipboard?.write) &&
-    typeof ClipboardItem !== 'undefined'
-  );
-}
-
-export async function shareRankingImageFile(
-  blob: Blob,
-  filename: string,
-  title: string,
-  text: string
-): Promise<'shared' | 'cancelled'> {
-  const file = new File([blob], filename, { type: 'image/png' });
-  try {
-    await navigator.share({
-      files: [file],
-      title,
-      text,
-    });
-    return 'shared';
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'AbortError') {
-      return 'cancelled';
-    }
-    throw err;
-  }
-}
-
-export function downloadRankingImageBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-export async function copyRankingImageToClipboard(blob: Blob): Promise<void> {
-  if (!canCopyImageToClipboard()) {
-    throw new Error('このブラウザでは画像のクリップボードコピーに対応していません');
-  }
-  const item = new ClipboardItem({ 'image/png': blob });
-  await navigator.clipboard.write([item]);
-}
-
-export async function copyTextToClipboard(text: string): Promise<void> {
-  if (navigator.clipboard?.writeText) {
-    await navigator.clipboard.writeText(text);
-    return;
-  }
-  const textarea = document.createElement('textarea');
-  textarea.value = text;
-  textarea.setAttribute('readonly', '');
-  textarea.style.position = 'fixed';
-  textarea.style.opacity = '0';
-  document.body.appendChild(textarea);
-  textarea.select();
-  const ok = document.execCommand('copy');
-  document.body.removeChild(textarea);
-  if (!ok) {
-    throw new Error('クリップボードへのコピーに失敗しました');
-  }
+  return canvasToPngBlob(canvas);
 }

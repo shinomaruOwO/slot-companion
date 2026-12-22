@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  Camera,
   ChevronDown,
   ChevronUp,
   CloudDownload,
   CloudUpload,
+  ExternalLink,
   GitBranch,
   HelpCircle,
   RefreshCw,
 } from 'lucide-react';
+import { db } from '../../db/database';
+import { buildGitHubFolderUrl, resolveMediaDir } from '../../db/githubApi';
+import { prefetchUncachedMediaAssets } from '../../db/mediaSync';
 import { dedupePresetsAndNormalize } from '../../db/seed';
 import {
   clearRepoSyncConfig,
@@ -20,7 +26,6 @@ import {
   type GitRepoSyncConfig,
 } from '../../db/cloudSync';
 import { SubPageHeader } from '../../components/SubPageHeader';
-import { useDesignPref } from '../../hooks/useDesignPref';
 
 interface CloudSyncSubPageProps {
   onBack: () => void;
@@ -29,13 +34,37 @@ interface CloudSyncSubPageProps {
 }
 
 export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncSubPageProps) {
-  const isRefined = useDesignPref() === 'refined';
   const [syncConfig, setSyncConfig] = useState<GitRepoSyncConfig>(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
+  const [prefetching, setPrefetching] = useState<{ done: number; total: number } | null>(null);
   const [showRepoHelp, setShowRepoHelp] = useState(false);
   const [showAdvancedSync, setShowAdvancedSync] = useState(false);
   const [confirmForceAction, setConfirmForceAction] = useState<'pull' | 'push' | 'disconnect' | null>(null);
   const tokenWarning = getTokenExpirationWarning(syncConfig.tokenExpiresAt);
+
+  const mediaAssets =
+    useLiveQuery(() => db.mediaAssets.where('kind').equals('session_photo').toArray(), []) ?? [];
+  const mediaStats = useMemo(() => {
+    let synced = 0;
+    let pendingUpload = 0;
+    let uncached = 0;
+    for (const item of mediaAssets) {
+      const isSynced = Boolean(item.remotePath && item.remoteSha);
+      if (isSynced) {
+        synced += 1;
+        if (!item.blob) uncached += 1;
+      } else if (item.blob) {
+        pendingUpload += 1;
+      }
+    }
+    return { total: mediaAssets.length, synced, pendingUpload, uncached };
+  }, [mediaAssets]);
+
+  const mediaFolderUrl = buildGitHubFolderUrl(
+    syncConfig.repo,
+    syncConfig.branch,
+    resolveMediaDir(syncConfig.filePath)
+  );
 
   const updateSyncConfig = (patch: Partial<GitRepoSyncConfig>) => {
     const next = { ...syncConfig, ...patch };
@@ -68,6 +97,24 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
       }
     } finally {
       setSyncing(false);
+    }
+  };
+
+  const handlePrefetchPhotos = async () => {
+    setPrefetching({ done: 0, total: mediaStats.uncached });
+    try {
+      const res = await prefetchUncachedMediaAssets((done, total) => {
+        setPrefetching({ done, total });
+      });
+      if (res.failed > 0) {
+        onNotify(`${res.downloaded}枚取得しました（${res.failed}枚失敗）`, 'error');
+      } else if (res.downloaded > 0) {
+        onNotify(`未取得の写真 ${res.downloaded}枚をすべて取得しました`);
+      } else {
+        onNotify('未取得の写真はありません');
+      }
+    } finally {
+      setPrefetching(null);
     }
   };
 
@@ -111,11 +158,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
             type="button"
             disabled={syncing}
             onClick={() => void handleSyncNow()}
-            className={
-              isRefined
-                ? 'hit-44 inline-flex h-8 items-center gap-1.5 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50'
-                : 'inline-flex h-9 items-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-semibold text-chalk active:border-brass active:text-brass disabled:opacity-50'
-            }
+            className="hit-44 inline-flex h-8 items-center gap-1.5 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? '同期中' : '今すぐ同期'}</span>
@@ -147,18 +190,12 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
             </p>
           )}
 
-          <section
-            className={
-              isRefined
-                ? 'space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]'
-                : 'space-y-3 rounded-[10px] border border-hairline bg-panel p-4'
-            }
-          >
+          <section className="space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
             <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
               <div className="min-w-0">
                 <div className="font-medium text-chalk">自動双方向同期を有効にする</div>
                 <div className="mt-0.5 text-[10.5px] text-pewter">
-                  起動・復帰・保存時に自動同期（テキストのみ・通信量ごくわずか）
+                  起動・復帰・保存時に自動同期（差分のみ送信・1コミットに集約）
                 </div>
               </div>
               <input
@@ -173,6 +210,61 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                 className="h-4 w-4 shrink-0 accent-[var(--color-brass)]"
               />
             </label>
+
+            <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 font-medium text-chalk">
+                  <Camera className="h-3.5 w-3.5 text-brass" />
+                  <span>実戦写真も GitHub に同期する</span>
+                </div>
+                <div className="mt-0.5 text-[10.5px] text-pewter">
+                  写真は <code className="text-chalk">{resolveMediaDir(syncConfig.filePath)}/YYYY-MM/</code> に個別保存され、PC・GitHub上からも閲覧できます
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={syncConfig.syncPhotos}
+                onChange={(e) => updateSyncConfig({ syncPhotos: e.target.checked })}
+                className="h-4 w-4 shrink-0 accent-[var(--color-brass)]"
+              />
+            </label>
+
+            {syncConfig.syncPhotos && (mediaStats.total > 0 || mediaFolderUrl) && (
+              <div className="space-y-2 rounded-[7px] border border-hairline bg-obsidian/70 px-3 py-2.5 text-[11px] text-pewter">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-num">
+                    写真 {mediaStats.total}枚（同期済 {mediaStats.synced} / 未送信{' '}
+                    {mediaStats.pendingUpload} / 未取得 {mediaStats.uncached}）
+                  </span>
+                  {mediaFolderUrl && (
+                    <a
+                      href={mediaFolderUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-brass hover:underline"
+                    >
+                      <span>GitHubで写真フォルダを見る</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+                {mediaStats.uncached > 0 && (
+                  <button
+                    type="button"
+                    disabled={prefetching !== null || !syncConfig.repo.trim() || !syncConfig.token.trim()}
+                    onClick={() => void handlePrefetchPhotos()}
+                    className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[6px] border border-brass/40 bg-brass/12 text-[11.5px] font-semibold text-brass active:opacity-80 disabled:opacity-50"
+                  >
+                    <CloudDownload className="h-3.5 w-3.5" />
+                    <span>
+                      {prefetching
+                        ? `取得中... (${prefetching.done}/${prefetching.total})`
+                        : `未取得の写真をすべて取得（${mediaStats.uncached}枚）`}
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="flex items-center justify-between pt-1">
               <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
@@ -205,6 +297,9 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                 </p>
                 <p>
                   3. スマホとPCの両方に同じリポジトリ名・トークンを入れると、起動時・画面復帰時に最新を自動取得し、記録・編集・削除時に自動でマージ＆コミットされます。
+                </p>
+                <p>
+                  4. 写真同期をONにすると、実戦写真は <code className="text-chalk">media/YYYY-MM/</code> に個別ファイルで保存されます（1枚約100〜300KB・1GB目安で約5,000枚）。削除した写真もGitの過去履歴には残るため、大量の追加・削除の繰り返しにはご注意ください。
                 </p>
               </div>
             )}
@@ -271,13 +366,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
           </section>
 
           {/* 緊急用：強制上書きオプション */}
-          <section
-            className={
-              isRefined
-                ? 'rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]'
-                : 'rounded-[10px] border border-hairline bg-panel p-4'
-            }
-          >
+          <section className="rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
             <button
               type="button"
               onClick={() => {

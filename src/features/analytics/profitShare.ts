@@ -1,13 +1,17 @@
 import type { AnalyticsSummary } from './analytics';
 import { formatYen } from '../session/calculations';
 import {
+  BASE_SHARE_DARK_PALETTE,
+  BASE_SHARE_LIGHT_PALETTE,
   canvasToPngBlob,
   drawRoundedRect,
   formatShareDateCompact,
   formatShareDateLabel,
+  type BaseSharePalette,
+  type ShareTheme,
 } from '../../utils/shareHelpers';
 
-export type ProfitShareTheme = 'dark' | 'light';
+export type ProfitShareTheme = ShareTheme;
 
 export interface ProfitShareMachineItem {
   label: string;
@@ -44,78 +48,35 @@ export interface NormalizedSparkline {
   lastValue: number;
 }
 
-interface ProfitPalette {
-  bgTop: string;
-  bgBottom: string;
-  cardBg: string;
-  cardBorder: string;
+interface ProfitPalette extends BaseSharePalette {
   heroBgTop: string;
   heroBgBottom: string;
-  textPrimary: string;
-  textSecondary: string;
-  textMuted: string;
-  accent: string;
-  accentSoftBg: string;
-  accentSoftBorder: string;
-  positive: string;
   positiveFillTop: string;
   positiveFillBottom: string;
-  negative: string;
   negativeFillTop: string;
   negativeFillBottom: string;
-  divider: string;
-  pillBg: string;
-  pillBorder: string;
   zeroLine: string;
 }
 
 const DARK_PALETTE: ProfitPalette = {
-  bgTop: '#141619',
-  bgBottom: '#191C22',
-  cardBg: '#1D2025',
-  cardBorder: '#2B3038',
+  ...BASE_SHARE_DARK_PALETTE,
   heroBgTop: '#21252C',
   heroBgBottom: '#1A1D22',
-  textPrimary: '#ECEEF0',
-  textSecondary: '#B7BFC9',
-  textMuted: '#8D96A3',
-  accent: '#DFA94B',
-  accentSoftBg: 'rgba(223, 169, 75, 0.16)',
-  accentSoftBorder: 'rgba(223, 169, 75, 0.45)',
-  positive: '#3CC27E',
   positiveFillTop: 'rgba(60, 194, 126, 0.28)',
   positiveFillBottom: 'rgba(60, 194, 126, 0.02)',
-  negative: '#E05E5E',
   negativeFillTop: 'rgba(224, 94, 94, 0.28)',
   negativeFillBottom: 'rgba(224, 94, 94, 0.02)',
-  divider: '#2B3038',
-  pillBg: '#141619',
-  pillBorder: '#2B3038',
   zeroLine: 'rgba(141, 150, 163, 0.45)',
 };
 
 const LIGHT_PALETTE: ProfitPalette = {
-  bgTop: '#F4F6F9',
-  bgBottom: '#EAEFF6',
-  cardBg: '#FFFFFF',
-  cardBorder: '#DCE1E8',
+  ...BASE_SHARE_LIGHT_PALETTE,
   heroBgTop: '#FFFFFF',
   heroBgBottom: '#F7F9FC',
-  textPrimary: '#151921',
-  textSecondary: '#3E4654',
-  textMuted: '#5A6372',
-  accent: '#B45000',
-  accentSoftBg: 'rgba(180, 80, 0, 0.10)',
-  accentSoftBorder: 'rgba(180, 80, 0, 0.35)',
-  positive: '#1D6CE0',
   positiveFillTop: 'rgba(29, 108, 224, 0.22)',
   positiveFillBottom: 'rgba(29, 108, 224, 0.02)',
-  negative: '#C81E32',
   negativeFillTop: 'rgba(200, 30, 50, 0.20)',
   negativeFillBottom: 'rgba(200, 30, 50, 0.02)',
-  divider: '#DCE1E8',
-  pillBg: '#F4F6F9',
-  pillBorder: '#DCE1E8',
   zeroLine: 'rgba(90, 99, 114, 0.40)',
 };
 

@@ -8,6 +8,7 @@ import type {
   MachineCounterDef,
   MachinePreset,
   MachineRankingList,
+  MediaAssetMeta,
   SessionRecord,
   SyncEntityType,
   SyncTombstone,
@@ -105,7 +106,7 @@ export function extractMedalsFromLegacyLabel(label: string): {
     trimmed.match(/(\d+(?:\.\d+)?)\s*枚?\s*(?:回収|交換|交|替え)/) ??
     trimmed.match(/(?:回収|交換)\s*[:：]?\s*(\d+(?:\.\d+)?)/);
 
-  let loanMedals =
+  const loanMedals =
     loanMatch?.[1] !== undefined ? sanitizeMedalCount(Number.parseFloat(loanMatch[1])) : null;
   let exchangeMedals =
     exchMatch?.[1] !== undefined ? sanitizeMedalCount(Number.parseFloat(exchMatch[1])) : null;
@@ -772,6 +773,70 @@ export function normalizeBackupPayload(
     changed = true;
   }
 
+  let normalizedMediaAssets: MediaAssetMeta[] | undefined;
+  if (input.data.mediaAssets !== undefined) {
+    const rawMedia = input.data.mediaAssets;
+    const validMedia: MediaAssetMeta[] = [];
+    for (const item of rawMedia) {
+      if (
+        !item ||
+        typeof item.id !== 'string' ||
+        !item.id.trim() ||
+        typeof item.ownerKey !== 'string' ||
+        !item.ownerKey.trim() ||
+        item.kind !== 'session_photo' ||
+        typeof item.mimeType !== 'string' ||
+        !item.mimeType.trim() ||
+        !Number.isFinite(item.createdAt) ||
+        !Number.isFinite(item.updatedAt)
+      ) {
+        changed = true;
+        continue;
+      }
+      if (item.ownerKey.startsWith('session:')) {
+        const sid = item.ownerKey.slice('session:'.length).trim();
+        if (sid && sid !== 'unknown' && !activeOrValidSessionIds.has(sid)) {
+          changed = true;
+          continue;
+        }
+      }
+      const nextLabel = (typeof item.label === 'string' ? item.label.trim() : '') || '実戦写真';
+      const nextRemotePath =
+        typeof item.remotePath === 'string' && item.remotePath.trim()
+          ? item.remotePath.trim()
+          : undefined;
+      const nextRemoteSha =
+        typeof item.remoteSha === 'string' && item.remoteSha.trim()
+          ? item.remoteSha.trim()
+          : undefined;
+      const normalizedItem: MediaAssetMeta = {
+        id: item.id,
+        ownerKey: item.ownerKey,
+        kind: 'session_photo',
+        label: nextLabel,
+        mimeType: item.mimeType,
+        width: Number.isFinite(item.width) ? item.width : 0,
+        height: Number.isFinite(item.height) ? item.height : 0,
+        sizeBytes: Number.isFinite(item.sizeBytes) ? item.sizeBytes : 0,
+        sortOrder: Number.isFinite(item.sortOrder) ? item.sortOrder : 0,
+        ...(nextRemotePath ? { remotePath: nextRemotePath } : {}),
+        ...(nextRemoteSha ? { remoteSha: nextRemoteSha } : {}),
+        createdAt: item.createdAt,
+        updatedAt: item.updatedAt,
+      };
+      if (
+        normalizedItem.label !== item.label ||
+        normalizedItem.remotePath !== item.remotePath ||
+        normalizedItem.remoteSha !== item.remoteSha
+      ) {
+        changed = true;
+      }
+      validMedia.push(normalizedItem);
+    }
+    validMedia.sort((a, b) => a.id.localeCompare(b.id));
+    normalizedMediaAssets = validMedia;
+  }
+
   const normalizedTombstones: SyncTombstone[] = Array.from(tombstoneMap.entries())
     .map(([composite, deletedAt]) => {
       const idx = composite.indexOf(':');
@@ -798,6 +863,7 @@ export function normalizeBackupPayload(
         counterRecords: normalizedCounters,
         dayGroupSettlements: normalizedSettlements,
         machineRankings: normalizedRankings,
+        ...(normalizedMediaAssets !== undefined ? { mediaAssets: normalizedMediaAssets } : {}),
         tombstones: normalizedTombstones,
       },
     },

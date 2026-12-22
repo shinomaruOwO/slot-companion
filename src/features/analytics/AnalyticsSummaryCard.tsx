@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { AmountText } from '../../components/AmountText';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { formatYen } from '../session/calculations';
 import type { AnalyticsScope, AnalyticsSummary, ProfitBasis } from './analytics';
@@ -32,7 +31,6 @@ export function AnalyticsSummaryCard({
   chartExtraControls,
   chartContent,
 }: AnalyticsSummaryCardProps) {
-  const isRefined = useDesignPref() === 'refined';
   const canSwipePeriod = scope === 'month' || scope === 'year';
 
   const summarySwipe = useHorizontalSwipe({
@@ -49,13 +47,7 @@ export function AnalyticsSummaryCard({
         : '';
 
   return (
-    <section
-      className={
-        isRefined
-          ? 'mx-3 mt-1 overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0'
-          : 'overflow-x-clip border-b border-hairline bg-panel lg:rounded-[10px] lg:border'
-      }
-    >
+    <section className="mx-3 mt-1 overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
       <div
         key={slideAnim?.key ?? 'init'}
         className={slideAnimClass}
@@ -101,43 +93,31 @@ export function AnalyticsSummaryCard({
         {chartContent && <div>{chartContent}</div>}
 
         {/* 6指標コンパクトグリッド（モバイル3列×2行 / PC6列×1行） */}
-        <div
-          className={
-            isRefined
-              ? 'grid grid-cols-3 gap-x-2 gap-y-3 border-t border-hairline/60 px-4 py-3 lg:grid-cols-6 lg:px-5'
-              : 'grid grid-cols-3 gap-px border-t border-hairline bg-hairline lg:grid-cols-6'
-          }
-        >
-          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+        <div className="grid grid-cols-3 gap-x-2 gap-y-3 border-t border-hairline/60 px-4 py-3 lg:grid-cols-6 lg:px-5">
+          <div>
             <div className="text-[10.5px] text-pewter lg:text-[11px]">総投資</div>
             <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {formatYen(summary.totalInvestment)}
             </div>
           </div>
-          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+          <div>
             <div className="text-[10.5px] text-pewter lg:text-[11px]">総回収</div>
             <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {formatYen(summary.totalRecovery)}
             </div>
           </div>
-          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+          <div>
             <div className="text-[10.5px] text-pewter lg:text-[11px]">回収率</div>
             <div
               className={`mt-0.5 font-num text-[14.5px] font-semibold lg:text-[16px] ${
-                summary.returnRate === null
-                  ? 'text-pewter'
-                  : isRefined
-                    ? 'text-chalk'
-                    : summary.returnRate >= 100
-                      ? 'text-jade'
-                      : 'text-crimson'
+                summary.returnRate === null ? 'text-pewter' : 'text-chalk'
               }`}
             >
               {summary.returnRate === null ? '—' : `${summary.returnRate.toFixed(1)}%`}
             </div>
           </div>
 
-          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+          <div>
             <div className="text-[10.5px] text-pewter lg:text-[11px]">日別勝率</div>
             <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {summary.activeDays > 0 ? (
@@ -153,7 +133,7 @@ export function AnalyticsSummaryCard({
               )}
             </div>
           </div>
-          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+          <div>
             <div className="text-[10.5px] text-pewter lg:text-[11px]">1日平均</div>
             <div className="mt-0.5">
               {summary.activeDays > 0 ? (
@@ -166,7 +146,7 @@ export function AnalyticsSummaryCard({
               )}
             </div>
           </div>
-          <div className={isRefined ? '' : 'bg-panel px-3 py-2 lg:px-4 lg:py-2.5'}>
+          <div>
             <div className="text-[10.5px] text-pewter lg:text-[11px]">稼働 / 台数</div>
             <div className="mt-0.5 font-num text-[14.5px] font-semibold text-chalk lg:text-[16px]">
               {summary.activeDays}日
@@ -178,11 +158,7 @@ export function AnalyticsSummaryCard({
         </div>
 
         {/* 補助指標（台別勝率・1台平均・最高/最低・ノリ精算参考） */}
-        <div
-          className={`space-y-1 border-t border-hairline/60 px-4 py-2.5 text-[11px] text-pewter lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1 lg:space-y-0 lg:px-5 lg:py-2.5 lg:text-[12px] ${
-            isRefined ? 'bg-panel-raised/35' : 'bg-obsidian/55'
-          }`}
-        >
+        <div className="space-y-1 border-t border-hairline/60 bg-panel-raised/35 px-4 py-2.5 text-[11px] text-pewter lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-x-6 lg:gap-y-1 lg:space-y-0 lg:px-5 lg:py-2.5 lg:text-[12px]">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 lg:gap-x-5">
             <span className="font-num">
               台別勝率{' '}

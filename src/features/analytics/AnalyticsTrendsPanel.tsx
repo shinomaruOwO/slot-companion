@@ -1,6 +1,5 @@
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import type {
   BestWorstRecords,
@@ -28,7 +27,6 @@ export function AnalyticsTrendsPanel({
   onSelectDate,
   onSelectSession,
 }: AnalyticsTrendsPanelProps) {
-  const isRefined = useDesignPref() === 'refined';
   if (sessionCount === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter">
@@ -41,11 +39,7 @@ export function AnalyticsTrendsPanel({
   const maxBandAbs = Math.max(1, ...investmentBands.map((b) => Math.abs(b.totalProfit)));
 
   return (
-    <div
-      className={`space-y-4 px-4 py-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0 lg:p-5 ${
-        isRefined ? 'bg-transparent' : 'border-b border-hairline bg-obsidian lg:border-b-0'
-      }`}
-    >
+    <div className="space-y-4 bg-transparent px-4 py-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0 lg:p-5">
       {/* 最高勝ち・最大負け（1日 / 1台） */}
       <div className="overflow-hidden rounded-[8px] border border-hairline bg-panel">
         <div className="border-b border-hairline px-3 py-2">
@@ -274,7 +268,7 @@ export function AnalyticsTrendsPanel({
                   band.count === 0 ? 'opacity-45' : ''
                 }`}
               >
-                {isRefined && band.count > 0 && band.totalProfit !== 0 && (
+                {band.count > 0 && band.totalProfit !== 0 && (
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${bandBarBg}`}

@@ -9,9 +9,28 @@ export function useTodayDate(): { today: Date; todayDateKey: string } {
   const [todayDateKey, setTodayDateKey] = useState(() => toDateKey(new Date()));
 
   useEffect(() => {
+    let timer = 0;
+
+    const scheduleNextMidnight = () => {
+      window.clearTimeout(timer);
+      const now = new Date();
+      const nextMidnight = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() + 1,
+        0,
+        0,
+        1,
+        0
+      );
+      const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
+      timer = window.setTimeout(syncToday, delayMs);
+    };
+
     const syncToday = () => {
       const nextKey = toDateKey(new Date());
       setTodayDateKey((prev) => (prev === nextKey ? prev : nextKey));
+      scheduleNextMidnight();
     };
 
     const handleVisibility = () => {
@@ -20,20 +39,7 @@ export function useTodayDate(): { today: Date; todayDateKey: string } {
       }
     };
 
-    // 次の午前0時0分1秒にチェックするタイマー
-    const now = new Date();
-    const nextMidnight = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate() + 1,
-      0,
-      0,
-      1,
-      0
-    );
-    const delayMs = Math.max(1000, nextMidnight.getTime() - now.getTime());
-    const timer = window.setTimeout(syncToday, delayMs);
-
+    scheduleNextMidnight();
     window.addEventListener('focus', syncToday);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
@@ -41,7 +47,7 @@ export function useTodayDate(): { today: Date; todayDateKey: string } {
       window.removeEventListener('focus', syncToday);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [todayDateKey]);
+  }, []);
 
   const today = useMemo(() => {
     const [y = 2026, m = 1, d = 1] = todayDateKey.split('-').map(Number);

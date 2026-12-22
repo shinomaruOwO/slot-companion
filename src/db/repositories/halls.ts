@@ -381,7 +381,7 @@ export async function renameHallAcrossSessions(
       .filter(
         (s) =>
           (s.hallSnapshot.name.trim() || '店舗未設定') === src ||
-          (Boolean(srcHall) && s.hallId === srcHall!.id)
+          (srcHall !== undefined && s.hallId === srcHall.id)
       )
       .toArray();
     for (const s of targets) {
@@ -468,7 +468,7 @@ export async function deleteHallScheduledEvent(hallId: string, eventId: string):
   let removed = false;
   await db.transaction('rw', db.halls, async () => {
     const hall = await db.halls.get(hallId);
-    if (!hall || !hall.scheduledEvents?.length) return;
+    if (!hall?.scheduledEvents?.length) return;
     const nextEvents = hall.scheduledEvents.filter((e) => e.id !== eventId);
     if (nextEvents.length === hall.scheduledEvents.length) return;
     await db.halls.update(hallId, {

@@ -13,7 +13,6 @@ import {
   type MachineInfoOpenMode,
   type TopInsetExtraOption,
 } from '../../db/uiPrefs';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import { updateAndReloadApp } from '../../pwa/updater';
 import { SubPageHeader } from '../../components/SubPageHeader';
 
@@ -23,7 +22,6 @@ interface DisplayPwaSubPageProps {
 }
 
 export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) {
-  const isRefined = useDesignPref() === 'refined';
   const [machineInfoOpenMode, setMachineInfoOpenModeState] = useState<MachineInfoOpenMode>(() =>
     getMachineInfoOpenMode()
   );
@@ -70,13 +68,9 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
     }
   };
 
-  const cardClass = isRefined
-    ? 'space-y-3.5 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]'
-    : 'space-y-3.5 rounded-[10px] border border-hairline bg-panel p-4';
+  const cardClass = 'space-y-3.5 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]';
 
-  const innerBoxClass = isRefined
-    ? 'rounded-[12px] bg-panel-raised/45 px-3.5 py-2.5'
-    : 'rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5';
+  const innerBoxClass = 'rounded-[12px] bg-panel-raised/45 px-3.5 py-2.5';
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -95,11 +89,6 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                 <ExternalLink className="h-4 w-4 text-brass" />
                 <h2 className="text-[14px] font-semibold">解析リンクの開き方</h2>
               </div>
-              {!isRefined && (
-                <span className="text-[11.5px] font-medium text-brass">
-                  {getMachineInfoOpenModeLabel(machineInfoOpenMode)}
-                </span>
-              )}
             </div>
             <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
               {(
@@ -152,9 +141,7 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                 type="button"
                 disabled={updatingApp}
                 onClick={() => void handleUpdateApp()}
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50 ${
-                  isRefined ? 'rounded-full' : 'rounded-[7px]'
-                }`}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${updatingApp ? 'animate-spin' : ''}`} />
                 <span>{updatingApp ? '更新中' : '更新'}</span>
@@ -175,11 +162,6 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                 <span className="text-[13px] font-medium text-chalk">
                   アップデート初回のお知らせバナー
                 </span>
-                {!isRefined && (
-                  <span className="text-[12px] font-medium text-brass">
-                    {showWhatsNewBanner ? '表示する' : '表示しない'}
-                  </span>
-                )}
               </div>
               <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
                 <button
@@ -227,16 +209,10 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                     key={String(opt)}
                     type="button"
                     onClick={() => handleTopInsetChange(opt)}
-                    className={`h-8 font-num text-[11px] font-semibold transition-colors ${
-                      isRefined ? 'rounded-[8px]' : 'rounded-[6px] border'
-                    } ${
+                    className={`h-8 rounded-[8px] font-num text-[11px] font-semibold transition-colors ${
                       topInsetPref === opt
-                        ? isRefined
-                          ? 'bg-brass text-on-brass'
-                          : 'border-brass bg-brass text-on-brass'
-                        : isRefined
-                          ? 'bg-panel-raised/60 text-pewter active:text-chalk'
-                          : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                        ? 'bg-brass text-on-brass'
+                        : 'bg-panel-raised/60 text-pewter active:text-chalk'
                     }`}
                   >
                     {opt === 'auto' ? '自動' : `${opt}px`}

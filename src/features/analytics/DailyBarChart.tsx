@@ -32,7 +32,7 @@ export function DailyBarChart({ buckets }: DailyBarChartProps) {
     if (isScrollable && scrollRef.current) {
       scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
     }
-  }, [isScrollable, buckets.length]);
+  }, [isScrollable]);
 
   const scale = useMemo(
     () =>

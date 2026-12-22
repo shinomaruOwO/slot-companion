@@ -1,7 +1,6 @@
 import { Users } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
-import { useDesignPref } from '../../hooks/useDesignPref';
 import { formatYen } from '../session/calculations';
 import type { GroupAffinitySummary } from './analytics';
 
@@ -10,7 +9,6 @@ interface GroupAffinityPanelProps {
 }
 
 export function GroupAffinityPanel({ affinity }: GroupAffinityPanelProps) {
-  const isRefined = useDesignPref() === 'refined';
   if (affinity.groupDaysCount === 0) {
     return (
       <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center">
@@ -108,7 +106,7 @@ export function GroupAffinityPanel({ affinity }: GroupAffinityPanelProps) {
                       : 'bg-pewter/8';
                 return (
                   <div key={m.key} className="relative overflow-hidden px-3.5 py-3">
-                    {isRefined && m.totalFinalProfit !== 0 && (
+                    {m.totalFinalProfit !== 0 && (
                       <span
                         aria-hidden="true"
                         className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${barBg}`}

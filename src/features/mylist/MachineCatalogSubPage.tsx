@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ExternalLink,
   Loader2,
@@ -88,24 +88,27 @@ export function MachineCatalogSubPage({
   const [confirmPlan, setConfirmPlan] = useState<CatalogSyncPlan | null>(null);
   const [applyingConfirm, setApplyingConfirm] = useState(false);
 
-  const loadCatalog = async (forceReload = false) => {
+  const onCatalogLoadedRef = useRef(onCatalogLoaded);
+  onCatalogLoadedRef.current = onCatalogLoaded;
+
+  const loadCatalog = useCallback(async (forceReload = false) => {
     setCatalogLoading(true);
     setCatalogError(null);
     try {
       const payload = await fetchMachineCatalog(forceReload);
       setCatalogItems(payload.machines);
       setCatalogUpdatedAt(payload.updatedAt);
-      onCatalogLoaded?.(payload.machines);
+      onCatalogLoadedRef.current?.(payload.machines);
     } catch (err) {
       setCatalogError(err instanceof Error ? err.message : '機種一覧の読み込みに失敗しました');
     } finally {
       setCatalogLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     void loadCatalog(false);
-  }, []);
+  }, [loadCatalog]);
 
   const registeredByCatalogId = useMemo(() => {
     const map = new Map<string, MachinePreset>();
@@ -943,7 +946,10 @@ export function MachineCatalogSubPage({
                     <button
                       type="button"
                       onClick={() => {
-                        setCatalogMaker((prev) => (prev === entry.maker ? 'all' : entry.maker!));
+                        const maker = entry.maker;
+                        if (maker) {
+                          setCatalogMaker((prev) => (prev === maker ? 'all' : maker));
+                        }
                         setDetailEntry(null);
                       }}
                       className={`rounded-[4px] border px-2 py-0.5 text-[11px] transition-colors ${

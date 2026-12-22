@@ -308,7 +308,7 @@ async function extractStructuredCandidates(ai, models, targetMonths, feedText, e
       });
 
       const text = interaction.output_text;
-      if (!text || !text.trim()) {
+      if (!text?.trim()) {
         throw new Error(`Gemini (${model}) からの構造化 JSON 出力が空でした`);
       }
 
@@ -486,7 +486,7 @@ async function main() {
   writeGitHubOutput('added_count', String(added.length));
 
   if (opts.dryRun) {
-    console.log('\n--- Dry-run summary ---\n' + summaryMd);
+    console.log(`\n--- Dry-run summary ---\n${summaryMd}`);
     return;
   }
 

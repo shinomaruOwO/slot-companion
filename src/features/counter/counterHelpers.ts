@@ -37,14 +37,14 @@ function normalizeRarity(val: unknown, fallbackLabel: string): CounterRarity {
 export function parseSessionCounterPayload(
   record: CounterRecord | null | undefined
 ): SessionCounterPayload | null {
-  if (!record || !record.payload || typeof record.payload !== 'object') return null;
+  if (!record?.payload || typeof record.payload !== 'object') return null;
   const raw = record.payload as Partial<SessionCounterPayload>;
-  const hasItems = Array.isArray(raw.items);
-  const hasHitLogs = Array.isArray(raw.hitLogs);
-  if (!hasItems && !hasHitLogs) return null;
+  const rawItems = Array.isArray(raw.items) ? raw.items : null;
+  const rawHitLogs = Array.isArray(raw.hitLogs) ? raw.hitLogs : null;
+  if (!rawItems && !rawHitLogs) return null;
 
-  const items: SessionCounterItem[] = hasItems
-    ? raw.items!.map((item) => {
+  const items: SessionCounterItem[] = rawItems
+    ? rawItems.map((item) => {
         const label = String(item.label ?? '');
         return {
           defId: String(item.defId ?? ''),
@@ -63,8 +63,8 @@ export function parseSessionCounterPayload(
       })
     : [];
 
-  const hitLogs: HitLogEntry[] = hasHitLogs
-    ? raw.hitLogs!.map((entry) => ({
+  const hitLogs: HitLogEntry[] = rawHitLogs
+    ? rawHitLogs.map((entry) => ({
         id: String(entry.id ?? ''),
         games:
           typeof entry.games === 'number' && Number.isFinite(entry.games)

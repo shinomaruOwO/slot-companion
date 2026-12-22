@@ -1,12 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
-import { dedupePresetsAndNormalize, ensureInitialPresets } from '../db/seed';
-import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backup';
-import { loadRepoSyncConfig, syncWithGitHubRepo } from '../db/cloudSync';
+import { getBackupReminderDays, getDaysSinceLastBackup } from '../db/backupReminder';
+import { loadRepoSyncConfig } from '../db/cloudSyncState';
 import { requestPersistentStorage } from '../db/storageHealth';
 import {
-  applyDesignPref,
   applyTopInsetExtraPref,
   getShowWhatsNewBannerPref,
   watchSystemTheme,
@@ -14,9 +12,9 @@ import {
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import {
   hasUnreadChangelog,
-  LATEST_CHANGELOG,
+  LATEST_CHANGELOG_VERSION,
   markChangelogSeen,
-} from '../data/changelog';
+} from '../data/changelogMeta';
 import {
   fetchCatalogAnnouncements,
   fetchNewsletters,
@@ -26,10 +24,11 @@ import {
   markNewsletterSeen,
   type CatalogAnnouncement,
   type NewsletterIssue,
-} from '../db/presetCatalog';
+} from '../db/catalogNews';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
+import { AppNoticeBanner } from './AppNoticeBanner';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { SideNav } from './SideNav';
 import { Toast, type ToastMessage } from '../components/Toast';
@@ -143,7 +142,6 @@ export function App() {
 
   useEffect(() => {
     applyTopInsetExtraPref();
-    applyDesignPref();
     void requestPersistentStorage();
     const stopThemeWatcher = watchSystemTheme();
 
@@ -169,11 +167,13 @@ export function App() {
 
     const runBgSync = async (trigger: 'startup' | 'resume') => {
       try {
+        const { syncWithGitHubRepo } = await import('../db/cloudSync');
         const res = await syncWithGitHubRepo(trigger);
         if (disposed) return;
         if (res.ok && !res.skipped) {
           setSyncHasError(false);
           if (res.direction === 'down' || res.direction === 'both') {
+            const { dedupePresetsAndNormalize } = await import('../db/seed');
             await dedupePresetsAndNormalize();
             if (!disposed) notify('GitHubから最新データを同期しました');
           }
@@ -185,7 +185,8 @@ export function App() {
       }
     };
 
-    void ensureInitialPresets()
+    void import('../db/seed')
+      .then(({ ensureInitialPresets }) => ensureInitialPresets())
       .then(() => {
         if (!disposed) return runBgSync('startup');
       })
@@ -247,13 +248,13 @@ export function App() {
   };
 
   const handleOpenWhatsNew = () => {
-    markChangelogSeen(LATEST_CHANGELOG.version);
+    markChangelogSeen(LATEST_CHANGELOG_VERSION);
     setWhatsNewBannerVisible(false);
     setChangelogSheetOpen(true);
   };
 
   const handleDismissWhatsNew = () => {
-    markChangelogSeen(LATEST_CHANGELOG.version);
+    markChangelogSeen(LATEST_CHANGELOG_VERSION);
     setWhatsNewBannerVisible(false);
   };
 
@@ -409,145 +410,27 @@ export function App() {
             {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
             <div aria-hidden="true" className={`safe-top shrink-0 lg:hidden ${topSafeBgClass}`} />
 
-          {appUpdateAvailable && !appUpdateDismissed && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/15 px-3.5 py-2 text-[11px]">
-              <span className="truncate font-medium text-chalk">
-                新しいバージョンのアプリが配信されています
-              </span>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  disabled={updatingApp}
-                  onClick={() => void handleApplyAppUpdate()}
-                  className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-on-brass disabled:opacity-50"
-                >
-                  {updatingApp ? '更新中…' : '今すぐ更新'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAppUpdateDismissed(true)}
-                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
-                  aria-label="閉じる"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          )}
-
-          {!(appUpdateAvailable && !appUpdateDismissed) && whatsNewBannerVisible && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/35 bg-brass/12 px-3.5 py-2 text-[11px]">
-              <span className="truncate font-medium text-chalk">
-                <span className="font-num font-bold text-brass">{LATEST_CHANGELOG.version}</span>{' '}
-                に更新されました
-              </span>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleOpenWhatsNew}
-                  className="rounded-[5px] bg-brass px-2.5 py-0.5 font-bold text-on-brass active:bg-brass-pressed"
-                >
-                  パッチノートを見る
-                </button>
-                <button
-                  type="button"
-                  onClick={handleDismissWhatsNew}
-                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
-                  aria-label="閉じる"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          )}
-
-          {!(appUpdateAvailable && !appUpdateDismissed) &&
-            !whatsNewBannerVisible &&
-            newsletterBannerVisible &&
-            latestNewsletter && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/35 bg-brass/12 px-3.5 py-2 text-[11px]">
-                <span className="truncate font-medium text-chalk">
-                  パチスロニュース <span className="font-num font-bold text-brass">{latestNewsletter.date}号</span> が届いています
-                </span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleOpenNewsletter}
-                    className="rounded-[5px] bg-brass px-2.5 py-0.5 font-bold text-on-brass active:bg-brass-pressed"
-                  >
-                    読む
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDismissNewsletter}
-                    className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
-                    aria-label="閉じる"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            )}
-
-          {!(appUpdateAvailable && !appUpdateDismissed) &&
-            !whatsNewBannerVisible &&
-            !newsletterBannerVisible &&
-            catalogAnnouncementBannerVisible &&
-            latestCatalogAnnouncement && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-jade/35 bg-jade/12 px-3.5 py-2 text-[11px]">
-                <span className="truncate font-medium text-chalk">
-                  機種一覧に新台{' '}
-                  <span className="font-num font-bold text-jade">
-                    {latestCatalogAnnouncement.addedCount}機種
-                  </span>{' '}
-                  が追加されました
-                </span>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={handleOpenCatalogAnnouncement}
-                    className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-on-brass"
-                  >
-                    詳細を見る
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDismissCatalogAnnouncement}
-                    className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
-                    aria-label="閉じる"
-                  >
-                    ✕
-                  </button>
-                </div>
-              </div>
-            )}
-
-          {showBackupReminder && (
-            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-brass/30 bg-brass/12 px-3.5 py-2 text-[11px]">
-              <span className="truncate text-chalk">
-                {daysSinceBackup === null
-                  ? 'バックアップがまだ未保存です'
-                  : `前回のバックアップから ${daysSinceBackup}日経過しています`}
-              </span>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => activateRoute('settings')}
-                  className="rounded-[5px] bg-brass px-2 py-0.5 font-bold text-on-brass"
-                >
-                  保存する
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setReminderDismissed(true)}
-                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:bg-obsidian/40"
-                  aria-label="閉じる"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          )}
+          <AppNoticeBanner
+            showAppUpdate={appUpdateAvailable && !appUpdateDismissed}
+            updatingApp={updatingApp}
+            onApplyAppUpdate={() => void handleApplyAppUpdate()}
+            onDismissAppUpdate={() => setAppUpdateDismissed(true)}
+            showWhatsNew={whatsNewBannerVisible}
+            onOpenWhatsNew={handleOpenWhatsNew}
+            onDismissWhatsNew={handleDismissWhatsNew}
+            showNewsletter={newsletterBannerVisible}
+            latestNewsletter={latestNewsletter}
+            onOpenNewsletter={handleOpenNewsletter}
+            onDismissNewsletter={handleDismissNewsletter}
+            showCatalogAnnouncement={catalogAnnouncementBannerVisible}
+            latestCatalogAnnouncement={latestCatalogAnnouncement}
+            onOpenCatalogAnnouncement={handleOpenCatalogAnnouncement}
+            onDismissCatalogAnnouncement={handleDismissCatalogAnnouncement}
+            showBackupReminder={showBackupReminder}
+            daysSinceBackup={daysSinceBackup}
+            onOpenSettings={() => activateRoute('settings')}
+            onDismissBackupReminder={() => setReminderDismissed(true)}
+          />
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div
@@ -556,6 +439,7 @@ export function App() {
               }
             >
               <HomeScreen
+                isActive={route === 'home' && !showActiveFullscreen}
                 selectedDateKey={selectedDateKey}
                 onSelectDateKey={setSelectedDateKey}
                 openGroupSettlementRequest={groupSettleRequest}
@@ -573,6 +457,7 @@ export function App() {
               >
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <AnalyticsScreen
+                    isActive={route === 'analytics' && !showActiveFullscreen}
                     onNotify={notify}
                     resetToYearNonce={analyticsResetToYearNonce}
                     onJumpToDate={handleJumpHomeToDate}
@@ -589,6 +474,7 @@ export function App() {
               >
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <MyListScreen
+                    isActive={route === 'halls' && !showActiveFullscreen}
                     onNotify={notify}
                     onOpenNews={
                       newsletters.length > 0 || catalogAnnouncements.length > 0

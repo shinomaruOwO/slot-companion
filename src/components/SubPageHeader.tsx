@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, ChevronLeft } from 'lucide-react';
-import { useDesignPref } from '../hooks/useDesignPref';
+import { ChevronLeft } from 'lucide-react';
 
 interface SubPageHeaderProps {
   title: string;
@@ -22,16 +21,8 @@ export function SubPageHeader({
   rightSlot,
   maxWidthClass = 'max-w-[860px]',
 }: SubPageHeaderProps) {
-  const isRefined = useDesignPref() === 'refined';
-
   return (
-    <header
-      className={
-        isRefined
-          ? 'shrink-0 bg-obsidian/95 backdrop-blur-md'
-          : 'shrink-0 border-b border-hairline bg-panel'
-      }
-    >
+    <header className="shrink-0 bg-obsidian/95 backdrop-blur-md">
       <div
         className={`mx-auto flex w-full ${maxWidthClass} items-center justify-between gap-2 px-3 py-2.5 lg:px-6`}
       >
@@ -40,24 +31,12 @@ export function SubPageHeader({
             type="button"
             onClick={onBack}
             aria-label={backLabel}
-            className={
-              isRefined
-                ? 'hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel text-brass shadow-xs active:opacity-75'
-                : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] text-pewter transition-colors active:bg-obsidian active:text-chalk lg:hover:bg-obsidian lg:hover:text-chalk'
-            }
+            className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-panel text-brass shadow-xs active:opacity-75"
           >
-            {isRefined ? (
-              <ChevronLeft className="h-5 w-5" />
-            ) : (
-              <ArrowLeft className="h-5 w-5" />
-            )}
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <div className="min-w-0">
-            <h1
-              className={`truncate tracking-tight text-chalk ${
-                isRefined ? 'text-[17px] font-bold' : 'text-[16px] font-semibold'
-              }`}
-            >
+            <h1 className="truncate text-[17px] font-bold tracking-tight text-chalk">
               {title}
             </h1>
             {subtitle && (
