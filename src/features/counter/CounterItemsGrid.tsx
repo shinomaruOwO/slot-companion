@@ -193,15 +193,11 @@ export function CounterItemsGrid({
         </section>
       )}
 
-      {/* 小役・回数カウント（iOSウィジェット風3列タイル / iOSリスト） */}
+      {/* 小役・回数カウント（正方形3列タイル / iOSリスト） */}
       {countItems.length > 0 && (
         <section>
           {viewMode === 'tile' ? (
-            <div
-              className={
-                countItems.length <= 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'
-              }
-            >
+            <div className="grid grid-cols-3 gap-2">
               {countItems.map((item) => {
                 const iconId = item.icon ?? inferCounterIcon(item.label);
                 const rarity = item.rarity ?? inferCounterRarity(item.label);
@@ -223,7 +219,7 @@ export function CounterItemsGrid({
                     vibrateMs={10}
                     ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
                     onTap={() => onTapCountItem(item.defId)}
-                    className={`relative flex flex-col justify-between rounded-[16px] p-2.5 text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.96] ${flashClass} ${
+                    className={`relative flex aspect-square flex-col justify-between rounded-[12px] p-2.5 text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.96] ${flashClass} ${
                       isMinus
                         ? 'bg-crimson/12 ring-1 ring-crimson/60'
                         : isStrong
@@ -234,7 +230,7 @@ export function CounterItemsGrid({
                     <div className="flex items-center justify-between gap-1">
                       <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
                       <span
-                        className={`rounded-full px-1.5 py-0.5 font-num text-[9.5px] font-bold ${
+                        className={`rounded-[6px] px-1.5 py-0.5 font-num text-[9.5px] font-bold ${
                           isMinus
                             ? 'bg-crimson/20 text-crimson'
                             : isStrong
@@ -246,16 +242,16 @@ export function CounterItemsGrid({
                       </span>
                     </div>
 
-                    <div className="mt-1.5 truncate text-[11px] font-semibold text-chalk">
+                    <div className="truncate text-[11.5px] font-semibold text-chalk">
                       {item.label}
                     </div>
 
-                    <div className="mt-1 flex items-baseline justify-between gap-1 font-num">
-                      <span className="text-[19px] font-bold leading-none text-chalk">
+                    <div className="font-num">
+                      <div className="text-[24px] font-bold leading-none text-chalk">
                         {item.count}
-                      </span>
-                      <span
-                        className="truncate text-[10.5px] font-semibold"
+                      </div>
+                      <div
+                        className="mt-1 truncate text-[11px] font-semibold leading-none"
                         style={{
                           color: item.showPerGame
                             ? isStrong
@@ -265,7 +261,7 @@ export function CounterItemsGrid({
                         }}
                       >
                         {probText}
-                      </span>
+                      </div>
                     </div>
                   </HapticTapControl>
                 );
