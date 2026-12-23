@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, Clock, Flag, Info, MoreHorizontal, Sun, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, Clock, Flag, MapPin, X } from 'lucide-react';
 import { db } from '../../db/database';
-import type { InvestmentSource, SessionRecord } from '../../db/types';
+import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
+import type { HallPreset, InvestmentSource, SessionRecord } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
   adjustSessionInvestment,
   deleteSession,
   undoLastSessionInvestment,
+  updateActiveSessionMeta,
 } from '../../db/repositories';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
@@ -43,78 +45,12 @@ export function ActiveSessionScreen({
 }: ActiveSessionScreenProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('play');
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [showReplayNote, setShowReplayNote] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [hallPickerOpen, setHallPickerOpen] = useState(false);
   const [investSource, setInvestSource] = useState<InvestmentSource>(() => {
     const last = session.investmentLogs[session.investmentLogs.length - 1];
     return last?.source ?? 'cash';
   });
-  const [wakeLockEnabled, setWakeLockEnabled] = useState(() => {
-    try {
-      return window.localStorage.getItem('slot-companion-wakelock') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const wakeLockRef = useRef<{ release: () => Promise<void> } | null>(null);
-
-  const supportsWakeLock =
-    typeof navigator !== 'undefined' && 'wakeLock' in navigator;
-
-  useEffect(() => {
-    if (!supportsWakeLock) return;
-    let cancelled = false;
-
-    const acquire = async () => {
-      try {
-        const nav = navigator as Navigator & {
-          wakeLock?: { request: (type: 'screen') => Promise<{ release: () => Promise<void> }> };
-        };
-        const sentinel = await nav.wakeLock?.request('screen');
-        if (cancelled) {
-          await sentinel?.release();
-          return;
-        }
-        wakeLockRef.current = sentinel ?? null;
-      } catch {
-        // 権限やバッテリー節約モード等で取得できない場合はUI状態もOFFに戻す
-        if (!cancelled) {
-          setWakeLockEnabled(false);
-          onNotify('画面の常時点灯を有効にできませんでした', 'error');
-        }
-      }
-    };
-
-    const release = async () => {
-      try {
-        await wakeLockRef.current?.release();
-      } catch {
-        // 無視
-      } finally {
-        wakeLockRef.current = null;
-      }
-    };
-
-    if (wakeLockEnabled) {
-      void acquire();
-    } else {
-      void release();
-    }
-
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible' && wakeLockEnabled) {
-        void acquire();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    return () => {
-      cancelled = true;
-      document.removeEventListener('visibilitychange', handleVisibility);
-      void release();
-    };
-  }, [wakeLockEnabled, supportsWakeLock, onNotify]);
 
   const counterRecord = useLiveQuery(
     () =>
@@ -126,9 +62,11 @@ export function ActiveSessionScreen({
   );
   const hitCount = parseSessionCounterPayload(counterRecord)?.hitLogs?.length ?? 0;
 
-  const matchedHall = useLiveQuery(
-    async () => (session.hallId ? db.halls.get(session.hallId) : undefined),
-    [session.hallId]
+  const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
+  const halls = useMemo(() => sortPresetsByOrder(rawHalls), [rawHalls]);
+  const matchedHall = useMemo(
+    () => (session.hallId ? halls.find((h) => h.id === session.hallId) : undefined),
+    [halls, session.hallId]
   );
   const loanMedals = resolveLoanMedalsPerPush(session.hallSnapshot);
   const exchangeMedals = resolveExchangeMedalsPerThousandValue(session.hallSnapshot);
@@ -147,8 +85,22 @@ export function ActiveSessionScreen({
     return `-${amt >= 1000 && amt % 1000 === 0 ? `${amt / 1000}k` : `${amt}`}`;
   })();
 
-  const hasHallInfo =
-    Boolean(session.hallSnapshot.exchangeRateLabel) || Boolean(session.hallSnapshot.replayMemo);
+  const handleSelectHall = async (hall: HallPreset | null) => {
+    setHallPickerOpen(false);
+    if (!hall) {
+      await updateActiveSessionMeta(session.id, {
+        hallId: null,
+        hallSnapshot: { name: '', exchangeRateLabel: '', replayMemo: '' },
+      });
+      onNotify('店舗を未設定に変更しました');
+      return;
+    }
+    await updateActiveSessionMeta(session.id, {
+      hallId: hall.id,
+      hallSnapshot: buildHallSnapshotFromPreset(hall),
+    });
+    onNotify(`店舗を「${hall.name}」に変更しました`);
+  };
 
   const moveTab = (delta: number) => {
     setActiveTab((prev) => {
@@ -210,9 +162,17 @@ export function ActiveSessionScreen({
               {session.machineName}
             </h1>
             <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10.5px] text-pewter">
-              {session.hallSnapshot.name && (
-                <span className="min-w-0 truncate">{session.hallSnapshot.name}</span>
-              )}
+              <button
+                type="button"
+                onClick={() => setHallPickerOpen(true)}
+                aria-label="店舗を選択・変更"
+                className="inline-flex min-w-0 items-center gap-0.5 rounded-full bg-panel-raised/55 px-2 py-0.5 text-left active:opacity-75"
+              >
+                <span className="truncate font-medium text-chalk/90">
+                  {session.hallSnapshot.name || '店舗を選択'}
+                </span>
+                <ChevronDown className="h-3 w-3 shrink-0 text-brass" />
+              </button>
               {session.hallSnapshot.exchangeRateLabel && (
                 <span className="shrink-0 text-brass">
                   {session.hallSnapshot.exchangeRateLabel}
@@ -228,10 +188,7 @@ export function ActiveSessionScreen({
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={() => {
-                setMenuOpen(false);
-                onOpenFinish();
-              }}
+              onClick={onOpenFinish}
               className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-brass px-3.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
             >
               <Flag className="h-3.5 w-3.5" />
@@ -240,111 +197,39 @@ export function ActiveSessionScreen({
 
             <button
               type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-label="その他の操作メニュー"
+              onClick={() => setConfirmDiscard((v) => !v)}
+              aria-expanded={confirmDiscard}
+              aria-label="この実戦を取り消す"
               className={`hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                menuOpen || confirmDiscard || showReplayNote
-                  ? 'bg-brass/20 text-brass'
-                  : 'bg-panel-raised/70 text-pewter active:text-chalk'
+                confirmDiscard
+                  ? 'bg-crimson/20 text-crimson'
+                  : 'bg-panel-raised/70 text-pewter active:text-crimson'
               }`}
             >
-              <MoreHorizontal className="h-4 w-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {menuOpen && (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-hairline bg-panel/95 px-3 py-2">
-            {supportsWakeLock && (
-              <button
-                type="button"
-                onClick={() => {
-                  const next = !wakeLockEnabled;
-                  setWakeLockEnabled(next);
-                  try {
-                    window.localStorage.setItem('slot-companion-wakelock', next ? '1' : '0');
-                  } catch {
-                    // 無視
-                  }
-                  setMenuOpen(false);
-                  onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
-                }}
-                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold ${
-                  wakeLockEnabled
-                    ? 'bg-brass/18 text-brass'
-                    : 'bg-panel-raised/70 text-chalk'
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5" />
-                <span>常時点灯: {wakeLockEnabled ? 'ON' : '自動'}</span>
-              </button>
-            )}
-
-            {hasHallInfo && (
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmDiscard(false);
-                  setShowReplayNote((v) => !v);
-                  setMenuOpen(false);
-                }}
-                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold ${
-                  showReplayNote
-                    ? 'bg-brass/18 text-brass'
-                    : 'bg-panel-raised/70 text-chalk'
-                }`}
-              >
-                <Info className="h-3.5 w-3.5" />
-                <span>{showReplayNote ? '店舗メモを閉じる' : '店舗メモ'}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowReplayNote(false);
-                setConfirmDiscard(true);
-                setMenuOpen(false);
-              }}
-              className="ml-auto flex h-9 items-center gap-1.5 rounded-full bg-crimson/14 px-3.5 text-[12px] font-semibold text-crimson active:bg-crimson/22"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-              <span>実戦を取り消す</span>
-            </button>
-          </div>
-        )}
-
         {confirmDiscard && (
-          <div className="flex items-center justify-between gap-2 border-t border-crimson/50 bg-crimson/15 px-3.5 py-2 text-[12px]">
+          <div className="flex items-center justify-between gap-2 border-t border-crimson/40 bg-crimson/15 px-3.5 py-2 text-[12px]">
             <span className="font-medium text-chalk">この実戦を記録せず取り消しますか？</span>
             <div className="flex shrink-0 gap-1.5">
               <button
                 type="button"
                 onClick={() => setConfirmDiscard(false)}
-                className="h-8 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[12px] text-pewter"
+                className="h-8 rounded-full bg-panel px-3 text-[12px] text-pewter"
               >
                 戻る
               </button>
               <button
                 type="button"
                 onClick={() => void handleDiscardNow()}
-                className="h-8 rounded-[6px] bg-crimson px-3 text-[12px] font-bold text-on-brass"
+                className="h-8 rounded-full bg-crimson px-3.5 text-[12px] font-bold text-on-brass"
               >
                 取り消す
               </button>
             </div>
-          </div>
-        )}
-
-        {showReplayNote && hasHallInfo && (
-          <div className="border-t border-hairline bg-obsidian px-4 py-2 text-[12px] text-pewter">
-            <span className="font-medium text-brass">
-              {session.hallSnapshot.exchangeRateLabel || '交換率未設定'}
-            </span>
-            {session.hallSnapshot.replayMemo && (
-              <span className="ml-2 text-chalk">{session.hallSnapshot.replayMemo}</span>
-            )}
           </div>
         )}
 
@@ -413,6 +298,93 @@ export function ActiveSessionScreen({
           <HitHistoryTab session={session} onNotify={onNotify} />
         )}
       </div>
+
+      {/* 店舗選択・変更シート */}
+      {hallPickerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="店舗を選択"
+          onClick={() => setHallPickerOpen(false)}
+          className="sheet-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/55"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="sheet-panel safe-bottom flex max-h-[75dvh] w-full max-w-[480px] flex-col rounded-t-[24px] bg-panel p-4 shadow-2xl"
+          >
+            <div className="mx-auto mb-2 h-1 w-9 shrink-0 rounded-full bg-pewter/30" aria-hidden="true" />
+            <div className="flex shrink-0 items-center justify-between pb-3">
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-4 w-4 text-brass" />
+                <h3 className="text-[15px] font-bold text-chalk">店舗を選択・変更</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHallPickerOpen(false)}
+                className="hit-44 h-8 rounded-full bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+              >
+                閉じる
+              </button>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="divide-y divide-hairline overflow-hidden rounded-[16px] bg-obsidian/65">
+                <button
+                  type="button"
+                  onClick={() => void handleSelectHall(null)}
+                  className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
+                >
+                  <span
+                    className={`text-[13.5px] font-semibold ${
+                      !session.hallId && !session.hallSnapshot.name ? 'text-brass' : 'text-pewter'
+                    }`}
+                  >
+                    店舗未設定
+                  </span>
+                  {!session.hallId && !session.hallSnapshot.name && (
+                    <Check className="h-4 w-4 shrink-0 text-brass" />
+                  )}
+                </button>
+
+                {halls.map((hall) => {
+                  const selected = session.hallId === hall.id;
+                  return (
+                    <button
+                      key={hall.id}
+                      type="button"
+                      onClick={() => void handleSelectHall(hall)}
+                      className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className={`truncate text-[14px] font-semibold ${
+                            selected ? 'text-brass' : 'text-chalk'
+                          }`}
+                        >
+                          {hall.name}
+                        </div>
+                        {(hall.exchangeRateLabel || (hall.storedMedals ?? 0) > 0) && (
+                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-pewter">
+                            {hall.exchangeRateLabel && (
+                              <span className="text-brass">{hall.exchangeRateLabel}</span>
+                            )}
+                            {(hall.storedMedals ?? 0) > 0 && (
+                              <span className="font-num text-jade">
+                                貯 {(hall.storedMedals ?? 0).toLocaleString('ja-JP')}枚
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      {selected && <Check className="h-4 w-4 shrink-0 text-brass" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

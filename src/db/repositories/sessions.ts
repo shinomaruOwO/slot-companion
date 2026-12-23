@@ -294,6 +294,8 @@ export async function updateActiveSessionMeta(
   patch: Partial<
     Pick<
       SessionRecord,
+      | 'hallId'
+      | 'hallSnapshot'
       | 'machineId'
       | 'machineName'
       | 'machineCategory'
