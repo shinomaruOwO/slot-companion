@@ -1,3 +1,7 @@
+import { normalizeCompareKey } from './normalize';
+import { STORAGE_KEYS } from './storageKeys';
+import type { HallPreset } from './types';
+
 const FETCH_TIMEOUT_MS = 10000;
 
 export type VisitMediaKind = 'slopachi' | 'sevens';
@@ -76,6 +80,51 @@ const VALID_MEDIA = new Set<VisitMediaKind>(['slopachi', 'sevens']);
 const DATE_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 let cachedSchedule: VisitSchedulePayload | null = null;
+let memoryValidated = false;
+let inflightFetch: Promise<VisitSchedulePayload> | null = null;
+
+function readCachedVisitScheduleFromStorage(): VisitSchedulePayload | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    const sanitized = sanitizeVisitSchedule(parsed);
+    return sanitized.items.length > 0 || sanitized.updatedAt.length > 0 ? sanitized : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedVisitScheduleToStorage(payload: VisitSchedulePayload): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE, JSON.stringify(payload));
+  } catch {
+    // ストレージ容量超過やプライベートモードでの例外は無視
+  }
+}
+
+export function getCachedVisitSchedule(): VisitSchedulePayload | null {
+  if (cachedSchedule) return cachedSchedule;
+  const restored = readCachedVisitScheduleFromStorage();
+  if (restored) {
+    cachedSchedule = restored;
+  }
+  return restored;
+}
+
+export function clearVisitScheduleCache(): void {
+  cachedSchedule = null;
+  memoryValidated = false;
+  inflightFetch = null;
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE);
+  } catch {
+    // 無視
+  }
+}
 
 export function sanitizeVisitSchedule(raw: unknown): VisitSchedulePayload {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
@@ -136,8 +185,11 @@ export function sanitizeVisitSchedule(raw: unknown): VisitSchedulePayload {
 }
 
 export async function fetchVisitSchedule(forceReload = false): Promise<VisitSchedulePayload> {
-  if (cachedSchedule && !forceReload) {
+  if (!forceReload && cachedSchedule && memoryValidated) {
     return cachedSchedule;
+  }
+  if (!forceReload && inflightFetch) {
+    return inflightFetch;
   }
 
   const base =
@@ -145,30 +197,48 @@ export async function fetchVisitSchedule(forceReload = false): Promise<VisitSche
       ? import.meta.env.BASE_URL
       : '/';
   const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const url = `${normalizedBase}presets/visits.json?t=${Date.now()}`;
+  const url = forceReload
+    ? `${normalizedBase}presets/visits.json?t=${Date.now()}`
+    : `${normalizedBase}presets/visits.json`;
 
   const controller = new AbortController();
   const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
+  const request = (async () => {
+    try {
+      const res = await fetch(url, {
+        cache: forceReload ? 'no-cache' : 'default',
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        throw new Error(`来店スケジュールの読み込みに失敗しました（HTTP ${res.status}）`);
+      }
+      const json: unknown = await res.json();
+      const payload = sanitizeVisitSchedule(json);
+      cachedSchedule = payload;
+      memoryValidated = true;
+      writeCachedVisitScheduleToStorage(payload);
+      return payload;
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        throw new Error('来店スケジュールの読み込みがタイムアウトしました');
+      }
+      throw err instanceof Error ? err : new Error('来店スケジュールの読み込みに失敗しました');
+    } finally {
+      globalThis.clearTimeout(timer);
+    }
+  })();
+
+  if (!forceReload) {
+    inflightFetch = request;
+  }
+
   try {
-    const res = await fetch(url, {
-      cache: 'no-cache',
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      throw new Error(`来店スケジュールの読み込みに失敗しました（HTTP ${res.status}）`);
-    }
-    const json: unknown = await res.json();
-    const payload = sanitizeVisitSchedule(json);
-    cachedSchedule = payload;
-    return payload;
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('来店スケジュールの読み込みがタイムアウトしました');
-    }
-    throw err instanceof Error ? err : new Error('来店スケジュールの読み込みに失敗しました');
+    return await request;
   } finally {
-    globalThis.clearTimeout(timer);
+    if (inflightFetch === request) {
+      inflightFetch = null;
+    }
   }
 }
 
@@ -222,4 +292,49 @@ export function formatVisitEventTitle(
   const label = item.media === 'slopachi' ? 'スロパチステーション来店' : 'セブンズTV来店';
   const performers = item.performers.map((p) => p.trim()).filter(Boolean);
   return performers.length > 0 ? `${label}（${performers.join('・')}）` : label;
+}
+
+export function resolveVisitTargetHallName(
+  visit: Pick<VisitScheduleItem, 'hallName' | 'prefecture' | 'area'>
+): string {
+  const direct = visit.hallName.trim();
+  if (direct) return direct;
+  return `${visit.prefecture}${visit.area ?? ''}`.trim();
+}
+
+export function findMatchingScheduledEvent(
+  halls: readonly HallPreset[],
+  visit: VisitScheduleItem
+): { hallId: string; eventId: string } | null {
+  const expectedTitleKey = normalizeCompareKey(formatVisitEventTitle(visit));
+  const targetHallKey = normalizeCompareKey(resolveVisitTargetHallName(visit));
+
+  // 優先1: 店舗名キー・日付・タイトルキーの完全一致
+  if (targetHallKey) {
+    for (const hall of halls) {
+      if (normalizeCompareKey(hall.name) !== targetHallKey) continue;
+      for (const ev of hall.scheduledEvents ?? []) {
+        if (ev.dateKey === visit.dateKey && normalizeCompareKey(ev.title) === expectedTitleKey) {
+          return { hallId: hall.id, eventId: ev.id };
+        }
+      }
+    }
+  }
+
+  // 優先2: 店舗名の相互包含一致（または店舗名キーが空）かつ日付・タイトルキー一致
+  for (const hall of halls) {
+    const hallKey = normalizeCompareKey(hall.name);
+    const nameMatches =
+      !targetHallKey ||
+      (Boolean(hallKey) &&
+        (hallKey.includes(targetHallKey) || targetHallKey.includes(hallKey)));
+    if (!nameMatches) continue;
+    for (const ev of hall.scheduledEvents ?? []) {
+      if (ev.dateKey === visit.dateKey && normalizeCompareKey(ev.title) === expectedTitleKey) {
+        return { hallId: hall.id, eventId: ev.id };
+      }
+    }
+  }
+
+  return null;
 }

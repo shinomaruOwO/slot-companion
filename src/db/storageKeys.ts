@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
   MACHINE_INFO_SITE: 'slot-companion:machine-info-site',
   MACHINE_INFO_OPEN_MODE: 'slot-companion:machine-info-open-mode',
   VISIT_PREFECTURE_FILTER: 'slot-companion:visit-prefecture-filter',
+  VISIT_SCHEDULE_CACHE: 'slot-companion:visit-schedule-cache',
   MIGRATED_MYLIST_FAVORITES_V1: 'slot-companion:migrated-mylist-favorites-v1',
   DIAGNOSTIC_LOGS: 'slot-companion:diagnostic-logs',
 } as const;

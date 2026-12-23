@@ -11,17 +11,18 @@ import {
 } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { BottomSheet } from '../../components/BottomSheet';
-import { CompactSelect } from '../../components/CompactSelect';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import {
   addHallScheduledEvent,
-  createHallPreset,
+  addScheduledEventForHallName,
   deleteHallScheduledEvent,
+  deleteHallScheduledEventWithCleanup,
 } from '../../db/repositories/halls';
 import type { HallPreset } from '../../db/types';
 import { formatYen, isLegacyGroupAdjustmentName } from '../session/calculations';
 import {
+  collectHallEventsForDate,
   detectStrongMediaKind,
   formatSpecialDayRuleLabel,
   serializeSpecialDayRuleKey,
@@ -38,11 +39,9 @@ function EventMediaQuickPicker({
   onChange: (nextTitle: string) => void;
 }) {
   const detected = detectStrongMediaKind(value);
-  const orderedPresets = detected
-    ? [...STRONG_MEDIA_PRESETS].sort((a, b) =>
-        a.id === detected ? -1 : b.id === detected ? 1 : 0
-      )
-    : STRONG_MEDIA_PRESETS;
+  const activePreset = detected
+    ? STRONG_MEDIA_PRESETS.find((preset) => preset.id === detected) ?? null
+    : null;
 
   return (
     <div className="space-y-1.5">
@@ -53,7 +52,7 @@ function EventMediaQuickPicker({
             <button
               key={preset.id}
               type="button"
-              onClick={() => onChange(preset.label)}
+              onClick={() => onChange(active ? '' : preset.label)}
               className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors ${
                 preset.id === 'slopachi'
                   ? active
@@ -75,20 +74,20 @@ function EventMediaQuickPicker({
         })}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1">
-        {orderedPresets.map((preset) =>
-          preset.performers.map((performer) => {
-            const active = detected === preset.id && value.includes(performer);
+      {activePreset ? (
+        <div className="flex flex-wrap items-center gap-1">
+          {activePreset.performers.map((performer) => {
+            const active = value.includes(performer);
             return (
               <button
-                key={`${preset.id}-${performer}`}
+                key={`${activePreset.id}-${performer}`}
                 type="button"
                 onClick={() =>
-                  onChange(togglePerformerInEventTitle(value, preset.label, performer))
+                  onChange(togglePerformerInEventTitle(value, activePreset.label, performer))
                 }
                 className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium transition-colors ${
                   active
-                    ? preset.id === 'slopachi'
+                    ? activePreset.id === 'slopachi'
                       ? 'border-crimson/60 bg-crimson/18 text-crimson'
                       : 'border-brass/60 bg-brass/20 text-brass'
                     : 'border-hairline bg-panel text-pewter active:border-brass active:text-chalk'
@@ -97,9 +96,13 @@ function EventMediaQuickPicker({
                 {performer}
               </button>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      ) : (
+        <p className="text-[11px] text-pewter/75">
+          媒体を選ぶと演者名もワンタップで追加できます
+        </p>
+      )}
     </div>
   );
 }
@@ -424,98 +427,144 @@ export function HallGuideSheet({
   );
 }
 
-const CREATE_HALL_OPTION_VALUE = '__create_hall__';
+function getLocalTodayDateKey(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+    now.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function shiftDateKey(baseDateKey: string, deltaDays: number): string {
+  const [y = 2026, m = 1, d = 1] = baseDateKey.split('-').map(Number);
+  const next = new Date(y || 2026, (m || 1) - 1, (d || 1) + deltaDays);
+  return `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(
+    next.getDate()
+  ).padStart(2, '0')}`;
+}
+
+function formatShortDateLabel(dateKey: string): string {
+  const [, m = '', d = ''] = dateKey.split('-');
+  return `${Number(m)}/${Number(d)}`;
+}
 
 interface DayEventAddSheetProps {
   open: boolean;
   dateKey: string;
+  todayDateKey?: string;
   halls: HallPreset[];
-  initialTitle?: string;
-  initialHallName?: string;
+  onDeleteScheduledEvent?: (
+    hallId: string,
+    eventId: string,
+    title: string
+  ) => Promise<void> | void;
   onClose: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
 /**
- * カレンダーの日付から直接「店舗＋取材・イベント予定」を登録するシート
+ * カレンダーの日付から直接「日付・店舗・取材予定」を登録・確認・削除するシート
  */
 export function DayEventAddSheet({
   open,
   dateKey,
+  todayDateKey,
   halls,
-  initialTitle,
-  initialHallName,
+  onDeleteScheduledEvent,
   onClose,
   onNotify,
 }: DayEventAddSheetProps) {
+  const effectiveToday = todayDateKey ?? getLocalTodayDateKey();
+  const tomorrowDateKey = shiftDateKey(effectiveToday, 1);
+
+  const [eventDateKey, setEventDateKey] = useState(dateKey);
+  const [hallMode, setHallMode] = useState<'select' | 'custom'>(() =>
+    halls.length > 0 ? 'select' : 'custom'
+  );
   const [hallId, setHallId] = useState<string>(() => halls[0]?.id ?? '');
+  const [customHallName, setCustomHallName] = useState('');
   const [title, setTitle] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const trimmedInitialHallName = initialHallName?.trim() ?? '';
-  const matchedInitialHall = trimmedInitialHallName
-    ? halls.find((h) => normalizeCompareKey(h.name) === normalizeCompareKey(trimmedInitialHallName))
-    : undefined;
-  const offerCreateHall = Boolean(trimmedInitialHallName && !matchedInitialHall);
-
   const [syncedKey, setSyncedKey] = useState('');
-  const currentKey = open
-    ? `${dateKey}|${initialTitle ?? ''}|${trimmedInitialHallName}|${halls[0]?.id ?? ''}`
-    : '';
+  const currentKey = open ? `${dateKey}|${halls.length > 0 ? 'has' : 'none'}` : '';
   if (open && currentKey !== syncedKey) {
     setSyncedKey(currentKey);
-    if (matchedInitialHall) {
-      setHallId(matchedInitialHall.id);
-    } else if (offerCreateHall) {
-      setHallId(CREATE_HALL_OPTION_VALUE);
-    } else if (!hallId || !halls.some((h) => h.id === hallId)) {
+    setEventDateKey(dateKey);
+    setHallMode(halls.length > 0 ? 'select' : 'custom');
+    if (halls.length > 0 && (!hallId || !halls.some((h) => h.id === hallId))) {
       setHallId(halls[0]?.id ?? '');
     }
-    setTitle(initialTitle ?? '');
+    setCustomHallName('');
+    setTitle('');
   }
 
-  const selectOptions = [
-    ...(offerCreateHall
-      ? [
-          {
-            value: CREATE_HALL_OPTION_VALUE,
-            label: `＋「${trimmedInitialHallName}」を店舗登録して追加`,
-          },
-        ]
-      : []),
-    ...halls.map((h) => ({ value: h.id, label: h.name })),
-  ];
+  const existingEventsForDay = useMemo(() => {
+    if (!eventDateKey) return [];
+    const highlights = collectHallEventsForDate(eventDateKey, halls);
+    const list: Array<{ hallId: string; hallName: string; id: string; title: string }> = [];
+    for (const h of highlights) {
+      for (const ev of h.scheduledEvents) {
+        list.push({ hallId: h.hallId, hallName: h.hallName, id: ev.id, title: ev.title });
+      }
+    }
+    return list;
+  }, [eventDateKey, halls]);
 
   const handleSave = async () => {
-    if (!hallId) {
+    if (!eventDateKey) {
+      onNotify('日付を選択してください', 'error');
+      return;
+    }
+    if (hallMode === 'select' && !hallId) {
       onNotify('店舗を選択してください', 'error');
+      return;
+    }
+    if (hallMode === 'custom' && !customHallName.trim()) {
+      onNotify('店舗名を入力してください', 'error');
       return;
     }
     if (!title.trim()) {
       onNotify('イベント・取材名を入力してください', 'error');
       return;
     }
+
     setSaving(true);
     try {
-      let targetHallId = hallId;
-      if (hallId === CREATE_HALL_OPTION_VALUE && trimmedInitialHallName) {
-        const createdHall = await createHallPreset({
-          name: trimmedInitialHallName,
-          exchangeRateType: 'none',
-          replayMemo: '',
-        });
-        targetHallId = createdHall.id;
-      }
-      const created = await addHallScheduledEvent(targetHallId, {
-        dateKey,
-        title,
-      });
-      if (created) {
-        onNotify(`「${created.title}」を登録しました`);
+      const res =
+        hallMode === 'select'
+          ? await addScheduledEventForHallName({
+              hallId,
+              dateKey: eventDateKey,
+              title,
+            })
+          : await addScheduledEventForHallName({
+              hallName: customHallName,
+              dateKey: eventDateKey,
+              title,
+            });
+      if (res) {
+        onNotify(`${formatShortDateLabel(eventDateKey)}「${res.event.title}」を登録しました`);
         onClose();
+      } else {
+        onNotify('予定の登録に失敗しました', 'error');
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteExisting = async (item: {
+    hallId: string;
+    id: string;
+    title: string;
+  }) => {
+    if (onDeleteScheduledEvent) {
+      await onDeleteScheduledEvent(item.hallId, item.id, item.title);
+      return;
+    }
+    const res = await deleteHallScheduledEventWithCleanup(item.hallId, item.id);
+    if (res.deleted) {
+      onNotify(`「${item.title}」を削除しました`);
     }
   };
 
@@ -524,11 +573,11 @@ export function DayEventAddSheet({
       open={open}
       onClose={onClose}
       title="取材・イベント予定を登録"
-      subtitle={dateKey}
+      subtitle="日付・店舗・予定を選んで保存"
       footer={
         <button
           type="button"
-          disabled={saving || (halls.length === 0 && !offerCreateHall)}
+          disabled={saving}
           onClick={() => void handleSave()}
           className="h-11 w-full rounded-[8px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
         >
@@ -537,41 +586,149 @@ export function DayEventAddSheet({
       }
     >
       <div className="space-y-4">
-        {halls.length === 0 && !offerCreateHall ? (
-          <p className="text-[13px] text-pewter">
-            先に「マイリスト」から店舗を登録すると、取材・イベント予定を紐づけられます。
-          </p>
-        ) : (
-          <>
-            <div>
-              <label className="mb-1.5 block text-[12.5px] font-medium text-pewter">店舗</label>
-              <CompactSelect
-                ariaLabel="店舗を選択"
-                value={hallId}
-                onChange={setHallId}
-                options={selectOptions}
-                className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
-                textClassName="text-[14px] font-medium"
-              />
-            </div>
+        {/* 1. 日付選択 */}
+        <div>
+          <label
+            htmlFor="day-event-date"
+            className="mb-1.5 block text-[12.5px] font-medium text-pewter"
+          >
+            日付
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id="day-event-date"
+              type="date"
+              value={eventDateKey}
+              onChange={(e) => setEventDateKey(e.target.value)}
+              className="h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[14px] text-chalk focus:border-brass focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setEventDateKey(effectiveToday)}
+              className={`h-11 shrink-0 rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
+                eventDateKey === effectiveToday
+                  ? 'border-brass bg-brass/18 text-brass'
+                  : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+              }`}
+            >
+              今日
+            </button>
+            <button
+              type="button"
+              onClick={() => setEventDateKey(tomorrowDateKey)}
+              className={`h-11 shrink-0 rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
+                eventDateKey === tomorrowDateKey
+                  ? 'border-brass bg-brass/18 text-brass'
+                  : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+              }`}
+            >
+              明日
+            </button>
+          </div>
+        </div>
 
-            <div>
-              <label htmlFor="day-event-title" className="mb-1.5 block text-[12.5px] font-medium text-pewter">
-                取材・イベント名
-              </label>
-              <input
-                id="day-event-title"
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="例：DMMぱちタウン取材、スロパチ取材"
-                className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-              <div className="mt-2">
-                <EventMediaQuickPicker value={title} onChange={setTitle} />
-              </div>
+        {/* 2. 店舗選択・新規入力 */}
+        <div>
+          <span className="mb-1.5 block text-[12.5px] font-medium text-pewter">店舗</span>
+          {halls.length > 0 && (
+            <div className="mb-2 flex max-h-32 flex-wrap gap-1.5 overflow-y-auto">
+              {halls.map((h) => {
+                const active = hallMode === 'select' && hallId === h.id;
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => {
+                      setHallMode('select');
+                      setHallId(h.id);
+                    }}
+                    className={`inline-flex h-9 max-w-full items-center rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
+                      active
+                        ? 'border-brass bg-brass/18 text-brass'
+                        : 'border-hairline bg-obsidian text-chalk active:border-brass/60'
+                    }`}
+                  >
+                    <span className="truncate">{h.name}</span>
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setHallMode('custom')}
+                className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
+                  hallMode === 'custom'
+                    ? 'border-brass bg-brass/18 text-brass'
+                    : 'border-dashed border-hairline bg-obsidian text-pewter active:text-chalk'
+                }`}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>別の店舗を入力</span>
+              </button>
             </div>
-          </>
+          )}
+
+          {hallMode === 'custom' && (
+            <input
+              id="day-event-hall-name"
+              type="text"
+              value={customHallName}
+              onChange={(e) => setCustomHallName(e.target.value)}
+              placeholder="例：マルハン〇〇店"
+              aria-label="店舗名を入力"
+              className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            />
+          )}
+        </div>
+
+        {/* 3. 取材・イベント名 */}
+        <div>
+          <label
+            htmlFor="day-event-title"
+            className="mb-1.5 block text-[12.5px] font-medium text-pewter"
+          >
+            取材・イベント名
+          </label>
+          <input
+            id="day-event-title"
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="例：スロパチ取材、セブンズTV来店"
+            className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+          />
+          <div className="mt-2">
+            <EventMediaQuickPicker value={title} onChange={setTitle} />
+          </div>
+        </div>
+
+        {/* 4. 選択日の登録済み予定 */}
+        {existingEventsForDay.length > 0 && (
+          <div className="space-y-1.5 border-t border-hairline pt-3">
+            <div className="text-[11.5px] font-semibold text-pewter">
+              {formatShortDateLabel(eventDateKey)} の登録済み予定（{existingEventsForDay.length}件）
+            </div>
+            <ul className="divide-y divide-hairline overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
+              {existingEventsForDay.map((ev) => (
+                <li
+                  key={`${ev.hallId}-${ev.id}`}
+                  className="flex items-center justify-between gap-2 px-3 py-2 text-[12px]"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-semibold text-chalk">{ev.title}</div>
+                    <div className="truncate text-[11px] text-pewter">{ev.hallName}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleDeleteExisting(ev)}
+                    aria-label={`「${ev.title}」を削除`}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-crimson/15 active:text-crimson"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </BottomSheet>

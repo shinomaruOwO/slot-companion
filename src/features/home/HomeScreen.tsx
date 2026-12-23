@@ -2,7 +2,17 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
-import { formatVisitEventTitle } from '../../db/visitSchedule';
+import {
+  fetchVisitSchedule,
+  findMatchingScheduledEvent,
+  formatVisitEventTitle,
+  resolveVisitTargetHallName,
+  type VisitScheduleItem,
+} from '../../db/visitSchedule';
+import {
+  addScheduledEventForHallName,
+  deleteHallScheduledEventWithCleanup,
+} from '../../db/repositories/halls';
 import type { SessionRecord } from '../../db/types';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
@@ -62,6 +72,11 @@ interface HomeScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
+function formatShortDate(dateKey: string): string {
+  const [, m = '', d = ''] = dateKey.split('-');
+  return `${Number(m)}/${Number(d)}`;
+}
+
 export function HomeScreen({
   isActive = true,
   selectedDateKey,
@@ -95,16 +110,18 @@ export function HomeScreen({
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [homeViewMode, setHomeViewModeState] = useState<HomeViewMode>(() => getHomeViewMode());
   const [guideHallId, setGuideHallId] = useState<string | null>(null);
-  const [addEventOpen, setAddEventOpen] = useState(false);
-  const [addEventPrefill, setAddEventPrefill] = useState<{
-    title?: string;
-    hallName?: string;
-  } | null>(null);
+  const [addEventDateKey, setAddEventDateKey] = useState<string | null>(null);
 
   const handleChangeHomeViewMode = useCallback((nextMode: HomeViewMode) => {
     setHomeViewModeState(nextMode);
     setHomeViewMode(nextMode);
   }, []);
+
+  // ホーム表示中に来店スケジュールを先読みして「来店」タブ切替時の待ち時間を無くす
+  useEffect(() => {
+    if (!isActive) return;
+    void fetchVisitSchedule(false).catch(() => {});
+  }, [isActive]);
 
   // 月切替アニメーション
   const [monthSlide, setMonthSlide] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
@@ -349,6 +366,41 @@ export function HomeScreen({
     setSelectedSessionId(session.id);
   };
 
+  const handleToggleVisitInCalendar = useCallback(
+    async (visit: VisitScheduleItem) => {
+      const targetHallName = resolveVisitTargetHallName(visit);
+      const matched = findMatchingScheduledEvent(allHalls, visit);
+      if (matched) {
+        const res = await deleteHallScheduledEventWithCleanup(matched.hallId, matched.eventId);
+        if (res.deleted) {
+          onNotify(`${formatShortDate(visit.dateKey)} ${targetHallName}の予定を解除しました`);
+        }
+        return;
+      }
+
+      const title = formatVisitEventTitle(visit);
+      const res = await addScheduledEventForHallName({
+        hallName: targetHallName,
+        dateKey: visit.dateKey,
+        title,
+      });
+      if (res) {
+        onNotify(`${formatShortDate(visit.dateKey)} ${res.hall.name}を予定に追加しました`);
+      }
+    },
+    [allHalls, onNotify]
+  );
+
+  const handleDeleteScheduledEvent = useCallback(
+    async (hallId: string, eventId: string, title: string) => {
+      const res = await deleteHallScheduledEventWithCleanup(hallId, eventId);
+      if (res.deleted) {
+        onNotify(`「${title}」を削除しました`);
+      }
+    },
+    [onNotify]
+  );
+
   // カレンダー＋サマリー領域の左右スワイプ（右スワイプで前月・左スワイプで翌月）
   const monthSwipe = useHorizontalSwipe({
     onSwipeRight: () => shiftMonth(-1),
@@ -437,9 +489,9 @@ export function HomeScreen({
                   onAddPastSession={() => setManualSheetOpen(true)}
                   onOpenGroupSettlement={() => setGroupSheetOpen(true)}
                   onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
-                  onAddDayEvent={() => {
-                    setAddEventPrefill(null);
-                    setAddEventOpen(true);
+                  onAddDayEvent={() => setAddEventDateKey(selectedDateKey)}
+                  onDeleteScheduledEvent={(hallId, eventId, title) => {
+                    void handleDeleteScheduledEvent(hallId, eventId, title);
                   }}
                 />
               </div>
@@ -455,24 +507,18 @@ export function HomeScreen({
               dailyTotals={dailyTotals}
               onSelectHall={(hallId) => setGuideHallId(hallId)}
               onAddEventForDate={(targetDateKey) => {
-                if (targetDateKey) {
-                  handleSelectDateKey(targetDateKey);
-                } else if (isCurrentMonth) {
-                  handleSelectDateKey(todayDateKey);
-                } else if (!selectedDateKey.startsWith(monthPrefix)) {
-                  handleSelectDateKey(`${monthPrefix}-01`);
-                }
-                setAddEventPrefill(null);
-                setAddEventOpen(true);
+                const resolvedDateKey =
+                  targetDateKey ??
+                  (isCurrentMonth
+                    ? todayDateKey
+                    : selectedDateKey.startsWith(monthPrefix)
+                      ? selectedDateKey
+                      : `${monthPrefix}-01`);
+                handleSelectDateKey(resolvedDateKey);
+                setAddEventDateKey(resolvedDateKey);
               }}
-              onAddVisitToCalendar={(visit) => {
-                handleSelectDateKey(visit.dateKey);
-                setAddEventPrefill({
-                  title: formatVisitEventTitle(visit),
-                  hallName: visit.hallName || `${visit.prefecture}${visit.area ?? ''}`,
-                });
-                setAddEventOpen(true);
-              }}
+              onToggleVisitInCalendar={handleToggleVisitInCalendar}
+              onDeleteScheduledEvent={handleDeleteScheduledEvent}
               onJumpToDateCalendar={(targetDateKey) => {
                 handleSelectDateKey(targetDateKey);
                 handleChangeHomeViewMode('calendar');
@@ -511,9 +557,9 @@ export function HomeScreen({
               onAddPastSession={() => setManualSheetOpen(true)}
               onOpenGroupSettlement={() => setGroupSheetOpen(true)}
               onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
-              onAddDayEvent={() => {
-                setAddEventPrefill(null);
-                setAddEventOpen(true);
+              onAddDayEvent={() => setAddEventDateKey(selectedDateKey)}
+              onDeleteScheduledEvent={(hallId, eventId, title) => {
+                void handleDeleteScheduledEvent(hallId, eventId, title);
               }}
             />
           </div>
@@ -589,18 +635,15 @@ export function HomeScreen({
         </Suspense>
       )}
 
-      {addEventOpen && (
+      {addEventDateKey !== null && (
         <Suspense fallback={null}>
           <DayEventAddSheet
-            open={addEventOpen}
-            dateKey={selectedDateKey}
+            open={addEventDateKey !== null}
+            dateKey={addEventDateKey}
+            todayDateKey={todayDateKey}
             halls={allHalls}
-            initialTitle={addEventPrefill?.title}
-            initialHallName={addEventPrefill?.hallName}
-            onClose={() => {
-              setAddEventOpen(false);
-              setAddEventPrefill(null);
-            }}
+            onDeleteScheduledEvent={handleDeleteScheduledEvent}
+            onClose={() => setAddEventDateKey(null)}
             onNotify={onNotify}
           />
         </Suspense>

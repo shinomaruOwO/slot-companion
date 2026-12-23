@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRight, ChevronLeft, ChevronRight, Coins, Plus, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Coins, Plus, Sparkles, Users, X } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
@@ -33,6 +33,7 @@ interface DaySessionListProps {
   onOpenGroupSettlement: () => void;
   onSelectHallHighlight?: (hallId: string) => void;
   onAddDayEvent?: () => void;
+  onDeleteScheduledEvent?: (hallId: string, eventId: string, title: string) => void;
 }
 
 const WEEKDAY_JA = ['日', '月', '火', '水', '木', '金', '土'];
@@ -49,7 +50,6 @@ export function DaySessionList({
   effectiveDay,
   dayHighlights = [],
   photoCountsBySession,
-  hasHalls = false,
   loading = false,
   onPrevDay,
   onNextDay,
@@ -58,6 +58,7 @@ export function DaySessionList({
   onOpenGroupSettlement,
   onSelectHallHighlight,
   onAddDayEvent,
+  onDeleteScheduledEvent,
 }: DaySessionListProps) {
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const favoriteLookup = useMemo(() => {
@@ -149,26 +150,58 @@ export function DaySessionList({
         <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline bg-panel-raised/30 px-3.5 py-2.5">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
             {dayHighlights.map((h) => (
-              <button
-                key={h.hallId}
-                type="button"
-                onClick={() => onSelectHallHighlight?.(h.hallId)}
-                className="inline-flex max-w-full items-center gap-1 rounded-full bg-brass/12 px-2.5 py-1 text-left text-[11px] font-semibold text-chalk active:bg-brass/20"
-              >
-                <Sparkles className="h-3 w-3 shrink-0 text-brass" />
-                <span className="truncate">{h.hallName}</span>
-                <span className="shrink-0 text-brass">· {h.tags.slice(0, 2).join('/')}</span>
-              </button>
+              <div key={h.hallId} className="contents">
+                {h.scheduledEvents.map((ev) => (
+                  <span
+                    key={`${h.hallId}-${ev.id}`}
+                    className="inline-flex max-w-full items-center rounded-full bg-brass/14 text-[11px] font-semibold text-chalk"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSelectHallHighlight?.(h.hallId)}
+                      className="inline-flex min-w-0 items-center gap-1 py-1 pl-2.5 pr-1.5 text-left active:opacity-75"
+                    >
+                      <Sparkles className="h-3 w-3 shrink-0 text-brass" />
+                      <span className="truncate">{h.hallName}</span>
+                      <span className="truncate text-brass">· {ev.title}</span>
+                    </button>
+                    {onDeleteScheduledEvent && (
+                      <button
+                        type="button"
+                        onClick={() => onDeleteScheduledEvent(h.hallId, ev.id, ev.title)}
+                        aria-label={`「${ev.title}」を削除`}
+                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-r-full border-l border-brass/25 text-pewter active:bg-crimson/20 active:text-crimson"
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    )}
+                  </span>
+                ))}
+                {h.specialDayLabels.length > 0 && (
+                  <button
+                    key={`${h.hallId}-sp`}
+                    type="button"
+                    onClick={() => onSelectHallHighlight?.(h.hallId)}
+                    className="inline-flex max-w-full items-center gap-1 rounded-full bg-jade/12 px-2.5 py-1 text-left text-[11px] font-semibold text-chalk active:bg-jade/20"
+                  >
+                    <Sparkles className="h-3 w-3 shrink-0 text-jade" />
+                    <span className="truncate">{h.hallName}</span>
+                    <span className="shrink-0 text-jade">
+                      · {h.specialDayLabels.slice(0, 2).join('/')}
+                    </span>
+                  </button>
+                )}
+              </div>
             ))}
           </div>
-          {hasHalls && onAddDayEvent && (
+          {onAddDayEvent && (
             <button
               type="button"
               onClick={onAddDayEvent}
               className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-panel-raised px-2.5 text-[10.5px] font-semibold text-pewter active:text-brass"
             >
               <Plus className="h-3 w-3" />
-              <span>取材/予定</span>
+              <span>予定</span>
             </button>
           )}
         </div>
@@ -350,7 +383,7 @@ export function DaySessionList({
         </ul>
       )}
 
-      {dayHighlights.length === 0 && hasHalls && onAddDayEvent && (
+      {dayHighlights.length === 0 && onAddDayEvent && (
         <div className="border-t border-hairline/60 px-4 py-2 text-center">
           <button
             type="button"

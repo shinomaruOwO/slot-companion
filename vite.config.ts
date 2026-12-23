@@ -86,6 +86,17 @@ export default defineConfig(({ mode }) => {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         runtimeCaching: [
           {
+            urlPattern: /\/presets\/visits\.json$/i,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'visit-schedule-json',
+              expiration: {
+                maxEntries: 5,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
             urlPattern: /\/presets\/.*\.json$/i,
             handler: 'NetworkFirst',
             options: {

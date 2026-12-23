@@ -479,3 +479,123 @@ export async function deleteHallScheduledEvent(hallId: string, eventId: string):
   });
   if (removed) scheduleAutoRepoSync();
 }
+
+function isAutoCreatedEmptyHall(hall: HallPreset, relatedSessionCount: number): boolean {
+  return (
+    relatedSessionCount === 0 &&
+    hall.exchangeRateType === 'none' &&
+    !hall.replayMemo.trim() &&
+    !hall.tendencyMemo?.trim() &&
+    (hall.specialDayRules?.length ?? 0) === 0 &&
+    (hall.scheduledEvents?.length ?? 0) === 0 &&
+    (hall.storedMedals ?? 0) === 0
+  );
+}
+
+export async function addScheduledEventForHallName(input: {
+  hallId?: string;
+  hallName?: string;
+  dateKey: string;
+  title: string;
+  memo?: string;
+}): Promise<{ hall: HallPreset; event: HallScheduledEvent; createdHall: boolean } | null> {
+  const title = input.title.trim();
+  if (!input.dateKey || !title) return null;
+
+  if (input.hallId) {
+    const hall = await db.halls.get(input.hallId);
+    if (!hall) return null;
+    const event = await addHallScheduledEvent(hall.id, {
+      dateKey: input.dateKey,
+      title,
+      memo: input.memo,
+    });
+    if (!event) return null;
+    return { hall, event, createdHall: false };
+  }
+
+  const rawName = input.hallName?.trim() ?? '';
+  if (!rawName) return null;
+  const canonicalName = canonicalizeHallName(rawName) || rawName;
+  const targetKey = normalizeCompareKey(canonicalName);
+
+  const existingList = await db.halls.toArray();
+  const matched = existingList.find((h) => normalizeCompareKey(canonicalizeHallName(h.name)) === targetKey);
+
+  let targetHall: HallPreset;
+  let createdHall = false;
+  if (matched) {
+    targetHall = matched;
+  } else {
+    targetHall = await createHallPreset({
+      name: canonicalName,
+      exchangeRateType: 'none',
+      replayMemo: '',
+    });
+    createdHall = true;
+  }
+
+  const event = await addHallScheduledEvent(targetHall.id, {
+    dateKey: input.dateKey,
+    title,
+    memo: input.memo,
+  });
+  if (!event) return null;
+  return { hall: targetHall, event, createdHall };
+}
+
+export async function deleteHallScheduledEventWithCleanup(
+  hallId: string,
+  eventId: string
+): Promise<{ deleted: boolean; removedEmptyHall: boolean }> {
+  if (!hallId || !eventId) return { deleted: false, removedEmptyHall: false };
+
+  let deleted = false;
+  let deletedHallInfo: { id: string; updatedAt: number } | null = null;
+
+  await db.transaction('rw', [db.halls, db.sessions], async () => {
+    const hall = await db.halls.get(hallId);
+    if (!hall?.scheduledEvents?.length) return;
+    const nextEvents = hall.scheduledEvents.filter((e) => e.id !== eventId);
+    if (nextEvents.length === hall.scheduledEvents.length) return;
+
+    deleted = true;
+    const updatedHall: HallPreset = {
+      ...hall,
+      scheduledEvents: nextEvents.length > 0 ? nextEvents : undefined,
+      updatedAt: Date.now(),
+    };
+
+    if (nextEvents.length === 0) {
+      const hallKey = normalizeCompareKey(canonicalizeHallName(hall.name));
+      const relatedCount = await db.sessions
+        .filter(
+          (s) =>
+            s.hallId === hallId ||
+            (Boolean(hallKey) &&
+              normalizeCompareKey(canonicalizeHallName(s.hallSnapshot.name)) === hallKey)
+        )
+        .count();
+
+      if (isAutoCreatedEmptyHall(updatedHall, relatedCount)) {
+        await db.halls.delete(hallId);
+        deletedHallInfo = { id: hallId, updatedAt: hall.updatedAt };
+        return;
+      }
+    }
+
+    await db.halls.update(hallId, {
+      scheduledEvents: nextEvents.length > 0 ? nextEvents : undefined,
+      updatedAt: updatedHall.updatedAt,
+    });
+  });
+
+  if (deletedHallInfo) {
+    const info = deletedHallInfo as { id: string; updatedAt: number };
+    recordTombstone('halls', info.id, info.updatedAt);
+  }
+  if (deleted) {
+    scheduleAutoRepoSync();
+  }
+  return { deleted, removedEmptyHall: deletedHallInfo !== null };
+}
