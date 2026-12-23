@@ -139,8 +139,80 @@ function main() {
     }
   }
 
+  // 5. 来店スケジュール（data/visits.json が存在する場合）
+  const visitsSrcPath = join(ROOT, 'data', 'visits.json');
+  let visitsCount = 0;
+  if (existsSync(visitsSrcPath)) {
+    const rawVisits = JSON.parse(readFileSync(visitsSrcPath, 'utf-8'));
+    if (!rawVisits || typeof rawVisits !== 'object' || !Array.isArray(rawVisits.items)) {
+      throw new Error('data/visits.json に items 配列がありません');
+    }
+    const visitIdSet = new Set();
+    const validVisitMedia = new Set(['slopachi', 'sevens']);
+    const normalizedItems = [];
+    for (const item of rawVisits.items) {
+      if (!item || typeof item !== 'object') {
+        throw new Error('data/visits.json に不正な項目があります');
+      }
+      const id = typeof item.id === 'string' ? item.id.trim() : '';
+      const dateKey = typeof item.dateKey === 'string' ? item.dateKey.trim() : '';
+      const media = typeof item.media === 'string' ? item.media.trim() : '';
+      const prefecture = typeof item.prefecture === 'string' ? item.prefecture.trim() : '';
+      const hallName = typeof item.hallName === 'string' ? item.hallName.trim() : '';
+      const performers = Array.isArray(item.performers)
+        ? item.performers
+            .filter((p) => typeof p === 'string' && p.trim().length > 0)
+            .map((p) => p.trim())
+        : [];
+      if (!id) throw new Error('data/visits.json に id 欠落の項目があります');
+      if (visitIdSet.has(id)) throw new Error(`data/visits.json: 重複する id "${id}"`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        throw new Error(`data/visits.json: 不正な dateKey "${dateKey}" (${id})`);
+      }
+      if (!validVisitMedia.has(media)) {
+        throw new Error(`data/visits.json: 不正な media "${media}" (${id})`);
+      }
+      if (performers.length === 0) {
+        throw new Error(`data/visits.json: performers が空です (${id})`);
+      }
+      if (!prefecture) {
+        throw new Error(`data/visits.json: prefecture が空です (${id})`);
+      }
+      const area = typeof item.area === 'string' && item.area.trim() ? item.area.trim() : undefined;
+      const note = typeof item.note === 'string' && item.note.trim() ? item.note.trim() : undefined;
+      visitIdSet.add(id);
+      normalizedItems.push({
+        id,
+        dateKey,
+        media,
+        performers,
+        hallName,
+        prefecture,
+        ...(area ? { area } : {}),
+        ...(note ? { note } : {}),
+      });
+    }
+    normalizedItems.sort(
+      (a, b) =>
+        a.dateKey.localeCompare(b.dateKey) ||
+        a.prefecture.localeCompare(b.prefecture, 'ja') ||
+        a.media.localeCompare(b.media) ||
+        a.id.localeCompare(b.id)
+    );
+    const updatedAt =
+      typeof rawVisits.updatedAt === 'string' && rawVisits.updatedAt.trim()
+        ? rawVisits.updatedAt.trim()
+        : meta.updatedAt;
+    writeFileSync(
+      join(OUTPUT_DIR, 'visits.json'),
+      JSON.stringify({ updatedAt, items: normalizedItems }),
+      'utf-8'
+    );
+    visitsCount = normalizedItems.length;
+  }
+
   console.log(
-    `Built preset catalog: ${allMachines.length} machines (smart: ${groups.smart.length}, medal: ${groups.medal.length}, pachinko: ${groups.pachinko.length}) -> machines.json (${fullKb} KB) + group chunks`
+    `Built preset catalog: ${allMachines.length} machines (smart: ${groups.smart.length}, medal: ${groups.medal.length}, pachinko: ${groups.pachinko.length}) -> machines.json (${fullKb} KB) + group chunks, visits: ${visitsCount}`
   );
 }
 

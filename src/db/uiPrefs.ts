@@ -1,4 +1,3 @@
-import { sanitizeExternalHttpUrl } from './normalize';
 import { STORAGE_KEYS } from './storageKeys';
 import type { MachineInfoUrls } from './types';
 
@@ -246,50 +245,20 @@ export function setShowWhatsNewBannerPref(enabled: boolean): void {
   }
 }
 
-export type EventMediaId = 'slopachi' | 'sevens';
-
-export const DEFAULT_EVENT_MEDIA_URLS: Record<EventMediaId, string> = {
-  slopachi: 'https://777.slopachi-station.com/',
-  sevens: 'https://sevens-tv.com/',
-};
-
-export function getEventMediaCustomUrls(): Partial<Record<EventMediaId, string>> {
+export function getVisitPrefectureFilter(): string {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.EVENT_MEDIA_URLS);
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    const obj = parsed as Record<string, unknown>;
-    const out: Partial<Record<EventMediaId, string>> = {};
-    for (const id of ['slopachi', 'sevens'] as const) {
-      const cleaned = sanitizeExternalHttpUrl(typeof obj[id] === 'string' ? obj[id] : undefined);
-      if (cleaned) out[id] = cleaned;
-    }
-    return out;
+    const raw = window.localStorage.getItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER);
+    return raw?.trim() ? raw.trim() : 'all';
   } catch {
-    return {};
+    return 'all';
   }
 }
 
-export function setEventMediaCustomUrl(id: EventMediaId, url: string): void {
+export function setVisitPrefectureFilter(prefecture: string): void {
   try {
-    const current = getEventMediaCustomUrls();
-    const cleaned = sanitizeExternalHttpUrl(url);
-    if (cleaned) {
-      current[id] = cleaned;
-    } else {
-      delete current[id];
-    }
-    window.localStorage.setItem(STORAGE_KEYS.EVENT_MEDIA_URLS, JSON.stringify(current));
+    const trimmed = prefecture.trim() || 'all';
+    window.localStorage.setItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER, trimmed);
   } catch {
     // 無視
   }
-}
-
-export function buildEventMediaUrl(
-  id: EventMediaId,
-  openMode: MachineInfoOpenMode = getMachineInfoOpenMode()
-): string {
-  const custom = getEventMediaCustomUrls()[id];
-  return applyMachineInfoOpenMode(custom ?? DEFAULT_EVENT_MEDIA_URLS[id], openMode);
 }

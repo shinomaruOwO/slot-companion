@@ -16,7 +16,7 @@ export const STRONG_MEDIA_PRESETS: readonly StrongMediaPreset[] = [
     id: 'slopachi',
     label: 'スロパチステーション来店',
     shortLabel: 'スロパチ来店',
-    performers: ['いそまる', 'よしき', 'じゃんじゃん', 'れんじろう', 'スロパチガール'],
+    performers: ['いそまる', 'よしき', 'じゃんじゃん', 'れんじろう', 'るいべえ', 'じゅりそん', 'スロパチガール'],
   },
   {
     id: 'sevens',
@@ -26,7 +26,7 @@ export const STRONG_MEDIA_PRESETS: readonly StrongMediaPreset[] = [
   },
 ] as const;
 
-const SLOPACHI_RE = /スロ[パぱ]チ|いそまる|よしき|じゃんじゃん|れんじろう/i;
+const SLOPACHI_RE = /スロ[パぱ]チ|いそまる|よしき|じゃんじゃん|れんじろう|るいべえ|じゅりそん/i;
 const SEVENS_RE = /セブンズ|sevens|ytr|ワロス|司芭扶|ティナ/i;
 
 export function detectStrongMediaKind(title: string): StrongMediaKind | null {

@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
+import { formatVisitEventTitle } from '../../db/visitSchedule';
 import type { SessionRecord } from '../../db/types';
 import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
@@ -95,6 +96,10 @@ export function HomeScreen({
   const [homeViewMode, setHomeViewModeState] = useState<HomeViewMode>(() => getHomeViewMode());
   const [guideHallId, setGuideHallId] = useState<string | null>(null);
   const [addEventOpen, setAddEventOpen] = useState(false);
+  const [addEventPrefill, setAddEventPrefill] = useState<{
+    title?: string;
+    hallName?: string;
+  } | null>(null);
 
   const handleChangeHomeViewMode = useCallback((nextMode: HomeViewMode) => {
     setHomeViewModeState(nextMode);
@@ -432,7 +437,10 @@ export function HomeScreen({
                   onAddPastSession={() => setManualSheetOpen(true)}
                   onOpenGroupSettlement={() => setGroupSheetOpen(true)}
                   onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
-                  onAddDayEvent={() => setAddEventOpen(true)}
+                  onAddDayEvent={() => {
+                    setAddEventPrefill(null);
+                    setAddEventOpen(true);
+                  }}
                 />
               </div>
             </div>
@@ -454,6 +462,15 @@ export function HomeScreen({
                 } else if (!selectedDateKey.startsWith(monthPrefix)) {
                   handleSelectDateKey(`${monthPrefix}-01`);
                 }
+                setAddEventPrefill(null);
+                setAddEventOpen(true);
+              }}
+              onAddVisitToCalendar={(visit) => {
+                handleSelectDateKey(visit.dateKey);
+                setAddEventPrefill({
+                  title: formatVisitEventTitle(visit),
+                  hallName: visit.hallName || `${visit.prefecture}${visit.area ?? ''}`,
+                });
                 setAddEventOpen(true);
               }}
               onJumpToDateCalendar={(targetDateKey) => {
@@ -494,7 +511,10 @@ export function HomeScreen({
               onAddPastSession={() => setManualSheetOpen(true)}
               onOpenGroupSettlement={() => setGroupSheetOpen(true)}
               onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
-              onAddDayEvent={() => setAddEventOpen(true)}
+              onAddDayEvent={() => {
+                setAddEventPrefill(null);
+                setAddEventOpen(true);
+              }}
             />
           </div>
         </div>
@@ -575,7 +595,12 @@ export function HomeScreen({
             open={addEventOpen}
             dateKey={selectedDateKey}
             halls={allHalls}
-            onClose={() => setAddEventOpen(false)}
+            initialTitle={addEventPrefill?.title}
+            initialHallName={addEventPrefill?.hallName}
+            onClose={() => {
+              setAddEventOpen(false);
+              setAddEventPrefill(null);
+            }}
             onNotify={onNotify}
           />
         </Suspense>

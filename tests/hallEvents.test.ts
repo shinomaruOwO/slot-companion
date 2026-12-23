@@ -77,6 +77,8 @@ describe('hallEvents', () => {
     assert.equal(detectStrongMediaKind('スロパチステーション来店'), 'slopachi');
     assert.equal(detectStrongMediaKind('スロぱち来店（いそまる）'), 'slopachi');
     assert.equal(detectStrongMediaKind('よしき来店'), 'slopachi');
+    assert.equal(detectStrongMediaKind('るいべえ来店'), 'slopachi');
+    assert.equal(detectStrongMediaKind('じゅりそん来店'), 'slopachi');
     assert.equal(detectStrongMediaKind('セブンズTV来店（ワロス）'), 'sevens');
     assert.equal(detectStrongMediaKind('ytr収録'), 'sevens');
     assert.equal(detectStrongMediaKind('SEVENSTV来店'), 'sevens');

@@ -14,7 +14,11 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { CompactSelect } from '../../components/CompactSelect';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
-import { addHallScheduledEvent, deleteHallScheduledEvent } from '../../db/repositories/halls';
+import {
+  addHallScheduledEvent,
+  createHallPreset,
+  deleteHallScheduledEvent,
+} from '../../db/repositories/halls';
 import type { HallPreset } from '../../db/types';
 import { formatYen, isLegacyGroupAdjustmentName } from '../session/calculations';
 import {
@@ -420,10 +424,14 @@ export function HallGuideSheet({
   );
 }
 
+const CREATE_HALL_OPTION_VALUE = '__create_hall__';
+
 interface DayEventAddSheetProps {
   open: boolean;
   dateKey: string;
   halls: HallPreset[];
+  initialTitle?: string;
+  initialHallName?: string;
   onClose: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
@@ -435,6 +443,8 @@ export function DayEventAddSheet({
   open,
   dateKey,
   halls,
+  initialTitle,
+  initialHallName,
   onClose,
   onNotify,
 }: DayEventAddSheetProps) {
@@ -442,14 +452,39 @@ export function DayEventAddSheet({
   const [title, setTitle] = useState('');
   const [saving, setSaving] = useState(false);
 
-  const [syncedDate, setSyncedDate] = useState('');
-  if (open && `${dateKey}:${halls[0]?.id ?? ''}` !== syncedDate) {
-    setSyncedDate(`${dateKey}:${halls[0]?.id ?? ''}`);
-    if (!hallId || !halls.some((h) => h.id === hallId)) {
+  const trimmedInitialHallName = initialHallName?.trim() ?? '';
+  const matchedInitialHall = trimmedInitialHallName
+    ? halls.find((h) => normalizeCompareKey(h.name) === normalizeCompareKey(trimmedInitialHallName))
+    : undefined;
+  const offerCreateHall = Boolean(trimmedInitialHallName && !matchedInitialHall);
+
+  const [syncedKey, setSyncedKey] = useState('');
+  const currentKey = open
+    ? `${dateKey}|${initialTitle ?? ''}|${trimmedInitialHallName}|${halls[0]?.id ?? ''}`
+    : '';
+  if (open && currentKey !== syncedKey) {
+    setSyncedKey(currentKey);
+    if (matchedInitialHall) {
+      setHallId(matchedInitialHall.id);
+    } else if (offerCreateHall) {
+      setHallId(CREATE_HALL_OPTION_VALUE);
+    } else if (!hallId || !halls.some((h) => h.id === hallId)) {
       setHallId(halls[0]?.id ?? '');
     }
-    setTitle('');
+    setTitle(initialTitle ?? '');
   }
+
+  const selectOptions = [
+    ...(offerCreateHall
+      ? [
+          {
+            value: CREATE_HALL_OPTION_VALUE,
+            label: `＋「${trimmedInitialHallName}」を店舗登録して追加`,
+          },
+        ]
+      : []),
+    ...halls.map((h) => ({ value: h.id, label: h.name })),
+  ];
 
   const handleSave = async () => {
     if (!hallId) {
@@ -462,7 +497,16 @@ export function DayEventAddSheet({
     }
     setSaving(true);
     try {
-      const created = await addHallScheduledEvent(hallId, {
+      let targetHallId = hallId;
+      if (hallId === CREATE_HALL_OPTION_VALUE && trimmedInitialHallName) {
+        const createdHall = await createHallPreset({
+          name: trimmedInitialHallName,
+          exchangeRateType: 'none',
+          replayMemo: '',
+        });
+        targetHallId = createdHall.id;
+      }
+      const created = await addHallScheduledEvent(targetHallId, {
         dateKey,
         title,
       });
@@ -484,7 +528,7 @@ export function DayEventAddSheet({
       footer={
         <button
           type="button"
-          disabled={saving || halls.length === 0}
+          disabled={saving || (halls.length === 0 && !offerCreateHall)}
           onClick={() => void handleSave()}
           className="h-11 w-full rounded-[8px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
         >
@@ -493,7 +537,7 @@ export function DayEventAddSheet({
       }
     >
       <div className="space-y-4">
-        {halls.length === 0 ? (
+        {halls.length === 0 && !offerCreateHall ? (
           <p className="text-[13px] text-pewter">
             先に「マイリスト」から店舗を登録すると、取材・イベント予定を紐づけられます。
           </p>
@@ -505,7 +549,7 @@ export function DayEventAddSheet({
                 ariaLabel="店舗を選択"
                 value={hallId}
                 onChange={setHallId}
-                options={halls.map((h) => ({ value: h.id, label: h.name }))}
+                options={selectOptions}
                 className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
                 textClassName="text-[14px] font-medium"
               />
