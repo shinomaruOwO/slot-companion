@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  CalendarCheck2,
   CalendarDays,
   Check,
   ChevronRight,
@@ -28,7 +29,11 @@ import {
   type VisitScheduleItem,
   type VisitSchedulePayload,
 } from '../../db/visitSchedule';
-import { detectStrongMediaKind, type DayHallHighlight } from '../mylist/hallEvents';
+import {
+  detectStrongMediaKind,
+  findMatchingSpecialDayScheduledEvent,
+  type DayHallHighlight,
+} from '../mylist/hallEvents';
 import { formatMedals } from '../session/calculations';
 
 interface HomeEventsViewProps {
@@ -38,16 +43,24 @@ interface HomeEventsViewProps {
   isCurrentMonth: boolean;
   halls: HallPreset[];
   monthHighlights: Map<string, DayHallHighlight[]>;
+  scheduledMonthHighlights: Map<string, DayHallHighlight[]>;
   dailyTotals: Map<string, { profit: number; count: number }>;
   onSelectHall: (hallId: string) => void;
   onAddEventForDate: (dateKey?: string) => void;
   onToggleVisitInCalendar: (visit: VisitScheduleItem) => Promise<void> | void;
+  onToggleSpecialDayInCalendar: (
+    dateKey: string,
+    hallId: string,
+    hallName: string,
+    specialDayLabels: string[]
+  ) => Promise<void> | void;
   onDeleteScheduledEvent: (hallId: string, eventId: string, title: string) => Promise<void> | void;
   onJumpToDateCalendar: (dateKey: string) => void;
   onOpenMyList?: () => void;
 }
 
-type EventKindFilter = 'all' | 'scheduled' | 'special' | 'visits';
+type EventsMainTab = 'registered' | 'candidates';
+type CandidateSourceFilter = 'all' | 'special' | 'visits';
 
 const WEEKDAYS_SHORT = ['日', '月', '火', '水', '木', '金', '土'] as const;
 
@@ -86,17 +99,21 @@ export function HomeEventsView({
   isCurrentMonth,
   halls,
   monthHighlights,
+  scheduledMonthHighlights,
   dailyTotals,
   onSelectHall,
   onAddEventForDate,
   onToggleVisitInCalendar,
+  onToggleSpecialDayInCalendar,
   onDeleteScheduledEvent,
   onJumpToDateCalendar,
   onOpenMyList,
 }: HomeEventsViewProps) {
-  const [kindFilter, setKindFilter] = useState<EventKindFilter>('all');
+  const [mainTab, setMainTab] = useState<EventsMainTab>('registered');
+  const [candidateSource, setCandidateSource] = useState<CandidateSourceFilter>('all');
   const [upcomingOnly, setUpcomingOnly] = useState(true);
   const [selectedHallId, setSelectedHallId] = useState<string>('all');
+  const [selectedSpecialHallId, setSelectedSpecialHallId] = useState<string>('all');
   const [visitPayload, setVisitPayload] = useState<VisitSchedulePayload | null>(() =>
     getCachedVisitSchedule()
   );
@@ -105,7 +122,7 @@ export function HomeEventsView({
   const [visitError, setVisitError] = useState<string | null>(null);
   const [visitMediaFilter, setVisitMediaFilter] = useState<'all' | VisitMediaKind>('all');
   const [visitPrefecture, setVisitPrefecture] = useState<string>(() => getVisitPrefectureFilter());
-  const [busyVisitId, setBusyVisitId] = useState<string | null>(null);
+  const [busyCandidateKey, setBusyCandidateKey] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -147,20 +164,43 @@ export function HomeEventsView({
       .finally(() => setVisitRefreshing(false));
   };
 
-  const handleToggleVisit = async (visit: VisitScheduleItem) => {
-    if (busyVisitId === visit.id) return;
-    setBusyVisitId(visit.id);
-    try {
-      await onToggleVisitInCalendar(visit);
-    } finally {
-      setBusyVisitId(null);
-    }
-  };
-
   const handleChangeVisitPrefecture = (nextPref: string) => {
     setVisitPrefecture(nextPref);
     setVisitPrefectureFilter(nextPref);
   };
+
+  const handleToggleVisit = async (visit: VisitScheduleItem) => {
+    const busyKey = `visit:${visit.id}`;
+    if (busyCandidateKey === busyKey) return;
+    setBusyCandidateKey(busyKey);
+    try {
+      await onToggleVisitInCalendar(visit);
+    } finally {
+      setBusyCandidateKey(null);
+    }
+  };
+
+  const handleToggleSpecialDay = async (
+    dateKey: string,
+    hallId: string,
+    hallName: string,
+    specialDayLabels: string[]
+  ) => {
+    const busyKey = `special:${dateKey}:${hallId}`;
+    if (busyCandidateKey === busyKey) return;
+    setBusyCandidateKey(busyKey);
+    try {
+      await onToggleSpecialDayInCalendar(dateKey, hallId, hallName, specialDayLabels);
+    } finally {
+      setBusyCandidateKey(null);
+    }
+  };
+
+  const hallById = useMemo(() => {
+    const map = new Map<string, HallPreset>();
+    for (const h of halls) map.set(h.id, h);
+    return map;
+  }, [halls]);
 
   const hallNameKeys = useMemo(() => {
     const set = new Set<string>();
@@ -170,6 +210,98 @@ export function HomeEventsView({
     }
     return set;
   }, [halls]);
+
+  // --- 登録済み（カレンダー表示） ---
+  const scheduledMonthEntries = useMemo(
+    () => Array.from(scheduledMonthHighlights.entries()).sort((a, b) => a[0].localeCompare(b[0])),
+    [scheduledMonthHighlights]
+  );
+
+  const registeredHallOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const [, list] of scheduledMonthEntries) {
+      for (const h of list) {
+        if (!seen.has(h.hallId)) seen.set(h.hallId, h.hallName);
+      }
+    }
+    return Array.from(seen.entries());
+  }, [scheduledMonthEntries]);
+
+  const effectiveSelectedHallId =
+    selectedHallId !== 'all' && registeredHallOptions.some(([id]) => id === selectedHallId)
+      ? selectedHallId
+      : 'all';
+
+  const scheduledTotalCount = useMemo(() => {
+    let total = 0;
+    for (const [, list] of scheduledMonthEntries) {
+      for (const h of list) total += h.scheduledEvents.length;
+    }
+    return total;
+  }, [scheduledMonthEntries]);
+
+  const filteredRegisteredEntries = useMemo(() => {
+    const applyUpcoming = isCurrentMonth && upcomingOnly;
+    const rows: Array<{ dateKey: string; items: DayHallHighlight[] }> = [];
+    for (const [dateKey, list] of scheduledMonthEntries) {
+      if (applyUpcoming && dateKey < todayDateKey) continue;
+      const items =
+        effectiveSelectedHallId === 'all'
+          ? list
+          : list.filter((h) => h.hallId === effectiveSelectedHallId);
+      if (items.length > 0) rows.push({ dateKey, items });
+    }
+    return rows;
+  }, [scheduledMonthEntries, isCurrentMonth, upcomingOnly, todayDateKey, effectiveSelectedHallId]);
+
+  const registeredHallSelectOptions = useMemo(
+    () => [
+      { value: 'all', label: `全店舗（${registeredHallOptions.length}店）` },
+      ...registeredHallOptions.map(([hallId, hallName]) => ({ value: hallId, label: hallName })),
+    ],
+    [registeredHallOptions]
+  );
+
+  const hasPastRegisteredHidden =
+    isCurrentMonth &&
+    upcomingOnly &&
+    scheduledMonthEntries.length > 0 &&
+    filteredRegisteredEntries.length === 0;
+
+  // --- 特定日・来店（候補） ---
+  const specialMonthEntries = useMemo(() => {
+    const rows: Array<{ dateKey: string; items: DayHallHighlight[] }> = [];
+    const sorted = Array.from(monthHighlights.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+    for (const [dateKey, list] of sorted) {
+      const specials = list.filter((h) => h.specialDayLabels.length > 0);
+      if (specials.length > 0) rows.push({ dateKey, items: specials });
+    }
+    return rows;
+  }, [monthHighlights]);
+
+  const specialHallOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const entry of specialMonthEntries) {
+      for (const h of entry.items) {
+        if (!seen.has(h.hallId)) seen.set(h.hallId, h.hallName);
+      }
+    }
+    return Array.from(seen.entries());
+  }, [specialMonthEntries]);
+
+  const effectiveSelectedSpecialHallId =
+    selectedSpecialHallId !== 'all' &&
+    specialHallOptions.some(([id]) => id === selectedSpecialHallId)
+      ? selectedSpecialHallId
+      : 'all';
+
+  const specialHallSelectOptions = useMemo(
+    () => [
+      { value: 'all', label: `全店舗（${specialHallOptions.length}店）` },
+      ...specialHallOptions.map(([hallId, hallName]) => ({ value: hallId, label: hallName })),
+    ],
+    [specialHallOptions]
+  );
 
   const monthVisitItems = useMemo(() => {
     const prefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}-`;
@@ -190,87 +322,76 @@ export function HomeEventsView({
     ];
   }, [monthVisitItems, visitPrefecture]);
 
-  const groupedVisits = useMemo(
-    () =>
-      groupVisitsByDateForMonth(visitPayload?.items ?? [], year, monthIndex, {
-        media: visitMediaFilter,
-        prefecture: visitPrefecture,
-        minDateKey: isCurrentMonth && upcomingOnly ? todayDateKey : undefined,
-      }),
-    [visitPayload, year, monthIndex, visitMediaFilter, visitPrefecture, isCurrentMonth, upcomingOnly, todayDateKey]
-  );
-
-  const hasPastVisitsHidden =
-    isCurrentMonth && upcomingOnly && monthVisitItems.length > 0 && groupedVisits.length === 0;
-
-  const hallById = useMemo(() => {
-    const map = new Map<string, HallPreset>();
-    for (const h of halls) map.set(h.id, h);
-    return map;
-  }, [halls]);
-
-  const monthEntries = useMemo(() => {
-    return Array.from(monthHighlights.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [monthHighlights]);
-
-  const activeHallOptions = useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const [, list] of monthEntries) {
-      for (const h of list) {
-        if (!seen.has(h.hallId)) seen.set(h.hallId, h.hallName);
-      }
-    }
-    return Array.from(seen.entries());
-  }, [monthEntries]);
-
-  const effectiveSelectedHallId =
-    selectedHallId !== 'all' && activeHallOptions.some(([id]) => id === selectedHallId)
-      ? selectedHallId
-      : 'all';
-
-  const summaryCounts = useMemo(() => {
-    let scheduledTotal = 0;
-    for (const [, list] of monthEntries) {
-      for (const h of list) {
-        scheduledTotal += h.scheduledEvents.length;
-      }
-    }
-    return {
-      dayCount: monthEntries.length,
-      scheduledTotal,
-    };
-  }, [monthEntries]);
-
-  const filteredEntries = useMemo(() => {
+  const candidateDateGroups = useMemo(() => {
     const applyUpcoming = isCurrentMonth && upcomingOnly;
-    const rows: Array<{ dateKey: string; items: DayHallHighlight[] }> = [];
+    const map = new Map<
+      string,
+      { specials: DayHallHighlight[]; visits: VisitScheduleItem[] }
+    >();
 
-    for (const [dateKey, list] of monthEntries) {
-      if (applyUpcoming && dateKey < todayDateKey) continue;
-      const items = list.filter((h) => {
-        if (effectiveSelectedHallId !== 'all' && h.hallId !== effectiveSelectedHallId) return false;
-        if (kindFilter === 'scheduled') return h.scheduledEvents.length > 0;
-        if (kindFilter === 'special') return h.specialDayLabels.length > 0;
-        return true;
-      });
-      if (items.length > 0) {
-        rows.push({ dateKey, items });
+    const ensureBucket = (dateKey: string) => {
+      const existing = map.get(dateKey);
+      if (existing) return existing;
+      const created = { specials: [] as DayHallHighlight[], visits: [] as VisitScheduleItem[] };
+      map.set(dateKey, created);
+      return created;
+    };
+
+    if (candidateSource === 'all' || candidateSource === 'special') {
+      for (const entry of specialMonthEntries) {
+        if (applyUpcoming && entry.dateKey < todayDateKey) continue;
+        const filtered =
+          candidateSource === 'special' && effectiveSelectedSpecialHallId !== 'all'
+            ? entry.items.filter((h) => h.hallId === effectiveSelectedSpecialHallId)
+            : entry.items;
+        if (filtered.length > 0) {
+          ensureBucket(entry.dateKey).specials.push(...filtered);
+        }
       }
     }
-    return rows;
-  }, [monthEntries, isCurrentMonth, upcomingOnly, todayDateKey, effectiveSelectedHallId, kindFilter]);
 
-  const hallSelectOptions = useMemo(
-    () => [
-      { value: 'all', label: `全店舗（${activeHallOptions.length}店）` },
-      ...activeHallOptions.map(([hallId, hallName]) => ({ value: hallId, label: hallName })),
-    ],
-    [activeHallOptions]
-  );
+    if (candidateSource === 'all' || candidateSource === 'visits') {
+      const groupedVisits = groupVisitsByDateForMonth(
+        visitPayload?.items ?? [],
+        year,
+        monthIndex,
+        {
+          media: candidateSource === 'visits' ? visitMediaFilter : 'all',
+          prefecture: visitPrefecture,
+          minDateKey: applyUpcoming ? todayDateKey : undefined,
+        }
+      );
+      for (const group of groupedVisits) {
+        ensureBucket(group.dateKey).visits.push(...group.items);
+      }
+    }
+
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([dateKey, bucket]) => ({ dateKey, ...bucket }));
+  }, [
+    candidateSource,
+    isCurrentMonth,
+    upcomingOnly,
+    todayDateKey,
+    specialMonthEntries,
+    effectiveSelectedSpecialHallId,
+    visitPayload,
+    year,
+    monthIndex,
+    visitMediaFilter,
+    visitPrefecture,
+  ]);
+
+  const hasAnySpecialRule = specialMonthEntries.length > 0;
+  const hasPastCandidatesHidden =
+    isCurrentMonth &&
+    upcomingOnly &&
+    candidateDateGroups.length === 0 &&
+    ((candidateSource !== 'visits' && hasAnySpecialRule) ||
+      (candidateSource !== 'special' && monthVisitItems.length > 0));
 
   const listHeading = isCurrentMonth ? '今月のイベント日' : `${monthIndex + 1}月のイベント日`;
-  const hasPastEntriesHidden =
-    isCurrentMonth && upcomingOnly && monthEntries.length > 0 && filteredEntries.length === 0;
   const fallbackAddDateKey = isCurrentMonth
     ? todayDateKey
     : `${year}-${String(monthIndex + 1).padStart(2, '0')}-01`;
@@ -282,12 +403,11 @@ export function HomeEventsView({
         <div className="min-w-0">
           <div className="flex items-baseline gap-2">
             <h2 className="text-[15px] font-bold text-chalk">{listHeading}</h2>
-            {summaryCounts.dayCount > 0 && (
-              <span className="truncate font-num text-[12px] text-pewter">
-                {summaryCounts.dayCount}日
-                {summaryCounts.scheduledTotal > 0 ? ` · 取材${summaryCounts.scheduledTotal}件` : ''}
-              </span>
-            )}
+            <span className="truncate font-num text-[12px] text-pewter">
+              {scheduledTotalCount > 0
+                ? `カレンダー登録 ${scheduledTotalCount}件`
+                : 'カレンダー未登録'}
+            </span>
           </div>
         </div>
         <button
@@ -300,120 +420,62 @@ export function HomeEventsView({
         </button>
       </div>
 
-      {/* 4タブ切替（マイホール未登録でも「来店」タブを閲覧可能） */}
+      {/* メイン2タブ：「登録済み（カレンダー表示）」／「特定日・来店」 */}
       <div className="space-y-2">
-        <div className="ui-segment-track grid grid-cols-4">
-          {(
-            [
-              ['all', 'すべて'],
-              ['scheduled', '取材・予定'],
-              ['special', '特定日'],
-              ['visits', '来店'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setKindFilter(key)}
-              className={`h-10 whitespace-nowrap px-1.5 text-[12.5px] font-semibold transition-colors ${
-                kindFilter === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+        <div
+          role="tablist"
+          aria-label="イベント表示切替"
+          className="ui-segment-track grid grid-cols-2"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mainTab === 'registered'}
+            onClick={() => setMainTab('registered')}
+            className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap px-2 text-[13px] font-semibold transition-colors ${
+              mainTab === 'registered' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
+            <span>登録済み</span>
+            {scheduledTotalCount > 0 && (
+              <span
+                className={`rounded-full px-1.5 py-0.5 font-num text-[10.5px] font-bold leading-none ${
+                  mainTab === 'registered'
+                    ? 'bg-brass/20 text-brass'
+                    : 'bg-panel-raised text-pewter'
+                }`}
+              >
+                {scheduledTotalCount}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mainTab === 'candidates'}
+            onClick={() => setMainTab('candidates')}
+            className={`inline-flex h-10 items-center justify-center gap-1.5 whitespace-nowrap px-2 text-[13px] font-semibold transition-colors ${
+              mainTab === 'candidates' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+            <span>特定日・来店</span>
+          </button>
         </div>
 
-        {kindFilter === 'visits' ? (
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  ['all', 'すべて'],
-                  ['slopachi', 'スロパチ'],
-                  ['sevens', 'セブンズTV'],
-                ] as const
-              ).map(([key, label]) => {
-                const active = visitMediaFilter === key;
-                const activeClass =
-                  key === 'slopachi'
-                    ? 'border-crimson/55 bg-crimson/15 text-crimson'
-                    : key === 'sevens'
-                      ? 'border-brass/60 bg-brass/20 text-brass'
-                      : 'border-chalk/40 bg-panel-raised text-chalk';
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setVisitMediaFilter(key)}
-                    className={`inline-flex h-8 items-center gap-1 rounded-full border px-3 text-[12px] font-semibold transition-colors ${
-                      active ? activeClass : 'border-hairline bg-panel text-pewter active:text-chalk'
-                    }`}
-                  >
-                    {key === 'slopachi' && <Flame className="h-3 w-3 shrink-0" />}
-                    {key === 'sevens' && <Sparkles className="h-3 w-3 shrink-0" />}
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-
-              <div className="ml-auto flex items-center gap-1.5">
-                {visitPayload?.updatedAt && (
-                  <span className="font-num text-[10.5px] text-pewter/80">
-                    更新 {visitPayload.updatedAt}
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={handleReloadVisits}
-                  disabled={visitLoading || visitRefreshing}
-                  aria-label="来店スケジュールを再読み込み"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-panel text-pewter active:border-brass active:text-chalk disabled:opacity-50"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
-                  />
-                </button>
-              </div>
-            </div>
-
+        {/* タブ別フィルタコントロール */}
+        {mainTab === 'registered' ? (
+          scheduledMonthEntries.length > 0 &&
+          (registeredHallOptions.length >= 2 || isCurrentMonth) && (
             <div className="flex items-center gap-2">
-              <CompactSelect
-                ariaLabel="都道府県で絞り込み"
-                value={visitPrefecture}
-                onChange={handleChangeVisitPrefecture}
-                options={visitPrefectureOptions}
-                className="h-10 min-w-0 flex-1 rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
-                textClassName="text-[13px] font-semibold"
-              />
-
-              {isCurrentMonth && (
-                <button
-                  type="button"
-                  aria-pressed={upcomingOnly}
-                  onClick={() => setUpcomingOnly((v) => !v)}
-                  className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-3.5 text-[12.5px] font-semibold transition-colors ${
-                    upcomingOnly
-                      ? 'border-jade/50 bg-jade/14 text-jade'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
-                  }`}
-                >
-                  {upcomingOnly && <Check className="h-3.5 w-3.5 shrink-0" />}
-                  <span>今日以降のみ</span>
-                </button>
-              )}
-            </div>
-          </div>
-        ) : (
-          monthEntries.length > 0 &&
-          (activeHallOptions.length >= 2 || isCurrentMonth) && (
-            <div className="flex items-center gap-2">
-              {activeHallOptions.length >= 2 && (
+              {registeredHallOptions.length >= 2 && (
                 <CompactSelect
                   ariaLabel="店舗で絞り込み"
                   value={effectiveSelectedHallId}
                   onChange={setSelectedHallId}
-                  options={hallSelectOptions}
+                  options={registeredHallSelectOptions}
                   className="h-10 min-w-0 flex-1 rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
                   textClassName="text-[13px] font-semibold"
                 />
@@ -425,7 +487,7 @@ export function HomeEventsView({
                   aria-pressed={upcomingOnly}
                   onClick={() => setUpcomingOnly((v) => !v)}
                   className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-3.5 text-[12.5px] font-semibold transition-colors ${
-                    activeHallOptions.length < 2 ? 'w-full' : ''
+                    registeredHallOptions.length < 2 ? 'w-full' : ''
                   } ${
                     upcomingOnly
                       ? 'border-jade/50 bg-jade/14 text-jade'
@@ -438,72 +500,234 @@ export function HomeEventsView({
               )}
             </div>
           )
+        ) : (
+          <div className="space-y-2">
+            {/* 1段目：すべて / 特定日 / 来店 ＋ 今日以降のみ */}
+            <div className="flex items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                {(
+                  [
+                    ['all', 'すべて'],
+                    ['special', '特定日'],
+                    ['visits', '来店'],
+                  ] as const
+                ).map(([key, label]) => {
+                  const active = candidateSource === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setCandidateSource(key)}
+                      className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                        active
+                          ? 'border-chalk/40 bg-panel-raised text-chalk'
+                          : 'border-hairline bg-panel text-pewter active:text-chalk'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {isCurrentMonth && (
+                <button
+                  type="button"
+                  aria-pressed={upcomingOnly}
+                  onClick={() => setUpcomingOnly((v) => !v)}
+                  className={`inline-flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 text-[11.5px] font-semibold transition-colors ${
+                    upcomingOnly
+                      ? 'border-jade/50 bg-jade/14 text-jade'
+                      : 'border-hairline bg-panel text-pewter active:text-chalk'
+                  }`}
+                >
+                  {upcomingOnly && <Check className="h-3 w-3 shrink-0" />}
+                  <span>今日以降</span>
+                </button>
+              )}
+            </div>
+
+            {/* 2段目：サブ切替に応じた絞り込み */}
+            {candidateSource === 'special' ? (
+              specialHallOptions.length >= 2 && (
+                <CompactSelect
+                  ariaLabel="店舗で絞り込み"
+                  value={effectiveSelectedSpecialHallId}
+                  onChange={setSelectedSpecialHallId}
+                  options={specialHallSelectOptions}
+                  className="h-10 w-full rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  textClassName="text-[13px] font-semibold"
+                />
+              )
+            ) : candidateSource === 'visits' ? (
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      ['all', '全媒体'],
+                      ['slopachi', 'スロパチ'],
+                      ['sevens', 'セブンズTV'],
+                    ] as const
+                  ).map(([key, label]) => {
+                    const active = visitMediaFilter === key;
+                    const activeClass =
+                      key === 'slopachi'
+                        ? 'border-crimson/55 bg-crimson/15 text-crimson'
+                        : key === 'sevens'
+                          ? 'border-brass/60 bg-brass/20 text-brass'
+                          : 'border-chalk/40 bg-panel-raised text-chalk';
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setVisitMediaFilter(key)}
+                        className={`inline-flex h-8 items-center gap-1 rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                          active
+                            ? activeClass
+                            : 'border-hairline bg-panel text-pewter active:text-chalk'
+                        }`}
+                      >
+                        {key === 'slopachi' && <Flame className="h-3 w-3 shrink-0" />}
+                        {key === 'sevens' && <Sparkles className="h-3 w-3 shrink-0" />}
+                        <span>{label}</span>
+                      </button>
+                    );
+                  })}
+
+                  <div className="ml-auto flex items-center gap-1.5">
+                    {visitPayload?.updatedAt && (
+                      <span className="font-num text-[10.5px] text-pewter/80">
+                        更新 {visitPayload.updatedAt}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleReloadVisits}
+                      disabled={visitLoading || visitRefreshing}
+                      aria-label="来店スケジュールを再読み込み"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-panel text-pewter active:border-brass active:text-chalk disabled:opacity-50"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                <CompactSelect
+                  ariaLabel="都道府県で絞り込み"
+                  value={visitPrefecture}
+                  onChange={handleChangeVisitPrefecture}
+                  options={visitPrefectureOptions}
+                  className="h-10 w-full rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  textClassName="text-[13px] font-semibold"
+                />
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <CompactSelect
+                  ariaLabel="都道府県で絞り込み（来店）"
+                  value={visitPrefecture}
+                  onChange={handleChangeVisitPrefecture}
+                  options={visitPrefectureOptions}
+                  className="h-10 min-w-0 flex-1 rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  textClassName="text-[13px] font-semibold"
+                />
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {visitPayload?.updatedAt && (
+                    <span className="hidden font-num text-[10.5px] text-pewter/80 sm:inline">
+                      更新 {visitPayload.updatedAt}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleReloadVisits}
+                    disabled={visitLoading || visitRefreshing}
+                    aria-label="来店スケジュールを再読み込み"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-hairline bg-panel text-pewter active:border-brass active:text-chalk disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-4 w-4 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
+                    />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* タイムライン本体 / 空状態 */}
-      {kindFilter === 'visits' ? (
-        visitLoading && !visitPayload ? (
-          <div className="flex items-center justify-center gap-2 rounded-[18px] bg-panel px-4 py-10 text-[13px] text-pewter shadow-[var(--ios-card-shadow)]">
-            <Loader2 className="h-4 w-4 animate-spin text-brass" />
-            <span>来店スケジュールを読み込み中…</span>
-          </div>
-        ) : visitError && !visitPayload ? (
-          <div className="space-y-2.5 rounded-[18px] border border-crimson/35 bg-crimson/10 px-4 py-8 text-center">
-            <p className="text-[12.5px] text-crimson">{visitError}</p>
-            <button
-              type="button"
-              onClick={handleReloadVisits}
-              className="h-9 rounded-full border border-hairline bg-panel px-4 text-[12px] font-semibold text-chalk"
-            >
-              再読み込み
-            </button>
-          </div>
-        ) : groupedVisits.length === 0 ? (
-          <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-panel px-4 py-8 text-center shadow-[var(--ios-card-shadow)]">
-            <Sparkles className="h-7 w-7 text-brass/75" />
-            <div className="text-[13px] font-semibold text-chalk">
-              {hasPastVisitsHidden
-                ? '今日以降の来店予定はありません'
-                : monthVisitItems.length === 0
-                  ? `${monthIndex + 1}月の来店データはまだありません`
-                  : '条件に一致する来店予定がありません'}
+      {/* タブ本体 */}
+      {mainTab === 'registered' ? (
+        filteredRegisteredEntries.length === 0 ? (
+          <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-panel px-4 py-9 text-center shadow-[var(--ios-card-shadow)]">
+            <CalendarCheck2 className="h-7 w-7 text-brass/75" />
+            <div className="text-[13.5px] font-semibold text-chalk">
+              {hasPastRegisteredHidden
+                ? '今日以降の登録予定はありません'
+                : scheduledMonthEntries.length === 0
+                  ? 'カレンダーに登録済みの予定はありません'
+                  : '条件に一致する予定がありません'}
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {hasPastVisitsHidden && (
-                <button
-                  type="button"
-                  onClick={() => setUpcomingOnly(false)}
-                  className="inline-flex h-9 items-center rounded-full border border-jade/45 bg-jade/12 px-4 text-[12px] font-semibold text-jade active:opacity-80"
-                >
-                  今月の過去日も表示する
-                </button>
-              )}
-              {(visitMediaFilter !== 'all' || visitPrefecture !== 'all') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setVisitMediaFilter('all');
-                    handleChangeVisitPrefecture('all');
-                  }}
-                  className="inline-flex h-9 items-center rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
-                >
-                  全国・全媒体に戻す
-                </button>
-              )}
-            </div>
+
+            {hasPastRegisteredHidden ? (
+              <button
+                type="button"
+                onClick={() => setUpcomingOnly(false)}
+                className="mt-1 inline-flex h-9 items-center gap-1 rounded-full border border-jade/45 bg-jade/12 px-4 text-[12px] font-semibold text-jade active:opacity-80"
+              >
+                今月の過去日も表示する
+              </button>
+            ) : scheduledMonthEntries.length === 0 ? (
+              <>
+                <p className="max-w-[300px] text-[12px] leading-relaxed text-pewter">
+                  特定日や来店スケジュールから1タップで追加するか、手動で予定を登録できます。
+                </p>
+                <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setMainTab('candidates')}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass px-4 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>特定日・来店から探す</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onAddEventForDate(fallbackAddDateKey)}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-chalk active:border-brass"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>手動で予定を追加</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedHallId('all');
+                  setUpcomingOnly(false);
+                }}
+                className="mt-1 inline-flex h-9 items-center rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
+              >
+                絞り込みをリセット
+              </button>
+            )}
           </div>
         ) : (
           <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
-            {groupedVisits.map(({ dateKey, items }) => {
+            {filteredRegisteredEntries.map(({ dateKey, items }) => {
               const { label, weekdayIndex } = formatDateHeading(dateKey);
               const diffDays = diffDaysFromToday(dateKey, todayDateKey);
               const isToday = diffDays === 0;
               const isTomorrow = diffDays === 1;
+              const isPast = diffDays < 0;
+              const dayStat = dailyTotals.get(dateKey);
 
               return (
                 <section
-                  key={`visit-${dateKey}`}
+                  key={`reg-${dateKey}`}
                   className={`overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] ${
                     isToday ? 'ring-1 ring-brass/45' : ''
                   }`}
@@ -517,6 +741,7 @@ export function HomeEventsView({
                       >
                         {label}
                       </span>
+
                       {isToday ? (
                         <span className="shrink-0 rounded-full bg-brass px-2 py-0.5 text-[10px] font-bold text-on-brass">
                           今日
@@ -529,101 +754,144 @@ export function HomeEventsView({
                         <span className="shrink-0 font-num text-[11px] font-medium text-pewter">
                           あと{diffDays}日
                         </span>
+                      ) : dayStat ? (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToDateCalendar(dateKey)}
+                          className="inline-flex min-w-0 items-center gap-1 rounded-full bg-obsidian/70 px-2 py-0.5 text-[10.5px] font-semibold active:opacity-80"
+                        >
+                          <AmountText amount={dayStat.profit} className="font-num font-bold" />
+                          <span className="shrink-0 text-pewter">実戦</span>
+                        </button>
                       ) : (
                         <span className="shrink-0 text-[10.5px] text-pewter/75">終了</span>
                       )}
                     </div>
-                    <span className="shrink-0 font-num text-[11.5px] font-semibold text-pewter">
-                      {items.length}件
-                    </span>
+
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {!isPast && dayStat && (
+                        <button
+                          type="button"
+                          onClick={() => onJumpToDateCalendar(dateKey)}
+                          className="inline-flex h-9 items-center gap-1 rounded-[8px] bg-obsidian/80 px-2.5 text-[12px] font-semibold text-chalk active:opacity-80"
+                        >
+                          <CalendarDays className="h-3.5 w-3.5 text-brass" />
+                          <AmountText amount={dayStat.profit} className="font-num" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onAddEventForDate(dateKey)}
+                        aria-label={`${label}に取材・予定を追加`}
+                        className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/20"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                        <span>予定</span>
+                      </button>
+                    </div>
                   </div>
 
                   <ul className="divide-y divide-hairline">
                     {items.map((item) => {
-                      const isSlopachi = item.media === 'slopachi';
-                      const isMyHall = Boolean(
-                        item.hallName && hallNameKeys.has(normalizeCompareKey(item.hallName))
-                      );
-                      const locationLabel = `${item.prefecture}${item.area ? ` ${item.area}` : ''}`;
-                      const matchedEvent = findMatchingScheduledEvent(halls, item);
-                      const isAdded = matchedEvent !== null;
-                      const isBusy = busyVisitId === item.id;
+                      const hall = hallById.get(item.hallId);
+                      const storedMedals = hall?.storedMedals ?? 0;
+                      const tendencyMemo = hall?.tendencyMemo?.trim();
 
                       return (
                         <li
-                          key={item.id}
-                          className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors ${
-                            isAdded ? 'bg-jade/[0.04]' : ''
-                          }`}
+                          key={`reg-${dateKey}-${item.hallId}`}
+                          className="space-y-2 px-3.5 py-2.5"
                         >
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span
-                                className={`inline-flex shrink-0 items-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[10.5px] font-bold ${
-                                  isSlopachi
-                                    ? 'border-crimson/45 bg-crimson/15 text-crimson'
-                                    : 'border-brass/60 bg-brass/22 text-brass'
-                                }`}
-                              >
-                                {isSlopachi ? (
-                                  <Flame className="h-3 w-3 shrink-0" />
-                                ) : (
-                                  <Sparkles className="h-3 w-3 shrink-0" />
-                                )}
-                                <span>{isSlopachi ? 'スロパチ' : 'セブンズTV'}</span>
-                              </span>
-                              <span className="text-[13.5px] font-bold text-chalk">
-                                {item.performers.join('・')}
-                              </span>
-                              {isMyHall && (
-                                <span className="shrink-0 rounded-[4px] bg-jade/14 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
-                                  マイホール
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
-                              <span
-                                className={
-                                  item.hallName ? 'font-medium text-chalk/90' : 'text-pewter'
-                                }
-                              >
-                                {item.hallName || `${locationLabel}（店舗名未公開）`}
-                              </span>
-                              {item.hallName && (
-                                <span className="inline-flex items-center gap-0.5 text-[11px] text-pewter">
-                                  <MapPin className="h-3 w-3 shrink-0" />
-                                  <span>{locationLabel}</span>
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
                           <button
                             type="button"
-                            disabled={isBusy}
-                            onClick={() => void handleToggleVisit(item)}
-                            aria-pressed={isAdded}
-                            aria-label={
-                              isAdded
-                                ? `${item.performers.join('・')}の来店予定を解除`
-                                : `${item.performers.join('・')}の来店をカレンダー予定に追加`
-                            }
-                            className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
-                              isAdded
-                                ? 'border-jade/55 bg-jade/15 text-jade active:bg-jade/25'
-                                : 'border-brass/40 bg-brass/12 text-brass active:bg-brass/22'
-                            }`}
+                            onClick={() => onSelectHall(item.hallId)}
+                            className="flex w-full items-center justify-between gap-2 text-left transition-opacity active:opacity-75"
                           >
-                            {isBusy ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : isAdded ? (
-                              <Check className="h-3.5 w-3.5" />
-                            ) : (
-                              <Plus className="h-3.5 w-3.5" />
-                            )}
-                            <span>{isAdded ? '追加済' : '追加'}</span>
+                            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+                              <span className="truncate text-[14px] font-semibold text-chalk">
+                                {item.hallName}
+                              </span>
+                              {hall?.exchangeRateLabel && (
+                                <span className="shrink-0 text-[10.5px] text-pewter">
+                                  {hall.exchangeRateLabel}
+                                </span>
+                              )}
+                              {storedMedals > 0 && (
+                                <span className="inline-flex shrink-0 items-center gap-0.5 font-num text-[10.5px] font-medium text-jade">
+                                  <Coins className="h-3 w-3" />
+                                  <span>貯{formatMedals(storedMedals)}</span>
+                                </span>
+                              )}
+                            </div>
+                            <ChevronRight
+                              className="h-4 w-4 shrink-0 text-pewter/50"
+                              aria-hidden="true"
+                            />
                           </button>
+
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {item.scheduledEvents.map((ev) => {
+                              const mediaKind = detectStrongMediaKind(ev.title);
+                              const badgeClass =
+                                mediaKind === 'slopachi'
+                                  ? 'border border-crimson/45 bg-crimson/15 text-crimson'
+                                  : mediaKind === 'sevens'
+                                    ? 'border border-brass/60 bg-brass/22 text-brass'
+                                    : 'border border-brass/30 bg-brass/16 text-brass';
+                              const dividerClass =
+                                mediaKind === 'slopachi'
+                                  ? 'border-crimson/30'
+                                  : mediaKind === 'sevens'
+                                    ? 'border-brass/40'
+                                    : 'border-brass/25';
+                              return (
+                                <span
+                                  key={ev.id}
+                                  className={`inline-flex max-w-full items-center rounded-[6px] text-[11px] font-bold ${badgeClass}`}
+                                >
+                                  <span className="inline-flex min-w-0 items-center gap-1 py-1 pl-2 pr-1.5">
+                                    {mediaKind === 'slopachi' ? (
+                                      <Flame className="h-3 w-3 shrink-0" />
+                                    ) : (
+                                      <Sparkles className="h-3 w-3 shrink-0" />
+                                    )}
+                                    <span className="truncate">{ev.title}</span>
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void onDeleteScheduledEvent(item.hallId, ev.id, ev.title)
+                                    }
+                                    aria-label={`「${ev.title}」を削除`}
+                                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-r-[6px] border-l ${dividerClass} opacity-75 active:bg-crimson/20 active:text-crimson`}
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </button>
+                                </span>
+                              );
+                            })}
+                          </div>
+
+                          {item.scheduledEvents.some((ev) => ev.memo) && (
+                            <div className="space-y-0.5">
+                              {item.scheduledEvents
+                                .filter((ev) => ev.memo)
+                                .map((ev) => (
+                                  <p
+                                    key={`${ev.id}-memo`}
+                                    className="truncate text-[11px] text-chalk/80"
+                                  >
+                                    {ev.title}: {ev.memo}
+                                  </p>
+                                ))}
+                            </div>
+                          )}
+
+                          {tendencyMemo && (
+                            <p className="truncate text-[11px] text-pewter">
+                              傾向：{tendencyMemo}
+                            </p>
+                          )}
                         </li>
                       );
                     })}
@@ -633,81 +901,83 @@ export function HomeEventsView({
             })}
           </div>
         )
-      ) : halls.length === 0 ? (
-        <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-panel px-4 py-10 text-center shadow-[var(--ios-card-shadow)]">
-          <Store className="h-8 w-8 text-brass/80" />
-          <div className="text-[13.5px] font-semibold text-chalk">
-            まだ店舗が登録されていません
-          </div>
-          <p className="max-w-[280px] text-[12px] leading-relaxed text-pewter">
-            マイリストにマイホールを登録し、特定日（5の付く日・ゾロ目など）や取材予定を入れると、この画面に一覧表示されます。
-          </p>
-          {onOpenMyList && (
-            <button
-              type="button"
-              onClick={onOpenMyList}
-              className="mt-1 inline-flex h-9 items-center gap-1.5 rounded-full bg-brass px-4 text-[12px] font-semibold text-on-brass active:bg-brass-pressed"
-            >
-              <Store className="h-3.5 w-3.5" />
-              <span>マイリストで店舗を登録</span>
-            </button>
-          )}
+      ) : candidateSource === 'visits' && visitLoading && !visitPayload ? (
+        <div className="flex items-center justify-center gap-2 rounded-[18px] bg-panel px-4 py-10 text-[13px] text-pewter shadow-[var(--ios-card-shadow)]">
+          <Loader2 className="h-4 w-4 animate-spin text-brass" />
+          <span>来店スケジュールを読み込み中…</span>
         </div>
-      ) : filteredEntries.length === 0 ? (
+      ) : candidateSource === 'visits' && visitError && !visitPayload ? (
+        <div className="space-y-2.5 rounded-[18px] border border-crimson/35 bg-crimson/10 px-4 py-8 text-center">
+          <p className="text-[12.5px] text-crimson">{visitError}</p>
+          <button
+            type="button"
+            onClick={handleReloadVisits}
+            className="h-9 rounded-full border border-hairline bg-panel px-4 text-[12px] font-semibold text-chalk"
+          >
+            再読み込み
+          </button>
+        </div>
+      ) : candidateDateGroups.length === 0 ? (
         <div className="flex flex-col items-center gap-2.5 rounded-[18px] bg-panel px-4 py-8 text-center shadow-[var(--ios-card-shadow)]">
           <Sparkles className="h-7 w-7 text-brass/75" />
           <div className="text-[13px] font-semibold text-chalk">
-            {hasPastEntriesHidden
-              ? '今日以降のイベント日はまだありません'
-              : monthEntries.length === 0
-                ? 'この月の特定日・取材予定はありません'
-                : '条件に一致する予定がありません'}
+            {hasPastCandidatesHidden
+              ? '今日以降の候補はありません'
+              : candidateSource === 'special' && !hasAnySpecialRule
+                ? '特定日が登録された店舗がまだありません'
+                : '条件に一致する候補がありません'}
           </div>
 
-          {hasPastEntriesHidden ? (
+          {hasPastCandidatesHidden ? (
             <button
               type="button"
               onClick={() => setUpcomingOnly(false)}
-              className="mt-1 inline-flex h-9 items-center gap-1 rounded-full border border-jade/45 bg-jade/12 px-4 text-[12px] font-semibold text-jade active:opacity-80"
+              className="inline-flex h-9 items-center rounded-full border border-jade/45 bg-jade/12 px-4 text-[12px] font-semibold text-jade active:opacity-80"
             >
               今月の過去日も表示する
             </button>
-          ) : monthEntries.length === 0 ? (
+          ) : candidateSource === 'special' && !hasAnySpecialRule ? (
             <>
               <p className="max-w-[300px] text-[11.5px] leading-relaxed text-pewter">
-                取材予定を追加するか、下の店舗をタップして特定日ルール（5の付く日・ゾロ目・曜日）を設定できます。
+                マイホールの設定で特定日ルール（5の付く日・ゾロ目・曜日・毎月◯日）を登録すると、ここに候補が表示されます。
               </p>
-              <button
-                type="button"
-                onClick={() => onAddEventForDate(fallbackAddDateKey)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/15 px-4 text-[12px] font-semibold text-brass active:bg-brass/25"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>取材・予定を追加する</span>
-              </button>
-              <div className="mt-1 flex max-w-full flex-wrap justify-center gap-1.5">
-                {halls.slice(0, 6).map((hall) => (
+              {halls.length > 0 ? (
+                <div className="mt-1 flex max-w-full flex-wrap justify-center gap-1.5">
+                  {halls.slice(0, 6).map((hall) => (
+                    <button
+                      key={hall.id}
+                      type="button"
+                      onClick={() => onSelectHall(hall.id)}
+                      className="inline-flex h-8 max-w-[180px] items-center gap-1 rounded-full border border-hairline bg-obsidian px-3 text-[11.5px] font-medium text-chalk active:border-brass"
+                    >
+                      <Store className="h-3 w-3 shrink-0 text-brass" />
+                      <span className="truncate">{hall.name}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                onOpenMyList && (
                   <button
-                    key={hall.id}
                     type="button"
-                    onClick={() => onSelectHall(hall.id)}
-                    className="inline-flex h-8 max-w-[180px] items-center gap-1 rounded-full border border-hairline bg-obsidian px-3 text-[11.5px] font-medium text-chalk active:border-brass"
+                    onClick={onOpenMyList}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass px-4 text-[12px] font-semibold text-on-brass active:bg-brass-pressed"
                   >
-                    <Store className="h-3 w-3 shrink-0 text-brass" />
-                    <span className="truncate">{hall.name}</span>
+                    <Store className="h-3.5 w-3.5" />
+                    <span>マイリストで店舗を登録</span>
                   </button>
-                ))}
-              </div>
+                )
+              )}
             </>
           ) : (
             <button
               type="button"
               onClick={() => {
-                setKindFilter('all');
-                setSelectedHallId('all');
-                setUpcomingOnly(false);
+                setCandidateSource('all');
+                setVisitMediaFilter('all');
+                handleChangeVisitPrefecture('all');
+                setSelectedSpecialHallId('all');
               }}
-              className="mt-1 inline-flex h-9 items-center rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
+              className="inline-flex h-9 items-center rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
             >
               絞り込みをリセット
             </button>
@@ -715,22 +985,20 @@ export function HomeEventsView({
         </div>
       ) : (
         <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
-          {filteredEntries.map(({ dateKey, items }) => {
+          {candidateDateGroups.map(({ dateKey, specials, visits }) => {
             const { label, weekdayIndex } = formatDateHeading(dateKey);
             const diffDays = diffDaysFromToday(dateKey, todayDateKey);
             const isToday = diffDays === 0;
             const isTomorrow = diffDays === 1;
-            const isPast = diffDays < 0;
-            const dayStat = dailyTotals.get(dateKey);
+            const totalCount = specials.length + visits.length;
 
             return (
               <section
-                key={dateKey}
+                key={`cand-${dateKey}`}
                 className={`overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] ${
                   isToday ? 'ring-1 ring-brass/45' : ''
                 }`}
               >
-                {/* 日付ヘッダー帯 */}
                 <div className="flex items-center justify-between gap-2 border-b border-hairline bg-panel-raised/30 px-3.5 py-2">
                   <div className="flex min-w-0 items-center gap-2">
                     <span
@@ -740,7 +1008,6 @@ export function HomeEventsView({
                     >
                       {label}
                     </span>
-
                     {isToday ? (
                       <span className="shrink-0 rounded-full bg-brass px-2 py-0.5 text-[10px] font-bold text-on-brass">
                         今日
@@ -753,59 +1020,45 @@ export function HomeEventsView({
                       <span className="shrink-0 font-num text-[11px] font-medium text-pewter">
                         あと{diffDays}日
                       </span>
-                    ) : dayStat ? (
-                      <button
-                        type="button"
-                        onClick={() => onJumpToDateCalendar(dateKey)}
-                        className="inline-flex min-w-0 items-center gap-1 rounded-full bg-obsidian/70 px-2 py-0.5 text-[10.5px] font-semibold active:opacity-80"
-                      >
-                        <AmountText amount={dayStat.profit} className="font-num font-bold" />
-                        <span className="shrink-0 text-pewter">実戦</span>
-                      </button>
                     ) : (
                       <span className="shrink-0 text-[10.5px] text-pewter/75">終了</span>
                     )}
                   </div>
-
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {!isPast && dayStat && (
-                      <button
-                        type="button"
-                        onClick={() => onJumpToDateCalendar(dateKey)}
-                        className="inline-flex h-9 items-center gap-1 rounded-[8px] bg-obsidian/80 px-2.5 text-[12px] font-semibold text-chalk active:opacity-80"
-                      >
-                        <CalendarDays className="h-3.5 w-3.5 text-brass" />
-                        <AmountText amount={dayStat.profit} className="font-num" />
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onAddEventForDate(dateKey)}
-                      aria-label={`${label}に取材・予定を追加`}
-                      className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/20"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>予定</span>
-                    </button>
-                  </div>
+                  <span className="shrink-0 font-num text-[11.5px] font-semibold text-pewter">
+                    {totalCount}件
+                  </span>
                 </div>
 
-                {/* 店舗ごとのイベント一覧 */}
                 <ul className="divide-y divide-hairline">
-                  {items.map((item) => {
+                  {specials.map((item) => {
                     const hall = hallById.get(item.hallId);
                     const storedMedals = hall?.storedMedals ?? 0;
                     const tendencyMemo = hall?.tendencyMemo?.trim();
+                    const matched = findMatchingSpecialDayScheduledEvent(
+                      hall,
+                      dateKey,
+                      item.specialDayLabels
+                    );
+                    const isAdded = matched !== null;
+                    const isBusy = busyCandidateKey === `special:${dateKey}:${item.hallId}`;
 
                     return (
-                      <li key={`${dateKey}-${item.hallId}`} className="space-y-2 px-3.5 py-2.5">
+                      <li
+                        key={`sp-${dateKey}-${item.hallId}`}
+                        className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors ${
+                          isAdded ? 'bg-jade/[0.04]' : ''
+                        }`}
+                      >
                         <button
                           type="button"
                           onClick={() => onSelectHall(item.hallId)}
-                          className="flex w-full items-center justify-between gap-2 text-left transition-opacity active:opacity-75"
+                          className="min-w-0 flex-1 space-y-1 text-left active:opacity-75"
                         >
-                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="truncate text-[14px] font-semibold text-chalk">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex shrink-0 items-center rounded-[5px] border border-jade/45 bg-jade/14 px-1.5 py-0.5 text-[10.5px] font-bold text-jade">
+                              特定日
+                            </span>
+                            <span className="truncate text-[13.5px] font-bold text-chalk">
                               {item.hallName}
                             </span>
                             {hall?.exchangeRateLabel && (
@@ -820,85 +1073,139 @@ export function HomeEventsView({
                               </span>
                             )}
                           </div>
-                          <ChevronRight
-                            className="h-4 w-4 shrink-0 text-pewter/50"
-                            aria-hidden="true"
-                          />
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                            <span className="font-semibold text-jade">
+                              {item.specialDayLabels.join('・')}
+                            </span>
+                            {tendencyMemo && (
+                              <span className="truncate text-[11px] text-pewter">
+                                傾向：{tendencyMemo}
+                              </span>
+                            )}
+                          </div>
                         </button>
 
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {item.scheduledEvents.map((ev) => {
-                            const mediaKind = detectStrongMediaKind(ev.title);
-                            const badgeClass =
-                              mediaKind === 'slopachi'
-                                ? 'border border-crimson/45 bg-crimson/15 text-crimson'
-                                : mediaKind === 'sevens'
-                                  ? 'border border-brass/60 bg-brass/22 text-brass'
-                                  : 'border border-brass/30 bg-brass/16 text-brass';
-                            const dividerClass =
-                              mediaKind === 'slopachi'
-                                ? 'border-crimson/30'
-                                : mediaKind === 'sevens'
-                                  ? 'border-brass/40'
-                                  : 'border-brass/25';
-                            return (
-                              <span
-                                key={ev.id}
-                                className={`inline-flex max-w-full items-center rounded-[6px] text-[11px] font-bold ${badgeClass}`}
-                              >
-                                <span className="inline-flex min-w-0 items-center gap-1 py-1 pl-2 pr-1.5">
-                                  {mediaKind === 'slopachi' ? (
-                                    <Flame className="h-3 w-3 shrink-0" />
-                                  ) : (
-                                    <Sparkles className="h-3 w-3 shrink-0" />
-                                  )}
-                                  <span className="truncate">{ev.title}</span>
-                                </span>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    void onDeleteScheduledEvent(item.hallId, ev.id, ev.title)
-                                  }
-                                  aria-label={`「${ev.title}」を削除`}
-                                  className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-r-[6px] border-l ${dividerClass} opacity-75 active:bg-crimson/20 active:text-crimson`}
-                                >
-                                  <X className="h-3 w-3" />
-                                </button>
-                              </span>
-                            );
-                          })}
-                          {item.specialDayLabels.map((spLabel) => (
-                            <button
-                              key={spLabel}
-                              type="button"
-                              onClick={() => onSelectHall(item.hallId)}
-                              className="inline-flex items-center rounded-[6px] bg-jade/12 px-2 py-1 text-[11px] font-semibold text-jade active:bg-jade/20"
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() =>
+                            void handleToggleSpecialDay(
+                              dateKey,
+                              item.hallId,
+                              item.hallName,
+                              item.specialDayLabels
+                            )
+                          }
+                          aria-pressed={isAdded}
+                          aria-label={
+                            isAdded
+                              ? `${item.hallName}の特定日予定を解除`
+                              : `${item.hallName}の特定日をカレンダー予定に追加`
+                          }
+                          className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
+                            isAdded
+                              ? 'border-jade/55 bg-jade/15 text-jade active:bg-jade/25'
+                              : 'border-brass/40 bg-brass/12 text-brass active:bg-brass/22'
+                          }`}
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : isAdded ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Plus className="h-3.5 w-3.5" />
+                          )}
+                          <span>{isAdded ? '追加済' : '追加'}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+
+                  {visits.map((item) => {
+                    const isSlopachi = item.media === 'slopachi';
+                    const isMyHall = Boolean(
+                      item.hallName && hallNameKeys.has(normalizeCompareKey(item.hallName))
+                    );
+                    const locationLabel = `${item.prefecture}${item.area ? ` ${item.area}` : ''}`;
+                    const matchedEvent = findMatchingScheduledEvent(halls, item);
+                    const isAdded = matchedEvent !== null;
+                    const isBusy = busyCandidateKey === `visit:${item.id}`;
+
+                    return (
+                      <li
+                        key={item.id}
+                        className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors ${
+                          isAdded ? 'bg-jade/[0.04]' : ''
+                        }`}
+                      >
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={`inline-flex shrink-0 items-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[10.5px] font-bold ${
+                                isSlopachi
+                                  ? 'border-crimson/45 bg-crimson/15 text-crimson'
+                                  : 'border-brass/60 bg-brass/22 text-brass'
+                              }`}
                             >
-                              {spLabel}
-                            </button>
-                          ))}
+                              {isSlopachi ? (
+                                <Flame className="h-3 w-3 shrink-0" />
+                              ) : (
+                                <Sparkles className="h-3 w-3 shrink-0" />
+                              )}
+                              <span>{isSlopachi ? 'スロパチ' : 'セブンズTV'}</span>
+                            </span>
+                            <span className="text-[13.5px] font-bold text-chalk">
+                              {item.performers.join('・')}
+                            </span>
+                            {isMyHall && (
+                              <span className="shrink-0 rounded-[4px] bg-jade/14 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                                マイホール
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
+                            <span
+                              className={
+                                item.hallName ? 'font-medium text-chalk/90' : 'text-pewter'
+                              }
+                            >
+                              {item.hallName || `${locationLabel}（店舗名未公開）`}
+                            </span>
+                            {item.hallName && (
+                              <span className="inline-flex items-center gap-0.5 text-[11px] text-pewter">
+                                <MapPin className="h-3 w-3 shrink-0" />
+                                <span>{locationLabel}</span>
+                              </span>
+                            )}
+                          </div>
                         </div>
 
-                        {item.scheduledEvents.some((ev) => ev.memo) && (
-                          <div className="space-y-0.5">
-                            {item.scheduledEvents
-                              .filter((ev) => ev.memo)
-                              .map((ev) => (
-                                <p
-                                  key={`${ev.id}-memo`}
-                                  className="truncate text-[11px] text-chalk/80"
-                                >
-                                  {ev.title}: {ev.memo}
-                                </p>
-                              ))}
-                          </div>
-                        )}
-
-                        {tendencyMemo && (
-                          <p className="truncate text-[11px] text-pewter">
-                            傾向：{tendencyMemo}
-                          </p>
-                        )}
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleToggleVisit(item)}
+                          aria-pressed={isAdded}
+                          aria-label={
+                            isAdded
+                              ? `${item.performers.join('・')}の来店予定を解除`
+                              : `${item.performers.join('・')}の来店をカレンダー予定に追加`
+                          }
+                          className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
+                            isAdded
+                              ? 'border-jade/55 bg-jade/15 text-jade active:bg-jade/25'
+                              : 'border-brass/40 bg-brass/12 text-brass active:bg-brass/22'
+                          }`}
+                        >
+                          {isBusy ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : isAdded ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Plus className="h-3.5 w-3.5" />
+                          )}
+                          <span>{isAdded ? '追加済' : '追加'}</span>
+                        </button>
                       </li>
                     );
                   })}

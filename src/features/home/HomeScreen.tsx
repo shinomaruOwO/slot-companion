@@ -33,8 +33,11 @@ import { MonthCalendar } from './MonthCalendar';
 import { HomeEventsView } from './HomeEventsView';
 import { DaySessionList } from './DaySessionList';
 import {
-  collectHallEventsForDate,
   collectHallEventsForMonth,
+  collectScheduledEventsForDate,
+  collectScheduledEventsForMonth,
+  findMatchingSpecialDayScheduledEvent,
+  formatSpecialDayEventTitle,
 } from '../mylist/hallEvents';
 
 // 大型シートは開くタイミングまで遅延読み込みして初回バンドルを軽量化
@@ -192,8 +195,12 @@ export function HomeScreen({
     () => collectHallEventsForMonth(viewYear, viewMonthIndex, allHalls),
     [viewYear, viewMonthIndex, allHalls]
   );
-  const selectedDayHighlights = useMemo(
-    () => collectHallEventsForDate(selectedDateKey, allHalls),
+  const calendarMonthScheduled = useMemo(
+    () => collectScheduledEventsForMonth(viewYear, viewMonthIndex, allHalls),
+    [viewYear, viewMonthIndex, allHalls]
+  );
+  const calendarSelectedDayScheduled = useMemo(
+    () => collectScheduledEventsForDate(selectedDateKey, allHalls),
     [selectedDateKey, allHalls]
   );
   const guideHall = useMemo(
@@ -401,6 +408,31 @@ export function HomeScreen({
     [onNotify]
   );
 
+  const handleToggleSpecialDayInCalendar = useCallback(
+    async (dateKey: string, hallId: string, hallName: string, specialDayLabels: string[]) => {
+      const title = formatSpecialDayEventTitle(specialDayLabels);
+      if (!title) return;
+      const hall = allHalls.find((h) => h.id === hallId);
+      const matched = findMatchingSpecialDayScheduledEvent(hall, dateKey, specialDayLabels);
+      if (matched) {
+        const res = await deleteHallScheduledEventWithCleanup(matched.hallId, matched.eventId);
+        if (res.deleted) {
+          onNotify(`${formatShortDate(dateKey)} ${hallName}の予定を解除しました`);
+        }
+        return;
+      }
+      const res = await addScheduledEventForHallName({
+        hallId,
+        dateKey,
+        title,
+      });
+      if (res) {
+        onNotify(`${formatShortDate(dateKey)} ${hallName}を予定に追加しました`);
+      }
+    },
+    [allHalls, onNotify]
+  );
+
   // カレンダー＋サマリー領域の左右スワイプ（右スワイプで前月・左スワイプで翌月）
   const monthSwipe = useHorizontalSwipe({
     onSwipeRight: () => shiftMonth(-1),
@@ -468,7 +500,7 @@ export function HomeScreen({
                 selectedDateKey={selectedDateKey}
                 todayDateKey={todayDateKey}
                 dailyTotals={dailyTotals}
-                dayHighlights={monthHighlights}
+                dayHighlights={calendarMonthScheduled}
                 photoCounts={photoCountByDate}
                 onSelectDate={handleSelectDateKey}
               />
@@ -479,7 +511,7 @@ export function HomeScreen({
                   dateKey={selectedDateKey}
                   sessions={selectedDaySessions}
                   effectiveDay={selectedEffectiveDay}
-                  dayHighlights={selectedDayHighlights}
+                  dayHighlights={calendarSelectedDayScheduled}
                   photoCountsBySession={photoCountBySessionId}
                   hasHalls={allHalls.length > 0}
                   loading={monthSessionsLoading}
@@ -504,6 +536,7 @@ export function HomeScreen({
               isCurrentMonth={isCurrentMonth}
               halls={allHalls}
               monthHighlights={monthHighlights}
+              scheduledMonthHighlights={calendarMonthScheduled}
               dailyTotals={dailyTotals}
               onSelectHall={(hallId) => setGuideHallId(hallId)}
               onAddEventForDate={(targetDateKey) => {
@@ -518,6 +551,7 @@ export function HomeScreen({
                 setAddEventDateKey(resolvedDateKey);
               }}
               onToggleVisitInCalendar={handleToggleVisitInCalendar}
+              onToggleSpecialDayInCalendar={handleToggleSpecialDayInCalendar}
               onDeleteScheduledEvent={handleDeleteScheduledEvent}
               onJumpToDateCalendar={(targetDateKey) => {
                 handleSelectDateKey(targetDateKey);
@@ -547,7 +581,7 @@ export function HomeScreen({
               dateKey={selectedDateKey}
               sessions={selectedDaySessions}
               effectiveDay={selectedEffectiveDay}
-              dayHighlights={selectedDayHighlights}
+              dayHighlights={calendarSelectedDayScheduled}
               photoCountsBySession={photoCountBySessionId}
               hasHalls={allHalls.length > 0}
               loading={monthSessionsLoading}

@@ -4,7 +4,11 @@ import type { HallPreset } from '../src/db/types';
 import {
   collectHallEventsForDate,
   collectHallEventsForMonth,
+  collectScheduledEventsForDate,
+  collectScheduledEventsForMonth,
   detectStrongMediaKind,
+  findMatchingSpecialDayScheduledEvent,
+  formatSpecialDayEventTitle,
   matchesSpecialDayRule,
   togglePerformerInEventTitle,
 } from '../src/features/mylist/hallEvents';
@@ -114,6 +118,92 @@ describe('hallEvents', () => {
     assert.equal(
       togglePerformerInEventTitle('DMM取材', sevens, 'ytr'),
       'セブンズTV来店（ytr）'
+    );
+  });
+
+  it('collectScheduledEventsForDate / Month が特定日のみを除外し予定登録済みだけ返す', () => {
+    const halls: HallPreset[] = [
+      {
+        id: 'h1',
+        name: 'Aホール',
+        exchangeRateType: 'equal',
+        replayMemo: '',
+        specialDayRules: [{ type: 'digit', digit: 5 }],
+        scheduledEvents: [
+          { id: 'e1', dateKey: '2026-12-20', title: 'DMM取材', memo: '朝一並び' },
+          { id: 'e2', dateKey: '2026-12-20', title: 'スロパチ来店' },
+          { id: 'e3', dateKey: '2027-01-05', title: '翌月予定' },
+        ],
+        createdAt: 1,
+        updatedAt: 1,
+      },
+      {
+        id: 'h2',
+        name: 'Bホール',
+        exchangeRateType: 'none',
+        replayMemo: '',
+        specialDayRules: [{ type: 'zorome' }],
+        createdAt: 1,
+        updatedAt: 1,
+      },
+    ];
+
+    // 特定日だけの日は空配列
+    assert.deepEqual(collectScheduledEventsForDate('2026-12-05', halls), []);
+    assert.deepEqual(collectScheduledEventsForDate('2026-12-11', halls), []);
+
+    // 予定登録がある日のみ返す
+    const dec20 = collectScheduledEventsForDate('2026-12-20', halls);
+    assert.equal(dec20.length, 1);
+    assert.equal(dec20[0]?.hallId, 'h1');
+    assert.deepEqual(dec20[0]?.specialDayLabels, []);
+    assert.deepEqual(dec20[0]?.tags, ['DMM取材', 'スロパチ来店']);
+    assert.equal(dec20[0]?.scheduledEvents[0]?.memo, '朝一並び');
+
+    const monthMap = collectScheduledEventsForMonth(2026, 11, halls);
+    assert.equal(monthMap.size, 1);
+    assert.equal(monthMap.has('2026-12-05'), false);
+    assert.equal(monthMap.has('2026-12-11'), false);
+    assert.equal(monthMap.has('2026-12-20'), true);
+    assert.equal(monthMap.has('2027-01-05'), false);
+  });
+
+  it('formatSpecialDayEventTitle と findMatchingSpecialDayScheduledEvent が一致・不一致を判定する', () => {
+    assert.equal(formatSpecialDayEventTitle([' 5の付く日 ', '', 'ゾロ目']), '5の付く日・ゾロ目');
+
+    const hall: HallPreset = {
+      id: 'h1',
+      name: 'テスト店',
+      exchangeRateType: 'equal',
+      replayMemo: '',
+      scheduledEvents: [
+        { id: 'ev1', dateKey: '2026-12-25', title: '5の付く日・毎週金曜' },
+      ],
+      createdAt: 1,
+      updatedAt: 1,
+    };
+
+    assert.deepEqual(
+      findMatchingSpecialDayScheduledEvent(hall, '2026-12-25', ['5の付く日', '毎週金曜']),
+      { hallId: 'h1', eventId: 'ev1' }
+    );
+    // 記号差異（・なし／空白あり）でも一致
+    assert.deepEqual(
+      findMatchingSpecialDayScheduledEvent(hall, '2026-12-25', ['5の付く日', ' 毎週金曜']),
+      { hallId: 'h1', eventId: 'ev1' }
+    );
+    // 別日・別ラベル・店舗undefinedは不一致
+    assert.equal(
+      findMatchingSpecialDayScheduledEvent(hall, '2026-12-15', ['5の付く日', '毎週金曜']),
+      null
+    );
+    assert.equal(
+      findMatchingSpecialDayScheduledEvent(hall, '2026-12-25', ['5の付く日']),
+      null
+    );
+    assert.equal(
+      findMatchingSpecialDayScheduledEvent(undefined, '2026-12-25', ['5の付く日']),
+      null
     );
   });
 });

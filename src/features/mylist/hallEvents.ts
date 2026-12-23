@@ -1,3 +1,4 @@
+import { normalizeCompareKey } from '../../db/normalize';
 import type { HallPreset, HallSpecialDayRule } from '../../db/types';
 
 const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'] as const;
@@ -198,4 +199,101 @@ export function collectHallEventsForMonth(
     }
   }
   return map;
+}
+
+export function collectScheduledEventsForDate(
+  dateKey: string,
+  halls: readonly HallPreset[]
+): DayHallHighlight[] {
+  const results: DayHallHighlight[] = [];
+  for (const hall of halls) {
+    const scheduledEvents: { id: string; title: string; memo?: string }[] = [];
+    for (const ev of hall.scheduledEvents ?? []) {
+      const title = ev.title.trim();
+      if (ev.dateKey === dateKey && title) {
+        scheduledEvents.push({
+          id: ev.id,
+          title,
+          ...(ev.memo?.trim() ? { memo: ev.memo.trim() } : {}),
+        });
+      }
+    }
+
+    if (scheduledEvents.length > 0) {
+      results.push({
+        hallId: hall.id,
+        hallName: hall.name,
+        tags: scheduledEvents.map((e) => e.title),
+        hasScheduledEvent: true,
+        scheduledEvents,
+        specialDayLabels: [],
+      });
+    }
+  }
+  return results;
+}
+
+export function collectScheduledEventsForMonth(
+  year: number,
+  monthIndex: number,
+  halls: readonly HallPreset[]
+): Map<string, DayHallHighlight[]> {
+  const map = new Map<string, DayHallHighlight[]>();
+  if (halls.length === 0) return map;
+  const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}-`;
+
+  for (const hall of halls) {
+    const byDate = new Map<string, { id: string; title: string; memo?: string }[]>();
+    for (const ev of hall.scheduledEvents ?? []) {
+      const title = ev.title.trim();
+      if (!ev.dateKey.startsWith(monthPrefix) || !title) continue;
+      const item = {
+        id: ev.id,
+        title,
+        ...(ev.memo?.trim() ? { memo: ev.memo.trim() } : {}),
+      };
+      const list = byDate.get(ev.dateKey);
+      if (list) list.push(item);
+      else byDate.set(ev.dateKey, [item]);
+    }
+
+    for (const [dateKey, scheduledEvents] of byDate.entries()) {
+      const highlight: DayHallHighlight = {
+        hallId: hall.id,
+        hallName: hall.name,
+        tags: scheduledEvents.map((e) => e.title),
+        hasScheduledEvent: true,
+        scheduledEvents,
+        specialDayLabels: [],
+      };
+      const bucket = map.get(dateKey);
+      if (bucket) bucket.push(highlight);
+      else map.set(dateKey, [highlight]);
+    }
+  }
+  return map;
+}
+
+export function formatSpecialDayEventTitle(labels: readonly string[]): string {
+  return labels
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join('・');
+}
+
+export function findMatchingSpecialDayScheduledEvent(
+  hall: HallPreset | undefined,
+  dateKey: string,
+  specialDayLabels: readonly string[]
+): { hallId: string; eventId: string } | null {
+  if (!hall) return null;
+  const expectedKey = normalizeCompareKey(formatSpecialDayEventTitle(specialDayLabels));
+  if (!expectedKey) return null;
+
+  for (const ev of hall.scheduledEvents ?? []) {
+    if (ev.dateKey === dateKey && normalizeCompareKey(ev.title) === expectedKey) {
+      return { hallId: hall.id, eventId: ev.id };
+    }
+  }
+  return null;
 }
