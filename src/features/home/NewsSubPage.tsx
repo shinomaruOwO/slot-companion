@@ -300,7 +300,7 @@ export function NewsSubPage({
                               </button>
 
                               {isOpen && (
-                                <div className="space-y-3 px-4 pb-4">
+                                <div className="min-w-0 space-y-3 px-4 pb-4">
                                   <p className="text-[13.5px] leading-[1.7] text-chalk/90">
                                     {item.detail}
                                   </p>
@@ -366,16 +366,18 @@ export function NewsSubPage({
                                     </div>
                                   )}
 
-                                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                  <div className="flex flex-col gap-2 pt-0.5">
                                     {item.sourceUrl && (
                                       <a
                                         href={item.sourceUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75"
+                                        className="inline-flex h-9 w-fit max-w-full items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75"
                                       >
-                                        <ExternalLink className="h-3.5 w-3.5" />
-                                        <span>{item.sourceLabel ?? '元記事を見る'}</span>
+                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                                        <span className="truncate">
+                                          {item.sourceLabel ?? '元記事を見る'}
+                                        </span>
                                       </a>
                                     )}
 
@@ -383,7 +385,7 @@ export function NewsSubPage({
                                       <button
                                         type="button"
                                         onClick={() => handleJumpToMachine(item.catalogId as string)}
-                                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-jade/14 px-3.5 text-[12.5px] font-semibold text-jade active:opacity-75"
+                                        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[12px] bg-jade/14 px-3.5 text-[12.5px] font-semibold text-jade active:opacity-75"
                                       >
                                         <span>この機種の詳細スペックを見る</span>
                                         <ChevronRight className="h-4 w-4 shrink-0" />

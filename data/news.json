@@ -12,17 +12,23 @@
           {
             "headline": "スマスロ バジリスク～甲賀忍法帖～Ⅳ（アクロス）",
             "detail": "12月21日導入予定。AT中の残り差枚数に応じて純増や挙動が変化する仕様、真瞳術チャンス・真バジリスクタイムを搭載。",
-            "catalogId": "basilisk-4"
+            "catalogId": "basilisk-4",
+            "sourceUrl": "https://www.google.com/search?q=%E3%82%B9%E3%83%9E%E3%82%B9%E3%83%AD+%E3%83%90%E3%82%B8%E3%83%AA%E3%82%B9%E3%82%AF4+%E8%A7%A3%E6%9E%90",
+            "sourceLabel": "解析・導入情報を検索する"
           },
           {
             "headline": "スマスロ 魔女と野獣（藤商事／オレンジ）",
             "detail": "12月21日導入予定。出玉率97.9%(設2)〜113.7%(設6)。7GのST（継続約70%）および上位ST「BEAST MODE」（継続約80%）を搭載。",
-            "catalogId": "majo-to-yaju"
+            "catalogId": "majo-to-yaju",
+            "sourceUrl": "https://www.google.com/search?q=%E3%82%B9%E3%83%9E%E3%82%B9%E3%83%AD+%E9%AD%94%E5%A5%B3%E3%81%A8%E9%87%8E%E7%8D%A3+%E8%A7%A3%E6%9E%90",
+            "sourceLabel": "解析・導入情報を検索する"
           },
           {
             "headline": "Lブルーリフレクション帝（平和）",
             "detail": "12月21日導入予定。CZ天井300G＋αの低ベース仕様。リプレイ直撃・AT初当り・AT駆け抜け時の天国移行・終了画面に設定差。",
-            "catalogId": "blue-reflection-tie"
+            "catalogId": "blue-reflection-tie",
+            "sourceUrl": "https://www.google.com/search?q=L%E3%83%96%E3%83%AB%E3%83%BC%E3%83%AA%E3%83%95%E3%83%AC%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E5%B8%9D+%E8%A7%A3%E6%9E%90",
+            "sourceLabel": "解析・導入情報を検索する"
           }
         ]
       },
@@ -33,7 +39,9 @@
           {
             "headline": "L押忍！番長番付：公式Q&Aで確定役フリーズ率・設定5仕様が判明",
             "detail": "中段チェリー（確定役）のフリーズ発生率が約1/4と公式Q&Aで公開。設定5は出玉率113.0%の「クレイジー5」仕様、AT確率は偶数設定優遇傾向。",
-            "catalogId": "bancho-banzuke"
+            "catalogId": "bancho-banzuke",
+            "sourceUrl": "https://www.google.com/search?q=L%E6%8A%BC%E5%BF%8D+%E7%95%AA%E9%95%B7%E7%95%AA%E4%BB%98+%E5%85%AC%E5%BC%8FQ%26A+%E8%A7%A3%E6%9E%90",
+            "sourceLabel": "公式Q&A・解析を検索する"
           },
           {
             "headline": "L 東京喰種：有馬貴将ジャッジメント突破率の設定差",
@@ -95,11 +103,15 @@
         "items": [
           {
             "headline": "1月12日導入予定",
-            "detail": "LモンキーターンRED（セブンリーグ）、Lガールズ＆パンツァー（オリンピア）、L緋弾のアリア（藤商事）、Lライザのアトリエ（北電子）。"
+            "detail": "LモンキーターンRED（セブンリーグ）、Lガールズ＆パンツァー（オリンピア）、L緋弾のアリア（藤商事）、Lライザのアトリエ（北電子）。",
+            "sourceUrl": "https://www.google.com/search?q=2027%E5%B9%B41%E6%9C%88+%E3%83%91%E3%83%81%E3%82%B9%E3%83%AD+%E6%96%B0%E5%8F%B0+%E5%B0%8E%E5%85%A5%E4%BA%88%E5%AE%9A",
+            "sourceLabel": "導入予定機種を検索する"
           },
           {
             "headline": "1月25日導入予定",
-            "detail": "ぱちスロ ウマ娘 プリティーダービー（京楽）、Lパチスロ もののがたり（SANKYO）、スマスロ シャカラッシュ（マルホン／ユニバーサル）。"
+            "detail": "ぱちスロ ウマ娘 プリティーダービー（京楽）、Lパチスロ もののがたり（SANKYO）、スマスロ シャカラッシュ（マルホン／ユニバーサル）。",
+            "sourceUrl": "https://www.google.com/search?q=2027%E5%B9%B41%E6%9C%8825%E6%97%A5+%E3%83%91%E3%83%81%E3%82%B9%E3%83%AD+%E6%96%B0%E5%8F%B0",
+            "sourceLabel": "導入予定機種を検索する"
           }
         ]
       }
