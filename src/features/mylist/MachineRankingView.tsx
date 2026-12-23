@@ -25,6 +25,7 @@ import type {
   RankingMediaKind,
 } from '../../db/types';
 import { CompactSelect } from '../../components/CompactSelect';
+import { useDragReorder } from '../../hooks/useDragReorder';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { RankingShareModal } from './RankingShareModal';
 import type { RankingShareEntry } from './rankingShare';
@@ -363,15 +364,31 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     setPickerOpen(false);
   };
 
-  const handleMoveItem = async (index: number, delta: -1 | 1) => {
-    const nextIdx = index + delta;
-    if (nextIdx < 0 || nextIdx >= currentItems.length) return;
-    const next = [...currentItems];
-    const [moved] = next.splice(index, 1);
-    if (!moved) return;
-    next.splice(nextIdx, 0, moved);
-    await saveMachineRankingList(mediaKind, era, next);
-  };
+  const itemIds = useMemo(() => currentItems.map((i) => i.id), [currentItems]);
+  const {
+    listRef: rankingListRef,
+    orderedIds: orderedRankingIds,
+    draggingId,
+    getHandleProps,
+  } = useDragReorder<HTMLDivElement>({
+    ids: itemIds,
+    enabled: currentItems.length > 1,
+    onCommitOrder: (nextIds) => {
+      const byId = new Map(currentItems.map((i) => [i.id, i]));
+      const next = nextIds
+        .map((id) => byId.get(id))
+        .filter((item): item is MachineRankingItem => Boolean(item));
+      if (next.length === currentItems.length) {
+        void saveMachineRankingList(mediaKind, era, next);
+      }
+    },
+  });
+  const displayItems = useMemo(() => {
+    const byId = new Map(currentItems.map((i) => [i.id, i]));
+    return orderedRankingIds
+      .map((id) => byId.get(id))
+      .filter((item): item is MachineRankingItem => Boolean(item));
+  }, [currentItems, orderedRankingIds]);
 
   const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
 
@@ -473,7 +490,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
   const canSwipeNextEra = currentEraIndex >= 0 && currentEraIndex < ERA_OPTIONS.length - 1;
 
   const eraSwipe = useHorizontalSwipe({
-    enabled: !pickerOpen && editingIndex === null && !shareOpen,
+    enabled: !pickerOpen && editingIndex === null && !shareOpen && !draggingId,
     onSwipeLeft: () => {
       if (canSwipeNextEra) {
         const next = ERA_OPTIONS[currentEraIndex + 1];
@@ -659,22 +676,25 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
           </div>
 
           {/* 1位〜5位の5枠 */}
-          <div className="space-y-2.5">
+          <div ref={rankingListRef} className="space-y-2.5">
             {Array.from({ length: MACHINE_RANKING_MAX_ITEMS }, (_, idx) => {
               const rank = idx + 1;
-              const item = currentItems[idx];
+              const item = displayItems[idx];
               return (
                 <RankingSlotCard
                   key={item ? item.id : `empty-${rank}`}
                   rank={rank}
                   index={idx}
                   item={item}
-                  totalItems={currentItems.length}
+                  totalItems={displayItems.length}
                   stat={item ? statsByKey.get(normalizeCompareKey(item.machineName)) : undefined}
                   favoriteLookup={favoriteLookup}
                   confirmingRemove={confirmRemoveIdx === idx}
+                  isDragging={Boolean(item && draggingId === item.id)}
+                  dragHandleProps={
+                    item && displayItems.length > 1 ? getHandleProps(item.id) : undefined
+                  }
                   onAddEmpty={() => openPickerForSlot(null)}
-                  onMove={(delta) => void handleMoveItem(idx, delta)}
                   onEditComment={() => openEditComment(idx)}
                   onReplace={() => openPickerForSlot(idx)}
                   onRequestRemove={() => setConfirmRemoveIdx(idx)}

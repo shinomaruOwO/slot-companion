@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   BookOpen,
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  GripVertical,
   Lock,
   Pencil,
   Plus,
@@ -13,6 +12,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { useDragReorder } from '../../hooks/useDragReorder';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import { createId } from '../../db/database';
 import {
@@ -192,17 +192,30 @@ export function MachineEditorSubPage({
     if (expandedDefId === id) setExpandedDefId(null);
   };
 
-  const moveCounterDef = (index: number, delta: -1 | 1) => {
-    setCounterDefs((prev) => {
-      const target = index + delta;
-      if (target < 0 || target >= prev.length) return prev;
-      const next = [...prev];
-      const [moved] = next.splice(index, 1);
-      if (!moved) return prev;
-      next.splice(target, 0, moved);
-      return next;
-    });
-  };
+  const defIds = useMemo(() => counterDefs.map((d) => d.id), [counterDefs]);
+  const {
+    listRef: defsListRef,
+    orderedIds: orderedDefIds,
+    draggingId: draggingDefId,
+    getHandleProps: getDefHandleProps,
+  } = useDragReorder<HTMLDivElement>({
+    ids: defIds,
+    enabled: counterDefs.length > 1,
+    onCommitOrder: (nextIds) => {
+      setCounterDefs((prev) => {
+        const byId = new Map(prev.map((d) => [d.id, d]));
+        return nextIds
+          .map((id) => byId.get(id))
+          .filter((d): d is MachineCounterDef => Boolean(d));
+      });
+    },
+  });
+  const displayCounterDefs = useMemo(() => {
+    const byId = new Map(counterDefs.map((d) => [d.id, d]));
+    return orderedDefIds
+      .map((id) => byId.get(id))
+      .filter((d): d is MachineCounterDef => Boolean(d));
+  }, [counterDefs, orderedDefIds]);
 
   const [saving, setSaving] = useState(false);
 
@@ -490,16 +503,22 @@ export function MachineEditorSubPage({
               </span>
             </div>
 
-            {counterDefs.length > 0 && (
-              <div className="space-y-2">
-                {counterDefs.map((def, idx) => {
+            {displayCounterDefs.length > 0 && (
+              <div ref={defsListRef} className="space-y-2">
+                {displayCounterDefs.map((def) => {
                   const isOpen = expandedDefId === def.id;
+                  const isDragging = draggingDefId === def.id;
                   return (
                     <div
                       key={def.id}
-                      className="rounded-[8px] border border-hairline bg-obsidian"
+                      data-reorder-item-id={def.id}
+                      className={`rounded-[8px] border transition-colors ${
+                        isDragging
+                          ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
+                          : 'border-hairline bg-obsidian'
+                      }`}
                     >
-                      <div className="flex items-center gap-1 pr-2">
+                      <div className="flex items-center gap-1 pr-1.5">
                         <button
                           type="button"
                           onClick={() => setExpandedDefId(isOpen ? null : def.id)}
@@ -537,27 +556,15 @@ export function MachineEditorSubPage({
                             <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
                           )}
                         </button>
-                        {counterDefs.length > 1 && (
-                          <div className="flex shrink-0 flex-col gap-0.5">
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() => moveCounterDef(idx, -1)}
-                              aria-label="上へ移動"
-                              className="flex h-5 w-6 items-center justify-center rounded-[4px] border border-hairline bg-panel text-pewter active:text-chalk disabled:opacity-30"
-                            >
-                              <ArrowUp className="h-3 w-3" />
-                            </button>
-                            <button
-                              type="button"
-                              disabled={idx === counterDefs.length - 1}
-                              onClick={() => moveCounterDef(idx, 1)}
-                              aria-label="下へ移動"
-                              className="flex h-5 w-6 items-center justify-center rounded-[4px] border border-hairline bg-panel text-pewter active:text-chalk disabled:opacity-30"
-                            >
-                              <ArrowDown className="h-3 w-3" />
-                            </button>
-                          </div>
+                        {displayCounterDefs.length > 1 && (
+                          <button
+                            type="button"
+                            {...getDefHandleProps(def.id)}
+                            aria-label={`${def.label || '判別項目'}をドラッグして並び替え`}
+                            className="flex h-9 w-9 shrink-0 touch-none cursor-grab items-center justify-center rounded-[7px] text-brass active:cursor-grabbing"
+                          >
+                            <GripVertical className="h-4 w-4" />
+                          </button>
                         )}
                       </div>
 

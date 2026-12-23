@@ -1,6 +1,6 @@
+import type { HTMLAttributes } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
+  GripVertical,
   MessageSquareText,
   Plus,
   RefreshCw,
@@ -84,8 +84,9 @@ interface RankingSlotCardProps {
   stat?: MachineStatSummary;
   favoriteLookup: RankingFavoriteLookup;
   confirmingRemove: boolean;
+  isDragging?: boolean;
+  dragHandleProps?: HTMLAttributes<HTMLButtonElement>;
   onAddEmpty: () => void;
-  onMove: (delta: -1 | 1) => void;
   onEditComment: () => void;
   onReplace: () => void;
   onRequestRemove: () => void;
@@ -101,8 +102,9 @@ export function RankingSlotCard({
   stat,
   favoriteLookup,
   confirmingRemove,
+  isDragging = false,
+  dragHandleProps,
   onAddEmpty,
-  onMove,
   onEditComment,
   onReplace,
   onRequestRemove,
@@ -161,12 +163,15 @@ export function RankingSlotCard({
 
   return (
     <div
+      data-reorder-item-id={item.id}
       className={`rounded-[12px] border p-3.5 transition-colors ${
-        isFavorite
-          ? 'favorite-machine-card'
-          : rank === 1
-            ? 'border-brass/50 bg-gradient-to-br from-brass/10 via-panel to-panel'
-            : 'border-hairline bg-panel'
+        isDragging
+          ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
+          : isFavorite
+            ? 'favorite-machine-card'
+            : rank === 1
+              ? 'border-brass/50 bg-gradient-to-br from-brass/10 via-panel to-panel'
+              : 'border-hairline bg-panel'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -194,27 +199,17 @@ export function RankingSlotCard({
               </div>
             </div>
 
-            {/* 順位入替ボタン */}
-            <div className="flex shrink-0 items-center gap-1">
+            {/* 順位ドラッグハンドル */}
+            {totalItems > 1 && dragHandleProps && (
               <button
                 type="button"
-                disabled={index === 0}
-                onClick={() => onMove(-1)}
-                aria-label="順位を上げる"
-                className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-chalk disabled:opacity-30 active:bg-panel-raised"
+                {...dragHandleProps}
+                aria-label={`${item.machineName}をドラッグして順位を入替`}
+                className="flex h-9 w-9 shrink-0 touch-none cursor-grab items-center justify-center rounded-[8px] text-brass active:cursor-grabbing"
               >
-                <ArrowUp className="h-3.5 w-3.5" />
+                <GripVertical className="h-4.5 w-4.5" />
               </button>
-              <button
-                type="button"
-                disabled={index === totalItems - 1}
-                onClick={() => onMove(1)}
-                aria-label="順位を下げる"
-                className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-chalk disabled:opacity-30 active:bg-panel-raised"
-              >
-                <ArrowDown className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            )}
           </div>
 
           {/* 実戦成績バッジ（自動連携） */}

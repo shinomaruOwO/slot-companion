@@ -1,5 +1,13 @@
-import { ArrowDown, ArrowUp, BookOpen, ChevronRight, Loader2, RefreshCw } from 'lucide-react';
+import { useMemo } from 'react';
+import {
+  BookOpen,
+  ChevronRight,
+  GripVertical,
+  Loader2,
+  RefreshCw,
+} from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { useDragReorder } from '../../hooks/useDragReorder';
 import {
   CATALOG_SUBCATEGORY_OPTIONS,
   getCatalogCategoryGroup,
@@ -33,7 +41,7 @@ interface MachinesTabViewProps {
   onOpenEditMachine: (machine: MachinePreset) => void;
   reorderMode: boolean;
   makeLongPressHandlers: (canReorder: boolean, onTap: () => void) => LongPressButtonHandlers;
-  onMoveMachine: (idx: number, delta: -1 | 1) => void;
+  onCommitMachineOrder: (nextIds: string[]) => void;
 }
 
 export function MachinesTabView({
@@ -58,18 +66,29 @@ export function MachinesTabView({
   onOpenEditMachine,
   reorderMode,
   makeLongPressHandlers,
-  onMoveMachine,
+  onCommitMachineOrder,
 }: MachinesTabViewProps) {
+  const machineIds = useMemo(() => filteredMachines.map((m) => m.id), [filteredMachines]);
+  const { listRef, orderedIds, draggingId, getHandleProps } = useDragReorder({
+    ids: machineIds,
+    enabled: reorderMode,
+    onCommitOrder: onCommitMachineOrder,
+  });
+  const displayMachines = useMemo(() => {
+    const byId = new Map(filteredMachines.map((m) => [m.id, m]));
+    return orderedIds.map((id) => byId.get(id)).filter((m): m is MachinePreset => Boolean(m));
+  }, [filteredMachines, orderedIds]);
+
   return (
     <div className="pb-4 lg:space-y-4">
       <div className="mx-3 mt-2 space-y-2.5 rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
         <button
           type="button"
           onClick={onOpenCatalog}
-          className="flex w-full items-center justify-between gap-3 rounded-[11px] border border-brass/45 bg-brass/12 px-3.5 py-3 text-left transition-colors hover:bg-brass/16 active:bg-brass/22"
+          className="flex w-full items-center justify-between gap-3 rounded-[12px] bg-brass/12 px-3.5 py-3 text-left transition-colors hover:bg-brass/16 active:bg-brass/22"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-brass/35 bg-brass/18 text-brass">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-brass/18 text-brass">
               <BookOpen className="h-5 w-5" />
             </span>
             <div className="min-w-0">
@@ -78,7 +97,7 @@ export function MachinesTabView({
                   機種一覧から探す
                 </span>
                 {catalogEntries && catalogEntries.length > 0 && (
-                  <span className="rounded-full border border-brass/35 bg-obsidian/80 px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
+                  <span className="rounded-full bg-obsidian/80 px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
                     {catalogEntries.length}機種
                   </span>
                 )}
@@ -88,7 +107,7 @@ export function MachinesTabView({
               </p>
             </div>
           </div>
-          <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-[8px] bg-brass px-3.5 text-[13px] font-bold text-on-brass">
+          <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-[9px] bg-brass px-3.5 text-[13px] font-bold text-on-brass">
             <span>開く</span>
             <ChevronRight className="h-4 w-4 shrink-0" />
           </span>
@@ -274,20 +293,29 @@ export function MachinesTabView({
             </button>
           </div>
         </div>
-      ) : filteredMachines.length === 0 ? (
+      ) : displayMachines.length === 0 ? (
         <div className="px-4 py-10 text-center text-[13px] text-pewter">
           このカテゴリーにお気に入り登録済みの機種はありません
         </div>
       ) : (
-        <ul className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0">
-          {filteredMachines.map((machine, idx) => {
+        <ul
+          ref={listRef}
+          className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0"
+        >
+          {displayMachines.map((machine) => {
             const defCount = machine.counterDefs?.length ?? 0;
             const isFavorite = Boolean(machine.isFavorite);
+            const isDragging = draggingId === machine.id;
             return (
               <li
                 key={machine.id}
+                data-reorder-item-id={machine.id}
                 className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
-                  isFavorite ? 'favorite-machine-card' : 'border-hairline bg-panel'
+                  isDragging
+                    ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
+                    : isFavorite
+                      ? 'favorite-machine-card'
+                      : 'border-hairline bg-panel'
                 }`}
               >
                 <div
@@ -298,7 +326,7 @@ export function MachinesTabView({
                 </div>
                 <button
                   type="button"
-                  {...makeLongPressHandlers(filteredMachines.length > 1, () =>
+                  {...makeLongPressHandlers(displayMachines.length > 1, () =>
                     onOpenEditMachine(machine)
                   )}
                   className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
@@ -331,24 +359,14 @@ export function MachinesTabView({
                   {!reorderMode && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
                 </button>
                 {reorderMode && (
-                  <div className="flex shrink-0 items-center gap-1 pr-3">
+                  <div className="flex shrink-0 items-center pr-2.5">
                     <button
                       type="button"
-                      disabled={idx === 0}
-                      onClick={() => onMoveMachine(idx, -1)}
-                      aria-label="上へ移動"
-                      className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-chalk active:border-brass disabled:opacity-30"
+                      {...getHandleProps(machine.id)}
+                      aria-label={`${machine.name}をドラッグして並び替え`}
+                      className="flex h-9 w-9 touch-none cursor-grab items-center justify-center rounded-[8px] text-brass active:cursor-grabbing"
                     >
-                      <ArrowUp className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === filteredMachines.length - 1}
-                      onClick={() => onMoveMachine(idx, 1)}
-                      aria-label="下へ移動"
-                      className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-obsidian text-chalk active:border-brass disabled:opacity-30"
-                    >
-                      <ArrowDown className="h-4 w-4" />
+                      <GripVertical className="h-4.5 w-4.5" />
                     </button>
                   </div>
                 )}

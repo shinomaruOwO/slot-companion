@@ -233,7 +233,7 @@ export function StartSessionSheet({
     const filtered = filterAndSortCatalogMachines(catalogItems, {
       query: machineQuery,
       group: machineGroupFilter,
-      isFavorite: (entry) => Boolean(findRegisteredForEntry(entry)?.isFavorite),
+      sortBy: 'newest',
     });
     return filtered.map((entry) => {
       const preset = findRegisteredForEntry(entry);

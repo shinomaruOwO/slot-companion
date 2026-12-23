@@ -1,6 +1,7 @@
-import type { PointerEvent } from 'react';
-import { ArrowDown, ArrowUp, ChevronRight, Pencil, Sparkles } from 'lucide-react';
+import { useMemo, type PointerEvent } from 'react';
+import { ChevronRight, GripVertical, Pencil, Sparkles } from 'lucide-react';
 import type { HallPreset } from '../../db/types';
+import { useDragReorder } from '../../hooks/useDragReorder';
 import { formatSpecialDayRuleLabel, serializeSpecialDayRuleKey } from './hallEvents';
 
 export type LongPressButtonHandlers = {
@@ -19,7 +20,7 @@ interface HallsTabViewProps {
   onOpenCreateHall: () => void;
   onOpenGuideHall: (hall: HallPreset) => void;
   onOpenEditHall: (hall: HallPreset) => void;
-  onMoveHall: (idx: number, delta: -1 | 1) => void;
+  onCommitHallOrder: (nextIds: string[]) => void;
 }
 
 export function HallsTabView({
@@ -29,8 +30,18 @@ export function HallsTabView({
   onOpenCreateHall,
   onOpenGuideHall,
   onOpenEditHall,
-  onMoveHall,
+  onCommitHallOrder,
 }: HallsTabViewProps) {
+  const hallIds = useMemo(() => halls.map((h) => h.id), [halls]);
+  const { listRef, orderedIds, draggingId, getHandleProps } = useDragReorder({
+    ids: hallIds,
+    enabled: reorderMode,
+    onCommitOrder: onCommitHallOrder,
+  });
+  const displayHalls = useMemo(() => {
+    const byId = new Map(halls.map((h) => [h.id, h]));
+    return orderedIds.map((id) => byId.get(id)).filter((h): h is HallPreset => Boolean(h));
+  }, [halls, orderedIds]);
   if (halls.length === 0) {
     return (
       <div className="pb-4">
@@ -53,13 +64,23 @@ export function HallsTabView({
 
   return (
     <div className="pb-4">
-    <ul className="mx-3 mt-2 divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0">
-      {halls.map((hall, idx) => {
+    <ul
+      ref={listRef}
+      className="mx-3 mt-2 divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0"
+    >
+      {displayHalls.map((hall) => {
         const rules = hall.specialDayRules ?? [];
         const visibleRules = rules.slice(0, 2);
         const extraRuleCount = Math.max(0, rules.length - 2);
+        const isDragging = draggingId === hall.id;
         return (
-        <li key={hall.id} className="flex items-center">
+        <li
+          key={hall.id}
+          data-reorder-item-id={hall.id}
+          className={`flex items-center transition-colors ${
+            isDragging ? 'relative z-10 bg-panel-raised ring-1 ring-brass/60 shadow-lg' : ''
+          }`}
+        >
           <button
             type="button"
             {...makeLongPressHandlers(halls.length > 1, () => onOpenGuideHall(hall))}
@@ -114,24 +135,14 @@ export function HallsTabView({
             </button>
           )}
           {reorderMode && (
-            <div className="flex shrink-0 items-center gap-1 pr-3">
+            <div className="flex shrink-0 items-center pr-2.5">
               <button
                 type="button"
-                disabled={idx === 0}
-                onClick={() => onMoveHall(idx, -1)}
-                aria-label="上へ移動"
-                className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
+                {...getHandleProps(hall.id)}
+                aria-label={`${hall.name}をドラッグして並び替え`}
+                className="flex h-9 w-9 touch-none cursor-grab items-center justify-center rounded-[8px] text-brass active:cursor-grabbing"
               >
-                <ArrowUp className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                disabled={idx === halls.length - 1}
-                onClick={() => onMoveHall(idx, 1)}
-                aria-label="下へ移動"
-                className="flex h-8 w-8 items-center justify-center rounded-[6px] border border-hairline bg-panel text-chalk active:border-brass disabled:opacity-30"
-              >
-                <ArrowDown className="h-4 w-4" />
+                <GripVertical className="h-4.5 w-4.5" />
               </button>
             </div>
           )}

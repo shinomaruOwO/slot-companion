@@ -97,7 +97,7 @@ export function MyListScreen({
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
           navigator.vibrate(18);
         }
-        onNotify('並び替えモードになりました（↑↓で移動）');
+        onNotify('並び替えモードになりました（≡ をドラッグして移動）');
       }, 450);
     },
     onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
@@ -366,25 +366,20 @@ export function MyListScreen({
     );
   }, [myListMachines, machineMediaKind, machineFilterGroup, machineFilterCategory, reorderMode]);
 
-  const handleMovePreset = async (
+  const handleCommitVisibleOrder = async (
     entity: 'halls' | 'machines' | 'members',
-    visibleIds: string[],
-    allIds: string[],
-    visibleIndex: number,
-    delta: -1 | 1
+    nextVisibleIds: string[],
+    allIds: string[]
   ) => {
-    const targetVisibleIndex = visibleIndex + delta;
-    if (targetVisibleIndex < 0 || targetVisibleIndex >= visibleIds.length) return;
-    const idA = visibleIds[visibleIndex];
-    const idB = visibleIds[targetVisibleIndex];
-    if (!idA || !idB) return;
-    const idxA = allIds.indexOf(idA);
-    const idxB = allIds.indexOf(idB);
-    if (idxA < 0 || idxB < 0) return;
-    const next = [...allIds];
-    next[idxA] = idB;
-    next[idxB] = idA;
-    await reorderPresets(entity, next);
+    const visibleSet = new Set(nextVisibleIds);
+    let cursor = 0;
+    const merged = allIds.map((id) => {
+      if (!visibleSet.has(id)) return id;
+      const replacement = nextVisibleIds[cursor];
+      cursor += 1;
+      return replacement ?? id;
+    });
+    await reorderPresets(entity, merged);
   };
 
   // サブ画面1：機種一覧（旧：共有機種カタログ）
@@ -502,7 +497,7 @@ export function MyListScreen({
             <div className="mx-3 mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2 lg:mx-0 lg:mt-0 lg:mb-3">
               <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
                 <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
-                <span>並び替え中（↑↓で順番を変更）</span>
+                <span>並び替え中（≡ をドラッグして移動）</span>
               </div>
               <button
                 type="button"
@@ -521,13 +516,11 @@ export function MyListScreen({
               onOpenCreateHall={openCreateHall}
               onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
               onOpenEditHall={openEditHall}
-              onMoveHall={(idx, delta) =>
-                void handleMovePreset(
+              onCommitHallOrder={(nextIds) =>
+                void handleCommitVisibleOrder(
                   'halls',
-                  halls.map((h) => h.id),
-                  halls.map((h) => h.id),
-                  idx,
-                  delta
+                  nextIds,
+                  halls.map((h) => h.id)
                 )
               }
             />
@@ -554,13 +547,11 @@ export function MyListScreen({
               onOpenEditMachine={openEditMachine}
               reorderMode={reorderMode}
               makeLongPressHandlers={makeLongPressHandlers}
-              onMoveMachine={(idx, delta) =>
-                void handleMovePreset(
+              onCommitMachineOrder={(nextIds) =>
+                void handleCommitVisibleOrder(
                   'machines',
-                  filteredMachines.map((m) => m.id),
-                  machines.map((m) => m.id),
-                  idx,
-                  delta
+                  nextIds,
+                  machines.map((m) => m.id)
                 )
               }
             />
@@ -571,13 +562,11 @@ export function MyListScreen({
               makeLongPressHandlers={makeLongPressHandlers}
               onOpenCreateMember={openCreateMember}
               onOpenEditMember={openEditMember}
-              onMoveMember={(idx, delta) =>
-                void handleMovePreset(
+              onCommitMemberOrder={(nextIds) =>
+                void handleCommitVisibleOrder(
                   'members',
-                  members.map((m) => m.id),
-                  members.map((m) => m.id),
-                  idx,
-                  delta
+                  nextIds,
+                  members.map((m) => m.id)
                 )
               }
             />
