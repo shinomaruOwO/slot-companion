@@ -174,6 +174,7 @@ export function AnalyticsScreen({
     ) ?? null;
 
   const lastHandledResetRef = useRef(resetToYearNonce);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!jumpToMonthRequest) return;
@@ -186,7 +187,17 @@ export function AnalyticsScreen({
     lastHandledResetRef.current = resetToYearNonce;
     setScope('year');
     setSelectedYear(currentYear);
-  }, [resetToYearNonce, currentYear]);
+    setSelectedMonthKey(currentMonthKey);
+    setChartMode('slump');
+    setBreakdownGroup('timeline');
+    setTimelineSubTab('period');
+    setPickerTarget(null);
+    setDrilldown(null);
+    setSearchOpen(false);
+    setShareOpen(false);
+    setSelectedSessionId(null);
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [resetToYearNonce, currentYear, currentMonthKey]);
 
   const availableYears = useMemo(
     () => getAvailableYears(allSessions, allSettlements, currentYear),
@@ -474,7 +485,10 @@ export function AnalyticsScreen({
   );
 
   return (
-    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8">
+    <div
+      ref={scrollContainerRef}
+      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8"
+    >
       <AnalyticsHeader
         scope={scope}
         scopeTitle={scopeTitle}

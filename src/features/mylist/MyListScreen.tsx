@@ -36,15 +36,22 @@ interface MyListScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   openCatalogMachineRequest?: { catalogId: string; nonce: number } | null;
+  resetNonce?: number;
 }
 
 export function MyListScreen({
   isActive = true,
   onNotify,
   openCatalogMachineRequest,
+  resetNonce = 0,
 }: MyListScreenProps) {
-  const { subPage, openSubPage, closeSubPage } = useHashSubRoute('mylist', MYLIST_SUB_PAGES);
+  const { subPage, openSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
+    'mylist',
+    MYLIST_SUB_PAGES
+  );
   const lastHandledCatalogReqRef = useRef<number>(0);
+  const lastHandledResetRef = useRef<number>(resetNonce);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!openCatalogMachineRequest) return;
@@ -140,6 +147,23 @@ export function MyListScreen({
   const [catalogSyncing, setCatalogSyncing] = useState(false);
   const [syncConfirmPlan, setSyncConfirmPlan] = useState<CatalogSyncPlan | null>(null);
   const [applyingSyncConfirm, setApplyingSyncConfirm] = useState(false);
+
+  // 下部「マイリスト」タブ再タップで初期画面（店舗タブ・トップ位置・サブ画面閉じ）へリセット
+  useEffect(() => {
+    if (resetNonce === lastHandledResetRef.current) return;
+    lastHandledResetRef.current = resetNonce;
+    resetSubPage();
+    setTab('halls');
+    setReorderMode(false);
+    setHallSheetOpen(false);
+    setEditingHall(null);
+    setGuideHallId(null);
+    setMemberSheetOpen(false);
+    setEditingMember(null);
+    setMachineEditorDraft(null);
+    setSyncConfirmPlan(null);
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [resetNonce, resetSubPage]);
 
   const tabSwipe = useHorizontalSwipe({
     enabled:
@@ -462,6 +486,7 @@ export function MyListScreen({
         />
       ) : (
       <div
+        ref={scrollContainerRef}
         {...tabSwipe.handlers}
         className="flex-1 overflow-x-clip overflow-y-auto pb-28 lg:pb-8"
       >

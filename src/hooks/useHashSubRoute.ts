@@ -11,6 +11,7 @@ export function useHashSubRoute<T extends string>(
   subPage: T | null;
   openSubPage: (page: T) => void;
   closeSubPage: () => void;
+  resetSubPage: () => void;
 } {
   const readFromHash = useCallback((): T | null => {
     if (typeof window === 'undefined') return null;
@@ -69,5 +70,13 @@ export function useHashSubRoute<T extends string>(
     setSubPage(null);
   }, [prefix]);
 
-  return { subPage, openSubPage, closeSubPage };
+  const resetSubPage = useCallback(() => {
+    pushDepthRef.current = 0;
+    if (typeof window !== 'undefined' && window.location.hash.startsWith(`#/${prefix}/`)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setSubPage(null);
+  }, [prefix]);
+
+  return { subPage, openSubPage, closeSubPage, resetSubPage };
 }

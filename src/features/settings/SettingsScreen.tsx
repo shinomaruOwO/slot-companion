@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Camera,
@@ -32,6 +32,7 @@ const SETTINGS_SUB_PAGES = ['sync', 'backup', 'storage', 'display', 'changelog']
 
 interface SettingsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  resetNonce?: number;
   hasUnreadChangelog?: boolean;
   onChangelogSeen?: () => void;
   onSyncErrorChange?: (hasError: boolean) => void;
@@ -39,11 +40,25 @@ interface SettingsScreenProps {
 
 export function SettingsScreen({
   onNotify,
+  resetNonce = 0,
   hasUnreadChangelog = false,
   onChangelogSeen,
   onSyncErrorChange,
 }: SettingsScreenProps) {
-  const { subPage, openSubPage, closeSubPage } = useHashSubRoute('settings', SETTINGS_SUB_PAGES);
+  const { subPage, openSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
+    'settings',
+    SETTINGS_SUB_PAGES
+  );
+  const lastHandledResetRef = useRef<number>(resetNonce);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  // 下部「設定」タブ再タップで設定トップへリセット
+  useEffect(() => {
+    if (resetNonce === lastHandledResetRef.current) return;
+    lastHandledResetRef.current = resetNonce;
+    resetSubPage();
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [resetNonce, resetSubPage]);
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
   const photoCount =
@@ -147,7 +162,10 @@ export function SettingsScreen({
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8"
+      >
         <div className="mx-auto w-full max-w-[860px] space-y-5">
           {/* クイック操作：外観テーマ */}
           <section className="rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]">

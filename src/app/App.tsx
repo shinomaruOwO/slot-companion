@@ -122,6 +122,8 @@ export function App() {
   } | null>(null);
   const [homeResetNonce, setHomeResetNonce] = useState(0);
   const [analyticsResetToYearNonce, setAnalyticsResetToYearNonce] = useState(0);
+  const [myListResetNonce, setMyListResetNonce] = useState(0);
+  const [settingsResetNonce, setSettingsResetNonce] = useState(0);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [reminderDismissed, setReminderDismissed] = useState(false);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
@@ -369,26 +371,22 @@ export function App() {
     }
   };
 
-  const clearSubRouteHash = () => {
-    if (typeof window !== 'undefined' && window.location.hash) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-  };
-
   const handleNavigate = (nextRoute: NavRoute) => {
-    if (nextRoute === 'home' && route === 'home') {
-      clearSubRouteHash();
-      setHomeResetNonce((n) => n + 1);
+    setPhotoAlbumOpen(false);
+    setChangelogSheetOpen(false);
+    setCatalogAnnouncementSheetOpen(false);
+    if (nextRoute === route) {
+      if (nextRoute === 'home') {
+        setHomeResetNonce((n) => n + 1);
+      } else if (nextRoute === 'analytics') {
+        setAnalyticsResetToYearNonce((n) => n + 1);
+      } else if (nextRoute === 'halls') {
+        setMyListResetNonce((n) => n + 1);
+      } else if (nextRoute === 'settings') {
+        setSettingsResetNonce((n) => n + 1);
+      }
       return;
     }
-    if (nextRoute === 'analytics') {
-      if (route === 'analytics') {
-        clearSubRouteHash();
-        setAnalyticsResetToYearNonce((n) => n + 1);
-        return;
-      }
-    }
-    clearSubRouteHash();
     activateRoute(nextRoute);
   };
 
@@ -512,6 +510,7 @@ export function App() {
                   <MyListScreen
                     isActive={route === 'halls' && !showActiveFullscreen}
                     openCatalogMachineRequest={catalogMachineRequest}
+                    resetNonce={myListResetNonce}
                     onNotify={notify}
                   />
                 </Suspense>
@@ -527,6 +526,7 @@ export function App() {
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <SettingsScreen
                     onNotify={notify}
+                    resetNonce={settingsResetNonce}
                     hasUnreadChangelog={whatsNewBannerVisible}
                     onChangelogSeen={() => setWhatsNewBannerVisible(false)}
                     onSyncErrorChange={setSyncHasError}

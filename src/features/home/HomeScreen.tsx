@@ -132,6 +132,7 @@ export function HomeScreen({
   const [daySlide, setDaySlide] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
 
   const lastHandledResetRef = useRef(resetToTodayNonce);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   // 「記録してノリ打ち精算」からの遷移リクエストを処理
   useEffect(() => {
@@ -154,17 +155,26 @@ export function HomeScreen({
       setViewMonthIndex(m - 1);
     }
     onSelectDateKey(jumpToDateRequest.dateKey);
-  }, [jumpToDateRequest, onSelectDateKey]);
+    handleChangeHomeViewMode('calendar');
+  }, [jumpToDateRequest, onSelectDateKey, handleChangeHomeViewMode]);
 
-  // 下部「収支」タブ再タップで今月・今日へリセット
+  // 下部「カレンダー」タブ再タップでカレンダー初期表示・今月・今日へリセット
   useEffect(() => {
     if (resetToTodayNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetToTodayNonce;
+    handleChangeHomeViewMode('calendar');
     setViewYear(today.getFullYear());
     setViewMonthIndex(today.getMonth());
     onSelectDateKey(todayDateKey);
+    setSelectedSessionId(null);
+    setManualSheetOpen(false);
+    setGroupSheetOpen(false);
+    setMonthPickerOpen(false);
+    setGuideHallId(null);
+    setAddEventDateKey(null);
     setMonthSlide({ dir: 'right', key: Date.now() });
-  }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey]);
+    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey, handleChangeHomeViewMode]);
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
   const rawMonthSessions = useActiveLiveQuery(
@@ -460,7 +470,10 @@ export function HomeScreen({
         : '';
 
   return (
-    <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8">
+    <div
+      ref={scrollContainerRef}
+      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8"
+    >
       {/* サマリー＋カレンダー（左右スワイプで月移動） */}
       <div {...monthSwipe.handlers} className="overflow-x-clip">
         <div
