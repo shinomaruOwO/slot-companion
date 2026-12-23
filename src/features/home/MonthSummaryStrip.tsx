@@ -50,9 +50,10 @@ export function MonthSummaryStrip({
   const summaryHeading = isCurrentMonth
     ? '今月の合計収支'
     : `${monthIndex + 1}月の合計収支`;
+  const isCalendarView = viewMode === 'calendar';
 
   return (
-    <section className="bg-obsidian pb-1">
+    <section className={isCalendarView ? 'bg-obsidian pb-1' : 'bg-obsidian'}>
         {/* iOS風ナビゲーションヘッダー */}
         <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-3 pt-2 pb-2 lg:flex-row lg:items-center lg:justify-between lg:gap-3 lg:px-6 lg:py-2.5">
           {/* 1段目: 年月ナビ ＋（モバイル時）今月・思い出ギャラリーボタン */}
@@ -146,104 +147,108 @@ export function MonthSummaryStrip({
           </div>
         </div>
 
-        {/* Inset Grouped Hero Card */}
-        <div className="mx-auto max-w-[1360px] px-3 lg:px-6">
-          <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)] lg:flex lg:items-center lg:justify-between">
-            <div className="flex items-end justify-between gap-3 px-4 pt-3.5 pb-3 lg:flex-1 lg:justify-start lg:gap-10 lg:px-5 lg:py-4">
-              <div>
-                <div className="text-[11.5px] font-medium text-pewter">{summaryHeading}</div>
-                <AmountText
-                  amount={summary.totalProfit}
-                  className="mt-1 block text-[34px] font-bold leading-none tracking-tight lg:text-[36px]"
-                />
-              </div>
+        {isCalendarView && (
+          <>
+            {/* Inset Grouped Hero Card */}
+            <div className="mx-auto max-w-[1360px] px-3 lg:px-6">
+              <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)] lg:flex lg:items-center lg:justify-between">
+                <div className="flex items-end justify-between gap-3 px-4 pt-3.5 pb-3 lg:flex-1 lg:justify-start lg:gap-10 lg:px-5 lg:py-4">
+                  <div>
+                    <div className="text-[11.5px] font-medium text-pewter">{summaryHeading}</div>
+                    <AmountText
+                      amount={summary.totalProfit}
+                      className="mt-1 block text-[34px] font-bold leading-none tracking-tight lg:text-[36px]"
+                    />
+                  </div>
 
-              <div className="text-right lg:text-left">
-                <div className="text-[11.5px] font-medium text-pewter">勝率</div>
-                <div className="mt-1 flex items-baseline justify-end gap-1.5 lg:justify-start">
-                  <span className="font-num text-[24px] font-semibold leading-none text-chalk">
-                    {summary.count > 0 ? `${summary.winRate}%` : '—'}
-                  </span>
+                  <div className="text-right lg:text-left">
+                    <div className="text-[11.5px] font-medium text-pewter">勝率</div>
+                    <div className="mt-1 flex items-baseline justify-end gap-1.5 lg:justify-start">
+                      <span className="font-num text-[24px] font-semibold leading-none text-chalk">
+                        {summary.count > 0 ? `${summary.winRate}%` : '—'}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-num text-[11px] text-pewter">
+                      {summary.count > 0
+                        ? `${summary.wins}勝 ${summary.losses}敗${summary.draws > 0 ? ` ${summary.draws}分` : ''}`
+                        : '実戦 0件'}
+                    </div>
+                  </div>
                 </div>
-                <div className="mt-1 font-num text-[11px] text-pewter">
-                  {summary.count > 0
-                    ? `${summary.wins}勝 ${summary.losses}敗${summary.draws > 0 ? ` ${summary.draws}分` : ''}`
-                    : '実戦 0件'}
+
+                <div className="grid grid-cols-2 divide-x divide-hairline border-t border-hairline bg-panel-raised/35 lg:min-w-[340px] lg:border-t-0 lg:border-l">
+                  <div className="flex flex-col gap-0.5 px-4 py-2.5 lg:py-3.5">
+                    <span className="text-[11px] font-medium text-pewter">総投資</span>
+                    <span className="font-num text-[17px] font-bold leading-tight text-chalk">
+                      {formatYen(summary.totalInvestment)}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-0.5 px-4 py-2.5 lg:py-3.5">
+                    <span className="text-[11px] font-medium text-pewter">総回収</span>
+                    <span className="font-num text-[17px] font-bold leading-tight text-chalk">
+                      {formatYen(summary.totalRecovery)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 divide-x divide-hairline border-t border-hairline bg-panel-raised/35 lg:min-w-[340px] lg:border-t-0 lg:border-l">
-              <div className="flex flex-col gap-0.5 px-4 py-2.5 lg:py-3.5">
-                <span className="text-[11px] font-medium text-pewter">総投資</span>
-                <span className="font-num text-[17px] font-bold leading-tight text-chalk">
-                  {formatYen(summary.totalInvestment)}
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5 px-4 py-2.5 lg:py-3.5">
-                <span className="text-[11px] font-medium text-pewter">総回収</span>
-                <span className="font-num text-[17px] font-bold leading-tight text-chalk">
-                  {formatYen(summary.totalRecovery)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* モバイル用クイック導線：思い出ギャラリー & ニュース */}
-        <div
-          className={`mx-auto mt-2.5 grid max-w-[1360px] gap-2.5 px-3 lg:hidden ${
-            onOpenNews ? 'grid-cols-2' : 'grid-cols-1'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={onOpenPhotoAlbum}
-            aria-label="思い出ギャラリーを開く"
-            className="flex items-center gap-2.5 rounded-[16px] bg-panel px-3 py-2.5 text-left shadow-[var(--ios-card-shadow)] active:bg-panel-raised"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-brass/14 text-brass">
-              <Images className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12.5px] font-semibold leading-tight text-chalk">
-                思い出ギャラリー
-              </span>
-              <span className="mt-0.5 block truncate font-num text-[10.5px] text-pewter">
-                {photoCount > 0 ? `全 ${photoCount}枚` : '写真を残す'}
-              </span>
-            </span>
-          </button>
-
-          {onOpenNews && (
-            <button
-              type="button"
-              onClick={onOpenNews}
-              aria-label="パチスロニュースを開く"
-              className="flex items-center gap-2.5 rounded-[16px] bg-panel px-3 py-2.5 text-left shadow-[var(--ios-card-shadow)] active:bg-panel-raised"
+            {/* モバイル用クイック導線：思い出ギャラリー & ニュース */}
+            <div
+              className={`mx-auto mt-2.5 grid max-w-[1360px] gap-2.5 px-3 lg:hidden ${
+                onOpenNews ? 'grid-cols-2' : 'grid-cols-1'
+              }`}
             >
-              <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-jade/12 text-jade">
-                <Newspaper className="h-4 w-4" aria-hidden="true" />
-                {hasUnreadNews && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-crimson ring-2 ring-panel"
-                  />
-                )}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[12.5px] font-semibold leading-tight text-chalk">
-                  ニュース
+              <button
+                type="button"
+                onClick={onOpenPhotoAlbum}
+                aria-label="思い出ギャラリーを開く"
+                className="flex items-center gap-2.5 rounded-[16px] bg-panel px-3 py-2.5 text-left shadow-[var(--ios-card-shadow)] active:bg-panel-raised"
+              >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-brass/14 text-brass">
+                  <Images className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <span className="mt-0.5 block truncate font-num text-[10.5px] text-pewter">
-                  {hasUnreadNews
-                    ? `未読 · ${formatNewsShortDate(latestNewsDate)}`
-                    : formatNewsShortDate(latestNewsDate)}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[12.5px] font-semibold leading-tight text-chalk">
+                    思い出ギャラリー
+                  </span>
+                  <span className="mt-0.5 block truncate font-num text-[10.5px] text-pewter">
+                    {photoCount > 0 ? `全 ${photoCount}枚` : '写真を残す'}
+                  </span>
                 </span>
-              </span>
-            </button>
-          )}
-        </div>
+              </button>
+
+              {onOpenNews && (
+                <button
+                  type="button"
+                  onClick={onOpenNews}
+                  aria-label="パチスロニュースを開く"
+                  className="flex items-center gap-2.5 rounded-[16px] bg-panel px-3 py-2.5 text-left shadow-[var(--ios-card-shadow)] active:bg-panel-raised"
+                >
+                  <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-jade/12 text-jade">
+                    <Newspaper className="h-4 w-4" aria-hidden="true" />
+                    {hasUnreadNews && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-crimson ring-2 ring-panel"
+                      />
+                    )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-semibold leading-tight text-chalk">
+                      ニュース
+                    </span>
+                    <span className="mt-0.5 block truncate font-num text-[10.5px] text-pewter">
+                      {hasUnreadNews
+                        ? `未読 · ${formatNewsShortDate(latestNewsDate)}`
+                        : formatNewsShortDate(latestNewsDate)}
+                    </span>
+                  </span>
+                </button>
+              )}
+            </div>
+          </>
+        )}
       </section>
   );
 }
