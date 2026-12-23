@@ -61,9 +61,9 @@ const ChangelogSheet = lazy(() =>
     default: m.ChangelogSheet,
   }))
 );
-const CatalogAnnouncementSheet = lazy(() =>
-  import('../components/CatalogAnnouncementSheet').then((m) => ({
-    default: m.CatalogAnnouncementSheet,
+const NewsSubPage = lazy(() =>
+  import('../features/home/NewsSubPage').then((m) => ({
+    default: m.NewsSubPage,
   }))
 );
 const PhotoAlbumSubPage = lazy(() =>
@@ -396,7 +396,7 @@ export function App() {
     activateRoute('home');
   };
 
-  const topSafeBgClass = 'bg-panel';
+  const topSafeBgClass = 'bg-obsidian';
 
   return (
     <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl md:max-w-[640px] lg:max-w-none lg:flex-row lg:shadow-none">
@@ -603,17 +603,18 @@ export function App() {
       )}
       {catalogAnnouncementSheetOpen &&
         (catalogAnnouncements.length > 0 || newsletters.length > 0) && (
-          <Suspense fallback={null}>
-            <CatalogAnnouncementSheet
-              open={catalogAnnouncementSheetOpen}
-              announcements={catalogAnnouncements}
-              newsletters={newsletters}
-              initialTab={announcementInitialTab}
-              onClose={() => setCatalogAnnouncementSheetOpen(false)}
-              onOpenMyList={() => activateRoute('halls')}
-              onOpenCatalogMachine={handleOpenCatalogMachine}
-            />
-          </Suspense>
+          <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
+            <Suspense fallback={null}>
+              <NewsSubPage
+                announcements={catalogAnnouncements}
+                newsletters={newsletters}
+                initialTab={announcementInitialTab}
+                onBack={() => setCatalogAnnouncementSheetOpen(false)}
+                onOpenMyList={() => activateRoute('halls')}
+                onOpenCatalogMachine={handleOpenCatalogMachine}
+              />
+            </Suspense>
+          </div>
         )}
     </div>
   );

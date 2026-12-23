@@ -69,7 +69,7 @@ function AlbumPhotoCard({ item, session, onOpen, onOpenSession }: AlbumCardProps
           <button
             type="button"
             onClick={onOpenSession}
-            className="mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-[6px] border border-brass/40 text-[10.5px] font-semibold text-brass active:bg-brass/18"
+            className="mt-1.5 flex h-9 w-full items-center justify-center gap-1 rounded-[7px] border border-brass/40 text-[11.5px] font-semibold text-brass active:bg-brass/18"
           >
             <NotebookText className="h-3 w-3" />
             当時の実戦を見る

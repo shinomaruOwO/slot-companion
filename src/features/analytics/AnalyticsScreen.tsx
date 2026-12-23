@@ -4,6 +4,7 @@ import { GitCompareArrows, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import { AmountText } from '../../components/AmountText';
+import { CompactSelect } from '../../components/CompactSelect';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
@@ -536,11 +537,11 @@ export function AnalyticsScreen({
           else if (scope === 'year') shiftSelectedYear(1);
         }}
         chartModeControls={
-          <div className="ui-segment-track grid shrink-0 grid-cols-2 rounded-[7px] border border-control-border bg-obsidian p-0.5">
+          <div className="ui-segment-track grid shrink-0 grid-cols-2 rounded-[8px] border border-control-border bg-obsidian p-0.5">
             <button
               type="button"
               onClick={() => setChartMode('slump')}
-              className={`hit-44 h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+              className={`hit-44 h-8 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
                 chartMode === 'slump' ? 'bg-panel text-chalk shadow-xs' : 'text-pewter'
               }`}
             >
@@ -549,7 +550,7 @@ export function AnalyticsScreen({
             <button
               type="button"
               onClick={() => setChartMode('bar')}
-              className={`hit-44 h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+              className={`hit-44 h-8 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
                 chartMode === 'bar' ? 'bg-panel text-chalk shadow-xs' : 'text-pewter'
               }`}
             >
@@ -563,13 +564,13 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setCompareOverlay((v) => !v)}
-                className={`hit-44 inline-flex h-7 items-center gap-1 rounded-[5px] border px-2 text-[11px] font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
                   compareOverlay
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-control-border bg-obsidian text-pewter'
                 }`}
               >
-                <GitCompareArrows className="h-3 w-3" />
+                <GitCompareArrows className="h-3.5 w-3.5" />
                 <span>{compareLabel}比較</span>
               </button>
             )}
@@ -577,13 +578,13 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setBarCumOverlay((v) => !v)}
-                className={`hit-44 inline-flex h-7 items-center gap-1 rounded-[5px] border px-2 text-[11px] font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
                   barCumOverlay
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-control-border bg-obsidian text-pewter'
                 }`}
               >
-                <TrendingUp className="h-3 w-3" />
+                <TrendingUp className="h-3.5 w-3.5" />
                 <span>累計線</span>
               </button>
             )}
@@ -717,48 +718,36 @@ export function AnalyticsScreen({
               ))}
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
-              {(
-                [
-                  ['profit_desc', '勝ち額順'],
-                  ['profit_asc', '負け額順'],
-                  ['count', '稼働順'],
-                ] as const
-              ).map(([k, label]) => (
+            <div className="flex items-center gap-2">
+              <CompactSelect
+                ariaLabel="並び替え順"
+                value={sortKey}
+                onChange={(val) => setSortKey(val as SortKey)}
+                options={[
+                  { value: 'profit_desc', label: '勝ち額順' },
+                  { value: 'profit_asc', label: '負け額順' },
+                  { value: 'count', label: '稼働順' },
+                ]}
+                className="h-9 min-w-0 flex-1 rounded-[8px] border border-hairline bg-panel px-3 text-chalk"
+                textClassName="text-[12.5px] font-semibold"
+              />
+
+              {entitySubTab === 'machine' && (
                 <button
-                  key={k}
                   type="button"
-                  onClick={() => setSortKey(k)}
-                  className={`h-9 rounded-[8px] border px-2 text-[12px] font-semibold transition-colors ${
-                    sortKey === k
-                      ? 'border-brass bg-brass/15 text-brass'
+                  aria-pressed={favoriteMachinesOnly}
+                  onClick={() => setFavoriteMachinesOnly((v) => !v)}
+                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
+                    favoriteMachinesOnly
+                      ? 'favorite-machine-chip text-brass'
                       : 'border-hairline bg-panel text-pewter active:text-chalk'
                   }`}
                 >
-                  {label}
+                  <FavoriteStar active={favoriteMachinesOnly} size="sm" tone="filter" />
+                  <span>お気に入り</span>
                 </button>
-              ))}
+              )}
             </div>
-
-            {entitySubTab === 'machine' && (
-              <button
-                type="button"
-                aria-pressed={favoriteMachinesOnly}
-                onClick={() => setFavoriteMachinesOnly((v) => !v)}
-                className={`inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[12.5px] font-semibold transition-colors ${
-                  favoriteMachinesOnly
-                    ? 'favorite-machine-chip text-brass'
-                    : 'border-hairline bg-panel text-pewter active:text-chalk'
-                }`}
-              >
-                <FavoriteStar
-                  active={favoriteMachinesOnly}
-                  size="sm"
-                  tone="filter"
-                />
-                <span>{favoriteMachinesOnly ? 'お気に入り機種のみ表示中' : 'お気に入り機種のみ表示'}</span>
-              </button>
-            )}
           </div>
         )}
 

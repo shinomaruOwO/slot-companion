@@ -75,11 +75,13 @@ export function CounterItemsGrid({
         </section>
       )}
 
-      {/* 当選率・発光率カウンター */}
+      {/* 当選率・発光率カウンター（横1行インライン型・区切り線まとめ） */}
       {rateItems.length > 0 && (
-        <section className="space-y-2.5">
-          <h2 className="text-[11px] font-semibold text-pewter">当選率・発光率</h2>
-
+        <section
+          className={`divide-y divide-hairline overflow-hidden rounded-[12px] border bg-panel shadow-[var(--ios-card-shadow)] ${
+            isMinus ? 'border-crimson/55' : 'border-hairline'
+          }`}
+        >
           {rateItems.map((item) => {
             const denomLabel = item.denomLabel || '試行';
             const numerLabel = item.numerLabel || '当選';
@@ -93,101 +95,113 @@ export function CounterItemsGrid({
                 ? 'counter-flash-minus'
                 : 'counter-flash-plus'
               : '';
+            const hasRef = Boolean(item.referenceText);
 
             return (
-              <div
-                key={item.defId}
-                className={`rounded-[10px] border bg-panel p-2.5 ${flashClass} ${
-                  isMinus
-                    ? 'border-crimson/50'
-                    : rarity === 'strong'
-                      ? 'border-brass/55'
-                      : 'border-hairline'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
-                    <h3 className="truncate text-[13px] font-semibold text-chalk">{item.label}</h3>
-                    {item.referenceText && (
-                      <button
-                        type="button"
-                        onClick={() => onToggleRef(item.defId)}
-                        aria-label={`${item.label}の解析値を見る`}
-                        className={`inline-flex h-6 shrink-0 items-center gap-0.5 rounded-[5px] border px-1.5 text-[10px] font-medium ${
-                          refOpen
-                            ? 'border-brass bg-brass/15 text-brass'
-                            : 'border-hairline bg-obsidian text-pewter'
-                        }`}
-                      >
-                        <Info className="h-3 w-3" />
-                      </button>
-                    )}
-                  </div>
+              <div key={item.defId} className={flashClass}>
+                <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+                  {hasRef ? (
+                    <button
+                      type="button"
+                      onClick={() => onToggleRef(item.defId)}
+                      aria-expanded={refOpen}
+                      aria-label={`${item.label}の解析値を見る`}
+                      className="min-w-0 flex-1 text-left"
+                    >
+                      <div className="flex items-center gap-1.5">
+                        <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
+                        <span className="truncate text-[12px] font-bold text-chalk">
+                          {item.label}
+                        </span>
+                        <Info
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            refOpen ? 'text-brass' : 'text-pewter'
+                          }`}
+                        />
+                      </div>
+                      <div className="mt-0.5 flex items-baseline gap-1.5 pl-7 font-num">
+                        <span className="text-[11px] text-pewter">
+                          {item.hits}/{item.count}
+                        </span>
+                        <span className="text-[15px] font-bold leading-none text-brass">
+                          {pctText}
+                        </span>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
+                        <span className="truncate text-[12px] font-bold text-chalk">
+                          {item.label}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex items-baseline gap-1.5 pl-7 font-num">
+                        <span className="text-[11px] text-pewter">
+                          {item.hits}/{item.count}
+                        </span>
+                        <span className="text-[15px] font-bold leading-none text-brass">
+                          {pctText}
+                        </span>
+                      </div>
+                    </div>
+                  )}
 
-                  <div className="flex shrink-0 items-baseline gap-1.5 font-num">
-                    <span className="text-[12px] text-pewter">
-                      {item.hits}/{item.count}
-                    </span>
-                    <span className="text-[21px] font-bold leading-none text-brass">{pctText}</span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <HapticTapControl
+                      vibrateMs={10}
+                      ariaLabel={`${item.label} ${denomLabel}${isMinus ? 'マイナス1' : 'プラス1'}`}
+                      onTap={() => onAdjustRate(item.defId, isMinus ? -1 : 1, 0)}
+                      className={`tactile-key flex h-10 min-w-[54px] items-center justify-center rounded-[8px] border px-2 text-[11px] font-semibold ${
+                        isMinus
+                          ? 'border-crimson/60 bg-crimson/15 text-crimson'
+                          : 'border-hairline bg-panel-raised text-chalk active:bg-obsidian'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {denomLabel}
+                        {isMinus ? '−1' : ''}
+                      </span>
+                    </HapticTapControl>
+                    <HapticTapControl
+                      vibrateMs={10}
+                      ariaLabel={`${item.label} ${numerLabel}${isMinus ? '取消' : 'プラス1'}`}
+                      onTap={() =>
+                        onAdjustRate(item.defId, isMinus ? -1 : 1, isMinus ? -1 : 1)
+                      }
+                      className={`flex h-10 min-w-[54px] items-center justify-center rounded-[8px] px-2 text-[11.5px] font-bold ${
+                        isMinus
+                          ? 'tactile-key border border-crimson/60 bg-crimson/20 text-crimson'
+                          : 'tactile-brass bg-brass text-on-brass active:bg-brass-pressed'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {isMinus ? '取消' : `${numerLabel}+1`}
+                      </span>
+                    </HapticTapControl>
                   </div>
                 </div>
 
                 {refOpen && item.referenceText && (
-                  <div className="mt-2 rounded-[6px] border border-brass/30 bg-obsidian px-2.5 py-2 text-[11px] leading-relaxed text-chalk">
+                  <div className="border-t border-hairline/70 bg-obsidian/60 px-3 py-1.5 text-[11px] leading-relaxed text-chalk">
                     {item.referenceText}
                   </div>
                 )}
-
-                <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  <HapticTapControl
-                    vibrateMs={10}
-                    ariaLabel={`${item.label} ${denomLabel}${isMinus ? 'マイナス1' : 'のみプラス1'}`}
-                    onTap={() => onAdjustRate(item.defId, isMinus ? -1 : 1, 0)}
-                    className={`tactile-key flex h-11 items-center justify-center rounded-[8px] border px-2 text-[12px] font-semibold ${
-                      isMinus
-                        ? 'border-crimson/60 bg-crimson/15 text-crimson'
-                        : 'border-hairline bg-panel-raised text-chalk active:bg-obsidian'
-                    }`}
-                  >
-                    <span className="truncate">
-                      {denomLabel}
-                      {isMinus ? ' −1' : 'のみ +1'}
-                    </span>
-                  </HapticTapControl>
-                  <HapticTapControl
-                    vibrateMs={10}
-                    ariaLabel={`${item.label} ${numerLabel}${isMinus ? '取消' : 'プラス1'}`}
-                    onTap={() =>
-                      onAdjustRate(item.defId, isMinus ? -1 : 1, isMinus ? -1 : 1)
-                    }
-                    className={`flex h-11 items-center justify-center rounded-[8px] px-2 text-[12px] font-bold ${
-                      isMinus
-                        ? 'tactile-key border border-crimson/60 bg-crimson/20 text-crimson'
-                        : 'tactile-brass bg-brass text-on-brass active:bg-brass-pressed'
-                    }`}
-                  >
-                    <span className="truncate">
-                      {numerLabel}
-                      {isMinus ? ' 取消' : ' +1'}
-                    </span>
-                  </HapticTapControl>
-                </div>
               </div>
             );
           })}
         </section>
       )}
 
-      {/* 小役・回数カウント（2列タイル / 詳細リスト） */}
+      {/* 小役・回数カウント（3列コンパクトタイル / 詳細リスト） */}
       {countItems.length > 0 && (
-        <section className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] text-pewter">
-            <span className="font-semibold">小役・回数カウント（カード全体タップ）</span>
-          </div>
-
+        <section>
           {viewMode === 'tile' ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div
+              className={
+                countItems.length <= 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-1.5'
+              }
+            >
               {countItems.map((item) => {
                 const iconId = item.icon ?? inferCounterIcon(item.label);
                 const rarity = item.rarity ?? inferCounterRarity(item.label);
@@ -209,7 +223,7 @@ export function CounterItemsGrid({
                     vibrateMs={10}
                     ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
                     onTap={() => onTapCountItem(item.defId)}
-                    className={`tactile-key relative flex flex-col justify-between rounded-[11px] border p-2.5 text-left ${flashClass} ${
+                    className={`tactile-key relative flex flex-col justify-between rounded-[11px] border p-2 text-left ${flashClass} ${
                       isMinus
                         ? 'border-crimson/70 bg-crimson/10'
                         : isStrong
@@ -225,10 +239,10 @@ export function CounterItemsGrid({
                         : undefined
                     }
                   >
-                    <div className="flex items-center justify-between gap-1.5">
+                    <div className="flex items-center justify-between gap-1">
                       <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
                       <span
-                        className={`rounded-[4px] px-1.5 py-0.5 font-num text-[10px] font-bold ${
+                        className={`rounded-[4px] px-1 py-0.2 font-num text-[9.5px] font-bold ${
                           isMinus
                             ? 'bg-crimson/20 text-crimson'
                             : isStrong
@@ -240,16 +254,16 @@ export function CounterItemsGrid({
                       </span>
                     </div>
 
-                    <div className="mt-2 truncate text-[12px] font-semibold text-chalk">
+                    <div className="mt-1.5 truncate text-[11px] font-semibold text-chalk">
                       {item.label}
                     </div>
 
                     <div className="mt-1 flex items-baseline justify-between gap-1 font-num">
-                      <span className="text-[24px] font-bold leading-none text-chalk">
+                      <span className="text-[19px] font-bold leading-none text-chalk">
                         {item.count}
                       </span>
                       <span
-                        className="truncate text-[12px] font-semibold"
+                        className="truncate text-[10.5px] font-semibold"
                         style={{
                           color: item.showPerGame
                             ? isStrong

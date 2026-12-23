@@ -345,11 +345,11 @@ export function AnalyticsHeader({
           <div className="space-y-2 border-t border-hairline bg-obsidian/70 px-3.5 py-2.5 lg:hidden">
             <div className="flex items-center justify-between gap-2">
               <span className="shrink-0 text-[11px] font-medium text-pewter">集計基準</span>
-              <div className="grid grid-cols-2 gap-1 rounded-[7px] border border-hairline bg-panel p-0.5">
+              <div className="grid grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-0.5">
                 <button
                   type="button"
                   onClick={() => onChangeProfitBasis('settled')}
-                  className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[6px] px-2.5 text-[12px] font-semibold transition-colors ${
                     profitBasis === 'settled'
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
@@ -360,7 +360,7 @@ export function AnalyticsHeader({
                 <button
                   type="button"
                   onClick={() => onChangeProfitBasis('personal')}
-                  className={`h-7 rounded-[5px] px-2.5 text-[11px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[6px] px-2.5 text-[12px] font-semibold transition-colors ${
                     profitBasis === 'personal'
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
@@ -385,7 +385,7 @@ export function AnalyticsHeader({
                     key={val}
                     type="button"
                     onClick={() => onChangeStyleFilter(val)}
-                    className={`h-7 rounded-[6px] border px-2.5 text-[11px] font-semibold transition-colors ${
+                    className={`h-9 rounded-[7px] border px-2.5 text-[12px] font-semibold transition-colors ${
                       styleFilter === val
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-panel text-pewter active:text-chalk'

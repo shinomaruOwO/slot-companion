@@ -61,8 +61,8 @@ export function MachinesTabView({
   onMoveMachine,
 }: MachinesTabViewProps) {
   return (
-    <div className="lg:space-y-4">
-      <div className="space-y-2.5 border-b border-hairline bg-panel/60 px-4 py-3 lg:rounded-[10px] lg:border lg:bg-panel/80">
+    <div className="pb-4 lg:space-y-4">
+      <div className="mx-3 mt-2 space-y-2.5 rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
         <button
           type="button"
           onClick={onOpenCatalog}
@@ -177,7 +177,7 @@ export function MachinesTabView({
                           onChangeFilterGroup(opt.id);
                           onChangeFilterCategory('all');
                         }}
-                        className={`flex h-7 items-center justify-center gap-1 rounded-[6px] text-[11px] font-semibold transition-colors ${
+                        className={`flex h-9 items-center justify-center gap-1 rounded-[7px] text-[12px] font-semibold transition-colors ${
                           active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
                         }`}
                       >
@@ -212,7 +212,7 @@ export function MachinesTabView({
                           key={sub.id}
                           type="button"
                           onClick={() => onChangeFilterCategory(sub.id)}
-                          className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                          className={`inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-medium transition-colors ${
                             active
                               ? 'border-brass bg-brass/15 text-brass'
                               : 'border-hairline bg-obsidian text-pewter active:text-chalk'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, Clock, Info, Sun, Trash2 } from 'lucide-react';
+import { ChevronLeft, Clock, Flag, Info, MoreHorizontal, Sun, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
 import type { InvestmentSource, SessionRecord } from '../../db/types';
 import {
@@ -45,6 +45,7 @@ export function ActiveSessionScreen({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [showReplayNote, setShowReplayNote] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [investSource, setInvestSource] = useState<InvestmentSource>(() => {
     const last = session.investmentLogs[session.investmentLogs.length - 1];
     return last?.source ?? 'cash';
@@ -194,21 +195,67 @@ export function ActiveSessionScreen({
     <div className="flex h-[100dvh] flex-col bg-obsidian">
       {/* ヘッダー */}
       <header className="safe-top border-b border-hairline bg-panel">
-        <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
+        <div className="flex items-center gap-2 px-2.5 pt-2 pb-1.5">
           <button
             type="button"
             onClick={onMinimize}
             aria-label="ホームへ戻る"
-            className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-control-border bg-obsidian text-chalk active:bg-panel-raised"
+            className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-control-border bg-obsidian text-chalk active:bg-panel-raised"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
-          <h1 className="min-w-0 flex-1 truncate text-[16px] font-semibold text-chalk">
-            {session.machineName}
-          </h1>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[14.5px] font-bold leading-tight text-chalk">
+              {session.machineName}
+            </h1>
+            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10.5px] text-pewter">
+              {session.hallSnapshot.name && (
+                <span className="min-w-0 truncate">{session.hallSnapshot.name}</span>
+              )}
+              {session.hallSnapshot.exchangeRateLabel && (
+                <span className="shrink-0 text-brass">
+                  {session.hallSnapshot.exchangeRateLabel}
+                </span>
+              )}
+              <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 font-num">
+                <Clock className="h-2.5 w-2.5" />
+                {formatElapsed(session.startedAt, nowMs)}
+              </span>
+            </div>
+          </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenFinish();
+              }}
+              className="flex h-9 shrink-0 items-center gap-1 rounded-[8px] bg-brass px-2.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+            >
+              <Flag className="h-3.5 w-3.5" />
+              <span>実戦終了</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-label="その他の操作メニュー"
+              className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border ${
+                menuOpen || confirmDiscard || showReplayNote
+                  ? 'border-brass bg-brass/15 text-brass'
+                  : 'border-control-border bg-obsidian text-pewter active:text-chalk'
+              }`}
+            >
+              <MoreHorizontal className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {menuOpen && (
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-hairline bg-obsidian/90 px-3 py-2">
             {supportsWakeLock && (
               <button
                 type="button"
@@ -220,17 +267,17 @@ export function ActiveSessionScreen({
                   } catch {
                     // 無視
                   }
+                  setMenuOpen(false);
                   onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
                 }}
-                aria-label="画面スリープ防止の切替"
-                className={`hit-44 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2 text-[11px] font-semibold ${
+                className={`flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-semibold ${
                   wakeLockEnabled
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-obsidian text-pewter'
+                    : 'border-control-border bg-panel text-chalk'
                 }`}
               >
                 <Sun className="h-3.5 w-3.5" />
-                <span>{wakeLockEnabled ? '点灯' : '自動'}</span>
+                <span>常時点灯: {wakeLockEnabled ? 'ON' : '自動'}</span>
               </button>
             )}
 
@@ -240,15 +287,16 @@ export function ActiveSessionScreen({
                 onClick={() => {
                   setConfirmDiscard(false);
                   setShowReplayNote((v) => !v);
+                  setMenuOpen(false);
                 }}
-                aria-label="店舗メモを表示"
-                className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border ${
+                className={`flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-semibold ${
                   showReplayNote
                     ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-obsidian text-pewter'
+                    : 'border-control-border bg-panel text-chalk'
                 }`}
               >
-                <Info className="h-4 w-4" />
+                <Info className="h-3.5 w-3.5" />
+                <span>{showReplayNote ? '店舗メモを閉じる' : '店舗メモ'}</span>
               </button>
             )}
 
@@ -256,34 +304,16 @@ export function ActiveSessionScreen({
               type="button"
               onClick={() => {
                 setShowReplayNote(false);
-                setConfirmDiscard((v) => !v);
+                setConfirmDiscard(true);
+                setMenuOpen(false);
               }}
-              aria-label="この実戦を取り消す"
-              className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border ${
-                confirmDiscard
-                  ? 'border-crimson bg-crimson/20 text-crimson'
-                  : 'border-control-border bg-obsidian text-pewter active:border-crimson/60 active:text-crimson'
-              }`}
+              className="ml-auto flex h-9 items-center gap-1.5 rounded-[8px] border border-crimson/50 bg-crimson/12 px-3 text-[12px] font-semibold text-crimson active:bg-crimson/20"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-3.5 w-3.5" />
+              <span>実戦を取り消す</span>
             </button>
           </div>
-        </div>
-
-        <div className="flex min-w-0 items-center gap-2 overflow-hidden px-3 pb-2 text-[12px] text-pewter">
-          {session.hallSnapshot.name && (
-            <span className="min-w-0 truncate">{session.hallSnapshot.name}</span>
-          )}
-          {session.hallSnapshot.exchangeRateLabel && (
-            <span className="shrink-0 text-brass">
-              {session.hallSnapshot.exchangeRateLabel}
-            </span>
-          )}
-          <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-num">
-            <Clock className="h-3 w-3" />
-            {formatElapsed(session.startedAt, nowMs)}
-          </span>
-        </div>
+        )}
 
         {confirmDiscard && (
           <div className="flex items-center justify-between gap-2 border-t border-crimson/50 bg-crimson/15 px-3.5 py-2 text-[12px]">
@@ -323,7 +353,7 @@ export function ActiveSessionScreen({
           <button
             type="button"
             onClick={() => setActiveTab('play')}
-            className={`h-10 text-[12.5px] font-semibold transition-colors ${
+            className={`h-9 text-[12px] font-semibold transition-colors ${
               activeTab === 'play'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
@@ -334,7 +364,7 @@ export function ActiveSessionScreen({
           <button
             type="button"
             onClick={() => setActiveTab('spec')}
-            className={`h-10 text-[12.5px] font-semibold transition-colors ${
+            className={`h-9 text-[12px] font-semibold transition-colors ${
               activeTab === 'spec'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
@@ -345,7 +375,7 @@ export function ActiveSessionScreen({
           <button
             type="button"
             onClick={() => setActiveTab('records')}
-            className={`flex h-10 items-center justify-center gap-1 text-[12.5px] font-semibold transition-colors ${
+            className={`flex h-9 items-center justify-center gap-1 text-[12px] font-semibold transition-colors ${
               activeTab === 'records'
                 ? 'border-b-2 border-brass text-chalk'
                 : 'text-pewter active:text-chalk'
@@ -353,7 +383,7 @@ export function ActiveSessionScreen({
           >
             <span>履歴・メモ</span>
             {hitCount > 0 && (
-              <span className="rounded-full bg-brass/15 px-1.5 py-0.2 font-num text-[11px] font-semibold text-brass">
+              <span className="rounded-full bg-brass/15 px-1.5 py-0.2 font-num text-[10.5px] font-semibold text-brass">
                 {hitCount}
               </span>
             )}
@@ -368,7 +398,6 @@ export function ActiveSessionScreen({
             <CounterTab
               session={session}
               onOpenRecords={() => setActiveTab('records')}
-              onOpenSpec={() => setActiveTab('spec')}
               onNotify={onNotify}
             />
             <InvestmentKeypad
@@ -380,7 +409,6 @@ export function ActiveSessionScreen({
               undoLabel={undoLabel}
               onPush={(pushes) => void handlePushInvestment(pushes)}
               onUndo={() => void handleUndo()}
-              onFinish={onOpenFinish}
             />
           </>
         ) : activeTab === 'spec' ? (

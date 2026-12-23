@@ -233,7 +233,7 @@ export function SettingsScreen({
                       type="button"
                       disabled={syncing}
                       onClick={() => void handleQuickSync()}
-                      className="hit-44 inline-flex h-7 items-center gap-1 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
+                      className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`h-3 w-3 text-brass ${syncing ? 'animate-spin' : ''}`}
@@ -334,7 +334,7 @@ export function SettingsScreen({
                     type="button"
                     disabled={updatingApp}
                     onClick={() => void handleQuickUpdateApp()}
-                    className="hit-44 inline-flex h-7 items-center gap-1 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
+                    className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-3 w-3 text-brass ${updatingApp ? 'animate-spin' : ''}`}
@@ -378,27 +378,6 @@ export function SettingsScreen({
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
                       {LATEST_CHANGELOG.title}
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openSubPage('storage')}
-                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
-                    <Camera className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-semibold text-chalk">
-                      ストレージ・実戦写真
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      実戦写真 {photoCount}枚・端末容量と診断ログ
                     </div>
                   </div>
                 </div>

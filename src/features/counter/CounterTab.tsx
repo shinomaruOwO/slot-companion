@@ -33,10 +33,9 @@ import {
   mergeCounterDefsWithPayload,
   parseSessionCounterPayload,
 } from './counterHelpers';
-import { CounterSummaryPanel } from './CounterSummaryPanel';
+import { CounterSummaryPanel, type SummaryOverlaySheet } from './CounterSummaryPanel';
 import { CounterItemsGrid } from './CounterItemsGrid';
 import { QuickAddCounterItemForm, type QuickAddCounterDraft } from './QuickAddCounterItemForm';
-import { CounterReferenceSheet } from './CounterReferenceSheet';
 
 type CountViewMode = 'tile' | 'list';
 type TapMode = 'plus' | 'minus';
@@ -54,11 +53,10 @@ function readStoredViewMode(): CountViewMode {
 interface CounterTabProps {
   session: SessionRecord;
   onOpenRecords?: () => void;
-  onOpenSpec?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: CounterTabProps) {
+export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps) {
   const matchedPlugin = findCounterPluginForMachine(session.machineName);
 
   const matchedMachine = useLiveQuery(async () => {
@@ -89,14 +87,12 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
     [session.dateKey, sameDaySessions, session]
   );
 
-  const [gamesEditorOpen, setGamesEditorOpen] = useState(false);
-  const [medalsEditorOpen, setMedalsEditorOpen] = useState(false);
+  const [activeSheet, setActiveSheet] = useState<SummaryOverlaySheet>(null);
   const [medalsText, setMedalsText] = useState(() =>
     session.recoveryMedals !== null && session.recoveryMedals !== undefined
       ? String(session.recoveryMedals)
       : ''
   );
-  const [logsDrawerOpen, setLogsDrawerOpen] = useState(false);
 
   // 操作モード・表示モード・発光フィードバック（DOM再マウントせずタイマーでクラス付与/解除）
   const [tapMode, setTapMode] = useState<TapMode>('plus');
@@ -122,7 +118,6 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
 
   // タップで開く解析UI
   const [expandedRefIds, setExpandedRefIds] = useState<Record<string, boolean>>({});
-  const [showAllRefSheet, setShowAllRefSheet] = useState(false);
 
   // 実戦中クイック項目追加フォーム
   const [addingItem, setAddingItem] = useState(false);
@@ -388,8 +383,6 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
 
   const rateItems = payload.items.filter((i) => i.kind === 'rate');
   const countItems = payload.items.filter((i) => i.kind === 'count');
-  const itemsWithRef = payload.items.filter((i) => Boolean(i.referenceText));
-  const hasAnyGuide = itemsWithRef.length > 0 || Boolean(matchedMachine?.memo);
   const isMinus = tapMode === 'minus';
   const recentLogs = session.investmentLogs.slice(-6).reverse();
 
@@ -403,14 +396,13 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
       )}
 
       {/* メインスクロール領域 */}
-      <div className="flex-1 space-y-3 overflow-y-auto px-3 py-2.5 pb-6">
-        {/* コンパクト投資＆消化G数サマリーパネル */}
+      <div className="flex-1 space-y-2 overflow-y-auto px-2.5 py-2 pb-3">
+        {/* 1行3列サマリー＆コンパクト操作行 */}
         <CounterSummaryPanel
           session={session}
           payload={payload}
           sameDayInvestment={sameDayInvestment}
-          gamesEditorOpen={gamesEditorOpen}
-          medalsEditorOpen={medalsEditorOpen}
+          activeSheet={activeSheet}
           medalsText={medalsText}
           carryInMedals={carryInMedals}
           currentMedals={currentMedals}
@@ -419,16 +411,13 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
           isMinus={isMinus}
           hasCountItems={countItems.length > 0}
           viewMode={viewMode}
-          showSpecButton={Boolean(onOpenSpec || hasAnyGuide)}
-          logsDrawerOpen={logsDrawerOpen}
+          addingItem={addingItem}
           startGamesText={startGamesText}
           currentGamesText={currentGamesText}
-          effectiveStartGames={effectiveStartGames}
-          effectiveCurrentGames={effectiveCurrentGames}
           recentLogs={recentLogs}
           onOpenRecords={onOpenRecords}
-          onToggleGamesEditor={() => setGamesEditorOpen((v) => !v)}
-          onToggleMedalsEditor={() => setMedalsEditorOpen((v) => !v)}
+          onChangeActiveSheet={setActiveSheet}
+          onToggleAddItem={() => setAddingItem((v) => !v)}
           onChangeMedalsText={setMedalsText}
           onCommitMedalsText={(val) => void commitMedalsText(val)}
           onSetZeroMedals={() => {
@@ -440,8 +429,6 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
           onUndo={() => void handleUndoCounter()}
           onToggleTapMode={() => setTapMode(isMinus ? 'plus' : 'minus')}
           onToggleViewMode={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
-          onOpenSpecOrRef={() => (onOpenSpec ? onOpenSpec() : setShowAllRefSheet(true))}
-          onToggleLogsDrawer={() => setLogsDrawerOpen((v) => !v)}
           onFocusStartGames={() => {
             setStartGamesText(
               payload.startGames === null || payload.startGames === undefined
@@ -486,27 +473,26 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
 
         {/* 項目が空のとき */}
         {payload.items.length === 0 && !addingItem && (
-          <div className="rounded-[8px] border border-hairline bg-panel px-4 py-5 text-center">
+          <div className="rounded-[12px] border border-hairline bg-panel px-4 py-5 text-center">
             <p className="text-[13px] text-chalk">
               「{session.machineName}」のカウンター項目はまだ登録されていません
             </p>
             <p className="mt-1 text-[12px] text-pewter">
               下のボタンから小役アイコン付きでカウント項目を追加できます。
             </p>
+            <button
+              type="button"
+              onClick={() => setAddingItem(true)}
+              className="mt-3 inline-flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-hairline bg-obsidian px-4 text-[13px] font-medium text-brass active:bg-panel"
+            >
+              <Plus className="h-4 w-4" />
+              カウント項目を追加する
+            </button>
           </div>
         )}
 
         {/* 実戦中のクイック項目追加 */}
-        {!addingItem ? (
-          <button
-            type="button"
-            onClick={() => setAddingItem(true)}
-            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-[8px] border border-dashed border-hairline bg-obsidian text-[13px] font-medium text-brass active:bg-panel"
-          >
-            <Plus className="h-4 w-4" />
-            カウント項目を追加する
-          </button>
-        ) : (
+        {addingItem && (
           <QuickAddCounterItemForm
             matchedMachineName={matchedMachine?.name}
             onCancel={() => setAddingItem(false)}
@@ -514,15 +500,6 @@ export function CounterTab({ session, onOpenRecords, onOpenSpec, onNotify }: Cou
           />
         )}
       </div>
-
-      {/* 全解析・機種メモ確認シート */}
-      <CounterReferenceSheet
-        open={showAllRefSheet}
-        onClose={() => setShowAllRefSheet(false)}
-        machineName={session.machineName}
-        machineMemo={matchedMachine?.memo}
-        itemsWithRef={itemsWithRef}
-      />
     </div>
   );
 }
