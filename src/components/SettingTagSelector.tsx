@@ -49,11 +49,11 @@ export function SettingTagSelector({
     <div className="space-y-2">
       {/* 確定 / 推定 の二択切替バー */}
       <div className="flex items-center justify-between gap-2">
-        <div className="ui-segment-track inline-flex rounded-[7px] border border-hairline bg-obsidian p-0.5">
+        <div className="ui-segment-track inline-flex rounded-[9px] border border-hairline bg-obsidian p-0.5">
           <button
             type="button"
             onClick={() => setMode('confirmed')}
-            className={`h-7 rounded-[5px] px-3 text-[11px] font-bold transition-colors ${
+            className={`h-9 rounded-[7px] px-3.5 text-[12px] font-bold transition-colors ${
               mode === 'confirmed'
                 ? 'bg-brass text-on-brass'
                 : 'text-pewter active:text-chalk'
@@ -64,7 +64,7 @@ export function SettingTagSelector({
           <button
             type="button"
             onClick={() => setMode('estimated')}
-            className={`h-7 rounded-[5px] px-3 text-[11px] font-bold transition-colors ${
+            className={`h-9 rounded-[7px] px-3.5 text-[12px] font-bold transition-colors ${
               mode === 'estimated'
                 ? 'bg-brass text-on-brass'
                 : 'text-pewter active:text-chalk'
@@ -82,7 +82,7 @@ export function SettingTagSelector({
             <button
               type="button"
               onClick={() => onChange({ confirmedSetting: null, estimatedSetting: null })}
-              className="text-[11px] text-pewter underline decoration-hairline underline-offset-2 active:text-chalk"
+              className="hit-44 inline-flex h-9 items-center px-1.5 text-[12px] font-medium text-pewter underline decoration-hairline underline-offset-2 active:text-chalk"
             >
               解除
             </button>

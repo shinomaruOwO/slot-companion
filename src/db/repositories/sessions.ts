@@ -8,7 +8,6 @@ import {
 } from '../normalize';
 import { recordTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSync';
-import { deleteSessionPhotos } from './mediaAssets';
 import type {
   ConfirmedSettingTag,
   EstimatedSetting,
@@ -19,7 +18,7 @@ import type {
   PlayStyle,
   SessionRecord,
 } from '../types';
-import { calcMedalsExactYen, toDateKey } from '../../features/session/calculations';
+import { calcMedalsExactYen, toDateKey } from '../../domain/calculations';
 import { adjustHallStoredMedals } from './halls';
 
 async function resolveSessionHallAndMachine(input: {
@@ -484,18 +483,33 @@ export async function createCompletedSession(input: {
 export async function deleteSession(sessionId: string): Promise<void> {
   let sessionUpdatedAt = 0;
   const counterEntries: { id: string; updatedAt: number }[] = [];
-  await db.transaction('rw', [db.sessions, db.counterRecords], async () => {
+  const mediaEntries: { id: string; updatedAt: number }[] = [];
+  const ownerKey = `session:${sessionId}`;
+
+  await db.transaction('rw', [db.sessions, db.counterRecords, db.mediaAssets], async () => {
     const existingSession = await db.sessions.get(sessionId);
     sessionUpdatedAt = existingSession?.updatedAt ?? 0;
     const related = await db.counterRecords.where('sessionId').equals(sessionId).toArray();
     for (const c of related) counterEntries.push({ id: c.id, updatedAt: c.updatedAt });
+    const relatedMedia = await db.mediaAssets
+      .where('[ownerKey+kind]')
+      .equals([ownerKey, 'session_photo'])
+      .toArray();
+    for (const m of relatedMedia) mediaEntries.push({ id: m.id, updatedAt: m.updatedAt });
+
     await db.counterRecords.where('sessionId').equals(sessionId).delete();
+    if (mediaEntries.length > 0) {
+      await db.mediaAssets.bulkDelete(mediaEntries.map((m) => m.id));
+    }
     await db.sessions.delete(sessionId);
   });
+
   recordTombstone('sessions', sessionId, sessionUpdatedAt);
   for (const c of counterEntries) {
     recordTombstone('counterRecords', c.id, c.updatedAt);
   }
-  await deleteSessionPhotos(sessionId);
+  for (const m of mediaEntries) {
+    recordTombstone('mediaAssets', m.id, m.updatedAt);
+  }
   scheduleAutoRepoSync();
 }

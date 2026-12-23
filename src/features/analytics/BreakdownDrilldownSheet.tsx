@@ -99,7 +99,7 @@ export function BreakdownDrilldownSheet({
                     setRenameText(drilldown.label);
                     setRenaming(true);
                   }}
-                  className="inline-flex items-center gap-1 rounded-[6px] border border-hairline bg-panel px-2.5 py-1 text-[12px] font-medium text-brass"
+                  className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-medium text-brass"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   名称を一括変更

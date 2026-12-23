@@ -1,13 +1,8 @@
-import { normalizeCompareKey, normalizeSearchKey } from './normalize';
+import { fetchStaticJson } from './fetchStaticJson';
+import { normalizeCompareKey } from './normalize';
 import {
-  getCatalogCategoryGroup,
-  getCatalogReleaseEra,
-  isRecentNewMachine,
   normalizeMachineCategory,
   type CanonicalMachineCategory,
-  type CatalogEraFilter,
-  type CatalogMachineCategory,
-  type CatalogMachineGroup,
 } from './catalogCategories';
 import type {
   CounterIconId,
@@ -196,8 +191,6 @@ const VALID_ICONS = new Set<CounterIconId>([
   'miss',
   'medal',
 ]);
-
-const FETCH_TIMEOUT_MS = 10000;
 
 let cachedCatalog: MachineCatalogPayload | null = null;
 
@@ -497,40 +490,6 @@ export function extractCatalogMakers(machines: readonly CatalogMachineEntry[]): 
   });
 }
 
-export function filterCatalogMachines(
-  machines: readonly CatalogMachineEntry[],
-  query: string,
-  group: 'all' | CatalogMachineGroup = 'all',
-  category: 'all' | CatalogMachineCategory = 'all',
-  era: CatalogEraFilter = 'all',
-  maker: string = 'all',
-  referenceDate: Date = new Date()
-): CatalogMachineEntry[] {
-  const qKey = normalizeSearchKey(query.trim());
-  const normalizedTargetCategory =
-    category === 'all' ? 'all' : normalizeMachineCategory(category);
-  return machines.filter((m) => {
-    if (group !== 'all' && getCatalogCategoryGroup(m.category) !== group) return false;
-    if (
-      normalizedTargetCategory !== 'all' &&
-      normalizeMachineCategory(m.category) !== normalizedTargetCategory
-    ) {
-      return false;
-    }
-    if (era === 'new') {
-      if (!isRecentNewMachine(m.releaseMonth, referenceDate)) return false;
-    } else if (era !== 'all') {
-      if (getCatalogReleaseEra(m.releaseMonth) !== era) return false;
-    }
-    if (maker !== 'all' && (m.maker ?? 'その他') !== maker) return false;
-    if (!qKey) return true;
-    if (normalizeSearchKey(m.name).includes(qKey)) return true;
-    if (m.maker && normalizeSearchKey(m.maker).includes(qKey)) return true;
-    if (m.aliases.some((alias) => normalizeSearchKey(alias).includes(qKey))) return true;
-    return (m.tags ?? []).some((tag) => normalizeSearchKey(tag).includes(qKey));
-  });
-}
-
 export function getCachedMachineCatalog(): MachineCatalogPayload | null {
   return cachedCatalog;
 }
@@ -557,38 +516,14 @@ export async function fetchMachineCatalog(forceReload = false): Promise<MachineC
     return cachedCatalog;
   }
 
-  const base =
-    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
-      ? import.meta.env.BASE_URL
-      : '/';
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const url = forceReload
-    ? `${normalizedBase}presets/machines.json?t=${Date.now()}`
-    : `${normalizedBase}presets/machines.json`;
-
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-  try {
-    const res = await fetch(url, {
-      cache: forceReload ? 'no-cache' : 'default',
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      throw new Error(`カタログの読み込みに失敗しました（HTTP ${res.status}）`);
-    }
-    const json: unknown = await res.json();
-    const validated = validateMachineCatalog(json);
-    cachedCatalog = validated;
-    return validated;
-  } catch (err) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      throw new Error('カタログの読み込みがタイムアウトしました');
-    }
-    throw err instanceof Error ? err : new Error('カタログの読み込みに失敗しました');
-  } finally {
-    globalThis.clearTimeout(timer);
-  }
+  const json = await fetchStaticJson('presets/machines.json', {
+    bustCache: forceReload,
+    cacheMode: forceReload ? 'no-cache' : 'default',
+    errorLabel: 'カタログ',
+  });
+  const validated = validateMachineCatalog(json);
+  cachedCatalog = validated;
+  return validated;
 }
 
 export type CatalogDiffKind = 'name' | 'category' | 'memo' | 'counterDefs';

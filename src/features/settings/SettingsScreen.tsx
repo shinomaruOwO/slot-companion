@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Camera,
   ChevronRight,
@@ -11,6 +10,7 @@ import {
 } from 'lucide-react';
 import { LATEST_CHANGELOG } from '../../data/changelog';
 import { db } from '../../db/database';
+import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { dedupePresetsAndNormalize } from '../../db/seed';
 import { getLastBackupAt } from '../../db/backup';
 import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
@@ -31,6 +31,7 @@ import { ChangelogSubPage } from './ChangelogSubPage';
 const SETTINGS_SUB_PAGES = ['sync', 'backup', 'storage', 'display', 'changelog'] as const;
 
 interface SettingsScreenProps {
+  isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   resetNonce?: number;
   hasUnreadChangelog?: boolean;
@@ -39,6 +40,7 @@ interface SettingsScreenProps {
 }
 
 export function SettingsScreen({
+  isActive = true,
   onNotify,
   resetNonce = 0,
   hasUnreadChangelog = false,
@@ -60,9 +62,13 @@ export function SettingsScreen({
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [resetNonce, resetSubPage]);
 
-  const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
+  const sessionCount = useActiveLiveQuery(() => db.sessions.count(), [], isActive) ?? 0;
   const photoCount =
-    useLiveQuery(() => db.mediaAssets.where('kind').equals('session_photo').count(), []) ?? 0;
+    useActiveLiveQuery(
+      () => db.mediaAssets.where('kind').equals('session_photo').count(),
+      [],
+      isActive
+    ) ?? 0;
   const [syncConfig, setSyncConfig] = useState(() => loadRepoSyncConfig());
   const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
@@ -226,30 +232,21 @@ export function SettingsScreen({
                       {syncStatusText}
                     </div>
                   </div>
+                  {!syncConfigured && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
                 </button>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  {syncConfigured && (
-                    <button
-                      type="button"
-                      disabled={syncing}
-                      onClick={() => void handleQuickSync()}
-                      className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
-                    >
-                      <RefreshCw
-                        className={`h-3 w-3 text-brass ${syncing ? 'animate-spin' : ''}`}
-                      />
-                      <span>{syncing ? '同期中' : '同期'}</span>
-                    </button>
-                  )}
+                {syncConfigured && (
                   <button
                     type="button"
-                    onClick={() => openSubPage('sync')}
-                    aria-label="GitHubクラウド同期を開く"
-                    className="flex h-8 w-7 items-center justify-center text-pewter"
+                    disabled={syncing}
+                    onClick={() => void handleQuickSync()}
+                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`}
+                    />
+                    <span>{syncing ? '同期中' : '同期'}</span>
                   </button>
-                </div>
+                )}
               </div>
 
               <button
@@ -329,27 +326,17 @@ export function SettingsScreen({
                     </div>
                   </div>
                 </button>
-                <div className="flex shrink-0 items-center gap-1.5">
-                  <button
-                    type="button"
-                    disabled={updatingApp}
-                    onClick={() => void handleQuickUpdateApp()}
-                    className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
-                  >
-                    <RefreshCw
-                      className={`h-3 w-3 text-brass ${updatingApp ? 'animate-spin' : ''}`}
-                    />
-                    <span>{updatingApp ? '更新中' : '更新'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openSubPage('display')}
-                    aria-label="表示・アプリ更新を開く"
-                    className="flex h-8 w-7 items-center justify-center text-pewter"
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={updatingApp}
+                  onClick={() => void handleQuickUpdateApp()}
+                  className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 text-brass ${updatingApp ? 'animate-spin' : ''}`}
+                  />
+                  <span>{updatingApp ? '更新中' : '更新'}</span>
+                </button>
               </div>
 
               <button

@@ -79,17 +79,17 @@ function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProp
           type="button"
           onClick={onEditLabel}
           aria-label="タグを選択・編集"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-pewter hover:text-brass active:bg-panel"
+          className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-pewter hover:text-brass active:bg-panel"
         >
-          <Pencil className="h-3 w-3" />
+          <Pencil className="h-3.5 w-3.5" />
         </button>
         <button
           type="button"
           onClick={onDelete}
           aria-label="写真を削除"
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] text-pewter hover:text-crimson active:bg-panel"
+          className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-pewter hover:text-crimson active:bg-panel"
         >
-          <Trash2 className="h-3 w-3" />
+          <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
     </div>
@@ -247,7 +247,7 @@ export function SessionPhotoGallery({
           type="button"
           disabled={busy || photos.length >= MAX_SESSION_PHOTOS}
           onClick={() => fileInputRef.current?.click()}
-          className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-brass/50 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass active:bg-brass/20 disabled:opacity-50"
+          className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/20 disabled:opacity-50"
         >
           {busy ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

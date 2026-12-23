@@ -337,7 +337,7 @@ export async function renameMachineAcrossSessions(
   const now = Date.now();
   const dstKey = normalizeCompareKey(dst);
 
-  await db.transaction('rw', [db.sessions, db.machines], async () => {
+  await db.transaction('rw', [db.sessions, db.machines, db.machineRankings], async () => {
     const allMachines = await db.machines.toArray();
     const srcPreset = allMachines.find((m) => m.name.trim() === src);
     let dstPreset = allMachines.find(
@@ -368,9 +368,32 @@ export async function renameMachineAcrossSessions(
       await db.sessions.update(s.id, {
         machineId: dstPreset ? dstPreset.id : (s.machineId ?? null),
         machineName: dstPreset ? dstPreset.name : dst,
-        updatedAt: now,
+        updatedAt: s.status === 'active' ? s.updatedAt : now,
       });
       count += 1;
+    }
+
+    const rankings = await db.machineRankings.toArray();
+    const updatedRankings = [];
+    for (const rk of rankings) {
+      let rkChanged = false;
+      const nextItems = rk.items.map((item) => {
+        const matchById = srcPreset && item.machineId === srcPreset.id;
+        const matchByName = item.machineName.trim() === src;
+        if (!matchById && !matchByName) return item;
+        rkChanged = true;
+        return {
+          ...item,
+          ...(dstPreset ? { machineId: dstPreset.id } : {}),
+          machineName: dstPreset ? dstPreset.name : dst,
+        };
+      });
+      if (rkChanged) {
+        updatedRankings.push({ ...rk, items: nextItems, updatedAt: now });
+      }
+    }
+    if (updatedRankings.length > 0) {
+      await db.machineRankings.bulkPut(updatedRankings);
     }
   });
 

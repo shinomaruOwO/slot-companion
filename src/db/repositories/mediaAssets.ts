@@ -88,12 +88,38 @@ export async function addSessionPhotos(
     });
   }
 
+  let addedRecords: MediaAssetRecord[] = [];
+  let actualSkipped = skippedCount;
+
   if (records.length > 0) {
-    await db.mediaAssets.bulkAdd(records);
-    await scheduleSyncIfSessionCompleted(ownerKey);
+    await db.transaction('rw', db.mediaAssets, async () => {
+      const latestExisting = await db.mediaAssets
+        .where('[ownerKey+kind]')
+        .equals([ownerKey, 'session_photo'])
+        .toArray();
+      const latestRemaining = Math.max(0, MAX_SESSION_PHOTOS - latestExisting.length);
+      if (latestRemaining === 0) {
+        actualSkipped = files.length;
+        return;
+      }
+      const latestMaxSort = latestExisting.reduce((max, item) => Math.max(max, item.sortOrder), -1);
+      const toInsert = records.slice(0, latestRemaining).map((r, idx) => ({
+        ...r,
+        sortOrder: latestMaxSort + 1 + idx,
+      }));
+      actualSkipped = Math.max(0, files.length - toInsert.length);
+      if (toInsert.length > 0) {
+        await db.mediaAssets.bulkAdd(toInsert);
+        addedRecords = toInsert;
+      }
+    });
+
+    if (addedRecords.length > 0) {
+      await scheduleSyncIfSessionCompleted(ownerKey);
+    }
   }
 
-  return { added: records, skippedCount };
+  return { added: addedRecords, skippedCount: actualSkipped };
 }
 
 export async function updateMediaAssetLabel(id: string, label: string): Promise<void> {
@@ -137,21 +163,18 @@ export async function clearSyncedMediaCache(): Promise<{
   clearedCount: number;
   freedBytes: number;
 }> {
-  const all = await db.mediaAssets.toArray();
-  const targets = all.filter((item) => Boolean(item.remotePath && item.remoteSha && item.blob));
+  let clearedCount = 0;
   let freedBytes = 0;
-  for (const item of targets) {
-    freedBytes += item.blob?.size ?? item.sizeBytes ?? 0;
-  }
-  if (targets.length > 0) {
-    await db.mediaAssets.bulkPut(
-      targets.map((item) => ({
-        ...item,
-        blob: null,
-      }))
-    );
-  }
-  return { clearedCount: targets.length, freedBytes };
+  await db.transaction('rw', db.mediaAssets, async () => {
+    await db.mediaAssets.toCollection().modify((item) => {
+      if (item.remotePath && item.remoteSha && item.blob) {
+        freedBytes += item.blob.size ?? item.sizeBytes ?? 0;
+        item.blob = null;
+        clearedCount += 1;
+      }
+    });
+  });
+  return { clearedCount, freedBytes };
 }
 
 export async function clearAllMediaAssets(): Promise<void> {

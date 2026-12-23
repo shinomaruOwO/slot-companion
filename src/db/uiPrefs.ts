@@ -1,9 +1,11 @@
+import { readStorageItem, writeStorageItem } from './storage';
 import { STORAGE_KEYS } from './storageKeys';
 import type { MachineInfoUrls } from './types';
 
 const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
 const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
 const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
+const COUNTER_VIEW_PREF_KEY = STORAGE_KEYS.COUNTER_VIEW_MODE;
 const MACHINE_INFO_SITE_KEY = STORAGE_KEYS.MACHINE_INFO_SITE;
 const MACHINE_INFO_OPEN_MODE_KEY = STORAGE_KEYS.MACHINE_INFO_OPEN_MODE;
 const SHOW_WHATS_NEW_BANNER_KEY = STORAGE_KEYS.SHOW_WHATS_NEW_BANNER;
@@ -12,6 +14,7 @@ export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
 export type HomeViewMode = 'calendar' | 'events';
+export type CounterViewMode = 'tile' | 'list';
 export type MachineInfoSite = 'chonborista' | 'dmm' | 'google';
 export type MachineInfoOpenMode = 'default' | 'chrome';
 
@@ -37,9 +40,10 @@ export function getTopInsetExtraPref(): TopInsetExtraOption {
 
 export function applyTopInsetExtraPref(pref: TopInsetExtraOption = getTopInsetExtraPref()): void {
   if (typeof document === 'undefined') return;
+  const isMobileWidth = typeof window === 'undefined' || window.innerWidth < 1024;
   const px =
     pref === 'auto'
-      ? isStandalonePwa()
+      ? isStandalonePwa() && isMobileWidth
         ? DEFAULT_STANDALONE_TOP_EXTRA_PX
         : 0
       : pref;
@@ -144,20 +148,6 @@ export function getMachineInfoSite(): MachineInfoSite {
   }
 }
 
-export function setMachineInfoSite(site: MachineInfoSite): void {
-  try {
-    window.localStorage.setItem(MACHINE_INFO_SITE_KEY, site);
-  } catch {
-    // 無視
-  }
-}
-
-export function getMachineInfoSiteLabel(site: MachineInfoSite = getMachineInfoSite()): string {
-  if (site === 'dmm') return 'DMMぱちタウン';
-  if (site === 'google') return 'Google検索';
-  return 'ちょんぼりすた';
-}
-
 export function getMachineInfoOpenMode(): MachineInfoOpenMode {
   try {
     const raw = window.localStorage.getItem(MACHINE_INFO_OPEN_MODE_KEY);
@@ -179,7 +169,7 @@ export function setMachineInfoOpenMode(mode: MachineInfoOpenMode): void {
 export function getMachineInfoOpenModeLabel(
   mode: MachineInfoOpenMode = getMachineInfoOpenMode()
 ): string {
-  return mode === 'chrome' ? 'Chromeで直接開く' : 'アプリ内表示（標準）';
+  return mode === 'chrome' ? 'Chromeで開く（要Chromeアプリ）' : 'アプリ内表示（標準）';
 }
 
 export function applyMachineInfoOpenMode(
@@ -243,6 +233,14 @@ export function setShowWhatsNewBannerPref(enabled: boolean): void {
   } catch {
     // 無視
   }
+}
+
+export function getCounterViewMode(): CounterViewMode {
+  return readStorageItem(COUNTER_VIEW_PREF_KEY) === 'list' ? 'list' : 'tile';
+}
+
+export function setCounterViewMode(mode: CounterViewMode): void {
+  writeStorageItem(COUNTER_VIEW_PREF_KEY, mode);
 }
 
 export function getVisitPrefectureFilter(): string {

@@ -89,7 +89,7 @@ export function RankingCommentSheet({
                 key={chip}
                 type="button"
                 onClick={() => onAppendChip(chip)}
-                className="rounded-full border border-hairline bg-obsidian px-2.5 py-1 text-[11.5px] font-medium text-chalk/85 active:border-brass active:text-brass"
+                className="h-9 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-chalk/85 active:border-brass active:text-brass"
               >
                 + {chip}
               </button>
@@ -107,7 +107,7 @@ export function RankingCommentSheet({
                 type="button"
                 disabled={addingPreset}
                 onClick={() => onAddToMyPreset(editingItem)}
-                className="flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-brass/50 bg-brass/15 px-2.5 text-[11.5px] font-semibold text-brass disabled:opacity-50"
+                className="flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-brass/50 bg-brass/15 px-3 text-[12px] font-semibold text-brass disabled:opacity-50"
               >
                 <BookmarkPlus className="h-3.5 w-3.5" />
                 <span>マイリストに追加</span>

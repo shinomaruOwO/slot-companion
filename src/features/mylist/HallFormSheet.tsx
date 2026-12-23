@@ -274,7 +274,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
                     key={digit}
                     type="button"
                     onClick={() => toggleRule(rule)}
-                    className={`h-8 rounded-[6px] border font-num text-[11.5px] font-semibold transition-colors ${
+                    className={`h-9 rounded-[8px] border font-num text-[12px] font-semibold transition-colors ${
                       active
                         ? 'border-brass bg-brass/20 text-brass'
                         : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -290,7 +290,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
               <button
                 type="button"
                 onClick={() => toggleRule({ type: 'zorome' })}
-                className={`h-8 rounded-[6px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                className={`h-9 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors ${
                   specialDayRules.some((r) => r.type === 'zorome')
                     ? 'border-brass bg-brass/20 text-brass'
                     : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -308,7 +308,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
                     key={w.weekday}
                     type="button"
                     onClick={() => toggleRule(rule)}
-                    className={`h-8 min-w-[32px] flex-1 rounded-[6px] border text-[11.5px] font-semibold transition-colors ${
+                    className={`h-9 min-w-[32px] flex-1 rounded-[8px] border text-[12px] font-semibold transition-colors ${
                       active
                         ? 'border-brass bg-brass/20 text-brass'
                         : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -343,24 +343,24 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
               <button
                 type="button"
                 onClick={handleAddMonthDay}
-                className="h-8 rounded-[6px] border border-brass/45 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass active:bg-brass/22"
+                className="h-9 rounded-[8px] border border-brass/45 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/22"
               >
                 追加
               </button>
             </div>
 
             {specialDayRules.length > 0 && (
-              <div className="flex flex-wrap gap-1 border-t border-hairline/70 pt-2">
+              <div className="flex flex-wrap gap-1.5 border-t border-hairline/70 pt-2">
                 {specialDayRules.map((rule) => (
                   <button
                     key={serializeSpecialDayRuleKey(rule)}
                     type="button"
                     onClick={() => toggleRule(rule)}
                     aria-label={`${formatSpecialDayRuleLabel(rule)}を削除`}
-                    className="inline-flex items-center gap-1 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10.5px] font-medium text-brass active:bg-brass/25"
+                    className="hit-44 inline-flex h-8 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/10 px-2.5 text-[11.5px] font-medium text-brass active:bg-brass/25"
                   >
                     <span>{formatSpecialDayRuleLabel(rule)}</span>
-                    <X className="h-3 w-3 shrink-0" />
+                    <X className="h-3.5 w-3.5 shrink-0" />
                   </button>
                 ))}
               </div>

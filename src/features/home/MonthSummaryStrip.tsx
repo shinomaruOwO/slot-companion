@@ -93,7 +93,7 @@ export function MonthSummaryStrip({
                 <button
                   type="button"
                   onClick={onJumpToday}
-                  className="hit-44 h-8 shrink-0 whitespace-nowrap rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised"
+                  className="hit-44 h-9 shrink-0 whitespace-nowrap rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised"
                 >
                   今月
                 </button>
@@ -107,7 +107,7 @@ export function MonthSummaryStrip({
               <button
                 type="button"
                 onClick={onJumpToday}
-                className="hit-44 hidden h-8 shrink-0 whitespace-nowrap rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:inline-flex lg:items-center"
+                className="hit-44 hidden h-9 shrink-0 whitespace-nowrap rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:inline-flex lg:items-center"
               >
                 今月
               </button>
@@ -115,7 +115,7 @@ export function MonthSummaryStrip({
             <div
               role="tablist"
               aria-label="ホーム表示切替"
-              className="ui-segment-track grid h-8 w-full grid-cols-2 items-center rounded-[9px] bg-panel-raised/80 p-0.5 text-[12px] font-semibold lg:inline-flex lg:w-auto lg:text-[11px]"
+              className="ui-segment-track grid h-9 w-full grid-cols-2 items-center rounded-[9px] bg-panel-raised/80 p-0.5 text-[12px] font-semibold lg:inline-flex lg:w-auto"
             >
               <button
                 type="button"

@@ -20,7 +20,7 @@ export interface GitRepoSyncConfig {
   tokenExpiresAt?: string | null;
 }
 
-const DEFAULT_CONFIG: GitRepoSyncConfig = {
+export const DEFAULT_REPO_SYNC_CONFIG: GitRepoSyncConfig = {
   enabled: false,
   repo: '',
   branch: 'main',
@@ -39,7 +39,7 @@ const DEFAULT_CONFIG: GitRepoSyncConfig = {
 export function loadRepoSyncConfig(): GitRepoSyncConfig {
   try {
     const raw = window.localStorage.getItem(REPO_SYNC_CONFIG_KEY);
-    if (!raw) return { ...DEFAULT_CONFIG };
+    if (!raw) return { ...DEFAULT_REPO_SYNC_CONFIG };
     const parsed = JSON.parse(raw) as Partial<GitRepoSyncConfig>;
     return {
       enabled: Boolean(parsed.enabled),
@@ -63,7 +63,7 @@ export function loadRepoSyncConfig(): GitRepoSyncConfig {
       tokenExpiresAt: typeof parsed.tokenExpiresAt === 'string' ? parsed.tokenExpiresAt : null,
     };
   } catch {
-    return { ...DEFAULT_CONFIG };
+    return { ...DEFAULT_REPO_SYNC_CONFIG };
   }
 }
 

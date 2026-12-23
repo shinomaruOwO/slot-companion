@@ -15,6 +15,7 @@ import {
   formatYen,
   parseMedalsPerThousandYen,
 } from './calculations';
+import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
 
 export type FinishNextAction = 'home' | 'next_machine' | 'group_settle';
 
@@ -28,18 +29,6 @@ interface FinishSessionSheetProps {
   ) => void;
   onDiscarded: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-}
-
-function parseNonNegativeInt(text: string): number {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return 0;
-  return Number.parseInt(digits, 10) || 0;
-}
-
-function parseOptionalNonNegativeInt(text: string): number | null {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return null;
-  return Number.parseInt(digits, 10) || 0;
 }
 
 export function FinishSessionSheet({
@@ -353,7 +342,7 @@ export function FinishSessionSheet({
               <button
                 type="button"
                 onClick={() => setShowMedalCalc((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-medium ${
+                className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-medium ${
                   showMedalCalc ? 'bg-brass/20 text-brass' : 'text-pewter active:text-brass'
                 }`}
               >
@@ -414,7 +403,7 @@ export function FinishSessionSheet({
                       key={u}
                       type="button"
                       onClick={() => setRoundUnit(u)}
-                      className={`h-8 rounded-[5px] border px-2 font-num ${
+                      className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] ${
                         roundUnit === u
                           ? 'border-brass bg-brass/15 text-brass'
                           : 'border-hairline bg-panel text-pewter'
@@ -572,14 +561,14 @@ export function FinishSessionSheet({
                 <button
                   type="button"
                   onClick={() => setConfirmDiscard(false)}
-                  className="rounded-[6px] border border-hairline bg-obsidian px-2.5 py-1 text-[12px] text-pewter"
+                  className="h-9 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter"
                 >
                   戻る
                 </button>
                 <button
                   type="button"
                   onClick={handleDiscard}
-                  className="rounded-[6px] bg-crimson px-2.5 py-1 text-[12px] font-semibold text-on-brass"
+                  className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-semibold text-on-brass"
                 >
                   破棄する
                 </button>

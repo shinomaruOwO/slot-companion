@@ -1,7 +1,6 @@
 import { type CanonicalMachineCategory, normalizeMachineCategory } from './catalogCategories';
+import { fetchStaticJson } from './fetchStaticJson';
 import { STORAGE_KEYS } from './storageKeys';
-
-const FETCH_TIMEOUT_MS = 10000;
 
 export interface CatalogAnnouncementMachine {
   catalogId: string;
@@ -92,29 +91,16 @@ export function sanitizeCatalogAnnouncements(raw: unknown): CatalogAnnouncement[
 }
 
 export async function fetchCatalogAnnouncements(): Promise<CatalogAnnouncement[]> {
-  const base =
-    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
-      ? import.meta.env.BASE_URL
-      : '/';
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const url = `${normalizedBase}presets/index.json?t=${Date.now()}`;
-
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
   try {
-    const res = await fetch(url, {
-      cache: 'no-cache',
-      signal: controller.signal,
+    const json = await fetchStaticJson('presets/index.json', {
+      bustCache: true,
+      cacheMode: 'no-cache',
+      errorLabel: 'お知らせ',
     });
-    if (!res.ok) return [];
-    const json: unknown = await res.json();
     if (!json || typeof json !== 'object' || Array.isArray(json)) return [];
     return sanitizeCatalogAnnouncements((json as Record<string, unknown>).announcements);
   } catch {
     return [];
-  } finally {
-    globalThis.clearTimeout(timer);
   }
 }
 
@@ -225,29 +211,16 @@ export function sanitizeNewsletters(raw: unknown): NewsletterIssue[] {
 }
 
 export async function fetchNewsletters(): Promise<NewsletterIssue[]> {
-  const base =
-    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
-      ? import.meta.env.BASE_URL
-      : '/';
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const url = `${normalizedBase}presets/news.json?t=${Date.now()}`;
-
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
   try {
-    const res = await fetch(url, {
-      cache: 'no-cache',
-      signal: controller.signal,
+    const json = await fetchStaticJson('presets/news.json', {
+      bustCache: true,
+      cacheMode: 'no-cache',
+      errorLabel: 'ニュース',
     });
-    if (!res.ok) return [];
-    const json: unknown = await res.json();
     if (!json || typeof json !== 'object' || Array.isArray(json)) return [];
     return sanitizeNewsletters((json as Record<string, unknown>).issues);
   } catch {
     return [];
-  } finally {
-    globalThis.clearTimeout(timer);
   }
 }
 

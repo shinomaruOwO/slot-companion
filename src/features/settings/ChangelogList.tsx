@@ -60,7 +60,7 @@ export function ChangelogList({
           <button
             type="button"
             onClick={handleToggleAll}
-            className="rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[11px] font-medium text-pewter transition-colors active:border-brass active:text-chalk"
+            className="h-9 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter transition-colors active:border-brass active:text-chalk"
           >
             {allExpanded ? 'すべて閉じる' : 'すべて開く'}
           </button>

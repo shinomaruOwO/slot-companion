@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { RankMedallion } from '../../components/RankMedallion';
 import { normalizeCompareKey } from '../../db/normalize';
 import { getCatalogCategoryLabel, normalizeMachineCategory } from '../../db/presetCatalog';
 import type { MachineRankingItem } from '../../db/types';
@@ -22,58 +23,6 @@ export interface RankingFavoriteLookup {
   ids: Set<string>;
   catalogIds: Set<string>;
   names: Set<string>;
-}
-
-export function RankMedallion({ rank }: { rank: number }) {
-  if (rank === 1 || rank === 2 || rank === 3) {
-    const idPrefix = `list-medal-${rank}`;
-    const stops =
-      rank === 1
-        ? ['#FFF4B8', '#F6C945', '#CE8E17', '#8D5B07']
-        : rank === 2
-          ? ['#FFFFFF', '#DCE3EC', '#9BA6B6', '#646F7E']
-          : ['#FCD5B5', '#D98A54', '#A15524', '#683010'];
-    const ribbon =
-      rank === 1 ? ['#C93B3B', '#9E2222'] : rank === 2 ? ['#3A5B8C', '#243D63'] : ['#8F4F24', '#633213'];
-    const textColor = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
-
-    return (
-      <svg
-        viewBox="0 0 40 44"
-        className="h-9 w-9 shrink-0 drop-shadow-xs"
-        aria-label={`${rank}位メダル`}
-      >
-        <defs>
-          <radialGradient id={idPrefix} cx="35%" cy="32%" r="68%">
-            <stop offset="0%" stopColor={stops[0]} />
-            <stop offset="38%" stopColor={stops[1]} />
-            <stop offset="80%" stopColor={stops[2]} />
-            <stop offset="100%" stopColor={stops[3]} />
-          </radialGradient>
-        </defs>
-        <polygon points="10,1 18,1 21,14 13,14" fill={ribbon[0]} />
-        <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
-        <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
-        <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
-        <text
-          x="20"
-          y="29.5"
-          textAnchor="middle"
-          fill={textColor}
-          fontSize="14.5"
-          fontWeight="800"
-          className="font-num"
-        >
-          {rank}
-        </text>
-      </svg>
-    );
-  }
-  return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline bg-obsidian font-num text-[12.5px] font-semibold text-pewter">
-      {rank}
-    </div>
-  );
 }
 
 interface RankingSlotCardProps {
@@ -249,7 +198,7 @@ export function RankingSlotCard({
             <button
               type="button"
               onClick={onEditComment}
-              className="flex h-8 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
+              className="flex h-9 items-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
             >
               <MessageSquareText className="h-3.5 w-3.5" />
               <span>{item.comment ? 'コメント編集' : '推しポイントを書く'}</span>
@@ -257,24 +206,24 @@ export function RankingSlotCard({
             <button
               type="button"
               onClick={onReplace}
-              className="flex h-8 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
+              className="flex h-9 items-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               <span>差替</span>
             </button>
             {confirmingRemove ? (
-              <div className="ml-auto flex items-center gap-1">
+              <div className="ml-auto flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={onCancelRemove}
-                  className="h-8 rounded-[7px] border border-hairline bg-obsidian px-2 text-[11px] text-pewter"
+                  className="h-9 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter"
                 >
                   戻る
                 </button>
                 <button
                   type="button"
                   onClick={onConfirmRemove}
-                  className="h-8 rounded-[7px] bg-crimson px-2.5 text-[11px] font-semibold text-white"
+                  className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-semibold text-white"
                 >
                   外す
                 </button>
@@ -284,9 +233,9 @@ export function RankingSlotCard({
                 type="button"
                 onClick={onRequestRemove}
                 aria-label="ランキングから外す"
-                className="ml-auto flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-pewter hover:text-crimson active:bg-panel-raised"
+                className="hit-44 ml-auto flex h-9 w-9 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter hover:text-crimson active:bg-panel-raised"
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 className="h-4 w-4" />
               </button>
             )}
           </div>

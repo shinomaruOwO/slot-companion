@@ -12,6 +12,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { calcRoughTotalSettlement, formatYen } from './calculations';
+import { parseNonNegativeInt } from './formParsers';
 
 type SettlementMode = 'detailed' | 'rough_total' | 'rough_mine';
 
@@ -30,12 +31,6 @@ interface DayGroupSettlementSheetProps {
   existingSettlement: DayGroupSettlement | null;
   onClose: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-}
-
-function parseNonNegativeInt(text: string): number {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return 0;
-  return Number.parseInt(digits, 10) || 0;
 }
 
 function defaultMemberLabel(index: number): string {
@@ -416,9 +411,9 @@ export function DayGroupSettlementSheet({
                 <button
                   type="button"
                   onClick={() => setAddingPresetMember((v) => !v)}
-                  className="flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[11px] font-medium text-pewter active:border-brass active:text-brass"
+                  className="flex h-9 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[12px] font-medium text-pewter active:border-brass active:text-brass"
                 >
-                  <UserPlus className="h-3 w-3" />
+                  <UserPlus className="h-3.5 w-3.5" />
                   新規登録
                 </button>
                 <button
@@ -434,7 +429,7 @@ export function DayGroupSettlementSheet({
                       },
                     ])
                   }
-                  className="flex items-center gap-1 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[12px] font-medium text-brass"
+                  className="flex h-9 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[12px] font-medium text-brass"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   枠追加
@@ -476,7 +471,7 @@ export function DayGroupSettlementSheet({
                       key={c.memberId ?? c.name}
                       type="button"
                       onClick={() => handlePickCandidate(c)}
-                      className={`inline-flex items-center gap-1 rounded-[6px] border px-2.5 py-1 text-[12px] transition-colors ${
+                      className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-3 text-[12px] transition-colors ${
                         selected
                           ? 'border-brass bg-brass/15 font-semibold text-brass'
                           : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
@@ -680,14 +675,14 @@ export function DayGroupSettlementSheet({
                   <button
                     type="button"
                     onClick={() => setConfirmRemove(false)}
-                    className="rounded-[6px] border border-hairline bg-obsidian px-2.5 py-1 text-[12px] text-pewter"
+                    className="h-9 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter"
                   >
                     戻る
                   </button>
                   <button
                     type="button"
                     onClick={handleRemove}
-                    className="rounded-[6px] bg-crimson px-2.5 py-1 text-[12px] font-semibold text-on-brass"
+                    className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-semibold text-on-brass"
                   >
                     解除する
                   </button>
@@ -697,7 +692,7 @@ export function DayGroupSettlementSheet({
               <button
                 type="button"
                 onClick={() => setConfirmRemove(true)}
-                className="text-[12px] text-pewter underline decoration-hairline underline-offset-4 active:text-crimson"
+                className="hit-44 inline-flex h-9 items-center text-[12px] text-pewter underline decoration-hairline underline-offset-4 active:text-crimson"
               >
                 この日のノリ打ち精算を解除してピン日に戻す
               </button>

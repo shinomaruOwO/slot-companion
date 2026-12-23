@@ -176,16 +176,16 @@ export function CounterSummaryPanel({
             disabled={undoCount === 0}
             onClick={onUndo}
             aria-label="直前のカウントを取り消す"
-            className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-panel px-3 text-[11.5px] font-semibold text-pewter shadow-xs active:opacity-75 disabled:opacity-35"
+            className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-pewter shadow-xs active:opacity-75 disabled:opacity-35"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw className="h-3.5 w-3.5" />
             <span>戻す</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleTapMode}
-            className={`hit-44 flex h-8 items-center rounded-full px-3 text-[11.5px] font-semibold shadow-xs transition-colors ${
+            className={`hit-44 flex h-9 items-center rounded-[8px] px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
               isMinus
                 ? 'bg-crimson/18 text-crimson ring-1 ring-crimson/40'
                 : 'bg-panel text-pewter active:text-chalk'
@@ -199,12 +199,12 @@ export function CounterSummaryPanel({
               type="button"
               onClick={onToggleViewMode}
               aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : 'タイル表示へ切替'}
-              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-panel text-pewter shadow-xs active:text-chalk"
+              className="hit-44 flex h-9 w-9 items-center justify-center rounded-[8px] bg-panel text-pewter shadow-xs active:text-chalk"
             >
               {viewMode === 'tile' ? (
-                <List className="h-3.5 w-3.5" />
+                <List className="h-4 w-4" />
               ) : (
-                <LayoutGrid className="h-3.5 w-3.5" />
+                <LayoutGrid className="h-4 w-4" />
               )}
             </button>
           )}
@@ -212,7 +212,7 @@ export function CounterSummaryPanel({
           <button
             type="button"
             onClick={onToggleAddItem}
-            className={`hit-44 inline-flex h-8 items-center gap-0.5 rounded-full px-3 text-[11.5px] font-semibold shadow-xs ${
+            className={`hit-44 inline-flex h-9 items-center gap-0.5 rounded-[8px] px-2.5 text-[12px] font-semibold shadow-xs ${
               addingItem
                 ? 'bg-brass/18 text-brass'
                 : 'bg-panel text-brass active:opacity-75'
@@ -243,7 +243,7 @@ export function CounterSummaryPanel({
               <button
                 type="button"
                 onClick={() => onChangeActiveSheet(null)}
-                className="hit-44 h-8 rounded-full bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                className="hit-44 h-9 rounded-[8px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
               >
                 閉じる
               </button>

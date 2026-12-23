@@ -166,7 +166,7 @@ export function ActiveSessionScreen({
                 type="button"
                 onClick={() => setHallPickerOpen(true)}
                 aria-label="店舗を選択・変更"
-                className="inline-flex min-w-0 items-center gap-0.5 rounded-full bg-panel-raised/55 px-2 py-0.5 text-left active:opacity-75"
+                className="hit-44 inline-flex min-w-0 items-center gap-0.5 rounded-[6px] bg-panel-raised/55 px-2 py-0.5 text-left active:opacity-75"
               >
                 <span className="truncate font-medium text-chalk/90">
                   {session.hallSnapshot.name || '店舗を選択'}
@@ -189,7 +189,7 @@ export function ActiveSessionScreen({
             <button
               type="button"
               onClick={onOpenFinish}
-              className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-brass px-3.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
             >
               <Flag className="h-3.5 w-3.5" />
               <span>実戦終了</span>
@@ -200,7 +200,7 @@ export function ActiveSessionScreen({
               onClick={() => setConfirmDiscard((v) => !v)}
               aria-expanded={confirmDiscard}
               aria-label="この実戦を取り消す"
-              className={`hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
+              className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] transition-colors ${
                 confirmDiscard
                   ? 'bg-crimson/20 text-crimson'
                   : 'bg-panel-raised/70 text-pewter active:text-crimson'
@@ -218,14 +218,14 @@ export function ActiveSessionScreen({
               <button
                 type="button"
                 onClick={() => setConfirmDiscard(false)}
-                className="h-8 rounded-full bg-panel px-3 text-[12px] text-pewter"
+                className="h-9 rounded-[8px] bg-panel px-3 text-[12px] text-pewter"
               >
                 戻る
               </button>
               <button
                 type="button"
                 onClick={() => void handleDiscardNow()}
-                className="h-8 rounded-full bg-crimson px-3.5 text-[12px] font-bold text-on-brass"
+                className="h-9 rounded-[8px] bg-crimson px-3.5 text-[12px] font-bold text-on-brass"
               >
                 取り消す
               </button>
@@ -239,7 +239,7 @@ export function ActiveSessionScreen({
             <button
               type="button"
               onClick={() => setActiveTab('play')}
-              className={`h-8 text-[12px] font-semibold ${
+              className={`h-9 text-[12px] font-semibold ${
                 activeTab === 'play' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
               }`}
             >
@@ -248,7 +248,7 @@ export function ActiveSessionScreen({
             <button
               type="button"
               onClick={() => setActiveTab('spec')}
-              className={`h-8 text-[12px] font-semibold ${
+              className={`h-9 text-[12px] font-semibold ${
                 activeTab === 'spec' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
               }`}
             >
@@ -257,7 +257,7 @@ export function ActiveSessionScreen({
             <button
               type="button"
               onClick={() => setActiveTab('records')}
-              className={`flex h-8 items-center justify-center gap-1 text-[12px] font-semibold ${
+              className={`flex h-9 items-center justify-center gap-1 text-[12px] font-semibold ${
                 activeTab === 'records' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
               }`}
             >
@@ -321,7 +321,7 @@ export function ActiveSessionScreen({
               <button
                 type="button"
                 onClick={() => setHallPickerOpen(false)}
-                className="hit-44 h-8 rounded-full bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                className="hit-44 h-9 rounded-[8px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
               >
                 閉じる
               </button>

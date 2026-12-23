@@ -56,7 +56,7 @@ export function SessionEditHitLogsSection({ hitLogs, onChange }: SessionEditHitL
                   type="button"
                   onClick={() => onChange((prev) => prev.filter((x) => x.id !== entry.id))}
                   aria-label={`当たり履歴 #${idx + 1} を削除`}
-                  className="text-pewter active:text-crimson"
+                  className="hit-44 flex h-8 w-8 items-center justify-center rounded-[6px] text-pewter active:text-crimson"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>

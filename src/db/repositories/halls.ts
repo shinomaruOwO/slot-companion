@@ -394,7 +394,7 @@ export async function renameHallAcrossSessions(
       await db.sessions.update(s.id, {
         hallId: dstHall ? dstHall.id : null,
         hallSnapshot: nextSnap,
-        updatedAt: now,
+        updatedAt: s.status === 'active' ? s.updatedAt : now,
       });
       count += 1;
     }

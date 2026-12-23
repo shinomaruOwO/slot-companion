@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
 import { X } from 'lucide-react';
-
-// 複数シートが重なった際に最前面シートだけ Escape で閉じるためのスタック
-const openSheetStack: symbol[] = [];
+import { isTopOverlay, pushOverlay, removeOverlay } from './overlayStack';
 
 interface BottomSheetProps {
   open: boolean;
@@ -47,7 +45,7 @@ export function BottomSheet({
     setDragging(false);
 
     const token = sheetTokenRef.current;
-    openSheetStack.push(token);
+    pushOverlay(token);
 
     const isCoarsePointer =
       typeof window !== 'undefined' &&
@@ -68,7 +66,7 @@ export function BottomSheet({
       'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
     const handleKey = (e: KeyboardEvent) => {
-      if (openSheetStack[openSheetStack.length - 1] !== token) return;
+      if (!isTopOverlay(token)) return;
 
       if (e.key === 'Escape') {
         e.stopPropagation();
@@ -106,8 +104,7 @@ export function BottomSheet({
     };
     window.addEventListener('keydown', handleKey);
     return () => {
-      const idx = openSheetStack.lastIndexOf(token);
-      if (idx >= 0) openSheetStack.splice(idx, 1);
+      removeOverlay(token);
       window.removeEventListener('keydown', handleKey);
       previouslyFocused?.focus?.({ preventScroll: true });
     };

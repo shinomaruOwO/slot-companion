@@ -116,7 +116,7 @@ export function QuickAddCounterItemForm({
               setRarityManuallyPicked(true);
               setNewRarity((r) => (r === 'strong' ? 'normal' : 'strong'));
             }}
-            className={`inline-flex items-center gap-1 rounded-[5px] border px-2 py-0.5 text-[11px] font-semibold ${
+            className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold ${
               newRarity === 'strong'
                 ? 'border-brass bg-brass/20 text-brass'
                 : 'border-hairline bg-obsidian text-pewter'

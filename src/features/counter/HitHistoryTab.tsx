@@ -512,7 +512,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
                     key={label}
                     type="button"
                     onClick={() => setHitType(label)}
-                    className={`rounded-[6px] border px-2.5 py-1.5 text-[12px] font-medium ${
+                    className={`h-9 rounded-[8px] border px-3 text-[12px] font-medium ${
                       active
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-obsidian text-chalk active:border-brass'
@@ -546,7 +546,7 @@ export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
                     key={label}
                     type="button"
                     onClick={() => setTrigger(label)}
-                    className={`rounded-[6px] border px-2.5 py-1.5 text-[12px] font-medium ${
+                    className={`h-9 rounded-[8px] border px-3 text-[12px] font-medium ${
                       active
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-obsidian text-chalk active:border-brass'

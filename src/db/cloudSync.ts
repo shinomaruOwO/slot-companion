@@ -6,6 +6,7 @@ import {
   validateBackupJson,
 } from './backup';
 import {
+  DEFAULT_REPO_SYNC_CONFIG,
   loadRepoSyncConfig,
   saveRepoSyncConfig,
   type GitRepoSyncConfig,
@@ -196,20 +197,7 @@ function patchRepoSyncStatus(
 }
 
 export function clearRepoSyncConfig(): GitRepoSyncConfig {
-  const cleared: GitRepoSyncConfig = {
-    enabled: false,
-    repo: '',
-    branch: 'main',
-    filePath: 'slot-companion-data.json',
-    token: '',
-    autoSync: true,
-    syncPhotos: true,
-    lastSha: null,
-    lastSyncedAt: null,
-    lastDirection: null,
-    lastSummary: null,
-    lastError: null,
-  };
+  const cleared: GitRepoSyncConfig = { ...DEFAULT_REPO_SYNC_CONFIG };
   saveRepoSyncConfig(cleared);
   return cleared;
 }
@@ -405,7 +393,16 @@ async function commitMediaAndJsonBatched(params: {
       if (!treeListRes.ok) {
         return { ok: false, conflict: false, error: treeListRes.error };
       }
-      verifiedDeletes = pathsToDelete.filter((p) => treeListRes.paths.has(p));
+      if (treeListRes.truncated) {
+        // ツリーが切り詰められた場合は未検出パスによる誤判定/422を防ぐため安全側で削除をスキップ
+        recordDiagnostic(
+          'warn',
+          'sync',
+          'リモートツリーが上限で切り詰められたため古い画像削除をスキップしました'
+        );
+      } else {
+        verifiedDeletes = pathsToDelete.filter((p) => treeListRes.paths.has(p));
+      }
     }
 
     if (chunk.length === 0 && verifiedDeletes.length === 0 && !forceCommitJsonWhenNoRealDelete) {
@@ -879,7 +876,7 @@ export async function forcePullFromGitHubRepo(
       config.token
     );
     if (!remoteRes.ok) {
-      saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+      patchRepoSyncStatus(config, { lastError: remoteRes.error });
       return { ok: false, error: remoteRes.error };
     }
     if (!remoteRes.exists) {
@@ -888,8 +885,7 @@ export async function forcePullFromGitHubRepo(
     await importBackupPayload(remoteRes.payload);
     const syncedAt = recordLastBackupNow();
     const summary = 'リモートの内容で端末データを上書き復元しました';
-    saveRepoSyncConfig({
-      ...config,
+    patchRepoSyncStatus(config, {
       lastSha: remoteRes.sha,
       lastSyncedAt: syncedAt,
       lastDirection: 'down',
@@ -900,7 +896,7 @@ export async function forcePullFromGitHubRepo(
   } catch (err) {
     const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
     const nextErr = `通信エラー: ${msg}`;
-    saveRepoSyncConfig({ ...config, lastError: nextErr });
+    patchRepoSyncStatus(config, { lastError: nextErr });
     return { ok: false, error: nextErr };
   } finally {
     inFlight = false;
@@ -932,7 +928,7 @@ export async function forcePushToGitHubRepo(
       fetchRemoteFile(slug.owner, slug.name, config.branch, config.filePath, config.token),
     ]);
     if (!remoteRes.ok) {
-      saveRepoSyncConfig({ ...config, lastError: remoteRes.error });
+      patchRepoSyncStatus(config, { lastError: remoteRes.error });
       return { ok: false, error: remoteRes.error };
     }
     const stamp = new Date().toLocaleString('ja-JP');
@@ -959,7 +955,7 @@ export async function forcePushToGitHubRepo(
             config.token
           );
           if (!headRes.ok) {
-            saveRepoSyncConfig({ ...config, lastError: headRes.error });
+            patchRepoSyncStatus(config, { lastError: headRes.error });
             return { ok: false, error: headRes.error };
           }
           if (!headRes.exists) {
@@ -974,7 +970,7 @@ export async function forcePushToGitHubRepo(
               `chore(sync): force overwrite from device (${stamp})`
             );
             if (!seedPut.ok) {
-              saveRepoSyncConfig({ ...config, lastError: seedPut.error });
+              patchRepoSyncStatus(config, { lastError: seedPut.error });
               return { ok: false, error: seedPut.error };
             }
             finalSha = seedPut.sha;
@@ -994,7 +990,7 @@ export async function forcePushToGitHubRepo(
           forceCommitJsonWhenNoRealDelete: true,
         });
         if (!batchRes.ok) {
-          saveRepoSyncConfig({ ...config, lastError: batchRes.error });
+          patchRepoSyncStatus(config, { lastError: batchRes.error });
           return { ok: false, error: batchRes.error };
         }
         if (batchRes.sha) finalSha = batchRes.sha;
@@ -1012,7 +1008,7 @@ export async function forcePushToGitHubRepo(
           `chore(sync): force overwrite from device (${stamp})`
         );
         if (!putRes.ok) {
-          saveRepoSyncConfig({ ...config, lastError: putRes.error });
+          patchRepoSyncStatus(config, { lastError: putRes.error });
           return { ok: false, error: putRes.error };
         }
         finalSha = putRes.sha;
@@ -1037,7 +1033,7 @@ export async function forcePushToGitHubRepo(
         `chore(sync): force overwrite from device (${stamp})`
       );
       if (!putRes.ok) {
-        saveRepoSyncConfig({ ...config, lastError: putRes.error });
+        patchRepoSyncStatus(config, { lastError: putRes.error });
         return { ok: false, error: putRes.error };
       }
       finalSha = putRes.sha;
@@ -1048,8 +1044,7 @@ export async function forcePushToGitHubRepo(
       uploadedPhotos,
       deletedPhotos
     )}`;
-    saveRepoSyncConfig({
-      ...config,
+    patchRepoSyncStatus(config, {
       lastSha: finalSha,
       lastSyncedAt: syncedAt,
       lastDirection: 'up',
@@ -1066,7 +1061,7 @@ export async function forcePushToGitHubRepo(
   } catch (err) {
     const msg = err instanceof Error ? err.message : '通信エラーが発生しました';
     const nextErr = `通信エラー: ${msg}`;
-    saveRepoSyncConfig({ ...config, lastError: nextErr });
+    patchRepoSyncStatus(config, { lastError: nextErr });
     return { ok: false, error: nextErr };
   } finally {
     inFlight = false;

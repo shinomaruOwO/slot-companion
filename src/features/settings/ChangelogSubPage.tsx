@@ -27,7 +27,7 @@ export function ChangelogSubPage({ onBack, onSeen }: ChangelogSubPageProps) {
           <p className="px-0.5 text-[11.5px] leading-relaxed text-pewter">
             スロログの主な機能追加・改善・修正の履歴です。
           </p>
-          <ChangelogList highlightLatest />
+          <ChangelogList highlightLatest defaultExpandLatest />
         </div>
       </div>
     </div>

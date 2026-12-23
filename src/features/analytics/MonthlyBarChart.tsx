@@ -133,7 +133,7 @@ export function MonthlyBarChart({
             <button
               type="button"
               onClick={() => onJumpToMonth(active.monthKey)}
-              className="inline-flex h-6 items-center gap-0.5 rounded-[5px] border border-brass/45 bg-brass/12 px-2 text-[10px] font-semibold text-brass transition-colors hover:bg-brass/20 active:bg-brass/25 lg:h-7 lg:px-2.5 lg:text-[11px]"
+              className="hit-44 inline-flex h-8 items-center gap-0.5 rounded-[8px] border border-brass/45 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:bg-brass/20 active:bg-brass/25 lg:h-9 lg:px-3 lg:text-[12px]"
             >
               <span>月別へ</span>
               <ArrowUpRight className="h-3 w-3" />

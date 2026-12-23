@@ -23,7 +23,6 @@
   color-scheme: dark;
   --tactile-key-shadow: rgba(0, 0, 0, 0.28);
   --tactile-key-highlight: rgba(255, 255, 255, 0.07);
-  --tactile-brass-shadow: transparent;
   --tag-over6-text: #F8D678;
   --tag-over6-accent: #F4C455;
   --tag-over5-text: #D8B4FF;
@@ -38,10 +37,6 @@
   --ios-segment-thumb-text: #FFFFFF;
   --refined-card-shadow: var(--ios-card-shadow);
   --refined-btn-border: rgba(255, 255, 255, 0.14);
-  --refined-btn-shadow: none;
-  --refined-brass-shadow: none;
-  --refined-brass-shadow-active: none;
-  --refined-track-shadow: none;
   --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
 }
 
@@ -62,7 +57,6 @@
   --color-saturday: #0071A4;
   --tactile-key-shadow: rgba(0, 0, 0, 0.08);
   --tactile-key-highlight: rgba(255, 255, 255, 0.9);
-  --tactile-brass-shadow: transparent;
   --tag-over6-text: #9A4300;
   --tag-over6-accent: #B45000;
   --tag-over5-text: #6D28D9;
@@ -77,10 +71,6 @@
   --ios-segment-thumb-text: #000000;
   --refined-card-shadow: var(--ios-card-shadow);
   --refined-btn-border: rgba(60, 60, 67, 0.16);
-  --refined-btn-shadow: none;
-  --refined-brass-shadow: none;
-  --refined-brass-shadow-active: none;
-  --refined-track-shadow: none;
   --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
 }
 
@@ -238,10 +228,10 @@
 
 @keyframes counterFlashPlus {
   0% {
-    box-shadow: 0 0 0 0 rgba(223, 169, 75, 0.72);
+    box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.68);
   }
   100% {
-    box-shadow: 0 0 0 8px rgba(223, 169, 75, 0);
+    box-shadow: 0 0 0 8px rgba(10, 132, 255, 0);
   }
 }
 
@@ -333,10 +323,6 @@
   box-shadow: none;
 }
 
-.session-accent-bar {
-  display: none;
-}
-
 .setting-plate-badge {
   font-weight: 600;
   box-shadow: none;
@@ -362,14 +348,12 @@
 
 /* プライマリボタン（iOSフラット＋微小スケール） */
 button.bg-brass:not(.tactile-brass) {
-  box-shadow: var(--refined-brass-shadow);
   transition: transform 80ms ease-out, background-color 100ms ease-out, opacity 100ms ease-out;
 }
 
 /* セカンダリボタン（iOSソフト枠線＋微小スケール） */
 button.border-control-border {
   border-color: var(--refined-btn-border);
-  box-shadow: var(--refined-btn-shadow);
   transition: transform 80ms ease-out, background-color 100ms ease-out, border-color 100ms ease-out;
 }
 
@@ -383,7 +367,6 @@ button.border-control-border:active {
   border-radius: 10px;
   padding: 2px;
   background-color: var(--ios-segment-track);
-  box-shadow: var(--refined-track-shadow);
 }
 
 .ui-segment-track > button {
@@ -437,7 +420,6 @@ button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active
 
 /* iOS「透明度を下げる」設定への追従（操作層の可読性を確保） */
 @media (prefers-reduced-transparency: reduce) {
-  nav.nav-surface,
   .ios-glass {
     background-color: var(--color-panel);
     backdrop-filter: none;

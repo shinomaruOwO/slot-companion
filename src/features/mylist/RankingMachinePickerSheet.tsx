@@ -104,7 +104,7 @@ export function RankingMachinePickerSheet({
             <button
               type="button"
               onClick={onToggleAllEras}
-              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
+              className={`h-9 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
                 pickerAllEras
                   ? 'border-brass bg-brass/15 text-brass'
                   : 'border-hairline bg-obsidian text-pewter'
@@ -116,7 +116,7 @@ export function RankingMachinePickerSheet({
           <button
             type="button"
             onClick={onTogglePlayedOnly}
-            className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
+            className={`h-9 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
               pickerPlayedOnly
                 ? 'border-brass bg-brass/15 text-brass'
                 : 'border-hairline bg-obsidian text-pewter'

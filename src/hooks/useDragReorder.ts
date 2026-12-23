@@ -19,6 +19,7 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [draftIds, setDraftIds] = useState<string[] | null>(null);
   const activePointerIdRef = useRef<number | null>(null);
+  const draggingIdRef = useRef<string | null>(null);
   const draftRef = useRef<string[] | null>(null);
 
   const orderedIds = useMemo(() => draftIds ?? [...ids], [draftIds, ids]);
@@ -29,6 +30,7 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
       finalIds !== null &&
       (finalIds.length !== ids.length || finalIds.some((id, idx) => id !== ids[idx]));
     activePointerIdRef.current = null;
+    draggingIdRef.current = null;
     draftRef.current = null;
     setDraggingId(null);
     setDraftIds(null);
@@ -49,6 +51,7 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
       }
       const initial = [...ids];
       activePointerIdRef.current = e.pointerId;
+      draggingIdRef.current = id;
       draftRef.current = initial;
       setDraggingId(id);
       setDraftIds(initial);
@@ -57,7 +60,8 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
       }
     },
     onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
-      if (!enabled || activePointerIdRef.current !== e.pointerId || !draggingId) return;
+      const currentDraggingId = draggingIdRef.current;
+      if (!enabled || activePointerIdRef.current !== e.pointerId || !currentDraggingId) return;
       const container = listRef.current;
       const current = draftRef.current;
       if (!container || !current) return;
@@ -79,9 +83,9 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
       if (!targetId) {
         targetId = elements[elements.length - 1]?.dataset.reorderItemId ?? null;
       }
-      if (!targetId || targetId === draggingId) return;
+      if (!targetId || targetId === currentDraggingId) return;
 
-      const fromIdx = current.indexOf(draggingId);
+      const fromIdx = current.indexOf(currentDraggingId);
       const toIdx = current.indexOf(targetId);
       if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
 

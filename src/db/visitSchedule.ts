@@ -1,8 +1,7 @@
+import { fetchStaticJson } from './fetchStaticJson';
 import { normalizeCompareKey } from './normalize';
 import { STORAGE_KEYS } from './storageKeys';
 import type { HallPreset } from './types';
-
-const FETCH_TIMEOUT_MS = 10000;
 
 export type VisitMediaKind = 'slopachi' | 'sevens';
 
@@ -192,41 +191,17 @@ export async function fetchVisitSchedule(forceReload = false): Promise<VisitSche
     return inflightFetch;
   }
 
-  const base =
-    typeof import.meta !== 'undefined' && import.meta.env && typeof import.meta.env.BASE_URL === 'string'
-      ? import.meta.env.BASE_URL
-      : '/';
-  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
-  const url = forceReload
-    ? `${normalizedBase}presets/visits.json?t=${Date.now()}`
-    : `${normalizedBase}presets/visits.json`;
-
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
   const request = (async () => {
-    try {
-      const res = await fetch(url, {
-        cache: forceReload ? 'no-cache' : 'default',
-        signal: controller.signal,
-      });
-      if (!res.ok) {
-        throw new Error(`来店スケジュールの読み込みに失敗しました（HTTP ${res.status}）`);
-      }
-      const json: unknown = await res.json();
-      const payload = sanitizeVisitSchedule(json);
-      cachedSchedule = payload;
-      memoryValidated = true;
-      writeCachedVisitScheduleToStorage(payload);
-      return payload;
-    } catch (err) {
-      if (err instanceof Error && err.name === 'AbortError') {
-        throw new Error('来店スケジュールの読み込みがタイムアウトしました');
-      }
-      throw err instanceof Error ? err : new Error('来店スケジュールの読み込みに失敗しました');
-    } finally {
-      globalThis.clearTimeout(timer);
-    }
+    const json = await fetchStaticJson('presets/visits.json', {
+      bustCache: forceReload,
+      cacheMode: forceReload ? 'no-cache' : 'default',
+      errorLabel: '来店スケジュール',
+    });
+    const payload = sanitizeVisitSchedule(json);
+    cachedSchedule = payload;
+    memoryValidated = true;
+    writeCachedVisitScheduleToStorage(payload);
+    return payload;
   })();
 
   if (!forceReload) {

@@ -1,16 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Camera,
-  Check,
-  Copy,
-  Download,
-  Image as ImageIcon,
-  Loader2,
-  Moon,
-  Share2,
-  Sun,
-  X,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { RankMedallion } from '../../components/RankMedallion';
+import { ShareCardModal, type ShareCardBusyAction } from '../../components/ShareCardModal';
 import type { RankingEraKey, RankingMediaKind } from '../../db/types';
 import { resolveTheme } from '../../db/uiPrefs';
 import { formatYen } from '../session/calculations';
@@ -39,77 +29,6 @@ interface RankingShareModalProps {
   eraLabel: string;
   items: RankingShareEntry[];
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-}
-
-function RankMedalBadge({
-  rank,
-  compact,
-  isLight,
-}: {
-  rank: number;
-  compact: boolean;
-  isLight: boolean;
-}) {
-  const sizeClass = compact ? 'h-8 w-8' : 'h-9 w-9';
-
-  if (rank === 1 || rank === 2 || rank === 3) {
-    const idPrefix = `medal-${rank}-${compact ? 'c' : 'n'}`;
-    const stops =
-      rank === 1
-        ? ['#FFF4B8', '#F6C945', '#CE8E17', '#8D5B07']
-        : rank === 2
-          ? ['#FFFFFF', '#DCE3EC', '#9BA6B6', '#646F7E']
-          : ['#FCD5B5', '#D98A54', '#A15524', '#683010'];
-    const ribbon =
-      rank === 1 ? ['#C93B3B', '#9E2222'] : rank === 2 ? ['#3A5B8C', '#243D63'] : ['#8F4F24', '#633213'];
-    const textColor = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
-
-    return (
-      <svg
-        viewBox="0 0 40 44"
-        className={`${sizeClass} shrink-0 drop-shadow-xs`}
-        aria-label={`${rank}位メダル`}
-      >
-        <defs>
-          <radialGradient id={idPrefix} cx="35%" cy="32%" r="68%">
-            <stop offset="0%" stopColor={stops[0]} />
-            <stop offset="38%" stopColor={stops[1]} />
-            <stop offset="80%" stopColor={stops[2]} />
-            <stop offset="100%" stopColor={stops[3]} />
-          </radialGradient>
-        </defs>
-        <polygon points="10,1 18,1 21,14 13,14" fill={ribbon[0]} />
-        <polygon points="22,1 30,1 27,14 19,14" fill={ribbon[1]} />
-        <circle cx="20" cy="25" r="15" fill={`url(#${idPrefix})`} stroke={stops[0]} strokeWidth="1.2" />
-        <circle cx="20" cy="25" r="11.6" fill="none" stroke={textColor} strokeOpacity="0.35" strokeWidth="1" />
-        <text
-          x="20"
-          y="29.5"
-          textAnchor="middle"
-          fill={textColor}
-          fontSize="14.5"
-          fontWeight="800"
-          className="font-num"
-        >
-          {rank}
-        </text>
-      </svg>
-    );
-  }
-
-  return (
-    <div
-      className={`flex shrink-0 items-center justify-center rounded-full border font-num font-bold ${
-        compact ? 'h-7 w-7 text-[11px]' : 'h-8 w-8 text-[12px]'
-      } ${
-        isLight
-          ? 'border-[#DCE1E8] bg-[#F4F6F9] text-[#5A6372]'
-          : 'border-[#2B3038] bg-[#141619] text-[#8D96A3]'
-      }`}
-    >
-      {rank}
-    </div>
-  );
 }
 
 function PreviewCard({
@@ -227,7 +146,7 @@ function PreviewCard({
                   <div className={`absolute inset-y-0 left-0 w-1 ${leftBarStyle}`} />
                 )}
                 <div className="flex items-start gap-2.5">
-                  <RankMedalBadge rank={entry.rank} compact={compact} isLight={isLight} />
+                  <RankMedallion rank={entry.rank} compact={compact} isLight={isLight} idSuffix="share" />
 
                   <div className="min-w-0 flex-1">
                     <div
@@ -321,9 +240,7 @@ export function RankingShareModal({
   const [showStats, setShowStats] = useState(true);
   const [showComments, setShowComments] = useState(true);
   const [theme, setTheme] = useState<RankingShareTheme>(() => resolveTheme());
-  const [screenshotMode, setScreenshotMode] = useState(false);
-  const [showScreenshotHint, setShowScreenshotHint] = useState(false);
-  const [busyAction, setBusyAction] = useState<'share' | 'download' | 'copy-image' | null>(null);
+  const [busyAction, setBusyAction] = useState<ShareCardBusyAction>(null);
   const [copiedText, setCopiedText] = useState(false);
 
   const canShareFiles = useMemo(() => canShareImageFiles(), []);
@@ -334,43 +251,8 @@ export function RankingShareModal({
   useEffect(() => {
     if (!open) return;
     setTheme(resolveTheme());
-    setScreenshotMode(false);
-    setShowScreenshotHint(false);
     setCopiedText(false);
   }, [open]);
-
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  // Escape キーで閉じる（スクショ撮影モード中は通常モードへ戻す）
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        if (screenshotMode) {
-          setScreenshotMode(false);
-        } else {
-          onCloseRef.current();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, screenshotMode]);
-
-  // スクショ撮影モード開始時だけヒントを短時間表示して自動フェードアウト
-  useEffect(() => {
-    if (!screenshotMode) {
-      setShowScreenshotHint(false);
-      return;
-    }
-    setShowScreenshotHint(true);
-    const timer = window.setTimeout(() => {
-      setShowScreenshotHint(false);
-    }, 2200);
-    return () => window.clearTimeout(timer);
-  }, [screenshotMode]);
 
   const shareOptions: RankingShareOptions = useMemo(
     () => ({
@@ -470,222 +352,40 @@ export function RankingShareModal({
     }
   };
 
-  // 全画面スクショ撮影モード（操作UIを隠してカードだけを表示）
-  if (screenshotMode) {
-    return (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="スクショ撮影モード"
-        onClick={() => setScreenshotMode(false)}
-        className={`fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto px-3.5 py-4 ${
-          theme === 'light' ? 'bg-[#E3E8F0]' : 'bg-[#0B0D10]'
-        }`}
-      >
-        <div className="w-full max-w-[420px]">
-          <PreviewCard options={shareOptions} compact />
-        </div>
-
-        <div
-          aria-live="polite"
-          className={`pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3.5 py-1.5 text-[11.5px] font-medium text-white shadow-lg transition-opacity duration-300 ${
-            showScreenshotHint ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          画面タップで操作バーに戻る
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="ランキングをシェア"
-      onClick={onClose}
-      className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/75 md:items-center md:p-6"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="sheet-panel flex max-h-[94dvh] w-full max-w-[480px] flex-col rounded-t-[16px] border-t border-hairline bg-panel text-chalk shadow-2xl md:max-h-[90dvh] md:max-w-[520px] md:overflow-hidden md:rounded-[14px] md:border"
-      >
-        {/* ヘッダー */}
-        <div className="flex items-center justify-between gap-2 border-b border-hairline px-4 py-3">
-          <div className="min-w-0">
-            <h2 className="text-[16px] font-semibold tracking-tight text-chalk">
-              ランキングをシェア
-            </h2>
-            <p className="mt-0.5 truncate text-[11.5px] text-pewter">
-              画像で共有・保存、または全画面でそのままスクショできます
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setScreenshotMode(true)}
-              className="flex h-9 items-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-chalk hover:border-brass/50 active:bg-panel-raised"
-            >
-              <Camera className="h-3.5 w-3.5 text-brass" />
-              <span>スクショ用</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="閉じる"
-              className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter active:bg-panel-raised"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* 表示オプション切替バー */}
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-hairline bg-obsidian/60 px-4 py-2.5">
-          {hasAnyStats && (
-            <button
-              type="button"
-              onClick={() => setShowStats((v) => !v)}
-              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
-                showStats
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-hairline bg-panel text-pewter'
-              }`}
-            >
-              実戦収支 {showStats ? 'ON' : 'OFF'}
-            </button>
-          )}
-          {hasAnyComments && (
-            <button
-              type="button"
-              onClick={() => setShowComments((v) => !v)}
-              className={`rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition-colors ${
-                showComments
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-hairline bg-panel text-pewter'
-              }`}
-            >
-              コメント {showComments ? 'ON' : 'OFF'}
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-            className="ml-auto inline-flex items-center gap-1 rounded-full border border-hairline bg-panel px-2.5 py-1 text-[11.5px] font-semibold text-chalk/90 active:bg-panel-raised"
-          >
-            {theme === 'dark' ? (
-              <>
-                <Moon className="h-3 w-3 text-brass" />
-                <span>ダーク</span>
-              </>
-            ) : (
-              <>
-                <Sun className="h-3 w-3 text-brass" />
-                <span>ライト</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* ライブプレビュー領域 */}
-        <div className="min-h-0 flex-1 overflow-y-auto bg-obsidian/45 px-4 py-4">
-          <div className="mx-auto max-w-[420px]">
-            <PreviewCard options={shareOptions} compact={false} />
-          </div>
-        </div>
-
-        {/* アクションフッター */}
-        <div className="safe-bottom space-y-2 border-t border-hairline bg-obsidian/90 px-4 py-3">
-          {canShareFiles ? (
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => void handleShareImage()}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-brass text-[13.5px] font-bold text-on-brass shadow-xs active:bg-brass-pressed disabled:opacity-60"
-            >
-              {busyAction === 'share' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Share2 className="h-4 w-4" />
-              )}
-              <span>画像を共有 / 保存する</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              disabled={busyAction !== null}
-              onClick={() => void handleDownloadImage()}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-[9px] bg-brass text-[13.5px] font-bold text-on-brass shadow-xs active:bg-brass-pressed disabled:opacity-60"
-            >
-              {busyAction === 'download' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Download className="h-4 w-4" />
-              )}
-              <span>PNG画像を保存する</span>
-            </button>
-          )}
-
-          <div className="grid grid-cols-2 gap-2">
-            {canShareFiles ? (
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => void handleDownloadImage()}
-                className="flex h-9 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel text-[12px] font-semibold text-chalk active:bg-panel-raised disabled:opacity-50"
-              >
-                {busyAction === 'download' ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Download className="h-3.5 w-3.5 text-pewter" />
-                )}
-                <span>PNG保存</span>
-              </button>
-            ) : canCopyImg ? (
-              <button
-                type="button"
-                disabled={busyAction !== null}
-                onClick={() => void handleCopyImage()}
-                className="flex h-9 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel text-[12px] font-semibold text-chalk active:bg-panel-raised disabled:opacity-50"
-              >
-                {busyAction === 'copy-image' ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <ImageIcon className="h-3.5 w-3.5 text-pewter" />
-                )}
-                <span>画像をコピー</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setScreenshotMode(true)}
-                className="flex h-9 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel text-[12px] font-semibold text-chalk active:bg-panel-raised"
-              >
-                <Camera className="h-3.5 w-3.5 text-pewter" />
-                <span>スクショ用表示</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => void handleCopyText()}
-              className="flex h-9 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel text-[12px] font-semibold text-chalk active:bg-panel-raised"
-            >
-              {copiedText ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-jade" />
-                  <span>コピー済み</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5 text-pewter" />
-                  <span>テキストコピー</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <ShareCardModal
+      open={open}
+      onClose={onClose}
+      title="ランキングをシェア"
+      subtitle="画像で共有・保存、または全画面でそのままスクショできます"
+      screenshotAriaLabel="スクショ撮影モード"
+      theme={theme}
+      onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      toggleOptions={[
+        {
+          id: 'stats',
+          label: '実戦収支',
+          active: showStats,
+          visible: hasAnyStats,
+          onToggle: () => setShowStats((v) => !v),
+        },
+        {
+          id: 'comments',
+          label: 'コメント',
+          active: showComments,
+          visible: hasAnyComments,
+          onToggle: () => setShowComments((v) => !v),
+        },
+      ]}
+      renderPreview={(compact) => <PreviewCard options={shareOptions} compact={compact} />}
+      canShareFiles={canShareFiles}
+      canCopyImage={canCopyImg}
+      busyAction={busyAction}
+      copiedText={copiedText}
+      onShareImage={() => void handleShareImage()}
+      onDownloadImage={() => void handleDownloadImage()}
+      onCopyImage={() => void handleCopyImage()}
+      onCopyText={() => void handleCopyText()}
+    />
   );
 }

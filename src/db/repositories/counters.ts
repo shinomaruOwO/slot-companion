@@ -4,7 +4,7 @@ import type { CounterRecord, MachineCounterDef, SessionCounterPayload } from '..
 import {
   mergeCounterDefsWithPayload,
   parseSessionCounterPayload,
-} from '../../features/counter/counterHelpers';
+} from '../../domain/counterHelpers';
 
 export const CUSTOM_COUNTER_PLUGIN_ID = 'custom-counter-v1';
 

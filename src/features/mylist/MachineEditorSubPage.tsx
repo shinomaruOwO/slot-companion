@@ -3,17 +3,15 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   GripVertical,
   Lock,
   Pencil,
   Plus,
-  Search,
   Sparkles,
   Trash2,
 } from 'lucide-react';
 import { useDragReorder } from '../../hooks/useDragReorder';
-import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
+import { MachineDetailTab } from './MachineDetailTab';
 import { createId } from '../../db/database';
 import {
   createMachinePreset,
@@ -38,10 +36,6 @@ import {
   resolveCatalogEntry,
   type CounterTemplateDef,
 } from '../../db/presetCatalog';
-import {
-  buildMachineInfoUrl,
-  getMachineInfoOpenMode,
-} from '../../db/uiPrefs';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   COUNTER_ICON_LIST,
@@ -79,7 +73,9 @@ export function MachineEditorSubPage({
 }: MachineEditorSubPageProps) {
   const editingMachine = draft.editingMachine;
   const isExistingMachine = editingMachine !== null;
-  const [activeTab, setActiveTab] = useState<'edit' | 'detail'>('edit');
+  const [activeTab, setActiveTab] = useState<'detail' | 'edit'>(() =>
+    isExistingMachine ? 'detail' : 'edit'
+  );
   const machineName = editingMachine ? editingMachine.name : draft.name;
   const machineCategory: MachineCategory | '' = editingMachine
     ? editingMachine.category
@@ -133,10 +129,10 @@ export function MachineEditorSubPage({
   const swipe = useHorizontalSwipe({
     enabled: isExistingMachine,
     onSwipeLeft: () => {
-      if (activeTab === 'edit') setActiveTab('detail');
+      if (activeTab === 'detail') setActiveTab('edit');
     },
     onSwipeRight: () => {
-      if (activeTab === 'detail') setActiveTab('edit');
+      if (activeTab === 'edit') setActiveTab('detail');
     },
   });
 
@@ -298,17 +294,6 @@ export function MachineEditorSubPage({
     onSaved();
   };
 
-  const openMode = getMachineInfoOpenMode();
-  const linkTargetProps =
-    openMode === 'chrome' ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
-  const chonboHref = buildMachineInfoUrl(
-    machineName,
-    'chonborista',
-    catalogEntry?.infoUrls,
-    openMode
-  );
-  const dmmHref = buildMachineInfoUrl(machineName, 'dmm', catalogEntry?.infoUrls, openMode);
-  const googleHref = buildMachineInfoUrl(machineName, 'google', catalogEntry?.infoUrls, openMode);
   const isPachinko =
     (machineCategory ? getCatalogCategoryGroup(machineCategory) : null) === 'pachinko';
 
@@ -318,7 +303,7 @@ export function MachineEditorSubPage({
         title={isExistingMachine ? editingMachine.name : '機種を追加'}
         subtitle={
           isExistingMachine
-            ? '左スワイプで台詳細・解析を表示'
+            ? 'スワイプで「カウンター・メモ」編集へ切替'
             : '判別・小役項目や解析メモはいつでも変更できます'
         }
         onBack={onBack}
@@ -328,29 +313,17 @@ export function MachineEditorSubPage({
             type="button"
             disabled={saving}
             onClick={() => void handleSave()}
-            className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-50"
+            className="h-10 rounded-[10px] bg-brass px-4 text-[13px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-50"
           >
             {saving ? '保存中…' : '保存'}
           </button>
         }
       />
 
-      {/* 既存機種のみ：カウンター・メモ / 台詳細・解析 の2タブ */}
+      {/* 既存機種のみ：台詳細・解析 / カウンター・メモ の2タブ */}
       {isExistingMachine && (
         <div className="shrink-0 border-b border-hairline bg-obsidian lg:bg-panel">
           <div className="mx-auto grid w-full max-w-[860px] grid-cols-2 px-4 lg:px-6">
-            <button
-              type="button"
-              onClick={() => setActiveTab('edit')}
-              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
-                activeTab === 'edit'
-                  ? 'border-b-2 border-brass text-chalk'
-                  : 'text-pewter active:text-chalk'
-              }`}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              <span>カウンター・メモ</span>
-            </button>
             <button
               type="button"
               onClick={() => setActiveTab('detail')}
@@ -362,6 +335,18 @@ export function MachineEditorSubPage({
             >
               <BookOpen className="h-3.5 w-3.5" />
               <span>台詳細・解析</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('edit')}
+              className={`flex h-10 items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors ${
+                activeTab === 'edit'
+                  ? 'border-b-2 border-brass text-chalk'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              <span>カウンター・メモ</span>
             </button>
           </div>
         </div>
@@ -377,83 +362,13 @@ export function MachineEditorSubPage({
         className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8"
       >
         {isExistingMachine && activeTab === 'detail' ? (
-          <div className="mx-auto w-full max-w-[860px] space-y-4">
-            {/* 外部解析サイトボタン（押しやすい大型2ボタン＋Google検索） */}
-            <section className="space-y-2.5 rounded-[10px] border border-hairline bg-panel p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
-                  <BookOpen className="h-4 w-4 text-brass" />
-                  <span>解析サイトを開く</span>
-                </div>
-                <span className="text-[11px] text-pewter">
-                  {openMode === 'chrome' ? 'Chromeで直接起動' : '別タブで開く'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <a
-                  href={chonboHref}
-                  {...linkTargetProps}
-                  className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[13.5px] font-bold text-brass transition-colors active:bg-brass/20"
-                >
-                  <span>ちょんぼりすた</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                </a>
-                <a
-                  href={dmmHref}
-                  {...linkTargetProps}
-                  className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-control-border bg-obsidian px-3 text-[13.5px] font-bold text-chalk transition-colors active:border-brass active:text-brass"
-                >
-                  <span>DMMぱちタウン</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                </a>
-              </div>
-
-              <a
-                href={googleHref}
-                {...linkTargetProps}
-                className="flex h-9 w-full items-center justify-center gap-1.5 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter active:text-chalk"
-              >
-                <Search className="h-3.5 w-3.5" />
-                <span>Googleで検索</span>
-                <ExternalLink className="h-3 w-3 opacity-70" />
-              </a>
-            </section>
-
-            {/* 簡易スペック（コイン単価・初当り・機械割/ボーダー・天井・主な小役確率） */}
-            {catalogEntry?.quickSpec && (
-              <MachineQuickSpecCard
-                quickSpec={catalogEntry.quickSpec}
-                isPachinko={isPachinko}
-              />
-            )}
-
-            {/* 自分の解析・カスタムメモ */}
-            <section className="space-y-2 rounded-[10px] border border-hairline bg-panel p-3.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12.5px] font-semibold text-chalk">
-                  カスタムメモ・解析メモ
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('edit')}
-                  className="inline-flex items-center gap-1 rounded-[6px] border border-brass/45 bg-brass/10 px-2.5 py-1 text-[11px] font-semibold text-brass active:bg-brass/20"
-                >
-                  <Pencil className="h-3 w-3" />
-                  <span>{machineMemo.trim() ? 'メモを編集' : 'メモを追記'}</span>
-                </button>
-              </div>
-              {machineMemo.trim() ? (
-                <p className="whitespace-pre-wrap rounded-[8px] border border-hairline bg-obsidian p-3 text-[12.5px] leading-relaxed text-chalk/90">
-                  {machineMemo.trim()}
-                </p>
-              ) : (
-                <p className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-[12px] text-pewter">
-                  まだメモはありません。右スワイプまたは「メモを追記」から自分用の狙い目・判別メモを追加できます。
-                </p>
-              )}
-            </section>
-          </div>
+          <MachineDetailTab
+            machineName={machineName}
+            machineMemo={machineMemo}
+            catalogEntry={catalogEntry}
+            isPachinko={isPachinko}
+            onSwitchToEdit={() => setActiveTab('edit')}
+          />
         ) : (
           <div className="mx-auto w-full max-w-[860px] space-y-5">
             <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
@@ -485,7 +400,7 @@ export function MachineEditorSubPage({
                       type="button"
                       onClick={() => handleApplyCounterTemplate(tpl)}
                       title={tpl.description}
-                      className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
+                      className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-chalk active:border-brass active:text-brass"
                     >
                       <Plus className="h-3 w-3 text-brass" />
                       <span>{tpl.label}</span>
@@ -606,7 +521,7 @@ export function MachineEditorSubPage({
                                     rarity: def.rarity === 'strong' ? 'normal' : 'strong',
                                   });
                                 }}
-                                className={`inline-flex items-center gap-1 rounded-[5px] border px-2 py-0.5 text-[11px] font-semibold ${
+                                className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold ${
                                   def.rarity === 'strong'
                                     ? 'border-brass bg-brass/20 text-brass'
                                     : 'border-hairline bg-panel text-pewter'
@@ -757,7 +672,7 @@ export function MachineEditorSubPage({
                             <button
                               type="button"
                               onClick={() => removeCounterDef(def.id)}
-                              className="flex items-center gap-1 text-[12px] text-crimson"
+                              className="hit-44 flex h-9 items-center gap-1 rounded-[8px] px-2.5 text-[12px] font-medium text-crimson active:bg-crimson/10"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               この項目を削除

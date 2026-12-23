@@ -129,7 +129,7 @@ export function StartSessionMachineList({
                   key={opt.id}
                   type="button"
                   onClick={() => onChangeGroupFilter(opt.id)}
-                  className={`h-7 rounded-[5px] text-[11px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[7px] text-[12px] font-semibold transition-colors ${
                     active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
                   }`}
                 >
@@ -174,7 +174,7 @@ export function StartSessionMachineList({
                 type="button"
                 aria-label="検索をクリア"
                 onClick={() => onChangeQuery('')}
-                className="absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-pewter"
+                className="hit-44 absolute top-1/2 right-1.5 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-pewter"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -202,7 +202,7 @@ export function StartSessionMachineList({
                 disabled={togglingFavKey === selectedItem.key}
                 onClick={() => onToggleFavoriteItem(selectedItem)}
                 aria-label="お気に入りに登録"
-                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-[5px] border border-hairline bg-panel px-2 text-[10.5px] font-semibold text-pewter active:text-brass"
+                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-pewter active:text-brass"
               >
                 <FavoriteStar active={false} size="sm" />
                 <span>登録</span>

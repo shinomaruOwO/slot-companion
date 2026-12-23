@@ -26,6 +26,7 @@ import {
   type GitRepoSyncConfig,
 } from '../../db/cloudSync';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import { ToggleSwitch } from '../../components/ToggleSwitch';
 
 interface CloudSyncSubPageProps {
   onBack: () => void;
@@ -158,7 +159,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
             type="button"
             disabled={syncing}
             onClick={() => void handleSyncNow()}
-            className="hit-44 inline-flex h-8 items-center gap-1.5 rounded-full bg-brass/12 px-3 text-[11.5px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
+            className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`} />
             <span>{syncing ? '同期中' : '今すぐ同期'}</span>
@@ -191,27 +192,26 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
           )}
 
           <section className="space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
-            <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
+            <div className="flex items-center justify-between gap-3 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
               <div className="min-w-0">
                 <div className="font-medium text-chalk">自動双方向同期を有効にする</div>
                 <div className="mt-0.5 text-[10.5px] text-pewter">
                   起動・復帰・保存時に自動同期（差分のみ送信・1コミットに集約）
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <ToggleSwitch
                 checked={syncConfig.enabled && syncConfig.autoSync}
-                onChange={(e) =>
+                ariaLabel="自動双方向同期を有効にする"
+                onChange={(next) =>
                   updateSyncConfig({
-                    enabled: e.target.checked,
-                    autoSync: e.target.checked,
+                    enabled: next,
+                    autoSync: next,
                   })
                 }
-                className="h-4 w-4 shrink-0 accent-[var(--color-brass)]"
               />
-            </label>
+            </div>
 
-            <label className="flex items-center justify-between gap-3 rounded-[7px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
+            <div className="flex items-center justify-between gap-3 rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[12.5px] text-chalk">
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 font-medium text-chalk">
                   <Camera className="h-3.5 w-3.5 text-brass" />
@@ -221,13 +221,12 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                   写真は <code className="text-chalk">{resolveMediaDir(syncConfig.filePath)}/YYYY-MM/</code> に個別保存され、PC・GitHub上からも閲覧できます
                 </div>
               </div>
-              <input
-                type="checkbox"
+              <ToggleSwitch
                 checked={syncConfig.syncPhotos}
-                onChange={(e) => updateSyncConfig({ syncPhotos: e.target.checked })}
-                className="h-4 w-4 shrink-0 accent-[var(--color-brass)]"
+                ariaLabel="実戦写真も GitHub に同期する"
+                onChange={(next) => updateSyncConfig({ syncPhotos: next })}
               />
-            </label>
+            </div>
 
             {syncConfig.syncPhotos && (mediaStats.total > 0 || mediaFolderUrl) && (
               <div className="space-y-2 rounded-[7px] border border-hairline bg-obsidian/70 px-3 py-2.5 text-[11px] text-pewter">
@@ -253,7 +252,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                     type="button"
                     disabled={prefetching !== null || !syncConfig.repo.trim() || !syncConfig.token.trim()}
                     onClick={() => void handlePrefetchPhotos()}
-                    className="flex h-8 w-full items-center justify-center gap-1.5 rounded-[6px] border border-brass/40 bg-brass/12 text-[11.5px] font-semibold text-brass active:opacity-80 disabled:opacity-50"
+                    className="flex h-9 w-full items-center justify-center gap-1.5 rounded-[8px] border border-brass/40 bg-brass/12 text-[12px] font-semibold text-brass active:opacity-80 disabled:opacity-50"
                   >
                     <CloudDownload className="h-3.5 w-3.5" />
                     <span>
@@ -274,7 +273,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
               <button
                 type="button"
                 onClick={() => setShowRepoHelp((v) => !v)}
-                className="inline-flex items-center gap-1 text-[11px] text-brass"
+                className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] px-2 text-[12px] font-medium text-brass"
               >
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span>{showRepoHelp ? '設定方法を閉じる' : '設定方法を見る'}</span>
@@ -373,7 +372,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                 setShowAdvancedSync((v) => !v);
                 setConfirmForceAction(null);
               }}
-              className="flex w-full items-center justify-between text-[12px] font-medium text-pewter"
+              className="flex h-9 w-full items-center justify-between text-[12.5px] font-medium text-pewter"
             >
               <span>詳細オプション（強制上書き）</span>
               {showAdvancedSync ? (
@@ -386,7 +385,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
             {showAdvancedSync && (
               <div className="mt-3 space-y-2.5">
                 {confirmForceAction ? (
-                  <div className="space-y-2 rounded-[7px] border border-crimson/50 bg-crimson/10 p-3 text-[11.5px]">
+                  <div className="space-y-2 rounded-[8px] border border-crimson/50 bg-crimson/10 p-3 text-[12px]">
                     <p className="text-chalk">
                       {confirmForceAction === 'pull'
                         ? '端末内データを消して、GitHub上のデータで完全に上書きしますか？'
@@ -398,7 +397,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                       <button
                         type="button"
                         onClick={() => setConfirmForceAction(null)}
-                        className="h-9 flex-1 rounded-[5px] border border-hairline bg-obsidian text-pewter"
+                        className="h-10 flex-1 rounded-[8px] border border-hairline bg-obsidian text-[13px] text-pewter"
                       >
                         キャンセル
                       </button>
@@ -412,7 +411,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                             void handleForceAction(confirmForceAction);
                           }
                         }}
-                        className="h-9 flex-1 rounded-[5px] bg-crimson font-semibold text-white"
+                        className="h-10 flex-1 rounded-[8px] bg-crimson text-[13px] font-semibold text-white"
                       >
                         {confirmForceAction === 'disconnect' ? '連携解除する' : '上書き実行'}
                       </button>
@@ -425,7 +424,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                         type="button"
                         disabled={syncing}
                         onClick={() => setConfirmForceAction('pull')}
-                        className="flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian text-[11.5px] font-medium text-chalk"
+                        className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian text-[12px] font-medium text-chalk"
                       >
                         <CloudDownload className="h-3.5 w-3.5 text-brass" />
                         <span>Git側で端末を上書き</span>
@@ -434,7 +433,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                         type="button"
                         disabled={syncing}
                         onClick={() => setConfirmForceAction('push')}
-                        className="flex h-10 items-center justify-center gap-1.5 rounded-[6px] border border-hairline bg-obsidian text-[11.5px] font-medium text-chalk"
+                        className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian text-[12px] font-medium text-chalk"
                       >
                         <CloudUpload className="h-3.5 w-3.5 text-pewter" />
                         <span>端末側でGitを上書き</span>
@@ -445,7 +444,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                         type="button"
                         disabled={syncing}
                         onClick={() => setConfirmForceAction('disconnect')}
-                        className="flex h-9 w-full items-center justify-center rounded-[6px] border border-crimson/40 bg-crimson/10 text-[11.5px] font-medium text-crimson"
+                        className="flex h-10 w-full items-center justify-center rounded-[8px] border border-crimson/40 bg-crimson/10 text-[12.5px] font-semibold text-crimson"
                       >
                         連携を解除してトークンを削除
                       </button>

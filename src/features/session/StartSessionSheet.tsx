@@ -126,8 +126,8 @@ export function StartSessionSheet({
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    // 常に「★ お気に入り」をデフォルト表示（DB読込タイミングに左右されない）
-    setMachineTab('favorites');
+    // お気に入りが1件以上あれば「★ お気に入り」、0件なら自動で「全機種」タブを開く
+    setMachineTab(favoriteMachinesAll.length > 0 ? 'favorites' : 'catalog');
     setMachineGroupFilter('all');
     setSearchOpen(false);
     setMachineQuery('');
@@ -538,7 +538,7 @@ export function StartSessionSheet({
                     <button
                       type="button"
                       onClick={() => setCarryInMedalsText('')}
-                      className="text-[11px] text-pewter active:text-chalk"
+                      className="hit-44 inline-flex h-8 items-center px-1.5 text-[12px] text-pewter active:text-chalk"
                     >
                       クリア
                     </button>
@@ -546,7 +546,7 @@ export function StartSessionSheet({
                   <button
                     type="button"
                     onClick={() => setCarryInExpanded(false)}
-                    className="text-[11px] font-medium text-pewter active:text-chalk"
+                    className="hit-44 inline-flex h-8 items-center px-1.5 text-[12px] font-medium text-pewter active:text-chalk"
                   >
                     閉じる
                   </button>
@@ -571,7 +571,7 @@ export function StartSessionSheet({
             <button
               type="button"
               onClick={() => setCarryInExpanded(true)}
-              className="flex h-8 w-full items-center justify-between rounded-[7px] border border-hairline bg-obsidian px-3 text-[11.5px] text-pewter active:text-chalk"
+              className="flex h-9 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter active:text-chalk"
             >
               <span className="flex items-center gap-1.5">
                 <Coins className="h-3.5 w-3.5 text-brass" />
@@ -589,7 +589,7 @@ export function StartSessionSheet({
             type="button"
             disabled={submitting}
             onClick={handleStart}
-            className={`h-12 w-full rounded-full text-[15.5px] font-bold transition-colors disabled:opacity-60 ${
+            className={`h-12 w-full rounded-[10px] text-[15px] font-bold transition-colors disabled:opacity-60 ${
               resolvedMachineName
                 ? 'bg-brass text-on-brass active:bg-brass-pressed'
                 : 'bg-panel-raised text-pewter active:text-chalk'

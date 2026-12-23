@@ -30,10 +30,10 @@ import {
 } from '../src/db/normalize';
 import { getHitSuggestionsForMachine } from '../src/features/counter/counterHelpers';
 import {
-  filterCatalogMachines,
   MACHINE_COUNTER_TEMPLATES,
   validateMachineCatalog,
 } from '../src/db/presetCatalog';
+import { filterAndSortCatalogMachines } from '../src/db/catalogSearch';
 
 function makeSession(overrides: Partial<SessionRecord>): SessionRecord {
   const myInvestment = overrides.myInvestment ?? 10000;
@@ -188,13 +188,19 @@ describe('calculations', () => {
     );
     assert.equal(catalog.machines.filter((m) => m.counterDefs.length > 0).length >= 140, true);
 
-    const byAliasAll = filterCatalogMachines(catalog.machines, 'リコリコ');
+    const byAliasAll = filterAndSortCatalogMachines(catalog.machines, { query: 'リコリコ' });
     assert.equal(byAliasAll.length, 2);
-    const byAliasSmart = filterCatalogMachines(catalog.machines, 'リコリコ', 'smart');
+    const byAliasSmart = filterAndSortCatalogMachines(catalog.machines, {
+      query: 'リコリコ',
+      group: 'smart',
+    });
     assert.equal(byAliasSmart.length, 1);
     assert.equal(byAliasSmart[0].name, 'スマスロ リコリス・リコイル');
 
-    const medalNormalOnly = filterCatalogMachines(catalog.machines, '', 'medal', 'medal-normal');
+    const medalNormalOnly = filterAndSortCatalogMachines(catalog.machines, {
+      group: 'medal',
+      category: 'medal-normal',
+    });
     assert.equal(medalNormalOnly.length >= 3, true);
     assert.equal(medalNormalOnly.every((m) => m.category === 'medal-normal'), true);
 

@@ -122,7 +122,7 @@ export function DaySessionList({
         <button
           type="button"
           onClick={onOpenGroupSettlement}
-          className={`hit-44 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold ${
+          className={`hit-44 inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-semibold ${
             hasDaySettlement
               ? 'bg-brass/15 text-brass'
               : 'bg-panel text-pewter shadow-xs active:text-brass'
@@ -134,9 +134,9 @@ export function DaySessionList({
         <button
           type="button"
           onClick={onAddPastSession}
-          className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-brass px-3 text-[12px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed"
+          className="hit-44 inline-flex h-10 items-center gap-1 rounded-[10px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-4 w-4" />
           追加
         </button>
       </div>
@@ -154,7 +154,7 @@ export function DaySessionList({
               <button
                 type="button"
                 onClick={onAddDayEvent}
-                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass active:bg-brass/20"
+                className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/20"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>予定</span>
@@ -192,7 +192,7 @@ export function DaySessionList({
                         type="button"
                         onClick={() => onDeleteScheduledEvent(h.hallId, ev.id, ev.title)}
                         aria-label={`「${ev.title}」を削除`}
-                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[11.5px] font-semibold text-crimson active:bg-crimson/20"
+                        className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[12px] font-semibold text-crimson active:bg-crimson/20"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         <span>削除</span>
@@ -283,9 +283,9 @@ export function DaySessionList({
           <button
             type="button"
             onClick={onAddPastSession}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/14 px-4 text-[12px] font-semibold text-brass active:bg-brass/20"
+            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brass/14 px-4 text-[13px] font-semibold text-brass active:bg-brass/20"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" />
             この日に実戦を追加
           </button>
         </div>
@@ -387,7 +387,7 @@ export function DaySessionList({
           <button
             type="button"
             onClick={onAddDayEvent}
-            className="inline-flex items-center gap-1 text-[11.5px] font-medium text-brass active:opacity-70"
+            className="hit-44 inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-semibold text-brass active:bg-panel-raised/60"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>この日に取材・予定を登録</span>

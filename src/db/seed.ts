@@ -30,6 +30,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
     counterRecords,
     dayGroupSettlements,
     machineRankings,
+    mediaAssets,
   ] = await Promise.all([
     db.halls.toArray(),
     db.machines.toArray(),
@@ -38,7 +39,11 @@ export async function dedupePresetsAndNormalize(): Promise<{
     db.counterRecords.toArray(),
     db.dayGroupSettlements.toArray(),
     db.machineRankings.toArray(),
+    db.mediaAssets.toArray(),
   ]);
+
+  const blobByMediaId = new Map(mediaAssets.map((m) => [m.id, m.blob] as const));
+  const mediaMetaList = mediaAssets.map(({ blob: _blob, ...meta }) => meta);
 
   const currentTombstones = loadLocalTombstones();
   const currentPayload: BackupPayload = {
@@ -53,6 +58,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
       counterRecords,
       dayGroupSettlements,
       machineRankings,
+      mediaAssets: mediaMetaList,
       tombstones: currentTombstones,
     },
   };
@@ -68,6 +74,11 @@ export async function dedupePresetsAndNormalize(): Promise<{
   }
 
   const next = result.payload.data;
+  const restoredMediaRecords = (next.mediaAssets ?? []).map((meta) => ({
+    ...meta,
+    blob: blobByMediaId.get(meta.id) ?? null,
+  }));
+
   await db.transaction(
     'rw',
     [
@@ -78,6 +89,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
       db.counterRecords,
       db.dayGroupSettlements,
       db.machineRankings,
+      db.mediaAssets,
     ],
     async () => {
       await Promise.all([
@@ -88,6 +100,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
         db.counterRecords.clear(),
         db.dayGroupSettlements.clear(),
         db.machineRankings.clear(),
+        db.mediaAssets.clear(),
       ]);
 
       if (next.halls.length > 0) await db.halls.bulkPut(next.halls);
@@ -100,6 +113,9 @@ export async function dedupePresetsAndNormalize(): Promise<{
       }
       if (next.machineRankings && next.machineRankings.length > 0) {
         await db.machineRankings.bulkPut(next.machineRankings);
+      }
+      if (restoredMediaRecords.length > 0) {
+        await db.mediaAssets.bulkPut(restoredMediaRecords);
       }
     }
   );

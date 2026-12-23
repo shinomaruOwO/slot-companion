@@ -18,6 +18,7 @@ import type {
   SessionRecord,
 } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
+import { CompactSelect } from '../../components/CompactSelect';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { mergeCounterDefsWithPayload } from '../counter/counterHelpers';
@@ -28,6 +29,7 @@ import {
   calcDetailedGroupSettlement,
   calcRoughTotalSettlement,
 } from './calculations';
+import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
 
 type GroupEditMode = 'detailed' | 'rough_total' | 'rough_mine';
 
@@ -36,18 +38,6 @@ interface MemberDraft {
   name: string;
   sign: 1 | -1;
   amountText: string;
-}
-
-function parseNonNegativeInt(text: string): number {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return 0;
-  return Number.parseInt(digits, 10) || 0;
-}
-
-function parseOptionalNonNegativeInt(text: string): number | null {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return null;
-  return Number.parseInt(digits, 10) || 0;
 }
 
 interface SessionEditScreenProps {
@@ -356,7 +346,7 @@ export function SessionEditScreen({
             type="button"
             disabled={saving}
             onClick={() => void handleSaveEdit()}
-            className="h-9 rounded-[7px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
+            className="h-10 rounded-[10px] bg-brass px-4 text-[13px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
           >
             {saving ? '保存中…' : '保存'}
           </button>
@@ -384,22 +374,24 @@ export function SessionEditScreen({
                 <label htmlFor="edit-hall" className="block text-[12px] text-pewter">
                   店舗{playStyle === 'group' ? '（任意）' : ''}
                 </label>
-                <select
+                <CompactSelect
                   id="edit-hall"
+                  ariaLabel="店舗を選択"
                   value={hallId}
-                  onChange={(e) => setHallId(e.target.value)}
-                  className="mt-1 h-11 w-full min-w-0 rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
-                >
-                  {session.hallSnapshot.name && (
-                    <option value="keep">{session.hallSnapshot.name}（現在）</option>
-                  )}
-                  <option value="none">店舗を指定しない</option>
-                  {halls.map((h) => (
-                    <option key={h.id} value={h.id}>
-                      {h.exchangeRateLabel ? `${h.name}（${h.exchangeRateLabel}）` : h.name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setHallId}
+                  options={[
+                    ...(session.hallSnapshot.name
+                      ? [{ value: 'keep', label: `${session.hallSnapshot.name}（現在）` }]
+                      : []),
+                    { value: 'none', label: '店舗を指定しない' },
+                    ...halls.map((h) => ({
+                      value: h.id,
+                      label: h.exchangeRateLabel ? `${h.name}（${h.exchangeRateLabel}）` : h.name,
+                    })),
+                  ]}
+                  className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
+                  textClassName="text-[14px]"
+                />
               </div>
             )}
 
@@ -423,7 +415,7 @@ export function SessionEditScreen({
                         key={name}
                         type="button"
                         onClick={() => setMachineName(name)}
-                        className={`rounded-[6px] border px-2.5 py-1 text-[12px] ${
+                        className={`h-9 rounded-[8px] border px-3 text-[12px] ${
                           selected
                             ? 'border-brass bg-brass/15 font-medium text-brass'
                             : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'

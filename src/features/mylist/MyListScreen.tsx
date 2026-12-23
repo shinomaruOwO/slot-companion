@@ -1,25 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowUpDown, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
+import { reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
   fetchMachineCatalog,
   getCatalogCategoryGroup,
   normalizeMachineCategory,
-  planCatalogSync,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
-  type CatalogSyncCandidate,
-  type CatalogSyncPlan,
 } from '../../db/presetCatalog';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { MachineRankingView } from './MachineRankingView';
 import { HallFormSheet } from './HallFormSheet';
-import { HallGuideSheet } from './HallGuideSheet';
+import { HallGuideSubPage } from './HallGuideSubPage';
 import { MemberFormSheet } from './MemberFormSheet';
 import { MachineCatalogSubPage } from './MachineCatalogSubPage';
 import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSubPage';
@@ -27,6 +24,7 @@ import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 import { HallsTabView } from './HallsTabView';
 import { MachinesTabView } from './MachinesTabView';
 import { MembersTabView } from './MembersTabView';
+import { useCatalogSync } from './useCatalogSync';
 
 type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
 const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
@@ -144,9 +142,20 @@ export function MyListScreen({
 
   // 共通カタログ同期状態
   const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(null);
-  const [catalogSyncing, setCatalogSyncing] = useState(false);
-  const [syncConfirmPlan, setSyncConfirmPlan] = useState<CatalogSyncPlan | null>(null);
-  const [applyingSyncConfirm, setApplyingSyncConfirm] = useState(false);
+  const {
+    catalogSyncing,
+    syncConfirmPlan,
+    setSyncConfirmPlan,
+    applyingSyncConfirm,
+    pendingUpdateCount: pendingCatalogUpdateCount,
+    triggerCatalogSync: handleOneTapCatalogSync,
+    applySyncConfirm: handleApplySyncConfirm,
+  } = useCatalogSync({
+    machines,
+    catalogEntries,
+    onCatalogFetched: ({ machines: next }) => setCatalogEntries(next),
+    onNotify,
+  });
 
   // 下部「マイリスト」タブ再タップで初期画面（店舗タブ・トップ位置・サブ画面閉じ）へリセット
   useEffect(() => {
@@ -163,7 +172,7 @@ export function MyListScreen({
     setMachineEditorDraft(null);
     setSyncConfirmPlan(null);
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [resetNonce, resetSubPage]);
+  }, [resetNonce, resetSubPage, setSyncConfirmPlan]);
 
   const tabSwipe = useHorizontalSwipe({
     enabled:
@@ -210,66 +219,6 @@ export function MyListScreen({
       cancelled = true;
     };
   }, [tab, catalogEntries]);
-
-  const previewSyncPlan = useMemo(
-    () => (catalogEntries ? planCatalogSync(machines, catalogEntries) : null),
-    [machines, catalogEntries]
-  );
-  const pendingCatalogUpdateCount = previewSyncPlan
-    ? previewSyncPlan.autoUpdate.length + previewSyncPlan.needsConfirm.length
-    : 0;
-
-  const handleOneTapCatalogSync = async () => {
-    if (catalogSyncing) return;
-    setCatalogSyncing(true);
-    try {
-      const payload = await fetchMachineCatalog(true);
-      setCatalogEntries(payload.machines);
-      const plan = planCatalogSync(machines, payload.machines);
-      const totalUpdates = plan.autoUpdate.length + plan.needsConfirm.length;
-
-      if (totalUpdates === 0) {
-        onNotify('お気に入り機種はすべて最新の機種一覧と一致しています');
-        return;
-      }
-
-      if (plan.needsConfirm.length === 0) {
-        const count = await applyCatalogSyncToMachines(
-          plan.autoUpdate.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
-        );
-        onNotify(`${count}件の機種を最新の機種一覧に反映しました`);
-        return;
-      }
-
-      setSyncConfirmPlan(plan);
-    } catch (err) {
-      onNotify(
-        err instanceof Error ? err.message : '機種一覧の読み込みに失敗しました',
-        'error'
-      );
-    } finally {
-      setCatalogSyncing(false);
-    }
-  };
-
-  const handleApplySyncConfirm = async (selected: CatalogSyncCandidate[]) => {
-    if (selected.length === 0) {
-      setSyncConfirmPlan(null);
-      return;
-    }
-    setApplyingSyncConfirm(true);
-    try {
-      const count = await applyCatalogSyncToMachines(
-        selected.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
-      );
-      setSyncConfirmPlan(null);
-      onNotify(`${count}件の機種を最新の機種一覧に反映しました`);
-    } catch {
-      onNotify('機種一覧の反映に失敗しました', 'error');
-    } finally {
-      setApplyingSyncConfirm(false);
-    }
-  };
 
   const openCreateHall = () => {
     setEditingHall(null);
@@ -415,24 +364,12 @@ export function MyListScreen({
           <div className="flex items-center justify-between gap-2">
             <h1 className="text-[18px] font-bold tracking-tight text-chalk">マイリスト</h1>
             <div className="flex items-center gap-1.5">
-              {tab !== 'ranking' && !reorderMode && (
+              {(tab === 'halls' || tab === 'members') && !reorderMode && (
                 <button
                   type="button"
-                  onClick={
-                    tab === 'halls'
-                      ? openCreateHall
-                      : tab === 'machines'
-                        ? () => openSubPage('catalog')
-                        : openCreateMember
-                  }
-                  aria-label={
-                    tab === 'halls'
-                      ? '店舗を追加'
-                      : tab === 'machines'
-                        ? '機種一覧から探す'
-                        : 'メンバーを追加'
-                  }
-                  className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass active:opacity-80"
+                  onClick={tab === 'halls' ? openCreateHall : openCreateMember}
+                  aria-label={tab === 'halls' ? '店舗を追加' : 'メンバーを追加'}
+                  className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brass text-on-brass active:opacity-80"
                 >
                   <Plus className="h-5 w-5" />
                 </button>
@@ -461,7 +398,7 @@ export function MyListScreen({
                   setTab(key);
                   setReorderMode(false);
                 }}
-                className={`h-8 text-[12.5px] font-semibold ${
+                className={`h-9 text-[12.5px] font-semibold ${
                   tab === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
                 }`}
               >
@@ -502,7 +439,7 @@ export function MyListScreen({
               <button
                 type="button"
                 onClick={() => setReorderMode(false)}
-                className="h-7 shrink-0 rounded-[6px] bg-brass px-3 text-[11.5px] font-bold text-on-brass active:bg-brass-pressed"
+                className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
               >
                 完了
               </button>
@@ -583,11 +520,9 @@ export function MyListScreen({
       />
 
       {guideHall && (
-        <HallGuideSheet
-          open
+        <HallGuideSubPage
           hall={guideHall}
-          onClose={() => setGuideHallId(null)}
-          onEditHall={openEditHall}
+          onBack={() => setGuideHallId(null)}
           onNotify={onNotify}
         />
       )}

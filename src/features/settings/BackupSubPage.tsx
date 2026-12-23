@@ -308,7 +308,7 @@ export function BackupSubPage({ onBack, onNotify }: BackupSubPageProps) {
                     key={d}
                     type="button"
                     onClick={() => handleReminderChange(d)}
-                    className={`rounded-[5px] border px-2 py-1 font-num text-[11px] font-semibold ${
+                    className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] font-semibold ${
                       reminderDays === d
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-obsidian text-pewter'

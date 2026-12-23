@@ -195,6 +195,7 @@ export function validateBackupJson(rawText: string):
     !hasValidId(candidate.data.members) ||
     !hasValidId(candidate.data.sessions) ||
     !hasValidId(candidate.data.counterRecords) ||
+    !hasValidId(candidate.data.dayGroupSettlements) ||
     !hasValidId(candidate.data.machineRankings)
   ) {
     return { ok: false, error: '一部のレコードに必須のIDが欠損しているため読み込めません。' };

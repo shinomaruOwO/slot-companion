@@ -282,7 +282,7 @@ export function NewsSubPage({
                     <button
                       type="button"
                       onClick={handleToggleAll}
-                      className="inline-flex h-8 items-center rounded-full bg-obsidian/50 px-3 text-[11.5px] font-semibold text-brass active:opacity-75"
+                      className="inline-flex h-9 items-center rounded-[8px] bg-obsidian/50 px-3 text-[12px] font-semibold text-brass active:opacity-75"
                     >
                       {allExpanded ? 'すべて閉じる' : 'すべて開く'}
                     </button>
@@ -459,7 +459,7 @@ export function NewsSubPage({
                                         href={item.sourceUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex h-9 w-fit max-w-full items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75"
+                                        className="inline-flex h-9 w-fit max-w-full items-center gap-1.5 rounded-[8px] bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75"
                                       >
                                         <ExternalLink className="h-3.5 w-3.5 shrink-0" />
                                         <span className="truncate">
@@ -500,7 +500,7 @@ export function NewsSubPage({
                         type="button"
                         onClick={() => goToIssueIndex(idx)}
                         aria-label={`${formatIssueShortDate(iss.date)}を表示`}
-                        className={`h-2 rounded-full transition-all ${
+                        className={`hit-44 h-2 rounded-full transition-all ${
                           idx === safeIssueIndex ? 'w-5 bg-brass' : 'w-2 bg-pewter/40'
                         }`}
                       />

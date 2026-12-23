@@ -40,12 +40,12 @@ import {
   formatSpecialDayEventTitle,
 } from '../mylist/hallEvents';
 
-// 大型シートは開くタイミングまで遅延読み込みして初回バンドルを軽量化
-const HallGuideSheet = lazy(() =>
-  import('../mylist/HallGuideSheet').then((m) => ({ default: m.HallGuideSheet }))
+// 大型シート・サブページは開くタイミングまで遅延読み込みして初回バンドルを軽量化
+const HallGuideSubPage = lazy(() =>
+  import('../mylist/HallGuideSubPage').then((m) => ({ default: m.HallGuideSubPage }))
 );
 const DayEventAddSheet = lazy(() =>
-  import('../mylist/HallGuideSheet').then((m) => ({ default: m.DayEventAddSheet }))
+  import('../mylist/DayEventAddSheet').then((m) => ({ default: m.DayEventAddSheet }))
 );
 const SessionDetailModal = lazy(() =>
   import('../session/SessionDetailModal').then((m) => ({ default: m.SessionDetailModal }))
@@ -672,11 +672,10 @@ export function HomeScreen({
 
       {guideHall && (
         <Suspense fallback={null}>
-          <HallGuideSheet
-            open={guideHall !== null}
+          <HallGuideSubPage
             hall={guideHall}
             defaultDateKey={selectedDateKey}
-            onClose={() => setGuideHallId(null)}
+            onBack={() => setGuideHallId(null)}
             onNotify={onNotify}
           />
         </Suspense>

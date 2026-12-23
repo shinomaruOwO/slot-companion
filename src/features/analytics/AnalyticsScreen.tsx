@@ -541,7 +541,7 @@ export function AnalyticsScreen({
             <button
               type="button"
               onClick={() => setChartMode('slump')}
-              className={`hit-44 h-8 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
+              className={`hit-44 h-9 rounded-[7px] px-3 text-[12px] font-semibold transition-colors ${
                 chartMode === 'slump' ? 'bg-panel text-chalk shadow-xs' : 'text-pewter'
               }`}
             >
@@ -550,7 +550,7 @@ export function AnalyticsScreen({
             <button
               type="button"
               onClick={() => setChartMode('bar')}
-              className={`hit-44 h-8 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
+              className={`hit-44 h-9 rounded-[7px] px-3 text-[12px] font-semibold transition-colors ${
                 chartMode === 'bar' ? 'bg-panel text-chalk shadow-xs' : 'text-pewter'
               }`}
             >
@@ -564,7 +564,7 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setCompareOverlay((v) => !v)}
-                className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors ${
                   compareOverlay
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-control-border bg-obsidian text-pewter'
@@ -578,7 +578,7 @@ export function AnalyticsScreen({
               <button
                 type="button"
                 onClick={() => setBarCumOverlay((v) => !v)}
-                className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                className={`hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors ${
                   barCumOverlay
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-control-border bg-obsidian text-pewter'

@@ -6,6 +6,7 @@ import { db } from '../../db/database';
 import type { MediaAssetRecord, SessionRecord } from '../../db/types';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useMediaAssetUrl } from '../../hooks/useMediaBlobUrl';
+import { CompactSelect } from '../../components/CompactSelect';
 import { ImageLightboxModal } from '../../components/ImageLightboxModal';
 import { SubPageHeader } from '../../components/SubPageHeader';
 
@@ -159,56 +160,39 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
 
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 pb-24 lg:px-6 lg:pb-8">
         <div className="mx-auto w-full max-w-[1040px] space-y-3">
-          <button
-            type="button"
-            onClick={() => {
-              setNewestFirst((v) => !v);
-              setLightboxIndex(null);
-            }}
-            className="flex h-8 items-center gap-1 rounded-full border border-hairline bg-panel px-3 text-[11.5px] font-semibold text-chalk"
-          >
-            <ArrowDownUp className="h-3.5 w-3.5" />
-            日付順：{newestFirst ? '新しい順' : '古い順'}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setNewestFirst((v) => !v);
+                setLightboxIndex(null);
+              }}
+              className="flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk"
+            >
+              <ArrowDownUp className="h-3.5 w-3.5 text-brass" />
+              <span>{newestFirst ? '新しい順' : '古い順'}</span>
+            </button>
 
-          {tagCounts.length > 0 && (
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedTag('all');
+            {tagCounts.length > 0 && (
+              <CompactSelect
+                ariaLabel="写真タグで絞り込み"
+                value={selectedTag}
+                onChange={(val) => {
+                  setSelectedTag(val);
                   setLightboxIndex(null);
                 }}
-                className={`h-8 shrink-0 rounded-full border px-3 text-[11.5px] font-semibold whitespace-nowrap transition-colors ${
-                  selectedTag === 'all'
-                    ? 'border-brass bg-brass/18 text-brass'
-                    : 'border-hairline bg-panel text-pewter active:text-chalk'
-                }`}
-              >
-                すべて <span className="font-num">({photos.length})</span>
-              </button>
-              {tagCounts.map(([tag, count]) => {
-                const active = selectedTag === tag;
-                return (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => {
-                      setSelectedTag(tag);
-                      setLightboxIndex(null);
-                    }}
-                    className={`h-8 shrink-0 rounded-full border px-3 text-[11.5px] font-semibold whitespace-nowrap transition-colors ${
-                      active
-                        ? 'border-brass bg-brass/18 text-brass'
-                        : 'border-hairline bg-panel text-pewter active:text-chalk'
-                    }`}
-                  >
-                    {tag} <span className="font-num">({count})</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                options={[
+                  { value: 'all', label: `すべて (${photos.length})` },
+                  ...tagCounts.map(([tag, count]) => ({
+                    value: tag,
+                    label: `${tag} (${count})`,
+                  })),
+                ]}
+                className="h-9 min-w-[140px] flex-1 rounded-[8px] border-hairline bg-panel px-3 text-chalk sm:max-w-[240px]"
+                textClassName="text-[12px] font-semibold"
+              />
+            )}
+          </div>
 
           {filteredPhotos.length > 0 ? (
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">

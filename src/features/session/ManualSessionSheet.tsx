@@ -37,6 +37,7 @@ import {
   formatYen,
   parseMedalsPerThousandYen,
 } from './calculations';
+import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
 
 interface ManualSessionSheetProps {
   open: boolean;
@@ -51,18 +52,6 @@ const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
   loanText: '',
   exchangeText: '',
 };
-
-function parseNonNegativeInt(text: string): number {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return 0;
-  return Number.parseInt(digits, 10) || 0;
-}
-
-function parseOptionalNonNegativeInt(text: string): number | null {
-  const digits = text.replace(/[^\d]/g, '');
-  if (!digits) return null;
-  return Number.parseInt(digits, 10) || 0;
-}
 
 export function ManualSessionSheet({
   open,
@@ -572,7 +561,7 @@ export function ManualSessionSheet({
                   setSelectedMachineKey('');
                   setMachineQuery('');
                 }}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-pewter active:text-chalk"
+                className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-pewter active:text-chalk"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -606,7 +595,7 @@ export function ManualSessionSheet({
                   setMachineQuery('');
                   setSelectedMachineKey('');
                 }}
-                className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-pewter"
+                className="hit-44 absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center text-pewter"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -620,7 +609,7 @@ export function ManualSessionSheet({
               <button
                 type="button"
                 onClick={reloadCatalog}
-                className="shrink-0 rounded-[4px] border border-crimson/40 px-2 py-0.5 text-[11px] font-semibold"
+                className="h-8 shrink-0 rounded-[8px] border border-crimson/40 px-2.5 text-[11.5px] font-semibold"
               >
                 再読込
               </button>
@@ -711,7 +700,7 @@ export function ManualSessionSheet({
                     if (parsed) setRatePer1000Text(String(parsed));
                     setShowMedalCalc((v) => !v);
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-brass"
+                  className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] px-1.5 text-[11.5px] font-medium text-brass"
                 >
                   <Calculator className="h-3 w-3" />
                   枚数換算
@@ -806,7 +795,7 @@ export function ManualSessionSheet({
                       key={u}
                       type="button"
                       onClick={() => setRoundUnit(u)}
-                      className={`rounded-[5px] border px-2 py-1 font-num ${
+                      className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] ${
                         roundUnit === u
                           ? 'border-brass bg-brass/15 text-brass'
                           : 'border-hairline bg-panel text-pewter'
@@ -822,7 +811,7 @@ export function ManualSessionSheet({
                     setRecoveryText(String(convertedMedalYen));
                     setShowMedalCalc(false);
                   }}
-                  className="rounded-[6px] bg-brass px-3 py-1 text-[12px] font-bold text-on-brass"
+                  className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass"
                 >
                   回収額に反映
                 </button>

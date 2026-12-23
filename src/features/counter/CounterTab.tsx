@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { STORAGE_KEYS } from '../../db/storageKeys';
+import { getCounterViewMode, setCounterViewMode, type CounterViewMode } from '../../db/uiPrefs';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import {
   type CatalogMachineEntry,
@@ -27,7 +27,6 @@ import {
   convertMedalsToYen,
   parseMedalsPerThousandYen,
 } from '../session/calculations';
-import { findCounterPluginForMachine } from './registry';
 import {
   buildCombinedCounterSummaries,
   mergeCounterDefsWithPayload,
@@ -37,18 +36,8 @@ import { CounterSummaryPanel, type SummaryOverlaySheet } from './CounterSummaryP
 import { CounterItemsGrid } from './CounterItemsGrid';
 import { QuickAddCounterItemForm, type QuickAddCounterDraft } from './QuickAddCounterItemForm';
 
-type CountViewMode = 'tile' | 'list';
+type CountViewMode = CounterViewMode;
 type TapMode = 'plus' | 'minus';
-
-const VIEW_MODE_KEY = STORAGE_KEYS.COUNTER_VIEW_MODE;
-
-function readStoredViewMode(): CountViewMode {
-  try {
-    return window.localStorage.getItem(VIEW_MODE_KEY) === 'list' ? 'list' : 'tile';
-  } catch {
-    return 'tile';
-  }
-}
 
 interface CounterTabProps {
   session: SessionRecord;
@@ -57,8 +46,6 @@ interface CounterTabProps {
 }
 
 export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps) {
-  const matchedPlugin = findCounterPluginForMachine(session.machineName);
-
   const matchedMachine = useLiveQuery(async () => {
     if (session.machineId) {
       const byId = await db.machines.get(session.machineId);
@@ -96,7 +83,7 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
 
   // 操作モード・表示モード・発光フィードバック（DOM再マウントせずタイマーでクラス付与/解除）
   const [tapMode, setTapMode] = useState<TapMode>('plus');
-  const [viewMode, setViewMode] = useState<CountViewMode>(readStoredViewMode);
+  const [viewMode, setViewMode] = useState<CountViewMode>(getCounterViewMode);
   const [undoStack, setUndoStack] = useState<
     { defId: string; deltaCount: number; deltaHits: number }[]
   >([]);
@@ -219,11 +206,6 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
     [payload.items]
   );
 
-  if (matchedPlugin) {
-    const PluginComponent = matchedPlugin.Component;
-    return <PluginComponent session={session} />;
-  }
-
   const triggerFlash = (id: string, tone: TapMode) => {
     if (flashTimerRef.current !== null) {
       window.clearTimeout(flashTimerRef.current);
@@ -240,11 +222,7 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
 
   const handleSetViewMode = (next: CountViewMode) => {
     setViewMode(next);
-    try {
-      window.localStorage.setItem(VIEW_MODE_KEY, next);
-    } catch {
-      // 無視
-    }
+    setCounterViewMode(next);
   };
 
   const toggleRef = (defId: string) => {

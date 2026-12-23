@@ -87,13 +87,9 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
 
   const [mediaKind, setMediaKind] = useState<RankingMediaKind>('slot');
   const [era, setEra] = useState<RankingEraKey>('all');
-  const [lastYearEra, setLastYearEra] = useState<Exclude<RankingEraKey, 'all'>>('2026');
 
   const selectEra = (nextEra: RankingEraKey) => {
     setEra(nextEra);
-    if (nextEra !== 'all') {
-      setLastYearEra(nextEra);
-    }
   };
 
   // 共有カタログ
@@ -440,6 +436,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
         category: cat?.category ?? item.category ?? (mediaKind === 'pachinko' ? 'pachinko-middle' : 'smart-at'),
         memo: cat?.memo ?? '',
         counterDefs: cat?.counterDefs?.map((d) => ({ ...d, id: d.id || createId() })),
+        isFavorite: true,
       });
       onNotify(`「${item.machineName}」をマイリストの機種に追加しました`);
     } finally {
@@ -579,61 +576,22 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
               </span>
             </button>
 
-            <div className="flex min-w-0 flex-1 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => selectEra(lastYearEra)}
-                className={`shrink-0 text-[11.5px] font-semibold transition-colors ${
-                  era !== 'all' ? 'text-brass' : 'text-pewter'
-                }`}
-              >
-                年代
-              </button>
-              <CompactSelect
-                id="ranking-era-select"
-                ariaLabel="年代を選択"
-                value={era === 'all' ? '__none__' : era}
-                onChange={(val) => {
-                  if (val === '__none__') return;
-                  selectEra(val as Exclude<RankingEraKey, 'all'>);
-                }}
-                options={yearEraSelectOptions}
-                className={`h-9 min-w-0 flex-1 rounded-[8px] border px-2.5 transition-colors ${
-                  era !== 'all'
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter'
-                }`}
-                textClassName="text-[12.5px] font-semibold"
-              />
-            </div>
-          </div>
-
-          {/* 総合 ⇄ 年代 スワイプ位置インジケーター（タップでも切替可） */}
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <div className="flex items-center gap-1.5">
-              {ERA_OPTIONS.map((opt) => {
-                const active = opt.id === era;
-                const isAll = opt.id === 'all';
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => selectEra(opt.id)}
-                    aria-label={opt.label}
-                    className={`rounded-full px-2 py-0.5 text-[10.5px] font-semibold transition-colors ${
-                      active
-                        ? 'bg-brass/20 text-brass'
-                        : 'text-pewter/75 active:text-chalk'
-                    } ${isAll ? 'mr-1 border-r border-hairline pr-2.5 rounded-r-none' : ''}`}
-                  >
-                    {opt.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-            <span className="hidden shrink-0 text-[10px] text-pewter/70 sm:inline">
-              左右スワイプで切替
-            </span>
+            <CompactSelect
+              id="ranking-era-select"
+              ariaLabel="年代を選択"
+              value={era === 'all' ? '__none__' : era}
+              onChange={(val) => {
+                if (val === '__none__') return;
+                selectEra(val as Exclude<RankingEraKey, 'all'>);
+              }}
+              options={yearEraSelectOptions}
+              className={`h-9 min-w-0 flex-1 rounded-[8px] border px-2.5 transition-colors ${
+                era !== 'all'
+                  ? 'border-brass bg-brass/15 text-brass'
+                  : 'border-hairline bg-panel text-pewter'
+              }`}
+              textClassName="text-[12.5px] font-semibold"
+            />
           </div>
         </div>
       </div>
@@ -667,7 +625,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
                 disabled={currentItems.length === 0}
                 onClick={() => setShareOpen(true)}
                 aria-label="ランキングを画像でシェア・保存"
-                className="flex h-8 items-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/15 px-2.5 text-[12px] font-semibold text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 disabled:cursor-not-allowed disabled:border-hairline disabled:bg-panel disabled:text-pewter/50"
+                className="flex h-9 items-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/15 px-3 text-[12.5px] font-semibold text-brass transition-colors hover:bg-brass/25 active:bg-brass/30 disabled:cursor-not-allowed disabled:border-hairline disabled:bg-panel disabled:text-pewter/50"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 <span>シェア</span>

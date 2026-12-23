@@ -93,7 +93,7 @@ export function MonthPickerSheet({
               <button
                 type="button"
                 onClick={() => setPickerYear(now.getFullYear())}
-                className="rounded-[5px] border border-hairline bg-panel px-2 py-0.5 text-[11px] font-medium text-brass active:bg-panel-raised"
+                className="hit-44 h-9 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-medium text-brass active:bg-panel-raised"
               >
                 今年
               </button>
@@ -202,7 +202,7 @@ export function MonthPickerSheet({
               onSelectMonth(formatMonthKey(now.getFullYear(), now.getMonth() + 1));
               onClose();
             }}
-            className="rounded-[6px] border border-brass/50 bg-brass/12 px-3 py-1.5 text-[12px] font-semibold text-brass active:bg-brass/20"
+            className="h-9 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/20"
           >
             今月（{now.getMonth() + 1}月）へ
           </button>

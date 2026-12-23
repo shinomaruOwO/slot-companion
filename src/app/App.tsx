@@ -25,6 +25,7 @@ import {
   type CatalogAnnouncement,
   type NewsletterIssue,
 } from '../db/catalogNews';
+import { useHashSubRoute } from '../hooks/useHashSubRoute';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
@@ -56,9 +57,9 @@ const ActiveSessionScreen = lazy(() =>
     default: m.ActiveSessionScreen,
   }))
 );
-const ChangelogSheet = lazy(() =>
-  import('../features/settings/ChangelogSheet').then((m) => ({
-    default: m.ChangelogSheet,
+const ChangelogSubPage = lazy(() =>
+  import('../features/settings/ChangelogSubPage').then((m) => ({
+    default: m.ChangelogSubPage,
   }))
 );
 const NewsSubPage = lazy(() =>
@@ -67,10 +68,20 @@ const NewsSubPage = lazy(() =>
   }))
 );
 const PhotoAlbumSubPage = lazy(() =>
-  import('../features/mylist/PhotoAlbumSubPage').then((m) => ({
+  import('../features/home/PhotoAlbumSubPage').then((m) => ({
     default: m.PhotoAlbumSubPage,
   }))
 );
+
+const OVERLAY_SUB_PAGES = ['news', 'album', 'changelog'] as const;
+
+function resolveInitialRouteFromHash(): NavRoute {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash;
+  if (hash.startsWith('#/settings/')) return 'settings';
+  if (hash.startsWith('#/mylist/')) return 'halls';
+  return 'home';
+}
 
 function ScreenLoadingFallback() {
   const [visible, setVisible] = useState(false);
@@ -99,13 +110,22 @@ function ScreenLoadingFallback() {
 
 export function App() {
   const { todayDateKey } = useTodayDate();
-  const [route, setRoute] = useState<NavRoute>('home');
-  const [visitedRoutes, setVisitedRoutes] = useState<Record<NavRoute, boolean>>({
-    home: true,
-    analytics: false,
-    halls: false,
-    settings: false,
+  const [route, setRoute] = useState<NavRoute>(() => resolveInitialRouteFromHash());
+  const [visitedRoutes, setVisitedRoutes] = useState<Record<NavRoute, boolean>>(() => {
+    const initial = resolveInitialRouteFromHash();
+    return {
+      home: true,
+      analytics: initial === 'analytics',
+      halls: initial === 'halls',
+      settings: initial === 'settings',
+    };
   });
+  const {
+    subPage: overlayPage,
+    openSubPage: openOverlayPage,
+    closeSubPage: closeOverlayPage,
+    resetSubPage: resetOverlayPage,
+  } = useHashSubRoute('overlay', OVERLAY_SUB_PAGES);
   const [selectedDateKey, setSelectedDateKey] = useState(() => todayDateKey);
   const [homeJumpDateRequest, setHomeJumpDateRequest] = useState<{
     dateKey: string;
@@ -132,10 +152,8 @@ export function App() {
   const [whatsNewBannerVisible, setWhatsNewBannerVisible] = useState(
     () => getShowWhatsNewBannerPref() && hasUnreadChangelog()
   );
-  const [changelogSheetOpen, setChangelogSheetOpen] = useState(false);
   const [catalogAnnouncements, setCatalogAnnouncements] = useState<CatalogAnnouncement[]>([]);
   const [catalogAnnouncementBannerVisible, setCatalogAnnouncementBannerVisible] = useState(false);
-  const [catalogAnnouncementSheetOpen, setCatalogAnnouncementSheetOpen] = useState(false);
   const [newsletters, setNewsletters] = useState<NewsletterIssue[]>([]);
   const [newsletterBannerVisible, setNewsletterBannerVisible] = useState(false);
   const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
@@ -143,7 +161,6 @@ export function App() {
     catalogId: string;
     nonce: number;
   } | null>(null);
-  const [photoAlbumOpen, setPhotoAlbumOpen] = useState(false);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
@@ -264,7 +281,7 @@ export function App() {
   const handleOpenWhatsNew = () => {
     markChangelogSeen(LATEST_CHANGELOG_VERSION);
     setWhatsNewBannerVisible(false);
-    setChangelogSheetOpen(true);
+    openOverlayPage('changelog');
   };
 
   const handleDismissWhatsNew = () => {
@@ -281,7 +298,7 @@ export function App() {
     }
     setCatalogAnnouncementBannerVisible(false);
     setAnnouncementInitialTab('catalog');
-    setCatalogAnnouncementSheetOpen(true);
+    openOverlayPage('news');
   };
 
   const handleDismissCatalogAnnouncement = () => {
@@ -301,16 +318,17 @@ export function App() {
     }
     setNewsletterBannerVisible(false);
     setAnnouncementInitialTab('news');
-    setCatalogAnnouncementSheetOpen(true);
+    openOverlayPage('news');
   };
 
   const handleOpenCatalogMachine = useCallback(
     (catalogId: string) => {
+      resetOverlayPage();
       setCatalogMachineRequest({ catalogId, nonce: Date.now() });
       setVisitedRoutes((prev) => (prev.halls ? prev : { ...prev, halls: true }));
       setRoute('halls');
     },
-    []
+    [resetOverlayPage]
   );
 
   const handleDismissNewsletter = () => {
@@ -322,7 +340,9 @@ export function App() {
 
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
+  const cloudSyncEnabled = loadRepoSyncConfig().enabled;
   const showBackupReminder =
+    !cloudSyncEnabled &&
     !appUpdateAvailable &&
     !whatsNewBannerVisible &&
     !newsletterBannerVisible &&
@@ -348,10 +368,27 @@ export function App() {
     setStartSheetOpen(true);
   };
 
-  const activateRoute = useCallback((nextRoute: NavRoute) => {
-    setVisitedRoutes((prev) => (prev[nextRoute] ? prev : { ...prev, [nextRoute]: true }));
-    setRoute(nextRoute);
-  }, []);
+  const activateRoute = useCallback(
+    (nextRoute: NavRoute) => {
+      resetOverlayPage();
+      if (typeof window !== 'undefined') {
+        const hash = window.location.hash;
+        if (
+          (nextRoute !== 'settings' && hash.startsWith('#/settings/')) ||
+          (nextRoute !== 'halls' && hash.startsWith('#/mylist/'))
+        ) {
+          window.history.replaceState(
+            null,
+            '',
+            window.location.pathname + window.location.search
+          );
+        }
+      }
+      setVisitedRoutes((prev) => (prev[nextRoute] ? prev : { ...prev, [nextRoute]: true }));
+      setRoute(nextRoute);
+    },
+    [resetOverlayPage]
+  );
 
   const handleFinishCompleted = (
     action: FinishNextAction,
@@ -372,9 +409,7 @@ export function App() {
   };
 
   const handleNavigate = (nextRoute: NavRoute) => {
-    setPhotoAlbumOpen(false);
-    setChangelogSheetOpen(false);
-    setCatalogAnnouncementSheetOpen(false);
+    resetOverlayPage();
     if (nextRoute === route) {
       if (nextRoute === 'home') {
         setHomeResetNonce((n) => n + 1);
@@ -431,7 +466,7 @@ export function App() {
             latestNewsDate={latestNewsletter?.date ?? null}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
-            onOpenPhotoAlbum={() => setPhotoAlbumOpen(true)}
+            onOpenPhotoAlbum={() => openOverlayPage('album')}
             onOpenNews={handleOpenNewsletter}
           />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
@@ -476,7 +511,7 @@ export function App() {
                 photoCount={totalPhotoCount}
                 hasUnreadNews={newsletterBannerVisible}
                 latestNewsDate={latestNewsletter?.date ?? null}
-                onOpenPhotoAlbum={() => setPhotoAlbumOpen(true)}
+                onOpenPhotoAlbum={() => openOverlayPage('album')}
                 onOpenNews={handleOpenNewsletter}
                 onOpenMyList={() => activateRoute('halls')}
                 onNotify={notify}
@@ -525,6 +560,7 @@ export function App() {
               >
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <SettingsScreen
+                    isActive={route === 'settings' && !showActiveFullscreen}
                     onNotify={notify}
                     resetNonce={settingsResetNonce}
                     hasUnreadChangelog={whatsNewBannerVisible}
@@ -586,30 +622,35 @@ export function App() {
           />
         </Suspense>
       )}
-      {photoAlbumOpen && (
-        <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
+      {overlayPage === 'album' && (
+        <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+          <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
           <Suspense fallback={null}>
-            <PhotoAlbumSubPage onBack={() => setPhotoAlbumOpen(false)} onNotify={notify} />
+            <PhotoAlbumSubPage onBack={closeOverlayPage} onNotify={notify} />
           </Suspense>
         </div>
       )}
-      {changelogSheetOpen && (
-        <Suspense fallback={null}>
-          <ChangelogSheet
-            open={changelogSheetOpen}
-            onClose={() => setChangelogSheetOpen(false)}
-          />
-        </Suspense>
+      {overlayPage === 'changelog' && (
+        <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+          <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
+          <Suspense fallback={null}>
+            <ChangelogSubPage
+              onBack={closeOverlayPage}
+              onSeen={() => setWhatsNewBannerVisible(false)}
+            />
+          </Suspense>
+        </div>
       )}
-      {catalogAnnouncementSheetOpen &&
+      {overlayPage === 'news' &&
         (catalogAnnouncements.length > 0 || newsletters.length > 0) && (
-          <div className="fixed inset-0 z-40 flex flex-col bg-obsidian">
+          <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+            <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
             <Suspense fallback={null}>
               <NewsSubPage
                 announcements={catalogAnnouncements}
                 newsletters={newsletters}
                 initialTab={announcementInitialTab}
-                onBack={() => setCatalogAnnouncementSheetOpen(false)}
+                onBack={closeOverlayPage}
                 onOpenMyList={() => activateRoute('halls')}
                 onOpenCatalogMachine={handleOpenCatalogMachine}
               />

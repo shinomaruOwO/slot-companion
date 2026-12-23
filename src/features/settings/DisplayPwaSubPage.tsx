@@ -94,7 +94,7 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
               {(
                 [
                   ['default', 'アプリ内表示（標準）'],
-                  ['chrome', '別ブラウザで開く'],
+                  ['chrome', 'Chromeで開く（要Chromeアプリ）'],
                 ] as const
               ).map(([val, label]) => (
                 <button
@@ -112,7 +112,7 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
               ))}
             </div>
             <p className="text-[11.5px] leading-relaxed text-pewter">
-              別ブラウザで開くと実戦カウンターと切り替えやすくなります。
+              Chromeで開くと実戦カウンターと切り替えやすくなります（Chromeアプリが必要です）。
             </p>
           </section>
 
@@ -141,7 +141,7 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                 type="button"
                 disabled={updatingApp}
                 onClick={() => void handleUpdateApp()}
-                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brass px-3.5 text-[12px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-brass px-4 text-[13px] font-bold text-on-brass transition-colors active:bg-brass-pressed disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${updatingApp ? 'animate-spin' : ''}`} />
                 <span>{updatingApp ? '更新中' : '更新'}</span>
@@ -209,7 +209,7 @@ export function DisplayPwaSubPage({ onBack, onNotify }: DisplayPwaSubPageProps) 
                     key={String(opt)}
                     type="button"
                     onClick={() => handleTopInsetChange(opt)}
-                    className={`h-8 rounded-[8px] font-num text-[11px] font-semibold transition-colors ${
+                    className={`h-9 rounded-[8px] font-num text-[12px] font-semibold transition-colors ${
                       topInsetPref === opt
                         ? 'bg-brass text-on-brass'
                         : 'bg-panel-raised/60 text-pewter active:text-chalk'

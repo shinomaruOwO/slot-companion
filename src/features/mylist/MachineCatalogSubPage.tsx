@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
-  ExternalLink,
   Loader2,
-  Pencil,
   RefreshCw,
   RotateCcw,
   Search,
@@ -14,7 +12,6 @@ import { CompactSelect } from '../../components/CompactSelect';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId } from '../../db/database';
 import {
-  applyCatalogSyncToMachines,
   createMachinePreset,
   setMachineFavorite,
 } from '../../db/repositories';
@@ -39,20 +36,16 @@ import {
   getCatalogCategoryGroup,
   getCatalogCategoryLabel,
   isRecentNewMachine,
-  planCatalogSync,
   type CatalogEraFilter,
   type CatalogMachineCategory,
   type CatalogMachineEntry,
   type CatalogMachineGroup,
-  type CatalogSyncCandidate,
-  type CatalogSyncPlan,
 } from '../../db/presetCatalog';
 import { SubPageHeader } from '../../components/SubPageHeader';
-import { BottomSheet } from '../../components/BottomSheet';
-import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
-import { buildMachineInfoUrl, getMachineInfoOpenMode } from '../../db/uiPrefs';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { CatalogDetailSheet } from './CatalogDetailSheet';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
+import { useCatalogSync } from './useCatalogSync';
 
 interface MachineCatalogSubPageProps {
   registeredMachines: MachinePreset[];
@@ -74,7 +67,6 @@ export function MachineCatalogSubPage({
   onNotify,
 }: MachineCatalogSubPageProps) {
   const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogSyncing, setCatalogSyncing] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
   const [catalogUpdatedAt, setCatalogUpdatedAt] = useState('');
@@ -90,8 +82,25 @@ export function MachineCatalogSubPage({
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [catalogTogglingFavId, setCatalogTogglingFavId] = useState<string | null>(null);
   const [detailEntry, setDetailEntry] = useState<CatalogMachineEntry | null>(null);
-  const [confirmPlan, setConfirmPlan] = useState<CatalogSyncPlan | null>(null);
-  const [applyingConfirm, setApplyingConfirm] = useState(false);
+
+  const {
+    catalogSyncing,
+    syncConfirmPlan: confirmPlan,
+    setSyncConfirmPlan: setConfirmPlan,
+    applyingSyncConfirm: applyingConfirm,
+    pendingUpdateCount,
+    triggerCatalogSync: handleBulkCatalogSync,
+    applySyncConfirm: handleApplyConfirm,
+  } = useCatalogSync({
+    machines: registeredMachines,
+    catalogEntries: catalogItems,
+    onCatalogFetched: ({ machines: next, updatedAt }) => {
+      setCatalogItems(next);
+      setCatalogUpdatedAt(updatedAt);
+      onCatalogLoadedRef.current?.(next);
+    },
+    onNotify,
+  });
 
   const onCatalogLoadedRef = useRef(onCatalogLoaded);
   onCatalogLoadedRef.current = onCatalogLoaded;
@@ -281,80 +290,6 @@ export function MachineCatalogSubPage({
     }
   };
 
-  const handleApplyConfirm = async (selected: CatalogSyncCandidate[]) => {
-    if (selected.length === 0) {
-      setConfirmPlan(null);
-      return;
-    }
-    setApplyingConfirm(true);
-    try {
-      const count = await applyCatalogSyncToMachines(
-        selected.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
-      );
-      setConfirmPlan(null);
-      onNotify(
-        count === 1 && selected[0]
-          ? `「${selected[0].catalogEntry.name}」を最新カタログの内容に更新しました`
-          : `${count}件の機種を最新カタログの内容に更新しました`
-      );
-    } catch {
-      onNotify('最新カタログの反映に失敗しました', 'error');
-    } finally {
-      setApplyingConfirm(false);
-    }
-  };
-
-  const previewSyncPlan = useMemo(
-    () =>
-      catalogItems.length > 0 && registeredMachines.length > 0
-        ? planCatalogSync(registeredMachines, catalogItems)
-        : null,
-    [registeredMachines, catalogItems]
-  );
-  const pendingUpdateCount = previewSyncPlan
-    ? previewSyncPlan.autoUpdate.length + previewSyncPlan.needsConfirm.length
-    : 0;
-
-  const handleBulkCatalogSync = async () => {
-    if (catalogSyncing) return;
-    setCatalogSyncing(true);
-    try {
-      const payload = await fetchMachineCatalog(true);
-      setCatalogItems(payload.machines);
-      setCatalogUpdatedAt(payload.updatedAt);
-      onCatalogLoaded?.(payload.machines);
-
-      if (registeredMachines.length === 0) {
-        onNotify('機種一覧を最新の内容に更新しました');
-        return;
-      }
-
-      const plan = planCatalogSync(registeredMachines, payload.machines);
-      const totalUpdates = plan.autoUpdate.length + plan.needsConfirm.length;
-      if (totalUpdates === 0) {
-        onNotify('お気に入り機種はすべて最新の機種一覧と一致しています');
-        return;
-      }
-
-      if (plan.needsConfirm.length === 0) {
-        const count = await applyCatalogSyncToMachines(
-          plan.autoUpdate.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
-        );
-        onNotify(`${count}件の機種を最新の機種一覧に反映しました`);
-        return;
-      }
-
-      setConfirmPlan(plan);
-    } catch (err) {
-      onNotify(
-        err instanceof Error ? err.message : '機種一覧の読み込みに失敗しました',
-        'error'
-      );
-    } finally {
-      setCatalogSyncing(false);
-    }
-  };
-
   const eraSelectOptions = useMemo(
     () =>
       CATALOG_ERA_OPTIONS.map((era) => ({
@@ -424,7 +359,7 @@ export function MachineCatalogSubPage({
             disabled={catalogSyncing}
             onClick={() => void handleBulkCatalogSync()}
             title="最新の機種一覧を確認・お気に入り機種へ反映"
-            className={`flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-semibold transition-colors disabled:opacity-60 ${
+            className={`flex h-9 items-center gap-1 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors disabled:opacity-60 ${
               pendingUpdateCount > 0
                 ? 'border-jade/50 bg-jade/15 text-jade active:bg-jade/25'
                 : 'border-hairline bg-obsidian text-pewter active:text-chalk'
@@ -463,7 +398,7 @@ export function MachineCatalogSubPage({
                 type="button"
                 aria-label="検索条件をクリア"
                 onClick={() => setCatalogQuery('')}
-                className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
+                className="hit-44 absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -489,7 +424,7 @@ export function MachineCatalogSubPage({
                     setCatalogGroup(opt.id);
                     setCatalogCategory('all');
                   }}
-                  className={`flex h-8 items-center justify-center gap-1 rounded-[6px] text-[11.5px] font-semibold transition-colors ${
+                  className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
                     active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
                   }`}
                 >
@@ -525,7 +460,7 @@ export function MachineCatalogSubPage({
                     key={sub.id}
                     type="button"
                     onClick={() => setCatalogCategory(sub.id)}
-                    className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2.5 text-[11.5px] font-medium transition-colors ${
+                    className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
                       active
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-hairline bg-obsidian text-pewter active:text-chalk'
@@ -548,15 +483,15 @@ export function MachineCatalogSubPage({
               value={catalogEra}
               onChange={(val) => setCatalogEra(val as CatalogEraFilter)}
               options={eraSelectOptions}
-              className="h-8 w-[116px] shrink-0 rounded-[6px] border border-hairline bg-obsidian px-2 text-chalk"
-              textClassName="text-[11.5px] font-medium"
+              className="h-9 w-[124px] shrink-0 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-chalk"
+              textClassName="text-[12px] font-medium"
             />
 
             <button
               type="button"
               onClick={() => setAdvancedOpen((prev) => !prev)}
               aria-expanded={advancedOpen}
-              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-[6px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+              className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
                 advancedOpen || activeAdvancedFilterCount > 0
                   ? 'border-brass bg-brass/15 text-brass'
                   : 'border-hairline bg-obsidian text-pewter active:text-chalk'
@@ -598,7 +533,7 @@ export function MachineCatalogSubPage({
                       ? 'お気に入り登録済みの機種も表示中（タップで非表示）'
                       : 'お気に入り登録済みの機種を非表示中（タップで表示）'
                   }
-                  className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-[6px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
                     showFavorites
                       ? 'favorite-machine-chip text-brass'
                       : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -619,8 +554,8 @@ export function MachineCatalogSubPage({
                     value={catalogMaker}
                     onChange={setCatalogMaker}
                     options={makerSelectOptions}
-                    className="h-8 w-[190px] rounded-[6px] border border-hairline bg-panel px-2.5 text-chalk"
-                    textClassName="text-[11.5px] font-medium"
+                    className="h-9 w-[190px] rounded-[8px] border border-hairline bg-panel px-2.5 text-chalk"
+                    textClassName="text-[12px] font-medium"
                   />
                 </div>
               )}
@@ -633,15 +568,15 @@ export function MachineCatalogSubPage({
                   value={catalogSort}
                   onChange={(val) => setCatalogSort(val as CatalogSortOption)}
                   options={sortSelectOptions}
-                  className="h-8 w-[190px] rounded-[6px] border border-hairline bg-panel px-2.5 text-chalk"
-                  textClassName="text-[11.5px] font-medium"
+                  className="h-9 w-[190px] rounded-[8px] border border-hairline bg-panel px-2.5 text-chalk"
+                  textClassName="text-[12px] font-medium"
                 />
               </div>
 
               {/* コイン単価 */}
               <div className="space-y-1">
                 <div className="text-[11px] font-semibold text-pewter">コイン単価（スロット）</div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {CATALOG_COIN_PRICE_OPTIONS.map((opt) => {
                     const active = catalogCoinPrice === opt.id;
                     return (
@@ -649,7 +584,7 @@ export function MachineCatalogSubPage({
                         key={opt.id}
                         type="button"
                         onClick={() => setCatalogCoinPrice(opt.id)}
-                        className={`h-7 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                        className={`h-9 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
                           active
                             ? 'border-brass bg-brass/20 text-brass'
                             : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -667,7 +602,7 @@ export function MachineCatalogSubPage({
                 <div className="text-[11px] font-semibold text-pewter">
                   初当たり確率（AT/ボーナス目安）
                 </div>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1.5">
                   {CATALOG_FIRST_HIT_OPTIONS.map((opt) => {
                     const active = catalogFirstHit === opt.id;
                     return (
@@ -675,7 +610,7 @@ export function MachineCatalogSubPage({
                         key={opt.id}
                         type="button"
                         onClick={() => setCatalogFirstHit(opt.id)}
-                        className={`h-7 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                        className={`h-9 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
                           active
                             ? 'border-brass bg-brass/20 text-brass'
                             : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -694,9 +629,9 @@ export function MachineCatalogSubPage({
                   <button
                     type="button"
                     onClick={resetAllFilters}
-                    className="inline-flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11px] font-semibold text-pewter active:text-chalk"
+                    className="inline-flex h-9 items-center gap-1 rounded-[8px] px-3 text-[12px] font-semibold text-pewter active:text-chalk"
                   >
-                    <RotateCcw className="h-3 w-3" />
+                    <RotateCcw className="h-3.5 w-3.5" />
                     条件をリセット
                   </button>
                 </div>
@@ -789,11 +724,11 @@ export function MachineCatalogSubPage({
                         onClick={() => void handleToggleFavoriteFromCatalog(entry)}
                         aria-label={
                           isFavorite
-                            ? `${entry.name}のお気に入りを解除`
+                            ? `${entry.name}（お気に入り登録済み）`
                             : `${entry.name}をお気に入りに登録`
                         }
                         aria-pressed={isFavorite}
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[7px] transition-transform active:scale-90 disabled:opacity-50"
+                        className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] transition-transform active:scale-90 disabled:opacity-50"
                       >
                         <FavoriteStar active={isFavorite} size="lg" glow />
                       </button>
@@ -884,185 +819,19 @@ export function MachineCatalogSubPage({
       {(() => {
         const entry = detailEntry;
         const matchedRegistered = entry ? findRegisteredForEntry(entry) : undefined;
-        const isFavorite = Boolean(matchedRegistered?.isFavorite);
-        const isTogglingFav = entry ? catalogTogglingFavId === entry.catalogId : false;
-        const subtitleParts: string[] = [];
-        if (entry?.maker) subtitleParts.push(entry.maker);
-        if (entry?.releaseMonth) subtitleParts.push(`${entry.releaseMonth.replace('-', '/')} 導入`);
         return (
-          <BottomSheet
-            open={entry !== null}
+          <CatalogDetailSheet
+            entry={entry}
+            isFavorite={Boolean(matchedRegistered?.isFavorite)}
+            isTogglingFav={entry ? catalogTogglingFavId === entry.catalogId : false}
+            selectedMaker={catalogMaker}
             onClose={() => setDetailEntry(null)}
-            title={entry?.name ?? ''}
-            subtitle={subtitleParts.length > 0 ? subtitleParts.join(' / ') : undefined}
-            footer={
-              entry ? (
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={isTogglingFav}
-                    onClick={() => void handleToggleFavoriteFromCatalog(entry)}
-                    aria-pressed={isFavorite}
-                    className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[7px] text-[12.5px] font-semibold transition-colors disabled:opacity-50 ${
-                      isFavorite
-                        ? 'favorite-machine-chip text-brass'
-                        : 'bg-brass text-on-brass active:bg-brass-pressed'
-                    }`}
-                  >
-                    {isTogglingFav ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <FavoriteStar
-                        active={isFavorite}
-                        size="sm"
-                        tone={isFavorite ? 'default' : 'on-brass'}
-                      />
-                    )}
-                    <span>{isFavorite ? 'お気に入り済み' : 'お気に入りに登録'}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDetailEntry(null);
-                      onEditFromCatalog(entry);
-                    }}
-                    className="flex h-10 items-center justify-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-chalk active:bg-panel-raised"
-                  >
-                    <Pencil className="h-3.5 w-3.5 text-pewter" />
-                    <span>項目を編集</span>
-                  </button>
-                </div>
-              ) : undefined
+            onToggleFavorite={(target) => void handleToggleFavoriteFromCatalog(target)}
+            onEditFromCatalog={onEditFromCatalog}
+            onSelectMaker={(maker) =>
+              setCatalogMaker((prev) => (prev === maker ? 'all' : maker))
             }
-          >
-            {entry && (() => {
-              const openMode = getMachineInfoOpenMode();
-              const linkTargetProps =
-                openMode === 'chrome'
-                  ? {}
-                  : { target: '_blank' as const, rel: 'noopener noreferrer' };
-              const chonboHref = buildMachineInfoUrl(
-                entry.name,
-                'chonborista',
-                entry.infoUrls,
-                openMode
-              );
-              const dmmHref = buildMachineInfoUrl(entry.name, 'dmm', entry.infoUrls, openMode);
-              return (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-2">
-                  <a
-                    href={chonboHref}
-                    {...linkTargetProps}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-brass/50 bg-brass/12 px-3 text-[13px] font-bold text-brass active:bg-brass/20"
-                  >
-                    <span>ちょんぼりすた</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                  </a>
-                  <a
-                    href={dmmHref}
-                    {...linkTargetProps}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] border border-control-border bg-obsidian px-3 text-[13px] font-bold text-chalk active:border-brass active:text-brass"
-                  >
-                    <span>DMMぱちタウン</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                  </a>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className={`rounded-[4px] border px-2 py-0.5 text-[11px] font-medium ${
-                      getCatalogCategoryGroup(entry.category) === 'pachinko'
-                        ? 'border-jade/35 bg-jade/10 text-jade'
-                        : 'border-hairline bg-obsidian text-pewter'
-                    }`}
-                  >
-                    {getCatalogCategoryLabel(entry.category)}
-                  </span>
-                  {entry.maker && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const maker = entry.maker;
-                        if (maker) {
-                          setCatalogMaker((prev) => (prev === maker ? 'all' : maker));
-                        }
-                        setDetailEntry(null);
-                      }}
-                      className={`rounded-[4px] border px-2 py-0.5 text-[11px] transition-colors ${
-                        catalogMaker === entry.maker
-                          ? 'border-brass bg-brass/15 text-brass'
-                          : 'border-hairline bg-obsidian text-pewter'
-                      }`}
-                    >
-                      {entry.maker}
-                    </button>
-                  )}
-                  {isRecentNewMachine(entry.releaseMonth) && (
-                    <span className="rounded-[4px] border border-brass/50 bg-brass/20 px-2 py-0.5 text-[11px] font-semibold text-brass">
-                      新台
-                    </span>
-                  )}
-                  {entry.releaseMonth && (
-                    <span className="rounded-[4px] border border-hairline bg-obsidian px-2 py-0.5 font-num text-[11px] font-medium text-pewter">
-                      {entry.releaseMonth.replace('-', '/')}
-                    </span>
-                  )}
-                  {(entry.tags ?? [])
-                    .filter((t) => !(t === '新台' && entry.releaseMonth))
-                    .map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-[4px] border border-hairline bg-obsidian px-2 py-0.5 text-[11px] text-pewter"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                </div>
-
-                {entry.counterDefs.length > 0 && (
-                  <div>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="text-[12px] font-semibold text-chalk">
-                        小役・判別カウンター項目
-                      </span>
-                      <span className="font-num text-[11px] font-medium text-brass">
-                        {entry.counterDefs.length}項目
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {entry.counterDefs.map((d) => (
-                        <span
-                          key={d.id}
-                          className="rounded-[6px] border border-hairline bg-obsidian px-2.5 py-1 text-[12px] text-chalk"
-                        >
-                          {d.label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {entry.quickSpec && (
-                  <MachineQuickSpecCard
-                    key={entry.catalogId}
-                    quickSpec={entry.quickSpec}
-                    isPachinko={getCatalogCategoryGroup(entry.category) === 'pachinko'}
-                  />
-                )}
-
-                {entry.memo && (
-                  <div>
-                    <div className="mb-1.5 text-[12px] font-semibold text-chalk">解析メモ</div>
-                    <p className="whitespace-pre-wrap rounded-[8px] border border-hairline bg-obsidian p-3 text-[12px] leading-relaxed text-pewter">
-                      {entry.memo}
-                    </p>
-                  </div>
-                )}
-              </div>
-              );
-            })()}
-          </BottomSheet>
+          />
         );
       })()}
 

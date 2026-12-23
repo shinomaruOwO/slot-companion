@@ -140,7 +140,7 @@ export function ExchangeRateSelector({
                       exchangeText: preset.exchange,
                     })
                   }
-                  className={`rounded-[5px] border px-2 py-1 font-num text-[11px] font-medium ${
+                  className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] font-medium ${
                     active
                       ? 'border-brass bg-brass/15 text-brass'
                       : 'border-hairline bg-panel text-pewter active:text-chalk'
@@ -171,7 +171,7 @@ export function ExchangeRateSelector({
                   key={label}
                   type="button"
                   onClick={() => onChange({ type: 'equal', loanText: loanVal, exchangeText: '' })}
-                  className={`rounded-[5px] border px-2 py-0.5 font-num text-[11px] font-medium ${
+                  className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] font-medium ${
                     active
                       ? 'border-brass bg-brass/15 text-brass'
                       : `border-hairline ${inputBg} text-pewter active:text-chalk`

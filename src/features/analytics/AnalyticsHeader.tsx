@@ -169,7 +169,7 @@ export function AnalyticsHeader({
                   key={opt.value}
                   type="button"
                   onClick={() => onChangeScope(opt.value)}
-                  className={`h-7 rounded-[6px] px-2.5 text-[12px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[7px] px-3 text-[12px] font-semibold transition-colors ${
                     scope === opt.value
                       ? 'bg-panel text-brass shadow-xs'
                       : 'text-pewter hover:text-chalk'
@@ -186,7 +186,7 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={onJumpCurrentMonth}
-                className="hit-44 h-8 rounded-full bg-panel px-3 text-[11px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:hidden"
+                className="hit-44 h-9 rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:hidden"
               >
                 今月
               </button>
@@ -197,7 +197,7 @@ export function AnalyticsHeader({
               type="button"
               onClick={onOpenSearch}
               aria-label="実戦を検索"
-              className="hidden h-8 items-center gap-1.5 rounded-full bg-panel px-3 text-[12px] font-semibold text-chalk shadow-xs transition-colors hover:bg-panel-raised lg:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-chalk shadow-xs transition-colors hover:bg-panel-raised lg:inline-flex"
             >
               <Search className="h-3.5 w-3.5 text-brass" />
               <span>検索</span>
@@ -207,7 +207,7 @@ export function AnalyticsHeader({
               type="button"
               onClick={onOpenShare}
               aria-label="収支を画像でシェア・保存"
-              className="hidden h-8 items-center gap-1.5 rounded-full bg-brass/15 px-3 text-[12px] font-semibold text-brass transition-colors hover:bg-brass/25 lg:inline-flex"
+              className="hidden h-9 items-center gap-1.5 rounded-[8px] bg-brass/15 px-3 text-[12px] font-semibold text-brass transition-colors hover:bg-brass/25 lg:inline-flex"
             >
               <Share2 className="h-3.5 w-3.5" />
               <span>シェア</span>
@@ -226,7 +226,7 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={() => onChangeProfitBasis('settled')}
-                className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
+                className={`h-9 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
                   profitBasis === 'settled'
                     ? 'bg-brass text-on-brass'
                     : 'text-pewter hover:text-chalk'
@@ -237,7 +237,7 @@ export function AnalyticsHeader({
               <button
                 type="button"
                 onClick={() => onChangeProfitBasis('personal')}
-                className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
+                className={`h-9 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
                   profitBasis === 'personal'
                     ? 'bg-brass text-on-brass'
                     : 'text-pewter hover:text-chalk'
@@ -265,7 +265,7 @@ export function AnalyticsHeader({
                   key={val}
                   type="button"
                   onClick={() => onChangeStyleFilter(val)}
-                  className={`h-7 rounded-[5px] px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[6px] px-3 text-[12px] font-semibold transition-colors ${
                     styleFilter === val
                       ? 'bg-panel text-brass shadow-xs'
                       : 'text-pewter hover:text-chalk'
@@ -288,7 +288,7 @@ export function AnalyticsHeader({
                 role="tab"
                 aria-selected={scope === opt.value}
                 onClick={() => onChangeScope(opt.value)}
-                className={`h-8 text-[12px] font-semibold ${
+                className={`h-9 text-[12px] font-semibold ${
                   scope === opt.value ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
                 }`}
               >
@@ -432,7 +432,7 @@ export function AnalyticsHeader({
                     key={preset.label}
                     type="button"
                     onClick={() => onApplyRangePreset(preset.start, preset.end)}
-                    className={`hit-44 h-8 rounded-[5px] border px-2.5 text-[11px] font-medium transition-colors lg:h-7 ${
+                    className={`h-9 rounded-[8px] border px-3 text-[12px] font-medium transition-colors ${
                       isActive
                         ? 'border-brass bg-brass/15 text-brass'
                         : 'border-control-border bg-panel text-pewter hover:text-chalk active:text-chalk lg:bg-obsidian'

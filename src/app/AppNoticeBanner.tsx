@@ -58,7 +58,7 @@ export function AppNoticeBanner({
             type="button"
             disabled={updatingApp}
             onClick={onApplyAppUpdate}
-            className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-on-brass disabled:opacity-50"
+            className="h-9 rounded-[8px] bg-jade px-3 text-[12px] font-bold text-on-brass disabled:opacity-50"
           >
             {updatingApp ? '更新中…' : '今すぐ更新'}
           </button>
@@ -86,7 +86,7 @@ export function AppNoticeBanner({
           <button
             type="button"
             onClick={onOpenWhatsNew}
-            className="rounded-[5px] bg-brass px-2.5 py-0.5 font-bold text-on-brass active:bg-brass-pressed"
+            className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
           >
             パッチノートを見る
           </button>
@@ -115,7 +115,7 @@ export function AppNoticeBanner({
           <button
             type="button"
             onClick={onOpenNewsletter}
-            className="rounded-[5px] bg-brass px-2.5 py-0.5 font-bold text-on-brass active:bg-brass-pressed"
+            className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
           >
             読む
           </button>
@@ -146,7 +146,7 @@ export function AppNoticeBanner({
           <button
             type="button"
             onClick={onOpenCatalogAnnouncement}
-            className="rounded-[5px] bg-jade px-2.5 py-0.5 font-bold text-on-brass"
+            className="h-9 rounded-[8px] bg-jade px-3 text-[12px] font-bold text-on-brass"
           >
             詳細を見る
           </button>
@@ -175,7 +175,7 @@ export function AppNoticeBanner({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="rounded-[5px] bg-brass px-2 py-0.5 font-bold text-on-brass"
+            className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass"
           >
             保存する
           </button>

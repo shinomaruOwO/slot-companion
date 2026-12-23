@@ -231,7 +231,7 @@ export function MachinesTabView({
                           key={sub.id}
                           type="button"
                           onClick={() => onChangeFilterCategory(sub.id)}
-                          className={`inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-medium transition-colors ${
+                          className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
                             active
                               ? 'border-brass bg-brass/15 text-brass'
                               : 'border-hairline bg-obsidian text-pewter active:text-chalk'
@@ -260,7 +260,7 @@ export function MachinesTabView({
                       key={sub.id}
                       type="button"
                       onClick={() => onChangeFilterCategory(sub.id)}
-                      className={`inline-flex h-7 items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors ${
+                      className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
                         active
                           ? 'border-brass bg-brass/15 text-brass'
                           : 'border-hairline bg-obsidian text-pewter active:text-chalk'

@@ -5,9 +5,9 @@ interface FavoriteStarProps {
   active?: boolean;
   /** 用途に応じた統一サイズ: sm=12px(フィルター/チップ), md=14px(一覧バッジ), lg=18px(トグルボタン) */
   size?: 'sm' | 'md' | 'lg';
-  /** 配色バリエーション: default=金色, filter=フィルター未選択時の金色枠, on-brass=金色背景上の反転 */
+  /** 配色バリエーション: default=アクセント色, filter=フィルター未選択時の枠, on-brass=反転 */
   tone?: 'default' | 'filter' | 'on-brass';
-  /** 金色の光彩を付与するか（active 時のみ有効） */
+  /** 光彩を付与するか（active 時のみ有効） */
   glow?: boolean;
   className?: string;
   'aria-label'?: string;
@@ -36,7 +36,7 @@ export function FavoriteStar({
     colorClass = active ? 'fill-on-brass text-on-brass' : 'text-on-brass/80';
   } else if (active) {
     colorClass = glow
-      ? 'fill-brass text-brass drop-shadow-[0_0_6px_rgba(223,169,75,0.55)]'
+      ? 'fill-brass text-brass drop-shadow-[0_0_6px_rgba(10,132,255,0.45)]'
       : 'fill-brass text-brass';
   } else if (tone === 'filter') {
     colorClass = 'text-brass/80';

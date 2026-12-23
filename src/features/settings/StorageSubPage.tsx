@@ -146,7 +146,7 @@ export function StorageSubPage({ onBack, onNotify }: StorageSubPageProps) {
                     <button
                       type="button"
                       onClick={() => void handleClearSyncedCache()}
-                      className="inline-flex h-8 items-center gap-1 rounded-full bg-brass/15 px-3 text-[11px] font-semibold text-brass active:opacity-80"
+                      className="inline-flex h-9 items-center gap-1 rounded-[8px] bg-brass/15 px-3 text-[12px] font-semibold text-brass active:opacity-80"
                     >
                       <span>キャッシュのみ解放（{mediaSummary.syncedCachedCount}枚）</span>
                     </button>
@@ -156,14 +156,14 @@ export function StorageSubPage({ onBack, onNotify }: StorageSubPageProps) {
                       <button
                         type="button"
                         onClick={() => setConfirmClearMedia(false)}
-                        className="h-8 rounded-full border border-hairline bg-panel px-2.5 text-[11px] text-pewter"
+                        className="h-9 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] text-pewter"
                       >
                         戻る
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleClearAllMedia()}
-                        className="h-8 rounded-full bg-crimson px-3 text-[11px] font-semibold text-on-brass"
+                        className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-semibold text-on-brass"
                       >
                         {isPhotoSyncActive ? '同期先からも削除' : '本当に削除'}
                       </button>
@@ -172,7 +172,7 @@ export function StorageSubPage({ onBack, onNotify }: StorageSubPageProps) {
                     <button
                       type="button"
                       onClick={() => setConfirmClearMedia(true)}
-                      className="inline-flex h-8 items-center gap-1 rounded-full bg-crimson/12 px-3 text-[11px] font-semibold text-crimson active:opacity-80"
+                      className="inline-flex h-9 items-center gap-1 rounded-[8px] bg-crimson/12 px-3 text-[12px] font-semibold text-crimson active:opacity-80"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>すべて削除</span>
@@ -224,7 +224,7 @@ export function StorageSubPage({ onBack, onNotify }: StorageSubPageProps) {
                     <button
                       type="button"
                       onClick={() => void handleRequestPersist()}
-                      className="h-8 shrink-0 rounded-full bg-brass/15 px-3 text-[11px] font-semibold text-brass active:bg-brass/25"
+                      className="h-9 shrink-0 rounded-[8px] bg-brass/15 px-3 text-[12px] font-semibold text-brass active:bg-brass/25"
                     >
                       保護を要求
                     </button>
@@ -258,7 +258,7 @@ export function StorageSubPage({ onBack, onNotify }: StorageSubPageProps) {
                 <button
                   type="button"
                   onClick={() => void handleCopyDiagnostics()}
-                  className="inline-flex h-8 items-center gap-1 rounded-full bg-panel px-3 text-[11px] font-semibold text-chalk shadow-xs active:opacity-80"
+                  className="inline-flex h-9 items-center gap-1 rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-chalk shadow-xs active:opacity-80"
                 >
                   <Copy className="h-3.5 w-3.5 text-brass" />
                   <span>コピー</span>
@@ -268,9 +268,9 @@ export function StorageSubPage({ onBack, onNotify }: StorageSubPageProps) {
                     type="button"
                     onClick={handleClearDiagnostics}
                     aria-label="診断ログを消去"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-panel text-pewter shadow-xs active:text-crimson"
+                    className="hit-44 inline-flex h-9 w-9 items-center justify-center rounded-[8px] bg-panel text-pewter shadow-xs active:text-crimson"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 )}
               </div>

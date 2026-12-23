@@ -177,7 +177,7 @@ export function AnalyticsRankingPanel({
               <button
                 type="button"
                 onClick={() => setShowAll((v) => !v)}
-                className="h-8 rounded-[6px] border border-hairline bg-panel px-4 text-[12px] font-semibold text-brass transition-colors hover:bg-panel-raised active:bg-panel-raised"
+                className="h-9 rounded-[8px] border border-hairline bg-panel px-4 text-[12.5px] font-semibold text-brass transition-colors hover:bg-panel-raised active:bg-panel-raised"
               >
                 {showAll
                   ? '上位15件に折りたたむ'
@@ -270,7 +270,7 @@ export function AnalyticsRankingPanel({
               <button
                 type="button"
                 onClick={() => setShowAll((v) => !v)}
-                className="h-8 rounded-[6px] border border-hairline bg-panel px-4 text-[12px] font-semibold text-brass transition-colors hover:bg-panel-raised active:bg-panel-raised"
+                className="h-9 rounded-[8px] border border-hairline bg-panel px-4 text-[12.5px] font-semibold text-brass transition-colors hover:bg-panel-raised active:bg-panel-raised"
               >
                 {showAll
                   ? '上位15件に折りたたむ'
@@ -344,7 +344,7 @@ export function AnalyticsRankingPanel({
             <button
               type="button"
               onClick={() => setShowAll((v) => !v)}
-              className="h-8 rounded-[6px] border border-hairline bg-panel px-4 text-[12px] font-semibold text-brass transition-colors hover:bg-panel-raised active:bg-panel-raised"
+              className="h-9 rounded-[8px] border border-hairline bg-panel px-4 text-[12.5px] font-semibold text-brass transition-colors hover:bg-panel-raised active:bg-panel-raised"
             >
               {showAll
                 ? '上位15件に折りたたむ'
@@ -405,7 +405,7 @@ export function AnalyticsRankingPanel({
               key={key}
               type="button"
               onClick={() => handleUnitChange(key)}
-              className={`h-7 whitespace-nowrap rounded-[6px] border text-[11px] font-semibold transition-colors lg:h-8 lg:px-3 lg:text-[12px] ${
+              className={`h-9 whitespace-nowrap rounded-[8px] border px-1 text-[11.5px] font-semibold transition-colors lg:px-3 lg:text-[12px] ${
                 unit === key
                   ? 'border-brass bg-brass/15 text-brass'
                   : 'border-hairline bg-obsidian text-pewter hover:text-chalk active:text-chalk'

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Loader2, RefreshCw, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { MediaAssetRecord } from '../db/types';
 import { useMediaAssetUrl } from '../hooks/useMediaBlobUrl';
+import { isTopOverlay, pushOverlay, removeOverlay } from './overlayStack';
 
 interface ImageLightboxModalProps {
   items: MediaAssetRecord[];
@@ -21,6 +22,9 @@ export function ImageLightboxModal({
 }: ImageLightboxModalProps) {
   const [index, setIndex] = useState(initialIndex);
   const [zoomed, setZoomed] = useState(false);
+  const overlayTokenRef = useRef<symbol>(Symbol('lightbox'));
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
@@ -31,9 +35,13 @@ export function ImageLightboxModal({
 
   useEffect(() => {
     if (!open) return;
+    const token = overlayTokenRef.current;
+    pushOverlay(token);
     const handleKey = (e: KeyboardEvent) => {
+      if (!isTopOverlay(token)) return;
       if (e.key === 'Escape') {
-        onClose();
+        e.stopPropagation();
+        onCloseRef.current();
       } else if (e.key === 'ArrowLeft' && items.length > 1) {
         setIndex((prev) => (prev - 1 + items.length) % items.length);
         setZoomed(false);
@@ -43,8 +51,11 @@ export function ImageLightboxModal({
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [open, items.length, onClose]);
+    return () => {
+      removeOverlay(token);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [open, items.length]);
 
   const currentItem = open ? (items[index] ?? null) : null;
   const { url: blobUrl, status, error, retry } = useMediaAssetUrl(currentItem, {

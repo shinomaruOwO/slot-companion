@@ -24,9 +24,16 @@ export function useHashSubRoute<T extends string>(
 
   const [subPage, setSubPage] = useState<T | null>(() => readFromHash());
   const pushDepthRef = useRef(0);
+  const lastProcessedHashRef = useRef<string>(
+    typeof window !== 'undefined' ? window.location.hash : ''
+  );
 
   useEffect(() => {
     const sync = () => {
+      const currentHash = window.location.hash;
+      if (currentHash === lastProcessedHashRef.current) return;
+      lastProcessedHashRef.current = currentHash;
+
       const next = readFromHash();
       setSubPage(next);
       if (next === null) {
@@ -50,6 +57,7 @@ export function useHashSubRoute<T extends string>(
         const nextHash = `#/${prefix}/${page}`;
         if (window.location.hash !== nextHash) {
           window.history.pushState(null, '', nextHash);
+          lastProcessedHashRef.current = nextHash;
           pushDepthRef.current += 1;
         }
       }
@@ -64,7 +72,9 @@ export function useHashSubRoute<T extends string>(
         return;
       }
       if (window.location.hash.startsWith(`#/${prefix}/`)) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        const cleanUrl = window.location.pathname + window.location.search;
+        window.history.replaceState(null, '', cleanUrl);
+        lastProcessedHashRef.current = '';
       }
     }
     setSubPage(null);
@@ -73,7 +83,9 @@ export function useHashSubRoute<T extends string>(
   const resetSubPage = useCallback(() => {
     pushDepthRef.current = 0;
     if (typeof window !== 'undefined' && window.location.hash.startsWith(`#/${prefix}/`)) {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      const cleanUrl = window.location.pathname + window.location.search;
+      window.history.replaceState(null, '', cleanUrl);
+      lastProcessedHashRef.current = '';
     }
     setSubPage(null);
   }, [prefix]);
