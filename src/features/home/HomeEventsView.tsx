@@ -12,11 +12,10 @@ import {
   RefreshCw,
   Sparkles,
   Store,
-  X,
+  Trash2,
 } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { CompactSelect } from '../../components/CompactSelect';
-import { normalizeCompareKey } from '../../db/normalize';
 import { getVisitPrefectureFilter, setVisitPrefectureFilter } from '../../db/uiPrefs';
 import type { HallPreset } from '../../db/types';
 import {
@@ -123,6 +122,7 @@ export function HomeEventsView({
   const [visitMediaFilter, setVisitMediaFilter] = useState<'all' | VisitMediaKind>('all');
   const [visitPrefecture, setVisitPrefecture] = useState<string>(() => getVisitPrefectureFilter());
   const [busyCandidateKey, setBusyCandidateKey] = useState<string | null>(null);
+  const [deletingEventKey, setDeletingEventKey] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -196,19 +196,21 @@ export function HomeEventsView({
     }
   };
 
+  const handleDeleteEvent = async (hallId: string, eventId: string, title: string) => {
+    const key = `${hallId}:${eventId}`;
+    if (deletingEventKey === key) return;
+    setDeletingEventKey(key);
+    try {
+      await onDeleteScheduledEvent(hallId, eventId, title);
+    } finally {
+      setDeletingEventKey(null);
+    }
+  };
+
   const hallById = useMemo(() => {
     const map = new Map<string, HallPreset>();
     for (const h of halls) map.set(h.id, h);
     return map;
-  }, [halls]);
-
-  const hallNameKeys = useMemo(() => {
-    const set = new Set<string>();
-    for (const h of halls) {
-      const key = normalizeCompareKey(h.name);
-      if (key) set.add(key);
-    }
-    return set;
   }, [halls]);
 
   // --- 登録済み（カレンダー表示） ---
@@ -829,63 +831,54 @@ export function HomeEventsView({
                             />
                           </button>
 
-                          <div className="flex flex-wrap items-center gap-1.5">
+                          <div className="space-y-1.5">
                             {item.scheduledEvents.map((ev) => {
                               const mediaKind = detectStrongMediaKind(ev.title);
-                              const badgeClass =
-                                mediaKind === 'slopachi'
-                                  ? 'border border-crimson/45 bg-crimson/15 text-crimson'
-                                  : mediaKind === 'sevens'
-                                    ? 'border border-brass/60 bg-brass/22 text-brass'
-                                    : 'border border-brass/30 bg-brass/16 text-brass';
-                              const dividerClass =
-                                mediaKind === 'slopachi'
-                                  ? 'border-crimson/30'
-                                  : mediaKind === 'sevens'
-                                    ? 'border-brass/40'
-                                    : 'border-brass/25';
+                              const accentClass =
+                                mediaKind === 'slopachi' ? 'text-crimson' : 'text-brass';
+                              const isDeleting = deletingEventKey === `${item.hallId}:${ev.id}`;
                               return (
-                                <span
+                                <div
                                   key={ev.id}
-                                  className={`inline-flex max-w-full items-center rounded-[6px] text-[11px] font-bold ${badgeClass}`}
+                                  className="flex items-center justify-between gap-2 rounded-[10px] border border-hairline/70 bg-obsidian/50 px-2.5 py-2"
                                 >
-                                  <span className="inline-flex min-w-0 items-center gap-1 py-1 pl-2 pr-1.5">
-                                    {mediaKind === 'slopachi' ? (
-                                      <Flame className="h-3 w-3 shrink-0" />
-                                    ) : (
-                                      <Sparkles className="h-3 w-3 shrink-0" />
+                                  <div className="min-w-0 flex-1 space-y-0.5">
+                                    <div
+                                      className={`flex min-w-0 items-center gap-1 text-[12.5px] font-bold ${accentClass}`}
+                                    >
+                                      {mediaKind === 'slopachi' ? (
+                                        <Flame className="h-3.5 w-3.5 shrink-0" />
+                                      ) : (
+                                        <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                                      )}
+                                      <span className="truncate">{ev.title}</span>
+                                    </div>
+                                    {ev.memo && (
+                                      <p className="truncate text-[11px] text-chalk/80">
+                                        {ev.memo}
+                                      </p>
                                     )}
-                                    <span className="truncate">{ev.title}</span>
-                                  </span>
+                                  </div>
                                   <button
                                     type="button"
+                                    disabled={isDeleting}
                                     onClick={() =>
-                                      void onDeleteScheduledEvent(item.hallId, ev.id, ev.title)
+                                      void handleDeleteEvent(item.hallId, ev.id, ev.title)
                                     }
                                     aria-label={`「${ev.title}」を削除`}
-                                    className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-r-[6px] border-l ${dividerClass} opacity-75 active:bg-crimson/20 active:text-crimson`}
+                                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[12px] font-semibold text-crimson active:bg-crimson/20 disabled:opacity-50"
                                   >
-                                    <X className="h-3 w-3" />
+                                    {isDeleting ? (
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                    ) : (
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    )}
+                                    <span>削除</span>
                                   </button>
-                                </span>
+                                </div>
                               );
                             })}
                           </div>
-
-                          {item.scheduledEvents.some((ev) => ev.memo) && (
-                            <div className="space-y-0.5">
-                              {item.scheduledEvents
-                                .filter((ev) => ev.memo)
-                                .map((ev) => (
-                                  <p
-                                    key={`${ev.id}-memo`}
-                                    className="truncate text-[11px] text-chalk/80"
-                                  >
-                                    {ev.title}: {ev.memo}
-                                  </p>
-                                ))}
-                            </div>
-                          )}
 
                           {tendencyMemo && (
                             <p className="truncate text-[11px] text-pewter">
@@ -939,7 +932,7 @@ export function HomeEventsView({
           ) : candidateSource === 'special' && !hasAnySpecialRule ? (
             <>
               <p className="max-w-[300px] text-[11.5px] leading-relaxed text-pewter">
-                マイホールの設定で特定日ルール（5の付く日・ゾロ目・曜日・毎月◯日）を登録すると、ここに候補が表示されます。
+                店舗の設定で特定日ルール（5の付く日・ゾロ目・曜日・毎月◯日）を登録すると、ここに候補が表示されます。
               </p>
               {halls.length > 0 ? (
                 <div className="mt-1 flex max-w-full flex-wrap justify-center gap-1.5">
@@ -1061,6 +1054,11 @@ export function HomeEventsView({
                             <span className="truncate text-[13.5px] font-bold text-chalk">
                               {item.hallName}
                             </span>
+                            {isAdded && (
+                              <span className="shrink-0 rounded-[4px] bg-jade/15 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                                登録済
+                              </span>
+                            )}
                             {hall?.exchangeRateLabel && (
                               <span className="shrink-0 text-[10.5px] text-pewter">
                                 {hall.exchangeRateLabel}
@@ -1096,26 +1094,25 @@ export function HomeEventsView({
                               item.specialDayLabels
                             )
                           }
-                          aria-pressed={isAdded}
                           aria-label={
                             isAdded
-                              ? `${item.hallName}の特定日予定を解除`
+                              ? `${item.hallName}の特定日予定を削除`
                               : `${item.hallName}の特定日をカレンダー予定に追加`
                           }
                           className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                             isAdded
-                              ? 'border-jade/55 bg-jade/15 text-jade active:bg-jade/25'
+                              ? 'border-crimson/35 bg-crimson/10 text-crimson active:bg-crimson/20'
                               : 'border-brass/40 bg-brass/12 text-brass active:bg-brass/22'
                           }`}
                         >
                           {isBusy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : isAdded ? (
-                            <Check className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           ) : (
                             <Plus className="h-3.5 w-3.5" />
                           )}
-                          <span>{isAdded ? '追加済' : '追加'}</span>
+                          <span>{isAdded ? '削除' : '追加'}</span>
                         </button>
                       </li>
                     );
@@ -1123,9 +1120,6 @@ export function HomeEventsView({
 
                   {visits.map((item) => {
                     const isSlopachi = item.media === 'slopachi';
-                    const isMyHall = Boolean(
-                      item.hallName && hallNameKeys.has(normalizeCompareKey(item.hallName))
-                    );
                     const locationLabel = `${item.prefecture}${item.area ? ` ${item.area}` : ''}`;
                     const matchedEvent = findMatchingScheduledEvent(halls, item);
                     const isAdded = matchedEvent !== null;
@@ -1157,9 +1151,9 @@ export function HomeEventsView({
                             <span className="text-[13.5px] font-bold text-chalk">
                               {item.performers.join('・')}
                             </span>
-                            {isMyHall && (
-                              <span className="shrink-0 rounded-[4px] bg-jade/14 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
-                                マイホール
+                            {isAdded && (
+                              <span className="shrink-0 rounded-[4px] bg-jade/15 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                                登録済
                               </span>
                             )}
                           </div>
@@ -1185,26 +1179,25 @@ export function HomeEventsView({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleToggleVisit(item)}
-                          aria-pressed={isAdded}
                           aria-label={
                             isAdded
-                              ? `${item.performers.join('・')}の来店予定を解除`
+                              ? `${item.performers.join('・')}の来店予定を削除`
                               : `${item.performers.join('・')}の来店をカレンダー予定に追加`
                           }
                           className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                             isAdded
-                              ? 'border-jade/55 bg-jade/15 text-jade active:bg-jade/25'
+                              ? 'border-crimson/35 bg-crimson/10 text-crimson active:bg-crimson/20'
                               : 'border-brass/40 bg-brass/12 text-brass active:bg-brass/22'
                           }`}
                         >
                           {isBusy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : isAdded ? (
-                            <Check className="h-3.5 w-3.5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           ) : (
                             <Plus className="h-3.5 w-3.5" />
                           )}
-                          <span>{isAdded ? '追加済' : '追加'}</span>
+                          <span>{isAdded ? '削除' : '追加'}</span>
                         </button>
                       </li>
                     );

@@ -398,10 +398,11 @@ export function HallGuideSheet({
                     <button
                       type="button"
                       onClick={() => void handleDeleteEvent(ev.id)}
-                      aria-label="予定を削除"
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] text-pewter hover:text-crimson"
+                      aria-label={`「${ev.title}」を削除`}
+                      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[11.5px] font-semibold text-crimson active:bg-crimson/20"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
+                      <span>削除</span>
                     </button>
                   </li>
                 );
@@ -721,9 +722,10 @@ export function DayEventAddSheet({
                     type="button"
                     onClick={() => void handleDeleteExisting(ev)}
                     aria-label={`「${ev.title}」を削除`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-pewter active:bg-crimson/15 active:text-crimson"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[11.5px] font-semibold text-crimson active:bg-crimson/20"
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>削除</span>
                   </button>
                 </li>
               ))}

@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRight, ChevronLeft, ChevronRight, Coins, Plus, Sparkles, Users, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Coins, Flame, Plus, Sparkles, Trash2, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
@@ -8,7 +8,7 @@ import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SessionPhotoBadge } from '../../components/SessionPhotoBadge';
 import { SettingBadges } from '../../components/SettingTagSelector';
-import type { DayHallHighlight } from '../mylist/hallEvents';
+import { detectStrongMediaKind, type DayHallHighlight } from '../mylist/hallEvents';
 import {
   calcDayCashflowSummary,
   formatMedals,
@@ -147,63 +147,62 @@ export function DaySessionList({
     <>
       {/* 注目店舗・イベントバー（登録がある日のみ表示） */}
       {dayHighlights.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-hairline bg-panel-raised/30 px-3.5 py-2.5">
-          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-            {dayHighlights.map((h) => (
-              <div key={h.hallId} className="contents">
-                {h.scheduledEvents.map((ev) => (
-                  <span
+        <div className="space-y-2 border-b border-hairline bg-panel-raised/30 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11.5px] font-semibold text-pewter">この日の予定</span>
+            {onAddDayEvent && (
+              <button
+                type="button"
+                onClick={onAddDayEvent}
+                className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass active:bg-brass/20"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>予定</span>
+              </button>
+            )}
+          </div>
+          <div className="space-y-1.5">
+            {dayHighlights.flatMap((h) =>
+              h.scheduledEvents.map((ev) => {
+                const mediaKind = detectStrongMediaKind(ev.title);
+                const accentClass =
+                  mediaKind === 'slopachi' ? 'text-crimson' : 'text-brass';
+                return (
+                  <div
                     key={`${h.hallId}-${ev.id}`}
-                    className="inline-flex max-w-full items-center rounded-full bg-brass/14 text-[11px] font-semibold text-chalk"
+                    className="flex items-center justify-between gap-2 rounded-[10px] border border-hairline/70 bg-obsidian/55 px-2.5 py-2"
                   >
                     <button
                       type="button"
                       onClick={() => onSelectHallHighlight?.(h.hallId)}
-                      className="inline-flex min-w-0 items-center gap-1 py-1 pl-2.5 pr-1.5 text-left active:opacity-75"
+                      className="min-w-0 flex-1 space-y-0.5 text-left active:opacity-75"
                     >
-                      <Sparkles className="h-3 w-3 shrink-0 text-brass" />
-                      <span className="truncate">{h.hallName}</span>
-                      <span className="truncate text-brass">· {ev.title}</span>
+                      <div className={`flex min-w-0 items-center gap-1 text-[12.5px] font-bold ${accentClass}`}>
+                        {mediaKind === 'slopachi' ? (
+                          <Flame className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                        <span className="truncate">{ev.title}</span>
+                      </div>
+                      <div className="truncate text-[11px] text-pewter">{h.hallName}</div>
                     </button>
                     {onDeleteScheduledEvent && (
                       <button
                         type="button"
                         onClick={() => onDeleteScheduledEvent(h.hallId, ev.id, ev.title)}
                         aria-label={`「${ev.title}」を削除`}
-                        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-r-full border-l border-brass/25 text-pewter active:bg-crimson/20 active:text-crimson"
+                        className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[11.5px] font-semibold text-crimson active:bg-crimson/20"
                       >
-                        <X className="h-3 w-3" />
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>削除</span>
                       </button>
                     )}
-                  </span>
-                ))}
-                {h.specialDayLabels.length > 0 && (
-                  <button
-                    key={`${h.hallId}-sp`}
-                    type="button"
-                    onClick={() => onSelectHallHighlight?.(h.hallId)}
-                    className="inline-flex max-w-full items-center gap-1 rounded-full bg-jade/12 px-2.5 py-1 text-left text-[11px] font-semibold text-chalk active:bg-jade/20"
-                  >
-                    <Sparkles className="h-3 w-3 shrink-0 text-jade" />
-                    <span className="truncate">{h.hallName}</span>
-                    <span className="shrink-0 text-jade">
-                      · {h.specialDayLabels.slice(0, 2).join('/')}
-                    </span>
-                  </button>
-                )}
-              </div>
-            ))}
+                  </div>
+                );
+              })
+            )}
           </div>
-          {onAddDayEvent && (
-            <button
-              type="button"
-              onClick={onAddDayEvent}
-              className="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-panel-raised px-2.5 text-[10.5px] font-semibold text-pewter active:text-brass"
-            >
-              <Plus className="h-3 w-3" />
-              <span>予定</span>
-            </button>
-          )}
         </div>
       )}
 
