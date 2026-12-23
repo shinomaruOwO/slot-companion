@@ -3,7 +3,7 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号（changelog.ts の CHANGELOG[0].version と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v4.3.0';
+export const LATEST_CHANGELOG_VERSION = 'v4.3.1';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

@@ -1,9 +1,29 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, Check, ChevronRight, Coins, Plus, Sparkles, Store } from 'lucide-react';
+import {
+  CalendarDays,
+  Check,
+  ChevronRight,
+  Coins,
+  ExternalLink,
+  Flame,
+  Plus,
+  Settings2,
+  Sparkles,
+  Store,
+} from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { CompactSelect } from '../../components/CompactSelect';
+import { sanitizeExternalHttpUrl } from '../../db/normalize';
+import {
+  buildEventMediaUrl,
+  DEFAULT_EVENT_MEDIA_URLS,
+  getEventMediaCustomUrls,
+  getMachineInfoOpenMode,
+  setEventMediaCustomUrl,
+  type EventMediaId,
+} from '../../db/uiPrefs';
 import type { HallPreset } from '../../db/types';
-import type { DayHallHighlight } from '../mylist/hallEvents';
+import { detectStrongMediaKind, type DayHallHighlight } from '../mylist/hallEvents';
 import { formatMedals } from '../session/calculations';
 
 interface HomeEventsViewProps {
@@ -52,6 +72,29 @@ function weekdayTextClass(weekdayIndex: number): string {
   return 'text-chalk';
 }
 
+const EVENT_MEDIA_ITEMS: readonly {
+  id: EventMediaId;
+  label: string;
+  sub: string;
+  cardClass: string;
+  titleClass: string;
+}[] = [
+  {
+    id: 'slopachi',
+    label: 'スロパチステーション来店',
+    sub: 'いそまる・よしき・じゃんじゃん等',
+    cardClass: 'border-crimson/40 bg-crimson/10 active:bg-crimson/18',
+    titleClass: 'text-crimson',
+  },
+  {
+    id: 'sevens',
+    label: 'セブンズTV来店',
+    sub: 'ytr・ワロス・司芭扶・ティナ等',
+    cardClass: 'border-brass/50 bg-brass/12 active:bg-brass/20',
+    titleClass: 'text-brass',
+  },
+] as const;
+
 export function HomeEventsView({
   year,
   monthIndex,
@@ -68,6 +111,34 @@ export function HomeEventsView({
   const [kindFilter, setKindFilter] = useState<EventKindFilter>('all');
   const [upcomingOnly, setUpcomingOnly] = useState(true);
   const [selectedHallId, setSelectedHallId] = useState<string>('all');
+  const [urlConfigOpen, setUrlConfigOpen] = useState(false);
+  const [customUrls, setCustomUrls] = useState<Partial<Record<EventMediaId, string>>>(() =>
+    getEventMediaCustomUrls()
+  );
+  const [urlDrafts, setUrlDrafts] = useState<Record<EventMediaId, string>>(() => {
+    const saved = getEventMediaCustomUrls();
+    return {
+      slopachi: saved.slopachi ?? '',
+      sevens: saved.sevens ?? '',
+    };
+  });
+  const [urlError, setUrlError] = useState<string | null>(null);
+
+  const openMode = getMachineInfoOpenMode();
+  const linkTargetProps =
+    openMode === 'chrome' ? {} : { target: '_blank' as const, rel: 'noopener noreferrer' };
+
+  const handleSaveMediaUrl = (id: EventMediaId) => {
+    const raw = urlDrafts[id].trim();
+    if (raw && !sanitizeExternalHttpUrl(raw)) {
+      setUrlError('http:// または https:// から始まるURLを入力してください');
+      return;
+    }
+    setUrlError(null);
+    setEventMediaCustomUrl(id, raw);
+    setCustomUrls(getEventMediaCustomUrls());
+    setUrlDrafts((prev) => ({ ...prev, [id]: raw }));
+  };
 
   const hallById = useMemo(() => {
     const map = new Map<string, HallPreset>();
@@ -166,6 +237,98 @@ export function HomeEventsView({
           <span>取材/予定</span>
         </button>
       </div>
+
+      {/* 来店・取材チェック（1タップで公式スケジュールへ直通） */}
+      <section className="space-y-2 rounded-[16px] border border-hairline bg-panel p-3 shadow-[var(--ios-card-shadow)]">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 text-[12.5px] font-bold text-chalk">
+            <ExternalLink className="h-3.5 w-3.5 text-brass" />
+            <span>来店・取材チェック</span>
+          </div>
+          <button
+            type="button"
+            aria-expanded={urlConfigOpen}
+            onClick={() => {
+              setUrlError(null);
+              setUrlConfigOpen((v) => !v);
+            }}
+            className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition-colors ${
+              urlConfigOpen
+                ? 'border-brass bg-brass/15 text-brass'
+                : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+            }`}
+          >
+            <Settings2 className="h-3 w-3" />
+            <span>{urlConfigOpen ? '閉じる' : 'URL設定'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {EVENT_MEDIA_ITEMS.map((item) => {
+            const href = buildEventMediaUrl(item.id, openMode);
+            const hasCustom = Boolean(customUrls[item.id]);
+            return (
+              <a
+                key={item.id}
+                href={href}
+                {...linkTargetProps}
+                className={`flex items-center justify-between gap-2 rounded-[10px] border px-3 py-2 transition-colors ${item.cardClass}`}
+              >
+                <div className="min-w-0">
+                  <div className={`flex items-center gap-1 truncate text-[12.5px] font-bold ${item.titleClass}`}>
+                    {item.id === 'slopachi' && <Flame className="h-3.5 w-3.5 shrink-0" />}
+                    {item.id === 'sevens' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  <div className="mt-0.5 truncate text-[10.5px] text-pewter">
+                    {hasCustom ? '設定済みURLを開く' : item.sub}
+                  </div>
+                </div>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0 text-pewter" />
+              </a>
+            );
+          })}
+        </div>
+
+        {urlConfigOpen && (
+          <div className="space-y-2 border-t border-hairline/70 pt-2.5">
+            <p className="text-[11px] text-pewter">
+              都道府県ページなど、よく見るURLを保存しておくと次から1タップで開けます（空欄で保存すると標準URLに戻ります）。
+            </p>
+            {EVENT_MEDIA_ITEMS.map((item) => (
+              <div key={`cfg-${item.id}`} className="space-y-1">
+                <label
+                  htmlFor={`event-media-url-${item.id}`}
+                  className="block text-[11px] font-semibold text-chalk"
+                >
+                  {item.label}
+                </label>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    id={`event-media-url-${item.id}`}
+                    type="url"
+                    value={urlDrafts[item.id]}
+                    onChange={(e) => {
+                      setUrlDrafts((prev) => ({ ...prev, [item.id]: e.target.value }));
+                      if (urlError) setUrlError(null);
+                    }}
+                    placeholder={DEFAULT_EVENT_MEDIA_URLS[item.id]}
+                    className="h-9 min-w-0 flex-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[12px] text-chalk placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleSaveMediaUrl(item.id)}
+                    className="h-9 shrink-0 rounded-[7px] bg-brass px-3 text-[11.5px] font-bold text-on-brass active:bg-brass-pressed"
+                  >
+                    保存
+                  </button>
+                </div>
+              </div>
+            ))}
+            {urlError && <p className="text-[11px] font-medium text-crimson">{urlError}</p>}
+          </div>
+        )}
+      </section>
 
       {/* 絞り込みバー（イベントが1件以上あるときのみ表示） */}
       {monthEntries.length > 0 && (
@@ -417,15 +580,28 @@ export function HomeEventsView({
                             </div>
 
                             <div className="flex flex-wrap gap-1.5">
-                              {item.scheduledEvents.map((ev) => (
-                                <span
-                                  key={ev.id}
-                                  className="inline-flex max-w-full items-center gap-1 rounded-[6px] bg-brass/16 px-2 py-0.5 text-[11px] font-bold text-brass"
-                                >
-                                  <Sparkles className="h-3 w-3 shrink-0" />
-                                  <span className="truncate">{ev.title}</span>
-                                </span>
-                              ))}
+                              {item.scheduledEvents.map((ev) => {
+                                const mediaKind = detectStrongMediaKind(ev.title);
+                                const badgeClass =
+                                  mediaKind === 'slopachi'
+                                    ? 'border border-crimson/45 bg-crimson/15 text-crimson'
+                                    : mediaKind === 'sevens'
+                                      ? 'border border-brass/60 bg-brass/22 text-brass'
+                                      : 'bg-brass/16 text-brass';
+                                return (
+                                  <span
+                                    key={ev.id}
+                                    className={`inline-flex max-w-full items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-bold ${badgeClass}`}
+                                  >
+                                    {mediaKind === 'slopachi' ? (
+                                      <Flame className="h-3 w-3 shrink-0" />
+                                    ) : (
+                                      <Sparkles className="h-3 w-3 shrink-0" />
+                                    )}
+                                    <span className="truncate">{ev.title}</span>
+                                  </span>
+                                );
+                              })}
                               {item.specialDayLabels.map((spLabel) => (
                                 <span
                                   key={spLabel}

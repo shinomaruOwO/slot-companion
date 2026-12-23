@@ -30,7 +30,6 @@ interface MachinesTabViewProps {
   catalogSyncing: boolean;
   onOneTapCatalogSync: () => void;
   onOpenCatalog: () => void;
-  onOpenCreateMachine: () => void;
   onOpenEditMachine: (machine: MachinePreset) => void;
   reorderMode: boolean;
   makeLongPressHandlers: (canReorder: boolean, onTap: () => void) => LongPressButtonHandlers;
@@ -56,7 +55,6 @@ export function MachinesTabView({
   catalogSyncing,
   onOneTapCatalogSync,
   onOpenCatalog,
-  onOpenCreateMachine,
   onOpenEditMachine,
   reorderMode,
   makeLongPressHandlers,
@@ -264,7 +262,7 @@ export function MachinesTabView({
         <div className="px-4 py-12 text-center">
           <p className="text-[14px] text-chalk">お気に入り機種はまだありません</p>
           <p className="mt-1.5 text-[12px] text-pewter">
-            上の「機種一覧から探す」で ★ を押して登録するか、手動で独自機種を登録できます。
+            上の「機種一覧から探す」で ★ を押してお気に入り登録できます。
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
@@ -273,13 +271,6 @@ export function MachinesTabView({
               className="h-11 rounded-[8px] bg-brass px-5 text-[14px] font-semibold text-on-brass active:bg-brass-pressed"
             >
               機種一覧から探す
-            </button>
-            <button
-              type="button"
-              onClick={onOpenCreateMachine}
-              className="h-11 rounded-[8px] border border-hairline bg-panel px-4 text-[13.5px] font-medium text-chalk active:bg-panel-raised"
-            >
-              手動で登録
             </button>
           </div>
         </div>

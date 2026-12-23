@@ -505,11 +505,6 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     return years;
   }, [era, mediaKind, rankingMap]);
 
-  const trimmedPickerQuery = pickerQuery.trim();
-  const hasExactCandidate =
-    trimmedPickerQuery.length > 0 &&
-    pickerCandidates.some((c) => c.key === normalizeCompareKey(trimmedPickerQuery));
-
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {/* 種別切替（スロット / パチンコ）＋ 年代タブ */}
@@ -711,7 +706,6 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
         pickerPlayedOnly={pickerPlayedOnly}
         onTogglePlayedOnly={() => setPickerPlayedOnly((v) => !v)}
         pickerCandidates={pickerCandidates}
-        hasExactCandidate={hasExactCandidate}
         catalogLoading={catalogLoading}
         catalogItemsCount={catalogItems.length}
         catalogError={catalogError}

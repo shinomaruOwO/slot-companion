@@ -2,6 +2,73 @@ import type { HallPreset, HallSpecialDayRule } from '../../db/types';
 
 const WEEKDAYS_JA = ['日', '月', '火', '水', '木', '金', '土'] as const;
 
+export type StrongMediaKind = 'slopachi' | 'sevens';
+
+export interface StrongMediaPreset {
+  id: StrongMediaKind;
+  label: string;
+  shortLabel: string;
+  performers: readonly string[];
+}
+
+export const STRONG_MEDIA_PRESETS: readonly StrongMediaPreset[] = [
+  {
+    id: 'slopachi',
+    label: 'スロパチステーション来店',
+    shortLabel: 'スロパチ来店',
+    performers: ['いそまる', 'よしき', 'じゃんじゃん', 'れんじろう', 'スロパチガール'],
+  },
+  {
+    id: 'sevens',
+    label: 'セブンズTV来店',
+    shortLabel: 'セブンズTV来店',
+    performers: ['ytr', 'ワロス', '司芭扶', 'ティナ'],
+  },
+] as const;
+
+const SLOPACHI_RE = /スロ[パぱ]チ|いそまる|よしき|じゃんじゃん|れんじろう/i;
+const SEVENS_RE = /セブンズ|sevens|ytr|ワロス|司芭扶|ティナ/i;
+
+export function detectStrongMediaKind(title: string): StrongMediaKind | null {
+  const trimmed = title.trim();
+  if (!trimmed) return null;
+  if (SLOPACHI_RE.test(trimmed)) return 'slopachi';
+  if (SEVENS_RE.test(trimmed)) return 'sevens';
+  return null;
+}
+
+/**
+ * イベント名に強媒体＋演者名（・区切り）をトグル反映する
+ */
+export function togglePerformerInEventTitle(
+  currentTitle: string,
+  mediaLabel: string,
+  performer: string
+): string {
+  const trimmed = currentTitle.trim();
+  if (!trimmed) return `${mediaLabel}（${performer}）`;
+
+  if (trimmed === mediaLabel) {
+    return `${mediaLabel}（${performer}）`;
+  }
+
+  const parenMatch = trimmed.match(/^(.*)[（(]([^）)]*)[）)]$/);
+  if (parenMatch && parenMatch[1]?.trim() === mediaLabel) {
+    const inner = (parenMatch[2] ?? '').trim();
+    const list = inner
+      ? inner
+          .split(/[・、,]+/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+      : [];
+    const exists = list.includes(performer);
+    const nextList = exists ? list.filter((p) => p !== performer) : [...list, performer];
+    return nextList.length > 0 ? `${mediaLabel}（${nextList.join('・')}）` : mediaLabel;
+  }
+
+  return `${mediaLabel}（${performer}）`;
+}
+
 export function formatSpecialDayRuleLabel(rule: HallSpecialDayRule): string {
   switch (rule.type) {
     case 'digit':

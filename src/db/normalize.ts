@@ -47,6 +47,16 @@ export function canonicalizeMachineName(name: string): string {
   return name.trim();
 }
 
+/**
+ * 外部リンクURLを http/https のみ許可して正規化する
+ */
+export function sanitizeExternalHttpUrl(raw?: string | null): string | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed || !/^https?:\/\//i.test(trimmed)) return undefined;
+  return trimmed;
+}
+
 function sanitizeMedalCount(value: unknown): number | null {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
   // 5.2 や 5.6 のような旧100円単位表記が入っていた場合は1,000円あたり枚数（52, 56）へ正規化

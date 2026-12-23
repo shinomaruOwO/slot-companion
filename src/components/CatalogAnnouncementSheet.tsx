@@ -53,12 +53,6 @@ const NEWS_CATEGORY_META: Record<
   },
 };
 
-function hasExtraDetail(item: NewsletterItem): boolean {
-  return Boolean(
-    (item.paragraphs && item.paragraphs.length > 0) || item.table || item.sourceUrl
-  );
-}
-
 function formatIssueShortDate(raw: string): string {
   const match = raw.match(/(\d{1,2})[-./](\d{1,2})$/);
   if (match) return `${Number(match[1])}/${Number(match[2])}号`;
@@ -102,7 +96,6 @@ export function CatalogAnnouncementSheet({
       category: NewsletterCategory;
       sectionTitle: string;
       item: NewsletterItem;
-      hasExtra: boolean;
     }> = [];
     for (const sec of activeIssue.sections) {
       for (const item of sec.items) {
@@ -111,7 +104,6 @@ export function CatalogAnnouncementSheet({
           category: sec.category,
           sectionTitle: sec.title,
           item,
-          hasExtra: hasExtraDetail(item),
         });
       }
     }
@@ -139,7 +131,7 @@ export function CatalogAnnouncementSheet({
   );
 
   const visibleExpandableKeys = useMemo(
-    () => visibleArticles.filter((a) => a.hasExtra).map((a) => a.key),
+    () => visibleArticles.map((a) => a.key),
     [visibleArticles]
   );
   const allVisibleExpanded =
@@ -182,17 +174,7 @@ export function CatalogAnnouncementSheet({
 
   useEffect(() => {
     if (!open || !activeIssue) return;
-    const firstExtraKey = (() => {
-      for (const sec of activeIssue.sections) {
-        for (const item of sec.items) {
-          if (hasExtraDetail(item)) {
-            return `${activeIssue.id}::${sec.title}::${item.headline}`;
-          }
-        }
-      }
-      return null;
-    })();
-    setExpandedItems(firstExtraKey ? new Set([firstExtraKey]) : new Set());
+    setExpandedItems(new Set());
   }, [open, activeIssue]);
 
   useEffect(() => {
@@ -374,15 +356,15 @@ export function CatalogAnnouncementSheet({
                     onClick={handleToggleAllVisible}
                     className="inline-flex h-7 items-center rounded-full px-2.5 text-[11.5px] font-semibold text-brass active:bg-brass/10"
                   >
-                    {allVisibleExpanded ? '詳細を閉じる' : '詳細をすべて開く'}
+                    {allVisibleExpanded ? 'すべて閉じる' : 'すべて開く'}
                   </button>
                 </div>
               )}
             </div>
 
-            {/* 記事フィード（大きめ文字で読みやすく・機種詳細への直接連携） */}
+            {/* 記事フィード（基本見出しのみ・タップ展開で詳細と機種スペックリンクを表示） */}
             <div className="space-y-2.5">
-              {visibleArticles.map(({ key, category, sectionTitle, item, hasExtra }) => {
+              {visibleArticles.map(({ key, category, sectionTitle, item }) => {
                 const meta = NEWS_CATEGORY_META[category] ?? NEWS_CATEGORY_META.topic;
                 const isOpen = expandedItems.has(key);
                 const canJumpMachine = Boolean(item.catalogId && onOpenCatalogMachine);
@@ -390,143 +372,132 @@ export function CatalogAnnouncementSheet({
                 return (
                   <article
                     key={key}
-                    className="relative overflow-hidden rounded-[14px] border border-hairline bg-panel py-3.5 pr-3.5 pl-4"
+                    className="relative overflow-hidden rounded-[14px] border border-hairline bg-panel"
                   >
                     <span
                       aria-hidden="true"
                       className={`absolute inset-y-0 left-0 w-[4px] ${meta.accentClass}`}
                     />
 
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <span
-                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold leading-none ${meta.badgeClass}`}
-                        >
-                          {meta.label}
-                        </span>
-                        <span className="truncate text-[11px] text-pewter">{sectionTitle}</span>
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => toggleItem(key)}
+                      className="flex w-full items-start justify-between gap-2.5 py-3 pr-3.5 pl-4 text-left transition-colors active:bg-panel-raised/60"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex min-w-0 items-center gap-1.5">
+                            <span
+                              className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold leading-none ${meta.badgeClass}`}
+                            >
+                              {meta.label}
+                            </span>
+                            <span className="truncate text-[11px] text-pewter">{sectionTitle}</span>
+                          </div>
+
+                          {item.table && (
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brass/12 px-2 py-0.5 text-[11px] font-semibold text-brass">
+                              <Table2 className="h-3 w-3" />
+                              <span>表あり</span>
+                            </span>
+                          )}
+                        </div>
+
+                        <h4 className="mt-2 text-[14.5px] font-bold leading-snug text-chalk">
+                          {item.headline}
+                        </h4>
                       </div>
 
-                      {item.table && (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-brass/12 px-2 py-0.5 text-[11px] font-semibold text-brass">
-                          <Table2 className="h-3 w-3" />
-                          <span>表あり</span>
-                        </span>
-                      )}
-                    </div>
+                      <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-obsidian/70 text-brass">
+                        {isOpen ? (
+                          <ChevronUp className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
 
-                    <h4 className="mt-2 text-[14.5px] font-bold leading-snug text-chalk">
-                      {item.headline}
-                    </h4>
+                    {isOpen && (
+                      <div className="space-y-2.5 border-t border-hairline/70 px-4 pt-3 pb-3.5">
+                        <p className="text-[13px] leading-[1.65] text-chalk/90">{item.detail}</p>
 
-                    <p className="mt-1.5 text-[13px] leading-[1.65] text-chalk/90">{item.detail}</p>
+                        {item.paragraphs?.map((p, i) => (
+                          <p key={i} className="text-[13px] leading-[1.65] text-pewter">
+                            {p}
+                          </p>
+                        ))}
 
-                    {hasExtra && (
-                      <div className="mt-3 border-t border-hairline/70 pt-2.5">
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          onClick={() => toggleItem(key)}
-                          className="inline-flex h-8 items-center gap-1 text-[12.5px] font-semibold text-brass active:opacity-75"
-                        >
-                          {isOpen ? (
-                            <>
-                              <ChevronUp className="h-4 w-4" />
-                              <span>詳細解説を閉じる</span>
-                            </>
-                          ) : (
-                            <>
-                              <ChevronDown className="h-4 w-4" />
-                              <span>
-                                {item.table ? '詳細解説・設定別の表を見る' : '詳細解説を読む'}
-                              </span>
-                            </>
-                          )}
-                        </button>
-
-                        {isOpen && (
-                          <div className="mt-2.5 space-y-2.5 text-[13px] leading-[1.65] text-pewter">
-                            {item.paragraphs?.map((p, i) => (
-                              <p key={i}>{p}</p>
-                            ))}
-
-                            {item.table && (
-                              <div className="overflow-x-auto rounded-[10px] border border-hairline bg-obsidian/50">
-                                {item.table.caption && (
-                                  <div className="border-b border-hairline/80 bg-obsidian/80 px-3 py-2 text-[12px] font-bold text-chalk">
-                                    {item.table.caption}
-                                  </div>
-                                )}
-                                <table className="w-full border-collapse text-center text-[12.5px]">
-                                  <thead>
-                                    <tr className="bg-obsidian/70 text-brass">
-                                      {item.table.headers.map((h, i) => (
-                                        <th
-                                          key={i}
-                                          className="whitespace-nowrap px-2.5 py-2 font-bold"
-                                        >
-                                          {h}
-                                        </th>
-                                      ))}
-                                    </tr>
-                                  </thead>
-                                  <tbody className="font-num">
-                                    {item.table.rows.map((row, ri) => {
-                                      const isSetting6 = Boolean(
-                                        row[0] && /設定\s*6/.test(row[0])
-                                      );
-                                      return (
-                                        <tr
-                                          key={ri}
-                                          className={`border-t border-hairline/60 ${
-                                            isSetting6
-                                              ? 'bg-brass/12 font-bold text-brass'
-                                              : ri % 2 === 1
-                                                ? 'bg-panel-raised/30 text-chalk'
-                                                : 'text-chalk'
-                                          }`}
-                                        >
-                                          {row.map((cell, ci) => (
-                                            <td
-                                              key={ci}
-                                              className="whitespace-nowrap px-2.5 py-2"
-                                            >
-                                              {cell}
-                                            </td>
-                                          ))}
-                                        </tr>
-                                      );
-                                    })}
-                                  </tbody>
-                                </table>
+                        {item.table && (
+                          <div className="overflow-x-auto rounded-[10px] border border-hairline bg-obsidian/50">
+                            {item.table.caption && (
+                              <div className="border-b border-hairline/80 bg-obsidian/80 px-3 py-2 text-[12px] font-bold text-chalk">
+                                {item.table.caption}
                               </div>
                             )}
-
-                            {item.sourceUrl && (
-                              <a
-                                href={item.sourceUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brass/40 bg-brass/10 px-3.5 text-[12px] font-semibold text-brass active:bg-brass/20"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                                <span>{item.sourceLabel ?? '元記事を見る'}</span>
-                              </a>
-                            )}
+                            <table className="w-full border-collapse text-center text-[12.5px]">
+                              <thead>
+                                <tr className="bg-obsidian/70 text-brass">
+                                  {item.table.headers.map((h, i) => (
+                                    <th
+                                      key={i}
+                                      className="whitespace-nowrap px-2.5 py-2 font-bold"
+                                    >
+                                      {h}
+                                    </th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody className="font-num">
+                                {item.table.rows.map((row, ri) => {
+                                  const isSetting6 = Boolean(row[0] && /設定\s*6/.test(row[0]));
+                                  return (
+                                    <tr
+                                      key={ri}
+                                      className={`border-t border-hairline/60 ${
+                                        isSetting6
+                                          ? 'bg-brass/12 font-bold text-brass'
+                                          : ri % 2 === 1
+                                            ? 'bg-panel-raised/30 text-chalk'
+                                            : 'text-chalk'
+                                      }`}
+                                    >
+                                      {row.map((cell, ci) => (
+                                        <td key={ci} className="whitespace-nowrap px-2.5 py-2">
+                                          {cell}
+                                        </td>
+                                      ))}
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                            </table>
                           </div>
                         )}
-                      </div>
-                    )}
 
-                    {canJumpMachine && item.catalogId && (
-                      <button
-                        type="button"
-                        onClick={() => handleJumpToMachine(item.catalogId as string)}
-                        className="mt-3 flex h-9 w-full items-center justify-center gap-1.5 rounded-[9px] border border-jade/40 bg-jade/10 px-3 text-[12.5px] font-semibold text-jade active:bg-jade/20"
-                      >
-                        <span>この機種の詳細スペックを見る</span>
-                        <ChevronRight className="h-4 w-4 shrink-0" />
-                      </button>
+                        {item.sourceUrl && (
+                          <a
+                            href={item.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-brass/40 bg-brass/10 px-3.5 text-[12px] font-semibold text-brass active:bg-brass/20"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>{item.sourceLabel ?? '元記事を見る'}</span>
+                          </a>
+                        )}
+
+                        {canJumpMachine && item.catalogId && (
+                          <button
+                            type="button"
+                            onClick={() => handleJumpToMachine(item.catalogId as string)}
+                            className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[9px] border border-jade/40 bg-jade/10 px-3 text-[12.5px] font-semibold text-jade active:bg-jade/20"
+                          >
+                            <span>この機種の詳細スペックを見る</span>
+                            <ChevronRight className="h-4 w-4 shrink-0" />
+                          </button>
+                        )}
+                      </div>
                     )}
                   </article>
                 );

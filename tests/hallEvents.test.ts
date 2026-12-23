@@ -4,7 +4,9 @@ import type { HallPreset } from '../src/db/types';
 import {
   collectHallEventsForDate,
   collectHallEventsForMonth,
+  detectStrongMediaKind,
   matchesSpecialDayRule,
+  togglePerformerInEventTitle,
 } from '../src/features/mylist/hallEvents';
 
 describe('hallEvents', () => {
@@ -69,5 +71,47 @@ describe('hallEvents', () => {
     assert.equal(monthMap.has('2026-12-25'), true);
     assert.equal(monthMap.has('2026-12-20'), true);
     assert.equal(monthMap.has('2026-12-21'), false);
+  });
+
+  it('detectStrongMediaKind がスロパチ・セブンズTV・演者名・一般取材を正しく判定する', () => {
+    assert.equal(detectStrongMediaKind('スロパチステーション来店'), 'slopachi');
+    assert.equal(detectStrongMediaKind('スロぱち来店（いそまる）'), 'slopachi');
+    assert.equal(detectStrongMediaKind('よしき来店'), 'slopachi');
+    assert.equal(detectStrongMediaKind('セブンズTV来店（ワロス）'), 'sevens');
+    assert.equal(detectStrongMediaKind('ytr収録'), 'sevens');
+    assert.equal(detectStrongMediaKind('SEVENSTV来店'), 'sevens');
+    assert.equal(detectStrongMediaKind('DMMぱちタウン取材'), null);
+    assert.equal(detectStrongMediaKind('  '), null);
+  });
+
+  it('togglePerformerInEventTitle が新規設定・複数演者追記・トグル解除・媒体切替を処理する', () => {
+    const slopachi = 'スロパチステーション来店';
+    const sevens = 'セブンズTV来店';
+
+    assert.equal(togglePerformerInEventTitle('', slopachi, 'いそまる'), 'スロパチステーション来店（いそまる）');
+    assert.equal(
+      togglePerformerInEventTitle(slopachi, slopachi, 'よしき'),
+      'スロパチステーション来店（よしき）'
+    );
+    assert.equal(
+      togglePerformerInEventTitle('スロパチステーション来店（いそまる）', slopachi, 'よしき'),
+      'スロパチステーション来店（いそまる・よしき）'
+    );
+    assert.equal(
+      togglePerformerInEventTitle('スロパチステーション来店（いそまる・よしき）', slopachi, 'いそまる'),
+      'スロパチステーション来店（よしき）'
+    );
+    assert.equal(
+      togglePerformerInEventTitle('スロパチステーション来店（よしき）', slopachi, 'よしき'),
+      slopachi
+    );
+    assert.equal(
+      togglePerformerInEventTitle('スロパチステーション来店（いそまる）', sevens, 'ワロス'),
+      'セブンズTV来店（ワロス）'
+    );
+    assert.equal(
+      togglePerformerInEventTitle('DMM取材', sevens, 'ytr'),
+      'セブンズTV来店（ytr）'
+    );
   });
 });

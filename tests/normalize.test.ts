@@ -7,6 +7,7 @@ import {
   normalizeCompareKey,
   normalizeSearchKey,
   resolveExchangeMedalsPerThousand,
+  sanitizeExternalHttpUrl,
 } from '../src/db/normalize';
 import type { BackupPayload, HallPreset, MachinePreset, SessionRecord } from '../src/db/types';
 
@@ -201,5 +202,17 @@ describe('normalize helpers', () => {
 
     const second = normalizeBackupPayload(first.payload);
     assert.equal(second.changed, false);
+  });
+
+  it('sanitizeExternalHttpUrl が http/https のみ許可し不正スキームを拒否する', () => {
+    assert.equal(
+      sanitizeExternalHttpUrl('  https://p-town.dmm.com/shops/tokyo/123  '),
+      'https://p-town.dmm.com/shops/tokyo/123'
+    );
+    assert.equal(sanitizeExternalHttpUrl('http://example.com'), 'http://example.com');
+    assert.equal(sanitizeExternalHttpUrl('javascript:alert(1)'), undefined);
+    assert.equal(sanitizeExternalHttpUrl('data:text/html,<script>'), undefined);
+    assert.equal(sanitizeExternalHttpUrl('   '), undefined);
+    assert.equal(sanitizeExternalHttpUrl(undefined), undefined);
   });
 });

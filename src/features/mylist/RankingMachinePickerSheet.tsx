@@ -36,7 +36,6 @@ interface RankingMachinePickerSheetProps {
   pickerPlayedOnly: boolean;
   onTogglePlayedOnly: () => void;
   pickerCandidates: PickerCandidate[];
-  hasExactCandidate: boolean;
   catalogLoading: boolean;
   catalogItemsCount: number;
   catalogError: string | null;
@@ -67,7 +66,6 @@ export function RankingMachinePickerSheet({
   pickerPlayedOnly,
   onTogglePlayedOnly,
   pickerCandidates,
-  hasExactCandidate,
   catalogLoading,
   catalogItemsCount,
   catalogError,
@@ -76,8 +74,6 @@ export function RankingMachinePickerSheet({
   onClose,
   onSelectCandidate,
 }: RankingMachinePickerSheetProps) {
-  const trimmedPickerQuery = pickerQuery.trim();
-
   return (
     <BottomSheet
       open={open}
@@ -133,28 +129,6 @@ export function RankingMachinePickerSheet({
           </span>
         </div>
 
-        {/* 自由入力での追加ボタン（検索語があり完全一致しないとき） */}
-        {trimmedPickerQuery.length > 0 && !hasExactCandidate && (
-          <button
-            type="button"
-            onClick={() =>
-              onSelectCandidate({
-                name: trimmedPickerQuery,
-                category: mediaKind === 'pachinko' ? 'pachinko-middle' : 'smart-at',
-              })
-            }
-            className="flex w-full items-center justify-between gap-2 rounded-[10px] border border-brass/50 bg-brass/10 px-3 py-2.5 text-left active:bg-brass/20"
-          >
-            <div className="min-w-0">
-              <div className="truncate text-[13px] font-semibold text-chalk">
-                「{trimmedPickerQuery}」をそのまま登録
-              </div>
-              <div className="text-[11px] text-pewter">カタログ外の機種も自由に追加できます</div>
-            </div>
-            <Plus className="h-4 w-4 shrink-0 text-brass" />
-          </button>
-        )}
-
         {/* 候補リスト */}
         {catalogLoading && catalogItemsCount === 0 ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[12px] text-pewter">
@@ -167,7 +141,7 @@ export function RankingMachinePickerSheet({
           </div>
         ) : pickerCandidates.length === 0 ? (
           <div className="py-8 text-center text-[12.5px] text-pewter">
-            該当する機種がありません。検索欄から自由入力でも登録できます。
+            該当する機種が見つかりませんでした
           </div>
         ) : (
           <div className="max-h-[52vh] space-y-1.5 overflow-y-auto pr-0.5">

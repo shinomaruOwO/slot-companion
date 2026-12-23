@@ -1,6 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CalendarDays, Coins, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import {
+  CalendarDays,
+  Coins,
+  Flame,
+  Pencil,
+  Plus,
+  Sparkles,
+  Trash2,
+} from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { BottomSheet } from '../../components/BottomSheet';
 import { CompactSelect } from '../../components/CompactSelect';
@@ -9,8 +17,88 @@ import { normalizeCompareKey } from '../../db/normalize';
 import { addHallScheduledEvent, deleteHallScheduledEvent } from '../../db/repositories/halls';
 import type { HallPreset } from '../../db/types';
 import { formatYen, isLegacyGroupAdjustmentName } from '../session/calculations';
-import { formatSpecialDayRuleLabel, serializeSpecialDayRuleKey } from './hallEvents';
+import {
+  detectStrongMediaKind,
+  formatSpecialDayRuleLabel,
+  serializeSpecialDayRuleKey,
+  STRONG_MEDIA_PRESETS,
+  togglePerformerInEventTitle,
+} from './hallEvents';
 import { HallFormSheet } from './HallFormSheet';
+
+function EventMediaQuickPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (nextTitle: string) => void;
+}) {
+  const detected = detectStrongMediaKind(value);
+  const orderedPresets = detected
+    ? [...STRONG_MEDIA_PRESETS].sort((a, b) =>
+        a.id === detected ? -1 : b.id === detected ? 1 : 0
+      )
+    : STRONG_MEDIA_PRESETS;
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap gap-1.5">
+        {STRONG_MEDIA_PRESETS.map((preset) => {
+          const active = detected === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => onChange(preset.label)}
+              className={`inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-bold transition-colors ${
+                preset.id === 'slopachi'
+                  ? active
+                    ? 'border-crimson bg-crimson/20 text-crimson'
+                    : 'border-crimson/40 bg-crimson/10 text-crimson active:bg-crimson/20'
+                  : active
+                    ? 'border-brass bg-brass/25 text-brass'
+                    : 'border-brass/45 bg-brass/12 text-brass active:bg-brass/20'
+              }`}
+            >
+              {preset.id === 'slopachi' ? (
+                <Flame className="h-3 w-3 shrink-0" />
+              ) : (
+                <Sparkles className="h-3 w-3 shrink-0" />
+              )}
+              <span>{preset.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1">
+        {orderedPresets.map((preset) =>
+          preset.performers.map((performer) => {
+            const active = detected === preset.id && value.includes(performer);
+            return (
+              <button
+                key={`${preset.id}-${performer}`}
+                type="button"
+                onClick={() =>
+                  onChange(togglePerformerInEventTitle(value, preset.label, performer))
+                }
+                className={`h-6 rounded-[5px] border px-2 text-[10.5px] font-medium transition-colors ${
+                  active
+                    ? preset.id === 'slopachi'
+                      ? 'border-crimson/60 bg-crimson/18 text-crimson'
+                      : 'border-brass/60 bg-brass/20 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:border-brass active:text-chalk'
+                }`}
+              >
+                {performer}
+              </button>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}
 
 export {
   collectHallEventsForDate,
@@ -266,29 +354,51 @@ export function HallGuideSheet({
             </button>
           </div>
 
+          <EventMediaQuickPicker value={eventTitle} onChange={setEventTitle} />
+
           {events.length > 0 ? (
             <ul className="divide-y divide-hairline overflow-hidden rounded-[7px] border border-hairline bg-panel">
-              {events.map((ev) => (
-                <li
-                  key={ev.id}
-                  className="flex items-center justify-between gap-2 px-2.5 py-2 text-[12px]"
-                >
-                  <div className="flex min-w-0 flex-1 items-center gap-2">
-                    <span className="shrink-0 font-num text-[11px] font-semibold text-brass">
-                      {ev.dateKey}
-                    </span>
-                    <span className="min-w-0 truncate text-chalk">{ev.title}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteEvent(ev.id)}
-                    aria-label="予定を削除"
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] text-pewter hover:text-crimson"
+              {events.map((ev) => {
+                const mediaKind = detectStrongMediaKind(ev.title);
+                return (
+                  <li
+                    key={ev.id}
+                    className="flex items-center justify-between gap-2 px-2.5 py-2 text-[12px]"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </li>
-              ))}
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                      <span className="shrink-0 font-num text-[11px] font-semibold text-brass">
+                        {ev.dateKey}
+                      </span>
+                      {mediaKind ? (
+                        <span
+                          className={`inline-flex min-w-0 items-center gap-1 rounded-[5px] border px-1.5 py-0.5 text-[11px] font-bold ${
+                            mediaKind === 'slopachi'
+                              ? 'border-crimson/45 bg-crimson/15 text-crimson'
+                              : 'border-brass/60 bg-brass/20 text-brass'
+                          }`}
+                        >
+                          {mediaKind === 'slopachi' ? (
+                            <Flame className="h-3 w-3 shrink-0" />
+                          ) : (
+                            <Sparkles className="h-3 w-3 shrink-0" />
+                          )}
+                          <span className="truncate">{ev.title}</span>
+                        </span>
+                      ) : (
+                        <span className="min-w-0 truncate text-chalk">{ev.title}</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteEvent(ev.id)}
+                      aria-label="予定を削除"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] text-pewter hover:text-crimson"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           ) : (
             <p className="text-[11.5px] text-pewter/70">
@@ -413,6 +523,9 @@ export function DayEventAddSheet({
                 placeholder="例：DMMぱちタウン取材、スロパチ取材"
                 className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
+              <div className="mt-2">
+                <EventMediaQuickPicker value={title} onChange={setTitle} />
+              </div>
             </div>
           </>
         )}

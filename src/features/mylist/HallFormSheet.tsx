@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2, X } from 'lucide-react';
 import {
   createHallPreset,
   deleteHallPreset,
@@ -50,6 +50,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
   const [rateDraft, setRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
   const [storedMedalsText, setStoredMedalsText] = useState('');
   const [specialDayRules, setSpecialDayRules] = useState<HallSpecialDayRule[]>([]);
+  const [monthDayInput, setMonthDayInput] = useState('');
   const [tendencyMemo, setTendencyMemo] = useState('');
   const [replayMemo, setReplayMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -58,6 +59,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
     if (!open) return;
     setConfirmDelete(false);
     setNameError(null);
+    setMonthDayInput('');
     if (editingHall) {
       const normalizedRate = normalizeExchangeRateFields(editingHall);
       setHallName(editingHall.name);
@@ -95,6 +97,20 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
         ? prev.filter((r) => serializeSpecialDayRuleKey(r) !== key)
         : [...prev, rule];
     });
+  };
+
+  const handleAddMonthDay = () => {
+    const parsed = Number.parseInt(monthDayInput.replace(/[^\d]/g, ''), 10);
+    if (!Number.isFinite(parsed) || parsed < 1 || parsed > 31) {
+      onNotify('1〜31の日付を入力してください', 'error');
+      return;
+    }
+    const rule: HallSpecialDayRule = { type: 'month_day', day: parsed };
+    const key = serializeSpecialDayRuleKey(rule);
+    setSpecialDayRules((prev) =>
+      prev.some((r) => serializeSpecialDayRuleKey(r) === key) ? prev : [...prev, rule]
+    );
+    setMonthDayInput('');
   };
 
   const [saving, setSaving] = useState(false);
@@ -304,15 +320,48 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
               })}
             </div>
 
+            <div className="flex items-center gap-1.5 border-t border-hairline/70 pt-2">
+              <span className="shrink-0 text-[11.5px] font-medium text-pewter">毎月</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={31}
+                value={monthDayInput}
+                onChange={(e) => setMonthDayInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddMonthDay();
+                  }
+                }}
+                placeholder="20"
+                aria-label="毎月の特定日（1〜31）"
+                className="h-8 w-16 rounded-[6px] border border-hairline bg-panel px-2 text-center font-num text-[13px] font-semibold text-chalk placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+              />
+              <span className="shrink-0 text-[11.5px] font-medium text-pewter">日</span>
+              <button
+                type="button"
+                onClick={handleAddMonthDay}
+                className="h-8 rounded-[6px] border border-brass/45 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass active:bg-brass/22"
+              >
+                追加
+              </button>
+            </div>
+
             {specialDayRules.length > 0 && (
               <div className="flex flex-wrap gap-1 border-t border-hairline/70 pt-2">
                 {specialDayRules.map((rule) => (
-                  <span
+                  <button
                     key={serializeSpecialDayRuleKey(rule)}
-                    className="rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10.5px] font-medium text-brass"
+                    type="button"
+                    onClick={() => toggleRule(rule)}
+                    aria-label={`${formatSpecialDayRuleLabel(rule)}を削除`}
+                    className="inline-flex items-center gap-1 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10.5px] font-medium text-brass active:bg-brass/25"
                   >
-                    {formatSpecialDayRuleLabel(rule)}
-                  </span>
+                    <span>{formatSpecialDayRuleLabel(rule)}</span>
+                    <X className="h-3 w-3 shrink-0" />
+                  </button>
                 ))}
               </div>
             )}

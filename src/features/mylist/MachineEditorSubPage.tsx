@@ -13,7 +13,6 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
-import { CompactSelect, type CompactSelectGroup } from '../../components/CompactSelect';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import { createId } from '../../db/database';
 import {
@@ -53,36 +52,6 @@ import {
 } from '../counter/CounterIcons';
 import { SubPageHeader } from '../../components/SubPageHeader';
 
-const CATEGORY_SELECT_GROUPS: CompactSelectGroup[] = [
-  {
-    key: 'smart',
-    label: 'スマスロ',
-    options: [
-      { value: 'smart-at', label: 'スマスロ AT' },
-      { value: 'smart-bt', label: 'スマスロ BT' },
-      { value: 'smart-a-art', label: 'スマスロ A+ART・介入' },
-    ],
-  },
-  {
-    key: 'medal',
-    label: 'メダル機',
-    options: [
-      { value: 'juggler', label: 'ジャグラー' },
-      { value: 'medal-normal', label: 'メダル Aタイプ・介入' },
-      { value: 'medal-at', label: 'メダルAT' },
-    ],
-  },
-  {
-    key: 'pachinko',
-    label: 'パチンコ',
-    options: [
-      { value: 'pachinko-middle', label: 'ミドル・LT' },
-      { value: 'pachinko-light', label: 'ライトミドル' },
-      { value: 'pachinko-ama', label: '甘デジ・遊パチ' },
-    ],
-  },
-];
-
 export interface MachineEditorDraft {
   editingMachine: MachinePreset | null;
   catalogId?: string;
@@ -111,10 +80,14 @@ export function MachineEditorSubPage({
   const editingMachine = draft.editingMachine;
   const isExistingMachine = editingMachine !== null;
   const [activeTab, setActiveTab] = useState<'edit' | 'detail'>('edit');
-  const [machineName, setMachineName] = useState(draft.name);
-  const [machineCategory, setMachineCategory] = useState<MachineCategory | ''>(
-    draft.category ? normalizeMachineCategory(draft.category) : ''
-  );
+  const machineName = editingMachine ? editingMachine.name : draft.name;
+  const machineCategory: MachineCategory | '' = editingMachine
+    ? editingMachine.category
+      ? normalizeMachineCategory(editingMachine.category)
+      : ''
+    : draft.category
+      ? normalizeMachineCategory(draft.category)
+      : '';
   const [machineMemo, setMachineMemo] = useState(draft.memo);
   const [counterDefs, setCounterDefs] = useState<MachineCounterDef[]>(() =>
     draft.counterDefs.map((d) => ({ ...d }))
@@ -470,100 +443,44 @@ export function MachineEditorSubPage({
           </div>
         ) : (
           <div className="mx-auto w-full max-w-[860px] space-y-5">
-            {isExistingMachine ? (
-              <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-[11px] text-pewter">
-                      <Lock className="h-3 w-3" />
-                      <span>機種名・カテゴリーは変更できません</span>
-                    </div>
-                    <div className="mt-1 truncate text-[15px] font-bold text-chalk">
-                      {editingMachine.name}
-                    </div>
+            <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 text-[11px] text-pewter">
+                    <Lock className="h-3 w-3" />
+                    <span>機種名・カテゴリーは変更できません</span>
                   </div>
-                  {editingMachine.category && (
-                    <span className="shrink-0 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[11px] font-medium text-pewter">
-                      {getCatalogCategoryLabel(editingMachine.category)}
-                    </span>
-                  )}
+                  <div className="mt-1 truncate text-[15px] font-bold text-chalk">
+                    {machineName}
+                  </div>
                 </div>
+                {machineCategory && (
+                  <span className="shrink-0 rounded-[5px] border border-hairline bg-obsidian px-2 py-1 text-[11px] font-medium text-pewter">
+                    {getCatalogCategoryLabel(machineCategory)}
+                  </span>
+                )}
+              </div>
 
-                <div className="border-t border-hairline/70 pt-3">
-                  <div className="text-[11px] font-medium text-pewter">
-                    定番テンプレートから判別項目を挿入（1タップ）
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => handleApplyCounterTemplate(tpl)}
-                        title={tpl.description}
-                        className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
-                      >
-                        <Plus className="h-3 w-3 text-brass" />
-                        <span>{tpl.label}</span>
-                      </button>
-                    ))}
-                  </div>
+              <div className="border-t border-hairline/70 pt-3">
+                <div className="text-[11px] font-medium text-pewter">
+                  定番テンプレートから判別項目を挿入（1タップ）
                 </div>
-              </section>
-            ) : (
-              <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
-                <div>
-                  <label htmlFor="machine-name" className="block text-[13px] font-medium text-pewter">
-                    機種名
-                  </label>
-                  <input
-                    id="machine-name"
-                    type="text"
-                    value={machineName}
-                    onChange={(e) => setMachineName(e.target.value)}
-                    placeholder="例：スマスロモンキーターンV"
-                    className="mt-1.5 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                  />
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => handleApplyCounterTemplate(tpl)}
+                      title={tpl.description}
+                      className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
+                    >
+                      <Plus className="h-3 w-3 text-brass" />
+                      <span>{tpl.label}</span>
+                    </button>
+                  ))}
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="machine-category"
-                    className="block text-[12px] font-medium text-pewter"
-                  >
-                    カテゴリー（任意）
-                  </label>
-                  <CompactSelect
-                    id="machine-category"
-                    value={machineCategory}
-                    onChange={(val) => setMachineCategory(val as MachineCategory | '')}
-                    placeholder="未分類"
-                    groups={CATEGORY_SELECT_GROUPS}
-                    className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
-                    textClassName="text-[13px] font-medium"
-                  />
-                </div>
-
-                <div>
-                  <div className="text-[11px] font-medium text-pewter">
-                    定番テンプレートから判別項目を挿入（1タップ）
-                  </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {MACHINE_COUNTER_TEMPLATES.map((tpl) => (
-                      <button
-                        key={tpl.id}
-                        type="button"
-                        onClick={() => handleApplyCounterTemplate(tpl)}
-                        title={tpl.description}
-                        className="inline-flex h-8 items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-medium text-chalk active:border-brass active:text-brass"
-                      >
-                        <Plus className="h-3 w-3 text-brass" />
-                        <span>{tpl.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </section>
-            )}
+              </div>
+            </section>
 
           {/* 判別・小役カウンター定義 */}
           <section className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">

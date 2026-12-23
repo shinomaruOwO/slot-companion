@@ -427,6 +427,7 @@ export async function createCompletedSession(input: {
   hallSnapshot: HallSnapshot;
   machineId?: string | null;
   machineName: string;
+  machineCategory?: MachineCategory;
   playStyle: PlayStyle;
   myInvestment: number;
   myRecovery: number;

@@ -86,10 +86,6 @@ export function StartSessionSheet({
   const [searchOpen, setSearchOpen] = useState(false);
   const [machineQuery, setMachineQuery] = useState('');
   const [selectedItemKey, setSelectedItemKey] = useState<string>('');
-  const [manualMode, setManualMode] = useState(false);
-  const [manualMachineName, setManualMachineName] = useState('');
-  const [manualMachineCategory, setManualMachineCategory] = useState<MachineCategory | ''>('');
-  const [saveUnregisteredMachine, setSaveUnregisteredMachine] = useState(false);
 
   const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(false);
@@ -100,7 +96,6 @@ export function StartSessionSheet({
   const [carryInMedalsText, setCarryInMedalsText] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [machineError, setMachineError] = useState<string | null>(null);
-  const manualMachineInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const [wasOpen, setWasOpen] = useState(false);
@@ -137,10 +132,6 @@ export function StartSessionSheet({
     setSearchOpen(false);
     setMachineQuery('');
     setSelectedItemKey('');
-    setManualMode(false);
-    setManualMachineName('');
-    setManualMachineCategory('');
-    setSaveUnregisteredMachine(false);
     const hasCarryIn = Boolean(initialCarryInMedals && initialCarryInMedals > 0);
     setCarryInExpanded(hasCarryIn);
     setCarryInMedalsText(hasCarryIn ? String(initialCarryInMedals) : '');
@@ -264,7 +255,7 @@ export function StartSessionSheet({
   const activeListItems = machineTab === 'favorites' ? favoriteDisplayItems : catalogDisplayItems;
 
   const listSwipe = useHorizontalSwipe({
-    enabled: open && !manualMode && !creatingHall,
+    enabled: open && !creatingHall,
     onSwipeLeft: () => {
       if (machineTab === 'favorites') {
         setMachineTab('catalog');
@@ -280,7 +271,7 @@ export function StartSessionSheet({
   });
 
   const selectedItem = useMemo<SelectedMachineItem | null>(() => {
-    if (!selectedItemKey || manualMode) return null;
+    if (!selectedItemKey) return null;
     if (selectedItemKey.startsWith('preset:')) {
       const id = selectedItemKey.slice('preset:'.length);
       const preset = machines.find((m) => m.id === id);
@@ -318,19 +309,9 @@ export function StartSessionSheet({
       };
     }
     return null;
-  }, [selectedItemKey, manualMode, machines, catalogItems, findRegisteredForEntry]);
+  }, [selectedItemKey, machines, catalogItems, findRegisteredForEntry]);
 
-  const presetNameSet = useMemo(
-    () => new Set(machines.map((m) => m.name.trim().toLowerCase())),
-    [machines]
-  );
-
-  const resolvedMachineName = manualMode ? manualMachineName.trim() : (selectedItem?.name ?? '');
-
-  const isUnregisteredMachine =
-    manualMode &&
-    manualMachineName.trim().length > 0 &&
-    !presetNameSet.has(manualMachineName.trim().toLowerCase());
+  const resolvedMachineName = selectedItem?.name ?? '';
 
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? null,
@@ -408,37 +389,15 @@ export function StartSessionSheet({
   };
 
   const handleStart = async () => {
-    const trimmedMachine = resolvedMachineName.trim();
-    if (!trimmedMachine) {
-      const msg = manualMode ? '機種名を入力してください' : '一覧から機種を選択してください';
-      setMachineError(msg);
-      if (manualMode) {
-        manualMachineInputRef.current?.focus();
-      }
+    if (!selectedItem) {
+      setMachineError('一覧から機種を選択してください');
       return;
     }
     setMachineError(null);
     setSubmitting(true);
     try {
-      let resolvedMachineId: string | null = null;
-      let resolvedCategory: MachineCategory | undefined;
-
-      if (manualMode) {
-        if (saveUnregisteredMachine && isUnregisteredMachine) {
-          const created = await createMachinePreset({
-            name: trimmedMachine,
-            category: manualMachineCategory || undefined,
-            memo: '',
-            counterDefs: [],
-            isFavorite: true,
-          });
-          resolvedMachineId = created.id;
-        }
-        resolvedCategory = manualMachineCategory || undefined;
-      } else if (selectedItem) {
-        resolvedMachineId = selectedItem.preset?.id ?? null;
-        resolvedCategory = selectedItem.category;
-      }
+      const resolvedMachineId = selectedItem.preset?.id ?? null;
+      const resolvedCategory: MachineCategory | undefined = selectedItem.category;
 
       const hallSnapshot = selectedHall
         ? buildHallSnapshotFromPreset(selectedHall)
@@ -460,14 +419,13 @@ export function StartSessionSheet({
         hallId: selectedHall?.id ?? null,
         hallSnapshot,
         machineId: resolvedMachineId,
-        machineName: trimmedMachine,
+        machineName: selectedItem.name,
         machineCategory: resolvedCategory,
         playStyle: 'solo',
         dateKey: targetDateKey,
         carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
       });
       setSelectedItemKey('');
-      setManualMachineName('');
       onStarted(session);
     } finally {
       setSubmitting(false);
@@ -526,33 +484,22 @@ export function StartSessionSheet({
 
         {/* メイン領域：機種選択（残りスペースを100%活用） */}
         <StartSessionMachineList
-          manualMode={manualMode}
           machineTab={machineTab}
           machineGroupFilter={machineGroupFilter}
           searchOpen={searchOpen}
           machineQuery={machineQuery}
           searchInputRef={searchInputRef}
-          manualMachineInputRef={manualMachineInputRef}
           favoriteCount={favoriteMachinesAll.length}
           catalogCount={catalogItems.length}
           selectedItem={selectedItem}
           togglingFavKey={togglingFavKey}
-          manualMachineName={manualMachineName}
-          manualMachineCategory={manualMachineCategory}
-          saveUnregisteredMachine={saveUnregisteredMachine}
-          isUnregisteredMachine={isUnregisteredMachine}
           machineError={machineError}
           catalogLoading={catalogLoading}
           catalogError={catalogError}
           activeListItems={activeListItems}
           listSwipe={listSwipe}
           onSelectTab={(nextTab) => {
-            setManualMode(false);
             setMachineTab(nextTab);
-            setMachineError(null);
-          }}
-          onToggleManualMode={() => {
-            setManualMode((prev) => !prev);
             setMachineError(null);
           }}
           onChangeGroupFilter={setMachineGroupFilter}
@@ -567,20 +514,10 @@ export function StartSessionSheet({
           }}
           onChangeQuery={setMachineQuery}
           onToggleFavoriteItem={(item) => void handleToggleFavoriteItem(item)}
-          onChangeManualName={(val) => {
-            setManualMachineName(val);
-            if (machineError && val.trim()) setMachineError(null);
-          }}
-          onChangeManualCategory={setManualMachineCategory}
-          onChangeSaveUnregistered={setSaveUnregisteredMachine}
           onReloadCatalog={() => void loadCatalog(true)}
           onSelectItemKey={(key) => {
             setSelectedItemKey(key);
             if (machineError) setMachineError(null);
-          }}
-          onSwitchToManualWithQuery={(query) => {
-            setManualMachineName(query);
-            setManualMode(true);
           }}
         />
 

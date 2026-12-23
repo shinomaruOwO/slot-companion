@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { ArrowUpDown, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import type { HallCatalogEntry } from '../../data/hallCatalog';
-import { applyCatalogSyncToMachines, createHallPreset, reorderPresets } from '../../db/repositories';
+import { applyCatalogSyncToMachines, reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
@@ -258,19 +257,6 @@ export function MyListScreen({
     setHallSheetOpen(true);
   };
 
-  const handleAddHallFromCatalog = async (entry: HallCatalogEntry) => {
-    const saved = await createHallPreset({
-      name: entry.name,
-      exchangeRateType: entry.exchangeRateType,
-      loanMedals: entry.loanMedals,
-      exchangeMedals: entry.exchangeMedals,
-      replayMemo: entry.replayMemo,
-      specialDayRules: entry.specialDayRules,
-      tendencyMemo: entry.tendencyMemo,
-    });
-    onNotify(`「${saved.name}」をマイリストに追加しました`);
-  };
-
   const openCreateMember = () => {
     setEditingMember(null);
     setMemberSheetOpen(true);
@@ -279,27 +265,6 @@ export function MyListScreen({
   const openEditMember = (member: MemberPreset) => {
     setEditingMember(member);
     setMemberSheetOpen(true);
-  };
-
-  const openCreateMachine = () => {
-    const initialCategory =
-      machineFilterCategory !== 'all'
-        ? normalizeMachineCategory(machineFilterCategory)
-        : machineMediaKind === 'pachinko'
-          ? 'pachinko-middle'
-          : machineFilterGroup === 'smart'
-            ? 'smart-at'
-            : machineFilterGroup === 'medal'
-              ? 'juggler'
-              : '';
-    setMachineEditorDraft({
-      editingMachine: null,
-      name: '',
-      category: initialCategory,
-      memo: '',
-      counterDefs: [],
-    });
-    openSubPage('machine-edit');
   };
 
   const openEditMachine = (machine: MachinePreset) => {
@@ -438,14 +403,14 @@ export function MyListScreen({
                     tab === 'halls'
                       ? openCreateHall
                       : tab === 'machines'
-                        ? openCreateMachine
+                        ? () => openSubPage('catalog')
                         : openCreateMember
                   }
                   aria-label={
                     tab === 'halls'
                       ? '店舗を追加'
                       : tab === 'machines'
-                        ? '機種を手動追加'
+                        ? '機種一覧から探す'
                         : 'メンバーを追加'
                   }
                   className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass active:opacity-80"
@@ -531,7 +496,6 @@ export function MyListScreen({
               onOpenCreateHall={openCreateHall}
               onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
               onOpenEditHall={openEditHall}
-              onAddFromCatalog={(entry) => void handleAddHallFromCatalog(entry)}
               onMoveHall={(idx, delta) =>
                 void handleMovePreset(
                   'halls',
@@ -562,7 +526,6 @@ export function MyListScreen({
               catalogSyncing={catalogSyncing}
               onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
               onOpenCatalog={() => openSubPage('catalog')}
-              onOpenCreateMachine={openCreateMachine}
               onOpenEditMachine={openEditMachine}
               reorderMode={reorderMode}
               makeLongPressHandlers={makeLongPressHandlers}
