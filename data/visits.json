@@ -209,6 +209,88 @@
       "area": "薩摩川内市"
     },
     {
+      "id": "slopachi-2026-12-23-ruibee-castle-komaki",
+      "dateKey": "2026-12-23",
+      "media": "slopachi",
+      "performers": ["るいべえ"],
+      "hallName": "プレイランドキャッスル小牧店",
+      "prefecture": "愛知県",
+      "area": "小牧市"
+    },
+    {
+      "id": "slopachi-2026-12-25-ruibee-maruhan-kusanagi",
+      "dateKey": "2026-12-25",
+      "media": "slopachi",
+      "performers": ["るいべえ"],
+      "hallName": "マルハン草薙アピア店",
+      "prefecture": "静岡県",
+      "area": "静岡市駿河区"
+    },
+    {
+      "id": "slopachi-2026-12-25-jurison-yesland-kajiki",
+      "dateKey": "2026-12-25",
+      "media": "slopachi",
+      "performers": ["じゅりそん"],
+      "hallName": "イエスランド加治木店",
+      "prefecture": "鹿児島県",
+      "area": "姶良市"
+    },
+    {
+      "id": "slopachi-2026-12-26-ruibee-castle-ogaki",
+      "dateKey": "2026-12-26",
+      "media": "slopachi",
+      "performers": ["るいべえ"],
+      "hallName": "プレイランドキャッスル大垣店",
+      "prefecture": "岐阜県",
+      "area": "大垣市"
+    },
+    {
+      "id": "slopachi-2026-12-27-ruibee-rakuen-plus-sakai",
+      "dateKey": "2026-12-27",
+      "media": "slopachi",
+      "performers": ["るいべえ"],
+      "hallName": "ラクエンプラス",
+      "prefecture": "大阪府",
+      "area": "堺市"
+    },
+    {
+      "id": "slopachi-2026-12-27-jurison-maruhan-yoshiwara",
+      "dateKey": "2026-12-27",
+      "media": "slopachi",
+      "performers": ["じゅりそん"],
+      "hallName": "マルハン吉原店",
+      "prefecture": "静岡県",
+      "area": "富士市"
+    },
+    {
+      "id": "slopachi-2026-12-28-ruibee-dstation-otayajima",
+      "dateKey": "2026-12-28",
+      "media": "slopachi",
+      "performers": ["るいべえ"],
+      "hallName": "D'station太田矢島店",
+      "prefecture": "群馬県",
+      "area": "太田市",
+      "note": "予定"
+    },
+    {
+      "id": "slopachi-2026-12-28-jurison-vegabig-hirakata",
+      "dateKey": "2026-12-28",
+      "media": "slopachi",
+      "performers": ["じゅりそん"],
+      "hallName": "ベガビック1700枚方店",
+      "prefecture": "大阪府",
+      "area": "枚方市"
+    },
+    {
+      "id": "slopachi-2026-12-29-jurison-richland-ageo",
+      "dateKey": "2026-12-29",
+      "media": "slopachi",
+      "performers": ["じゅりそん"],
+      "hallName": "りっちらんど上尾",
+      "prefecture": "埼玉県",
+      "area": "上尾市"
+    },
+    {
       "id": "sevens-2026-12-29-tina-maruhan-mishima",
       "dateKey": "2026-12-29",
       "media": "sevens",
@@ -216,6 +298,24 @@
       "hallName": "マルハンメガシティ三島駿東",
       "prefecture": "静岡県",
       "area": "駿東郡"
+    },
+    {
+      "id": "slopachi-2027-01-01-jurison-venice-sotokan",
+      "dateKey": "2027-01-01",
+      "media": "slopachi",
+      "performers": ["じゅりそん"],
+      "hallName": "ベニス外環店",
+      "prefecture": "大阪府",
+      "area": "東大阪市"
+    },
+    {
+      "id": "slopachi-2027-01-19-jurison-123-maya",
+      "dateKey": "2027-01-19",
+      "media": "slopachi",
+      "performers": ["じゅりそん"],
+      "hallName": "123+Nフェニックスプラザ摩耶店",
+      "prefecture": "兵庫県",
+      "area": "神戸市灘区味泥町"
     }
   ]
 }
