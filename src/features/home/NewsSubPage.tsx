@@ -170,7 +170,7 @@ export function NewsSubPage({
               value={activeIssue.id}
               onChange={handleSelectIssue}
               options={issueSelectOptions}
-              className="h-9 min-w-[116px] rounded-[8px] border border-control-border bg-panel px-2.5 text-chalk"
+              className="h-9 min-w-[116px] rounded-full border-transparent bg-panel px-3 text-chalk shadow-xs"
               textClassName="font-num text-[12px] font-semibold"
             />
           ) : undefined
@@ -178,7 +178,7 @@ export function NewsSubPage({
       />
 
       {hasNews && hasCatalog && (
-        <div className="shrink-0 border-b border-hairline bg-obsidian px-4 pb-2.5">
+        <div className="shrink-0 bg-obsidian px-4 pb-2.5">
           <div className="mx-auto max-w-[760px]">
             <div className="ui-segment-track grid grid-cols-2">
               <button
@@ -206,16 +206,16 @@ export function NewsSubPage({
         </div>
       )}
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-10">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-12">
         <div className="mx-auto max-w-[760px]">
           {activeTab === 'news' && activeIssue ? (
             <article className="space-y-6">
-              {/* 1枚の記事ヘッダー（カード枠なし） */}
-              <header className="space-y-2.5 border-b border-hairline pb-4">
+              {/* 1枚の記事ヘッダー */}
+              <header className="space-y-2.5 px-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     {activeIssue.id === latestNewsletter?.id && (
-                      <span className="rounded-full bg-brass px-2 py-0.5 text-[11px] font-bold text-on-brass">
+                      <span className="rounded-full bg-brass px-2.5 py-0.5 text-[11px] font-bold text-on-brass">
                         最新号
                       </span>
                     )}
@@ -228,31 +228,31 @@ export function NewsSubPage({
                     <button
                       type="button"
                       onClick={handleToggleAll}
-                      className="inline-flex h-8 items-center rounded-[8px] px-2.5 text-[12px] font-semibold text-brass active:bg-brass/10"
+                      className="inline-flex h-8 items-center rounded-full px-3 text-[12px] font-semibold text-brass active:bg-brass/10"
                     >
                       {allExpanded ? 'すべて閉じる' : 'すべて開く'}
                     </button>
                   )}
                 </div>
 
-                <h2 className="text-[20px] font-bold leading-snug tracking-tight text-chalk">
+                <h2 className="text-[22px] font-bold leading-snug tracking-tight text-chalk">
                   {activeIssue.title}
                 </h2>
 
                 {activeIssue.summary && (
-                  <p className="text-[13.5px] leading-[1.7] text-chalk/85">
+                  <p className="text-[14px] leading-[1.75] text-chalk/85">
                     {activeIssue.summary}
                   </p>
                 )}
               </header>
 
-              {/* セクションごとの折りたたみ見出しリスト（カード枠なし） */}
-              <div className="space-y-6">
+              {/* セクションごとの Inset Grouped パネル */}
+              <div className="space-y-5">
                 {activeIssue.sections.map((sec) => {
                   const meta = NEWS_CATEGORY_META[sec.category] ?? NEWS_CATEGORY_META.topic;
                   return (
                     <section key={sec.title} className="space-y-2">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 px-2">
                         <span
                           aria-hidden="true"
                           className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`}
@@ -260,12 +260,12 @@ export function NewsSubPage({
                         <span className={`text-[11.5px] font-bold ${meta.textClass}`}>
                           {meta.label}
                         </span>
-                        <h3 className="min-w-0 truncate text-[13px] font-bold text-chalk">
+                        <h3 className="min-w-0 truncate text-[13px] font-semibold text-pewter">
                           {sec.title}
                         </h3>
                       </div>
 
-                      <div className="divide-y divide-hairline border-y border-hairline">
+                      <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
                         {sec.items.map((item) => {
                           const key = `${activeIssue.id}::${sec.title}::${item.headline}`;
                           const isOpen = expandedItems.has(key);
@@ -277,22 +277,22 @@ export function NewsSubPage({
                                 type="button"
                                 aria-expanded={isOpen}
                                 onClick={() => toggleItem(key)}
-                                className="flex w-full items-start justify-between gap-3 py-3.5 text-left transition-colors active:bg-panel/50"
+                                className="flex w-full items-start justify-between gap-3 px-4 py-3.5 text-left transition-colors active:bg-panel-raised/50"
                               >
                                 <div className="min-w-0 flex-1">
                                   <div className="text-[14.5px] font-semibold leading-snug text-chalk">
                                     {item.headline}
                                   </div>
                                   {item.table && (
-                                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-[5px] bg-brass/12 px-2 py-0.5 text-[11px] font-semibold text-brass">
+                                    <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-brass/12 px-2.5 py-0.5 text-[11px] font-semibold text-brass">
                                       <Table2 className="h-3 w-3" />
                                       <span>設定差表あり</span>
                                     </span>
                                   )}
                                 </div>
-                                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-brass">
+                                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-panel-raised/60 text-pewter">
                                   {isOpen ? (
-                                    <ChevronUp className="h-4 w-4" />
+                                    <ChevronUp className="h-4 w-4 text-brass" />
                                   ) : (
                                     <ChevronDown className="h-4 w-4" />
                                   )}
@@ -300,7 +300,7 @@ export function NewsSubPage({
                               </button>
 
                               {isOpen && (
-                                <div className="space-y-3 pb-4">
+                                <div className="space-y-3 px-4 pb-4">
                                   <p className="text-[13.5px] leading-[1.7] text-chalk/90">
                                     {item.detail}
                                   </p>
@@ -315,15 +315,15 @@ export function NewsSubPage({
                                   ))}
 
                                   {item.table && (
-                                    <div className="overflow-x-auto rounded-[10px] border border-hairline bg-panel/60">
+                                    <div className="overflow-x-auto rounded-[12px] bg-obsidian/55">
                                       {item.table.caption && (
-                                        <div className="border-b border-hairline bg-panel px-3 py-2 text-[12px] font-bold text-chalk">
+                                        <div className="bg-obsidian/70 px-3.5 py-2 text-[12px] font-bold text-chalk">
                                           {item.table.caption}
                                         </div>
                                       )}
                                       <table className="w-full border-collapse text-center text-[12.5px]">
                                         <thead>
-                                          <tr className="bg-panel text-brass">
+                                          <tr className="bg-obsidian/45 text-brass">
                                             {item.table.headers.map((h, i) => (
                                               <th
                                                 key={i}
@@ -342,11 +342,11 @@ export function NewsSubPage({
                                             return (
                                               <tr
                                                 key={ri}
-                                                className={`border-t border-hairline/60 ${
+                                                className={`border-t border-hairline/50 ${
                                                   isSetting6
                                                     ? 'bg-brass/12 font-bold text-brass'
                                                     : ri % 2 === 1
-                                                      ? 'bg-panel-raised/30 text-chalk'
+                                                      ? 'bg-panel-raised/20 text-chalk'
                                                       : 'text-chalk'
                                                 }`}
                                               >
@@ -372,7 +372,7 @@ export function NewsSubPage({
                                         href={item.sourceUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-brass/40 bg-brass/10 px-3 text-[12px] font-semibold text-brass active:bg-brass/20"
+                                        className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75"
                                       >
                                         <ExternalLink className="h-3.5 w-3.5" />
                                         <span>{item.sourceLabel ?? '元記事を見る'}</span>
@@ -383,7 +383,7 @@ export function NewsSubPage({
                                       <button
                                         type="button"
                                         onClick={() => handleJumpToMachine(item.catalogId as string)}
-                                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[9px] border border-jade/40 bg-jade/10 px-3 text-[12.5px] font-semibold text-jade active:bg-jade/20"
+                                        className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-jade/14 px-3.5 text-[12.5px] font-semibold text-jade active:opacity-75"
                                       >
                                         <span>この機種の詳細スペックを見る</span>
                                         <ChevronRight className="h-4 w-4 shrink-0" />
@@ -403,9 +403,9 @@ export function NewsSubPage({
 
               {/* バックナンバー一覧（2号以上ある場合のみ） */}
               {newsletters.length > 1 && (
-                <section className="space-y-2 border-t border-hairline pt-5">
-                  <h3 className="text-[12.5px] font-bold text-pewter">バックナンバー</h3>
-                  <div className="divide-y divide-hairline border-y border-hairline">
+                <section className="space-y-2 pt-2">
+                  <h3 className="px-2 text-[12px] font-medium text-pewter">バックナンバー</h3>
+                  <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
                     {newsletters.map((issue, idx) => {
                       const isCurrent = issue.id === activeIssue.id;
                       const totalTopics = issue.sections.reduce(
@@ -417,7 +417,7 @@ export function NewsSubPage({
                           key={issue.id}
                           type="button"
                           onClick={() => handleSelectIssue(issue.id)}
-                          className={`flex w-full items-center justify-between gap-3 py-3 text-left transition-colors active:bg-panel/50 ${
+                          className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors active:bg-panel-raised/50 ${
                             isCurrent ? 'text-brass' : 'text-chalk'
                           }`}
                         >
@@ -427,7 +427,7 @@ export function NewsSubPage({
                                 {issue.date}
                               </span>
                               {idx === 0 && (
-                                <span className="rounded-full bg-brass/15 px-1.5 py-0.5 text-[10px] font-bold text-brass">
+                                <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[10px] font-bold text-brass">
                                   最新
                                 </span>
                               )}
@@ -450,14 +450,14 @@ export function NewsSubPage({
               )}
 
               {onOpenMyList && (
-                <div className="pt-2">
+                <div className="pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       onBack();
                       onOpenMyList();
                     }}
-                    className="flex h-10 w-full items-center justify-center rounded-[10px] border border-brass/45 bg-brass/10 text-[13px] font-bold text-brass active:bg-brass/20"
+                    className="flex h-11 w-full items-center justify-center rounded-[14px] bg-panel text-[13px] font-bold text-brass shadow-[var(--ios-card-shadow)] active:opacity-75"
                   >
                     マイリストの機種一覧を開く
                   </button>
@@ -465,10 +465,10 @@ export function NewsSubPage({
               )}
             </article>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-5">
               {announcements.map((ann, idx) => (
                 <section key={ann.id} className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2 px-2">
                     <div className="flex items-center gap-2">
                       {idx === 0 && (
                         <span className="rounded-full bg-jade px-2 py-0.5 text-[11px] font-bold text-on-brass">
@@ -482,7 +482,7 @@ export function NewsSubPage({
                     </span>
                   </div>
 
-                  <ul className="divide-y divide-hairline border-y border-hairline">
+                  <ul className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
                     {ann.machines.map((m) => {
                       const clickable = Boolean(m.catalogId && onOpenCatalogMachine);
                       return (
@@ -491,7 +491,7 @@ export function NewsSubPage({
                             <button
                               type="button"
                               onClick={() => handleJumpToMachine(m.catalogId)}
-                              className="flex w-full items-center justify-between gap-2 py-3 text-left active:bg-panel/50"
+                              className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left active:bg-panel-raised/50"
                             >
                               <div className="min-w-0 flex-1">
                                 <div className="text-[14px] font-semibold text-chalk">{m.name}</div>
@@ -510,7 +510,7 @@ export function NewsSubPage({
                               <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
                             </button>
                           ) : (
-                            <div className="py-3">
+                            <div className="px-4 py-3">
                               <div className="text-[14px] font-semibold text-chalk">{m.name}</div>
                               <div className="mt-1 flex flex-wrap items-center gap-2 text-[11.5px] text-pewter">
                                 <span className="font-semibold text-brass">

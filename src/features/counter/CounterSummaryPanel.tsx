@@ -91,15 +91,15 @@ export function CounterSummaryPanel({
 
   return (
     <>
-      {/* 1行3列コンパクトサマリー */}
-      <section className="grid grid-cols-3 divide-x divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-panel shadow-[var(--ios-card-shadow)]">
+      {/* 1行3列コンパクトサマリー（iOS Inset Grouped） */}
+      <section className="grid grid-cols-3 divide-x divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
         <button
           type="button"
           onClick={() => onChangeActiveSheet('invest')}
           aria-label="総投資・履歴を開く"
-          className="px-2.5 py-2 text-left active:bg-panel-raised"
+          className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
         >
-          <div className="flex items-center justify-between gap-1 text-[10px] text-pewter">
+          <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
             <span className="truncate">
               {sameDayInvestment.otherMachineCount > 0 ? 'この台' : '総投資'}
             </span>
@@ -114,9 +114,9 @@ export function CounterSummaryPanel({
           type="button"
           onClick={() => onChangeActiveSheet('games')}
           aria-label="消化G数を編集"
-          className="px-2.5 py-2 text-left active:bg-panel-raised"
+          className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
         >
-          <div className="flex items-center justify-between gap-1 text-[10px] text-pewter">
+          <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
             <span>消化G</span>
             <span className="shrink-0 text-brass">編集</span>
           </div>
@@ -130,9 +130,9 @@ export function CounterSummaryPanel({
           type="button"
           onClick={() => onChangeActiveSheet('medals')}
           aria-label="持ちメダルを編集"
-          className="px-2.5 py-2 text-left active:bg-panel-raised"
+          className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
         >
-          <div className="flex items-center justify-between gap-1 text-[10px] text-pewter">
+          <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
             <span>持ち玉</span>
             <span className="shrink-0 text-brass">編集</span>
           </div>
@@ -143,8 +143,8 @@ export function CounterSummaryPanel({
         </button>
       </section>
 
-      {/* コンパクト操作行（1行） */}
-      <div className="flex items-center justify-between gap-1.5 px-0.5">
+      {/* コンパクト操作行（iOSピルコントロール） */}
+      <div className="flex items-center justify-between gap-1.5 px-1">
         <div className="flex min-w-0 items-center gap-1.5">
           {isMinus ? (
             <span className="truncate text-[11px] font-semibold text-crimson">
@@ -164,7 +164,7 @@ export function CounterSummaryPanel({
               />
             </button>
           ) : (
-            <span className="truncate text-[11px] font-semibold text-pewter">
+            <span className="truncate text-[11.5px] font-medium text-pewter">
               小役・判別
             </span>
           )}
@@ -176,7 +176,7 @@ export function CounterSummaryPanel({
             disabled={undoCount === 0}
             onClick={onUndo}
             aria-label="直前のカウントを取り消す"
-            className="hit-44 inline-flex h-8 items-center gap-1 rounded-[7px] border border-hairline bg-panel px-2.5 text-[11px] font-semibold text-pewter active:text-chalk disabled:opacity-40"
+            className="hit-44 inline-flex h-8 items-center gap-1 rounded-full bg-panel px-3 text-[11.5px] font-semibold text-pewter shadow-xs active:opacity-75 disabled:opacity-35"
           >
             <RotateCcw className="h-3 w-3" />
             <span>戻す</span>
@@ -185,10 +185,10 @@ export function CounterSummaryPanel({
           <button
             type="button"
             onClick={onToggleTapMode}
-            className={`hit-44 flex h-8 items-center rounded-[7px] border px-2.5 text-[11px] font-semibold transition-colors ${
+            className={`hit-44 flex h-8 items-center rounded-full px-3 text-[11.5px] font-semibold shadow-xs transition-colors ${
               isMinus
-                ? 'border-crimson bg-crimson/20 text-crimson'
-                : 'border-hairline bg-panel text-pewter active:text-chalk'
+                ? 'bg-crimson/18 text-crimson ring-1 ring-crimson/40'
+                : 'bg-panel text-pewter active:text-chalk'
             }`}
           >
             {isMinus ? '−1中' : '−1'}
@@ -199,7 +199,7 @@ export function CounterSummaryPanel({
               type="button"
               onClick={onToggleViewMode}
               aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : 'タイル表示へ切替'}
-              className="hit-44 flex h-8 w-8 items-center justify-center rounded-[7px] border border-hairline bg-panel text-pewter active:text-chalk"
+              className="hit-44 flex h-8 w-8 items-center justify-center rounded-full bg-panel text-pewter shadow-xs active:text-chalk"
             >
               {viewMode === 'tile' ? (
                 <List className="h-3.5 w-3.5" />
@@ -212,10 +212,10 @@ export function CounterSummaryPanel({
           <button
             type="button"
             onClick={onToggleAddItem}
-            className={`hit-44 inline-flex h-8 items-center gap-0.5 rounded-[7px] border px-2.5 text-[11px] font-semibold ${
+            className={`hit-44 inline-flex h-8 items-center gap-0.5 rounded-full px-3 text-[11.5px] font-semibold shadow-xs ${
               addingItem
-                ? 'border-brass bg-brass/15 text-brass'
-                : 'border-hairline bg-panel text-brass active:bg-panel-raised'
+                ? 'bg-brass/18 text-brass'
+                : 'bg-panel text-brass active:opacity-75'
             }`}
           >
             <Plus className="h-3.5 w-3.5" />
@@ -235,14 +235,15 @@ export function CounterSummaryPanel({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="sheet-panel safe-bottom w-full max-w-[480px] space-y-3 rounded-t-[20px] border-t border-hairline bg-panel p-4 shadow-2xl"
+            className="sheet-panel safe-bottom w-full max-w-[480px] space-y-3 rounded-t-[24px] bg-panel p-4 shadow-2xl"
           >
+            <div className="mx-auto h-1 w-9 rounded-full bg-pewter/30" aria-hidden="true" />
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[14px] font-bold text-chalk">{sheetTitle}</h3>
+              <h3 className="text-[15px] font-bold text-chalk">{sheetTitle}</h3>
               <button
                 type="button"
                 onClick={() => onChangeActiveSheet(null)}
-                className="hit-44 h-8 rounded-full bg-obsidian px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                className="hit-44 h-8 rounded-full bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
               >
                 閉じる
               </button>
@@ -250,7 +251,7 @@ export function CounterSummaryPanel({
 
             {activeSheet === 'invest' && (
               <div className="space-y-2.5">
-                <div className="flex items-baseline justify-between rounded-[10px] border border-hairline bg-obsidian px-3 py-2.5">
+                <div className="flex items-baseline justify-between rounded-[14px] bg-obsidian/70 px-3.5 py-3">
                   <span className="text-[12px] text-pewter">本日総投資</span>
                   <span className="font-num text-[18px] font-bold text-chalk">
                     {formatYen(sameDayInvestment.totalInvestment)}
@@ -271,7 +272,7 @@ export function CounterSummaryPanel({
                     {recentLogs.map((log) => (
                       <span
                         key={log.id}
-                        className="inline-flex items-center gap-1 rounded-[6px] border border-hairline bg-obsidian px-2 py-1 font-num text-[11.5px]"
+                        className="inline-flex items-center gap-1 rounded-full bg-obsidian/70 px-2.5 py-1 font-num text-[11.5px]"
                       >
                         <span className="text-pewter">{formatTimeHM(log.at)}</span>
                         <span
@@ -306,7 +307,7 @@ export function CounterSummaryPanel({
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                       }}
-                      className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-[10px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
                     />
                   </div>
                   <div className="col-span-1 pb-2.5 text-center text-[12px] text-pewter">→</div>
@@ -328,7 +329,7 @@ export function CounterSummaryPanel({
                         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                       }}
                       placeholder="現在G"
-                      className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                      className="mt-1 h-10 w-full rounded-[10px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
                     />
                   </div>
                 </div>
@@ -338,7 +339,7 @@ export function CounterSummaryPanel({
                     vibrateMs={10}
                     ariaLabel="現在Gを100減算"
                     onTap={() => onIncrementGames(-100)}
-                    className="tactile-key flex h-10 items-center justify-center rounded-[8px] border border-hairline bg-obsidian font-num text-[12px] font-semibold text-pewter active:text-chalk"
+                    className="flex h-10 items-center justify-center rounded-[12px] bg-panel-raised/60 font-num text-[12px] font-semibold text-pewter active:scale-95 active:text-chalk"
                   >
                     -100G
                   </HapticTapControl>
@@ -346,7 +347,7 @@ export function CounterSummaryPanel({
                     vibrateMs={10}
                     ariaLabel="現在Gに50加算"
                     onTap={() => onIncrementGames(50)}
-                    className="tactile-key flex h-10 items-center justify-center rounded-[8px] border border-hairline bg-panel-raised font-num text-[12px] font-semibold text-chalk"
+                    className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
                   >
                     +50G
                   </HapticTapControl>
@@ -354,7 +355,7 @@ export function CounterSummaryPanel({
                     vibrateMs={10}
                     ariaLabel="現在Gに100加算"
                     onTap={() => onIncrementGames(100)}
-                    className="tactile-key flex h-10 items-center justify-center rounded-[8px] border border-hairline bg-panel-raised font-num text-[12px] font-semibold text-chalk"
+                    className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
                   >
                     +100G
                   </HapticTapControl>
@@ -362,7 +363,7 @@ export function CounterSummaryPanel({
                     vibrateMs={10}
                     ariaLabel="現在Gに500加算"
                     onTap={() => onIncrementGames(500)}
-                    className="tactile-key flex h-10 items-center justify-center rounded-[8px] border border-hairline bg-panel-raised font-num text-[12px] font-semibold text-chalk"
+                    className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
                   >
                     +500G
                   </HapticTapControl>
@@ -374,7 +375,7 @@ export function CounterSummaryPanel({
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                   {carryInMedals !== null && (
-                    <span className="rounded-[5px] border border-brass/35 bg-brass/10 px-2 py-0.5 font-num font-semibold text-brass">
+                    <span className="rounded-full bg-brass/12 px-2.5 py-0.5 font-num font-semibold text-brass">
                       持込 {formatMedals(carryInMedals)}
                     </span>
                   )}
@@ -397,7 +398,7 @@ export function CounterSummaryPanel({
                         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                       }}
                       placeholder="現在の持ちメダル（枚）"
-                      className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pr-8 pl-3 text-right font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                      className="h-10 w-full rounded-[10px] border border-hairline bg-obsidian pr-8 pl-3 text-right font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
                     />
                     <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-pewter">
                       枚
@@ -406,7 +407,7 @@ export function CounterSummaryPanel({
                   <button
                     type="button"
                     onClick={onSetZeroMedals}
-                    className="h-10 shrink-0 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                    className="h-10 shrink-0 rounded-[10px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
                   >
                     0枚
                   </button>
@@ -418,10 +419,10 @@ export function CounterSummaryPanel({
                       vibrateMs={10}
                       ariaLabel={`持ちメダルを${delta > 0 ? `+${delta}` : delta}枚`}
                       onTap={() => onAdjustMedals(delta)}
-                      className={`tactile-key flex h-9 items-center justify-center rounded-[7px] border font-num text-[11.5px] font-semibold ${
+                      className={`flex h-9 items-center justify-center rounded-[10px] font-num text-[11.5px] font-semibold active:scale-95 ${
                         delta < 0
-                          ? 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                          : 'border-brass/35 bg-brass/12 text-chalk active:bg-brass/20'
+                          ? 'bg-panel-raised/60 text-pewter active:text-chalk'
+                          : 'bg-brass/14 text-brass'
                       }`}
                     >
                       {delta > 0 ? `+${delta}` : delta}

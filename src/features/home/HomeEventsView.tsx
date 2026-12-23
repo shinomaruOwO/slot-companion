@@ -478,7 +478,7 @@ export function HomeEventsView({
                   value={effectiveSelectedHallId}
                   onChange={setSelectedHallId}
                   options={registeredHallSelectOptions}
-                  className="h-10 min-w-0 flex-1 rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  className="h-10 min-w-0 flex-1 rounded-[12px] border-transparent bg-panel px-3 text-chalk shadow-xs"
                   textClassName="text-[13px] font-semibold"
                 />
               )}
@@ -488,12 +488,12 @@ export function HomeEventsView({
                   type="button"
                   aria-pressed={upcomingOnly}
                   onClick={() => setUpcomingOnly((v) => !v)}
-                  className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] border px-3.5 text-[12.5px] font-semibold transition-colors ${
+                  className={`inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[12px] px-3.5 text-[12.5px] font-semibold shadow-xs transition-colors ${
                     registeredHallOptions.length < 2 ? 'w-full' : ''
                   } ${
                     upcomingOnly
-                      ? 'border-jade/50 bg-jade/14 text-jade'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
+                      ? 'bg-jade/16 text-jade'
+                      : 'bg-panel text-pewter active:text-chalk'
                   }`}
                 >
                   {upcomingOnly && <Check className="h-3.5 w-3.5 shrink-0" />}
@@ -520,10 +520,10 @@ export function HomeEventsView({
                       key={key}
                       type="button"
                       onClick={() => setCandidateSource(key)}
-                      className={`inline-flex h-8 shrink-0 items-center rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                      className={`inline-flex h-8 shrink-0 items-center rounded-full px-3 text-[12px] font-semibold shadow-xs transition-colors ${
                         active
-                          ? 'border-chalk/40 bg-panel-raised text-chalk'
-                          : 'border-hairline bg-panel text-pewter active:text-chalk'
+                          ? 'bg-panel-raised text-chalk'
+                          : 'bg-panel text-pewter active:text-chalk'
                       }`}
                     >
                       {label}
@@ -537,10 +537,10 @@ export function HomeEventsView({
                   type="button"
                   aria-pressed={upcomingOnly}
                   onClick={() => setUpcomingOnly((v) => !v)}
-                  className={`inline-flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full border px-3 text-[11.5px] font-semibold transition-colors ${
+                  className={`inline-flex h-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-[11.5px] font-semibold shadow-xs transition-colors ${
                     upcomingOnly
-                      ? 'border-jade/50 bg-jade/14 text-jade'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
+                      ? 'bg-jade/16 text-jade'
+                      : 'bg-panel text-pewter active:text-chalk'
                   }`}
                 >
                   {upcomingOnly && <Check className="h-3 w-3 shrink-0" />}
@@ -557,7 +557,7 @@ export function HomeEventsView({
                   value={effectiveSelectedSpecialHallId}
                   onChange={setSelectedSpecialHallId}
                   options={specialHallSelectOptions}
-                  className="h-10 w-full rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  className="h-10 w-full rounded-[12px] border-transparent bg-panel px-3 text-chalk shadow-xs"
                   textClassName="text-[13px] font-semibold"
                 />
               )
@@ -574,19 +574,19 @@ export function HomeEventsView({
                     const active = visitMediaFilter === key;
                     const activeClass =
                       key === 'slopachi'
-                        ? 'border-crimson/55 bg-crimson/15 text-crimson'
+                        ? 'bg-crimson/16 text-crimson'
                         : key === 'sevens'
-                          ? 'border-brass/60 bg-brass/20 text-brass'
-                          : 'border-chalk/40 bg-panel-raised text-chalk';
+                          ? 'bg-brass/18 text-brass'
+                          : 'bg-panel-raised text-chalk';
                     return (
                       <button
                         key={key}
                         type="button"
                         onClick={() => setVisitMediaFilter(key)}
-                        className={`inline-flex h-8 items-center gap-1 rounded-full border px-3 text-[12px] font-semibold transition-colors ${
+                        className={`inline-flex h-8 items-center gap-1 rounded-full px-3 text-[12px] font-semibold shadow-xs transition-colors ${
                           active
                             ? activeClass
-                            : 'border-hairline bg-panel text-pewter active:text-chalk'
+                            : 'bg-panel text-pewter active:text-chalk'
                         }`}
                       >
                         {key === 'slopachi' && <Flame className="h-3 w-3 shrink-0" />}
@@ -607,7 +607,7 @@ export function HomeEventsView({
                       onClick={handleReloadVisits}
                       disabled={visitLoading || visitRefreshing}
                       aria-label="来店スケジュールを再読み込み"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-panel text-pewter active:border-brass active:text-chalk disabled:opacity-50"
+                      className="hit-44 inline-flex h-9 w-9 items-center justify-center rounded-full bg-panel text-pewter shadow-xs active:text-chalk disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
@@ -621,7 +621,7 @@ export function HomeEventsView({
                   value={visitPrefecture}
                   onChange={handleChangeVisitPrefecture}
                   options={visitPrefectureOptions}
-                  className="h-10 w-full rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  className="h-10 w-full rounded-[12px] border-transparent bg-panel px-3 text-chalk shadow-xs"
                   textClassName="text-[13px] font-semibold"
                 />
               </div>
@@ -632,7 +632,7 @@ export function HomeEventsView({
                   value={visitPrefecture}
                   onChange={handleChangeVisitPrefecture}
                   options={visitPrefectureOptions}
-                  className="h-10 min-w-0 flex-1 rounded-[10px] border border-hairline bg-panel px-3 text-chalk"
+                  className="h-10 min-w-0 flex-1 rounded-[12px] border-transparent bg-panel px-3 text-chalk shadow-xs"
                   textClassName="text-[13px] font-semibold"
                 />
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -646,7 +646,7 @@ export function HomeEventsView({
                     onClick={handleReloadVisits}
                     disabled={visitLoading || visitRefreshing}
                     aria-label="来店スケジュールを再読み込み"
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-[10px] border border-hairline bg-panel text-pewter active:border-brass active:text-chalk disabled:opacity-50"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-panel text-pewter shadow-xs active:text-chalk disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-4 w-4 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
@@ -785,7 +785,7 @@ export function HomeEventsView({
                         type="button"
                         onClick={() => onAddEventForDate(dateKey)}
                         aria-label={`${label}に取材・予定を追加`}
-                        className="inline-flex h-9 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-3 text-[12px] font-semibold text-brass active:bg-brass/20"
+                        className="inline-flex h-9 items-center gap-1 rounded-full bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>予定</span>
@@ -840,7 +840,7 @@ export function HomeEventsView({
                               return (
                                 <div
                                   key={ev.id}
-                                  className="flex items-center justify-between gap-2 rounded-[10px] border border-hairline/70 bg-obsidian/50 px-2.5 py-2"
+                                  className="flex items-center justify-between gap-2 rounded-[12px] bg-panel-raised/45 px-3 py-2"
                                 >
                                   <div className="min-w-0 flex-1 space-y-0.5">
                                     <div
@@ -866,7 +866,7 @@ export function HomeEventsView({
                                       void handleDeleteEvent(item.hallId, ev.id, ev.title)
                                     }
                                     aria-label={`「${ev.title}」を削除`}
-                                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[12px] font-semibold text-crimson active:bg-crimson/20 disabled:opacity-50"
+                                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-full bg-crimson/12 px-3 text-[12px] font-semibold text-crimson active:opacity-75 disabled:opacity-50"
                                   >
                                     {isDeleting ? (
                                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

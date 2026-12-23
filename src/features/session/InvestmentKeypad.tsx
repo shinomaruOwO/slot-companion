@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
 import { Banknote, Coins, RotateCcw } from 'lucide-react';
 import type { InvestmentSource } from '../../db/types';
 import { HapticTapControl } from '../counter/haptics';
@@ -14,8 +13,6 @@ interface InvestmentKeypadProps {
   onUndo: () => void;
 }
 
-type KeypadId = 'p1' | 'p5' | 'p10' | 'undo';
-
 export function InvestmentKeypad({
   source,
   onChangeSource,
@@ -26,44 +23,22 @@ export function InvestmentKeypad({
   onPush,
   onUndo,
 }: InvestmentKeypadProps) {
-  const [receiptKey, setReceiptKey] = useState<KeypadId | null>(null);
-  const receiptTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (receiptTimerRef.current !== null) {
-        window.clearTimeout(receiptTimerRef.current);
-      }
-    };
-  }, []);
-
-  const triggerReceipt = (id: KeypadId) => {
-    if (receiptTimerRef.current !== null) {
-      window.clearTimeout(receiptTimerRef.current);
-    }
-    setReceiptKey(id);
-    receiptTimerRef.current = window.setTimeout(() => {
-      setReceiptKey(null);
-      receiptTimerRef.current = null;
-    }, 80);
-  };
-
   const isStored = source === 'stored';
   const push1Medals = Math.round(loanMedals);
   const push5Medals = Math.round(loanMedals * 5);
   const push10Medals = Math.round(loanMedals * 10);
 
   return (
-    <div className="safe-bottom shrink-0 border-t border-hairline bg-panel px-2.5 py-2">
+    <div className="safe-bottom ios-glass shrink-0 border-t px-2.5 py-2">
       <div className="grid grid-cols-5 gap-1.5">
         <button
           type="button"
           onClick={() => onChangeSource(isStored ? 'cash' : 'stored')}
           aria-label={`投資原資を${isStored ? '現金' : '貯メダル'}へ切替`}
-          className={`flex h-[50px] flex-col items-center justify-center rounded-[9px] border px-1 transition-colors active:scale-95 ${
+          className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] px-1 transition-transform active:scale-95 ${
             isStored
-              ? 'border-jade/50 bg-jade/15 text-jade'
-              : 'border-crimson/45 bg-crimson/12 text-crimson'
+              ? 'bg-jade/16 text-jade'
+              : 'bg-crimson/14 text-crimson'
           }`}
         >
           <span className="inline-flex items-center gap-0.5 text-[11px] font-bold leading-none">
@@ -84,15 +59,12 @@ export function InvestmentKeypad({
         <HapticTapControl
           vibrateMs={12}
           ariaLabel={isStored ? `貯メダル ${push1Medals}枚追加` : '現金 1,000円追加'}
-          onTap={() => {
-            triggerReceipt('p1');
-            onPush(1);
-          }}
-          className={`tactile-key flex h-[50px] flex-col items-center justify-center rounded-[9px] border ${
+          onTap={() => onPush(1)}
+          className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] transition-transform active:scale-95 ${
             isStored
-              ? 'border-jade/35 bg-jade/10 text-chalk active:bg-jade/20'
-              : 'border-hairline bg-panel-raised text-chalk active:bg-hairline'
-          } ${receiptKey === 'p1' ? 'tactile-receipt' : ''}`}
+              ? 'bg-jade/14 text-chalk'
+              : 'bg-panel-raised/80 text-chalk'
+          }`}
         >
           <span
             className={`font-num text-[15.5px] font-bold leading-none ${
@@ -109,15 +81,12 @@ export function InvestmentKeypad({
         <HapticTapControl
           vibrateMs={12}
           ariaLabel={isStored ? `貯メダル ${push5Medals}枚追加` : '現金 5,000円追加'}
-          onTap={() => {
-            triggerReceipt('p5');
-            onPush(5);
-          }}
-          className={`tactile-key flex h-[50px] flex-col items-center justify-center rounded-[9px] border ${
+          onTap={() => onPush(5)}
+          className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] transition-transform active:scale-95 ${
             isStored
-              ? 'border-jade/40 bg-jade/12 text-chalk active:bg-jade/22'
-              : 'border-hairline bg-panel-raised text-chalk active:bg-hairline'
-          } ${receiptKey === 'p5' ? 'tactile-receipt' : ''}`}
+              ? 'bg-jade/14 text-chalk'
+              : 'bg-panel-raised/80 text-chalk'
+          }`}
         >
           <span
             className={`font-num text-[15.5px] font-bold leading-none ${
@@ -134,15 +103,12 @@ export function InvestmentKeypad({
         <HapticTapControl
           vibrateMs={12}
           ariaLabel={isStored ? `貯メダル ${push10Medals}枚追加` : '現金 10,000円追加'}
-          onTap={() => {
-            triggerReceipt('p10');
-            onPush(10);
-          }}
-          className={`tactile-key flex h-[50px] flex-col items-center justify-center rounded-[9px] border ${
+          onTap={() => onPush(10)}
+          className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] transition-transform active:scale-95 ${
             isStored
-              ? 'border-jade/55 bg-jade/18 text-chalk active:bg-jade/25'
-              : 'border-crimson/40 bg-crimson/10 text-chalk active:bg-crimson/20'
-          } ${receiptKey === 'p10' ? 'tactile-receipt' : ''}`}
+              ? 'bg-jade/22 text-chalk'
+              : 'bg-crimson/14 text-chalk'
+          }`}
         >
           <span
             className={`font-num text-[15.5px] font-bold leading-none ${
@@ -160,15 +126,12 @@ export function InvestmentKeypad({
           vibrateMs={12}
           disabled={!canUndo}
           ariaLabel={`直前の投資を取り消す（${undoLabel}）`}
-          onTap={() => {
-            triggerReceipt('undo');
-            onUndo();
-          }}
-          className={`tactile-key flex h-[50px] flex-col items-center justify-center rounded-[9px] border ${
+          onTap={onUndo}
+          className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] transition-transform active:scale-95 ${
             canUndo
-              ? 'border-hairline bg-obsidian text-pewter active:bg-panel-raised active:text-chalk'
-              : 'border-hairline/50 bg-obsidian/50 text-pewter/35'
-          } ${receiptKey === 'undo' ? 'tactile-receipt' : ''}`}
+              ? 'bg-panel-raised/45 text-pewter active:text-chalk'
+              : 'bg-panel-raised/25 text-pewter/35'
+          }`}
         >
           <span className="inline-flex items-center gap-0.5 font-num text-[12px] font-bold leading-none">
             <RotateCcw className="h-3 w-3" />

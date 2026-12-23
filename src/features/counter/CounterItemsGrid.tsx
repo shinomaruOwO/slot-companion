@@ -51,7 +51,7 @@ export function CounterItemsGrid({
             return (
               <div
                 key={`${g.kind}:${g.groupName}`}
-                className="flex items-center justify-between rounded-[9px] border border-brass/35 bg-brass/10 px-3 py-2"
+                className="flex items-center justify-between rounded-[14px] bg-brass/12 px-3.5 py-2"
               >
                 <span className="text-[12px] font-semibold text-brass">{g.groupName}</span>
                 {g.kind === 'rate' ? (
@@ -75,11 +75,11 @@ export function CounterItemsGrid({
         </section>
       )}
 
-      {/* 当選率・発光率カウンター（横1行インライン型・区切り線まとめ） */}
+      {/* 当選率・発光率カウンター（iOS Inset Grouped 横1行） */}
       {rateItems.length > 0 && (
         <section
-          className={`divide-y divide-hairline overflow-hidden rounded-[12px] border bg-panel shadow-[var(--ios-card-shadow)] ${
-            isMinus ? 'border-crimson/55' : 'border-hairline'
+          className={`divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] ${
+            isMinus ? 'ring-1 ring-crimson/60' : ''
           }`}
         >
           {rateItems.map((item) => {
@@ -99,7 +99,7 @@ export function CounterItemsGrid({
 
             return (
               <div key={item.defId} className={flashClass}>
-                <div className="flex items-center justify-between gap-2 px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2 px-3 py-2.5">
                   {hasRef ? (
                     <button
                       type="button"
@@ -152,10 +152,10 @@ export function CounterItemsGrid({
                       vibrateMs={10}
                       ariaLabel={`${item.label} ${denomLabel}${isMinus ? 'マイナス1' : 'プラス1'}`}
                       onTap={() => onAdjustRate(item.defId, isMinus ? -1 : 1, 0)}
-                      className={`tactile-key flex h-10 min-w-[54px] items-center justify-center rounded-[8px] border px-2 text-[11px] font-semibold ${
+                      className={`flex h-10 min-w-[54px] items-center justify-center rounded-[10px] px-2.5 text-[11.5px] font-semibold transition-transform active:scale-95 ${
                         isMinus
-                          ? 'border-crimson/60 bg-crimson/15 text-crimson'
-                          : 'border-hairline bg-panel-raised text-chalk active:bg-obsidian'
+                          ? 'bg-crimson/15 text-crimson'
+                          : 'bg-panel-raised/75 text-chalk'
                       }`}
                     >
                       <span className="truncate">
@@ -169,10 +169,10 @@ export function CounterItemsGrid({
                       onTap={() =>
                         onAdjustRate(item.defId, isMinus ? -1 : 1, isMinus ? -1 : 1)
                       }
-                      className={`flex h-10 min-w-[54px] items-center justify-center rounded-[8px] px-2 text-[11.5px] font-bold ${
+                      className={`flex h-10 min-w-[54px] items-center justify-center rounded-[10px] px-2.5 text-[11.5px] font-bold transition-transform active:scale-95 ${
                         isMinus
-                          ? 'tactile-key border border-crimson/60 bg-crimson/20 text-crimson'
-                          : 'tactile-brass bg-brass text-on-brass active:bg-brass-pressed'
+                          ? 'bg-crimson/22 text-crimson'
+                          : 'bg-brass text-on-brass active:bg-brass-pressed'
                       }`}
                     >
                       <span className="truncate">
@@ -183,7 +183,7 @@ export function CounterItemsGrid({
                 </div>
 
                 {refOpen && item.referenceText && (
-                  <div className="border-t border-hairline/70 bg-obsidian/60 px-3 py-1.5 text-[11px] leading-relaxed text-chalk">
+                  <div className="bg-obsidian/45 px-3 py-2 text-[11px] leading-relaxed text-pewter">
                     {item.referenceText}
                   </div>
                 )}
@@ -193,13 +193,13 @@ export function CounterItemsGrid({
         </section>
       )}
 
-      {/* 小役・回数カウント（3列コンパクトタイル / 詳細リスト） */}
+      {/* 小役・回数カウント（iOSウィジェット風3列タイル / iOSリスト） */}
       {countItems.length > 0 && (
         <section>
           {viewMode === 'tile' ? (
             <div
               className={
-                countItems.length <= 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-1.5'
+                countItems.length <= 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'
               }
             >
               {countItems.map((item) => {
@@ -223,31 +223,23 @@ export function CounterItemsGrid({
                     vibrateMs={10}
                     ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
                     onTap={() => onTapCountItem(item.defId)}
-                    className={`tactile-key relative flex flex-col justify-between rounded-[11px] border p-2 text-left ${flashClass} ${
+                    className={`relative flex flex-col justify-between rounded-[16px] p-2.5 text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.96] ${flashClass} ${
                       isMinus
-                        ? 'border-crimson/70 bg-crimson/10'
+                        ? 'bg-crimson/12 ring-1 ring-crimson/60'
                         : isStrong
-                          ? 'border-brass/65 bg-brass/8'
-                          : 'border-hairline bg-panel'
+                          ? 'bg-panel ring-1 ring-brass/35'
+                          : 'bg-panel'
                     }`}
-                    style={
-                      !isMinus
-                        ? {
-                            borderTopWidth: '2.5px',
-                            borderTopColor: isStrong ? 'var(--color-brass)' : meta.color,
-                          }
-                        : undefined
-                    }
                   >
                     <div className="flex items-center justify-between gap-1">
                       <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
                       <span
-                        className={`rounded-[4px] px-1 py-0.2 font-num text-[9.5px] font-bold ${
+                        className={`rounded-full px-1.5 py-0.5 font-num text-[9.5px] font-bold ${
                           isMinus
                             ? 'bg-crimson/20 text-crimson'
                             : isStrong
-                              ? 'bg-brass/20 text-brass'
-                              : 'bg-obsidian text-pewter'
+                              ? 'bg-brass/15 text-brass'
+                              : 'bg-panel-raised/70 text-pewter'
                         }`}
                       >
                         {isMinus ? '−1' : '+1'}
@@ -280,7 +272,11 @@ export function CounterItemsGrid({
               })}
             </div>
           ) : (
-            <div className="space-y-2">
+            <div
+              className={`divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] ${
+                isMinus ? 'ring-1 ring-crimson/60' : ''
+              }`}
+            >
               {countItems.map((item) => {
                 const iconId = item.icon ?? inferCounterIcon(item.label);
                 const rarity = item.rarity ?? inferCounterRarity(item.label);
@@ -302,21 +298,7 @@ export function CounterItemsGrid({
                     vibrateMs={10}
                     ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
                     onTap={() => onTapCountItem(item.defId)}
-                    className={`tactile-key flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left ${flashClass} ${
-                      isMinus
-                        ? 'border-crimson/70 bg-crimson/10'
-                        : isStrong
-                          ? 'border-brass/65 bg-brass/8'
-                          : 'border-hairline bg-panel'
-                    }`}
-                    style={
-                      !isMinus
-                        ? {
-                            borderLeftWidth: '3px',
-                            borderLeftColor: isStrong ? 'var(--color-brass)' : meta.color,
-                          }
-                        : undefined
-                    }
+                    className={`flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left transition-colors active:bg-panel-raised/60 ${flashClass}`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <CounterIconBadge icon={iconId} rarity={rarity} size="md" />
@@ -339,7 +321,7 @@ export function CounterItemsGrid({
                       </div>
                     </div>
                     <div className="flex shrink-0 items-baseline gap-1.5 font-num">
-                      <span className="text-[26px] font-bold leading-none text-chalk">
+                      <span className="text-[24px] font-bold leading-none text-chalk">
                         {item.count}
                       </span>
                       <span

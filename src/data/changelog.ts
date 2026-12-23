@@ -28,6 +28,23 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v4.4.1',
+    date: '2026.12.23',
+    title: '実践・ニュース・イベント日画面をiPhone風デザインへ統一',
+    items: [
+      {
+        category: 'improve',
+        heading: '実践中画面をiPhone風のデザインに統一',
+        text: 'すりガラスヘッダー・下部キーパッド、標準セグメント、枠線を抑えた丸みのあるカードと3列タイルへ刷新し、片手で操作しやすい見た目に仕上げました。',
+      },
+      {
+        category: 'improve',
+        heading: 'パチスロニュース・来店イベント日画面の見た目をiPhone風に整理',
+        text: 'ニュースの記事セクションやバックナンバー、イベント日のフィルタや予定カードを枠線レスのグループパネルへ統一し、全体の統一感を高めました。',
+      },
+    ],
+  },
+  {
     version: 'v4.4.0',
     date: '2026.12.23',
     title: '実践画面の1画面完結化・ニュース専用ページ刷新・全体UI整理',

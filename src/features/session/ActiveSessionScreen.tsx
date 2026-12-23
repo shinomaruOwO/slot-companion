@@ -193,14 +193,14 @@ export function ActiveSessionScreen({
 
   return (
     <div className="flex h-[100dvh] flex-col bg-obsidian">
-      {/* ヘッダー */}
-      <header className="safe-top border-b border-hairline bg-panel">
-        <div className="flex items-center gap-2 px-2.5 pt-2 pb-1.5">
+      {/* ヘッダー（iOSすりガラス＋標準セグメント） */}
+      <header className="safe-top ios-glass border-b">
+        <div className="flex items-center gap-2 px-3 pt-2 pb-2">
           <button
             type="button"
             onClick={onMinimize}
             aria-label="ホームへ戻る"
-            className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-control-border bg-obsidian text-chalk active:bg-panel-raised"
+            className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised/70 text-brass active:opacity-70"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -232,7 +232,7 @@ export function ActiveSessionScreen({
                 setMenuOpen(false);
                 onOpenFinish();
               }}
-              className="flex h-9 shrink-0 items-center gap-1 rounded-[8px] bg-brass px-2.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+              className="flex h-8 shrink-0 items-center gap-1 rounded-full bg-brass px-3.5 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
             >
               <Flag className="h-3.5 w-3.5" />
               <span>実戦終了</span>
@@ -243,10 +243,10 @@ export function ActiveSessionScreen({
               onClick={() => setMenuOpen((v) => !v)}
               aria-expanded={menuOpen}
               aria-label="その他の操作メニュー"
-              className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border ${
+              className={`hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
                 menuOpen || confirmDiscard || showReplayNote
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-control-border bg-obsidian text-pewter active:text-chalk'
+                  ? 'bg-brass/20 text-brass'
+                  : 'bg-panel-raised/70 text-pewter active:text-chalk'
               }`}
             >
               <MoreHorizontal className="h-4 w-4" />
@@ -255,7 +255,7 @@ export function ActiveSessionScreen({
         </div>
 
         {menuOpen && (
-          <div className="flex flex-wrap items-center gap-1.5 border-t border-hairline bg-obsidian/90 px-3 py-2">
+          <div className="flex flex-wrap items-center gap-1.5 border-t border-hairline bg-panel/95 px-3 py-2">
             {supportsWakeLock && (
               <button
                 type="button"
@@ -270,10 +270,10 @@ export function ActiveSessionScreen({
                   setMenuOpen(false);
                   onNotify(next ? '画面の常時点灯をONにしました' : '画面の常時点灯をOFFにしました');
                 }}
-                className={`flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-semibold ${
+                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold ${
                   wakeLockEnabled
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-panel text-chalk'
+                    ? 'bg-brass/18 text-brass'
+                    : 'bg-panel-raised/70 text-chalk'
                 }`}
               >
                 <Sun className="h-3.5 w-3.5" />
@@ -289,10 +289,10 @@ export function ActiveSessionScreen({
                   setShowReplayNote((v) => !v);
                   setMenuOpen(false);
                 }}
-                className={`flex h-9 items-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-semibold ${
+                className={`flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[12px] font-semibold ${
                   showReplayNote
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-control-border bg-panel text-chalk'
+                    ? 'bg-brass/18 text-brass'
+                    : 'bg-panel-raised/70 text-chalk'
                 }`}
               >
                 <Info className="h-3.5 w-3.5" />
@@ -307,7 +307,7 @@ export function ActiveSessionScreen({
                 setConfirmDiscard(true);
                 setMenuOpen(false);
               }}
-              className="ml-auto flex h-9 items-center gap-1.5 rounded-[8px] border border-crimson/50 bg-crimson/12 px-3 text-[12px] font-semibold text-crimson active:bg-crimson/20"
+              className="ml-auto flex h-9 items-center gap-1.5 rounded-full bg-crimson/14 px-3.5 text-[12px] font-semibold text-crimson active:bg-crimson/22"
             >
               <Trash2 className="h-3.5 w-3.5" />
               <span>実戦を取り消す</span>
@@ -348,46 +348,42 @@ export function ActiveSessionScreen({
           </div>
         )}
 
-        {/* 3タブ構造：実戦・カウント / 解析・台詳細 / 履歴・設定メモ */}
-        <div className="grid grid-cols-3 border-t border-hairline">
-          <button
-            type="button"
-            onClick={() => setActiveTab('play')}
-            className={`h-9 text-[12px] font-semibold transition-colors ${
-              activeTab === 'play'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            実戦・カウント
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('spec')}
-            className={`h-9 text-[12px] font-semibold transition-colors ${
-              activeTab === 'spec'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            解析・台詳細
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('records')}
-            className={`flex h-9 items-center justify-center gap-1 text-[12px] font-semibold transition-colors ${
-              activeTab === 'records'
-                ? 'border-b-2 border-brass text-chalk'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <span>履歴・メモ</span>
-            {hitCount > 0 && (
-              <span className="rounded-full bg-brass/15 px-1.5 py-0.2 font-num text-[10.5px] font-semibold text-brass">
-                {hitCount}
-              </span>
-            )}
-          </button>
+        {/* 3タブ構造（iOS標準セグメント） */}
+        <div className="px-3 pb-2">
+          <div className="ui-segment-track grid grid-cols-3">
+            <button
+              type="button"
+              onClick={() => setActiveTab('play')}
+              className={`h-8 text-[12px] font-semibold ${
+                activeTab === 'play' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+              }`}
+            >
+              実戦・カウント
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('spec')}
+              className={`h-8 text-[12px] font-semibold ${
+                activeTab === 'spec' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+              }`}
+            >
+              解析・台詳細
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('records')}
+              className={`flex h-8 items-center justify-center gap-1 text-[12px] font-semibold ${
+                activeTab === 'records' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <span>履歴・メモ</span>
+              {hitCount > 0 && (
+                <span className="rounded-full bg-brass/18 px-1.5 py-0.2 font-num text-[10.5px] font-bold text-brass">
+                  {hitCount}
+                </span>
+              )}
+            </button>
+          </div>
         </div>
       </header>
 
