@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Check, ChevronDown, ChevronLeft, Clock, Flag, MapPin, X } from 'lucide-react';
 import { db } from '../../db/database';
@@ -11,6 +11,7 @@ import {
   undoLastSessionInvestment,
   updateActiveSessionMeta,
 } from '../../db/repositories';
+import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   formatElapsed,
@@ -21,6 +22,8 @@ import {
 } from './calculations';
 import { InvestmentKeypad } from './InvestmentKeypad';
 import { MachineSpecTab } from './MachineSpecTab';
+import { MachinePickerSheet } from './MachinePickerSheet';
+import type { MachineSelectionResult } from './useMachinePicker';
 import { CounterTab } from '../counter/CounterTab';
 import { HitHistoryTab } from '../counter/HitHistoryTab';
 import { parseSessionCounterPayload } from '../counter/counterHelpers';
@@ -47,6 +50,8 @@ export function ActiveSessionScreen({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [hallPickerOpen, setHallPickerOpen] = useState(false);
+  const [machinePickerOpen, setMachinePickerOpen] = useState(false);
+  const hallPickerTokenRef = useRef<symbol>(Symbol('active-hall-picker'));
   const [investSource, setInvestSource] = useState<InvestmentSource>(() => {
     const last = session.investmentLogs[session.investmentLogs.length - 1];
     return last?.source ?? 'cash';
@@ -76,6 +81,24 @@ export function ActiveSessionScreen({
     return () => window.clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    if (!hallPickerOpen) return;
+    const token = hallPickerTokenRef.current;
+    pushOverlay(token);
+    const handleKey = (e: KeyboardEvent) => {
+      if (!isTopOverlay(token)) return;
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setHallPickerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      removeOverlay(token);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [hallPickerOpen]);
+
   const lastLog = session.investmentLogs[session.investmentLogs.length - 1];
   const undoLabel = (() => {
     if (lastLog && lastLog.source === 'stored' && (lastLog.medals ?? 0) > 0) {
@@ -100,6 +123,15 @@ export function ActiveSessionScreen({
       hallSnapshot: buildHallSnapshotFromPreset(hall),
     });
     onNotify(`店舗を「${hall.name}」に変更しました`);
+  };
+
+  const handleSelectMachine = async (result: MachineSelectionResult) => {
+    await updateActiveSessionMeta(session.id, {
+      machineId: result.machineId,
+      machineName: result.machineName,
+      machineCategory: result.machineCategory,
+    });
+    onNotify(`機種を「${result.machineName}」に変更しました`);
   };
 
   const moveTab = (delta: number) => {
@@ -158,9 +190,17 @@ export function ActiveSessionScreen({
           </button>
 
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[14.5px] font-bold leading-tight text-chalk">
-              {session.machineName}
-            </h1>
+            <button
+              type="button"
+              onClick={() => setMachinePickerOpen(true)}
+              aria-label="機種を選択・変更"
+              className="hit-44 flex max-w-full min-w-0 items-center gap-1 rounded-[6px] text-left active:opacity-75"
+            >
+              <h1 className="truncate text-[14.5px] font-bold leading-tight text-chalk">
+                {session.machineName}
+              </h1>
+              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
+            </button>
             <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10.5px] text-pewter">
               <button
                 type="button"
@@ -385,6 +425,19 @@ export function ActiveSessionScreen({
           </div>
         </div>
       )}
+
+      {/* 機種選択・変更シート */}
+      <MachinePickerSheet
+        open={machinePickerOpen}
+        title="機種を選択・変更"
+        currentMachineId={session.machineId}
+        currentMachineName={session.machineName}
+        allowCustomName
+        confirmLabelPrefix="に変更"
+        onClose={() => setMachinePickerOpen(false)}
+        onSelect={(result) => void handleSelectMachine(result)}
+        onNotify={onNotify}
+      />
     </div>
   );
 }

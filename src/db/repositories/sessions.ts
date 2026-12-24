@@ -76,12 +76,16 @@ async function resolveSessionHallAndMachine(input: {
   }
 
   const canonicalMachine = canonicalizeMachineName(input.machineName) || input.machineName.trim();
+  const canonicalMachineKey = normalizeCompareKey(canonicalMachine);
+  const byId = input.machineId ? machines.find((m) => m.id === input.machineId) : undefined;
+  const byIdMatchesName =
+    byId !== undefined &&
+    (!canonicalMachineKey ||
+      normalizeCompareKey(canonicalizeMachineName(byId.name)) === canonicalMachineKey);
   const matchedMachine =
-    (input.machineId ? machines.find((m) => m.id === input.machineId) : undefined) ??
+    (byIdMatchesName ? byId : undefined) ??
     machines.find(
-      (m) =>
-        normalizeCompareKey(canonicalizeMachineName(m.name)) ===
-        normalizeCompareKey(canonicalMachine)
+      (m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === canonicalMachineKey
     );
 
   return {
@@ -307,16 +311,22 @@ export async function updateActiveSessionMeta(
 ): Promise<void> {
   const nextPatch = { ...patch };
   if (typeof nextPatch.machineName === 'string') {
-    const canonical = canonicalizeMachineName(nextPatch.machineName) || nextPatch.machineName.trim();
+    const canonical =
+      canonicalizeMachineName(nextPatch.machineName) || nextPatch.machineName.trim();
+    const canonicalKey = normalizeCompareKey(canonical);
     const machines = await db.machines.toArray();
-    const matched = machines.find(
-      (m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === normalizeCompareKey(canonical)
-    );
+    const byId = nextPatch.machineId
+      ? machines.find((m) => m.id === nextPatch.machineId)
+      : undefined;
+    const byIdMatchesName =
+      byId !== undefined &&
+      (!canonicalKey || normalizeCompareKey(canonicalizeMachineName(byId.name)) === canonicalKey);
+    const matched =
+      (byIdMatchesName ? byId : undefined) ??
+      machines.find((m) => normalizeCompareKey(canonicalizeMachineName(m.name)) === canonicalKey);
     nextPatch.machineName = matched ? matched.name : canonical;
     nextPatch.machineId = matched ? matched.id : null;
-    if (matched?.category) {
-      nextPatch.machineCategory = matched.category;
-    }
+    nextPatch.machineCategory = matched?.category ?? patch.machineCategory;
   }
   await db.sessions.update(sessionId, {
     ...nextPatch,
@@ -389,6 +399,7 @@ export async function updateCompletedSession(
     hallSnapshot: HallSnapshot;
     machineId?: string | null;
     machineName: string;
+    machineCategory?: MachineCategory;
     playStyle: PlayStyle;
     myInvestment: number;
     myRecovery: number;

@@ -1,43 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronDown, Coins, X } from 'lucide-react';
-import { createId, db } from '../../db/database';
-import {
-  buildHallSnapshotFromPreset,
-  normalizeCompareKey,
-  normalizeSearchKey,
-  sortPresetsByOrder,
-} from '../../db/normalize';
-import {
-  extractCatalogSpecMetrics,
-  filterAndSortCatalogMachines,
-} from '../../db/catalogSearch';
-import {
-  fetchMachineCatalog,
-  findMatchingCatalogEntry,
-  getCatalogCategoryGroup,
-  type CatalogMachineEntry,
-  type CatalogMachineGroup,
-} from '../../db/presetCatalog';
-import {
-  createHallPreset,
-  createMachinePreset,
-  setMachineFavorite,
-  startNewSession,
-} from '../../db/repositories';
-import type { MachineCategory, MachinePreset, SessionRecord } from '../../db/types';
+import { db } from '../../db/database';
+import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
+import { createHallPreset, startNewSession } from '../../db/repositories';
+import type { SessionRecord } from '../../db/types';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   parseMedalInputText,
   type ExchangeRateDraft,
 } from '../../components/ExchangeRateSelector';
+import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
 import { toDateKey } from './calculations';
 import { StartSessionHallSection } from './StartSessionHallSection';
-import {
-  StartSessionMachineList,
-  type MachineSourceTab,
-  type SelectedMachineItem,
-} from './StartSessionMachineList';
+import { MachinePickerList } from './MachinePickerList';
+import { useMachinePicker } from './useMachinePicker';
 
 interface StartSessionSheetProps {
   open: boolean;
@@ -65,15 +42,8 @@ export function StartSessionSheet({
   onNotify,
 }: StartSessionSheetProps) {
   const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
-  const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
-
   const halls = useMemo(() => sortPresetsByOrder(rawHalls), [rawHalls]);
-  const machines = useMemo(() => sortPresetsByOrder(rawMachines), [rawMachines]);
-  const favoriteMachinesAll = useMemo(
-    () => machines.filter((m) => Boolean(m.isFavorite) || !m.catalogId),
-    [machines]
-  );
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
   const [creatingHall, setCreatingHall] = useState(false);
@@ -81,22 +51,18 @@ export function StartSessionSheet({
   const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
   const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
 
-  const [machineTab, setMachineTab] = useState<MachineSourceTab>('favorites');
-  const [machineGroupFilter, setMachineGroupFilter] = useState<'all' | CatalogMachineGroup>('all');
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [machineQuery, setMachineQuery] = useState('');
-  const [selectedItemKey, setSelectedItemKey] = useState<string>('');
-
-  const [catalogItems, setCatalogItems] = useState<CatalogMachineEntry[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(false);
-  const [catalogError, setCatalogError] = useState<string | null>(null);
-  const [togglingFavKey, setTogglingFavKey] = useState<string | null>(null);
-
   const [carryInExpanded, setCarryInExpanded] = useState(false);
   const [carryInMedalsText, setCarryInMedalsText] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [machineError, setMachineError] = useState<string | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  const overlayTokenRef = useRef<symbol>(Symbol('start-session-sheet'));
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const picker = useMachinePicker({
+    active: open,
+    onNotify,
+  });
 
   const [wasOpen, setWasOpen] = useState(false);
   const targetDateKey = defaultDateKey ?? toDateKey(new Date());
@@ -126,192 +92,44 @@ export function StartSessionSheet({
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    // お気に入りが1件以上あれば「★ お気に入り」、0件なら自動で「全機種」タブを開く
-    setMachineTab(favoriteMachinesAll.length > 0 ? 'favorites' : 'catalog');
-    setMachineGroupFilter('all');
-    setSearchOpen(false);
-    setMachineQuery('');
-    setSelectedItemKey('');
     const hasCarryIn = Boolean(initialCarryInMedals && initialCarryInMedals > 0);
     setCarryInExpanded(hasCarryIn);
     setCarryInMedalsText(hasCarryIn ? String(initialCarryInMedals) : '');
-    setMachineError(null);
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
 
-  const loadCatalog = useCallback(async (forceReload = false) => {
-    setCatalogLoading(true);
-    setCatalogError(null);
-    try {
-      const payload = await fetchMachineCatalog(forceReload);
-      setCatalogItems(payload.machines);
-    } catch (err) {
-      setCatalogError(err instanceof Error ? err.message : '機種一覧の読み込みに失敗しました');
-    } finally {
-      setCatalogLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    if (!open || catalogItems.length > 0 || catalogLoading || catalogError) return;
-    void loadCatalog(false);
-  }, [open, catalogItems.length, catalogLoading, catalogError, loadCatalog]);
-
-  const registeredByCatalogId = useMemo(() => {
-    const map = new Map<string, MachinePreset>();
-    for (const m of machines) {
-      if (m.catalogId) map.set(m.catalogId, m);
-    }
-    return map;
-  }, [machines]);
-
-  const registeredByKey = useMemo(() => {
-    const map = new Map<string, MachinePreset>();
-    for (const m of machines) {
-      map.set(normalizeCompareKey(m.name), m);
-    }
-    return map;
-  }, [machines]);
-
-  const findRegisteredForEntry = useCallback(
-    (entry: CatalogMachineEntry): MachinePreset | undefined =>
-      registeredByCatalogId.get(entry.catalogId) ??
-      registeredByKey.get(normalizeCompareKey(entry.name)),
-    [registeredByCatalogId, registeredByKey]
-  );
-
-  const favoriteDisplayItems = useMemo<SelectedMachineItem[]>(() => {
-    const qTokens = machineQuery
-      .trim()
-      .split(/[\s\u3000]+/)
-      .map((t) => normalizeSearchKey(t))
-      .filter(Boolean);
-
-    const matched: SelectedMachineItem[] = [];
-    for (const m of favoriteMachinesAll) {
-      if (
-        machineGroupFilter !== 'all' &&
-        (!m.category || getCatalogCategoryGroup(m.category) !== machineGroupFilter)
-      ) {
-        continue;
+    if (!open) return;
+    const token = overlayTokenRef.current;
+    pushOverlay(token);
+    const handleKey = (e: KeyboardEvent) => {
+      if (!isTopOverlay(token)) return;
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onCloseRef.current();
       }
-      const catalogEntry = findMatchingCatalogEntry(m, catalogItems) ?? undefined;
-      if (qTokens.length > 0) {
-        if (catalogEntry) {
-          const hit = filterAndSortCatalogMachines([catalogEntry], { query: machineQuery });
-          if (hit.length === 0) {
-            const nameKey = normalizeSearchKey(m.name);
-            const memoKey = normalizeSearchKey(m.memo ?? '');
-            const allMatch = qTokens.every((t) => nameKey.includes(t) || memoKey.includes(t));
-            if (!allMatch) continue;
-          }
-        } else {
-          const nameKey = normalizeSearchKey(m.name);
-          const memoKey = normalizeSearchKey(m.memo ?? '');
-          const allMatch = qTokens.every((t) => nameKey.includes(t) || memoKey.includes(t));
-          if (!allMatch) continue;
-        }
-      }
-      const metrics = catalogEntry ? extractCatalogSpecMetrics(catalogEntry) : null;
-      matched.push({
-        key: `preset:${m.id}`,
-        name: m.name,
-        category: m.category,
-        preset: m,
-        catalogEntry,
-        counterCount: m.counterDefs?.length ?? catalogEntry?.counterDefs.length ?? 0,
-        coinPriceNum: metrics?.coinPriceNum ?? null,
-        firstHitDenom: metrics?.firstHitDenom ?? null,
-        isFavorite: Boolean(m.isFavorite),
-      });
-    }
-    return matched;
-  }, [favoriteMachinesAll, machineGroupFilter, machineQuery, catalogItems]);
-
-  const catalogDisplayItems = useMemo<SelectedMachineItem[]>(() => {
-    const filtered = filterAndSortCatalogMachines(catalogItems, {
-      query: machineQuery,
-      group: machineGroupFilter,
-      sortBy: 'newest',
-    });
-    return filtered.map((entry) => {
-      const preset = findRegisteredForEntry(entry);
-      const metrics = extractCatalogSpecMetrics(entry);
-      return {
-        key: `catalog:${entry.catalogId}`,
-        name: entry.name,
-        category: entry.category,
-        preset,
-        catalogEntry: entry,
-        counterCount: preset?.counterDefs?.length ?? entry.counterDefs.length,
-        coinPriceNum: metrics.coinPriceNum,
-        firstHitDenom: metrics.firstHitDenom,
-        isFavorite: Boolean(preset?.isFavorite),
-      };
-    });
-  }, [catalogItems, machineQuery, machineGroupFilter, findRegisteredForEntry]);
-
-  const activeListItems = machineTab === 'favorites' ? favoriteDisplayItems : catalogDisplayItems;
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      removeOverlay(token);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [open]);
 
   const listSwipe = useHorizontalSwipe({
     enabled: open && !creatingHall,
     onSwipeLeft: () => {
-      if (machineTab === 'favorites') {
-        setMachineTab('catalog');
-        setMachineError(null);
+      if (picker.machineTab === 'favorites') {
+        picker.selectTab('catalog');
       }
     },
     onSwipeRight: () => {
-      if (machineTab === 'catalog') {
-        setMachineTab('favorites');
-        setMachineError(null);
+      if (picker.machineTab === 'catalog') {
+        picker.selectTab('favorites');
       }
     },
   });
-
-  const selectedItem = useMemo<SelectedMachineItem | null>(() => {
-    if (!selectedItemKey) return null;
-    if (selectedItemKey.startsWith('preset:')) {
-      const id = selectedItemKey.slice('preset:'.length);
-      const preset = machines.find((m) => m.id === id);
-      if (!preset) return null;
-      const catalogEntry = findMatchingCatalogEntry(preset, catalogItems) ?? undefined;
-      const metrics = catalogEntry ? extractCatalogSpecMetrics(catalogEntry) : null;
-      return {
-        key: selectedItemKey,
-        name: preset.name,
-        category: preset.category,
-        preset,
-        catalogEntry,
-        counterCount: preset.counterDefs?.length ?? catalogEntry?.counterDefs.length ?? 0,
-        coinPriceNum: metrics?.coinPriceNum ?? null,
-        firstHitDenom: metrics?.firstHitDenom ?? null,
-        isFavorite: Boolean(preset.isFavorite),
-      };
-    }
-    if (selectedItemKey.startsWith('catalog:')) {
-      const cid = selectedItemKey.slice('catalog:'.length);
-      const entry = catalogItems.find((c) => c.catalogId === cid);
-      if (!entry) return null;
-      const preset = findRegisteredForEntry(entry);
-      const metrics = extractCatalogSpecMetrics(entry);
-      return {
-        key: selectedItemKey,
-        name: entry.name,
-        category: entry.category,
-        preset,
-        catalogEntry: entry,
-        counterCount: preset?.counterDefs?.length ?? entry.counterDefs.length,
-        coinPriceNum: metrics.coinPriceNum,
-        firstHitDenom: metrics.firstHitDenom,
-        isFavorite: Boolean(preset?.isFavorite),
-      };
-    }
-    return null;
-  }, [selectedItemKey, machines, catalogItems, findRegisteredForEntry]);
-
-  const resolvedMachineName = selectedItem?.name ?? '';
 
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? null,
@@ -328,40 +146,6 @@ export function StartSessionSheet({
     ],
     [halls]
   );
-
-  const handleToggleFavoriteItem = async (item: SelectedMachineItem) => {
-    if (togglingFavKey === item.key) return;
-    if (item.preset?.isFavorite) {
-      onNotify('お気に入りの解除はマイリストから機種を開いて行えます');
-      return;
-    }
-    setTogglingFavKey(item.key);
-    try {
-      if (item.preset) {
-        await setMachineFavorite(item.preset.id, true);
-        onNotify(`「${item.name}」をお気に入りに登録しました`);
-        return;
-      }
-      if (item.catalogEntry) {
-        const entry = item.catalogEntry;
-        const defs = entry.counterDefs.map((d) => ({ ...d, id: d.id || createId() }));
-        await createMachinePreset({
-          catalogId: entry.catalogId,
-          name: entry.name,
-          category: entry.category,
-          memo: entry.memo,
-          counterDefs: defs,
-          catalogCustomized: false,
-          isFavorite: true,
-        });
-        onNotify(`「${entry.name}」をお気に入りに登録しました`);
-      }
-    } catch {
-      onNotify('お気に入りの更新に失敗しました', 'error');
-    } finally {
-      setTogglingFavKey(null);
-    }
-  };
 
   const handleQuickCreateHall = async () => {
     if (!newHallName.trim()) {
@@ -389,16 +173,14 @@ export function StartSessionSheet({
   };
 
   const handleStart = async () => {
-    if (!selectedItem) {
-      setMachineError('一覧から機種を選択してください');
+    const selection = picker.resolveSelection();
+    if (!selection) {
+      picker.setMachineError('一覧から機種を選択してください');
       return;
     }
-    setMachineError(null);
+    picker.setMachineError(null);
     setSubmitting(true);
     try {
-      const resolvedMachineId = selectedItem.preset?.id ?? null;
-      const resolvedCategory: MachineCategory | undefined = selectedItem.category;
-
       const hallSnapshot = selectedHall
         ? buildHallSnapshotFromPreset(selectedHall)
         : {
@@ -418,14 +200,14 @@ export function StartSessionSheet({
       const session = await startNewSession({
         hallId: selectedHall?.id ?? null,
         hallSnapshot,
-        machineId: resolvedMachineId,
-        machineName: selectedItem.name,
-        machineCategory: resolvedCategory,
+        machineId: selection.machineId,
+        machineName: selection.machineName,
+        machineCategory: selection.machineCategory,
         playStyle: 'solo',
         dateKey: targetDateKey,
         carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
       });
-      setSelectedItemKey('');
+      picker.clearSelection();
       onStarted(session);
     } finally {
       setSubmitting(false);
@@ -483,42 +265,28 @@ export function StartSessionSheet({
         </header>
 
         {/* メイン領域：機種選択（残りスペースを100%活用） */}
-        <StartSessionMachineList
-          machineTab={machineTab}
-          machineGroupFilter={machineGroupFilter}
-          searchOpen={searchOpen}
-          machineQuery={machineQuery}
-          searchInputRef={searchInputRef}
-          favoriteCount={favoriteMachinesAll.length}
-          catalogCount={catalogItems.length}
-          selectedItem={selectedItem}
-          togglingFavKey={togglingFavKey}
-          machineError={machineError}
-          catalogLoading={catalogLoading}
-          catalogError={catalogError}
-          activeListItems={activeListItems}
+        <MachinePickerList
+          machineTab={picker.machineTab}
+          machineGroupFilter={picker.machineGroupFilter}
+          searchOpen={picker.searchOpen}
+          machineQuery={picker.machineQuery}
+          searchInputRef={picker.searchInputRef}
+          favoriteCount={picker.favoriteCount}
+          catalogCount={picker.catalogCount}
+          selectedItem={picker.selectedItem}
+          togglingFavKey={picker.togglingFavKey}
+          machineError={picker.machineError}
+          catalogLoading={picker.catalogLoading}
+          catalogError={picker.catalogError}
+          activeListItems={picker.activeListItems}
           listSwipe={listSwipe}
-          onSelectTab={(nextTab) => {
-            setMachineTab(nextTab);
-            setMachineError(null);
-          }}
-          onChangeGroupFilter={setMachineGroupFilter}
-          onToggleSearchOpen={() => {
-            setSearchOpen((prev) => {
-              const next = !prev;
-              if (next) {
-                window.setTimeout(() => searchInputRef.current?.focus(), 30);
-              }
-              return next;
-            });
-          }}
-          onChangeQuery={setMachineQuery}
-          onToggleFavoriteItem={(item) => void handleToggleFavoriteItem(item)}
-          onReloadCatalog={() => void loadCatalog(true)}
-          onSelectItemKey={(key) => {
-            setSelectedItemKey(key);
-            if (machineError) setMachineError(null);
-          }}
+          onSelectTab={picker.selectTab}
+          onChangeGroupFilter={picker.changeGroupFilter}
+          onToggleSearchOpen={picker.toggleSearchOpen}
+          onChangeQuery={picker.changeQuery}
+          onToggleFavoriteItem={(item) => void picker.toggleFavoriteItem(item)}
+          onReloadCatalog={picker.reloadCatalog}
+          onSelectItemKey={picker.selectItemKey}
         />
 
         {/* 下部固定フッター：持ち込みメダル（折りたたみ）＋ 開始ボタン */}
@@ -590,15 +358,15 @@ export function StartSessionSheet({
             disabled={submitting}
             onClick={handleStart}
             className={`h-12 w-full rounded-[10px] text-[15px] font-bold transition-colors disabled:opacity-60 ${
-              resolvedMachineName
+              picker.resolvedMachineName
                 ? 'bg-brass text-on-brass active:bg-brass-pressed'
                 : 'bg-panel-raised text-pewter active:text-chalk'
             }`}
           >
             {submitting
               ? '開始中…'
-              : resolvedMachineName
-                ? `「${resolvedMachineName}」で実戦を開始`
+              : picker.resolvedMachineName
+                ? `「${picker.resolvedMachineName}」で実戦を開始`
                 : 'この内容で実戦を開始'}
           </button>
         </footer>

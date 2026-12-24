@@ -1,9 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus, Trash2, User, Users } from 'lucide-react';
 import { createId, db } from '../../db/database';
-import { buildHallSnapshotFromPreset } from '../../db/normalize';
 import {
+  buildHallSnapshotFromPreset,
+  normalizeCompareKey,
+  resolveExchangeMedalsPerThousand,
+  sortPresetsByOrder,
+} from '../../db/normalize';
+import {
+  createHallPreset,
   saveSessionCounterPayload,
   updateCompletedSession,
 } from '../../db/repositories';
@@ -12,32 +17,60 @@ import type {
   EstimatedSetting,
   GroupSettlement,
   HitLogEntry,
+  MachineCategory,
+  MachineCounterDef,
   PlayStyle,
   SessionCounterItem,
   SessionCounterPayload,
   SessionRecord,
 } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
-import { CompactSelect } from '../../components/CompactSelect';
+import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
+import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { mergeCounterDefsWithPayload } from '../counter/counterHelpers';
-import { SessionEditHitLogsSection } from './SessionEditHitLogsSection';
+import { MachinePickerSheet, type MachineSelectionResult } from './MachinePickerSheet';
+import {
+  SessionEditBasicSection,
+  type ExchangeRateDraft,
+} from './SessionEditBasicSection';
 import { SessionEditCountersSection } from './SessionEditCountersSection';
 import {
-  buildMachineSuggestions,
+  SessionEditFinanceSection,
+  type GroupEditMode,
+  type MemberDraft,
+} from './SessionEditFinanceSection';
+import { SessionEditHitLogsSection } from './SessionEditHitLogsSection';
+import {
+  applyMachineCounterDefsForEdit,
+  buildEditHallOptions,
+  mergeMissingCounterDefsForEdit,
+  resolveInitialHallSelectValue,
+} from './sessionEditHelpers';
+import {
   calcDetailedGroupSettlement,
   calcRoughTotalSettlement,
+  parseMedalsPerThousandYen,
 } from './calculations';
 import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
 
-type GroupEditMode = 'detailed' | 'rough_total' | 'rough_mine';
+const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
+  type: 'none',
+  loanText: '',
+  exchangeText: '',
+};
 
-interface MemberDraft {
-  id: string;
-  name: string;
-  sign: 1 | -1;
-  amountText: string;
+function serializeCounterState(items: readonly SessionCounterItem[]): string {
+  return JSON.stringify(items.map((i) => [i.defId, i.label, i.kind, i.count, i.hits]));
+}
+
+function serializeHitLogs(logs: readonly HitLogEntry[]): string {
+  return JSON.stringify(logs.map((h) => [h.id, h.games, h.hitType, h.trigger, h.medals, h.memo]));
+}
+
+function serializeMembers(list: readonly MemberDraft[]): string {
+  return JSON.stringify(list.map((m) => [m.id, m.memberId ?? '', m.name, m.sign, m.amountText]));
 }
 
 interface SessionEditScreenProps {
@@ -55,14 +88,32 @@ export function SessionEditScreen({
   onSaved,
   onNotify,
 }: SessionEditScreenProps) {
-  const halls = useLiveQuery(() => db.halls.orderBy('updatedAt').reverse().toArray(), []) ?? [];
-  const machines =
-    useLiveQuery(() => db.machines.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const rawHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
+  const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
+  const presetMembers =
+    useLiveQuery(() => db.members.orderBy('updatedAt').reverse().toArray(), []) ?? [];
+  const allSettlements = useLiveQuery(() => db.dayGroupSettlements.toArray(), []) ?? [];
   const allSessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
 
+  const halls = useMemo(() => sortPresetsByOrder(rawHalls), [rawHalls]);
+  const machines = useMemo(() => sortPresetsByOrder(rawMachines), [rawMachines]);
+
   const [dateKey, setDateKey] = useState(session.dateKey);
-  const [hallId, setHallId] = useState<string>(session.hallId ?? 'keep');
+  const [hallId, setHallId] = useState<string>(() => resolveInitialHallSelectValue(session, []));
+  const hallTouchedRef = useRef(false);
+  const [creatingHall, setCreatingHall] = useState(false);
+  const [newHallName, setNewHallName] = useState('');
+  const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
+  const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
+
+  const [machineId, setMachineId] = useState<string | null>(session.machineId ?? null);
   const [machineName, setMachineName] = useState(session.machineName);
+  const [machineCategory, setMachineCategory] = useState<MachineCategory | undefined>(
+    session.machineCategory
+  );
+  const [machinePickerOpen, setMachinePickerOpen] = useState(false);
+  const [pendingMachineDefs, setPendingMachineDefs] = useState<MachineCounterDef[]>([]);
+
   const [playStyle, setPlayStyle] = useState<PlayStyle>(session.playStyle);
   const [investmentText, setInvestmentText] = useState(String(session.myInvestment));
   const [recoveryText, setRecoveryText] = useState(String(session.myRecovery));
@@ -91,19 +142,8 @@ export function SessionEditScreen({
   const [editCounterItems, setEditCounterItems] = useState<SessionCounterItem[]>(() =>
     (savedCounterPayload?.items ?? []).map((i) => ({ ...i }))
   );
-  const [counterInitializedFromPreset, setCounterInitializedFromPreset] = useState(false);
-
-  // マシンプリセット読み込み後、未入力のカウンター定義があれば1回だけ補完
-  if (!counterInitializedFromPreset && machines.length > 0) {
-    const preset =
-      (session.machineId ? machines.find((m) => m.id === session.machineId) : undefined) ??
-      machines.find((m) => m.name.trim() === session.machineName.trim());
-    if (preset?.counterDefs?.length) {
-      const merged = mergeCounterDefsWithPayload(preset.counterDefs, savedCounterPayload);
-      setEditCounterItems(merged.items.map((i) => ({ ...i })));
-    }
-    setCounterInitializedFromPreset(true);
-  }
+  const counterInitDoneRef = useRef(false);
+  const counterTouchedRef = useRef(false);
 
   const [editHitLogs, setEditHitLogs] = useState<HitLogEntry[]>(() =>
     (savedCounterPayload?.hitLogs ?? []).map((h) => ({ ...h }))
@@ -119,6 +159,7 @@ export function SessionEditScreen({
     if (session.groupSettlement?.mode === 'detailed') {
       return session.groupSettlement.members.map((m) => ({
         id: m.id,
+        memberId: m.memberId,
         name: m.name,
         sign: m.netProfit >= 0 ? 1 : -1,
         amountText: String(Math.abs(m.netProfit)),
@@ -154,20 +195,245 @@ export function SessionEditScreen({
     return String(Math.abs(session.netProfit));
   });
 
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  // 店舗リスト読込後、未編集なら重複しない実IDまたは 'none' へ自動解決
+  useEffect(() => {
+    if (hallTouchedRef.current || halls.length === 0) return;
+    setHallId(resolveInitialHallSelectValue(session, halls));
+  }, [halls, session]);
+
+  // 機種プリセット読込後、未編集のカウンター定義があれば1回だけ補完
+  useEffect(() => {
+    if (counterInitDoneRef.current || counterTouchedRef.current || machines.length === 0) return;
+    counterInitDoneRef.current = true;
+    const preset =
+      (session.machineId ? machines.find((m) => m.id === session.machineId) : undefined) ??
+      machines.find((m) => normalizeCompareKey(m.name) === normalizeCompareKey(session.machineName));
+    if (preset?.counterDefs?.length) {
+      const merged = mergeCounterDefsWithPayload(preset.counterDefs, savedCounterPayload);
+      setEditCounterItems(merged.items.map((i) => ({ ...i })));
+    }
+  }, [machines, session.machineId, session.machineName, savedCounterPayload]);
+
+  const initialHallId = useMemo(
+    () => resolveInitialHallSelectValue(session, halls),
+    [session, halls]
+  );
+
+  const initialMembersKey = useMemo(() => {
+    if (session.groupSettlement?.mode === 'detailed') {
+      return JSON.stringify(
+        session.groupSettlement.members.map((m) => [
+          m.id,
+          m.memberId ?? '',
+          m.name,
+          m.netProfit >= 0 ? 1 : -1,
+          String(Math.abs(m.netProfit)),
+        ])
+      );
+    }
+    return '';
+  }, [session.groupSettlement]);
+
+  const initialCounterItemsKey = useMemo(() => {
+    const preset =
+      (session.machineId ? machines.find((m) => m.id === session.machineId) : undefined) ??
+      machines.find((m) => normalizeCompareKey(m.name) === normalizeCompareKey(session.machineName));
+    if (preset?.counterDefs?.length) {
+      const merged = mergeCounterDefsWithPayload(preset.counterDefs, savedCounterPayload);
+      return serializeCounterState(merged.items);
+    }
+    return serializeCounterState(savedCounterPayload?.items ?? []);
+  }, [machines, session.machineId, session.machineName, savedCounterPayload]);
+
+  const isDirty = useMemo(() => {
+    if (dateKey !== session.dateKey) return true;
+    if (hallTouchedRef.current && hallId !== initialHallId) return true;
+    if (machineName.trim() !== session.machineName.trim()) return true;
+    if ((machineId ?? null) !== (session.machineId ?? null)) return true;
+    if (playStyle !== session.playStyle) return true;
+    if (parseNonNegativeInt(investmentText) !== session.myInvestment) return true;
+    if (parseNonNegativeInt(recoveryText) !== session.myRecovery) return true;
+    if (
+      (parseOptionalNonNegativeInt(carryInMedalsText) || null) !==
+      (session.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null)
+    ) {
+      return true;
+    }
+    if (
+      parseOptionalNonNegativeInt(recoveryMedalsText) !== (session.recoveryMedals ?? null)
+    ) {
+      return true;
+    }
+    if (carriedOutToNext !== Boolean(session.carriedOutToNext)) return true;
+    if ((confirmedSetting ?? null) !== (session.confirmedSetting ?? null)) return true;
+    if ((estimatedSetting ?? null) !== (session.estimatedSetting ?? null)) return true;
+    if (memo !== session.memo) return true;
+
+    const initTotalGames =
+      savedCounterPayload?.totalGames !== null && savedCounterPayload?.totalGames !== undefined
+        ? String(savedCounterPayload.totalGames)
+        : '';
+    if (editTotalGamesText !== initTotalGames) return true;
+    if (serializeHitLogs(editHitLogs) !== serializeHitLogs(savedCounterPayload?.hitLogs ?? [])) {
+      return true;
+    }
+    if (counterTouchedRef.current && serializeCounterState(editCounterItems) !== initialCounterItemsKey) {
+      return true;
+    }
+
+    if (playStyle === 'group') {
+      const initGroupMode = session.groupSettlement?.mode ?? 'detailed';
+      if (groupMode !== initGroupMode) return true;
+      if (groupMode === 'detailed' && serializeMembers(members) !== initialMembersKey) {
+        return true;
+      }
+      if (groupMode === 'rough_total') {
+        const initTotal =
+          session.groupSettlement?.mode === 'rough_total'
+            ? session.groupSettlement.groupTotalProfit
+            : 0;
+        const initCount =
+          session.groupSettlement?.mode === 'rough_total'
+            ? String(session.groupSettlement.headcount)
+            : '2';
+        if (roughTotalSign * parseNonNegativeInt(roughTotalText) !== initTotal) return true;
+        if (roughHeadcountText !== initCount) return true;
+      }
+      if (groupMode === 'rough_mine') {
+        const initMine =
+          session.groupSettlement?.mode === 'rough_mine'
+            ? session.groupSettlement.myFinalProfit
+            : session.netProfit;
+        if (roughMineSign * parseNonNegativeInt(roughMineText) !== initMine) return true;
+      }
+    }
+
+    return false;
+  }, [
+    dateKey,
+    session,
+    hallId,
+    initialHallId,
+    machineName,
+    machineId,
+    playStyle,
+    investmentText,
+    recoveryText,
+    carryInMedalsText,
+    recoveryMedalsText,
+    carriedOutToNext,
+    confirmedSetting,
+    estimatedSetting,
+    memo,
+    editTotalGamesText,
+    savedCounterPayload,
+    editHitLogs,
+    editCounterItems,
+    initialCounterItemsKey,
+    groupMode,
+    members,
+    initialMembersKey,
+    roughTotalSign,
+    roughTotalText,
+    roughHeadcountText,
+    roughMineSign,
+    roughMineText,
+  ]);
+
+  const requestBackRef = useRef<() => void>(() => {});
+  requestBackRef.current = () => {
+    if (isDirty) {
+      setConfirmDiscard(true);
+    } else {
+      onBack();
+    }
+  };
+
+  const overlayTokenRef = useRef<symbol>(Symbol('session-edit-screen'));
+  useEffect(() => {
+    const token = overlayTokenRef.current;
+    pushOverlay(token);
+    const handleKey = (e: KeyboardEvent) => {
+      if (!isTopOverlay(token)) return;
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        requestBackRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      removeOverlay(token);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  const hallOptions = useMemo(() => buildEditHallOptions(session, halls), [session, halls]);
+  const selectedHall = useMemo(
+    () => (hallId !== 'none' && hallId !== 'keep' ? halls.find((h) => h.id === hallId) ?? null : null),
+    [halls, hallId]
+  );
+
+  const defaultRatePer1000 = useMemo(() => {
+    if (selectedHall) {
+      return (
+        resolveExchangeMedalsPerThousand(selectedHall) ??
+        parseMedalsPerThousandYen(selectedHall.exchangeRateLabel) ??
+        50
+      );
+    }
+    if (hallId === 'keep') {
+      return (
+        resolveExchangeMedalsPerThousand(session.hallSnapshot) ??
+        parseMedalsPerThousandYen(session.hallSnapshot.exchangeRateLabel) ??
+        50
+      );
+    }
+    return 50;
+  }, [selectedHall, hallId, session.hallSnapshot]);
+
+  const currentSubtitleHall = useMemo(() => {
+    if (hallId === 'none') return '店舗未設定';
+    if (hallId === 'keep') return session.hallSnapshot.name || '店舗未設定';
+    return selectedHall?.name ?? (session.hallSnapshot.name || '店舗未設定');
+  }, [hallId, selectedHall, session.hallSnapshot.name]);
+
+  const pendingMissingDefsCount = useMemo(() => {
+    if (pendingMachineDefs.length === 0) return 0;
+    const existingIds = new Set(editCounterItems.map((i) => i.defId));
+    const existingLabels = new Set(
+      editCounterItems.map((i) => normalizeCompareKey(i.label)).filter(Boolean)
+    );
+    return pendingMachineDefs.filter((def) => {
+      const labelKey = normalizeCompareKey(def.label);
+      return !existingIds.has(def.id) && !(labelKey && existingLabels.has(labelKey));
+    }).length;
+  }, [pendingMachineDefs, editCounterItems]);
+
   const myInvestment = parseNonNegativeInt(investmentText);
   const myRecovery = parseNonNegativeInt(recoveryText);
 
   const detailedCalc = useMemo(() => {
-    const parsedMembers = members.map((m) => ({
-      id: m.id,
-      name: m.name.trim() || 'メンバー',
-      netProfit: m.sign * parseNonNegativeInt(m.amountText),
-    }));
+    const presetByName = new Map(
+      presetMembers.map((pm) => [pm.name.trim().toLowerCase(), pm.id])
+    );
+    const parsedMembers = members.map((m) => {
+      const cleanName = m.name.trim() || 'メンバー';
+      const resolvedMemberId = m.memberId ?? presetByName.get(cleanName.toLowerCase());
+      return {
+        id: m.id,
+        ...(resolvedMemberId ? { memberId: resolvedMemberId } : {}),
+        name: cleanName,
+        netProfit: m.sign * parseNonNegativeInt(m.amountText),
+      };
+    });
     return {
       parsedMembers,
       ...calcDetailedGroupSettlement(myInvestment, myRecovery, parsedMembers),
     };
-  }, [myInvestment, myRecovery, members]);
+  }, [myInvestment, myRecovery, members, presetMembers]);
 
   const roughTotalCalc = useMemo(() => {
     const total = roughTotalSign * parseNonNegativeInt(roughTotalText);
@@ -192,132 +458,185 @@ export function SessionEditScreen({
     roughMineProfit,
   ]);
 
-  const machineSuggestions = useMemo(
-    () => buildMachineSuggestions(allSessions, machines).slice(0, 12),
-    [allSessions, machines]
-  );
+  const isEditGroupAdjustment = playStyle === 'group' && machineName.trim() === 'ノリ打ち精算';
 
-  const isEditGroupAdjustment =
-    playStyle === 'group' && machineName.trim() === 'ノリ打ち精算';
+  const handleQuickCreateHall = async () => {
+    if (!newHallName.trim()) {
+      onNotify('店舗名を入力してください', 'error');
+      return;
+    }
+    const parseMedal = (raw: string): number | null => {
+      const n = Number.parseFloat(raw.trim());
+      return Number.isFinite(n) && n > 0 ? n : null;
+    };
+    const loanMedals = parseMedal(newHallRateDraft.loanText);
+    const exchangeMedals =
+      newHallRateDraft.type === 'equal' ? loanMedals : parseMedal(newHallRateDraft.exchangeText);
+    const created = await createHallPreset({
+      name: newHallName,
+      exchangeRateType: newHallRateDraft.type,
+      loanMedals,
+      exchangeMedals,
+      replayMemo: newHallReplayMemo,
+    });
+    hallTouchedRef.current = true;
+    setHallId(created.id);
+    setCreatingHall(false);
+    setNewHallName('');
+    setNewHallRateDraft(EMPTY_RATE_DRAFT);
+    setNewHallReplayMemo('');
+    onNotify(`「${created.name}」をマイリストに追加しました`);
+  };
 
-  const [saving, setSaving] = useState(false);
+  const handleSelectMachine = (result: MachineSelectionResult) => {
+    setMachineId(result.machineId);
+    setMachineName(result.machineName);
+    setMachineCategory(result.machineCategory);
+
+    const nextDefs = result.counterDefs ?? [];
+    if (nextDefs.length > 0) {
+      const applied = applyMachineCounterDefsForEdit(editCounterItems, nextDefs);
+      if (applied.replaced) {
+        counterTouchedRef.current = true;
+        setEditCounterItems(applied.items);
+        setPendingMachineDefs([]);
+        onNotify(`機種を「${result.machineName}」に変更し、判別項目を更新しました`);
+        return;
+      }
+      setPendingMachineDefs(nextDefs);
+      onNotify(`機種を「${result.machineName}」に変更しました（既存カウントは保持）`);
+      return;
+    }
+
+    setPendingMachineDefs([]);
+    onNotify(`機種を「${result.machineName}」に変更しました`);
+  };
+
+  const handleMergePendingDefs = () => {
+    if (pendingMachineDefs.length === 0) return;
+    counterTouchedRef.current = true;
+    setEditCounterItems((prev) => mergeMissingCounterDefsForEdit(prev, pendingMachineDefs));
+    setPendingMachineDefs([]);
+    onNotify('変更後の機種の判別項目を追加しました');
+  };
 
   const handleSaveEdit = async () => {
     if (saving) return;
     if (!machineName.trim()) {
-      onNotify('機種名を入力してください', 'error');
+      onNotify('機種を選択してください', 'error');
       return;
     }
     setSaving(true);
     try {
-
-    let nextHallId = session.hallId;
-    let nextSnapshot = session.hallSnapshot;
-    if (isEditGroupAdjustment) {
-      nextHallId = null;
-      nextSnapshot = { name: '', exchangeRateLabel: '', replayMemo: '' };
-    } else if (hallId === 'none') {
-      nextHallId = null;
-      nextSnapshot = { name: '店舗未設定', exchangeRateLabel: '', replayMemo: '' };
-    } else if (hallId !== 'keep') {
-      const found = halls.find((h) => h.id === hallId);
-      if (found) {
-        nextHallId = found.id;
-        nextSnapshot = buildHallSnapshotFromPreset(found);
+      let nextHallId = session.hallId;
+      let nextSnapshot = session.hallSnapshot;
+      if (isEditGroupAdjustment) {
+        nextHallId = null;
+        nextSnapshot = { name: '', exchangeRateLabel: '', replayMemo: '' };
+      } else if (hallId === 'none') {
+        nextHallId = null;
+        nextSnapshot = { name: '店舗未設定', exchangeRateLabel: '', replayMemo: '' };
+      } else if (hallId !== 'keep') {
+        const found = halls.find((h) => h.id === hallId);
+        if (found) {
+          nextHallId = found.id;
+          nextSnapshot = buildHallSnapshotFromPreset(found);
+        }
       }
-    }
 
-    let groupSettlement: GroupSettlement | null = null;
-    let finalNetProfit = myRecovery - myInvestment;
-    let finalRecovery = myRecovery;
+      let groupSettlement: GroupSettlement | null = null;
+      let finalNetProfit = myRecovery - myInvestment;
+      let finalRecovery = myRecovery;
 
-    if (playStyle === 'group') {
-      if (groupMode === 'detailed') {
-        groupSettlement = {
-          mode: 'detailed',
-          members: detailedCalc.parsedMembers,
-          groupTotalProfit: detailedCalc.groupTotalProfit,
-          perPersonProfit: detailedCalc.perPersonProfit,
-          myTransferAmount: detailedCalc.myTransferAmount,
-        };
-        finalNetProfit = detailedCalc.perPersonProfit;
-      } else if (groupMode === 'rough_total') {
-        groupSettlement = {
-          mode: 'rough_total',
-          groupTotalProfit: roughTotalCalc.groupTotalProfit,
-          headcount: roughTotalCalc.headcount,
-          perPersonProfit: roughTotalCalc.perPersonProfit,
-        };
-        finalNetProfit = roughTotalCalc.perPersonProfit;
-        finalRecovery = Math.max(0, myInvestment + finalNetProfit);
-      } else {
-        groupSettlement = {
-          mode: 'rough_mine',
-          myFinalProfit: roughMineProfit,
-        };
-        finalNetProfit = roughMineProfit;
-        finalRecovery = Math.max(0, myInvestment + finalNetProfit);
+      if (playStyle === 'group') {
+        if (groupMode === 'detailed') {
+          groupSettlement = {
+            mode: 'detailed',
+            members: detailedCalc.parsedMembers,
+            groupTotalProfit: detailedCalc.groupTotalProfit,
+            perPersonProfit: detailedCalc.perPersonProfit,
+            myTransferAmount: detailedCalc.myTransferAmount,
+          };
+          finalNetProfit = detailedCalc.perPersonProfit;
+        } else if (groupMode === 'rough_total') {
+          groupSettlement = {
+            mode: 'rough_total',
+            groupTotalProfit: roughTotalCalc.groupTotalProfit,
+            headcount: roughTotalCalc.headcount,
+            perPersonProfit: roughTotalCalc.perPersonProfit,
+          };
+          finalNetProfit = roughTotalCalc.perPersonProfit;
+          finalRecovery = Math.max(0, myInvestment + finalNetProfit);
+        } else {
+          groupSettlement = {
+            mode: 'rough_mine',
+            myFinalProfit: roughMineProfit,
+          };
+          finalNetProfit = roughMineProfit;
+          finalRecovery = Math.max(0, myInvestment + finalNetProfit);
+        }
       }
-    }
 
-    await updateCompletedSession(session.id, {
-      dateKey: dateKey || session.dateKey,
-      hallId: nextHallId,
-      hallSnapshot: nextSnapshot,
-      machineName,
-      playStyle,
-      myInvestment,
-      myRecovery: finalRecovery,
-      carryInMedals: parseOptionalNonNegativeInt(carryInMedalsText),
-      recoveryMedals: parseOptionalNonNegativeInt(recoveryMedalsText),
-      carriedOutToNext,
-      groupSettlement,
-      netProfit: finalNetProfit,
-      confirmedSetting,
-      estimatedSetting,
-      memo,
-    });
-
-    const parsedGames =
-      editTotalGamesText.trim() === '' ? null : parseNonNegativeInt(editTotalGamesText);
-    const cleanedHitLogs = editHitLogs
-      .map((h) => ({
-        ...h,
-        hitType: h.hitType.trim(),
-        trigger: h.trigger.trim(),
-        memo: h.memo.trim(),
-      }))
-      .filter((h) => h.games !== null || h.hitType || h.trigger || h.memo);
-    const hasAnyCounterInput =
-      parsedGames !== null ||
-      editCounterItems.some((i) => i.count > 0 || i.hits > 0) ||
-      cleanedHitLogs.length > 0 ||
-      Boolean(savedCounterPayload);
-    if (hasAnyCounterInput) {
-      const prevStart = savedCounterPayload?.startGames ?? null;
-      const nextCurrent =
-        parsedGames !== null
-          ? prevStart !== null
-            ? prevStart + parsedGames
-            : savedCounterPayload?.totalGames === parsedGames
-              ? (savedCounterPayload?.currentGames ?? null)
-              : parsedGames
-          : null;
-      await saveSessionCounterPayload(session.id, {
-        totalGames: parsedGames,
-        startGames: parsedGames !== null ? prevStart : null,
-        currentGames: nextCurrent,
-        items: editCounterItems.map((i) => ({
-          ...i,
-          count: Math.max(0, i.count),
-          hits: i.kind === 'rate' ? Math.min(Math.max(0, i.hits), Math.max(0, i.count)) : 0,
-        })),
-        hitLogs: cleanedHitLogs,
+      await updateCompletedSession(session.id, {
+        dateKey: dateKey || session.dateKey,
+        hallId: nextHallId,
+        hallSnapshot: nextSnapshot,
+        machineId,
+        machineName,
+        machineCategory,
+        playStyle,
+        myInvestment,
+        myRecovery: finalRecovery,
+        carryInMedals: parseOptionalNonNegativeInt(carryInMedalsText),
+        recoveryMedals: parseOptionalNonNegativeInt(recoveryMedalsText),
+        carriedOutToNext,
+        groupSettlement,
+        netProfit: finalNetProfit,
+        confirmedSetting,
+        estimatedSetting,
+        memo,
       });
-    }
 
-    onNotify('実戦記録を更新しました');
-    onSaved();
+      const parsedGames =
+        editTotalGamesText.trim() === '' ? null : parseNonNegativeInt(editTotalGamesText);
+      const cleanedHitLogs = editHitLogs
+        .map((h) => ({
+          ...h,
+          hitType: h.hitType.trim(),
+          trigger: h.trigger.trim(),
+          memo: h.memo.trim(),
+        }))
+        .filter((h) => h.games !== null || h.hitType || h.trigger || h.memo);
+      const hasAnyCounterInput =
+        parsedGames !== null ||
+        editCounterItems.length > 0 ||
+        cleanedHitLogs.length > 0 ||
+        Boolean(savedCounterPayload);
+      if (hasAnyCounterInput) {
+        const prevStart = savedCounterPayload?.startGames ?? null;
+        const nextCurrent =
+          parsedGames !== null
+            ? prevStart !== null
+              ? prevStart + parsedGames
+              : savedCounterPayload?.totalGames === parsedGames
+                ? (savedCounterPayload?.currentGames ?? null)
+                : parsedGames
+            : null;
+        await saveSessionCounterPayload(session.id, {
+          totalGames: parsedGames,
+          startGames: parsedGames !== null ? prevStart : null,
+          currentGames: nextCurrent,
+          items: editCounterItems.map((i) => ({
+            ...i,
+            count: Math.max(0, i.count),
+            hits: i.kind === 'rate' ? Math.min(Math.max(0, i.hits), Math.max(0, i.count)) : 0,
+          })),
+          hitLogs: cleanedHitLogs,
+        });
+      }
+
+      onNotify('実戦記録を更新しました');
+      onSaved();
     } finally {
       setSaving(false);
     }
@@ -337,9 +656,11 @@ export function SessionEditScreen({
         subtitle={
           isEditGroupAdjustment
             ? `${dateKey || session.dateKey} / ノリ打ち精算`
-            : session.hallSnapshot.name || '店舗未設定'
+            : `${dateKey || session.dateKey} / ${currentSubtitleHall}${
+                machineName.trim() ? ` / ${machineName.trim()}` : ''
+              }`
         }
-        onBack={onBack}
+        onBack={() => requestBackRef.current()}
         maxWidthClass="max-w-[760px]"
         rightSlot={
           <button
@@ -353,377 +674,116 @@ export function SessionEditScreen({
         }
       />
 
+      {confirmDiscard && (
+        <div className="shrink-0 border-b border-crimson/40 bg-crimson/12 px-4 py-2.5 lg:px-6">
+          <div className="mx-auto flex w-full max-w-[760px] flex-wrap items-center justify-between gap-2">
+            <span className="text-[12.5px] font-semibold text-chalk">
+              未保存の変更があります
+            </span>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDiscard(false)}
+                className="h-9 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+              >
+                このまま編集
+              </button>
+              <button
+                type="button"
+                onClick={onBack}
+                className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-bold text-on-brass"
+              >
+                破棄して戻る
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex-1 overflow-y-auto px-4 py-4 lg:px-6">
         <div className="mx-auto w-full max-w-[760px] space-y-4 pb-6">
-          <div className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
-            <div className="min-w-0">
-              <label htmlFor="edit-date" className="block text-[12px] text-pewter">
-                日付
-              </label>
-              <input
-                id="edit-date"
-                type="date"
-                value={dateKey}
-                onChange={(e) => setDateKey(e.target.value)}
-                className="mt-1 block h-11 w-full max-w-full min-w-0 appearance-none rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[15px] text-chalk focus:border-brass focus:outline-none"
-              />
-            </div>
+          <SessionEditBasicSection
+            dateKey={dateKey}
+            onChangeDateKey={setDateKey}
+            isEditGroupAdjustment={isEditGroupAdjustment}
+            playStyle={playStyle}
+            hallId={hallId}
+            onChangeHallId={(val) => {
+              hallTouchedRef.current = true;
+              setHallId(val);
+            }}
+            hallOptions={hallOptions}
+            creatingHall={creatingHall}
+            onToggleCreatingHall={() => setCreatingHall((v) => !v)}
+            newHallName={newHallName}
+            onChangeNewHallName={setNewHallName}
+            newHallRateDraft={newHallRateDraft}
+            onChangeNewHallRateDraft={setNewHallRateDraft}
+            newHallReplayMemo={newHallReplayMemo}
+            onChangeNewHallReplayMemo={setNewHallReplayMemo}
+            onQuickCreateHall={() => void handleQuickCreateHall()}
+            selectedHall={selectedHall}
+            machineId={machineId}
+            machineName={machineName}
+            machineCategory={machineCategory}
+            machines={machines}
+            onOpenMachinePicker={() => setMachinePickerOpen(true)}
+          />
 
-            {!isEditGroupAdjustment && (
-              <div className="min-w-0">
-                <label htmlFor="edit-hall" className="block text-[12px] text-pewter">
-                  店舗{playStyle === 'group' ? '（任意）' : ''}
-                </label>
-                <CompactSelect
-                  id="edit-hall"
-                  ariaLabel="店舗を選択"
-                  value={hallId}
-                  onChange={setHallId}
-                  options={[
-                    ...(session.hallSnapshot.name
-                      ? [{ value: 'keep', label: `${session.hallSnapshot.name}（現在）` }]
-                      : []),
-                    { value: 'none', label: '店舗を指定しない' },
-                    ...halls.map((h) => ({
-                      value: h.id,
-                      label: h.exchangeRateLabel ? `${h.name}（${h.exchangeRateLabel}）` : h.name,
-                    })),
-                  ]}
-                  className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-chalk"
-                  textClassName="text-[14px]"
-                />
-              </div>
-            )}
+          <SessionEditFinanceSection
+            playStyle={playStyle}
+            onChangePlayStyle={setPlayStyle}
+            groupMode={groupMode}
+            onChangeGroupMode={setGroupMode}
+            investmentText={investmentText}
+            onChangeInvestmentText={setInvestmentText}
+            recoveryText={recoveryText}
+            onChangeRecoveryText={setRecoveryText}
+            carryInMedalsText={carryInMedalsText}
+            onChangeCarryInMedalsText={setCarryInMedalsText}
+            recoveryMedalsText={recoveryMedalsText}
+            onChangeRecoveryMedalsText={setRecoveryMedalsText}
+            carriedOutToNext={carriedOutToNext}
+            onChangeCarriedOutToNext={setCarriedOutToNext}
+            defaultRatePer1000={defaultRatePer1000}
+            members={members}
+            onChangeMembers={setMembers}
+            presetMembers={presetMembers}
+            allSettlements={allSettlements}
+            allSessions={allSessions}
+            roughTotalSign={roughTotalSign}
+            onToggleRoughTotalSign={() => setRoughTotalSign((s) => (s === 1 ? -1 : 1))}
+            roughTotalText={roughTotalText}
+            onChangeRoughTotalText={setRoughTotalText}
+            roughHeadcountText={roughHeadcountText}
+            onChangeRoughHeadcountText={setRoughHeadcountText}
+            roughMineSign={roughMineSign}
+            onToggleRoughMineSign={() => setRoughMineSign((s) => (s === 1 ? -1 : 1))}
+            roughMineText={roughMineText}
+            onChangeRoughMineText={setRoughMineText}
+            onNotify={onNotify}
+          />
 
-            <div>
-              <label htmlFor="edit-machine" className="block text-[12px] text-pewter">
-                機種名
-              </label>
-              <input
-                id="edit-machine"
-                type="text"
-                value={machineName}
-                onChange={(e) => setMachineName(e.target.value)}
-                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk focus:border-brass focus:outline-none"
-              />
-              {machineSuggestions.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {machineSuggestions.map((name) => {
-                    const selected = machineName.trim() === name;
-                    return (
-                      <button
-                        key={name}
-                        type="button"
-                        onClick={() => setMachineName(name)}
-                        className={`h-9 rounded-[8px] border px-3 text-[12px] ${
-                          selected
-                            ? 'border-brass bg-brass/15 font-medium text-brass'
-                            : 'border-hairline bg-obsidian text-chalk active:border-brass active:text-brass'
-                        }`}
-                      >
-                        {name}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="space-y-3 rounded-[10px] border border-hairline bg-panel p-4">
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setPlayStyle('solo')}
-                className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-semibold ${
-                  playStyle === 'solo'
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter'
-                }`}
-              >
-                <User className="h-3.5 w-3.5" />
-                ピン
-              </button>
-              <button
-                type="button"
-                onClick={() => setPlayStyle('group')}
-                className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-semibold ${
-                  playStyle === 'group'
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-obsidian text-pewter'
-                }`}
-              >
-                <Users className="h-3.5 w-3.5" />
-                ノリ打ち
-              </button>
-            </div>
-
-            {playStyle === 'group' && (
-              <div className="grid grid-cols-3 gap-1.5">
-                {(
-                  [
-                    ['detailed', 'メンバー別'],
-                    ['rough_total', '全体＋人数'],
-                    ['rough_mine', '取り分のみ'],
-                  ] as const
-                ).map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setGroupMode(mode)}
-                    className={`h-9 rounded-[6px] border text-[12px] font-semibold ${
-                      groupMode === mode
-                        ? 'border-brass bg-brass/15 text-brass'
-                        : 'border-hairline bg-obsidian text-pewter'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {(playStyle === 'solo' || groupMode === 'detailed') && (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label htmlFor="edit-invest" className="block text-[12px] text-pewter">
-                    自分の投資（円）
-                  </label>
-                  <input
-                    id="edit-invest"
-                    type="number"
-                    inputMode="numeric"
-                    value={investmentText}
-                    onChange={(e) => setInvestmentText(e.target.value)}
-                    className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="edit-recovery" className="block text-[12px] text-pewter">
-                    自分の回収（円）
-                  </label>
-                  <input
-                    id="edit-recovery"
-                    type="number"
-                    inputMode="numeric"
-                    value={recoveryText}
-                    onChange={(e) => setRecoveryText(e.target.value)}
-                    className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                  />
-                </div>
-              </div>
-            )}
-
-            {playStyle === 'solo' && (
-              <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/60 p-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="edit-carry-in-medals" className="block text-[12px] text-pewter">
-                      持込メダル（枚・任意）
-                    </label>
-                    <input
-                      id="edit-carry-in-medals"
-                      type="number"
-                      inputMode="numeric"
-                      value={carryInMedalsText}
-                      onChange={(e) => setCarryInMedalsText(e.target.value)}
-                      placeholder="例：1200"
-                      className="mt-1 h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="edit-recovery-medals" className="block text-[12px] text-pewter">
-                      回収 / 持ちメダル（枚）
-                    </label>
-                    <input
-                      id="edit-recovery-medals"
-                      type="number"
-                      inputMode="numeric"
-                      value={recoveryMedalsText}
-                      onChange={(e) => setRecoveryMedalsText(e.target.value)}
-                      placeholder="例：1850"
-                      className="mt-1 h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
-                    />
-                  </div>
-                </div>
-                <label className="flex items-center gap-2 text-[12px] text-pewter">
-                  <input
-                    type="checkbox"
-                    checked={carriedOutToNext}
-                    onChange={(e) => setCarriedOutToNext(e.target.checked)}
-                    className="h-4 w-4 accent-[var(--color-brass)]"
-                  />
-                  <span>換金せず次の台へ持ちメダル移動した</span>
-                </label>
-              </div>
-            )}
-
-            {playStyle === 'group' && groupMode === 'detailed' && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-[12px] text-pewter">参加メンバー</span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setMembers((prev) => [
-                        ...prev,
-                        {
-                          id: createId(),
-                          name: `友達${prev.length + 1}`,
-                          sign: 1,
-                          amountText: '',
-                        },
-                      ])
-                    }
-                    className="flex items-center gap-1 text-[12px] font-medium text-brass"
-                  >
-                    <Plus className="h-3.5 w-3.5" />
-                    追加
-                  </button>
-                </div>
-                {members.map((m) => (
-                  <div
-                    key={m.id}
-                    className="space-y-1.5 rounded-[8px] border border-hairline bg-obsidian p-2.5"
-                  >
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={m.name}
-                        onChange={(e) =>
-                          setMembers((prev) =>
-                            prev.map((x) => (x.id === m.id ? { ...x, name: e.target.value } : x))
-                          )
-                        }
-                        className="h-9 flex-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk"
-                      />
-                      {members.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => setMembers((prev) => prev.filter((x) => x.id !== m.id))}
-                          className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-hairline bg-panel text-pewter"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setMembers((prev) =>
-                            prev.map((x) =>
-                              x.id === m.id ? { ...x, sign: x.sign === 1 ? -1 : 1 } : x
-                            )
-                          )
-                        }
-                        className={`h-9 w-20 shrink-0 rounded-[6px] border text-[12px] font-semibold ${
-                          m.sign === 1
-                            ? 'border-jade/50 bg-jade/15 text-jade'
-                            : 'border-crimson/50 bg-crimson/15 text-crimson'
-                        }`}
-                      >
-                        {m.sign === 1 ? '勝ち +' : '負け −'}
-                      </button>
-                      <input
-                        type="number"
-                        inputMode="numeric"
-                        value={m.amountText}
-                        onChange={(e) =>
-                          setMembers((prev) =>
-                            prev.map((x) =>
-                              x.id === m.id ? { ...x, amountText: e.target.value } : x
-                            )
-                          )
-                        }
-                        className="h-9 min-w-0 flex-1 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[16px] text-chalk"
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {playStyle === 'group' && groupMode === 'rough_total' && (
-              <div className="space-y-3">
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setRoughTotalSign((s) => (s === 1 ? -1 : 1))}
-                    className={`h-11 w-24 shrink-0 rounded-[8px] border text-[13px] font-semibold ${
-                      roughTotalSign === 1
-                        ? 'border-jade/50 bg-jade/15 text-jade'
-                        : 'border-crimson/50 bg-crimson/15 text-crimson'
-                    }`}
-                  >
-                    {roughTotalSign === 1 ? '勝ち +' : '負け −'}
-                  </button>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    value={roughTotalText}
-                    onChange={(e) => setRoughTotalText(e.target.value)}
-                    placeholder="全体収支"
-                    className="h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="edit-headcount" className="block text-[12px] text-pewter">
-                    参加人数
-                  </label>
-                  <input
-                    id="edit-headcount"
-                    type="number"
-                    inputMode="numeric"
-                    min={2}
-                    value={roughHeadcountText}
-                    onChange={(e) => setRoughHeadcountText(e.target.value)}
-                    className="mt-1 h-11 w-28 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
-                  />
-                </div>
-              </div>
-            )}
-
-            {playStyle === 'group' && groupMode === 'rough_mine' && (
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRoughMineSign((s) => (s === 1 ? -1 : 1))}
-                  className={`h-11 w-24 shrink-0 rounded-[8px] border text-[13px] font-semibold ${
-                    roughMineSign === 1
-                      ? 'border-jade/50 bg-jade/15 text-jade'
-                      : 'border-crimson/50 bg-crimson/15 text-crimson'
-                  }`}
-                >
-                  {roughMineSign === 1 ? '勝ち +' : '負け −'}
-                </button>
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  value={roughMineText}
-                  onChange={(e) => setRoughMineText(e.target.value)}
-                  placeholder="自分の最終取り分"
-                  className="h-11 min-w-0 flex-1 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[18px] text-chalk"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* 当たり履歴の後から編集 */}
           <SessionEditHitLogsSection
             hitLogs={editHitLogs}
+            machineName={machineName}
+            machineCategory={machineCategory}
             onChange={setEditHitLogs}
           />
 
-          {/* 判別・小役数値の後から編集 */}
           <SessionEditCountersSection
             items={editCounterItems}
             totalGamesText={editTotalGamesText}
             onChangeTotalGamesText={setEditTotalGamesText}
-            onChangeItems={setEditCounterItems}
+            onChangeItems={(updater) => {
+              counterTouchedRef.current = true;
+              setEditCounterItems(updater);
+            }}
+            pendingMachineDefsCount={pendingMissingDefsCount}
+            onMergeMachineDefs={handleMergePendingDefs}
           />
 
-          <div className="rounded-[10px] border border-hairline bg-panel p-4">
+          <section className="rounded-[10px] border border-hairline bg-panel p-4">
             <SettingTagSelector
               compact
               confirmedSetting={confirmedSetting}
@@ -733,10 +793,10 @@ export function SessionEditScreen({
                 setEstimatedSetting(next.estimatedSetting);
               }}
             />
-          </div>
+          </section>
 
-          <div className="rounded-[10px] border border-hairline bg-panel p-4">
-            <label htmlFor="edit-memo" className="block text-[12px] text-pewter">
+          <section className="rounded-[10px] border border-hairline bg-panel p-4">
+            <label htmlFor="edit-memo" className="block text-[12px] font-medium text-pewter">
               メモ
             </label>
             <textarea
@@ -744,9 +804,12 @@ export function SessionEditScreen({
               rows={3}
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
-              className="mt-1 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk focus:border-brass focus:outline-none"
+              placeholder="設定示唆やヤメ時のメモなど"
+              className="mt-1 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
             />
-          </div>
+          </section>
+
+          <SessionPhotoGallery sessionId={session.id} compact onNotify={onNotify} />
         </div>
       </div>
 
@@ -760,8 +823,8 @@ export function SessionEditScreen({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={onBack}
-              className="h-12 flex-1 rounded-[8px] border border-hairline bg-obsidian text-[14px] font-medium text-chalk"
+              onClick={() => requestBackRef.current()}
+              className="h-12 flex-1 rounded-[8px] border border-hairline bg-obsidian text-[14px] font-medium text-chalk active:bg-panel-raised"
             >
               戻る
             </button>
@@ -776,6 +839,18 @@ export function SessionEditScreen({
           </div>
         </div>
       </div>
+
+      <MachinePickerSheet
+        open={machinePickerOpen}
+        title="機種を選択・変更"
+        currentMachineId={machineId}
+        currentMachineName={machineName}
+        allowCustomName
+        confirmLabelPrefix="に変更"
+        onClose={() => setMachinePickerOpen(false)}
+        onSelect={handleSelectMachine}
+        onNotify={onNotify}
+      />
     </div>
   );
 }
