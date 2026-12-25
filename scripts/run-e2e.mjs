@@ -104,14 +104,18 @@ async function main() {
     await page.keyboard.press('Escape');
     await pickerDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 3. 実戦開始（手動入力） → 投資入力 → 終了精算 → ホーム反映
-    await page.getByRole('navigation', { name: 'メインナビゲーション' }).locator('button', { hasText: '実戦' }).click();
+    // 3. 実戦開始（検索→カタログ機種選択） → 投資入力 → 終了精算 → ホーム反映
+    await page
+      .getByRole('navigation', { name: 'メインナビゲーション' })
+      .locator('button', { hasText: '実戦' })
+      .click();
     const startDialog = page.getByRole('dialog', { name: '実戦を開始' });
     await startDialog.waitFor({ state: 'visible', timeout: 5000 });
 
-    await startDialog.getByRole('button', { name: '手動' }).click();
-    await page.locator('#start-machine-manual').fill('E2Eテスト機種');
-    await startDialog.getByRole('button', { name: '「E2Eテスト機種」で実戦を開始' }).click();
+    await startDialog.getByRole('button', { name: '機種名で検索' }).click();
+    await startDialog.locator('input[type="text"]').first().fill('マイジャグラーVI');
+    await startDialog.getByRole('button', { name: /マイジャグラーVI/ }).first().click();
+    await startDialog.getByRole('button', { name: '「マイジャグラーVI」で実戦を開始' }).click();
 
     // 実戦中画面で現金 +5,000円を追加
     const add5kBtn = page.getByRole('button', { name: '現金 5,000円追加' });
@@ -120,7 +124,7 @@ async function main() {
     await page.getByText('¥5,000').first().waitFor({ state: 'visible', timeout: 5000 });
 
     // 終了精算シートを開き回収 12,000円を入力して記録
-    await page.getByRole('button', { name: '実戦を終了' }).click();
+    await page.getByRole('button', { name: '実戦終了' }).click();
     const finishDialog = page.getByRole('dialog', { name: '実戦を終了' });
     await finishDialog.waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#finish-recovery').fill('12000');
@@ -128,7 +132,7 @@ async function main() {
     await finishDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
     // ホーム画面に戻って記録が表示されること（PC用hiddenリストを除き可視要素を検証）
-    await page.getByText('E2Eテスト機種').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('マイジャグラーVI').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('+¥7,000').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
     // 4. データ画面へ遷移して表示エラーがないこと

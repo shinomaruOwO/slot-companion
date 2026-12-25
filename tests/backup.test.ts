@@ -2,7 +2,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateBackupJson } from '../src/db/backup';
 import { LATEST_CHANGELOG } from '../src/data/changelog';
-import { LATEST_CHANGELOG_VERSION } from '../src/data/changelogMeta';
+import {
+  LATEST_CHANGELOG_TITLE,
+  LATEST_CHANGELOG_VERSION,
+} from '../src/data/changelogMeta';
 
 function makeValidBackup() {
   return {
@@ -123,7 +126,8 @@ describe('backup.validateBackupJson', () => {
     assert.equal(validateBackupJson(JSON.stringify(badPayload)).ok, false);
   });
 
-  it('changelogMeta の最新バージョンが changelog.ts と一致する', () => {
+  it('changelogMeta の最新バージョンとタイトルが changelog.ts と一致する', () => {
     assert.equal(LATEST_CHANGELOG_VERSION, LATEST_CHANGELOG.version);
+    assert.equal(LATEST_CHANGELOG_TITLE, LATEST_CHANGELOG.title);
   });
 });

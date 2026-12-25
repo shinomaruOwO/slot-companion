@@ -13,7 +13,8 @@
 - バージョンアップ時は原則以下をセットで更新する：
   1. `package.json` の `version`
   2. `src/data/changelog.ts` の `CHANGELOG` 先頭エントリ（`version` は `v${package.json.version}` に一致させる）
-  3. `package-lock.json` のバージョン（`npm install --package-lock-only --ignore-scripts` で同期する）
+  3. `src/data/changelogMeta.ts` の `LATEST_CHANGELOG_VERSION` / `LATEST_CHANGELOG_TITLE`（`changelog.ts` 先頭と一致させる）
+  4. `package-lock.json` のバージョン（`npm install --package-lock-only --ignore-scripts` で同期する）
 
 ## 作業完了時のチェック
 - 機能追加・改善を実装したら、完了報告の前に上記の `package.json` / `changelog.ts` / `package-lock.json` を更新する（更新漏れがないか自分で確認する）。

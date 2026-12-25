@@ -2,7 +2,6 @@ import { db, createId } from '../database';
 import {
   buildHallSnapshotFromPreset,
   canonicalizeHallName,
-  formatStructuredExchangeRateLabel,
   normalizeCompareKey,
   normalizeExchangeRateFields,
 } from '../normalize';
@@ -15,14 +14,6 @@ import type {
   HallSnapshot,
   HallSpecialDayRule,
 } from '../types';
-
-export function formatExchangeRateLabel(
-  type: ExchangeRateType,
-  loanMedals?: number | null,
-  exchangeMedals?: number | null
-): string {
-  return formatStructuredExchangeRateLabel(type, loanMedals, exchangeMedals);
-}
 
 function normalizeStoredMedalsValue(val?: number | null): number | undefined {
   if (val === undefined || val === null || !Number.isFinite(val)) return undefined;
