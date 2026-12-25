@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v4.7.0';
+export const LATEST_CHANGELOG_VERSION = 'v5.0.0';
 export const LATEST_CHANGELOG_TITLE =
-  '活動エリア設定・関東3都県店舗カタログ・取材/周年イベント＆未連携店舗一括変換を追加';
+  '関東3都県133店舗カタログ・活動エリア設定・取材/周年イベント＆未連携店舗一括変換を追加';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

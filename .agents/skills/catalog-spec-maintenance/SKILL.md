@@ -122,7 +122,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 4. `npm run verify` を実行し、全チェック（`lint`, `fitness:check`, `test`, `build`, `budget:check`）がパスすることを確認する。
 5. すべてパスした場合のみ、`data/presets` と `data/news.json` の変更をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して GitHub Pages へ自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
-## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆定期更新（毎週日曜 9:00 JST）
+## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆月次更新（毎月1日 9:00 JST）
 - **対象媒体**：スロパチステーション来店（`slopachi`）、セブンズTV来店（`sevens`）
 - **対象地域**：全国
 - **情報源**：
@@ -140,22 +140,24 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
     - `area`: 市区町村（任意）
     - `note`: 補足メモ（任意）
 - **品質ルール**：
-  - ホームの「イベント日 → 特定日・来店」タブから1タップでカレンダー登録／解除される前提で、正確性を重視する。
+  - ホームの「イベント日 → 特定日・取材・来店」タブから1タップでカレンダー登録／解除される前提で、正確性を重視する。
   - 未確認の日程・店舗名・演者名は絶対に捏造しない。
   - 店舗名が公式未公開の場合は `hallName: ""` とし、`prefecture` と `area` のみ記録する。
   - 前月以前の過去エントリは削除し、当月〜翌月の予定を維持する。
 - **反映手順**：
   1. `data/visits.json` を更新する。
-  2. `npm run verify` を実行し、`build-preset-catalog.mjs` による検証・`public/presets/visits.json` 出力を含む全チェックがパスすることを確認する。
-  3. すべてパスした場合のみ、`data/visits.json` をコミットし（`public/presets/visits.json` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
+  2. セクション7の店舗イベント更新・`npm run halls:audit` とあわせて `npm run verify` を実行し、全チェックがパスすることを確認する。
+  3. すべてパスした場合のみ、`data/visits.json` 等をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
-## 7. 関東3都県店舗カタログ（`data/halls/*.json`）＆店舗イベント（`data/hall-events.json`）の保守基準
+## 7. 関東3都県店舗カタログ（`data/halls/*.json`）＆店舗イベント（`data/hall-events.json`）の保守基準（毎月1日 9:00 JST）
 - **対象エリア**：東京都（`tokyo.json`）・神奈川県（`kanagawa.json`）・埼玉県（`saitama.json`）の3都県に限定し、月次メンテナンスの肥大化を防ぐ。
 - **データ構造**：
   - `data/halls/meta.json`：`version`, `updatedAt`, `files`
   - `data/halls/*.json`：`catalogId`, `name`, `aliases`, `prefecture`, `area`, `station`, `exchangeRateLabel`, `specialDayHints`, `anniversaryDate`（`MM-DD`）, `infoUrls`, `verifiedAt`（`YYYY-MM-DD`）
   - `data/hall-events.json`：`updatedAt`, `items[]`（`id`, `dateKey`, `prefecture`, `area`, `hallCatalogId`, `hallName`, `kind: 'coverage' | 'anniversary' | 'open'`, `title`, `media`, `note`, `sourceUrl`）
+- **調査・収集方針（個別巡回禁止）**：
+  - `data/halls/*.json` に掲載された130店舗以上を1店舗ずつ巡回調査しない。
+  - DMMぱちタウン（関東取材一覧）・みんパチ・でちゃう・P-WORLD等の「エリア・媒体一覧」から当月分の取材・周年・グランド/リニューアルオープンを一括抽出して `data/hall-events.json` を更新する（前月以前の過去エントリは整理し、未確認情報は捏造しない）。
 - **監査＆反映手順**：
   1. `npm run halls:audit` を実行し、都道府県別の店舗数、重複、必須項目欠落、90日以上未更新店舗、`data/visits.json` 内の関東未掲載店舗を確認する。
-  2. 毎週日曜の定期更新で、`data/hall-events.json`（当月〜翌月の取材・周年・オープン予定）を更新する。
-  3. `npm run verify` パス後、`public/presets/` を含めずにコミット＆プッシュする。
+  2. `npm run verify` パス後、`public/presets/` を含めずにコミット＆プッシュする。
