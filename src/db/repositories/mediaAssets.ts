@@ -1,4 +1,4 @@
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import { createId, db } from '../database';
 import { extractSessionIdFromMediaOwnerKey, recordTombstone } from '../syncMerge';
 import type { MediaAssetRecord } from '../types';

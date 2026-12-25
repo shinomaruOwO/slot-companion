@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent,
+} from 'react';
 import { ArrowUpDown, Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { reorderPresets } from '../../db/repositories';
@@ -6,6 +15,8 @@ import { sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
   fetchMachineCatalog,
+  findUnlinkedMachines,
+  getCachedMachineCatalog,
   getCatalogCategoryGroup,
   normalizeMachineCategory,
   type CatalogMachineCategory,
@@ -14,21 +25,34 @@ import {
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
-import { MachineRankingView } from './MachineRankingView';
 import { HallFormSheet } from './HallFormSheet';
-import { HallGuideSubPage } from './HallGuideSubPage';
 import { MemberFormSheet } from './MemberFormSheet';
-import { MachineCatalogSubPage } from './MachineCatalogSubPage';
-import { MachineEditorSubPage, type MachineEditorDraft } from './MachineEditorSubPage';
+import type { MachineEditorDraft } from './MachineEditorSubPage';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 import { HallsTabView } from './HallsTabView';
 import { MachinesTabView } from './MachinesTabView';
 import { MembersTabView } from './MembersTabView';
 import { useCatalogSync } from './useCatalogSync';
 
+const MachineRankingView = lazy(() =>
+  import('./MachineRankingView').then((m) => ({ default: m.MachineRankingView }))
+);
+const HallGuideSubPage = lazy(() =>
+  import('./HallGuideSubPage').then((m) => ({ default: m.HallGuideSubPage }))
+);
+const MachineCatalogSubPage = lazy(() =>
+  import('./MachineCatalogSubPage').then((m) => ({ default: m.MachineCatalogSubPage }))
+);
+const MachineEditorSubPage = lazy(() =>
+  import('./MachineEditorSubPage').then((m) => ({ default: m.MachineEditorSubPage }))
+);
+const UnlinkedMachinesSubPage = lazy(() =>
+  import('./UnlinkedMachinesSubPage').then((m) => ({ default: m.UnlinkedMachinesSubPage }))
+);
+
 type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
 const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
-const MYLIST_SUB_PAGES = ['catalog', 'machine-edit'] as const;
+const MYLIST_SUB_PAGES = ['catalog', 'machine-edit', 'unlinked'] as const;
 
 interface MyListScreenProps {
   isActive?: boolean;
@@ -141,7 +165,27 @@ export function MyListScreen({
   const [machineEditorDraft, setMachineEditorDraft] = useState<MachineEditorDraft | null>(null);
 
   // 共通カタログ同期状態
-  const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(null);
+  const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
+    () => getCachedMachineCatalog()?.machines ?? null
+  );
+  const needsUnlinkedCheck = isActive && (tab === 'machines' || subPage === 'unlinked');
+  const allSessionsForUnlinked =
+    useActiveLiveQuery(() => db.sessions.toArray(), [], needsUnlinkedCheck) ?? [];
+  const allRankingsForUnlinked =
+    useActiveLiveQuery(() => db.machineRankings.toArray(), [], needsUnlinkedCheck) ?? [];
+  const unlinkedGroups = useMemo(() => {
+    if (!catalogEntries || catalogEntries.length === 0) return [];
+    return findUnlinkedMachines({
+      machines,
+      sessions: allSessionsForUnlinked,
+      rankings: allRankingsForUnlinked,
+      catalogMachines: catalogEntries,
+    });
+  }, [catalogEntries, machines, allSessionsForUnlinked, allRankingsForUnlinked]);
+  const unlinkedMachineKeys = useMemo(
+    () => new Set(unlinkedGroups.map((g) => g.key)),
+    [unlinkedGroups]
+  );
   const {
     catalogSyncing,
     syncConfirmPlan,
@@ -206,7 +250,7 @@ export function MyListScreen({
   });
 
   useEffect(() => {
-    if (tab !== 'machines' || catalogEntries !== null) return;
+    if ((tab !== 'machines' && subPage !== 'unlinked') || catalogEntries !== null) return;
     let cancelled = false;
     void fetchMachineCatalog(false)
       .then((payload) => {
@@ -218,7 +262,7 @@ export function MyListScreen({
     return () => {
       cancelled = true;
     };
-  }, [tab, catalogEntries]);
+  }, [tab, subPage, catalogEntries]);
 
   const openCreateHall = () => {
     setEditingHall(null);
@@ -334,27 +378,44 @@ export function MyListScreen({
   // サブ画面1：機種一覧（旧：共有機種カタログ）
   if (subPage === 'catalog') {
     return (
-      <MachineCatalogSubPage
-        registeredMachines={machines}
-        onBack={closeSubPage}
-        onEditFromCatalog={handleEditFromCatalog}
-        onCatalogLoaded={setCatalogEntries}
-        openMachineRequest={openCatalogMachineRequest}
-        onNotify={onNotify}
-      />
+      <Suspense fallback={null}>
+        <MachineCatalogSubPage
+          registeredMachines={machines}
+          onBack={closeSubPage}
+          onEditFromCatalog={handleEditFromCatalog}
+          onCatalogLoaded={setCatalogEntries}
+          openMachineRequest={openCatalogMachineRequest}
+          onNotify={onNotify}
+        />
+      </Suspense>
+    );
+  }
+
+  // サブ画面2：機種一覧に未連携（自由記載）の機種整理
+  if (subPage === 'unlinked') {
+    return (
+      <Suspense fallback={null}>
+        <UnlinkedMachinesSubPage
+          groups={unlinkedGroups}
+          onBack={closeSubPage}
+          onNotify={onNotify}
+        />
+      </Suspense>
     );
   }
 
   // サブ画面3：機種編集・小役カウンター設定
   if (subPage === 'machine-edit' && machineEditorDraft) {
     return (
-      <MachineEditorSubPage
-        draft={machineEditorDraft}
-        existingMachines={machines}
-        onBack={closeSubPage}
-        onSaved={closeSubPage}
-        onNotify={onNotify}
-      />
+      <Suspense fallback={null}>
+        <MachineEditorSubPage
+          draft={machineEditorDraft}
+          existingMachines={machines}
+          onBack={closeSubPage}
+          onSaved={closeSubPage}
+          onNotify={onNotify}
+        />
+      </Suspense>
     );
   }
 
@@ -409,13 +470,15 @@ export function MyListScreen({
         </header>
 
       {tab === 'ranking' ? (
-        <MachineRankingView
-          onNotify={onNotify}
-          onSwipePrevTab={() => {
-            setTab('members');
-            setReorderMode(false);
-          }}
-        />
+        <Suspense fallback={null}>
+          <MachineRankingView
+            onNotify={onNotify}
+            onSwipePrevTab={() => {
+              setTab('members');
+              setReorderMode(false);
+            }}
+          />
+        </Suspense>
       ) : (
       <div
         ref={scrollContainerRef}
@@ -480,6 +543,9 @@ export function MyListScreen({
               pendingCatalogUpdateCount={pendingCatalogUpdateCount}
               catalogSyncing={catalogSyncing}
               onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
+              unlinkedCount={unlinkedGroups.length}
+              unlinkedMachineKeys={unlinkedMachineKeys}
+              onOpenUnlinked={() => openSubPage('unlinked')}
               onOpenCatalog={() => openSubPage('catalog')}
               onOpenEditMachine={openEditMachine}
               reorderMode={reorderMode}
@@ -520,11 +586,13 @@ export function MyListScreen({
       />
 
       {guideHall && (
-        <HallGuideSubPage
-          hall={guideHall}
-          onBack={() => setGuideHallId(null)}
-          onNotify={onNotify}
-        />
+        <Suspense fallback={null}>
+          <HallGuideSubPage
+            hall={guideHall}
+            onBack={() => setGuideHallId(null)}
+            onNotify={onNotify}
+          />
+        </Suspense>
       )}
 
       <MemberFormSheet

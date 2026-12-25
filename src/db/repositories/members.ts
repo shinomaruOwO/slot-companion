@@ -1,6 +1,6 @@
 import { db, createId } from '../database';
 import { recordTombstone } from '../syncMerge';
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type { MemberPreset } from '../types';
 
 export async function createMemberPreset(input: {

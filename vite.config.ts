@@ -101,6 +101,7 @@ export default defineConfig(({ mode }) => {
             handler: 'NetworkFirst',
             options: {
               cacheName: 'preset-catalog-json',
+              networkTimeoutSeconds: 3,
               expiration: {
                 maxEntries: 30,
                 maxAgeSeconds: 60 * 60 * 24 * 30,

@@ -24,7 +24,7 @@ import {
 import type { BackupPayload } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { SubPageHeader } from '../../components/SubPageHeader';
-import { scheduleAutoRepoSync } from '../../db/cloudSync';
+import { scheduleAutoRepoSync } from '../../db/cloudSyncScheduler';
 import { downloadSessionsCsv } from './csvExport';
 
 interface BackupSubPageProps {

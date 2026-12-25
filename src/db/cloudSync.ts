@@ -12,6 +12,7 @@ import {
   type GitRepoSyncConfig,
   type SyncDirection,
 } from './cloudSyncState';
+import { scheduleAutoRepoSync } from './cloudSyncScheduler';
 import { db } from './database';
 import { recordDiagnostic } from './diagnostics';
 import {
@@ -43,6 +44,7 @@ import type { BackupPayload, MediaAssetMeta } from './types';
 export {
   loadRepoSyncConfig,
   saveRepoSyncConfig,
+  scheduleAutoRepoSync,
   type GitRepoSyncConfig,
   type SyncDirection,
 };
@@ -1066,24 +1068,4 @@ export async function forcePushToGitHubRepo(
   } finally {
     inFlight = false;
   }
-}
-
-let debounceTimer: number | null = null;
-
-/**
- * データ保存・編集・削除時に3秒デバウンスで自動双方向同期をスケジュール
- */
-export function scheduleAutoRepoSync(): void {
-  if (typeof window === 'undefined') return;
-  const config = loadRepoSyncConfig();
-  if (!config.enabled || !config.autoSync || !config.repo.trim() || !config.token.trim()) {
-    return;
-  }
-  if (debounceTimer !== null) {
-    window.clearTimeout(debounceTimer);
-  }
-  debounceTimer = window.setTimeout(() => {
-    debounceTimer = null;
-    void syncWithGitHubRepo('save');
-  }, 3000);
 }

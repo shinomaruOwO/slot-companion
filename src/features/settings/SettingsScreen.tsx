@@ -10,10 +10,9 @@ import {
 } from 'lucide-react';
 import { LATEST_CHANGELOG } from '../../data/changelog';
 import { db } from '../../db/database';
-import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
-import { dedupePresetsAndNormalize } from '../../db/seed';
 import { getLastBackupAt } from '../../db/backup';
-import { loadRepoSyncConfig, syncWithGitHubRepo } from '../../db/cloudSync';
+import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
+import { loadRepoSyncConfig } from '../../db/cloudSyncState';
 import {
   getThemePref,
   isStandalonePwa,
@@ -80,8 +79,10 @@ export function SettingsScreen({
   const handleQuickSync = async () => {
     setSyncing(true);
     try {
+      const { syncWithGitHubRepo } = await import('../../db/cloudSync');
       const res = await syncWithGitHubRepo('manual', syncConfig);
       if (res.ok && (res.direction === 'down' || res.direction === 'both')) {
+        const { dedupePresetsAndNormalize } = await import('../../db/seed');
         await dedupePresetsAndNormalize();
       }
       const nextCfg = loadRepoSyncConfig();

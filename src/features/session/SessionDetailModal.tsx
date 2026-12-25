@@ -1,7 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
+import {
+  fetchMachineCatalog,
+  getCachedMachineCatalog,
+  isMachineNameUnlinked,
+  type CatalogMachineEntry,
+} from '../../db/presetCatalog';
 import { CUSTOM_COUNTER_PLUGIN_ID, deleteSession } from '../../db/repositories';
 import type { SessionRecord } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
@@ -54,6 +60,24 @@ export function SessionDetailModal({
   const [editing, setEditing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [hitLogsOpen, setHitLogsOpen] = useState(false);
+  const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
+    () => getCachedMachineCatalog()?.machines ?? null
+  );
+
+  useEffect(() => {
+    if (!session || catalogEntries !== null) return;
+    let cancelled = false;
+    void fetchMachineCatalog(false)
+      .then((payload) => {
+        if (!cancelled) setCatalogEntries(payload.machines);
+      })
+      .catch(() => {
+        // 読込失敗時は注意バーを非表示のままにする
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session, catalogEntries]);
 
   const [syncedId, setSyncedId] = useState<string | null>(null);
   if (session && session.id !== syncedId) {
@@ -83,6 +107,10 @@ export function SessionDetailModal({
   }
 
   const isViewGroupAdjustment = isLegacyGroupAdjustmentName(session);
+  const isUnlinkedMachine =
+    !isViewGroupAdjustment &&
+    catalogEntries !== null &&
+    isMachineNameUnlinked(session.machineName, catalogEntries);
 
   const handleDelete = async () => {
     await deleteSession(session.id);
@@ -135,6 +163,36 @@ export function SessionDetailModal({
       }
     >
       <div className="space-y-4">
+        {isUnlinkedMachine && (
+          <div
+            className="flex items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5"
+            style={{
+              borderColor: 'var(--warn-border)',
+              backgroundColor: 'var(--warn-bg)',
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <AlertTriangle
+                className="h-4 w-4 shrink-0"
+                style={{ color: 'var(--warn-text)' }}
+              />
+              <span className="text-[12px] font-semibold text-chalk">
+                機種一覧に未連携の機種名です
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmDelete(false);
+                setEditing(true);
+              }}
+              className="h-9 shrink-0 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+            >
+              編集で変更
+            </button>
+          </div>
+        )}
+
         {/* 確定収支 */}
         <div className="flex items-baseline justify-between rounded-[8px] border border-hairline bg-obsidian px-4 py-3.5">
           <div>

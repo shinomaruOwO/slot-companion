@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import {
+  AlertTriangle,
   BookOpen,
   ChevronRight,
   GripVertical,
@@ -8,6 +9,7 @@ import {
 } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { useDragReorder } from '../../hooks/useDragReorder';
+import { normalizeCompareKey } from '../../db/normalize';
 import {
   CATALOG_SUBCATEGORY_OPTIONS,
   getCatalogCategoryGroup,
@@ -37,6 +39,9 @@ interface MachinesTabViewProps {
   pendingCatalogUpdateCount: number;
   catalogSyncing: boolean;
   onOneTapCatalogSync: () => void;
+  unlinkedCount: number;
+  unlinkedMachineKeys: ReadonlySet<string>;
+  onOpenUnlinked: () => void;
   onOpenCatalog: () => void;
   onOpenEditMachine: (machine: MachinePreset) => void;
   reorderMode: boolean;
@@ -62,6 +67,9 @@ export function MachinesTabView({
   pendingCatalogUpdateCount,
   catalogSyncing,
   onOneTapCatalogSync,
+  unlinkedCount,
+  unlinkedMachineKeys,
+  onOpenUnlinked,
   onOpenCatalog,
   onOpenEditMachine,
   reorderMode,
@@ -134,6 +142,35 @@ export function MachinesTabView({
             </div>
             <span className="shrink-0 rounded-[5px] bg-jade px-2.5 py-0.5 text-[11px] font-semibold text-obsidian">
               {catalogSyncing ? '確認中' : '反映'}
+            </span>
+          </button>
+        )}
+
+        {unlinkedCount > 0 && (
+          <button
+            type="button"
+            onClick={onOpenUnlinked}
+            className="flex min-h-10 w-full items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-left transition-colors active:opacity-85"
+            style={{
+              borderColor: 'var(--warn-border)',
+              backgroundColor: 'var(--warn-bg)',
+            }}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0" style={{ color: 'var(--warn-text)' }} />
+              <span className="truncate text-[12.5px] font-semibold text-chalk">
+                機種一覧に未連携の機種が {unlinkedCount}件 あります
+              </span>
+            </div>
+            <span
+              className="inline-flex h-8 shrink-0 items-center rounded-[6px] border px-2.5 text-[11.5px] font-bold"
+              style={{
+                color: 'var(--warn-text)',
+                borderColor: 'var(--warn-border)',
+                backgroundColor: 'var(--color-obsidian)',
+              }}
+            >
+              確認・変更
             </span>
           </button>
         )}
@@ -305,6 +342,7 @@ export function MachinesTabView({
           {displayMachines.map((machine) => {
             const defCount = machine.counterDefs?.length ?? 0;
             const isFavorite = Boolean(machine.isFavorite);
+            const isUnlinked = unlinkedMachineKeys.has(normalizeCompareKey(machine.name));
             const isDragging = draggingId === machine.id;
             return (
               <li
@@ -335,7 +373,20 @@ export function MachinesTabView({
                     <div className="truncate text-[14.5px] font-semibold text-chalk">
                       {machine.name}
                     </div>
-                    <div className="mt-1 flex items-center gap-1.5">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      {isUnlinked && (
+                        <span
+                          className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            color: 'var(--warn-text)',
+                            borderColor: 'var(--warn-border)',
+                            backgroundColor: 'var(--warn-bg)',
+                          }}
+                        >
+                          <AlertTriangle className="h-2.5 w-2.5" />
+                          未連携
+                        </span>
+                      )}
                       {machine.category && (
                         <span
                           className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${

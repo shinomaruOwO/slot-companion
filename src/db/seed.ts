@@ -1,5 +1,5 @@
 import { db } from './database';
-import { scheduleAutoRepoSync } from './cloudSync';
+import { scheduleAutoRepoSync } from './cloudSyncScheduler';
 import {
   canonicalizeHallName,
   canonicalizeMachineName,

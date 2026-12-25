@@ -1,6 +1,6 @@
 import { db, createId } from '../database';
 import { clearTombstone, recordTombstone } from '../syncMerge';
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type { DayGroupSettlement, GroupMemberResult } from '../types';
 
 export async function upsertDayGroupSettlement(input: {

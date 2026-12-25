@@ -7,7 +7,7 @@ import {
   normalizeExchangeRateFields,
 } from '../normalize';
 import { recordTombstone } from '../syncMerge';
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type {
   ConfirmedSettingTag,
   EstimatedSetting,

@@ -1,8 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { GitCompareArrows, TrendingUp } from 'lucide-react';
+import { AlertTriangle, GitCompareArrows, TrendingUp } from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
+import {
+  fetchMachineCatalog,
+  getCachedMachineCatalog,
+  isMachineNameUnlinked,
+  type CatalogMachineEntry,
+} from '../../db/presetCatalog';
 import { AmountText } from '../../components/AmountText';
 import { CompactSelect } from '../../components/CompactSelect';
 import { FavoriteStar } from '../../components/FavoriteStar';
@@ -134,6 +140,9 @@ export function AnalyticsScreen({
   const [drilldown, setDrilldown] = useState<DrilldownTarget | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
+    () => getCachedMachineCatalog()?.machines ?? null
+  );
 
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
 
@@ -410,6 +419,48 @@ export function AnalyticsScreen({
     const list = drilldown.kind === 'machine' ? machineBreakdown : hallBreakdown;
     return list.find((i) => i.label === drilldown.label) ?? null;
   }, [drilldown, machineBreakdown, hallBreakdown]);
+
+  useEffect(() => {
+    if (
+      !isActive ||
+      catalogEntries !== null ||
+      (activeBreakdownView !== 'machine' && drilldown?.kind !== 'machine')
+    ) {
+      return;
+    }
+    let cancelled = false;
+    void fetchMachineCatalog(false)
+      .then((payload) => {
+        if (!cancelled) setCatalogEntries(payload.machines);
+      })
+      .catch(() => {
+        // カタログ未読込時は未連携判定を保留
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isActive, activeBreakdownView, drilldown?.kind, catalogEntries]);
+
+  const unlinkedMachineKeys = useMemo(() => {
+    const set = new Set<string>();
+    if (!catalogEntries || catalogEntries.length === 0) return set;
+    for (const item of rawMachineBreakdown) {
+      if (isMachineNameUnlinked(item.label, catalogEntries)) {
+        set.add(item.key);
+      }
+    }
+    return set;
+  }, [rawMachineBreakdown, catalogEntries]);
+
+  const visibleUnlinkedCount = useMemo(
+    () => machineBreakdown.filter((item) => unlinkedMachineKeys.has(item.key)).length,
+    [machineBreakdown, unlinkedMachineKeys]
+  );
+
+  const drilldownIsUnlinked = useMemo(() => {
+    if (drilldown?.kind !== 'machine' || !catalogEntries) return false;
+    return isMachineNameUnlinked(drilldown.label, catalogEntries);
+  }, [drilldown, catalogEntries]);
 
   const shiftSelectedMonth = (delta: number) => {
     setSelectedMonthKey((prev) => shiftMonthKey(prev, delta));
@@ -801,6 +852,28 @@ export function AnalyticsScreen({
         )}
         {activeBreakdownView === 'machine' && (
           <>
+            {visibleUnlinkedCount > 0 && (
+              <div
+                className="flex items-start gap-2 border-b px-4 py-2.5 text-[12px] lg:px-5"
+                style={{
+                  borderColor: 'var(--warn-border)',
+                  backgroundColor: 'var(--warn-bg)',
+                }}
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  style={{ color: 'var(--warn-text)' }}
+                />
+                <span className="leading-snug text-chalk">
+                  <strong style={{ color: 'var(--warn-text)' }}>
+                    機種一覧に未連携の機種が {visibleUnlinkedCount}件 あります。
+                  </strong>
+                  <span className="ml-1 text-pewter">
+                    機種をタップして「この台に変更する」から統一できます。
+                  </span>
+                </span>
+              </div>
+            )}
             {favoriteMachineSummary && favoriteMachineSummary.count > 0 && (
               <div className="flex items-center justify-between gap-3 border-b border-brass/35 bg-brass/10 px-4 py-2.5 lg:px-5">
                 <div className="min-w-0">
@@ -828,6 +901,7 @@ export function AnalyticsScreen({
               }
               unitLabel="台"
               favoriteKeys={favoriteBreakdownKeys}
+              unlinkedKeys={unlinkedMachineKeys}
               onSelectItem={(item) => handleOpenDrilldown('machine', item)}
             />
           </>
@@ -883,6 +957,7 @@ export function AnalyticsScreen({
         drilldown={drilldown}
         drilldownStat={drilldownStat}
         drilldownSessions={drilldownSessions}
+        drilldownIsUnlinked={drilldownIsUnlinked}
         onCloseDrilldown={() => setDrilldown(null)}
         onRenamedDrilldown={(nextLabel) =>
           setDrilldown((prev) => (prev ? { ...prev, label: nextLabel } : null))

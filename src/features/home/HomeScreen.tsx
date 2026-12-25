@@ -14,7 +14,6 @@ import {
   deleteHallScheduledEventWithCleanup,
 } from '../../db/repositories/halls';
 import type { SessionRecord } from '../../db/types';
-import { MonthPickerSheet } from '../../components/MonthPickerSheet';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
@@ -30,7 +29,6 @@ import {
 import { parseMonthKey } from '../analytics/analytics';
 import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
-import { HomeEventsView } from './HomeEventsView';
 import { DaySessionList } from './DaySessionList';
 import {
   collectHallEventsForMonth,
@@ -40,7 +38,13 @@ import {
   formatSpecialDayEventTitle,
 } from '../mylist/hallEvents';
 
-// 大型シート・サブページは開くタイミングまで遅延読み込みして初回バンドルを軽量化
+// 大型ビュー・シート・サブページは開くタイミングまで遅延読み込みして初回バンドルを軽量化
+const HomeEventsView = lazy(() =>
+  import('./HomeEventsView').then((m) => ({ default: m.HomeEventsView }))
+);
+const MonthPickerSheet = lazy(() =>
+  import('../../components/MonthPickerSheet').then((m) => ({ default: m.MonthPickerSheet }))
+);
 const HallGuideSubPage = lazy(() =>
   import('../mylist/HallGuideSubPage').then((m) => ({ default: m.HallGuideSubPage }))
 );
@@ -245,9 +249,17 @@ export function HomeScreen({
     [completedMonthSessions, monthSettlements]
   );
 
+  const monthOwnerKeys = useMemo(
+    () => monthSessions.map((s) => resolveSessionMediaKey(s.id)),
+    [monthSessions]
+  );
   const monthPhotos = useActiveLiveQuery(
-    () => db.mediaAssets.where('kind').equals('session_photo').toArray(),
-    [],
+    async () => {
+      if (monthOwnerKeys.length === 0) return [];
+      const pairs: [string, 'session_photo'][] = monthOwnerKeys.map((k) => [k, 'session_photo']);
+      return db.mediaAssets.where('[ownerKey+kind]').anyOf(pairs).toArray();
+    },
+    [monthOwnerKeys],
     isActive
   );
   const { photoCountByDate, photoCountBySessionId } = useMemo(() => {
@@ -542,36 +554,38 @@ export function HomeScreen({
               </div>
             </div>
           ) : (
-            <HomeEventsView
-              year={viewYear}
-              monthIndex={viewMonthIndex}
-              todayDateKey={todayDateKey}
-              isCurrentMonth={isCurrentMonth}
-              halls={allHalls}
-              monthHighlights={monthHighlights}
-              scheduledMonthHighlights={calendarMonthScheduled}
-              dailyTotals={dailyTotals}
-              onSelectHall={(hallId) => setGuideHallId(hallId)}
-              onAddEventForDate={(targetDateKey) => {
-                const resolvedDateKey =
-                  targetDateKey ??
-                  (isCurrentMonth
-                    ? todayDateKey
-                    : selectedDateKey.startsWith(monthPrefix)
-                      ? selectedDateKey
-                      : `${monthPrefix}-01`);
-                handleSelectDateKey(resolvedDateKey);
-                setAddEventDateKey(resolvedDateKey);
-              }}
-              onToggleVisitInCalendar={handleToggleVisitInCalendar}
-              onToggleSpecialDayInCalendar={handleToggleSpecialDayInCalendar}
-              onDeleteScheduledEvent={handleDeleteScheduledEvent}
-              onJumpToDateCalendar={(targetDateKey) => {
-                handleSelectDateKey(targetDateKey);
-                handleChangeHomeViewMode('calendar');
-              }}
-              onOpenMyList={onOpenMyList}
-            />
+            <Suspense fallback={null}>
+              <HomeEventsView
+                year={viewYear}
+                monthIndex={viewMonthIndex}
+                todayDateKey={todayDateKey}
+                isCurrentMonth={isCurrentMonth}
+                halls={allHalls}
+                monthHighlights={monthHighlights}
+                scheduledMonthHighlights={calendarMonthScheduled}
+                dailyTotals={dailyTotals}
+                onSelectHall={(hallId) => setGuideHallId(hallId)}
+                onAddEventForDate={(targetDateKey) => {
+                  const resolvedDateKey =
+                    targetDateKey ??
+                    (isCurrentMonth
+                      ? todayDateKey
+                      : selectedDateKey.startsWith(monthPrefix)
+                        ? selectedDateKey
+                        : `${monthPrefix}-01`);
+                  handleSelectDateKey(resolvedDateKey);
+                  setAddEventDateKey(resolvedDateKey);
+                }}
+                onToggleVisitInCalendar={handleToggleVisitInCalendar}
+                onToggleSpecialDayInCalendar={handleToggleSpecialDayInCalendar}
+                onDeleteScheduledEvent={handleDeleteScheduledEvent}
+                onJumpToDateCalendar={(targetDateKey) => {
+                  handleSelectDateKey(targetDateKey);
+                  handleChangeHomeViewMode('calendar');
+                }}
+                onOpenMyList={onOpenMyList}
+              />
+            </Suspense>
           )}
         </div>
       </div>
@@ -613,17 +627,21 @@ export function HomeScreen({
         </div>
       )}
 
-      <MonthPickerSheet
-        open={monthPickerOpen}
-        onClose={() => setMonthPickerOpen(false)}
-        title="表示する年月を選択"
-        subtitle="手元収支ベースで月別状況を表示しています"
-        selectedMonthKey={monthPrefix}
-        sessions={pickerSessions}
-        settlements={pickerSettlements}
-        basis="settled"
-        onSelectMonth={handleSelectPickerMonth}
-      />
+      {monthPickerOpen && (
+        <Suspense fallback={null}>
+          <MonthPickerSheet
+            open={monthPickerOpen}
+            onClose={() => setMonthPickerOpen(false)}
+            title="表示する年月を選択"
+            subtitle="手元収支ベースで月別状況を表示しています"
+            selectedMonthKey={monthPrefix}
+            sessions={pickerSessions}
+            settlements={pickerSettlements}
+            basis="settled"
+            onSelectMonth={handleSelectPickerMonth}
+          />
+        </Suspense>
+      )}
 
       {selectedSession && (
         <Suspense fallback={null}>

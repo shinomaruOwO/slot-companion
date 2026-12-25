@@ -668,3 +668,30 @@ export function normalizeBackupPayload(
     updatedSessions,
   };
 }
+
+const UNSET_MACHINE_LABELS = new Set([
+  '',
+  '未設定',
+  '機種未設定',
+  '機種なし',
+  '指定なし',
+  '不明',
+  '機種不明',
+  'ノリ打ち精算',
+  'ノリ打ち精算のみ',
+  '-',
+  'ー',
+  '―',
+]);
+
+/**
+ * 機種名が有効に設定されているかを判定する（空欄・「未設定」・「機種名未登録」・精算ダミー等を除外）
+ */
+export function isMachineNameSet(machineName: string | null | undefined): boolean {
+  if (!machineName) return false;
+  const trimmed = machineName.trim();
+  if (!trimmed) return false;
+  if (UNSET_MACHINE_LABELS.has(trimmed)) return false;
+  if (/未(設定|指定|選択|登録|入力)|不明|指定なし|^ノリ打ち精算/.test(trimmed)) return false;
+  return true;
+}

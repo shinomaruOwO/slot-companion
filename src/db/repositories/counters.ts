@@ -1,5 +1,5 @@
 import { db, createId } from '../database';
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type { CounterRecord, MachineCounterDef, SessionCounterPayload } from '../types';
 import {
   mergeCounterDefsWithPayload,

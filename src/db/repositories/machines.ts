@@ -5,7 +5,7 @@ import {
   normalizeCompareKey,
 } from '../normalize';
 import { clearTombstone, recordTombstone } from '../syncMerge';
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type { CatalogMachineEntry } from '../presetCatalog';
 import type { MachineCategory, MachineCounterDef, MachinePreset } from '../types';
 
@@ -537,4 +537,168 @@ export async function applyCatalogSyncToMachines(
     scheduleAutoRepoSync();
   }
   return updatedCount;
+}
+
+/**
+ * 共通カタログに未連携の自由記載機種（マイリスト・実戦記録・ランキング）を
+ * 指定したカタログ機種へ一括正規化・統合する。
+ * 変更先のカタログ機種がマイリストに未登録の場合、自動登録は行わない。
+ */
+export async function migrateUnlinkedMachineToCatalog(params: {
+  sourceMachineNames: readonly string[];
+  sourcePresetId?: string | null;
+  targetEntry: CatalogMachineEntry;
+}): Promise<{
+  updatedSessions: number;
+  updatedRankings: number;
+  updatedPreset: boolean;
+  mergedPreset: boolean;
+}> {
+  const { sourceMachineNames, sourcePresetId = null, targetEntry } = params;
+  const canonicalName = canonicalizeMachineName(targetEntry.name) || targetEntry.name.trim();
+  const targetKey = normalizeCompareKey(canonicalName);
+  const now = Date.now();
+
+  let updatedSessions = 0;
+  let updatedRankings = 0;
+  let updatedPreset = false;
+  let mergedPreset = false;
+  let removedDup: { id: string; updatedAt: number } | null = null;
+
+  await db.transaction('rw', [db.machines, db.sessions, db.machineRankings], async () => {
+    const [allMachines, allSessions, allRankings] = await Promise.all([
+      db.machines.toArray(),
+      db.sessions.toArray(),
+      db.machineRankings.toArray(),
+    ]);
+
+    const sourceNameKeys = new Set<string>();
+    for (const name of sourceMachineNames) {
+      const k = normalizeCompareKey(name);
+      if (k) sourceNameKeys.add(k);
+    }
+
+    const srcPreset =
+      (sourcePresetId ? allMachines.find((m) => m.id === sourcePresetId) : undefined) ??
+      allMachines.find((m) => sourceNameKeys.has(normalizeCompareKey(m.name)));
+
+    if (srcPreset) {
+      const presetKey = normalizeCompareKey(srcPreset.name);
+      if (presetKey) sourceNameKeys.add(presetKey);
+    }
+
+    const existingTargetPreset = allMachines.find(
+      (m) =>
+        m.id !== srcPreset?.id &&
+        (m.catalogId === targetEntry.catalogId ||
+          normalizeCompareKey(canonicalizeMachineName(m.name)) === targetKey)
+    );
+
+    let resolvedMachineId: string | null = null;
+
+    if (srcPreset && existingTargetPreset) {
+      const mergedDefs = mergeCounterDefLists(
+        existingTargetPreset.counterDefs ?? [],
+        srcPreset.counterDefs ?? []
+      );
+      const nextTarget: MachinePreset = {
+        ...existingTargetPreset,
+        catalogId: targetEntry.catalogId,
+        name: canonicalName,
+        category: targetEntry.category,
+        memo: existingTargetPreset.memo || srcPreset.memo || targetEntry.memo.trim(),
+        counterDefs: mergedDefs,
+        isFavorite: Boolean(existingTargetPreset.isFavorite || srcPreset.isFavorite),
+        updatedAt: now,
+      };
+      await db.machines.put(nextTarget);
+      await db.machines.delete(srcPreset.id);
+      removedDup = { id: srcPreset.id, updatedAt: srcPreset.updatedAt };
+      resolvedMachineId = existingTargetPreset.id;
+      mergedPreset = true;
+    } else if (srcPreset && !existingTargetPreset) {
+      const mergedDefs = mergeCounterDefLists(
+        targetEntry.counterDefs.map((d) => ({ ...d, id: d.id || createId() })),
+        srcPreset.counterDefs ?? []
+      );
+      const nextPreset: MachinePreset = {
+        ...srcPreset,
+        catalogId: targetEntry.catalogId,
+        name: canonicalName,
+        category: targetEntry.category,
+        memo: srcPreset.memo?.trim() ? srcPreset.memo : targetEntry.memo.trim(),
+        counterDefs: mergedDefs,
+        catalogCustomized: Boolean(srcPreset.counterDefs?.length || srcPreset.memo?.trim()),
+        updatedAt: now,
+      };
+      await db.machines.put(nextPreset);
+      resolvedMachineId = srcPreset.id;
+      updatedPreset = true;
+    } else if (!srcPreset && existingTargetPreset) {
+      // マイリストに既に変更先がある場合はIDのみ参照（改変・新規追加なし）
+      resolvedMachineId = existingTargetPreset.id;
+    } else {
+      // 変更先カタログ機種がマイリストにない場合は自動登録しない
+      resolvedMachineId = null;
+    }
+
+    const sessionsToPut = [];
+    for (const s of allSessions) {
+      const matchById = Boolean(srcPreset && s.machineId === srcPreset.id);
+      const matchByName = sourceNameKeys.has(normalizeCompareKey(s.machineName));
+      if (!matchById && !matchByName) continue;
+      sessionsToPut.push({
+        ...s,
+        machineId: resolvedMachineId,
+        machineName: canonicalName,
+        machineCategory: targetEntry.category,
+        updatedAt: s.status === 'active' ? s.updatedAt : now,
+      });
+    }
+    if (sessionsToPut.length > 0) {
+      await db.sessions.bulkPut(sessionsToPut);
+      updatedSessions = sessionsToPut.length;
+    }
+
+    const rankingsToPut = [];
+    for (const rk of allRankings) {
+      let changed = false;
+      const nextItems = rk.items.map((item) => {
+        const matchById = Boolean(srcPreset && item.machineId === srcPreset.id);
+        const matchByName = sourceNameKeys.has(normalizeCompareKey(item.machineName));
+        if (!matchById && !matchByName) return item;
+        changed = true;
+        const nextItem = {
+          ...item,
+          catalogId: targetEntry.catalogId,
+          machineName: canonicalName,
+          category: targetEntry.category,
+          ...(targetEntry.maker ? { maker: targetEntry.maker } : {}),
+          ...(targetEntry.releaseMonth ? { releaseMonth: targetEntry.releaseMonth } : {}),
+        };
+        if (resolvedMachineId) {
+          nextItem.machineId = resolvedMachineId;
+        } else {
+          delete nextItem.machineId;
+        }
+        return nextItem;
+      });
+      if (changed) {
+        rankingsToPut.push({ ...rk, items: nextItems, updatedAt: now });
+        updatedRankings += 1;
+      }
+    }
+    if (rankingsToPut.length > 0) {
+      await db.machineRankings.bulkPut(rankingsToPut);
+    }
+  });
+
+  if (removedDup) {
+    const dup = removedDup as { id: string; updatedAt: number };
+    recordTombstone('machines', dup.id, dup.updatedAt);
+  }
+  if (updatedSessions > 0 || updatedRankings > 0 || updatedPreset || mergedPreset) {
+    scheduleAutoRepoSync();
+  }
+  return { updatedSessions, updatedRankings, updatedPreset, mergedPreset };
 }

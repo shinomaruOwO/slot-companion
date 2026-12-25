@@ -1,6 +1,6 @@
 import { db, createId } from '../database';
 import { clearTombstone } from '../syncMerge';
-import { scheduleAutoRepoSync } from '../cloudSync';
+import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type {
   MachineRankingItem,
   MachineRankingList,

@@ -1,7 +1,10 @@
+import { isMachineNameSet } from '../../../db/normalize';
 import type { SessionRecord } from '../../../db/types';
 import type { EffectiveDayResult } from '../../session/calculations';
 import { getDayMetricsForBasis, getSessionPersonalProfit } from './summary';
 import type { BreakdownItem, ProfitBasis } from './types';
+
+export { isMachineNameSet };
 
 export interface DayExtremeRecord {
   dateKey: string;
@@ -126,33 +129,6 @@ export interface RankedDayEntry {
 export interface RankedBreakdownEntry {
   rank: number;
   item: BreakdownItem;
-}
-
-const UNSET_MACHINE_LABELS = new Set([
-  '',
-  '未設定',
-  '機種未設定',
-  '機種なし',
-  '指定なし',
-  '不明',
-  '機種不明',
-  'ノリ打ち精算',
-  'ノリ打ち精算のみ',
-  '-',
-  'ー',
-  '―',
-]);
-
-/**
- * 機種名が有効に設定されているかを判定する（空欄・「未設定」・精算ダミー等を除外）
- */
-export function isMachineNameSet(machineName: string | null | undefined): boolean {
-  if (!machineName) return false;
-  const trimmed = machineName.trim();
-  if (!trimmed) return false;
-  if (UNSET_MACHINE_LABELS.has(trimmed)) return false;
-  if (/未(設定|指定|選択|登録|入力)|不明|指定なし|^ノリ打ち精算/.test(trimmed)) return false;
-  return true;
 }
 
 export function buildSessionProfitRankings(

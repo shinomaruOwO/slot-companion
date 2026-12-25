@@ -12,6 +12,8 @@ interface MachinePickerSheetProps {
   currentMachineId?: string | null;
   currentMachineName?: string;
   allowCustomName?: boolean;
+  catalogOnly?: boolean;
+  currentLabelPrefix?: string;
   confirmLabelPrefix?: string;
   onClose: () => void;
   onSelect: (result: MachineSelectionResult) => void;
@@ -24,6 +26,8 @@ export function MachinePickerSheet({
   currentMachineId,
   currentMachineName,
   allowCustomName = true,
+  catalogOnly = false,
+  currentLabelPrefix = '現在',
   confirmLabelPrefix = 'に変更',
   onClose,
   onSelect,
@@ -37,6 +41,7 @@ export function MachinePickerSheet({
     active: open,
     initialMachineId: currentMachineId,
     initialMachineName: currentMachineName,
+    catalogOnly,
     onNotify,
   });
 
@@ -59,7 +64,7 @@ export function MachinePickerSheet({
   }, [open]);
 
   const listSwipe = useHorizontalSwipe({
-    enabled: open,
+    enabled: open && !catalogOnly,
     onSwipeLeft: () => {
       if (picker.machineTab === 'favorites') {
         picker.selectTab('catalog');
@@ -77,7 +82,11 @@ export function MachinePickerSheet({
   const handleConfirm = () => {
     const result = picker.resolveSelection();
     if (!result) {
-      picker.setMachineError('一覧から機種を選択するか、自由入力で確定してください');
+      picker.setMachineError(
+        catalogOnly
+          ? '機種一覧から変更先の機種を選択してください'
+          : '一覧から機種を選択するか、自由入力で確定してください'
+      );
       return;
     }
     onSelect(result);
@@ -105,7 +114,7 @@ export function MachinePickerSheet({
               <h2 className="text-[17px] font-bold tracking-tight text-chalk">{title}</h2>
               {currentMachineName && (
                 <p className="mt-0.5 truncate text-[11.5px] text-pewter">
-                  現在：{currentMachineName}
+                  {currentLabelPrefix}：{currentMachineName}
                 </p>
               )}
             </div>
@@ -131,7 +140,8 @@ export function MachinePickerSheet({
           selectedItem={picker.selectedItem}
           selectedCustomName={picker.selectedCustomName}
           hasExactMatchInAll={picker.hasExactMatchInAll}
-          allowCustomName={allowCustomName}
+          allowCustomName={allowCustomName && !catalogOnly}
+          catalogOnly={catalogOnly}
           currentMachineName={currentMachineName}
           togglingFavKey={picker.togglingFavKey}
           machineError={picker.machineError}

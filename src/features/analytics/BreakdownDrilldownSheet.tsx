@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Pencil } from 'lucide-react';
+import { AlertTriangle, Pencil } from 'lucide-react';
 import {
   renameHallAcrossSessions,
   renameMachineAcrossSessions,
@@ -28,6 +28,8 @@ interface BreakdownDrilldownSheetProps {
   profitBasis: ProfitBasis;
   stat: BreakdownItem | null;
   sessions: SessionRecord[];
+  isUnlinkedMachine?: boolean;
+  onRequestCatalogMigrate?: (sourceMachineName: string) => void;
   onClose: () => void;
   onRenamed: (nextLabel: string) => void;
   onSelectSession: (session: SessionRecord) => void;
@@ -40,6 +42,8 @@ export function BreakdownDrilldownSheet({
   profitBasis,
   stat,
   sessions,
+  isUnlinkedMachine = false,
+  onRequestCatalogMigrate,
   onClose,
   onRenamed,
   onSelectSession,
@@ -88,6 +92,38 @@ export function BreakdownDrilldownSheet({
     >
       {drilldown && stat && (
         <div className="space-y-4">
+          {drilldown.kind === 'machine' && isUnlinkedMachine && onRequestCatalogMigrate && (
+            <div
+              className="rounded-[10px] border p-3"
+              style={{
+                borderColor: 'var(--warn-border)',
+                backgroundColor: 'var(--warn-bg)',
+              }}
+            >
+              <div className="flex items-start gap-2">
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  style={{ color: 'var(--warn-text)' }}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12.5px] font-bold" style={{ color: 'var(--warn-text)' }}>
+                    機種一覧に未連携の機種名です
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
+                    全期間の同じ機種名を機種一覧の正式名へまとめて変更できます（マイリストへの自動登録は行いません）。
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRequestCatalogMigrate(drilldown.label)}
+                className="mt-2.5 h-10 w-full rounded-[8px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
+              >
+                この台に変更する（機種一覧から選択）
+              </button>
+            </div>
+          )}
+
           {/* 名寄せ（表記統一・一括リネーム） */}
           <div className="rounded-[8px] border border-hairline bg-obsidian p-3">
             {!renaming ? (

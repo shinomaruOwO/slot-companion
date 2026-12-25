@@ -1,5 +1,5 @@
 import { fetchStaticJson } from './fetchStaticJson';
-import { normalizeCompareKey } from './normalize';
+import { isMachineNameSet, normalizeCompareKey } from './normalize';
 import {
   normalizeMachineCategory,
   type CanonicalMachineCategory,
@@ -16,7 +16,9 @@ import type {
   MachineQuickSpecHintItem,
   MachineQuickSpecHintTier,
   MachineQuickSpecSection,
+  MachineRankingList,
   MachineSettingSpecRow,
+  SessionRecord,
 } from './types';
 
 export * from './catalogCategories';
@@ -511,19 +513,38 @@ export function resolveCatalogInfoUrls(
   return resolveCatalogEntry(machineName, catalogId)?.infoUrls;
 }
 
+let inflightCatalogPromise: Promise<MachineCatalogPayload> | null = null;
+
 export async function fetchMachineCatalog(forceReload = false): Promise<MachineCatalogPayload> {
   if (cachedCatalog && !forceReload) {
     return cachedCatalog;
   }
+  if (inflightCatalogPromise && !forceReload) {
+    return inflightCatalogPromise;
+  }
 
-  const json = await fetchStaticJson('presets/machines.json', {
-    bustCache: forceReload,
-    cacheMode: forceReload ? 'no-cache' : 'default',
-    errorLabel: 'カタログ',
-  });
-  const validated = validateMachineCatalog(json);
-  cachedCatalog = validated;
-  return validated;
+  const req = (async () => {
+    const json = await fetchStaticJson('presets/machines.json', {
+      bustCache: forceReload,
+      cacheMode: forceReload ? 'no-cache' : 'default',
+      errorLabel: 'カタログ',
+    });
+    const validated = validateMachineCatalog(json);
+    cachedCatalog = validated;
+    return validated;
+  })();
+
+  if (!forceReload) {
+    inflightCatalogPromise = req;
+    try {
+      return await req;
+    } finally {
+      if (inflightCatalogPromise === req) {
+        inflightCatalogPromise = null;
+      }
+    }
+  }
+  return req;
 }
 
 export type CatalogDiffKind = 'name' | 'category' | 'memo' | 'counterDefs';
@@ -709,4 +730,153 @@ export function planCatalogSync(
     upToDateCount,
     unmatchedCount,
   };
+}
+
+export interface UnlinkedMachineGroup {
+  key: string;
+  displayName: string;
+  machineNames: string[];
+  preset: MachinePreset | null;
+  sessionCount: number;
+  latestDateKey: string | null;
+  rankingItemCount: number;
+}
+
+/**
+ * 機種名が共通カタログに未連携（自由記載）かどうかを判定する。
+ * カタログ未読込時、および空欄・「機種名未登録」・精算ダミー等は false を返す。
+ */
+export function isMachineNameUnlinked(
+  machineName: string | null | undefined,
+  catalogMachines: readonly CatalogMachineEntry[],
+  machinePreset?: Pick<MachinePreset, 'catalogId' | 'name'> | null
+): boolean {
+  if (catalogMachines.length === 0) return false;
+  if (!isMachineNameSet(machineName)) return false;
+  if (machinePreset && findMatchingCatalogEntry(machinePreset, catalogMachines)) {
+    return false;
+  }
+  if (findMatchingCatalogEntry({ name: machineName ?? '' }, catalogMachines)) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * マイリスト機種・実戦記録・ランキングから、共通カタログに未連携の自由記載機種を抽出・集約する。
+ * カタログ未読込時、および空欄・「機種名未登録」等は除外する。
+ */
+export function findUnlinkedMachines(params: {
+  machines: readonly MachinePreset[];
+  sessions: readonly SessionRecord[];
+  rankings?: readonly MachineRankingList[];
+  catalogMachines: readonly CatalogMachineEntry[];
+}): UnlinkedMachineGroup[] {
+  const { machines, sessions, rankings = [], catalogMachines } = params;
+  if (catalogMachines.length === 0) return [];
+
+  const presetById = new Map<string, MachinePreset>();
+  const matchedPresetIds = new Set<string>();
+  const groups = new Map<
+    string,
+    {
+      displayName: string;
+      machineNames: Set<string>;
+      preset: MachinePreset | null;
+      sessionCount: number;
+      latestDateKey: string | null;
+      rankingItemCount: number;
+    }
+  >();
+
+  const getOrCreateGroup = (rawName: string) => {
+    const trimmed = rawName.trim();
+    const key = normalizeCompareKey(trimmed);
+    let entry = groups.get(key);
+    if (!entry) {
+      entry = {
+        displayName: trimmed,
+        machineNames: new Set<string>(),
+        preset: null,
+        sessionCount: 0,
+        latestDateKey: null,
+        rankingItemCount: 0,
+      };
+      groups.set(key, entry);
+    }
+    entry.machineNames.add(trimmed);
+    return entry;
+  };
+
+  for (const m of machines) {
+    presetById.set(m.id, m);
+    if (findMatchingCatalogEntry(m, catalogMachines)) {
+      matchedPresetIds.add(m.id);
+      continue;
+    }
+    if (!isMachineNameSet(m.name)) continue;
+    const g = getOrCreateGroup(m.name);
+    if (!g.preset) {
+      g.preset = m;
+      g.displayName = m.name.trim();
+    }
+  }
+
+  for (const s of sessions) {
+    if (s.machineId && matchedPresetIds.has(s.machineId)) continue;
+    if (!isMachineNameSet(s.machineName)) continue;
+    const linkedPreset = s.machineId ? presetById.get(s.machineId) ?? null : null;
+    if (linkedPreset && findMatchingCatalogEntry(linkedPreset, catalogMachines)) {
+      continue;
+    }
+    if (findMatchingCatalogEntry({ name: s.machineName }, catalogMachines)) {
+      continue;
+    }
+    const g = getOrCreateGroup(linkedPreset?.name ?? s.machineName);
+    g.machineNames.add(s.machineName.trim());
+    g.sessionCount += 1;
+    if (!g.latestDateKey || s.dateKey > g.latestDateKey) {
+      g.latestDateKey = s.dateKey;
+    }
+  }
+
+  for (const rk of rankings) {
+    for (const item of rk.items) {
+      if (item.machineId && matchedPresetIds.has(item.machineId)) continue;
+      if (item.catalogId && catalogMachines.some((c) => c.catalogId === item.catalogId)) {
+        continue;
+      }
+      if (!isMachineNameSet(item.machineName)) continue;
+      const linkedPreset = item.machineId ? presetById.get(item.machineId) ?? null : null;
+      if (linkedPreset && findMatchingCatalogEntry(linkedPreset, catalogMachines)) {
+        continue;
+      }
+      if (findMatchingCatalogEntry({ name: item.machineName }, catalogMachines)) {
+        continue;
+      }
+      const g = getOrCreateGroup(linkedPreset?.name ?? item.machineName);
+      g.machineNames.add(item.machineName.trim());
+      g.rankingItemCount += 1;
+    }
+  }
+
+  return Array.from(groups.entries())
+    .map(([key, g]) => ({
+      key,
+      displayName: g.displayName,
+      machineNames: Array.from(g.machineNames),
+      preset: g.preset,
+      sessionCount: g.sessionCount,
+      latestDateKey: g.latestDateKey,
+      rankingItemCount: g.rankingItemCount,
+    }))
+    .sort((a, b) => {
+      const presetDiff = Number(Boolean(b.preset)) - Number(Boolean(a.preset));
+      if (presetDiff !== 0) return presetDiff;
+      if (b.sessionCount !== a.sessionCount) return b.sessionCount - a.sessionCount;
+      const dateA = a.latestDateKey ?? '';
+      const dateB = b.latestDateKey ?? '';
+      if (dateA !== dateB) return dateB.localeCompare(dateA);
+      return a.displayName.localeCompare(b.displayName, 'ja');
+    });
 }

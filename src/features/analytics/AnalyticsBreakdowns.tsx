@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { AlertTriangle, ChevronRight } from 'lucide-react';
 import type { SessionRecord } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
@@ -307,6 +307,7 @@ export function BreakdownList({
   unitLabel = '戦',
   showZeroRows = false,
   favoriteKeys,
+  unlinkedKeys,
   onSelectItem,
 }: {
   items: BreakdownItem[];
@@ -314,6 +315,7 @@ export function BreakdownList({
   unitLabel?: string;
   showZeroRows?: boolean;
   favoriteKeys?: ReadonlySet<string>;
+  unlinkedKeys?: ReadonlySet<string>;
   onSelectItem?: (item: BreakdownItem) => void;
 }) {
   const visible = showZeroRows ? items : items.filter((i) => i.count > 0);
@@ -346,6 +348,7 @@ export function BreakdownList({
             item.profit > 0 ? 'bg-jade' : item.profit < 0 ? 'bg-crimson' : 'bg-pewter/50';
           const inlineBarBg = getInlineBarBg(item.profit);
           const isFavorite = favoriteKeys ? favoriteKeys.has(item.key) : false;
+          const isUnlinked = unlinkedKeys ? unlinkedKeys.has(item.key) : false;
 
           const mobileInner = (
             <div className="relative lg:hidden">
@@ -356,6 +359,19 @@ export function BreakdownList({
                       <FavoriteStar aria-label="お気に入り台" size="md" />
                     )}
                     <span className="truncate">{item.label}</span>
+                    {isUnlinked && (
+                      <span
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border px-1.5 py-0.5 text-[9.5px] font-semibold"
+                        style={{
+                          color: 'var(--warn-text)',
+                          borderColor: 'var(--warn-border)',
+                          backgroundColor: 'var(--warn-bg)',
+                        }}
+                      >
+                        <AlertTriangle className="h-2.5 w-2.5" />
+                        未連携
+                      </span>
+                    )}
                   </div>
                   <div className="mt-0.5 font-num text-[11px] text-pewter">
                     {item.count > 0
@@ -387,6 +403,19 @@ export function BreakdownList({
                   <FavoriteStar aria-label="お気に入り台" size="md" />
                 )}
                 <span className="truncate">{item.label}</span>
+                {isUnlinked && (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold"
+                    style={{
+                      color: 'var(--warn-text)',
+                      borderColor: 'var(--warn-border)',
+                      backgroundColor: 'var(--warn-bg)',
+                    }}
+                  >
+                    <AlertTriangle className="h-2.5 w-2.5" />
+                    未連携
+                  </span>
+                )}
               </div>
               <div className="font-num text-[12.5px] text-pewter">
                 {item.count > 0

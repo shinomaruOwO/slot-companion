@@ -23,6 +23,7 @@ interface MachinePickerListProps {
   selectedCustomName?: string | null;
   hasExactMatchInAll?: boolean;
   allowCustomName?: boolean;
+  catalogOnly?: boolean;
   embedded?: boolean;
   currentMachineName?: string;
   togglingFavKey: string | null;
@@ -54,6 +55,7 @@ export function MachinePickerList({
   selectedCustomName = null,
   hasExactMatchInAll = true,
   allowCustomName = false,
+  catalogOnly = false,
   embedded = false,
   currentMachineName,
   togglingFavKey,
@@ -88,48 +90,58 @@ export function MachinePickerList({
     >
       {/* 2タブ（★お気に入り / 全機種） */}
       <div className="shrink-0 space-y-2">
-        <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
-          <button
-            type="button"
-            onClick={() => onSelectTab('favorites')}
-            className={`flex h-9 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
-              machineTab === 'favorites'
-                ? 'bg-brass text-on-brass'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <FavoriteStar active size="sm" tone="default" />
-            <span>お気に入り</span>
-            <span
-              className={`font-num text-[11px] ${
-                machineTab === 'favorites' ? 'text-chalk/75' : 'text-pewter/75'
+        {!catalogOnly ? (
+          <div className="ui-segment-track grid grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
+            <button
+              type="button"
+              onClick={() => onSelectTab('favorites')}
+              className={`flex h-9 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                machineTab === 'favorites'
+                  ? 'bg-brass text-on-brass'
+                  : 'text-pewter active:text-chalk'
               }`}
             >
-              {favoriteCount}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectTab('catalog')}
-            className={`flex h-9 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
-              machineTab === 'catalog'
-                ? 'bg-brass text-on-brass'
-                : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>全機種</span>
-            {catalogCount > 0 && (
+              <FavoriteStar active size="sm" tone="default" />
+              <span>お気に入り</span>
               <span
                 className={`font-num text-[11px] ${
-                  machineTab === 'catalog' ? 'text-chalk/75' : 'text-pewter/75'
+                  machineTab === 'favorites' ? 'text-chalk/75' : 'text-pewter/75'
                 }`}
               >
-                {catalogCount}
+                {favoriteCount}
               </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectTab('catalog')}
+              className={`flex h-9 items-center justify-center gap-1 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                machineTab === 'catalog'
+                  ? 'bg-brass text-on-brass'
+                  : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>全機種</span>
+              {catalogCount > 0 && (
+                <span
+                  className={`font-num text-[11px] ${
+                    machineTab === 'catalog' ? 'text-chalk/75' : 'text-pewter/75'
+                  }`}
+                >
+                  {catalogCount}
+                </span>
+              )}
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1.5 px-0.5 text-[12px] font-semibold text-pewter">
+            <BookOpen className="h-3.5 w-3.5 text-brass" />
+            <span>全機種（機種一覧）から変更先を選択</span>
+            {catalogCount > 0 && (
+              <span className="font-num text-[11px] text-pewter/80">{catalogCount}機種</span>
             )}
-          </button>
-        </div>
+          </div>
+        )}
 
         {/* カテゴリー切替 ＋ 🔍検索トグル */}
         <div className="flex items-center gap-1.5">

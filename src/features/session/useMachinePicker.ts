@@ -44,12 +44,14 @@ export interface MachineSelectionResult {
   machineName: string;
   machineCategory?: MachineCategory;
   counterDefs?: MachineCounterDef[];
+  catalogEntry?: CatalogMachineEntry;
 }
 
 export interface UseMachinePickerOptions {
   active: boolean;
   initialMachineId?: string | null;
   initialMachineName?: string;
+  catalogOnly?: boolean;
   autoFocusSearch?: boolean;
   onNotify?: (text: string, tone?: 'neutral' | 'error') => void;
 }
@@ -58,6 +60,7 @@ export function useMachinePicker({
   active,
   initialMachineId,
   initialMachineName,
+  catalogOnly = false,
   onNotify,
 }: UseMachinePickerOptions) {
   const rawMachines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
@@ -67,7 +70,9 @@ export function useMachinePicker({
     [machines]
   );
 
-  const [machineTab, setMachineTab] = useState<MachineSourceTab>('favorites');
+  const [machineTab, setMachineTab] = useState<MachineSourceTab>(
+    catalogOnly ? 'catalog' : 'favorites'
+  );
   const [machineGroupFilter, setMachineGroupFilter] = useState<'all' | CatalogMachineGroup>('all');
   const [searchOpen, setSearchOpen] = useState(false);
   const [machineQuery, setMachineQuery] = useState('');
@@ -118,27 +123,34 @@ export function useMachinePicker({
       setMachineQuery('');
       setMachineError(null);
 
-      const hasInitial = Boolean(initialMachineId || initialMachineName?.trim());
-      if (hasInitial) {
-        const target = resolveInitialMachinePickerTarget({
-          initialMachineId,
-          initialMachineName,
-          machines,
-          catalogItems,
-        });
-        setMachineTab(target.tab);
-        setSelectedItemKey(target.itemKey);
-        setSelectedCustomName(target.customName);
-      } else {
-        setMachineTab(favoriteMachinesAll.length > 0 ? 'favorites' : 'catalog');
+      if (catalogOnly) {
+        setMachineTab('catalog');
         setSelectedItemKey('');
         setSelectedCustomName(null);
+      } else {
+        const hasInitial = Boolean(initialMachineId || initialMachineName?.trim());
+        if (hasInitial) {
+          const target = resolveInitialMachinePickerTarget({
+            initialMachineId,
+            initialMachineName,
+            machines,
+            catalogItems,
+          });
+          setMachineTab(target.tab);
+          setSelectedItemKey(target.itemKey);
+          setSelectedCustomName(target.customName);
+        } else {
+          setMachineTab(favoriteMachinesAll.length > 0 ? 'favorites' : 'catalog');
+          setSelectedItemKey('');
+          setSelectedCustomName(null);
+        }
       }
     } else if (!active && wasActiveRef.current) {
       wasActiveRef.current = false;
     }
   }, [
     active,
+    catalogOnly,
     initialMachineId,
     initialMachineName,
     machines,
@@ -149,7 +161,7 @@ export function useMachinePicker({
 
   // カタログやマイリストが遅れて読み込まれた場合、ユーザーがまだ触っていなければ初期選択を再解決
   useEffect(() => {
-    if (!active || userTouchedRef.current) return;
+    if (!active || userTouchedRef.current || catalogOnly) return;
     const newlyLoadedCatalog = !syncedCatalogRef.current && catalogItems.length > 0;
     const newlyLoadedMachines = !syncedMachinesRef.current && rawMachines.length > 0;
     if (!newlyLoadedCatalog && !newlyLoadedMachines) return;
@@ -173,6 +185,7 @@ export function useMachinePicker({
     }
   }, [
     active,
+    catalogOnly,
     initialMachineId,
     initialMachineName,
     machines,
@@ -419,8 +432,10 @@ export function useMachinePicker({
         machineName: selectedItem.name,
         machineCategory: selectedItem.category,
         counterDefs: selectedItem.preset?.counterDefs ?? selectedItem.catalogEntry?.counterDefs,
+        catalogEntry: selectedItem.catalogEntry,
       };
     }
+    if (catalogOnly) return null;
     const customTrimmed = selectedCustomName?.trim() ?? '';
     if (customTrimmed) {
       return {
@@ -431,7 +446,7 @@ export function useMachinePicker({
       };
     }
     return null;
-  }, [selectedItem, selectedCustomName]);
+  }, [selectedItem, selectedCustomName, catalogOnly]);
 
   const resolvedMachineName = selectedItem?.name ?? selectedCustomName?.trim() ?? '';
 
