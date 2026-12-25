@@ -480,3 +480,262 @@ export function buildGoogleNewsRssUrls(targetMonths) {
   return urls;
 }
 
+const VALID_NEWS_CATEGORIES = new Set(['new_machine', 'analysis', 'topic']);
+const VALID_VISIT_MEDIA = new Set(['slopachi', 'sevens']);
+
+function sanitizeHttpUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!/^https?:\/\//i.test(trimmed)) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.href;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * NewsletterIssue の生JSONを検証・正規化する。
+ * 必須項目（title / summary / 1件以上の有効セクション）が欠ける場合は null を返す。
+ */
+export function sanitizeNewsletterIssue(rawIssue, validCatalogIds, dateStr) {
+  if (!rawIssue || typeof rawIssue !== 'object' || Array.isArray(rawIssue)) return null;
+
+  const fallbackDate = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr ?? ''))
+    ? String(dateStr)
+    : getJstDateString();
+  const rawDate = typeof rawIssue.date === 'string' ? rawIssue.date.trim() : '';
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : fallbackDate;
+
+  const rawId = typeof rawIssue.id === 'string' ? rawIssue.id.trim() : '';
+  const id = rawId || `news-${date}`;
+
+  const title = typeof rawIssue.title === 'string' ? rawIssue.title.trim() : '';
+  const summary = typeof rawIssue.summary === 'string' ? rawIssue.summary.trim() : '';
+  if (!title || !summary) return null;
+
+  const catalogIdSet = validCatalogIds instanceof Set ? validCatalogIds : new Set();
+  const sections = [];
+
+  for (const rawSection of Array.isArray(rawIssue.sections) ? rawIssue.sections : []) {
+    if (!rawSection || typeof rawSection !== 'object' || Array.isArray(rawSection)) continue;
+    const category = typeof rawSection.category === 'string' ? rawSection.category.trim() : '';
+    const sectionTitle = typeof rawSection.title === 'string' ? rawSection.title.trim() : '';
+    if (!VALID_NEWS_CATEGORIES.has(category) || !sectionTitle) continue;
+
+    const items = [];
+    for (const rawItem of Array.isArray(rawSection.items) ? rawSection.items : []) {
+      if (!rawItem || typeof rawItem !== 'object' || Array.isArray(rawItem)) continue;
+      const headline = typeof rawItem.headline === 'string' ? rawItem.headline.trim() : '';
+      const detail = typeof rawItem.detail === 'string' ? rawItem.detail.trim() : '';
+      if (!headline || !detail) continue;
+
+      const rawCatalogId = typeof rawItem.catalogId === 'string' ? rawItem.catalogId.trim() : '';
+      const catalogId = rawCatalogId && catalogIdSet.has(rawCatalogId) ? rawCatalogId : undefined;
+
+      const paragraphs = Array.isArray(rawItem.paragraphs)
+        ? rawItem.paragraphs
+            .filter((p) => typeof p === 'string' && p.trim().length > 0)
+            .map((p) => p.trim())
+        : [];
+
+      let table;
+      if (rawItem.table && typeof rawItem.table === 'object' && !Array.isArray(rawItem.table)) {
+        const headers = Array.isArray(rawItem.table.headers)
+          ? rawItem.table.headers
+              .filter((h) => typeof h === 'string' && h.trim().length > 0)
+              .map((h) => h.trim())
+          : [];
+        const rows = Array.isArray(rawItem.table.rows)
+          ? rawItem.table.rows
+              .filter((r) => Array.isArray(r) && r.length > 0)
+              .map((r) => r.map((cell) => String(cell ?? '').trim() || '-'))
+          : [];
+        if (headers.length > 0 && rows.length > 0) {
+          const caption =
+            typeof rawItem.table.caption === 'string' && rawItem.table.caption.trim()
+              ? rawItem.table.caption.trim()
+              : undefined;
+          table = {
+            ...(caption ? { caption } : {}),
+            headers,
+            rows,
+          };
+        }
+      }
+
+      const validUrl = sanitizeHttpUrl(rawItem.sourceUrl);
+      const sourceUrl =
+        validUrl || `https://www.google.com/search?q=${encodeURIComponent(headline)}`;
+      const rawSourceLabel =
+        typeof rawItem.sourceLabel === 'string' ? rawItem.sourceLabel.trim() : '';
+      const sourceLabel = rawSourceLabel || '関連記事を検索する';
+
+      items.push({
+        headline,
+        detail,
+        ...(catalogId ? { catalogId } : {}),
+        ...(paragraphs.length > 0 ? { paragraphs } : {}),
+        ...(table ? { table } : {}),
+        sourceUrl,
+        sourceLabel,
+      });
+    }
+
+    if (items.length > 0) {
+      sections.push({
+        category,
+        title: sectionTitle,
+        items,
+      });
+    }
+  }
+
+  if (sections.length === 0) return null;
+
+  return {
+    id,
+    date,
+    title,
+    summary,
+    sections,
+  };
+}
+
+/**
+ * 既存ニュースレター配列に最新号をマージする（同日差し替え・先頭追加・件数上限）
+ */
+export function mergeNewsletterIssues(existingIssues, newIssue, maxIssues = 20) {
+  const prev = Array.isArray(existingIssues) ? existingIssues : [];
+  if (!newIssue) return prev.slice(0, maxIssues);
+
+  const filtered = prev.filter((issue) => issue && issue.date !== newIssue.date);
+  return [newIssue, ...filtered].slice(0, maxIssues);
+}
+
+function buildVisitDedupeKey(item) {
+  const sortedPerformers = [...item.performers]
+    .map((p) => normalizeCompareKey(p))
+    .filter(Boolean)
+    .sort()
+    .join(',');
+  return `${item.dateKey}|${item.media}|${sortedPerformers}|${normalizeCompareKey(item.prefecture)}`;
+}
+
+function normalizeVisitCandidate(raw, allowedMonthSet) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+
+  const dateKey = typeof raw.dateKey === 'string' ? raw.dateKey.trim() : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+  if (allowedMonthSet && !allowedMonthSet.has(dateKey.slice(0, 7))) return null;
+
+  const media = typeof raw.media === 'string' ? raw.media.trim() : '';
+  if (!VALID_VISIT_MEDIA.has(media)) return null;
+
+  const prefecture = typeof raw.prefecture === 'string' ? raw.prefecture.trim() : '';
+  if (!prefecture) return null;
+
+  const performers = Array.isArray(raw.performers)
+    ? Array.from(
+        new Set(
+          raw.performers
+            .filter((p) => typeof p === 'string' && p.trim().length > 0)
+            .map((p) => p.trim())
+        )
+      )
+    : [];
+  if (performers.length === 0) return null;
+
+  const hallName = typeof raw.hallName === 'string' ? raw.hallName.trim() : '';
+  const area = typeof raw.area === 'string' && raw.area.trim() ? raw.area.trim() : undefined;
+  const note = typeof raw.note === 'string' && raw.note.trim() ? raw.note.trim() : undefined;
+  const rawId = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : '';
+  const fallbackId = `${media}-${dateKey}-${performers.join('-')}-${hallName || prefecture}`;
+  const id = slugifyCatalogId(rawId || fallbackId, `${media}-${dateKey}`);
+
+  return {
+    id,
+    dateKey,
+    media,
+    performers,
+    hallName,
+    prefecture,
+    ...(area ? { area } : {}),
+    ...(note ? { note } : {}),
+  };
+}
+
+/**
+ * 既存の来店スケジュールと新規候補をマージし、対象月フィルタ・重複排除・ソートを行う
+ */
+export function mergeVisitSchedule(existingData, rawCandidates, allowedMonths, updatedAt) {
+  const allowedMonthSet =
+    Array.isArray(allowedMonths) && allowedMonths.length > 0 ? new Set(allowedMonths) : null;
+  const existingItems =
+    existingData && typeof existingData === 'object' && Array.isArray(existingData.items)
+      ? existingData.items
+      : [];
+
+  const mergedByKey = new Map();
+
+  const upsert = (item) => {
+    const key = buildVisitDedupeKey(item);
+    const prev = mergedByKey.get(key);
+    if (!prev) {
+      mergedByKey.set(key, item);
+      return;
+    }
+
+    // 同一キーで片方に店舗名があり片方が空なら、店舗名ありを優先して補完する
+    const pickHall = prev.hallName || item.hallName;
+    const base = !prev.hallName && item.hallName ? item : prev;
+    mergedByKey.set(key, {
+      ...base,
+      hallName: pickHall,
+      ...(base.area || prev.area || item.area ? { area: base.area || prev.area || item.area } : {}),
+      ...(base.note || prev.note || item.note ? { note: base.note || prev.note || item.note } : {}),
+    });
+  };
+
+  for (const raw of existingItems) {
+    const normalized = normalizeVisitCandidate(raw, allowedMonthSet);
+    if (normalized) upsert(normalized);
+  }
+  for (const raw of Array.isArray(rawCandidates) ? rawCandidates : []) {
+    const normalized = normalizeVisitCandidate(raw, allowedMonthSet);
+    if (normalized) upsert(normalized);
+  }
+
+  const usedIds = new Set();
+  const dedupedItems = [];
+  for (const item of mergedByKey.values()) {
+    let id = item.id;
+    let suffix = 2;
+    while (usedIds.has(id)) {
+      id = `${item.id}-${suffix}`;
+      suffix += 1;
+    }
+    usedIds.add(id);
+    dedupedItems.push({ ...item, id });
+  }
+
+  dedupedItems.sort(
+    (a, b) =>
+      a.dateKey.localeCompare(b.dateKey) ||
+      a.prefecture.localeCompare(b.prefecture, 'ja') ||
+      a.media.localeCompare(b.media) ||
+      a.id.localeCompare(b.id)
+  );
+
+  const safeUpdatedAt = /^\d{4}-\d{2}-\d{2}$/.test(String(updatedAt ?? ''))
+    ? String(updatedAt)
+    : getJstDateString();
+
+  return {
+    updatedAt: safeUpdatedAt,
+    items: dedupedItems,
+  };
+}
+

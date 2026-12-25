@@ -1,7 +1,7 @@
-name: Auto Update Machine Catalog
+name: Auto Update Machine Catalog & News
 
 on:
-  # 定期実行は Antigravity Automations（週2回：月・木 09:00 JST）へ移行。手動実行のみ残す
+  # 定期実行は Antigravity Cloud Automations へ移行。手動実行のみ残す
   workflow_dispatch:
     inputs:
       target_months:
@@ -21,13 +21,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 権限分離1：外部API（Gemini/RSS）呼び出しと検証は読み取り権限のみで実行
+  # 権限分離1：外部API（Gemini/RSS/Web検索）呼び出しと検証は読み取り権限のみで実行
   fetch-and-validate:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     outputs:
-      added_count: ${{ steps.update.outputs.added_count }}
+      added_count: ${{ steps.update_catalog.outputs.added_count }}
+      news_updated: ${{ steps.update_news.outputs.news_updated }}
+      has_changes: ${{ steps.check_changes.outputs.has_changes }}
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -42,37 +44,48 @@ jobs:
         run: npm ci
 
       - name: Fetch and merge new machines with Gemini
-        id: update
+        id: update_catalog
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TARGET_MONTHS: ${{ github.event.inputs.target_months }}
           GEMINI_MODEL: ${{ github.event.inputs.model }}
-        run: node scripts/update-new-machines.mjs --summary-file=/tmp/catalog-pr-body.md
+        run: node scripts/update-new-machines.mjs --summary-file=/tmp/catalog-summary.md
 
-      - name: Validate, lint, test, and build updated catalog
-        if: steps.update.outputs.added_count != '0' && steps.update.outputs.added_count != ''
+      - name: Fetch and generate latest Pachislot news with Gemini
+        id: update_news
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ github.event.inputs.model }}
+        run: node scripts/update-news.mjs --summary-file=/tmp/news-summary.md
+
+      - name: Check updated data files
+        id: check_changes
         run: |
-          npm run lint
-          npm run fitness:check
-          npm test
-          npm run build
-          npm run budget:check
+          if git diff --quiet -- data/presets data/news.json; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Upload updated preset catalog files
-        if: steps.update.outputs.added_count != '0' && steps.update.outputs.added_count != ''
+      - name: Verify updated catalog and news
+        if: steps.check_changes.outputs.has_changes == 'true'
+        run: npm run verify
+
+      - name: Upload updated catalog and news files
+        if: steps.check_changes.outputs.has_changes == 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: updated-presets
+          name: updated-catalog-and-news
           path: |
             data/presets
-            public/presets
+            data/news.json
           retention-days: 1
 
   # 権限分離2：検証済み成果物のコミット＆デプロイ起動のみ書き込み権限を付与（外部APIキー非配置）
   commit-and-deploy:
     runs-on: ubuntu-latest
     needs: fetch-and-validate
-    if: needs.fetch-and-validate.outputs.added_count != '0' && needs.fetch-and-validate.outputs.added_count != ''
+    if: needs.fetch-and-validate.outputs.has_changes == 'true'
     permissions:
       contents: write
       actions: write
@@ -80,27 +93,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Download validated preset catalog files
+      - name: Download validated catalog and news files
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: updated-presets
+          name: updated-catalog-and-news
 
       - name: Commit, push to main, and trigger Pages deploy
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ADDED_COUNT: ${{ needs.fetch-and-validate.outputs.added_count }}
+          NEWS_UPDATED: ${{ needs.fetch-and-validate.outputs.news_updated }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data/presets public/presets
+          git add data/presets data/news.json
           if git diff --cached --quiet; then
             echo "No staged changes."
             exit 0
           fi
 
           DATE_JST=$(TZ=Asia/Tokyo date +%Y-%m-%d)
-          git commit -m "chore(catalog): 新台 ${ADDED_COUNT} 機種を自動追加 (${DATE_JST})"
+          COUNT="${ADDED_COUNT:-0}"
+          if [ "$COUNT" != "0" ] && [ "$NEWS_UPDATED" = "true" ]; then
+            MSG="chore(catalog): 定期更新（新台 ${COUNT} 機種追加・ニュース更新 ${DATE_JST}）"
+          elif [ "$COUNT" != "0" ]; then
+            MSG="chore(catalog): 新台 ${COUNT} 機種を自動追加 (${DATE_JST})"
+          else
+            MSG="chore(news): パチスロニュースを自動更新 (${DATE_JST})"
+          fi
+
+          git commit -m "$MSG"
+          git pull --rebase origin main
           git push origin HEAD:main
 
           # GITHUB_TOKEN による push では他ワークフローが自動起動しないため明示的にデプロイを起動

@@ -13,7 +13,7 @@ import {
 
 const ROOT = process.cwd();
 const PRESETS_DIR = join(ROOT, 'data', 'presets');
-const DEFAULT_MODELS = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
+const DEFAULT_MODELS = ['gemini-helium', 'gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];
 const FETCH_TIMEOUT_MS = 15000;
 
 const EXTRA_RSS_FEEDS = [

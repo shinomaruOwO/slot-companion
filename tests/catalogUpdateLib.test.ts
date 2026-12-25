@@ -5,9 +5,12 @@ import {
   filterAndSanitizeNewMachines,
   formatUpdateSummaryMarkdown,
   getDefaultTargetMonths,
+  mergeNewsletterIssues,
+  mergeVisitSchedule,
   parseRssItems,
   prependCatalogAnnouncement,
   sanitizeCounterDefs,
+  sanitizeNewsletterIssue,
   slugifyCatalogId,
 } from '../scripts/catalog-update-lib.mjs';
 
@@ -178,4 +181,153 @@ test('prependCatalogAnnouncement は先頭に最新お知らせを追加し最�
   assert.equal(updated[0].addedCount, 1);
   assert.equal(updated[0].machines[0].name, 'L テスト新台');
   assert.equal(updated[9].id, 'old-8');
+});
+
+test('sanitizeNewsletterIssue は catalogId・URL・table を正規化し不正セクションを除外すること', () => {
+  const validIds = new Set(['basilisk-4']);
+  const issue = sanitizeNewsletterIssue(
+    {
+      title: 'バジリスクⅣ導入速報',
+      summary: '12月の注目新台情報をまとめました。',
+      sections: [
+        {
+          category: 'invalid_cat',
+          title: '除外対象',
+          items: [{ headline: 'x', detail: 'y' }],
+        },
+        {
+          category: 'new_machine',
+          title: '新台情報',
+          items: [
+            {
+              headline: 'スマスロ バジリスクⅣ',
+              detail: '12月21日導入。',
+              catalogId: 'basilisk-4',
+              paragraphs: ['  詳細段落1  ', ''],
+              table: {
+                caption: '初当り確率',
+                headers: ['設定', '確率'],
+                rows: [
+                  ['設定1', '1/334.7'],
+                  ['設定2', ''],
+                ],
+              },
+              sourceUrl: 'javascript:alert(1)',
+              sourceLabel: '',
+            },
+            {
+              headline: '未登録機種',
+              detail: 'カタログ未登録。',
+              catalogId: 'unknown-id',
+              sourceUrl: 'https://chonborista.com/slot/sample/',
+              sourceLabel: 'ちょんぼりすた',
+            },
+          ],
+        },
+      ],
+    },
+    validIds,
+    '2026-12-25'
+  );
+
+  assert.ok(issue);
+  assert.equal(issue.id, 'news-2026-12-25');
+  assert.equal(issue.date, '2026-12-25');
+  assert.equal(issue.sections.length, 1);
+  const first = issue.sections[0].items[0];
+  assert.equal(first.catalogId, 'basilisk-4');
+  assert.deepEqual(first.paragraphs, ['詳細段落1']);
+  assert.deepEqual(first.table.rows[1], ['設定2', '-']);
+  assert.ok(first.sourceUrl.startsWith('https://www.google.com/search?q='));
+  assert.equal(first.sourceLabel, '関連記事を検索する');
+
+  const second = issue.sections[0].items[1];
+  assert.equal(second.catalogId, undefined);
+  assert.equal(second.sourceUrl, 'https://chonborista.com/slot/sample/');
+  assert.equal(second.sourceLabel, 'ちょんぼりすた');
+
+  assert.equal(sanitizeNewsletterIssue({ title: '', summary: 's', sections: [] }, validIds, '2026-12-25'), null);
+});
+
+test('mergeNewsletterIssues は同日付の号を差し替え最大件数に制限すること', () => {
+  const existing = [
+    { id: 'news-2026-12-25', date: '2026-12-25', title: '旧版', summary: 'old', sections: [] },
+    { id: 'news-2026-12-20', date: '2026-12-20', title: '前号', summary: 'prev', sections: [] },
+    { id: 'news-2026-12-15', date: '2026-12-15', title: 'さらに前', summary: 'older', sections: [] },
+  ];
+  const merged = mergeNewsletterIssues(
+    existing,
+    { id: 'news-2026-12-25', date: '2026-12-25', title: '新版', summary: 'new', sections: [] },
+    2
+  );
+  assert.equal(merged.length, 2);
+  assert.equal(merged[0].title, '新版');
+  assert.equal(merged[1].date, '2026-12-20');
+});
+
+test('mergeVisitSchedule は前月以前を除外し重複時に店舗名ありを優先してソートすること', () => {
+  const existing = {
+    updatedAt: '2026-12-01',
+    items: [
+      {
+        id: 'old-nov',
+        dateKey: '2026-11-30',
+        media: 'slopachi',
+        performers: ['いそまる'],
+        hallName: '過去店舗',
+        prefecture: '大阪府',
+      },
+      {
+        id: 'dec-tbd',
+        dateKey: '2026-12-27',
+        media: 'slopachi',
+        performers: ['よしき'],
+        hallName: '',
+        prefecture: '大阪府',
+        area: '東大阪市',
+      },
+      {
+        id: 'dec-keep',
+        dateKey: '2026-12-28',
+        media: 'sevens',
+        performers: ['ワロス'],
+        hallName: '既存維持店',
+        prefecture: '東京都',
+      },
+    ],
+  };
+
+  const candidates = [
+    {
+      dateKey: '2026-12-27',
+      media: 'slopachi',
+      performers: ['よしき'],
+      hallName: '公開後店舗名',
+      prefecture: '大阪府',
+    },
+    {
+      dateKey: '2027-01-05',
+      media: 'sevens',
+      performers: ['ytr'],
+      hallName: '新来店店',
+      prefecture: '愛知県',
+      area: '名古屋市',
+    },
+    {
+      dateKey: '2027-02-01',
+      media: 'sevens',
+      performers: ['ティナ'],
+      hallName: '対象外月',
+      prefecture: '東京都',
+    },
+  ];
+
+  const merged = mergeVisitSchedule(existing, candidates, ['2026-12', '2027-01'], '2026-12-25');
+  assert.equal(merged.updatedAt, '2026-12-25');
+  assert.equal(merged.items.length, 3);
+  assert.equal(merged.items[0].dateKey, '2026-12-27');
+  assert.equal(merged.items[0].hallName, '公開後店舗名');
+  assert.equal(merged.items[0].area, '東大阪市');
+  assert.equal(merged.items[1].hallName, '既存維持店');
+  assert.equal(merged.items[2].dateKey, '2027-01-05');
 });
