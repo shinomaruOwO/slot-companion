@@ -122,7 +122,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 4. `npm run verify` を実行し、全チェック（`lint`, `fitness:check`, `test`, `build`, `budget:check`）がパスすることを確認する。
 5. すべてパスした場合のみ、`data/presets` と `data/news.json` の変更をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して GitHub Pages へ自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
-## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆月次更新（毎月1日 9:00 JST）
+## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆定期更新（毎週金曜 9:00 JST）
 - **対象媒体**：スロパチステーション来店（`slopachi`）、セブンズTV来店（`sevens`）
 - **対象地域**：全国
 - **情報源**：
@@ -149,8 +149,8 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
   2. セクション7の店舗イベント更新・`npm run halls:audit` とあわせて `npm run verify` を実行し、全チェックがパスすることを確認する。
   3. すべてパスした場合のみ、`data/visits.json` 等をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
-## 7. 関東3都県店舗カタログ（`data/halls/*.json`）＆店舗イベント（`data/hall-events.json`）の保守基準（毎月1日 9:00 JST）
-- **対象エリア**：東京都（`tokyo.json`）・神奈川県（`kanagawa.json`）・埼玉県（`saitama.json`）の3都県に限定し、月次メンテナンスの肥大化を防ぐ。
+## 7. 関東3都県店舗カタログ（`data/halls/*.json`）＆店舗イベント（`data/hall-events.json`）の保守基準（毎週金曜 9:00 JST）
+- **対象エリア**：東京都（`tokyo.json`）・神奈川県（`kanagawa.json`）・埼玉県（`saitama.json`）の3都県に限定し、定期メンテナンスの肥大化を防ぐ。
 - **データ構造**：
   - `data/halls/meta.json`：`version`, `updatedAt`, `files`
   - `data/halls/*.json`：`catalogId`, `name`, `aliases`, `prefecture`, `area`, `station`, `exchangeRateLabel`, `specialDayHints`, `anniversaryDate`（`MM-DD`）, `infoUrls`, `verifiedAt`（`YYYY-MM-DD`）

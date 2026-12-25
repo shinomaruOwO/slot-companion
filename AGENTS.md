@@ -8,10 +8,10 @@
 
 - **ローカル環境（PC / Antigravity App）**：アプリ本体の開発・UI確認・即時テストのメイン環境。
   - ローカル自動化（sidecar：`slot-catalog-newsletter` / `visit-schedule-update`）は無効のままにし、定期実行はローカルに新規作成しない。
-- **クラウド環境（Antigravity Web / Cloud Automations）**：定期更新専用（週次＋月次の2本立て）。
+- **クラウド環境（Antigravity Web / Cloud Automations）**：定期更新専用（日曜＋金曜の週次2本立て）。
   1. **「スロログ週刊カタログ・ニュース更新」**（プロジェクト：`shinomaruOwO/slot-companion` / **毎週日曜 9:00 JST**）
      - 内容：機種カタログ（`data/presets/*.json`）・パチスロニュース（`data/news.json`）を更新し、`npm run verify` 通過後に `main` へ反映。
-  2. **「スロログ月次来店・イベント更新」**（プロジェクト：`shinomaruOwO/slot-companion` / **毎月1日 9:00 JST**）
+  2. **「スロログ週間来店・イベント更新」**（プロジェクト：`shinomaruOwO/slot-companion` / **毎週金曜 9:00 JST**）
      - 内容：来店スケジュール（`data/visits.json`）・関東3都県の取材/周年/オープン（`data/hall-events.json`、および必要時の `data/halls/*.json`）をエリア・媒体一覧から一括抽出し、`npm run halls:audit` と `npm run verify` 通過後に `main` へ反映。
 - **GitHub Actions**（アプリ配信・安全検査専用。データ更新には使用しない）：
   - 旧データ更新ワークフロー（`update-catalog.yml` / `update-visits.yml`）は廃止済み。
@@ -22,7 +22,7 @@
 
 ## 2. Git 運用・競合防止ルール
 
-- クラウド定期更新が日曜・毎月1日に `main` を更新するため、**ローカル作業開始時および `git push` 前には必ず `git pull --rebase origin main`** で最新を取り込む。
+- クラウド定期更新が金曜・日曜に `main` を更新するため、**ローカル作業開始時および `git push` 前には必ず `git pull --rebase origin main`** で最新を取り込む。
 - 変更作業後は必ず **`npm run verify`**（`lint` / `fitness:check` / `test` / `build` / `budget:check`）を実行し、全チェックがパスすることを確認する。
 - コミット前に `git status --short` を確認し、関係ないファイルやバックアップ JSON が混入していないことを確かめる（`public/presets/` は `.gitignore` 対象のためステージしない）。
 - 検証通過後は原則エージェント側で `git commit` および `git push` まで実行する（環境制約で実行不可の場合は、ユーザーへ実行コマンドを提示する）。
