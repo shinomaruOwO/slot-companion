@@ -63,7 +63,7 @@ export function SessionSearchSheet({
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="検索をクリア"
-              className="hit-44 absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-pewter hover:bg-panel-raised hover:text-chalk"
+              className="hit-44 absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-pewter hover:bg-panel-raised hover:text-chalk"
             >
               <X className="h-4 w-4" />
             </button>

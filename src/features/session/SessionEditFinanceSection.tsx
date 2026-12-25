@@ -5,7 +5,7 @@ import { createId } from '../../db/database';
 import { createMemberPreset } from '../../db/repositories';
 import type { DayGroupSettlement, MemberPreset, PlayStyle, SessionRecord } from '../../db/types';
 import { convertMedalsToYen, formatYen } from './calculations';
-import { parseNonNegativeInt } from './formParsers';
+import { defaultMemberLabel, parseNonNegativeInt } from './formParsers';
 
 export type GroupEditMode = 'detailed' | 'rough_total' | 'rough_mine';
 
@@ -49,11 +49,6 @@ interface SessionEditFinanceSectionProps {
   roughMineText: string;
   onChangeRoughMineText: (val: string) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-}
-
-function defaultMemberLabel(index: number): string {
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  return `友達${letters[index] ?? String(index + 1)}`;
 }
 
 export function SessionEditFinanceSection({

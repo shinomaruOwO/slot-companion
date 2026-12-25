@@ -1,4 +1,5 @@
 import { BarChart3, Bookmark, CalendarDays, Images, Newspaper, Play, Settings } from 'lucide-react';
+import { formatNewsShortDate } from '../db/catalogNews';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
 import type { NavRoute } from './BottomNav';
@@ -22,15 +23,6 @@ const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: type
   { key: 'halls', label: 'マイリスト', description: '店舗・機種・メンバー・TOP5', icon: Bookmark },
   { key: 'settings', label: '設定', description: '同期・バックアップ・外観', icon: Settings },
 ];
-
-function formatNewsShortDate(raw: string | null | undefined): string {
-  if (!raw) return '新台・解析';
-  const match = raw.match(/(\d{1,2})[-./](\d{1,2})$/);
-  if (match) {
-    return `${Number(match[1])}/${Number(match[2])}号`;
-  }
-  return raw;
-}
 
 export function SideNav({
   route,

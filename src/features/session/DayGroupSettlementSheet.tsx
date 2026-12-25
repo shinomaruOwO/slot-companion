@@ -12,7 +12,7 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { calcRoughTotalSettlement, formatYen } from './calculations';
-import { parseNonNegativeInt } from './formParsers';
+import { defaultMemberLabel, parseNonNegativeInt } from './formParsers';
 
 type SettlementMode = 'detailed' | 'rough_total' | 'rough_mine';
 
@@ -31,11 +31,6 @@ interface DayGroupSettlementSheetProps {
   existingSettlement: DayGroupSettlement | null;
   onClose: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-}
-
-function defaultMemberLabel(index: number): string {
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  return `友達${letters[index] ?? String(index + 1)}`;
 }
 
 export function DayGroupSettlementSheet({

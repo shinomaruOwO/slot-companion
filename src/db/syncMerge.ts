@@ -1,4 +1,5 @@
 import { normalizeBackupPayload } from './normalize';
+import { readStorageItem, writeStorageItem } from './storage';
 import { STORAGE_KEYS } from './storageKeys';
 import type {
   BackupPayload,
@@ -26,7 +27,7 @@ const TOMBSTONE_TTL_MS = 180 * 24 * 60 * 60 * 1000;
 
 export function loadLocalTombstones(): SyncTombstone[] {
   try {
-    const raw = window.localStorage.getItem(TOMBSTONES_KEY);
+    const raw = readStorageItem(TOMBSTONES_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -61,7 +62,7 @@ export function saveLocalTombstones(tombstones: SyncTombstone[]): void {
     const list = Array.from(map.values())
       .sort((a, b) => a.deletedAt - b.deletedAt)
       .slice(-MAX_TOMBSTONES);
-    window.localStorage.setItem(TOMBSTONES_KEY, JSON.stringify(list));
+    writeStorageItem(TOMBSTONES_KEY, JSON.stringify(list));
   } catch {
     // 無視
   }

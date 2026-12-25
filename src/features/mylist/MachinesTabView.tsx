@@ -8,6 +8,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { UnlinkedBadge } from '../../components/UnlinkedBadge';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { normalizeCompareKey } from '../../db/normalize';
 import {
@@ -374,19 +375,7 @@ export function MachinesTabView({
                       {machine.name}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      {isUnlinked && (
-                        <span
-                          className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold"
-                          style={{
-                            color: 'var(--warn-text)',
-                            borderColor: 'var(--warn-border)',
-                            backgroundColor: 'var(--warn-bg)',
-                          }}
-                        >
-                          <AlertTriangle className="h-2.5 w-2.5" />
-                          未連携
-                        </span>
-                      )}
+                      {isUnlinked && <UnlinkedBadge compact />}
                       {machine.category && (
                         <span
                           className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${

@@ -1,3 +1,4 @@
+import { readStorageItem, removeStorageItem, writeStorageItem } from './storage';
 import { STORAGE_KEYS } from './storageKeys';
 
 export type DiagnosticLevel = 'info' | 'warn' | 'error';
@@ -13,9 +14,8 @@ export interface DiagnosticEntry {
 const MAX_DIAGNOSTIC_ENTRIES = 50;
 
 export function loadDiagnostics(): DiagnosticEntry[] {
-  if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.DIAGNOSTIC_LOGS);
+    const raw = readStorageItem(STORAGE_KEYS.DIAGNOSTIC_LOGS);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -40,7 +40,6 @@ export function recordDiagnostic(
   category: DiagnosticCategory,
   message: string
 ): void {
-  if (typeof window === 'undefined') return;
   try {
     const current = loadDiagnostics();
     const safeMessage = message.replace(/\s+/g, ' ').trim().slice(0, 280);
@@ -50,7 +49,7 @@ export function recordDiagnostic(
       category,
       message: safeMessage,
     });
-    window.localStorage.setItem(
+    writeStorageItem(
       STORAGE_KEYS.DIAGNOSTIC_LOGS,
       JSON.stringify(current.slice(-MAX_DIAGNOSTIC_ENTRIES))
     );
@@ -60,12 +59,7 @@ export function recordDiagnostic(
 }
 
 export function clearDiagnostics(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.removeItem(STORAGE_KEYS.DIAGNOSTIC_LOGS);
-  } catch {
-    // 無視
-  }
+  removeStorageItem(STORAGE_KEYS.DIAGNOSTIC_LOGS);
 }
 
 export function formatDiagnosticsText(appVersion: string): string {

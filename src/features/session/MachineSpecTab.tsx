@@ -1,22 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
 import { BookOpen, ExternalLink, Search } from 'lucide-react';
-import { db } from '../../db/database';
-import {
-  type CatalogMachineEntry,
-  fetchMachineCatalog,
-  getCachedMachineCatalog,
-  getCatalogCategoryGroup,
-  resolveCatalogEntry,
-} from '../../db/presetCatalog';
-import { CUSTOM_COUNTER_PLUGIN_ID } from '../../db/repositories';
+import { getCatalogCategoryGroup } from '../../db/presetCatalog';
 import type { SessionRecord } from '../../db/types';
 import {
   buildMachineInfoUrl,
   getMachineInfoOpenMode,
 } from '../../db/uiPrefs';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
-import { mergeCounterDefsWithPayload, parseSessionCounterPayload } from '../counter/counterHelpers';
+import { useSessionMachineContext } from '../counter/useSessionMachineContext';
 
 interface MachineSpecTabProps {
   session: SessionRecord;
@@ -28,56 +19,12 @@ interface MachineSpecTabProps {
  * 簡易スペック（コイン単価・初当り・小役確率等）・機種メモ・カウンター参考値を一覧表示する
  */
 export function MachineSpecTab({ session }: MachineSpecTabProps) {
-  const matchedMachine = useLiveQuery(async () => {
-    if (session.machineId) {
-      const byId = await db.machines.get(session.machineId);
-      if (byId) return byId;
-    }
-    return db.machines.filter((m) => m.name.trim() === session.machineName.trim()).first();
-  }, [session.machineId, session.machineName]);
+  const { matchedMachine, catalogEntry, payload } = useSessionMachineContext(session);
 
-  const counterRecord = useLiveQuery(
-    () =>
-      db.counterRecords
-        .where('[sessionId+pluginId]')
-        .equals([session.id, CUSTOM_COUNTER_PLUGIN_ID])
-        .first(),
-    [session.id]
+  const itemsWithRef = useMemo(
+    () => payload.items.filter((i) => i.referenceText.trim().length > 0),
+    [payload.items]
   );
-
-  const [catalogEntry, setCatalogEntry] = useState<CatalogMachineEntry | undefined>(() =>
-    resolveCatalogEntry(session.machineName, matchedMachine?.catalogId)
-  );
-
-  useEffect(() => {
-    const cached = getCachedMachineCatalog();
-    if (cached) {
-      setCatalogEntry(resolveCatalogEntry(session.machineName, matchedMachine?.catalogId));
-      return;
-    }
-    let cancelled = false;
-    void fetchMachineCatalog()
-      .then(() => {
-        if (!cancelled) {
-          setCatalogEntry(resolveCatalogEntry(session.machineName, matchedMachine?.catalogId));
-        }
-      })
-      .catch(() => {
-        // カタログ読込失敗時は外部検索リンクのみ表示
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [session.machineName, matchedMachine?.catalogId]);
-
-  const itemsWithRef = useMemo(() => {
-    const saved = parseSessionCounterPayload(counterRecord);
-    const merged = mergeCounterDefsWithPayload(
-      matchedMachine?.counterDefs ?? catalogEntry?.counterDefs ?? [],
-      saved
-    );
-    return merged.items.filter((i) => i.referenceText.trim().length > 0);
-  }, [counterRecord, matchedMachine?.counterDefs, catalogEntry?.counterDefs]);
 
   const openMode = getMachineInfoOpenMode();
   const linkTargetProps =

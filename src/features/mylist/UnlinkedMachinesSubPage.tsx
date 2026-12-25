@@ -1,7 +1,11 @@
 import { useState } from 'react';
-import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
-import type { UnlinkedMachineGroup } from '../../db/presetCatalog';
+import { UnlinkedBadge } from '../../components/UnlinkedBadge';
+import {
+  formatCatalogMigrationMessage,
+  type UnlinkedMachineGroup,
+} from '../../db/presetCatalog';
 import { migrateUnlinkedMachineToCatalog } from '../../db/repositories';
 import { MachinePickerSheet, type MachineSelectionResult } from '../session/MachinePickerSheet';
 
@@ -31,13 +35,7 @@ export function UnlinkedMachinesSubPage({
         sourcePresetId: group.preset?.id ?? null,
         targetEntry: entry,
       });
-      const details: string[] = [];
-      if (res.updatedSessions > 0) details.push(`実戦${res.updatedSessions}件`);
-      if (res.updatedRankings > 0) details.push(`ランキング${res.updatedRankings}件`);
-      if (res.mergedPreset) details.push('マイリスト統合');
-      else if (res.updatedPreset) details.push('マイリスト更新');
-      const suffix = details.length > 0 ? `（${details.join('・')}）` : '';
-      onNotify(`「${group.displayName}」を「${entry.name}」に変更しました${suffix}`);
+      onNotify(formatCatalogMigrationMessage(group.displayName, entry.name, res));
     } catch {
       onNotify('機種の変更処理に失敗しました', 'error');
     } finally {
@@ -107,17 +105,7 @@ export function UnlinkedMachinesSubPage({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span
-                          className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-semibold"
-                          style={{
-                            color: 'var(--warn-text)',
-                            borderColor: 'var(--warn-border)',
-                            backgroundColor: 'var(--warn-bg)',
-                          }}
-                        >
-                          <AlertTriangle className="h-3 w-3" />
-                          未連携
-                        </span>
+                        <UnlinkedBadge />
                         <span className="truncate text-[14.5px] font-bold text-chalk">
                           {group.displayName}
                         </span>

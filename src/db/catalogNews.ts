@@ -1,6 +1,17 @@
 import { type CanonicalMachineCategory, normalizeMachineCategory } from './catalogCategories';
 import { fetchStaticJson } from './fetchStaticJson';
+import { readStorageItem, writeStorageItem } from './storage';
 import { STORAGE_KEYS } from './storageKeys';
+
+/** ニュース日付（YYYY-MM-DD 等）を「12/25号」形式の短い表記に変換する */
+export function formatNewsShortDate(raw: string | null | undefined): string {
+  if (!raw) return '新台・解析';
+  const match = raw.match(/(\d{1,2})[-./](\d{1,2})$/);
+  if (match) {
+    return `${Number(match[1])}/${Number(match[2])}号`;
+  }
+  return raw;
+}
 
 export interface CatalogAnnouncementMachine {
   catalogId: string;
@@ -104,20 +115,12 @@ export async function fetchCatalogAnnouncements(): Promise<CatalogAnnouncement[]
   }
 }
 
-export function getLastSeenCatalogAnnouncementId(): string | null {
-  try {
-    return window.localStorage.getItem(STORAGE_KEYS.LAST_SEEN_CATALOG_ANNOUNCEMENT_ID);
-  } catch {
-    return null;
-  }
+function getLastSeenCatalogAnnouncementId(): string | null {
+  return readStorageItem(STORAGE_KEYS.LAST_SEEN_CATALOG_ANNOUNCEMENT_ID);
 }
 
 export function markCatalogAnnouncementSeen(id: string): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEYS.LAST_SEEN_CATALOG_ANNOUNCEMENT_ID, id);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(STORAGE_KEYS.LAST_SEEN_CATALOG_ANNOUNCEMENT_ID, id);
 }
 
 export function hasUnreadCatalogAnnouncement(announcements: readonly CatalogAnnouncement[]): boolean {
@@ -224,20 +227,12 @@ export async function fetchNewsletters(): Promise<NewsletterIssue[]> {
   }
 }
 
-export function getLastSeenNewsletterId(): string | null {
-  try {
-    return window.localStorage.getItem(STORAGE_KEYS.LAST_SEEN_NEWSLETTER_ID);
-  } catch {
-    return null;
-  }
+function getLastSeenNewsletterId(): string | null {
+  return readStorageItem(STORAGE_KEYS.LAST_SEEN_NEWSLETTER_ID);
 }
 
 export function markNewsletterSeen(id: string): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEYS.LAST_SEEN_NEWSLETTER_ID, id);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(STORAGE_KEYS.LAST_SEEN_NEWSLETTER_ID, id);
 }
 
 export function hasUnreadNewsletter(issues: readonly NewsletterIssue[]): boolean {

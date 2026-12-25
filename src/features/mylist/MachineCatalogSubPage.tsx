@@ -398,7 +398,7 @@ export function MachineCatalogSubPage({
                 type="button"
                 aria-label="検索条件をクリア"
                 onClick={() => setCatalogQuery('')}
-                className="hit-44 absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
+                className="hit-44 absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
               >
                 <X className="h-4 w-4" />
               </button>

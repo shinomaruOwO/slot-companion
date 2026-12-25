@@ -145,7 +145,7 @@ export function HomeEventsCandidatesTab({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex h-9 items-center rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
+            className="inline-flex h-9 items-center rounded-[8px] border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
           >
             絞り込みをリセット
           </button>

@@ -5,10 +5,7 @@ import { ensureMediaAssetBlob } from '../db/mediaSync';
 import { resolveSessionMediaKey } from '../db/repositories/mediaAssets';
 import type { MediaAssetRecord } from '../db/types';
 
-/**
- * Blob から ObjectURL を生成し、アンマウントや変更時に確実に解放するフック
- */
-export function useBlobUrl(blob: Blob | null | undefined): string | null {
+function useBlobUrl(blob: Blob | null | undefined): string | null {
   const [url, setUrl] = useState<string | null>(null);
 
   useEffect(() => {

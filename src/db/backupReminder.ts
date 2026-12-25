@@ -1,3 +1,4 @@
+import { readStorageItem, writeStorageItem } from './storage';
 import { STORAGE_KEYS } from './storageKeys';
 
 const LAST_BACKUP_AT_KEY = STORAGE_KEYS.LAST_BACKUP_AT;
@@ -5,39 +6,23 @@ const REMINDER_DAYS_KEY = STORAGE_KEYS.BACKUP_REMINDER_DAYS;
 
 export function recordLastBackupNow(): string {
   const iso = new Date().toISOString();
-  try {
-    window.localStorage.setItem(LAST_BACKUP_AT_KEY, iso);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(LAST_BACKUP_AT_KEY, iso);
   return iso;
 }
 
 export function getLastBackupAt(): string | null {
-  try {
-    return window.localStorage.getItem(LAST_BACKUP_AT_KEY);
-  } catch {
-    return null;
-  }
+  return readStorageItem(LAST_BACKUP_AT_KEY);
 }
 
 export function getBackupReminderDays(): number {
-  try {
-    const raw = window.localStorage.getItem(REMINDER_DAYS_KEY);
-    if (raw === null) return 14;
-    const n = Number.parseInt(raw, 10);
-    return Number.isFinite(n) && n >= 0 ? n : 14;
-  } catch {
-    return 14;
-  }
+  const raw = readStorageItem(REMINDER_DAYS_KEY);
+  if (raw === null) return 14;
+  const n = Number.parseInt(raw, 10);
+  return Number.isFinite(n) && n >= 0 ? n : 14;
 }
 
 export function setBackupReminderDays(days: number): void {
-  try {
-    window.localStorage.setItem(REMINDER_DAYS_KEY, String(Math.max(0, days)));
-  } catch {
-    // 無視
-  }
+  writeStorageItem(REMINDER_DAYS_KEY, String(Math.max(0, days)));
 }
 
 export function getDaysSinceLastBackup(): number | null {

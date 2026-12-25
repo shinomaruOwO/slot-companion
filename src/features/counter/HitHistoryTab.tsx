@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react';
-import { createId, db } from '../../db/database';
-import { resolveCatalogEntry } from '../../db/presetCatalog';
-import type { HitLogEntry, SessionCounterPayload, SessionRecord } from '../../db/types';
+import { createId } from '../../db/database';
+import type { HitLogEntry, SessionRecord } from '../../db/types';
 import {
-  CUSTOM_COUNTER_PLUGIN_ID,
   mutateSessionCounterPayload,
   updateActiveSessionMeta,
 } from '../../db/repositories';
+import { useSessionMachineContext } from './useSessionMachineContext';
 import { BottomSheet } from '../../components/BottomSheet';
 import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import {
@@ -20,8 +18,6 @@ import { formatTimeHM } from '../session/calculations';
 import {
   calcAverageHitGames,
   getHitSuggestionsForMachine,
-  mergeCounterDefsWithPayload,
-  parseSessionCounterPayload,
 } from './counterHelpers';
 
 interface HitHistoryTabProps {
@@ -37,37 +33,7 @@ function parseOptionalInt(text: string): number | null {
 }
 
 export function HitHistoryTab({ session, onNotify }: HitHistoryTabProps) {
-  const matchedMachine = useLiveQuery(async () => {
-    if (session.machineId) {
-      const byId = await db.machines.get(session.machineId);
-      if (byId) return byId;
-    }
-    return db.machines
-      .filter((m) => m.name.trim() === session.machineName.trim())
-      .first();
-  }, [session.machineId, session.machineName]);
-
-  const counterRecord = useLiveQuery(
-    () =>
-      db.counterRecords
-        .where('[sessionId+pluginId]')
-        .equals([session.id, CUSTOM_COUNTER_PLUGIN_ID])
-        .first(),
-    [session.id]
-  );
-
-  const fallbackDefs = useMemo(
-    () =>
-      matchedMachine?.counterDefs ??
-      resolveCatalogEntry(session.machineName, matchedMachine?.catalogId)?.counterDefs ??
-      [],
-    [matchedMachine, session.machineName]
-  );
-
-  const payload = useMemo<SessionCounterPayload>(() => {
-    const saved = parseSessionCounterPayload(counterRecord);
-    return mergeCounterDefsWithPayload(fallbackDefs, saved);
-  }, [counterRecord, fallbackDefs]);
+  const { matchedMachine, fallbackDefs, payload } = useSessionMachineContext(session);
 
   const hitLogs = payload.hitLogs ?? [];
   const avgGames = useMemo(() => calcAverageHitGames(hitLogs), [hitLogs]);

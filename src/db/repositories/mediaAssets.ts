@@ -140,23 +140,6 @@ export async function deleteMediaAsset(id: string): Promise<void> {
 }
 
 /**
- * 指定された実戦に紐づく写真をすべて削除する（自動同期は呼び出し元で行う）
- */
-export async function deleteSessionPhotos(sessionId: string): Promise<void> {
-  const ownerKey = resolveSessionMediaKey(sessionId);
-  const existing = await db.mediaAssets
-    .where('[ownerKey+kind]')
-    .equals([ownerKey, 'session_photo'])
-    .toArray();
-  if (existing.length > 0) {
-    await db.mediaAssets.bulkDelete(existing.map((item) => item.id));
-    for (const item of existing) {
-      recordTombstone('mediaAssets', item.id, item.updatedAt);
-    }
-  }
-}
-
-/**
  * GitHubに同期済みの写真のみ、端末キャッシュ（blob）を解放する（トゥームストーンは作らない）
  */
 export async function clearSyncedMediaCache(): Promise<{

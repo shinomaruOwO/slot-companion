@@ -2,20 +2,13 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createId, db } from '../../db/database';
 import {
-  buildHallSnapshotFromPreset,
   normalizeCompareKey,
   resolveExchangeMedalsPerThousand,
   sortPresetsByOrder,
 } from '../../db/normalize';
-import {
-  createHallPreset,
-  saveSessionCounterPayload,
-  updateCompletedSession,
-} from '../../db/repositories';
 import type {
   ConfirmedSettingTag,
   EstimatedSetting,
-  GroupSettlement,
   HitLogEntry,
   MachineCategory,
   MachineCounterDef,
@@ -54,24 +47,19 @@ import {
   parseMedalsPerThousandYen,
 } from './calculations';
 import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
+import {
+  createQuickHallFromEdit,
+  serializeCounterState,
+  serializeHitLogs,
+  serializeMembers,
+  submitCompletedSessionEdit,
+} from './sessionEditSubmit';
 
 const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
   type: 'none',
   loanText: '',
   exchangeText: '',
 };
-
-function serializeCounterState(items: readonly SessionCounterItem[]): string {
-  return JSON.stringify(items.map((i) => [i.defId, i.label, i.kind, i.count, i.hits]));
-}
-
-function serializeHitLogs(logs: readonly HitLogEntry[]): string {
-  return JSON.stringify(logs.map((h) => [h.id, h.games, h.hitType, h.trigger, h.medals, h.memo]));
-}
-
-function serializeMembers(list: readonly MemberDraft[]): string {
-  return JSON.stringify(list.map((m) => [m.id, m.memberId ?? '', m.name, m.sign, m.amountText]));
-}
 
 interface SessionEditScreenProps {
   session: SessionRecord;
@@ -465,18 +453,9 @@ export function SessionEditScreen({
       onNotify('店舗名を入力してください', 'error');
       return;
     }
-    const parseMedal = (raw: string): number | null => {
-      const n = Number.parseFloat(raw.trim());
-      return Number.isFinite(n) && n > 0 ? n : null;
-    };
-    const loanMedals = parseMedal(newHallRateDraft.loanText);
-    const exchangeMedals =
-      newHallRateDraft.type === 'equal' ? loanMedals : parseMedal(newHallRateDraft.exchangeText);
-    const created = await createHallPreset({
+    const created = await createQuickHallFromEdit({
       name: newHallName,
-      exchangeRateType: newHallRateDraft.type,
-      loanMedals,
-      exchangeMedals,
+      rateDraft: newHallRateDraft,
       replayMemo: newHallReplayMemo,
     });
     hallTouchedRef.current = true;
@@ -528,112 +507,33 @@ export function SessionEditScreen({
     }
     setSaving(true);
     try {
-      let nextHallId = session.hallId;
-      let nextSnapshot = session.hallSnapshot;
-      if (isEditGroupAdjustment) {
-        nextHallId = null;
-        nextSnapshot = { name: '', exchangeRateLabel: '', replayMemo: '' };
-      } else if (hallId === 'none') {
-        nextHallId = null;
-        nextSnapshot = { name: '店舗未設定', exchangeRateLabel: '', replayMemo: '' };
-      } else if (hallId !== 'keep') {
-        const found = halls.find((h) => h.id === hallId);
-        if (found) {
-          nextHallId = found.id;
-          nextSnapshot = buildHallSnapshotFromPreset(found);
-        }
-      }
-
-      let groupSettlement: GroupSettlement | null = null;
-      let finalNetProfit = myRecovery - myInvestment;
-      let finalRecovery = myRecovery;
-
-      if (playStyle === 'group') {
-        if (groupMode === 'detailed') {
-          groupSettlement = {
-            mode: 'detailed',
-            members: detailedCalc.parsedMembers,
-            groupTotalProfit: detailedCalc.groupTotalProfit,
-            perPersonProfit: detailedCalc.perPersonProfit,
-            myTransferAmount: detailedCalc.myTransferAmount,
-          };
-          finalNetProfit = detailedCalc.perPersonProfit;
-        } else if (groupMode === 'rough_total') {
-          groupSettlement = {
-            mode: 'rough_total',
-            groupTotalProfit: roughTotalCalc.groupTotalProfit,
-            headcount: roughTotalCalc.headcount,
-            perPersonProfit: roughTotalCalc.perPersonProfit,
-          };
-          finalNetProfit = roughTotalCalc.perPersonProfit;
-          finalRecovery = Math.max(0, myInvestment + finalNetProfit);
-        } else {
-          groupSettlement = {
-            mode: 'rough_mine',
-            myFinalProfit: roughMineProfit,
-          };
-          finalNetProfit = roughMineProfit;
-          finalRecovery = Math.max(0, myInvestment + finalNetProfit);
-        }
-      }
-
-      await updateCompletedSession(session.id, {
-        dateKey: dateKey || session.dateKey,
-        hallId: nextHallId,
-        hallSnapshot: nextSnapshot,
+      await submitCompletedSessionEdit({
+        session,
+        savedCounterPayload,
+        halls,
+        dateKey,
+        hallId,
+        isEditGroupAdjustment,
         machineId,
         machineName,
         machineCategory,
         playStyle,
+        groupMode,
         myInvestment,
-        myRecovery: finalRecovery,
-        carryInMedals: parseOptionalNonNegativeInt(carryInMedalsText),
-        recoveryMedals: parseOptionalNonNegativeInt(recoveryMedalsText),
+        myRecovery,
+        carryInMedalsText,
+        recoveryMedalsText,
         carriedOutToNext,
-        groupSettlement,
-        netProfit: finalNetProfit,
+        detailedCalc,
+        roughTotalCalc,
+        roughMineProfit,
         confirmedSetting,
         estimatedSetting,
         memo,
+        editTotalGamesText,
+        editCounterItems,
+        editHitLogs,
       });
-
-      const parsedGames =
-        editTotalGamesText.trim() === '' ? null : parseNonNegativeInt(editTotalGamesText);
-      const cleanedHitLogs = editHitLogs
-        .map((h) => ({
-          ...h,
-          hitType: h.hitType.trim(),
-          trigger: h.trigger.trim(),
-          memo: h.memo.trim(),
-        }))
-        .filter((h) => h.games !== null || h.hitType || h.trigger || h.memo);
-      const hasAnyCounterInput =
-        parsedGames !== null ||
-        editCounterItems.length > 0 ||
-        cleanedHitLogs.length > 0 ||
-        Boolean(savedCounterPayload);
-      if (hasAnyCounterInput) {
-        const prevStart = savedCounterPayload?.startGames ?? null;
-        const nextCurrent =
-          parsedGames !== null
-            ? prevStart !== null
-              ? prevStart + parsedGames
-              : savedCounterPayload?.totalGames === parsedGames
-                ? (savedCounterPayload?.currentGames ?? null)
-                : parsedGames
-            : null;
-        await saveSessionCounterPayload(session.id, {
-          totalGames: parsedGames,
-          startGames: parsedGames !== null ? prevStart : null,
-          currentGames: nextCurrent,
-          items: editCounterItems.map((i) => ({
-            ...i,
-            count: Math.max(0, i.count),
-            hits: i.kind === 'rate' ? Math.min(Math.max(0, i.hits), Math.max(0, i.count)) : 0,
-          })),
-          hitLogs: cleanedHitLogs,
-        });
-      }
 
       onNotify('実戦記録を更新しました');
       onSaved();

@@ -67,7 +67,7 @@ export function HomeEventsRegisteredTab({
           <button
             type="button"
             onClick={onShowAllDates}
-            className="mt-1 inline-flex h-9 items-center gap-1 rounded-full border border-jade/45 bg-jade/12 px-4 text-[12px] font-semibold text-jade active:opacity-80"
+            className="mt-1 inline-flex h-9 items-center gap-1 rounded-[8px] border border-jade/45 bg-jade/12 px-4 text-[12px] font-semibold text-jade active:opacity-80"
           >
             今月の過去日も表示する
           </button>
@@ -80,7 +80,7 @@ export function HomeEventsRegisteredTab({
               <button
                 type="button"
                 onClick={onOpenCandidates}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brass px-4 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] bg-brass px-4 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>特定日・来店から探す</span>
@@ -88,7 +88,7 @@ export function HomeEventsRegisteredTab({
               <button
                 type="button"
                 onClick={() => onAddEventForDate(fallbackAddDateKey)}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-chalk active:border-brass"
+                className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-chalk active:border-brass"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>手動で予定を追加</span>
@@ -99,7 +99,7 @@ export function HomeEventsRegisteredTab({
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-1 inline-flex h-9 items-center rounded-full border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
+            className="mt-1 inline-flex h-9 items-center rounded-[8px] border border-hairline bg-obsidian px-4 text-[12px] font-semibold text-pewter active:text-chalk"
           >
             絞り込みをリセット
           </button>

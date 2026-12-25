@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Camera,
   ChevronRight,
@@ -8,7 +8,7 @@ import {
   RefreshCw,
   Smartphone,
 } from 'lucide-react';
-import { LATEST_CHANGELOG } from '../../data/changelog';
+import { LATEST_CHANGELOG_TITLE, LATEST_CHANGELOG_VERSION } from '../../data/changelogMeta';
 import { db } from '../../db/database';
 import { getLastBackupAt } from '../../db/backup';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
@@ -21,11 +21,22 @@ import {
 } from '../../db/uiPrefs';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { updateAndReloadApp } from '../../pwa/updater';
-import { CloudSyncSubPage } from './CloudSyncSubPage';
-import { BackupSubPage } from './BackupSubPage';
-import { StorageSubPage } from './StorageSubPage';
-import { DisplayPwaSubPage } from './DisplayPwaSubPage';
-import { ChangelogSubPage } from './ChangelogSubPage';
+
+const CloudSyncSubPage = lazy(() =>
+  import('./CloudSyncSubPage').then((m) => ({ default: m.CloudSyncSubPage }))
+);
+const BackupSubPage = lazy(() =>
+  import('./BackupSubPage').then((m) => ({ default: m.BackupSubPage }))
+);
+const StorageSubPage = lazy(() =>
+  import('./StorageSubPage').then((m) => ({ default: m.StorageSubPage }))
+);
+const DisplayPwaSubPage = lazy(() =>
+  import('./DisplayPwaSubPage').then((m) => ({ default: m.DisplayPwaSubPage }))
+);
+const ChangelogSubPage = lazy(() =>
+  import('./ChangelogSubPage').then((m) => ({ default: m.ChangelogSubPage }))
+);
 
 const SETTINGS_SUB_PAGES = ['sync', 'backup', 'storage', 'display', 'changelog'] as const;
 
@@ -121,32 +132,50 @@ export function SettingsScreen({
 
   if (subPage === 'sync') {
     return (
-      <CloudSyncSubPage
-        onBack={closeSubPage}
-        onNotify={onNotify}
-        onSyncUpdated={() => {
-          const nextCfg = loadRepoSyncConfig();
-          setSyncConfig(nextCfg);
-          onSyncErrorChange?.(Boolean(nextCfg.lastError));
-        }}
-      />
+      <Suspense fallback={null}>
+        <CloudSyncSubPage
+          onBack={closeSubPage}
+          onNotify={onNotify}
+          onSyncUpdated={() => {
+            const nextCfg = loadRepoSyncConfig();
+            setSyncConfig(nextCfg);
+            onSyncErrorChange?.(Boolean(nextCfg.lastError));
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (subPage === 'backup') {
-    return <BackupSubPage onBack={closeSubPage} onNotify={onNotify} />;
+    return (
+      <Suspense fallback={null}>
+        <BackupSubPage onBack={closeSubPage} onNotify={onNotify} />
+      </Suspense>
+    );
   }
 
   if (subPage === 'storage') {
-    return <StorageSubPage onBack={closeSubPage} onNotify={onNotify} />;
+    return (
+      <Suspense fallback={null}>
+        <StorageSubPage onBack={closeSubPage} onNotify={onNotify} />
+      </Suspense>
+    );
   }
 
   if (subPage === 'display') {
-    return <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />;
+    return (
+      <Suspense fallback={null}>
+        <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />
+      </Suspense>
+    );
   }
 
   if (subPage === 'changelog') {
-    return <ChangelogSubPage onBack={closeSubPage} onSeen={onChangelogSeen} />;
+    return (
+      <Suspense fallback={null}>
+        <ChangelogSubPage onBack={closeSubPage} onSeen={onChangelogSeen} />
+      </Suspense>
+    );
   }
 
   const syncConfigured = Boolean(syncConfig.repo.trim() && syncConfig.token.trim());
@@ -361,11 +390,11 @@ export function SettingsScreen({
                         更新履歴（パッチノート）
                       </span>
                       <span className="rounded-[4px] bg-brass/12 px-1.5 py-0.5 font-num text-[10px] font-semibold text-brass">
-                        {LATEST_CHANGELOG.version}
+                        {LATEST_CHANGELOG_VERSION}
                       </span>
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      {LATEST_CHANGELOG.title}
+                      {LATEST_CHANGELOG_TITLE}
                     </div>
                   </div>
                 </div>

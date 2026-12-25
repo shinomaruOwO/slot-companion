@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { formatCatalogMigrationMessage } from '../../db/presetCatalog';
 import { migrateUnlinkedMachineToCatalog } from '../../db/repositories';
 import type { DayGroupSettlement, SessionRecord } from '../../db/types';
 import type { MachineSelectionResult } from '../session/MachinePickerSheet';
@@ -117,13 +118,7 @@ export function AnalyticsSheets({
         sourceMachineNames: [sourceName],
         targetEntry: entry,
       });
-      const details: string[] = [];
-      if (res.updatedSessions > 0) details.push(`実戦${res.updatedSessions}件`);
-      if (res.updatedRankings > 0) details.push(`ランキング${res.updatedRankings}件`);
-      if (res.mergedPreset) details.push('マイリスト統合');
-      else if (res.updatedPreset) details.push('マイリスト更新');
-      const suffix = details.length > 0 ? `（${details.join('・')}）` : '';
-      onNotify(`「${sourceName}」を「${entry.name}」に変更しました${suffix}`);
+      onNotify(formatCatalogMigrationMessage(sourceName, entry.name, res));
     } catch {
       onNotify('機種の変更処理に失敗しました', 'error');
     } finally {

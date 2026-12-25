@@ -4,34 +4,23 @@ import { Plus } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import { getCounterViewMode, setCounterViewMode, type CounterViewMode } from '../../db/uiPrefs';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
-import {
-  type CatalogMachineEntry,
-  fetchMachineCatalog,
-  getCachedMachineCatalog,
-  resolveCatalogEntry,
-} from '../../db/presetCatalog';
 import type {
   MachineCounterDef,
   SessionCounterItem,
-  SessionCounterPayload,
   SessionRecord,
 } from '../../db/types';
 import {
-  CUSTOM_COUNTER_PLUGIN_ID,
   mutateSessionCounterPayload,
   updateMachinePreset,
   updateSessionMedals,
 } from '../../db/repositories';
+import { useSessionMachineContext } from './useSessionMachineContext';
 import {
   calcSameDayInvestmentSummary,
   convertMedalsToYen,
   parseMedalsPerThousandYen,
 } from '../session/calculations';
-import {
-  buildCombinedCounterSummaries,
-  mergeCounterDefsWithPayload,
-  parseSessionCounterPayload,
-} from './counterHelpers';
+import { buildCombinedCounterSummaries } from './counterHelpers';
 import { CounterSummaryPanel, type SummaryOverlaySheet } from './CounterSummaryPanel';
 import { CounterItemsGrid } from './CounterItemsGrid';
 import { QuickAddCounterItemForm, type QuickAddCounterDraft } from './QuickAddCounterItemForm';
@@ -46,22 +35,7 @@ interface CounterTabProps {
 }
 
 export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps) {
-  const matchedMachine = useLiveQuery(async () => {
-    if (session.machineId) {
-      const byId = await db.machines.get(session.machineId);
-      if (byId) return byId;
-    }
-    return db.machines.filter((m) => m.name.trim() === session.machineName.trim()).first();
-  }, [session.machineId, session.machineName]);
-
-  const counterRecord = useLiveQuery(
-    () =>
-      db.counterRecords
-        .where('[sessionId+pluginId]')
-        .equals([session.id, CUSTOM_COUNTER_PLUGIN_ID])
-        .first(),
-    [session.id]
-  );
+  const { matchedMachine, fallbackDefs, payload } = useSessionMachineContext(session);
 
   const sameDaySessions =
     useLiveQuery(
@@ -108,41 +82,6 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
 
   // 実戦中クイック項目追加フォーム
   const [addingItem, setAddingItem] = useState(false);
-
-  const [catalogEntry, setCatalogEntry] = useState<CatalogMachineEntry | undefined>(() =>
-    resolveCatalogEntry(session.machineName, matchedMachine?.catalogId)
-  );
-
-  useEffect(() => {
-    const cached = getCachedMachineCatalog();
-    if (cached) {
-      setCatalogEntry(resolveCatalogEntry(session.machineName, matchedMachine?.catalogId));
-      return;
-    }
-    let cancelled = false;
-    void fetchMachineCatalog()
-      .then(() => {
-        if (!cancelled) {
-          setCatalogEntry(resolveCatalogEntry(session.machineName, matchedMachine?.catalogId));
-        }
-      })
-      .catch(() => {
-        // カタログ読込失敗時はマイリスト定義のみで継続
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [session.machineName, matchedMachine?.catalogId]);
-
-  const fallbackDefs = useMemo(
-    () => matchedMachine?.counterDefs ?? catalogEntry?.counterDefs ?? [],
-    [matchedMachine, catalogEntry]
-  );
-
-  const payload = useMemo<SessionCounterPayload>(() => {
-    const saved = parseSessionCounterPayload(counterRecord);
-    return mergeCounterDefsWithPayload(fallbackDefs, saved);
-  }, [counterRecord, fallbackDefs]);
 
   // 開始G / 現在G / 消化G の同期更新
   const effectiveStartGames = payload.startGames ?? 0;

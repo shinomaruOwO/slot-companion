@@ -27,15 +27,11 @@ export function isStandalonePwa(): boolean {
 }
 
 export function getTopInsetExtraPref(): TopInsetExtraOption {
-  try {
-    const raw = window.localStorage.getItem(TOP_INSET_PREF_KEY);
-    if (raw === null || raw === 'auto') return 'auto';
-    const n = Number.parseInt(raw, 10);
-    if (n === 0 || n === 16 || n === 24 || n === 36) return n;
-    return 'auto';
-  } catch {
-    return 'auto';
-  }
+  const raw = readStorageItem(TOP_INSET_PREF_KEY);
+  if (raw === null || raw === 'auto') return 'auto';
+  const n = Number.parseInt(raw, 10);
+  if (n === 0 || n === 16 || n === 24 || n === 36) return n;
+  return 'auto';
 }
 
 export function applyTopInsetExtraPref(pref: TopInsetExtraOption = getTopInsetExtraPref()): void {
@@ -51,22 +47,14 @@ export function applyTopInsetExtraPref(pref: TopInsetExtraOption = getTopInsetEx
 }
 
 export function setTopInsetExtraPref(pref: TopInsetExtraOption): void {
-  try {
-    window.localStorage.setItem(TOP_INSET_PREF_KEY, String(pref));
-  } catch {
-    // 無視
-  }
+  writeStorageItem(TOP_INSET_PREF_KEY, String(pref));
   applyTopInsetExtraPref(pref);
 }
 
 export function getThemePref(): ThemePref {
-  try {
-    const raw = window.localStorage.getItem(THEME_PREF_KEY);
-    if (raw === 'dark' || raw === 'light' || raw === 'system') return raw;
-    return 'system';
-  } catch {
-    return 'system';
-  }
+  const raw = readStorageItem(THEME_PREF_KEY);
+  if (raw === 'dark' || raw === 'light' || raw === 'system') return raw;
+  return 'system';
 }
 
 export function resolveTheme(pref: ThemePref = getThemePref()): 'dark' | 'light' {
@@ -94,11 +82,7 @@ export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'ligh
 }
 
 export function setThemePref(pref: ThemePref): 'dark' | 'light' {
-  try {
-    window.localStorage.setItem(THEME_PREF_KEY, pref);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(THEME_PREF_KEY, pref);
   return applyThemePref(pref);
 }
 
@@ -121,49 +105,27 @@ export function watchSystemTheme(): () => void {
 }
 
 export function getHomeViewMode(): HomeViewMode {
-  try {
-    const raw = window.localStorage.getItem(HOME_VIEW_PREF_KEY);
-    if (raw === 'events' || raw === 'board') return 'events';
-    return 'calendar';
-  } catch {
-    return 'calendar';
-  }
+  const raw = readStorageItem(HOME_VIEW_PREF_KEY);
+  if (raw === 'events' || raw === 'board') return 'events';
+  return 'calendar';
 }
 
 export function setHomeViewMode(mode: HomeViewMode): void {
-  try {
-    window.localStorage.setItem(HOME_VIEW_PREF_KEY, mode);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(HOME_VIEW_PREF_KEY, mode);
 }
 
-export function getMachineInfoSite(): MachineInfoSite {
-  try {
-    const raw = window.localStorage.getItem(MACHINE_INFO_SITE_KEY);
-    if (raw === 'chonborista' || raw === 'dmm' || raw === 'google') return raw;
-    return 'chonborista';
-  } catch {
-    return 'chonborista';
-  }
+function getMachineInfoSite(): MachineInfoSite {
+  const raw = readStorageItem(MACHINE_INFO_SITE_KEY);
+  if (raw === 'chonborista' || raw === 'dmm' || raw === 'google') return raw;
+  return 'chonborista';
 }
 
 export function getMachineInfoOpenMode(): MachineInfoOpenMode {
-  try {
-    const raw = window.localStorage.getItem(MACHINE_INFO_OPEN_MODE_KEY);
-    if (raw === 'chrome') return 'chrome';
-    return 'default';
-  } catch {
-    return 'default';
-  }
+  return readStorageItem(MACHINE_INFO_OPEN_MODE_KEY) === 'chrome' ? 'chrome' : 'default';
 }
 
 export function setMachineInfoOpenMode(mode: MachineInfoOpenMode): void {
-  try {
-    window.localStorage.setItem(MACHINE_INFO_OPEN_MODE_KEY, mode);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(MACHINE_INFO_OPEN_MODE_KEY, mode);
 }
 
 export function getMachineInfoOpenModeLabel(
@@ -218,21 +180,13 @@ export function buildMachineInfoUrl(
 }
 
 export function getShowWhatsNewBannerPref(): boolean {
-  try {
-    const raw = window.localStorage.getItem(SHOW_WHATS_NEW_BANNER_KEY);
-    if (raw === '0' || raw === 'false') return false;
-    return true;
-  } catch {
-    return true;
-  }
+  const raw = readStorageItem(SHOW_WHATS_NEW_BANNER_KEY);
+  if (raw === '0' || raw === 'false') return false;
+  return true;
 }
 
 export function setShowWhatsNewBannerPref(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(SHOW_WHATS_NEW_BANNER_KEY, enabled ? '1' : '0');
-  } catch {
-    // 無視
-  }
+  writeStorageItem(SHOW_WHATS_NEW_BANNER_KEY, enabled ? '1' : '0');
 }
 
 export function getCounterViewMode(): CounterViewMode {
@@ -244,19 +198,10 @@ export function setCounterViewMode(mode: CounterViewMode): void {
 }
 
 export function getVisitPrefectureFilter(): string {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER);
-    return raw?.trim() ? raw.trim() : 'all';
-  } catch {
-    return 'all';
-  }
+  const raw = readStorageItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER);
+  return raw?.trim() ? raw.trim() : 'all';
 }
 
 export function setVisitPrefectureFilter(prefecture: string): void {
-  try {
-    const trimmed = prefecture.trim() || 'all';
-    window.localStorage.setItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER, trimmed);
-  } catch {
-    // 無視
-  }
+  writeStorageItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER, prefecture.trim() || 'all');
 }

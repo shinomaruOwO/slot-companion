@@ -1,4 +1,5 @@
 import { fetchStaticJson } from './fetchStaticJson';
+import { readStorageItem, removeStorageItem, writeStorageItem } from './storage';
 import { normalizeCompareKey } from './normalize';
 import { STORAGE_KEYS } from './storageKeys';
 import type { HallPreset } from './types';
@@ -83,10 +84,9 @@ let memoryValidated = false;
 let inflightFetch: Promise<VisitSchedulePayload> | null = null;
 
 function readCachedVisitScheduleFromStorage(): VisitSchedulePayload | null {
-  if (typeof localStorage === 'undefined') return null;
+  const raw = readStorageItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE);
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE);
-    if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     const sanitized = sanitizeVisitSchedule(parsed);
     return sanitized.items.length > 0 || sanitized.updatedAt.length > 0 ? sanitized : null;
@@ -96,11 +96,10 @@ function readCachedVisitScheduleFromStorage(): VisitSchedulePayload | null {
 }
 
 function writeCachedVisitScheduleToStorage(payload: VisitSchedulePayload): void {
-  if (typeof localStorage === 'undefined') return;
   try {
-    localStorage.setItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE, JSON.stringify(payload));
+    writeStorageItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE, JSON.stringify(payload));
   } catch {
-    // ストレージ容量超過やプライベートモードでの例外は無視
+    // シリアライズ失敗時は無視
   }
 }
 
@@ -117,12 +116,7 @@ export function clearVisitScheduleCache(): void {
   cachedSchedule = null;
   memoryValidated = false;
   inflightFetch = null;
-  if (typeof localStorage === 'undefined') return;
-  try {
-    localStorage.removeItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE);
-  } catch {
-    // 無視
-  }
+  removeStorageItem(STORAGE_KEYS.VISIT_SCHEDULE_CACHE);
 }
 
 export function sanitizeVisitSchedule(raw: unknown): VisitSchedulePayload {

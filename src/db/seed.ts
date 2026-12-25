@@ -1,5 +1,6 @@
 import { db } from './database';
 import { scheduleAutoRepoSync } from './cloudSyncScheduler';
+import { readStorageItem, writeStorageItem } from './storage';
 import {
   canonicalizeHallName,
   canonicalizeMachineName,
@@ -138,11 +139,7 @@ let normalizePromise: Promise<void> | null = null;
  * （新仕様ではマイリスト＝お気に入り機種一覧となるため、既存の取り込み機種をそのまま残す）
  */
 async function migrateExistingMachinesToFavoritesOnce(): Promise<void> {
-  try {
-    if (window.localStorage.getItem(STORAGE_KEYS.MIGRATED_MYLIST_FAVORITES_V1) === '1') {
-      return;
-    }
-  } catch {
+  if (readStorageItem(STORAGE_KEYS.MIGRATED_MYLIST_FAVORITES_V1) === '1') {
     return;
   }
 
@@ -160,11 +157,7 @@ async function migrateExistingMachinesToFavoritesOnce(): Promise<void> {
     scheduleAutoRepoSync();
   }
 
-  try {
-    window.localStorage.setItem(STORAGE_KEYS.MIGRATED_MYLIST_FAVORITES_V1, '1');
-  } catch {
-    // 無視
-  }
+  writeStorageItem(STORAGE_KEYS.MIGRATED_MYLIST_FAVORITES_V1, '1');
 }
 
 /**

@@ -1,30 +1,24 @@
+import { readStorageItem, writeStorageItem } from '../db/storage';
 import { STORAGE_KEYS } from '../db/storageKeys';
 
 /**
- * 最新パッチノートのバージョン番号（changelog.ts の CHANGELOG[0].version と一致させる）
+ * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
 export const LATEST_CHANGELOG_VERSION = 'v4.6.0';
+export const LATEST_CHANGELOG_TITLE = '未連携機種の注意表示・一括変更に対応＆アプリの初期表示を高速化';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得
  */
 export function getLastSeenChangelogVersion(): string | null {
-  try {
-    return localStorage.getItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION);
-  } catch {
-    return null;
-  }
+  return readStorageItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION);
 }
 
 /**
  * 指定バージョン（省略時は最新）のパッチノートを既読として記録
  */
 export function markChangelogSeen(version: string = LATEST_CHANGELOG_VERSION): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION, version);
-  } catch {
-    // ストレージ無効時は無視
-  }
+  writeStorageItem(STORAGE_KEYS.LAST_SEEN_CHANGELOG_VERSION, version);
 }
 
 /**

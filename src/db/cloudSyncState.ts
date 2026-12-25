@@ -1,3 +1,4 @@
+import { readStorageItem, writeStorageItem } from './storage';
 import { STORAGE_KEYS } from './storageKeys';
 
 const REPO_SYNC_CONFIG_KEY = STORAGE_KEYS.GITHUB_REPO_SYNC_CONFIG;
@@ -38,7 +39,7 @@ export const DEFAULT_REPO_SYNC_CONFIG: GitRepoSyncConfig = {
 
 export function loadRepoSyncConfig(): GitRepoSyncConfig {
   try {
-    const raw = window.localStorage.getItem(REPO_SYNC_CONFIG_KEY);
+    const raw = readStorageItem(REPO_SYNC_CONFIG_KEY);
     if (!raw) return { ...DEFAULT_REPO_SYNC_CONFIG };
     const parsed = JSON.parse(raw) as Partial<GitRepoSyncConfig>;
     return {
@@ -69,7 +70,7 @@ export function loadRepoSyncConfig(): GitRepoSyncConfig {
 
 export function saveRepoSyncConfig(config: GitRepoSyncConfig): void {
   try {
-    window.localStorage.setItem(REPO_SYNC_CONFIG_KEY, JSON.stringify(config));
+    writeStorageItem(REPO_SYNC_CONFIG_KEY, JSON.stringify(config));
   } catch {
     // 無視
   }

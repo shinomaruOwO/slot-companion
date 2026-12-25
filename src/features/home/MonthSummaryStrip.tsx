@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight, Images, Newspaper } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
+import { formatNewsShortDate } from '../../db/catalogNews';
 import type { HomeViewMode } from '../../db/uiPrefs';
 import { formatYen, type MonthSummary } from '../session/calculations';
 
@@ -19,15 +20,6 @@ interface MonthSummaryStripProps {
   onOpenMonthPicker: () => void;
   onOpenPhotoAlbum: () => void;
   onOpenNews?: () => void;
-}
-
-function formatNewsShortDate(raw: string | null | undefined): string {
-  if (!raw) return '新台・解析';
-  const match = raw.match(/(\d{1,2})[-./](\d{1,2})$/);
-  if (match) {
-    return `${Number(match[1])}/${Number(match[2])}号`;
-  }
-  return raw;
 }
 
 export function MonthSummaryStrip({
