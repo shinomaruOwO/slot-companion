@@ -35,8 +35,12 @@ test('machines.json が正常にバリデーションされ重複がないこと
     assert.ok(!nameSet.has(m.name), `Duplicate machine name: ${m.name}`);
     assert.ok(m.maker && m.maker.length > 0, `Missing maker for ${m.catalogId}`);
     assert.ok(m.releaseMonth && /^\d{4}-(0[1-9]|1[0-2])$/.test(m.releaseMonth), `Missing releaseMonth for ${m.catalogId}`);
-    assert.ok(m.infoUrls?.chonborista?.startsWith('https://chonborista.com/'), `Missing/invalid chonborista URL for ${m.catalogId}`);
-    assert.ok(m.infoUrls?.dmm?.startsWith('https://p-town.dmm.com/machines/'), `Missing/invalid DMM URL for ${m.catalogId}`);
+    if (m.infoUrls?.chonborista !== undefined) {
+      assert.ok(m.infoUrls.chonborista.startsWith('https://chonborista.com/'), `Invalid chonborista URL for ${m.catalogId}`);
+    }
+    if (m.infoUrls?.dmm !== undefined) {
+      assert.ok(m.infoUrls.dmm.startsWith('https://p-town.dmm.com/machines/'), `Invalid DMM URL for ${m.catalogId}`);
+    }
     idSet.add(m.catalogId);
     nameSet.add(m.name);
   }

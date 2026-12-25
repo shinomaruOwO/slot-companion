@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ExternalLink, Loader2, MapPin, Plus, Search, Sparkles } from 'lucide-react';
+import { Check, ExternalLink, Loader2, MapPin, Plus, Search } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import {
   buildHallExternalLinks,
   fetchHallCatalog,
   getCachedHallCatalog,
-  parseSpecialDayHintsToRules,
   type CatalogHallEntry,
 } from '../../db/hallCatalog';
 import { normalizeCompareKey, normalizeSearchKey } from '../../db/normalize';
@@ -106,7 +105,6 @@ export function HallCatalogSubPage({
         h.area,
         h.station ?? '',
         ...(h.aliases ?? []),
-        ...(h.specialDayHints ?? []),
       ]
         .map(normalizeSearchKey)
         .join(' ');
@@ -118,7 +116,6 @@ export function HallCatalogSubPage({
     if (addingId) return;
     setAddingId(entry.catalogId);
     try {
-      const rules = parseSpecialDayHintsToRules(entry.specialDayHints);
       await createHallPreset({
         catalogId: entry.catalogId,
         prefecture: entry.prefecture,
@@ -126,7 +123,6 @@ export function HallCatalogSubPage({
         name: entry.name,
         exchangeRateType: 'none',
         replayMemo: entry.station ? `最寄：${entry.station}` : '',
-        specialDayRules: rules,
       });
       onNotify(`「${entry.name}」をマイリストに追加しました`);
     } catch {
@@ -180,7 +176,7 @@ export function HallCatalogSubPage({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="店名・エリア・駅名・特定日（例：6のつく日）で検索"
+              placeholder="店名・エリア・駅名で検索"
               className="h-10 w-full rounded-[8px] border border-control-border bg-obsidian pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
             />
           </div>
@@ -229,22 +225,11 @@ export function HallCatalogSubPage({
                       )}
                     </div>
 
-                    {(entry.specialDayHints?.length || entry.exchangeRateLabel) && (
+                    {entry.exchangeRateLabel && (
                       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                        {entry.exchangeRateLabel && (
-                          <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10.5px] font-medium text-pewter">
-                            {entry.exchangeRateLabel}
-                          </span>
-                        )}
-                        {entry.specialDayHints?.map((hint) => (
-                          <span
-                            key={hint}
-                            className="inline-flex items-center gap-0.5 rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.5 text-[10.5px] font-semibold text-brass"
-                          >
-                            <Sparkles className="h-2.5 w-2.5" />
-                            {hint}
-                          </span>
-                        ))}
+                        <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10.5px] font-medium text-pewter">
+                          {entry.exchangeRateLabel}
+                        </span>
                       </div>
                     )}
 

@@ -67,10 +67,11 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 - `mode`: 天国・通常B・引き戻し・ライバルモードなどモード・周期示唆
 - `default`: デフォルトやその他基本パターン
 
-## 3. 既存データ保護ルール
+## 3. 既存データ保護＆外部URLルール
 - 既存エントリの `catalogId`, `category`, `name`, `aliases`, `maker`, `releaseMonth`, `infoUrls`, `counterDefs` は破壊・削除しない。
 - `counterDefs[].label` に「初当り」を含めない（`build-preset-catalog.mjs` でエラーになる）。
 - 不明・未発表の数値は捏造せず、そのフィールドや行を省略する。
+- **外部解析URL（`infoUrls.chonborista` / `infoUrls.dmm`）について**：実際にアクセスして実在を確認できたURLのみ記載する。推測や未確認のURLは**絶対に記載せず省略**する（省略すればアプリ側が自動で機種名検索URLへフォールバックし、404を防止できる）。
 
 ## 4. `data/news.json`（パチスロニュース）の掲載基準
 - **表示仕様（`NewsSubPage`）**：
@@ -153,7 +154,8 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 - **対象エリア**：東京都（`tokyo.json`）・神奈川県（`kanagawa.json`）・埼玉県（`saitama.json`）の3都県に限定し、定期メンテナンスの肥大化を防ぐ。
 - **データ構造**：
   - `data/halls/meta.json`：`version`, `updatedAt`, `files`
-  - `data/halls/*.json`：`catalogId`, `name`, `aliases`, `prefecture`, `area`, `station`, `exchangeRateLabel`, `specialDayHints`, `anniversaryDate`（`MM-DD`）, `infoUrls`, `verifiedAt`（`YYYY-MM-DD`）
+  - `data/halls/*.json`：`catalogId`, `name`, `aliases`, `prefecture`, `area`, `station`, `exchangeRateLabel`（判明分のみ）, `anniversaryDate`（`MM-DD`・判明分のみ）, `verifiedAt`（`YYYY-MM-DD`）
+    - ※「◯のつく日」等の特定日ルール（`specialDayHints`）はユーザー側で個別設定するため記載しない。
   - `data/hall-events.json`：`updatedAt`, `items[]`（`id`, `dateKey`, `prefecture`, `area`, `hallCatalogId`, `hallName`, `kind: 'coverage' | 'anniversary' | 'open'`, `title`, `media`, `note`, `sourceUrl`）
 - **調査・収集方針（個別巡回禁止）**：
   - `data/halls/*.json` に掲載された130店舗以上を1店舗ずつ巡回調査しない。

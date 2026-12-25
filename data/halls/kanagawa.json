@@ -2,187 +2,213 @@
   {
     "catalogId": "hall-kanagawa-pia-yokohama-mores",
     "name": "PIA横浜モアーズ",
-    "aliases": ["ピア横浜モアーズ", "横浜PIAモアーズ"],
+    "aliases": [
+      "ピア横浜モアーズ",
+      "横浜PIAモアーズ"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市西区・横浜駅西口",
     "station": "JR横浜駅 西口",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-yokohama-nishiguchi",
     "name": "PIA横浜西口",
-    "aliases": ["ピア横浜西口"],
+    "aliases": [
+      "ピア横浜西口"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市西区・横浜駅西口",
     "station": "JR横浜駅 西口",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-aviva-yokohama-minaminishiguchi",
     "name": "アビバ横浜南幸店",
-    "aliases": ["アビバ横浜西口"],
+    "aliases": [
+      "アビバ横浜西口"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市西区・南幸",
     "station": "JR横浜駅 西口",
-    "specialDayHints": ["8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-yokohama-machi",
     "name": "マルハン横浜町田店",
-    "aliases": ["マルハン横浜町田"],
+    "aliases": [
+      "マルハン横浜町田"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市瀬谷区",
     "station": "東名横浜町田IC近く",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-zias-shinyokohama",
     "name": "ジアス新横浜",
-    "aliases": ["ZIAS新横浜", "新横浜ジアス"],
+    "aliases": [
+      "ZIAS新横浜",
+      "新横浜ジアス"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市港北区・新横浜",
     "station": "JR新横浜駅 北口",
-    "specialDayHints": ["9のつく日", "毎月19日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-tsunashima",
     "name": "PIA綱島",
-    "aliases": ["ピア綱島"],
+    "aliases": [
+      "ピア綱島"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市港北区・綱島",
     "station": "東急綱島駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-aviva-kamioooka",
     "name": "アビバ上大岡店",
-    "aliases": ["アビバ上大岡", "AVIVA上大岡"],
+    "aliases": [
+      "アビバ上大岡",
+      "AVIVA上大岡"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市港南区・上大岡",
     "station": "京急上大岡駅",
-    "specialDayHints": ["8のつく日", "毎月28日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-kannai",
     "name": "PIA伊勢佐木町",
-    "aliases": ["ピア伊勢佐木町", "PIA関内"],
+    "aliases": [
+      "ピア伊勢佐木町",
+      "PIA関内"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市中区・伊勢佐木町",
     "station": "JR関内駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-aviva-kannai",
     "name": "アビバ関内店",
-    "aliases": ["アビバ関内"],
+    "aliases": [
+      "アビバ関内"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市中区・関内",
     "station": "JR関内駅",
-    "specialDayHints": ["8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-totsuka",
     "name": "マルハン都筑店",
-    "aliases": ["マルハン都筑"],
+    "aliases": [
+      "マルハン都筑"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市都筑区",
     "station": "横浜市営地下鉄 仲町台駅",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-shingarden-totsuka",
     "name": "新！ガーデン戸塚",
-    "aliases": ["ガーデン戸塚"],
+    "aliases": [
+      "ガーデン戸塚"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市戸塚区・戸塚",
     "station": "JR戸塚駅",
-    "specialDayHints": ["2のつく日", "8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-tsurumi",
     "name": "PIA鶴見",
-    "aliases": ["ピア鶴見"],
+    "aliases": [
+      "ピア鶴見"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市鶴見区・鶴見",
     "station": "JR鶴見駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-kawasaki-dice",
     "name": "PIA川崎ダイス",
-    "aliases": ["ピア川崎ダイス", "川崎ダイスPIA"],
+    "aliases": [
+      "ピア川崎ダイス",
+      "川崎ダイスPIA"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市川崎区・川崎駅",
     "station": "JR川崎駅 東口 / 京急川崎駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-kawasaki-ginryugai",
     "name": "PIA川崎銀柳",
-    "aliases": ["ピア川崎銀柳", "銀柳PIA"],
+    "aliases": [
+      "ピア川崎銀柳",
+      "銀柳PIA"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市川崎区・川崎駅",
     "station": "JR川崎駅 東口",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-rakuen-kawasaki",
     "name": "楽園川崎店",
-    "aliases": ["楽園川崎"],
+    "aliases": [
+      "楽園川崎"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市川崎区・川崎駅",
     "station": "JR川崎駅 東口",
-    "specialDayHints": ["1のつく日", "毎月11日", "毎月22日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-espace-kawasaki",
     "name": "エスパス日拓溝の口駅前新館",
-    "aliases": ["エスパス溝の口新館"],
+    "aliases": [
+      "エスパス溝の口新館"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市高津区・溝の口",
     "station": "東急溝の口駅 / JR武蔵溝ノ口駅",
-    "specialDayHints": ["8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-rakuen-mizonokuchi",
     "name": "楽園溝の口店",
-    "aliases": ["楽園溝の口"],
+    "aliases": [
+      "楽園溝の口"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市高津区・溝の口",
     "station": "東急溝の口駅 / JR武蔵溝ノ口駅",
-    "specialDayHints": ["1のつく日", "毎月11日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-musashikosugi",
     "name": "キコーナ武蔵小杉店",
-    "aliases": ["キコーナ武蔵小杉"],
+    "aliases": [
+      "キコーナ武蔵小杉"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市中原区・武蔵小杉",
     "station": "JR・東急武蔵小杉駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-rakuen-motoyawata-noborito",
     "name": "ハッピーランド登戸",
-    "aliases": ["登戸ハッピーランド"],
+    "aliases": [
+      "登戸ハッピーランド"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市多摩区・登戸",
     "station": "JR・小田急登戸駅",
@@ -191,167 +217,186 @@
   {
     "catalogId": "hall-kanagawa-super-dstation-ebina",
     "name": "Super D'station海老名店",
-    "aliases": ["Dステ海老名", "スーパーDステーション海老名"],
+    "aliases": [
+      "Dステ海老名",
+      "スーパーDステーション海老名"
+    ],
     "prefecture": "神奈川県",
     "area": "海老名市",
     "station": "小田急・相鉄海老名駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-atsugi",
     "name": "PIA厚木アネックス",
-    "aliases": ["ピア厚木"],
+    "aliases": [
+      "ピア厚木"
+    ],
     "prefecture": "神奈川県",
     "area": "厚木市・本厚木",
     "station": "小田急本厚木駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-atsugi",
     "name": "マルハン厚木北店",
-    "aliases": ["マルハン厚木北"],
+    "aliases": [
+      "マルハン厚木北"
+    ],
     "prefecture": "神奈川県",
     "area": "厚木市",
     "station": "国道129号沿い",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-gran-kicona-sagamihara",
     "name": "グランキコーナ相模原店",
-    "aliases": ["グランキコーナ相模原"],
+    "aliases": [
+      "グランキコーナ相模原"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市中央区",
     "station": "国道16号沿い",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-hashimoto",
     "name": "PIA橋本",
-    "aliases": ["ピア橋本"],
+    "aliases": [
+      "ピア橋本"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市緑区・橋本",
     "station": "JR・京王橋本駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-sagamihara",
     "name": "マルハン相模原店",
-    "aliases": ["マルハン相模原"],
+    "aliases": [
+      "マルハン相模原"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市南区",
     "station": "小田急相模大野駅",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-sagamiono",
     "name": "PIA相模大野",
-    "aliases": ["ピア相模大野"],
+    "aliases": [
+      "ピア相模大野"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市南区・相模大野",
     "station": "小田急相模大野駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-rakuen-fujisawa",
     "name": "楽園藤沢店",
-    "aliases": ["楽園藤沢"],
+    "aliases": [
+      "楽園藤沢"
+    ],
     "prefecture": "神奈川県",
     "area": "藤沢市・藤沢駅",
     "station": "JR・小田急藤沢駅",
-    "specialDayHints": ["1のつく日", "毎月11日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-fujisawa",
     "name": "PIA藤沢",
-    "aliases": ["ピア藤沢"],
+    "aliases": [
+      "ピア藤沢"
+    ],
     "prefecture": "神奈川県",
     "area": "藤沢市・藤沢駅",
     "station": "JR・小田急藤沢駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-zias-ofuna",
     "name": "ジアス大船",
-    "aliases": ["ZIAS大船"],
+    "aliases": [
+      "ZIAS大船"
+    ],
     "prefecture": "神奈川県",
     "area": "鎌倉市・大船",
     "station": "JR大船駅",
-    "specialDayHints": ["9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-hiratsuka",
     "name": "マルハン平塚店",
-    "aliases": ["マルハン平塚"],
+    "aliases": [
+      "マルハン平塚"
+    ],
     "prefecture": "神奈川県",
     "area": "平塚市",
     "station": "JR平塚駅",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-hiratsuka",
     "name": "PIA平塚",
-    "aliases": ["ピア平塚"],
+    "aliases": [
+      "ピア平塚"
+    ],
     "prefecture": "神奈川県",
     "area": "平塚市・平塚駅",
     "station": "JR平塚駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-super-dstation-zama",
     "name": "Super D'station座間店",
-    "aliases": ["Dステ座間"],
+    "aliases": [
+      "Dステ座間"
+    ],
     "prefecture": "神奈川県",
     "area": "座間市",
     "station": "小田急相武台前駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-yamato",
     "name": "キコーナ大和駅前店",
-    "aliases": ["キコーナ大和"],
+    "aliases": [
+      "キコーナ大和"
+    ],
     "prefecture": "神奈川県",
     "area": "大和市・大和駅",
     "station": "小田急・相鉄大和駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-pia-yokosuka",
     "name": "PIA横須賀中央",
-    "aliases": ["ピア横須賀中央"],
+    "aliases": [
+      "ピア横須賀中央"
+    ],
     "prefecture": "神奈川県",
     "area": "横須賀市・横須賀中央",
     "station": "京急横須賀中央駅",
-    "specialDayHints": ["1のつく日", "7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-odawara",
     "name": "マルハン小田原店",
-    "aliases": ["マルハン小田原"],
+    "aliases": [
+      "マルハン小田原"
+    ],
     "prefecture": "神奈川県",
     "area": "小田原市",
     "station": "JR鴨宮駅",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kiccho-yokohama-komaoka",
     "name": "吉兆横浜駒岡店",
-    "aliases": ["吉兆駒岡"],
+    "aliases": [
+      "吉兆駒岡"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市鶴見区・駒岡",
     "station": "環状2号線沿い",
@@ -360,7 +405,9 @@
   {
     "catalogId": "hall-kanagawa-kiccho-kawasaki-chuo",
     "name": "吉兆川崎中央店",
-    "aliases": ["吉兆川崎中央"],
+    "aliases": [
+      "吉兆川崎中央"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市川崎区・渡田",
     "station": "JR川崎駅",
@@ -369,7 +416,9 @@
   {
     "catalogId": "hall-kanagawa-kiccho-higashiterao",
     "name": "吉兆東寺尾店",
-    "aliases": ["吉兆東寺尾"],
+    "aliases": [
+      "吉兆東寺尾"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市鶴見区・東寺尾",
     "station": "JR鶴見駅",
@@ -378,7 +427,10 @@
   {
     "catalogId": "hall-kanagawa-tomoe-center-minami",
     "name": "ともえセンター南店",
-    "aliases": ["ともえセン南駅すぐよこ店", "ともえセン南"],
+    "aliases": [
+      "ともえセン南駅すぐよこ店",
+      "ともえセン南"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市都筑区・茅ケ崎中央",
     "station": "横浜市営地下鉄センター南駅",
@@ -387,27 +439,32 @@
   {
     "catalogId": "hall-kanagawa-123-yokohama-nishiguchi",
     "name": "123横浜西口店",
-    "aliases": ["123横浜西口"],
+    "aliases": [
+      "123横浜西口"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市西区・南幸",
     "station": "JR横浜駅 西口",
-    "specialDayHints": ["1のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-123-zama",
     "name": "123座間店",
-    "aliases": ["123座間"],
+    "aliases": [
+      "123座間"
+    ],
     "prefecture": "神奈川県",
     "area": "座間市・広野台",
     "station": "小田急相武台前駅",
-    "specialDayHints": ["1のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-megaface-1180-zama",
     "name": "メガフェイス1180座間",
-    "aliases": ["フェイス座間", "メガフェイス座間"],
+    "aliases": [
+      "フェイス座間",
+      "メガフェイス座間"
+    ],
     "prefecture": "神奈川県",
     "area": "座間市・相模が丘",
     "station": "小田急小田急相模原駅",
@@ -416,7 +473,9 @@
   {
     "catalogId": "hall-kanagawa-bellcity-kawasaki",
     "name": "ベルシティ川崎",
-    "aliases": ["ベルシティ川崎店"],
+    "aliases": [
+      "ベルシティ川崎店"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市幸区・大宮町",
     "station": "JR川崎駅 西口",
@@ -425,7 +484,9 @@
   {
     "catalogId": "hall-kanagawa-bellcity-motosumiyoshi",
     "name": "ベルシティザシティ元住吉店",
-    "aliases": ["ベルシティ元住吉"],
+    "aliases": [
+      "ベルシティ元住吉"
+    ],
     "prefecture": "神奈川県",
     "area": "川崎市中原区・木月",
     "station": "東急元住吉駅",
@@ -434,7 +495,9 @@
   {
     "catalogId": "hall-kanagawa-bellcity-shinsugita",
     "name": "ベルシティザシティ新杉田店",
-    "aliases": ["ベルシティ新杉田"],
+    "aliases": [
+      "ベルシティ新杉田"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市磯子区・杉田",
     "station": "JR新杉田駅",
@@ -443,117 +506,130 @@
   {
     "catalogId": "hall-kanagawa-kicona-ebina",
     "name": "キコーナ海老名店",
-    "aliases": ["キコーナ海老名"],
+    "aliases": [
+      "キコーナ海老名"
+    ],
     "prefecture": "神奈川県",
     "area": "海老名市・中央",
     "station": "小田急・相鉄海老名駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-hiratsuka",
     "name": "キコーナ平塚店",
-    "aliases": ["キコーナ平塚"],
+    "aliases": [
+      "キコーナ平塚"
+    ],
     "prefecture": "神奈川県",
     "area": "平塚市・紅谷町",
     "station": "JR平塚駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-chigasaki",
     "name": "キコーナ茅ヶ崎店",
-    "aliases": ["キコーナ茅ヶ崎"],
+    "aliases": [
+      "キコーナ茅ヶ崎"
+    ],
     "prefecture": "神奈川県",
     "area": "茅ヶ崎市・新栄町",
     "station": "JR茅ヶ崎駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-hakuraku",
     "name": "キコーナ白楽店",
-    "aliases": ["キコーナ白楽"],
+    "aliases": [
+      "キコーナ白楽"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市神奈川区・白楽",
     "station": "東急白楽駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-tsurumi",
     "name": "キコーナ鶴見中央店",
-    "aliases": ["キコーナ鶴見"],
+    "aliases": [
+      "キコーナ鶴見"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市鶴見区・鶴見中央",
     "station": "JR鶴見駅 / 京急鶴見駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-totsuka",
     "name": "キコーナ戸塚店",
-    "aliases": ["キコーナ戸塚"],
+    "aliases": [
+      "キコーナ戸塚"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市戸塚区・戸塚町",
     "station": "JR戸塚駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-kicona-sagamihara",
     "name": "キコーナ相模原店",
-    "aliases": ["キコーナ相模原"],
+    "aliases": [
+      "キコーナ相模原"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市中央区・相模原",
     "station": "JR相模原駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-aviva-ebina",
     "name": "アビバ海老名店",
-    "aliases": ["アビバ海老名"],
+    "aliases": [
+      "アビバ海老名"
+    ],
     "prefecture": "神奈川県",
     "area": "海老名市・中央",
     "station": "小田急・相鉄海老名駅",
-    "specialDayHints": ["8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-aviva-tsurumi",
     "name": "アビバ鶴見店",
-    "aliases": ["アビバ鶴見"],
+    "aliases": [
+      "アビバ鶴見"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市鶴見区・鶴見中央",
     "station": "JR鶴見駅",
-    "specialDayHints": ["8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-aviva-minamiashigara",
     "name": "アビバ南足柄店",
-    "aliases": ["アビバ南足柄"],
+    "aliases": [
+      "アビバ南足柄"
+    ],
     "prefecture": "神奈川県",
     "area": "南足柄市・関本",
     "station": "大雄山駅",
-    "specialDayHints": ["8のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-yasuda-yamato",
     "name": "やすだ大和店",
-    "aliases": ["やすだ大和"],
+    "aliases": [
+      "やすだ大和"
+    ],
     "prefecture": "神奈川県",
     "area": "大和市・深見西",
     "station": "小田急・相鉄大和駅",
-    "specialDayHints": ["7のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-towers-sagamihara",
     "name": "トワーズ相模原店",
-    "aliases": ["トワーズ相模原"],
+    "aliases": [
+      "トワーズ相模原"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市中央区・清新",
     "station": "JR相模原駅",
@@ -562,7 +638,9 @@
   {
     "catalogId": "hall-kanagawa-towers-yamato-fukami",
     "name": "トワーズ大和深見店",
-    "aliases": ["トワーズ大和"],
+    "aliases": [
+      "トワーズ大和"
+    ],
     "prefecture": "神奈川県",
     "area": "大和市・深見",
     "station": "小田急大和駅",
@@ -571,7 +649,9 @@
   {
     "catalogId": "hall-kanagawa-niraku-ebina-hongo",
     "name": "ニラク海老名本郷店",
-    "aliases": ["ニラク海老名"],
+    "aliases": [
+      "ニラク海老名"
+    ],
     "prefecture": "神奈川県",
     "area": "海老名市・本郷",
     "station": "JR社家駅",
@@ -580,7 +660,10 @@
   {
     "catalogId": "hall-kanagawa-fuji-isehara",
     "name": "パチンコFUJI伊勢原店",
-    "aliases": ["FUJI伊勢原", "フジ伊勢原"],
+    "aliases": [
+      "FUJI伊勢原",
+      "フジ伊勢原"
+    ],
     "prefecture": "神奈川県",
     "area": "伊勢原市・桜台",
     "station": "小田急伊勢原駅",
@@ -589,7 +672,9 @@
   {
     "catalogId": "hall-kanagawa-seaside-plaza",
     "name": "シーサイドプラザ",
-    "aliases": ["シーサイドプラザ金沢八景"],
+    "aliases": [
+      "シーサイドプラザ金沢八景"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市金沢区・瀬戸",
     "station": "京急金沢八景駅",
@@ -598,41 +683,45 @@
   {
     "catalogId": "hall-kanagawa-maruhan-hashimotodai",
     "name": "マルハン橋本台店",
-    "aliases": ["マルハン橋本台"],
+    "aliases": [
+      "マルハン橋本台"
+    ],
     "prefecture": "神奈川県",
     "area": "相模原市緑区・橋本台",
     "station": "JR橋本駅",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-maruhan-chigasaki",
     "name": "マルハン茅ヶ崎店",
-    "aliases": ["マルハン茅ヶ崎"],
+    "aliases": [
+      "マルハン茅ヶ崎"
+    ],
     "prefecture": "神奈川県",
     "area": "茅ヶ崎市・新栄町",
     "station": "JR茅ヶ崎駅",
-    "specialDayHints": ["7のつく日", "毎月1日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-zias-center-minami",
     "name": "ジアスセンター南",
-    "aliases": ["ZIASセンター南"],
+    "aliases": [
+      "ZIASセンター南"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市都筑区・茅ケ崎中央",
     "station": "横浜市営地下鉄センター南駅",
-    "specialDayHints": ["9のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
     "catalogId": "hall-kanagawa-zias-kamioooka",
     "name": "ジアス上大岡",
-    "aliases": ["ZIAS上大岡"],
+    "aliases": [
+      "ZIAS上大岡"
+    ],
     "prefecture": "神奈川県",
     "area": "横浜市港南区・上大岡西",
     "station": "京急上大岡駅",
-    "specialDayHints": ["9のつく日"],
     "verifiedAt": "2026-12-25"
   }
 ]

@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  ExternalLink,
   Newspaper,
   Sparkles,
   Table2,
@@ -453,22 +452,8 @@ export function NewsSubPage({
                                     </div>
                                   )}
 
-                                  <div className="flex flex-col gap-2 pt-0.5">
-                                    {item.sourceUrl && (
-                                      <a
-                                        href={item.sourceUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex h-9 w-fit max-w-full items-center gap-1.5 rounded-[8px] bg-brass/12 px-3.5 text-[12px] font-semibold text-brass active:opacity-75"
-                                      >
-                                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                                        <span className="truncate">
-                                          {item.sourceLabel ?? '元記事を見る'}
-                                        </span>
-                                      </a>
-                                    )}
-
-                                    {canJumpMachine && item.catalogId && (
+                                  {canJumpMachine && item.catalogId && (
+                                    <div className="pt-0.5">
                                       <button
                                         type="button"
                                         onClick={() => handleJumpToMachine(item.catalogId as string)}
@@ -477,8 +462,8 @@ export function NewsSubPage({
                                         <span>この機種の詳細スペックを見る</span>
                                         <ChevronRight className="h-4 w-4 shrink-0" />
                                       </button>
-                                    )}
-                                  </div>
+                                    </div>
+                                  )}
                                 </div>
                               )}
                             </div>
