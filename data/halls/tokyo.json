@@ -9,11 +9,6 @@
     "exchangeRateLabel": "46枚貸/46枚交換（等価）",
     "specialDayHints": ["6のつく日", "毎月20日"],
     "anniversaryDate": "08-08",
-    "infoUrls": {
-      "dmm": "https://p-town.dmm.com/shops/tokyo/1222",
-      "minpachi": "https://minpachi.com/%e3%82%a2%e3%82%a4%e3%83%a9%e3%83%b3%e3%83%89%e7%a7%8b%e8%91%89%e5%8e%9f%e5%ba%97/",
-      "pworld": "https://www.p-world.co.jp/tokyo/island-akihabara.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
@@ -25,10 +20,6 @@
     "station": "JR秋葉原駅 電気街口",
     "exchangeRateLabel": "46枚貸/46枚交換（等価）",
     "specialDayHints": ["8のつく日", "毎月22日"],
-    "infoUrls": {
-      "dmm": "https://p-town.dmm.com/shops/tokyo/1223",
-      "pworld": "https://www.p-world.co.jp/tokyo/espace-akihabara.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
@@ -39,9 +30,6 @@
     "area": "千代田区・秋葉原",
     "station": "JR秋葉原駅 電気街口",
     "specialDayHints": ["7のつく日", "毎月11日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/big-apple.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
@@ -54,10 +42,6 @@
     "exchangeRateLabel": "46枚貸/52枚交換",
     "specialDayHints": ["7のつく日", "毎月21日", "毎月24日"],
     "anniversaryDate": "04-24",
-    "infoUrls": {
-      "dmm": "https://p-town.dmm.com/shops/tokyo/12191",
-      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-shinjukutoho.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
@@ -69,9 +53,6 @@
     "station": "西武新宿駅 / JR新宿駅",
     "exchangeRateLabel": "46枚貸/52枚交換",
     "specialDayHints": ["6のつく日", "毎月23日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/espace-kabukicho.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
@@ -82,9 +63,46 @@
     "area": "新宿区・歌舞伎町",
     "station": "西武新宿駅",
     "specialDayHints": ["4のつく日", "8のつく日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/espace-seibu.htm"
-    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinjuku-minamiguchi",
+    "name": "エスパス日拓新宿南口店",
+    "aliases": ["エスパス新宿南口"],
+    "prefecture": "東京都",
+    "area": "新宿区・新宿南口",
+    "station": "JR新宿駅 南口",
+    "specialDayHints": ["5のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-shinjuku",
+    "name": "マルハン新宿店",
+    "aliases": ["マルハン新宿東口"],
+    "prefecture": "東京都",
+    "area": "新宿区・新宿東口",
+    "station": "JR新宿駅 東口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-aladdin-shinjuku",
+    "name": "新宿アラジン",
+    "aliases": ["アラジン新宿"],
+    "prefecture": "東京都",
+    "area": "新宿区・西新宿",
+    "station": "JR新宿駅 西口",
+    "specialDayHints": ["9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-shinjuku",
+    "name": "楽園新宿店",
+    "aliases": ["楽園新宿"],
+    "prefecture": "東京都",
+    "area": "新宿区・新宿駅東口",
+    "station": "JR新宿駅 東口",
+    "specialDayHints": ["1のつく日", "毎月11日"],
     "verifiedAt": "2026-12-25"
   },
   {
@@ -95,9 +113,56 @@
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
     "specialDayHints": ["1のつく日", "毎月11日", "毎月22日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-ikebukuro.htm"
-    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-ikebukuro-green",
+    "name": "楽園池袋店グリーンサイド",
+    "aliases": ["楽園池袋グリーンサイド"],
+    "prefecture": "東京都",
+    "area": "豊島区・池袋",
+    "station": "JR池袋駅 東口",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-ikebukuro",
+    "name": "マルハン池袋店",
+    "aliases": ["マルハン池袋"],
+    "prefecture": "東京都",
+    "area": "豊島区・池袋",
+    "station": "JR池袋駅 東口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-ikebukuro-slot",
+    "name": "マルハン池袋SLOT BASE",
+    "aliases": ["マルハン池袋スロットベース", "池袋SB"],
+    "prefecture": "東京都",
+    "area": "豊島区・池袋",
+    "station": "JR池袋駅 東口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-ikebukuro",
+    "name": "PIA池袋",
+    "aliases": ["ピア池袋"],
+    "prefecture": "東京都",
+    "area": "豊島区・池袋",
+    "station": "JR池袋駅 東口",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-prego-ikebukuro",
+    "name": "プレゴ池袋",
+    "aliases": ["プレゴEX池袋"],
+    "prefecture": "東京都",
+    "area": "豊島区・池袋",
+    "station": "JR池袋駅 北口",
+    "specialDayHints": ["5のつく日"],
     "verifiedAt": "2026-12-25"
   },
   {
@@ -108,9 +173,16 @@
     "area": "渋谷区・道玄坂",
     "station": "JR渋谷駅 ハチ公口",
     "specialDayHints": ["1のつく日", "毎月11日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-shibuyadougenzaka.htm"
-    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-shibuya-ekimae",
+    "name": "楽園渋谷駅前店",
+    "aliases": ["楽園渋谷駅前"],
+    "prefecture": "東京都",
+    "area": "渋谷区・渋谷駅",
+    "station": "JR渋谷駅 ハチ公口",
+    "specialDayHints": ["1のつく日", "毎月11日"],
     "verifiedAt": "2026-12-25"
   },
   {
@@ -121,61 +193,26 @@
     "area": "渋谷区・宇田川町",
     "station": "JR渋谷駅",
     "specialDayHints": ["5のつく日", "毎月15日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/espace-shibuyahonkan.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
-    "catalogId": "hall-tokyo-maruhan-megacity-kamata",
-    "name": "マルハンメガシティ蒲田1",
-    "aliases": ["マルハン蒲田", "メガシティ蒲田", "メガカマ"],
+    "catalogId": "hall-tokyo-espace-shibuya-shinkan",
+    "name": "エスパス日拓渋谷新館",
+    "aliases": ["エスパス渋谷新館"],
     "prefecture": "東京都",
-    "area": "大田区・蒲田",
-    "station": "JR蒲田駅 西口",
+    "area": "渋谷区・宇田川町",
+    "station": "JR渋谷駅",
+    "specialDayHints": ["5のつく日", "毎月15日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-shibuya",
+    "name": "マルハン渋谷店",
+    "aliases": ["マルハン渋谷"],
+    "prefecture": "東京都",
+    "area": "渋谷区・渋谷",
+    "station": "JR渋谷駅",
     "specialDayHints": ["7のつく日", "毎月1日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-kamata.htm"
-    },
-    "verifiedAt": "2026-12-25"
-  },
-  {
-    "catalogId": "hall-tokyo-park-kitaayase",
-    "name": "ピーアーク北綾瀬駅前",
-    "aliases": ["ピーアーク北綾瀬", "北綾瀬ピーアーク"],
-    "prefecture": "東京都",
-    "area": "足立区・北綾瀬",
-    "station": "東京メトロ北綾瀬駅",
-    "specialDayHints": ["3のつく日", "9のつく日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/p-ark-kitaayase.htm"
-    },
-    "verifiedAt": "2026-12-25"
-  },
-  {
-    "catalogId": "hall-tokyo-super-dstation-tachikawa",
-    "name": "Super D'station立川店",
-    "aliases": ["スーパーDステーション立川", "Dステ立川"],
-    "prefecture": "東京都",
-    "area": "立川市・曙町",
-    "station": "JR立川駅 北口",
-    "specialDayHints": ["3のつく日", "9のつく日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/dstation-tachikawa.htm"
-    },
-    "verifiedAt": "2026-12-25"
-  },
-  {
-    "catalogId": "hall-tokyo-shingarden-kameido",
-    "name": "新！ガーデン亀戸",
-    "aliases": ["ガーデン亀戸", "新ガーデン亀戸"],
-    "prefecture": "東京都",
-    "area": "江東区・亀戸",
-    "station": "JR亀戸駅 北口",
-    "specialDayHints": ["2のつく日", "8のつく日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/garden-kameido.htm"
-    },
     "verifiedAt": "2026-12-25"
   },
   {
@@ -186,9 +223,416 @@
     "area": "台東区・上野",
     "station": "JR上野駅 広小路口",
     "specialDayHints": ["8のつく日", "毎月18日"],
-    "infoUrls": {
-      "pworld": "https://www.p-world.co.jp/tokyo/espace-uenohonkan.htm"
-    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-ueno-shinkan",
+    "name": "エスパス日拓上野新館",
+    "aliases": ["エスパス上野新館"],
+    "prefecture": "東京都",
+    "area": "台東区・上野",
+    "station": "JR上野駅 広小路口",
+    "specialDayHints": ["8のつく日", "毎月18日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-ueno",
+    "name": "PIA上野",
+    "aliases": ["ピア上野"],
+    "prefecture": "東京都",
+    "area": "台東区・上野",
+    "station": "JR上野駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-oripasa-ueno",
+    "name": "オリエンタルパサージュ上野",
+    "aliases": ["オリパサ上野"],
+    "prefecture": "東京都",
+    "area": "台東区・上野",
+    "station": "JR上野駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-amuse-asakusa",
+    "name": "アミューズ浅草店",
+    "aliases": ["アミューズ浅草"],
+    "prefecture": "東京都",
+    "area": "台東区・浅草",
+    "station": "東京メトロ浅草駅",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-megacity-kamata",
+    "name": "マルハンメガシティ蒲田1",
+    "aliases": ["マルハン蒲田", "メガシティ蒲田", "メガカマ"],
+    "prefecture": "東京都",
+    "area": "大田区・蒲田",
+    "station": "JR蒲田駅 西口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-kamata",
+    "name": "キコーナ蒲田店",
+    "aliases": ["キコーナ蒲田"],
+    "prefecture": "東京都",
+    "area": "大田区・蒲田",
+    "station": "JR蒲田駅 東口",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-kamata",
+    "name": "楽園蒲田店",
+    "aliases": ["楽園蒲田"],
+    "prefecture": "東京都",
+    "area": "大田区・蒲田",
+    "station": "JR蒲田駅 西口",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-omori",
+    "name": "PIA大森",
+    "aliases": ["ピア大森"],
+    "prefecture": "東京都",
+    "area": "大田区・大森",
+    "station": "JR大森駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-bigapple-shinbashi",
+    "name": "ビッグディッパー新橋1号店",
+    "aliases": ["ビッグディッパー新橋"],
+    "prefecture": "東京都",
+    "area": "港区・新橋",
+    "station": "JR新橋駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinbashi",
+    "name": "エスパス日拓新橋駅前店",
+    "aliases": ["エスパス新橋"],
+    "prefecture": "東京都",
+    "area": "港区・新橋",
+    "station": "JR新橋駅",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-uno-shinbashi",
+    "name": "UNO新橋店",
+    "aliases": ["新橋UNO"],
+    "prefecture": "東京都",
+    "area": "港区・新橋",
+    "station": "JR新橋駅",
+    "specialDayHints": ["1のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-gotanda",
+    "name": "PIA五反田",
+    "aliases": ["ピア五反田"],
+    "prefecture": "東京都",
+    "area": "品川区・五反田",
+    "station": "JR五反田駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-ogi",
+    "name": "メッセ扇店",
+    "aliases": ["メッセ扇"],
+    "prefecture": "東京都",
+    "area": "足立区・扇",
+    "station": "日暮里・舎人ライナー 扇大橋駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-park-kitaayase",
+    "name": "ピーアーク北綾瀬駅前",
+    "aliases": ["ピーアーク北綾瀬", "北綾瀬ピーアーク"],
+    "prefecture": "東京都",
+    "area": "足立区・北綾瀬",
+    "station": "東京メトロ北綾瀬駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-park-takenotsuka",
+    "name": "ピーアーク竹ノ塚スタジオ",
+    "aliases": ["ピーアーク竹ノ塚"],
+    "prefecture": "東京都",
+    "area": "足立区・竹ノ塚",
+    "station": "東武竹ノ塚駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-nishiarai",
+    "name": "メッセ西新井店",
+    "aliases": ["メッセ西新井"],
+    "prefecture": "東京都",
+    "area": "足立区・西新井",
+    "station": "東武西新井駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-minamisenju",
+    "name": "メッセ南千住店",
+    "aliases": ["メッセ南千住"],
+    "prefecture": "東京都",
+    "area": "荒川区・南千住",
+    "station": "JR南千住駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-kitasenju",
+    "name": "PIA北千住",
+    "aliases": ["ピア北千住"],
+    "prefecture": "東京都",
+    "area": "足立区・北千住",
+    "station": "JR北千住駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-concert-kitasenju",
+    "name": "コンサートホール北千住店",
+    "aliases": ["コンサ北千住"],
+    "prefecture": "東京都",
+    "area": "足立区・北千住",
+    "station": "JR北千住駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-shingarden-kameido",
+    "name": "新！ガーデン亀戸",
+    "aliases": ["ガーデン亀戸", "新ガーデン亀戸"],
+    "prefecture": "東京都",
+    "area": "江東区・亀戸",
+    "station": "JR亀戸駅 北口",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-kameari",
+    "name": "マルハン亀有店",
+    "aliases": ["マルハン亀有"],
+    "prefecture": "東京都",
+    "area": "葛飾区・亀有",
+    "station": "JR亀有駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-shinkoiwa",
+    "name": "マルハン新小岩店",
+    "aliases": ["マルハン新小岩"],
+    "prefecture": "東京都",
+    "area": "葛飾区・新小岩",
+    "station": "JR新小岩駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-koiwa",
+    "name": "キコーナ小岩店",
+    "aliases": ["キコーナ小岩"],
+    "prefecture": "東京都",
+    "area": "江戸川区・小岩",
+    "station": "JR小岩駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-kasai",
+    "name": "メッセ葛西店",
+    "aliases": ["メッセ葛西"],
+    "prefecture": "東京都",
+    "area": "江戸川区・葛西",
+    "station": "東京メトロ葛西駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-kinshicho",
+    "name": "PIA錦糸町",
+    "aliases": ["ピア錦糸町"],
+    "prefecture": "東京都",
+    "area": "墨田区・錦糸町",
+    "station": "JR錦糸町駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-haneda",
+    "name": "マルハン鹿浜店",
+    "aliases": ["マルハン鹿浜"],
+    "prefecture": "東京都",
+    "area": "足立区・鹿浜",
+    "station": "環七沿い",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-akabane",
+    "name": "エスパス日拓赤羽駅前店",
+    "aliases": ["エスパス赤羽"],
+    "prefecture": "東京都",
+    "area": "北区・赤羽",
+    "station": "JR赤羽駅",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-akabane",
+    "name": "PIA赤羽",
+    "aliases": ["ピア赤羽"],
+    "prefecture": "東京都",
+    "area": "北区・赤羽",
+    "station": "JR赤羽駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-takadanobaba",
+    "name": "エスパス日拓高田馬場本店",
+    "aliases": ["エスパス高田馬場", "馬場エスパス"],
+    "prefecture": "東京都",
+    "area": "新宿区・高田馬場",
+    "station": "JR高田馬場駅",
+    "specialDayHints": ["6のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-koenji",
+    "name": "メッセ高円寺店",
+    "aliases": ["メッセ高円寺"],
+    "prefecture": "東京都",
+    "area": "杉並区・高円寺",
+    "station": "JR高円寺駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-ogikubo",
+    "name": "メッセ荻窪店",
+    "aliases": ["メッセ荻窪"],
+    "prefecture": "東京都",
+    "area": "杉並区・荻窪",
+    "station": "JR荻窪駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-grand-kichijoji",
+    "name": "グラン吉祥寺",
+    "aliases": ["吉祥寺グラン"],
+    "prefecture": "東京都",
+    "area": "武蔵野市・吉祥寺",
+    "station": "JR吉祥寺駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-mitaka",
+    "name": "メッセ三鷹店",
+    "aliases": ["メッセ三鷹"],
+    "prefecture": "東京都",
+    "area": "三鷹市・三鷹駅",
+    "station": "JR三鷹駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-super-dstation-tachikawa",
+    "name": "Super D'station立川店",
+    "aliases": ["スーパーDステーション立川", "Dステ立川"],
+    "prefecture": "東京都",
+    "area": "立川市・曙町",
+    "station": "JR立川駅 北口",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-zias-tachikawa",
+    "name": "ジアス立川",
+    "aliases": ["ZIAS立川"],
+    "prefecture": "東京都",
+    "area": "立川市・錦町",
+    "station": "JR立川駅 南口",
+    "specialDayHints": ["9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-prego-tachikawa",
+    "name": "プレゴ立川店",
+    "aliases": ["プレゴ立川"],
+    "prefecture": "東京都",
+    "area": "立川市・曙町",
+    "station": "JR立川駅 北口",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-machida",
+    "name": "PIA町田",
+    "aliases": ["ピア町田"],
+    "prefecture": "東京都",
+    "area": "町田市・原町田",
+    "station": "JR・小田急町田駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-machida",
+    "name": "楽園町田店",
+    "aliases": ["楽園町田"],
+    "prefecture": "東京都",
+    "area": "町田市・原町田",
+    "station": "JR・小田急町田駅",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-hachioji",
+    "name": "PIA八王子",
+    "aliases": ["ピア八王子"],
+    "prefecture": "東京都",
+    "area": "八王子市・旭町",
+    "station": "JR八王子駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-hino",
+    "name": "マルハン日野店",
+    "aliases": ["マルハン日野"],
+    "prefecture": "東京都",
+    "area": "日野市・日野",
+    "station": "甲州街道沿い",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-fuchu",
+    "name": "キコーナ府中店",
+    "aliases": ["キコーナ府中"],
+    "prefecture": "東京都",
+    "area": "府中市・府中町",
+    "station": "京王線府中駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
   }
 ]

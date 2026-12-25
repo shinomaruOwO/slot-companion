@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildHallExternalLinks,
   findUnlinkedHalls,
   formatHallEventTitle,
   formatHallMigrationMessage,
@@ -232,4 +233,26 @@ test('活動エリアとニックネーム設定が localStorage に保存・移
 
   setMyNickname('');
   assert.equal(getMyNickname(), '');
+});
+
+test('buildHallExternalLinks は直リンクを優先しつつDMM・P-WORLD・みんパチの検索URLを生成する', () => {
+  const fallbackLinks = buildHallExternalLinks({ name: 'テストホール新宿' });
+  assert.equal(fallbackLinks.length, 3);
+  assert.equal(fallbackLinks[0]?.label, 'DMM');
+  assert.match(fallbackLinks[0]?.url ?? '', /^https:\/\/p-town\.dmm\.com\/shops\?keyword=/);
+  assert.equal(fallbackLinks[1]?.label, 'P-WORLD');
+  assert.match(fallbackLinks[1]?.url ?? '', /^https:\/\/www\.google\.com\/search\?q=/);
+  assert.equal(fallbackLinks[2]?.label, 'みんパチ');
+  assert.match(fallbackLinks[2]?.url ?? '', /^https:\/\/minpachi\.com\/\?s=/);
+
+  const directLinks = buildHallExternalLinks({
+    name: 'アイランド秋葉原店',
+    infoUrls: {
+      dmm: 'https://p-town.dmm.com/shops/tokyo/1222',
+      officialX: 'https://x.com/island_akiba',
+    },
+  });
+  assert.equal(directLinks.length, 4);
+  assert.equal(directLinks[0]?.url, 'https://p-town.dmm.com/shops/tokyo/1222');
+  assert.equal(directLinks[3]?.label, '公式X');
 });

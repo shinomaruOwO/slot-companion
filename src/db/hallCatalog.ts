@@ -1,5 +1,10 @@
 import { fetchStaticJson } from './fetchStaticJson';
-import { canonicalizeHallName, isHallNameSet, normalizeCompareKey } from './normalize';
+import {
+  canonicalizeHallName,
+  isHallNameSet,
+  normalizeCompareKey,
+  sanitizeExternalHttpUrl,
+} from './normalize';
 import type { HallPreset, HallSpecialDayRule, SessionRecord } from './types';
 
 export interface HallInfoUrls {
@@ -446,4 +451,34 @@ export function parseSpecialDayHintsToRules(hints?: readonly string[]): HallSpec
     }
   }
   return rules;
+}
+
+/**
+ * 店舗の外部情報リンク（DMM・P-WORLD・みんパチ・公式X）を生成する
+ * 個別URLが未設定の項目は店名ベースの検索URLへフォールバックする
+ */
+export function buildHallExternalLinks(
+  entry: Pick<CatalogHallEntry, 'name' | 'infoUrls'>
+): Array<{ label: string; url: string }> {
+  const encodedName = encodeURIComponent(entry.name.trim());
+  const dmmUrl =
+    sanitizeExternalHttpUrl(entry.infoUrls?.dmm) ??
+    `https://p-town.dmm.com/shops?keyword=${encodedName}`;
+  const pworldUrl =
+    sanitizeExternalHttpUrl(entry.infoUrls?.pworld) ??
+    `https://www.google.com/search?q=${encodeURIComponent(`site:p-world.co.jp ${entry.name.trim()}`)}`;
+  const minpachiUrl =
+    sanitizeExternalHttpUrl(entry.infoUrls?.minpachi) ??
+    `https://minpachi.com/?s=${encodedName}`;
+  const officialXUrl = sanitizeExternalHttpUrl(entry.infoUrls?.officialX);
+
+  const links: Array<{ label: string; url: string }> = [
+    { label: 'DMM', url: dmmUrl },
+    { label: 'P-WORLD', url: pworldUrl },
+    { label: 'みんパチ', url: minpachiUrl },
+  ];
+  if (officialXUrl) {
+    links.push({ label: '公式X', url: officialXUrl });
+  }
+  return links;
 }

@@ -2,12 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ExternalLink, Loader2, MapPin, Plus, Search, Sparkles } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import {
+  buildHallExternalLinks,
   fetchHallCatalog,
   getCachedHallCatalog,
   parseSpecialDayHintsToRules,
   type CatalogHallEntry,
 } from '../../db/hallCatalog';
-import { normalizeCompareKey, normalizeSearchKey, sanitizeExternalHttpUrl } from '../../db/normalize';
+import { normalizeCompareKey, normalizeSearchKey } from '../../db/normalize';
 import { createHallPreset } from '../../db/repositories';
 import type { HallPreset } from '../../db/types';
 import { formatActivityAreasSummary, getActivityAreas } from '../../db/uiPrefs';
@@ -202,16 +203,7 @@ export function HallCatalogSubPage({
           <ul className="mt-3 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {filtered.map((entry) => {
               const registered = isRegistered(entry);
-              const dmmUrl = sanitizeExternalHttpUrl(entry.infoUrls?.dmm);
-              const pworldUrl = sanitizeExternalHttpUrl(entry.infoUrls?.pworld);
-              const minpachiUrl = sanitizeExternalHttpUrl(entry.infoUrls?.minpachi);
-              const officialXUrl = sanitizeExternalHttpUrl(entry.infoUrls?.officialX);
-              const links = [
-                dmmUrl ? { label: 'DMM', url: dmmUrl } : null,
-                pworldUrl ? { label: 'P-WORLD', url: pworldUrl } : null,
-                minpachiUrl ? { label: 'みんパチ', url: minpachiUrl } : null,
-                officialXUrl ? { label: '公式X', url: officialXUrl } : null,
-              ].filter((x): x is { label: string; url: string } => Boolean(x));
+              const links = buildHallExternalLinks(entry);
 
               return (
                 <li
