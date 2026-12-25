@@ -3,6 +3,11 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
 import {
+  findMatchingHallScheduledEvent,
+  formatHallEventTitle,
+  type HallEventItem,
+} from '../../db/hallCatalog';
+import {
   fetchVisitSchedule,
   findMatchingScheduledEvent,
   formatVisitEventTitle,
@@ -420,6 +425,29 @@ export function HomeScreen({
     [allHalls, onNotify]
   );
 
+  const handleToggleHallEventInCalendar = useCallback(
+    async (event: HallEventItem) => {
+      const matched = findMatchingHallScheduledEvent(allHalls, event);
+      if (matched) {
+        const res = await deleteHallScheduledEventWithCleanup(matched.hallId, matched.eventId);
+        if (res.deleted) {
+          onNotify(`${formatShortDate(event.dateKey)} ${event.hallName}の予定を解除しました`);
+        }
+        return;
+      }
+      const res = await addScheduledEventForHallName({
+        hallName: event.hallName,
+        dateKey: event.dateKey,
+        title: formatHallEventTitle(event),
+        memo: event.note,
+      });
+      if (res) {
+        onNotify(`${formatShortDate(event.dateKey)} ${res.hall.name}を予定に追加しました`);
+      }
+    },
+    [allHalls, onNotify]
+  );
+
   const handleDeleteScheduledEvent = useCallback(
     async (hallId: string, eventId: string, title: string) => {
       const res = await deleteHallScheduledEventWithCleanup(hallId, eventId);
@@ -577,6 +605,7 @@ export function HomeScreen({
                   setAddEventDateKey(resolvedDateKey);
                 }}
                 onToggleVisitInCalendar={handleToggleVisitInCalendar}
+                onToggleHallEventInCalendar={handleToggleHallEventInCalendar}
                 onToggleSpecialDayInCalendar={handleToggleSpecialDayInCalendar}
                 onDeleteScheduledEvent={handleDeleteScheduledEvent}
                 onJumpToDateCalendar={(targetDateKey) => {

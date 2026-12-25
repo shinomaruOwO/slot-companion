@@ -33,12 +33,19 @@ import { HallsTabView } from './HallsTabView';
 import { MachinesTabView } from './MachinesTabView';
 import { MembersTabView } from './MembersTabView';
 import { useCatalogSync } from './useCatalogSync';
+import { useHallCatalogData } from './useHallCatalogData';
 
 const MachineRankingView = lazy(() =>
   import('./MachineRankingView').then((m) => ({ default: m.MachineRankingView }))
 );
 const HallGuideSubPage = lazy(() =>
   import('./HallGuideSubPage').then((m) => ({ default: m.HallGuideSubPage }))
+);
+const HallCatalogSubPage = lazy(() =>
+  import('./HallCatalogSubPage').then((m) => ({ default: m.HallCatalogSubPage }))
+);
+const UnlinkedHallsSubPage = lazy(() =>
+  import('./UnlinkedHallsSubPage').then((m) => ({ default: m.UnlinkedHallsSubPage }))
 );
 const MachineCatalogSubPage = lazy(() =>
   import('./MachineCatalogSubPage').then((m) => ({ default: m.MachineCatalogSubPage }))
@@ -52,7 +59,7 @@ const UnlinkedMachinesSubPage = lazy(() =>
 
 type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
 const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
-const MYLIST_SUB_PAGES = ['catalog', 'machine-edit', 'unlinked'] as const;
+const MYLIST_SUB_PAGES = ['catalog', 'machine-edit', 'unlinked', 'hall-catalog', 'unlinked-halls'] as const;
 
 interface MyListScreenProps {
   isActive?: boolean;
@@ -168,9 +175,23 @@ export function MyListScreen({
   const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
     () => getCachedMachineCatalog()?.machines ?? null
   );
-  const needsUnlinkedCheck = isActive && (tab === 'machines' || subPage === 'unlinked');
+  const needsUnlinkedCheck =
+    isActive &&
+    (tab === 'machines' ||
+      tab === 'halls' ||
+      subPage === 'unlinked' ||
+      subPage === 'unlinked-halls');
   const allSessionsForUnlinked =
     useActiveLiveQuery(() => db.sessions.toArray(), [], needsUnlinkedCheck) ?? [];
+  const {
+    setHallCatalogEntries,
+    unlinkedHallGroups,
+    unlinkedHallKeys,
+  } = useHallCatalogData({
+    enabled: isActive && (tab === 'halls' || subPage === 'unlinked-halls' || subPage === 'hall-catalog'),
+    halls,
+    sessions: allSessionsForUnlinked,
+  });
   const allRankingsForUnlinked =
     useActiveLiveQuery(() => db.machineRankings.toArray(), [], needsUnlinkedCheck) ?? [];
   const unlinkedGroups = useMemo(() => {
@@ -404,6 +425,33 @@ export function MyListScreen({
     );
   }
 
+  // サブ画面2-B：店舗一覧
+  if (subPage === 'hall-catalog') {
+    return (
+      <Suspense fallback={null}>
+        <HallCatalogSubPage
+          registeredHalls={halls}
+          onBack={closeSubPage}
+          onCatalogLoaded={setHallCatalogEntries}
+          onNotify={onNotify}
+        />
+      </Suspense>
+    );
+  }
+
+  // サブ画面2-C：店舗一覧に未連携の店舗整理
+  if (subPage === 'unlinked-halls') {
+    return (
+      <Suspense fallback={null}>
+        <UnlinkedHallsSubPage
+          groups={unlinkedHallGroups}
+          onBack={closeSubPage}
+          onNotify={onNotify}
+        />
+      </Suspense>
+    );
+  }
+
   // サブ画面3：機種編集・小役カウンター設定
   if (subPage === 'machine-edit' && machineEditorDraft) {
     return (
@@ -512,7 +560,11 @@ export function MyListScreen({
             <HallsTabView
               halls={halls}
               reorderMode={reorderMode}
+              unlinkedCount={unlinkedHallGroups.length}
+              unlinkedHallKeys={unlinkedHallKeys}
               makeLongPressHandlers={makeLongPressHandlers}
+              onOpenCatalog={() => openSubPage('hall-catalog')}
+              onOpenUnlinked={() => openSubPage('unlinked-halls')}
               onOpenCreateHall={openCreateHall}
               onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
               onOpenEditHall={openEditHall}

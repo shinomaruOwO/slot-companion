@@ -1,0 +1,106 @@
+[
+  {
+    "catalogId": "hall-kanagawa-pia-yokohama-mores",
+    "name": "PIA横浜モアーズ",
+    "aliases": ["ピア横浜モアーズ", "横浜PIAモアーズ"],
+    "prefecture": "神奈川県",
+    "area": "横浜市西区・横浜駅西口",
+    "station": "JR横浜駅 西口",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/pia-yokohama.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-pia-kawasaki-dice",
+    "name": "PIA川崎ダイス",
+    "aliases": ["ピア川崎ダイス", "川崎ダイスPIA"],
+    "prefecture": "神奈川県",
+    "area": "川崎市川崎区・川崎駅",
+    "station": "JR川崎駅 東口 / 京急川崎駅",
+    "specialDayHints": ["1のつく日", "7のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/pia-kawasakidice.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-rakuen-kawasaki",
+    "name": "楽園川崎店",
+    "aliases": ["楽園川崎"],
+    "prefecture": "神奈川県",
+    "area": "川崎市川崎区・川崎駅",
+    "station": "JR川崎駅 東口",
+    "specialDayHints": ["1のつく日", "毎月11日", "毎月22日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/rakuen-kawasaki.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-maruhan-yokohama-machi",
+    "name": "マルハン横浜町田店",
+    "aliases": ["マルハン横浜町田"],
+    "prefecture": "神奈川県",
+    "area": "横浜市瀬谷区",
+    "station": "東名横浜町田IC近く",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/maruhan-yokohamamachida.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-zias-shinyokohama",
+    "name": "ジアス新横浜",
+    "aliases": ["ZIAS新横浜", "新横浜ジアス"],
+    "prefecture": "神奈川県",
+    "area": "横浜市港北区・新横浜",
+    "station": "JR新横浜駅 北口",
+    "specialDayHints": ["9のつく日", "毎月19日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/zias-shinyokohama.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-aviva-kamioooka",
+    "name": "アビバ上大岡店",
+    "aliases": ["アビバ上大岡", "AVIVA上大岡"],
+    "prefecture": "神奈川県",
+    "area": "横浜市港南区・上大岡",
+    "station": "京急上大岡駅",
+    "specialDayHints": ["8のつく日", "毎月28日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/aviva-kamioooka.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-super-dstation-ebina",
+    "name": "Super D'station海老名店",
+    "aliases": ["Dステ海老名", "スーパーDステーション海老名"],
+    "prefecture": "神奈川県",
+    "area": "海老名市",
+    "station": "小田急・相鉄海老名駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/dstation-ebina.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-kanagawa-rakuen-mizonokuchi",
+    "name": "楽園溝の口店",
+    "aliases": ["楽園溝の口"],
+    "prefecture": "神奈川県",
+    "area": "川崎市高津区・溝の口",
+    "station": "東急溝の口駅 / JR武蔵溝ノ口駅",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/kanagawa/rakuen-mizonokuchi.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  }
+]

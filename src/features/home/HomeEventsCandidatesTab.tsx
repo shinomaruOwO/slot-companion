@@ -1,4 +1,9 @@
 import { Coins, Flame, Loader2, MapPin, Plus, Sparkles, Store, Trash2 } from 'lucide-react';
+import {
+  findMatchingHallScheduledEvent,
+  getHallEventKindLabel,
+  type HallEventItem,
+} from '../../db/hallCatalog';
 import type { HallPreset } from '../../db/types';
 import {
   findMatchingScheduledEvent,
@@ -13,7 +18,7 @@ import { formatMedals } from '../session/calculations';
 import { EventDateCardHeader } from './EventDateCardHeader';
 import { diffDaysFromToday, formatDateHeading, weekdayTextClass } from './homeEventsHelpers';
 
-type CandidateSourceFilter = 'all' | 'special' | 'visits';
+type CandidateSourceFilter = 'all' | 'special' | 'hallEvents' | 'visits';
 
 interface HomeEventsCandidatesTabProps {
   todayDateKey: string;
@@ -26,6 +31,7 @@ interface HomeEventsCandidatesTabProps {
   candidateDateGroups: Array<{
     dateKey: string;
     specials: DayHallHighlight[];
+    hallEvents: HallEventItem[];
     visits: VisitScheduleItem[];
   }>;
   hasPastCandidatesHidden: boolean;
@@ -42,6 +48,7 @@ interface HomeEventsCandidatesTabProps {
     hallName: string,
     specialDayLabels: string[]
   ) => Promise<void>;
+  onToggleHallEvent: (event: HallEventItem) => Promise<void>;
   onToggleVisit: (visit: VisitScheduleItem) => Promise<void>;
 }
 
@@ -63,6 +70,7 @@ export function HomeEventsCandidatesTab({
   onSelectHall,
   onOpenMyList,
   onToggleSpecialDay,
+  onToggleHallEvent,
   onToggleVisit,
 }: HomeEventsCandidatesTabProps) {
   if (candidateSource === 'visits' && visitLoading && !visitPayload) {
@@ -156,11 +164,11 @@ export function HomeEventsCandidatesTab({
 
   return (
     <div className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
-      {candidateDateGroups.map(({ dateKey, specials, visits }) => {
+      {candidateDateGroups.map(({ dateKey, specials, hallEvents, visits }) => {
         const { label, weekdayIndex } = formatDateHeading(dateKey);
         const diffDays = diffDaysFromToday(dateKey, todayDateKey);
         const isToday = diffDays === 0;
-        const totalCount = specials.length + visits.length;
+        const totalCount = specials.length + hallEvents.length + visits.length;
 
         return (
           <section
@@ -257,6 +265,84 @@ export function HomeEventsCandidatesTab({
                         isAdded
                           ? `${item.hallName}の特定日予定を削除`
                           : `${item.hallName}の特定日をカレンダー予定に追加`
+                      }
+                      className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
+                        isAdded
+                          ? 'border-crimson/35 bg-crimson/10 text-crimson active:bg-crimson/20'
+                          : 'border-brass/40 bg-brass/12 text-brass active:bg-brass/22'
+                      }`}
+                    >
+                      {isBusy ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : isAdded ? (
+                        <Trash2 className="h-3.5 w-3.5" />
+                      ) : (
+                        <Plus className="h-3.5 w-3.5" />
+                      )}
+                      <span>{isAdded ? '削除' : '追加'}</span>
+                    </button>
+                  </li>
+                );
+              })}
+
+              {hallEvents.map((ev) => {
+                const matchedEvent = findMatchingHallScheduledEvent(halls, ev);
+                const isAdded = matchedEvent !== null;
+                const isBusy = busyCandidateKey === `hallEvent:${ev.id}`;
+                const kindLabel = getHallEventKindLabel(ev.kind);
+                const kindBadgeClass =
+                  ev.kind === 'anniversary'
+                    ? 'border-brass/60 bg-brass/20 text-brass'
+                    : ev.kind === 'open'
+                      ? 'border-crimson/45 bg-crimson/15 text-crimson'
+                      : 'border-jade/45 bg-jade/14 text-jade';
+                const locationLabel = `${ev.prefecture}${ev.area ? ` ${ev.area}` : ''}`;
+
+                return (
+                  <li
+                    key={`hev-${ev.id}`}
+                    className={`flex items-center justify-between gap-2.5 px-3.5 py-2.5 transition-colors ${
+                      isAdded ? 'bg-jade/[0.04]' : ''
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span
+                          className={`inline-flex shrink-0 items-center rounded-[5px] border px-1.5 py-0.5 text-[10.5px] font-bold ${kindBadgeClass}`}
+                        >
+                          {kindLabel}
+                        </span>
+                        <span className="truncate text-[13.5px] font-bold text-chalk">
+                          {ev.hallName}
+                        </span>
+                        {isAdded && (
+                          <span className="shrink-0 rounded-[4px] bg-jade/15 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                            登録済
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px]">
+                        <span className="font-medium text-chalk/90">
+                          {ev.media ? `${ev.media}：${ev.title}` : ev.title}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 text-[11px] text-pewter">
+                          <MapPin className="h-3 w-3 shrink-0" />
+                          <span>{locationLabel}</span>
+                        </span>
+                      </div>
+                      {ev.note && (
+                        <p className="truncate text-[11px] text-pewter">{ev.note}</p>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => void onToggleHallEvent(ev)}
+                      aria-label={
+                        isAdded
+                          ? `${ev.hallName}のイベント予定を削除`
+                          : `${ev.hallName}のイベントをカレンダー予定に追加`
                       }
                       className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                         isAdded

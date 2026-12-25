@@ -7,6 +7,7 @@ import {
 } from '../normalize';
 import { clearTombstone, recordTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
+import type { CatalogHallEntry } from '../hallCatalog';
 import type {
   ExchangeRateType,
   HallPreset,
@@ -21,6 +22,9 @@ function normalizeStoredMedalsValue(val?: number | null): number | undefined {
 }
 
 export async function createHallPreset(input: {
+  catalogId?: string;
+  prefecture?: string;
+  area?: string;
   name: string;
   exchangeRateType: ExchangeRateType;
   loanMedals?: number | null;
@@ -34,6 +38,9 @@ export async function createHallPreset(input: {
   const now = Date.now();
   const canonicalName = canonicalizeHallName(input.name) || input.name.trim();
   const compareKey = normalizeCompareKey(canonicalName);
+  const catalogId = input.catalogId?.trim() || undefined;
+  const prefecture = input.prefecture?.trim() || undefined;
+  const area = input.area?.trim() || undefined;
   const rate = normalizeExchangeRateFields({
     exchangeRateType: input.exchangeRateType,
     loanMedals: input.loanMedals,
@@ -48,10 +55,17 @@ export async function createHallPreset(input: {
 
   const saved = await db.transaction('rw', [db.halls, db.sessions], async () => {
     const existingList = await db.halls.toArray();
-    const matched = existingList.find((h) => normalizeCompareKey(h.name) === compareKey);
+    const matched = existingList.find(
+      (h) =>
+        (catalogId && h.catalogId === catalogId) ||
+        normalizeCompareKey(h.name) === compareKey
+    );
     if (matched) {
       const updated: HallPreset = {
         ...matched,
+        ...(catalogId ? { catalogId } : {}),
+        ...(prefecture ? { prefecture } : {}),
+        ...(area ? { area } : {}),
         name: canonicalName,
         exchangeRateType:
           rate.exchangeRateType !== 'none' ? rate.exchangeRateType : matched.exchangeRateType,
@@ -105,6 +119,9 @@ export async function createHallPreset(input: {
     const newId = createId();
     const hall: HallPreset = {
       id: newId,
+      ...(catalogId ? { catalogId } : {}),
+      ...(prefecture ? { prefecture } : {}),
+      ...(area ? { area } : {}),
       name: canonicalName,
       exchangeRateType: rate.exchangeRateType,
       loanMedals: rate.loanMedals,
@@ -145,6 +162,9 @@ export async function createHallPreset(input: {
 export async function updateHallPreset(
   id: string,
   input: {
+    catalogId?: string;
+    prefecture?: string;
+    area?: string;
     name: string;
     exchangeRateType: ExchangeRateType;
     loanMedals?: number | null;
@@ -188,8 +208,14 @@ export async function updateHallPreset(
     let targetHall: HallPreset;
     if (otherSameName) {
       // 同名の別店舗が既にあればそちらへ統合して重複を防ぐ
+      const resolvedCatalogId = input.catalogId ?? otherSameName.catalogId ?? prev?.catalogId;
+      const resolvedPrefecture = input.prefecture ?? otherSameName.prefecture ?? prev?.prefecture;
+      const resolvedArea = input.area ?? otherSameName.area ?? prev?.area;
       targetHall = {
         ...otherSameName,
+        ...(resolvedCatalogId ? { catalogId: resolvedCatalogId } : {}),
+        ...(resolvedPrefecture ? { prefecture: resolvedPrefecture } : {}),
+        ...(resolvedArea ? { area: resolvedArea } : {}),
         name: canonicalName,
         exchangeRateType: rate.exchangeRateType,
         loanMedals: rate.loanMedals,
@@ -234,8 +260,14 @@ export async function updateHallPreset(
       await db.halls.delete(id);
       deletedDupId = { id, updatedAt: prev?.updatedAt ?? 0 };
     } else {
+      const resolvedCatalogId = input.catalogId ?? prev?.catalogId;
+      const resolvedPrefecture = input.prefecture ?? prev?.prefecture;
+      const resolvedArea = input.area ?? prev?.area;
       targetHall = {
         id,
+        ...(resolvedCatalogId ? { catalogId: resolvedCatalogId } : {}),
+        ...(resolvedPrefecture ? { prefecture: resolvedPrefecture } : {}),
+        ...(resolvedArea ? { area: resolvedArea } : {}),
         name: canonicalName,
         exchangeRateType: rate.exchangeRateType,
         loanMedals: rate.loanMedals,
@@ -589,4 +621,195 @@ export async function deleteHallScheduledEventWithCleanup(
     scheduleAutoRepoSync();
   }
   return { deleted, removedEmptyHall: deletedHallInfo !== null };
+}
+
+function mergeSpecialDayRules(
+  base?: HallSpecialDayRule[],
+  extra?: HallSpecialDayRule[]
+): HallSpecialDayRule[] | undefined {
+  const list = [...(base ?? []), ...(extra ?? [])];
+  if (list.length === 0) return undefined;
+  const seen = new Set<string>();
+  const merged: HallSpecialDayRule[] = [];
+  for (const r of list) {
+    const k = JSON.stringify(r);
+    if (!seen.has(k)) {
+      seen.add(k);
+      merged.push(r);
+    }
+  }
+  return merged;
+}
+
+function mergeScheduledEvents(
+  base?: HallScheduledEvent[],
+  extra?: HallScheduledEvent[]
+): HallScheduledEvent[] | undefined {
+  const list = [...(base ?? []), ...(extra ?? [])];
+  if (list.length === 0) return undefined;
+  const seen = new Set<string>();
+  const merged: HallScheduledEvent[] = [];
+  for (const ev of list) {
+    const k = `${ev.dateKey}::${normalizeCompareKey(ev.title)}`;
+    if (!seen.has(k)) {
+      seen.add(k);
+      merged.push(ev);
+    }
+  }
+  return merged;
+}
+
+/**
+ * 自由記載の店舗（マイリスト登録済み＋過去実戦）を共有カタログの店舗へ一括変換する
+ * - マイリスト店舗がある場合：貯メダル・予定・メモ・特定日ルールを保持したままカタログ店舗へ更新または統合
+ * - 過去実戦のみに存在する店舗の場合：マイリスト（db.halls）へ自動追加せず、実戦履歴のみ更新する
+ */
+export async function migrateUnlinkedHallToCatalog(input: {
+  sourceHallNames: string[];
+  sourcePresetId?: string | null;
+  targetEntry: CatalogHallEntry;
+}): Promise<{
+  updatedSessions: number;
+  presetAction: 'updated' | 'merged' | 'none';
+}> {
+  const now = Date.now();
+  const { sourceHallNames, sourcePresetId, targetEntry } = input;
+  const canonicalName = canonicalizeHallName(targetEntry.name) || targetEntry.name.trim();
+  const targetKey = normalizeCompareKey(canonicalName);
+  const sourceKeys = new Set(sourceHallNames.map((n) => normalizeCompareKey(canonicalizeHallName(n))).filter(Boolean));
+
+  let updatedSessions = 0;
+  let presetAction: 'updated' | 'merged' | 'none' = 'none';
+  let removedDup: { id: string; updatedAt: number } | null = null;
+
+  await db.transaction('rw', [db.halls, db.sessions], async () => {
+    const [allHalls, allSessions] = await Promise.all([
+      db.halls.toArray(),
+      db.sessions.toArray(),
+    ]);
+
+    const srcPreset =
+      (sourcePresetId ? allHalls.find((h) => h.id === sourcePresetId) : undefined) ??
+      allHalls.find((h) => sourceKeys.has(normalizeCompareKey(canonicalizeHallName(h.name))));
+
+    if (srcPreset) {
+      const k = normalizeCompareKey(canonicalizeHallName(srcPreset.name));
+      if (k) sourceKeys.add(k);
+    }
+
+    const existingTarget = allHalls.find(
+      (h) =>
+        h.id !== srcPreset?.id &&
+        (h.catalogId === targetEntry.catalogId ||
+          normalizeCompareKey(canonicalizeHallName(h.name)) === targetKey)
+    );
+
+    let resolvedHallId: string | null = null;
+    let resolvedSnap: HallSnapshot;
+
+    if (srcPreset && existingTarget) {
+      const mergedStoredMedals =
+        existingTarget.storedMedals !== undefined || srcPreset.storedMedals !== undefined
+          ? (existingTarget.storedMedals ?? 0) + (srcPreset.storedMedals ?? 0)
+          : undefined;
+      const mergedRules = mergeSpecialDayRules(
+        existingTarget.specialDayRules,
+        srcPreset.specialDayRules
+      );
+      const mergedEvents = mergeScheduledEvents(
+        existingTarget.scheduledEvents,
+        srcPreset.scheduledEvents
+      );
+      const mergedTendency = [existingTarget.tendencyMemo, srcPreset.tendencyMemo]
+        .filter((s): s is string => Boolean(s?.trim()))
+        .join('\n')
+        .trim();
+      const mergedReplay = existingTarget.replayMemo.trim() || srcPreset.replayMemo.trim();
+      const useSrcRate =
+        existingTarget.exchangeRateType === 'none' && srcPreset.exchangeRateType !== 'none';
+
+      const nextTarget: HallPreset = {
+        ...existingTarget,
+        catalogId: targetEntry.catalogId,
+        prefecture: targetEntry.prefecture,
+        area: targetEntry.area,
+        name: canonicalName,
+        exchangeRateType: useSrcRate ? srcPreset.exchangeRateType : existingTarget.exchangeRateType,
+        loanMedals: useSrcRate ? srcPreset.loanMedals : existingTarget.loanMedals,
+        exchangeMedals: useSrcRate ? srcPreset.exchangeMedals : existingTarget.exchangeMedals,
+        exchangeRateLabel: useSrcRate ? srcPreset.exchangeRateLabel : existingTarget.exchangeRateLabel,
+        replayMemo: mergedReplay,
+        ...(mergedStoredMedals !== undefined ? { storedMedals: mergedStoredMedals } : {}),
+        ...(mergedRules ? { specialDayRules: mergedRules } : {}),
+        ...(mergedTendency ? { tendencyMemo: mergedTendency } : {}),
+        ...(mergedEvents ? { scheduledEvents: mergedEvents } : {}),
+        updatedAt: now,
+      };
+      await db.halls.put(nextTarget);
+      await db.halls.delete(srcPreset.id);
+      removedDup = { id: srcPreset.id, updatedAt: srcPreset.updatedAt };
+      resolvedHallId = existingTarget.id;
+      resolvedSnap = buildHallSnapshotFromPreset(nextTarget);
+      presetAction = 'merged';
+    } else if (srcPreset && !existingTarget) {
+      const nextPreset: HallPreset = {
+        ...srcPreset,
+        catalogId: targetEntry.catalogId,
+        prefecture: targetEntry.prefecture,
+        area: targetEntry.area,
+        name: canonicalName,
+        updatedAt: now,
+      };
+      await db.halls.put(nextPreset);
+      resolvedHallId = srcPreset.id;
+      resolvedSnap = buildHallSnapshotFromPreset(nextPreset);
+      presetAction = 'updated';
+    } else if (!srcPreset && existingTarget) {
+      resolvedHallId = existingTarget.id;
+      resolvedSnap = buildHallSnapshotFromPreset(existingTarget);
+    } else {
+      // 変更先カタログ店舗がマイリストにない場合は自動登録しない
+      resolvedHallId = null;
+      resolvedSnap = {
+        name: canonicalName,
+        exchangeRateType: 'none',
+        loanMedals: null,
+        exchangeMedals: null,
+        exchangeRateLabel: targetEntry.exchangeRateLabel ?? '',
+        replayMemo: '',
+      };
+    }
+
+    const sessionsToPut = [];
+    for (const s of allSessions) {
+      const matchById = Boolean(srcPreset && s.hallId === srcPreset.id);
+      const matchByName = sourceKeys.has(
+        normalizeCompareKey(canonicalizeHallName(s.hallSnapshot?.name ?? ''))
+      );
+      if (!matchById && !matchByName) continue;
+      sessionsToPut.push({
+        ...s,
+        hallId: resolvedHallId,
+        hallSnapshot: {
+          ...s.hallSnapshot,
+          name: canonicalName,
+          ...(resolvedHallId ? resolvedSnap : {}),
+        },
+        updatedAt: s.status === 'active' ? s.updatedAt : now,
+      });
+    }
+    if (sessionsToPut.length > 0) {
+      await db.sessions.bulkPut(sessionsToPut);
+      updatedSessions = sessionsToPut.length;
+    }
+  });
+
+  if (removedDup) {
+    const dup = removedDup as { id: string; updatedAt: number };
+    recordTombstone('halls', dup.id, dup.updatedAt);
+  }
+  if (updatedSessions > 0 || presetAction !== 'none') {
+    scheduleAutoRepoSync();
+  }
+  return { updatedSessions, presetAction };
 }

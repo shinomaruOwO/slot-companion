@@ -1,0 +1,72 @@
+{
+  "updatedAt": "2026-12-25",
+  "items": [
+    {
+      "id": "ev-2026-12-26-island-akiba",
+      "dateKey": "2026-12-26",
+      "prefecture": "東京都",
+      "area": "千代田区・秋葉原",
+      "hallCatalogId": "hall-tokyo-island-akihabara",
+      "hallName": "アイランド秋葉原店",
+      "kind": "coverage",
+      "title": "毎月26日・6のつく日 取材",
+      "media": "DMMぱちタウン",
+      "note": "秋葉原エリア定番の6のつく日。"
+    },
+    {
+      "id": "ev-2026-12-27-maruhan-toho",
+      "dateKey": "2026-12-27",
+      "prefecture": "東京都",
+      "area": "新宿区・歌舞伎町",
+      "hallCatalogId": "hall-tokyo-maruhan-shinjuku-toho",
+      "hallName": "マルハン新宿東宝ビル店",
+      "kind": "coverage",
+      "title": "7のつく日・年末取材",
+      "media": "DMMぱちタウン"
+    },
+    {
+      "id": "ev-2026-12-27-pia-yokohama",
+      "dateKey": "2026-12-27",
+      "prefecture": "神奈川県",
+      "area": "横浜市西区・横浜駅西口",
+      "hallCatalogId": "hall-kanagawa-pia-yokohama-mores",
+      "hallName": "PIA横浜モアーズ",
+      "kind": "coverage",
+      "title": "7のつく日 取材",
+      "media": "スロパチステーション"
+    },
+    {
+      "id": "ev-2026-12-28-espace-akiba",
+      "dateKey": "2026-12-28",
+      "prefecture": "東京都",
+      "area": "千代田区・秋葉原",
+      "hallCatalogId": "hall-tokyo-espace-akihabara",
+      "hallName": "エスパス日拓秋葉原駅前店",
+      "kind": "coverage",
+      "title": "8のつく日 取材",
+      "media": "DMMぱちタウン"
+    },
+    {
+      "id": "ev-2026-12-28-shingarden-kasukabe",
+      "dateKey": "2026-12-28",
+      "prefecture": "埼玉県",
+      "area": "春日部市",
+      "hallCatalogId": "hall-saitama-shingarden-kasukabe",
+      "hallName": "新！ガーデン春日部",
+      "kind": "open",
+      "title": "年末リニューアルオープン",
+      "note": "最新設備・スマスロ増台リニューアル（要公式確認）"
+    },
+    {
+      "id": "ev-2027-01-01-rakuen-omiya",
+      "dateKey": "2027-01-01",
+      "prefecture": "埼玉県",
+      "area": "さいたま市大宮区・大宮駅東口",
+      "hallCatalogId": "hall-saitama-rakuen-omiya",
+      "hallName": "楽園大宮店",
+      "kind": "anniversary",
+      "title": "元日・1のつく日特別営業",
+      "note": "新年初打ち・1のつく日重なり"
+    }
+  ]
+}

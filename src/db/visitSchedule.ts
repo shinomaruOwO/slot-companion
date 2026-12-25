@@ -231,12 +231,14 @@ export function groupVisitsByDateForMonth(
   options?: {
     media?: 'all' | VisitMediaKind;
     prefecture?: string;
+    prefectures?: readonly string[];
     minDateKey?: string;
   }
 ): Array<{ dateKey: string; items: VisitScheduleItem[] }> {
   const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}-`;
   const media = options?.media ?? 'all';
   const prefecture = options?.prefecture ?? 'all';
+  const prefectures = options?.prefectures;
   const minDateKey = options?.minDateKey;
 
   const grouped = new Map<string, VisitScheduleItem[]>();
@@ -244,7 +246,11 @@ export function groupVisitsByDateForMonth(
     if (!item.dateKey.startsWith(monthPrefix)) continue;
     if (minDateKey && item.dateKey < minDateKey) continue;
     if (media !== 'all' && item.media !== media) continue;
-    if (prefecture !== 'all' && item.prefecture !== prefecture) continue;
+    if (prefectures && prefectures.length > 0) {
+      if (!prefectures.includes(item.prefecture)) continue;
+    } else if (prefecture !== 'all' && item.prefecture !== prefecture) {
+      continue;
+    }
     const bucket = grouped.get(item.dateKey);
     if (bucket) bucket.push(item);
     else grouped.set(item.dateKey, [item]);

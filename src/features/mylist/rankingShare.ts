@@ -1,4 +1,5 @@
 import type { RankingEraKey, RankingMediaKind } from '../../db/types';
+import { getMyNickname } from '../../db/uiPrefs';
 import { formatYen } from '../session/calculations';
 import {
   BASE_SHARE_DARK_PALETTE,
@@ -547,9 +548,12 @@ export async function renderRankingShareCanvas(
   let cursorY = padTop;
 
   // 種別ピル（スロット / パチンコ）
+  const nickname = getMyNickname();
   ctx.save();
   ctx.font = `700 22px ${sansFont}`;
-  const badgeText = `${mediaLabel}  MY RANKING`;
+  const badgeText = nickname
+    ? `${mediaLabel}  ${nickname} の MY RANKING`
+    : `${mediaLabel}  MY RANKING`;
   const badgeW = ctx.measureText(badgeText).width + 36;
   drawRoundedRect(ctx, padX, cursorY, badgeW, 40, 20);
   ctx.fillStyle = palette.accentSoftBg;

@@ -205,3 +205,56 @@ export function getVisitPrefectureFilter(): string {
 export function setVisitPrefectureFilter(prefecture: string): void {
   writeStorageItem(STORAGE_KEYS.VISIT_PREFECTURE_FILTER, prefecture.trim() || 'all');
 }
+
+export const DEFAULT_ACTIVITY_AREAS = ['東京都', '神奈川県', '埼玉県'] as const;
+
+export function getActivityAreas(): string[] {
+  const raw = readStorageItem(STORAGE_KEYS.MY_ACTIVITY_AREAS);
+  if (raw !== null) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const cleaned = Array.from(
+          new Set(
+            parsed
+              .filter((item): item is string => typeof item === 'string')
+              .map((s) => s.trim())
+              .filter(Boolean)
+          )
+        );
+        return cleaned;
+      }
+    } catch {
+      // パース失敗時はデフォルトへフォールバック
+    }
+  }
+  const legacyPref = getVisitPrefectureFilter();
+  if (legacyPref && legacyPref !== 'all') {
+    return [legacyPref];
+  }
+  return [...DEFAULT_ACTIVITY_AREAS];
+}
+
+export function setActivityAreas(areas: string[]): void {
+  const cleaned = Array.from(
+    new Set(areas.map((s) => s.trim()).filter(Boolean))
+  );
+  writeStorageItem(STORAGE_KEYS.MY_ACTIVITY_AREAS, JSON.stringify(cleaned));
+}
+
+export function formatActivityAreasSummary(areas: readonly string[]): string {
+  if (areas.length === 0) return '全国すべて';
+  return areas
+    .map((p) => p.replace(/[都府県]$/, ''))
+    .join('・');
+}
+
+export function getMyNickname(): string {
+  const raw = readStorageItem(STORAGE_KEYS.MY_NICKNAME);
+  return raw ? raw.trim().slice(0, 24) : '';
+}
+
+export function setMyNickname(name: string): void {
+  const trimmed = name.trim().slice(0, 24);
+  writeStorageItem(STORAGE_KEYS.MY_NICKNAME, trimmed);
+}

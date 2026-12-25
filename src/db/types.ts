@@ -18,6 +18,9 @@ export interface HallScheduledEvent {
 
 export interface HallPreset {
   id: string;
+  catalogId?: string;
+  prefecture?: string;
+  area?: string;
   name: string;
   exchangeRateType: ExchangeRateType;
   loanMedals?: number | null; // 1,000円あたりの貸し枚数（例: 46, 50）

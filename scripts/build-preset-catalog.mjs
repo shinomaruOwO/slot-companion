@@ -211,8 +211,140 @@ function main() {
     visitsCount = normalizedItems.length;
   }
 
+  // 6. 店舗カタログ（data/halls/meta.json が存在する場合）
+  const hallsDir = join(ROOT, 'data', 'halls');
+  const hallsMetaPath = join(hallsDir, 'meta.json');
+  let hallsCount = 0;
+  if (existsSync(hallsMetaPath)) {
+    const hallsMeta = JSON.parse(readFileSync(hallsMetaPath, 'utf-8'));
+    if (!Array.isArray(hallsMeta.files) || hallsMeta.files.length === 0) {
+      throw new Error('data/halls/meta.json に files 配列がありません');
+    }
+    const allHalls = [];
+    const hallIdSet = new Set();
+    const hallNameSet = new Set();
+    const prefCounts = {};
+    for (const filename of hallsMeta.files) {
+      const filePath = join(hallsDir, filename);
+      const list = JSON.parse(readFileSync(filePath, 'utf-8'));
+      if (!Array.isArray(list)) {
+        throw new Error(`data/halls/${filename} は配列ではありません`);
+      }
+      for (const entry of list) {
+        if (!entry.catalogId || !entry.name || !entry.prefecture || !entry.area) {
+          throw new Error(
+            `data/halls/${filename}: catalogId / name / prefecture / area のいずれかが欠落しています (${entry.catalogId ?? entry.name ?? 'unknown'})`
+          );
+        }
+        if (hallIdSet.has(entry.catalogId)) {
+          throw new Error(`data/halls/${filename}: 重複する catalogId "${entry.catalogId}"`);
+        }
+        if (hallNameSet.has(entry.name)) {
+          throw new Error(`data/halls/${filename}: 重複する店舗名 "${entry.name}"`);
+        }
+        hallIdSet.add(entry.catalogId);
+        hallNameSet.add(entry.name);
+        prefCounts[entry.prefecture] = (prefCounts[entry.prefecture] ?? 0) + 1;
+        allHalls.push(entry);
+      }
+    }
+    writeFileSync(
+      join(OUTPUT_DIR, 'halls.json'),
+      JSON.stringify({
+        version: hallsMeta.version ?? 1,
+        updatedAt: hallsMeta.updatedAt ?? meta.updatedAt,
+        halls: allHalls,
+      }),
+      'utf-8'
+    );
+    writeFileSync(
+      join(OUTPUT_DIR, 'halls-index.json'),
+      JSON.stringify({
+        version: hallsMeta.version ?? 1,
+        updatedAt: hallsMeta.updatedAt ?? meta.updatedAt,
+        totalCount: allHalls.length,
+        prefectures: prefCounts,
+      }),
+      'utf-8'
+    );
+    hallsCount = allHalls.length;
+  }
+
+  // 7. 店舗イベント（data/hall-events.json が存在する場合）
+  const hallEventsPath = join(ROOT, 'data', 'hall-events.json');
+  let hallEventsCount = 0;
+  if (existsSync(hallEventsPath)) {
+    const rawEvents = JSON.parse(readFileSync(hallEventsPath, 'utf-8'));
+    if (!rawEvents || typeof rawEvents !== 'object' || !Array.isArray(rawEvents.items)) {
+      throw new Error('data/hall-events.json に items 配列がありません');
+    }
+    const evIdSet = new Set();
+    const validKinds = new Set(['coverage', 'anniversary', 'open']);
+    const normalizedEvents = [];
+    for (const ev of rawEvents.items) {
+      if (!ev || typeof ev !== 'object') {
+        throw new Error('data/hall-events.json に不正な項目があります');
+      }
+      const id = typeof ev.id === 'string' ? ev.id.trim() : '';
+      const dateKey = typeof ev.dateKey === 'string' ? ev.dateKey.trim() : '';
+      const prefecture = typeof ev.prefecture === 'string' ? ev.prefecture.trim() : '';
+      const hallName = typeof ev.hallName === 'string' ? ev.hallName.trim() : '';
+      const kind = typeof ev.kind === 'string' ? ev.kind.trim() : '';
+      const title = typeof ev.title === 'string' ? ev.title.trim() : '';
+      if (!id || evIdSet.has(id)) {
+        throw new Error(`data/hall-events.json: 不正または重複 id "${id}"`);
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
+        throw new Error(`data/hall-events.json: 不正な dateKey "${dateKey}" (${id})`);
+      }
+      if (!validKinds.has(kind)) {
+        throw new Error(`data/hall-events.json: 不正な kind "${kind}" (${id})`);
+      }
+      if (!prefecture || !hallName || !title) {
+        throw new Error(`data/hall-events.json: prefecture / hallName / title 欠落 (${id})`);
+      }
+      evIdSet.add(id);
+      normalizedEvents.push({
+        id,
+        dateKey,
+        prefecture,
+        ...(typeof ev.area === 'string' && ev.area.trim() ? { area: ev.area.trim() } : {}),
+        ...(typeof ev.hallCatalogId === 'string' && ev.hallCatalogId.trim()
+          ? { hallCatalogId: ev.hallCatalogId.trim() }
+          : {}),
+        hallName,
+        kind,
+        title,
+        ...(typeof ev.media === 'string' && ev.media.trim() ? { media: ev.media.trim() } : {}),
+        ...(typeof ev.note === 'string' && ev.note.trim() ? { note: ev.note.trim() } : {}),
+        ...(typeof ev.sourceUrl === 'string' && ev.sourceUrl.trim()
+          ? { sourceUrl: ev.sourceUrl.trim() }
+          : {}),
+      });
+    }
+    normalizedEvents.sort(
+      (a, b) =>
+        a.dateKey.localeCompare(b.dateKey) ||
+        a.prefecture.localeCompare(b.prefecture, 'ja') ||
+        a.hallName.localeCompare(b.hallName, 'ja') ||
+        a.id.localeCompare(b.id)
+    );
+    writeFileSync(
+      join(OUTPUT_DIR, 'hall-events.json'),
+      JSON.stringify({
+        updatedAt:
+          typeof rawEvents.updatedAt === 'string' && rawEvents.updatedAt.trim()
+            ? rawEvents.updatedAt.trim()
+            : meta.updatedAt,
+        items: normalizedEvents,
+      }),
+      'utf-8'
+    );
+    hallEventsCount = normalizedEvents.length;
+  }
+
   console.log(
-    `Built preset catalog: ${allMachines.length} machines (smart: ${groups.smart.length}, medal: ${groups.medal.length}, pachinko: ${groups.pachinko.length}) -> machines.json (${fullKb} KB) + group chunks, visits: ${visitsCount}`
+    `Built preset catalog: ${allMachines.length} machines (smart: ${groups.smart.length}, medal: ${groups.medal.length}, pachinko: ${groups.pachinko.length}) -> machines.json (${fullKb} KB) + group chunks, visits: ${visitsCount}, halls: ${hallsCount}, hallEvents: ${hallEventsCount}`
   );
 }
 

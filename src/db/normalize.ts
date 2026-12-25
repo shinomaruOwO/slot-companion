@@ -695,3 +695,30 @@ export function isMachineNameSet(machineName: string | null | undefined): boolea
   if (/未(設定|指定|選択|登録|入力)|不明|指定なし|^ノリ打ち精算/.test(trimmed)) return false;
   return true;
 }
+
+const UNSET_HALL_LABELS = new Set([
+  '',
+  '未設定',
+  '店舗未設定',
+  '店舗なし',
+  '指定なし',
+  '不明',
+  '店舗不明',
+  'ノリ打ち精算',
+  'ノリ打ち精算のみ',
+  '-',
+  'ー',
+  '―',
+]);
+
+/**
+ * 店舗名が有効に設定されているかを判定する（空欄・「店舗未設定」・精算ダミー等を除外）
+ */
+export function isHallNameSet(hallName: string | null | undefined): boolean {
+  if (!hallName) return false;
+  const trimmed = hallName.trim();
+  if (!trimmed) return false;
+  if (UNSET_HALL_LABELS.has(trimmed)) return false;
+  if (/未(設定|指定|選択|登録|入力)|不明|指定なし|^ノリ打ち精算/.test(trimmed)) return false;
+  return true;
+}

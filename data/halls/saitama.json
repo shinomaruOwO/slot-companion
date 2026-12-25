@@ -1,0 +1,106 @@
+[
+  {
+    "catalogId": "hall-saitama-rakuen-omiya",
+    "name": "楽園大宮店",
+    "aliases": ["楽園大宮", "楽園大宮新館"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市大宮区・大宮駅東口",
+    "station": "JR大宮駅 東口",
+    "specialDayHints": ["1のつく日", "毎月11日", "毎月22日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/rakuen-omiya.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-zias-omiya",
+    "name": "ジアス大宮",
+    "aliases": ["ジアス新大宮", "ZIAS大宮"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市大宮区・大宮駅東口",
+    "station": "JR大宮駅 東口",
+    "specialDayHints": ["9のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/zias-omiya.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-kawaguchi",
+    "name": "マルハン川口店",
+    "aliases": ["マルハン川口"],
+    "prefecture": "埼玉県",
+    "area": "川口市",
+    "station": "JR川口駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-kawaguchi.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-shingarden-kasukabe",
+    "name": "新！ガーデン春日部",
+    "aliases": ["ガーデン春日部", "新ガーデン春日部"],
+    "prefecture": "埼玉県",
+    "area": "春日部市",
+    "station": "東武春日部駅",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-kasukabe.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-shingarden-kitatoda",
+    "name": "新！ガーデン北戸田駅前",
+    "aliases": ["ガーデン北戸田", "新ガーデン北戸田"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市南区・北戸田",
+    "station": "JR北戸田駅",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-kitatoda.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-richland-ageo",
+    "name": "りっちらんど上尾",
+    "aliases": ["リッチランド上尾"],
+    "prefecture": "埼玉県",
+    "area": "上尾市",
+    "station": "JR上尾駅",
+    "specialDayHints": ["0のつく日", "5のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/richland-ageo.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-tokorozawa",
+    "name": "マルハン所沢店",
+    "aliases": ["マルハン所沢"],
+    "prefecture": "埼玉県",
+    "area": "所沢市",
+    "station": "西武所沢駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-tokorozawa.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-dstation-warabi",
+    "name": "Super D'station蕨店",
+    "aliases": ["Dステ蕨", "スーパーDステーション蕨"],
+    "prefecture": "埼玉県",
+    "area": "蕨市",
+    "station": "JR蕨駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-warabi.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  }
+]

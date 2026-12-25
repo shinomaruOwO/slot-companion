@@ -1,0 +1,194 @@
+[
+  {
+    "catalogId": "hall-tokyo-island-akihabara",
+    "name": "アイランド秋葉原店",
+    "aliases": ["アイランド秋葉原", "秋葉原アイランド"],
+    "prefecture": "東京都",
+    "area": "千代田区・秋葉原",
+    "station": "JR秋葉原駅 電気街口",
+    "exchangeRateLabel": "46枚貸/46枚交換（等価）",
+    "specialDayHints": ["6のつく日", "毎月20日"],
+    "anniversaryDate": "08-08",
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/shops/tokyo/1222",
+      "minpachi": "https://minpachi.com/%e3%82%a2%e3%82%a4%e3%83%a9%e3%83%b3%e3%83%89%e7%a7%8b%e8%91%89%e5%8e%9f%e5%ba%97/",
+      "pworld": "https://www.p-world.co.jp/tokyo/island-akihabara.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-akihabara",
+    "name": "エスパス日拓秋葉原駅前店",
+    "aliases": ["エスパス秋葉原", "秋葉原エスパス"],
+    "prefecture": "東京都",
+    "area": "千代田区・秋葉原",
+    "station": "JR秋葉原駅 電気街口",
+    "exchangeRateLabel": "46枚貸/46枚交換（等価）",
+    "specialDayHints": ["8のつく日", "毎月22日"],
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/shops/tokyo/1223",
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-akihabara.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-bigapple-akihabara",
+    "name": "ビッグアップル.秋葉原店",
+    "aliases": ["ビッグアップル秋葉原", "リンゴ秋葉原"],
+    "prefecture": "東京都",
+    "area": "千代田区・秋葉原",
+    "station": "JR秋葉原駅 電気街口",
+    "specialDayHints": ["7のつく日", "毎月11日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-apple.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-shinjuku-toho",
+    "name": "マルハン新宿東宝ビル店",
+    "aliases": ["新宿東宝", "マルハン東宝", "東宝マルハン"],
+    "prefecture": "東京都",
+    "area": "新宿区・歌舞伎町",
+    "station": "JR新宿駅 東口",
+    "exchangeRateLabel": "46枚貸/52枚交換",
+    "specialDayHints": ["7のつく日", "毎月21日", "毎月24日"],
+    "anniversaryDate": "04-24",
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/shops/tokyo/12191",
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-shinjukutoho.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-kabukicho",
+    "name": "エスパス日拓新宿歌舞伎町店",
+    "aliases": ["エスパス歌舞伎町", "歌舞伎町エスパス", "カブエス"],
+    "prefecture": "東京都",
+    "area": "新宿区・歌舞伎町",
+    "station": "西武新宿駅 / JR新宿駅",
+    "exchangeRateLabel": "46枚貸/52枚交換",
+    "specialDayHints": ["6のつく日", "毎月23日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-kabukicho.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinjuku-west",
+    "name": "エスパス日拓西武新宿駅前店",
+    "aliases": ["エスパス西武新宿", "西武新宿エスパス"],
+    "prefecture": "東京都",
+    "area": "新宿区・歌舞伎町",
+    "station": "西武新宿駅",
+    "specialDayHints": ["4のつく日", "8のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-seibu.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-ikebukuro",
+    "name": "楽園池袋店",
+    "aliases": ["楽園池袋"],
+    "prefecture": "東京都",
+    "area": "豊島区・池袋",
+    "station": "JR池袋駅 東口",
+    "specialDayHints": ["1のつく日", "毎月11日", "毎月22日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-ikebukuro.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-shibuya-dogenzaka",
+    "name": "楽園渋谷道玄坂店",
+    "aliases": ["楽園渋谷道玄坂", "楽園道玄坂"],
+    "prefecture": "東京都",
+    "area": "渋谷区・道玄坂",
+    "station": "JR渋谷駅 ハチ公口",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-shibuyadougenzaka.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shibuya-honkan",
+    "name": "エスパス日拓渋谷本館",
+    "aliases": ["エスパス渋谷本館", "渋谷エスパス本館"],
+    "prefecture": "東京都",
+    "area": "渋谷区・宇田川町",
+    "station": "JR渋谷駅",
+    "specialDayHints": ["5のつく日", "毎月15日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-shibuyahonkan.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-megacity-kamata",
+    "name": "マルハンメガシティ蒲田1",
+    "aliases": ["マルハン蒲田", "メガシティ蒲田", "メガカマ"],
+    "prefecture": "東京都",
+    "area": "大田区・蒲田",
+    "station": "JR蒲田駅 西口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-kamata.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-park-kitaayase",
+    "name": "ピーアーク北綾瀬駅前",
+    "aliases": ["ピーアーク北綾瀬", "北綾瀬ピーアーク"],
+    "prefecture": "東京都",
+    "area": "足立区・北綾瀬",
+    "station": "東京メトロ北綾瀬駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-ark-kitaayase.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-super-dstation-tachikawa",
+    "name": "Super D'station立川店",
+    "aliases": ["スーパーDステーション立川", "Dステ立川"],
+    "prefecture": "東京都",
+    "area": "立川市・曙町",
+    "station": "JR立川駅 北口",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dstation-tachikawa.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-shingarden-kameido",
+    "name": "新！ガーデン亀戸",
+    "aliases": ["ガーデン亀戸", "新ガーデン亀戸"],
+    "prefecture": "東京都",
+    "area": "江東区・亀戸",
+    "station": "JR亀戸駅 北口",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/garden-kameido.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-ueno-honkan",
+    "name": "エスパス日拓上野本館",
+    "aliases": ["エスパス上野本館", "上野エスパス"],
+    "prefecture": "東京都",
+    "area": "台東区・上野",
+    "station": "JR上野駅 広小路口",
+    "specialDayHints": ["8のつく日", "毎月18日"],
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-uenohonkan.htm"
+    },
+    "verifiedAt": "2026-12-25"
+  }
+]

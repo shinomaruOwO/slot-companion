@@ -1,7 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarCheck2, Check, Flame, Plus, RefreshCw, Sparkles } from 'lucide-react';
+import { CalendarCheck2, Check, Flame, Plus, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { CompactSelect } from '../../components/CompactSelect';
-import { getVisitPrefectureFilter, setVisitPrefectureFilter } from '../../db/uiPrefs';
+import {
+  fetchHallEvents,
+  getCachedHallEvents,
+  isHallRegisteredInMyList,
+  type HallEventItem,
+  type HallEventsPayload,
+} from '../../db/hallCatalog';
+import { normalizeSearchKey } from '../../db/normalize';
+import {
+  formatActivityAreasSummary,
+  getActivityAreas,
+  getVisitPrefectureFilter,
+  setVisitPrefectureFilter,
+} from '../../db/uiPrefs';
 import type { HallPreset } from '../../db/types';
 import {
   extractVisitPrefectures,
@@ -28,6 +41,7 @@ interface HomeEventsViewProps {
   onSelectHall: (hallId: string) => void;
   onAddEventForDate: (dateKey?: string) => void;
   onToggleVisitInCalendar: (visit: VisitScheduleItem) => Promise<void> | void;
+  onToggleHallEventInCalendar: (event: HallEventItem) => Promise<void> | void;
   onToggleSpecialDayInCalendar: (
     dateKey: string,
     hallId: string,
@@ -40,7 +54,8 @@ interface HomeEventsViewProps {
 }
 
 type EventsMainTab = 'registered' | 'candidates';
-type CandidateSourceFilter = 'all' | 'special' | 'visits';
+type CandidateSourceFilter = 'all' | 'special' | 'hallEvents' | 'visits';
+type EventScopeFilter = 'registered' | 'area';
 
 export function HomeEventsView({
   year,
@@ -54,14 +69,18 @@ export function HomeEventsView({
   onSelectHall,
   onAddEventForDate,
   onToggleVisitInCalendar,
+  onToggleHallEventInCalendar,
   onToggleSpecialDayInCalendar,
   onDeleteScheduledEvent,
   onJumpToDateCalendar,
   onOpenMyList,
 }: HomeEventsViewProps) {
+  const activityAreas = useMemo(() => getActivityAreas(), []);
   const [mainTab, setMainTab] = useState<EventsMainTab>(() =>
     scheduledMonthHighlights.size > 0 ? 'registered' : 'candidates'
   );
+  const [eventScope, setEventScope] = useState<EventScopeFilter>('registered');
+  const [eventQuery, setEventQuery] = useState('');
   const [candidateSource, setCandidateSource] = useState<CandidateSourceFilter>('all');
   const [upcomingOnly, setUpcomingOnly] = useState(true);
   const [selectedHallId, setSelectedHallId] = useState<string>('all');
@@ -73,7 +92,14 @@ export function HomeEventsView({
   const [visitRefreshing, setVisitRefreshing] = useState(false);
   const [visitError, setVisitError] = useState<string | null>(null);
   const [visitMediaFilter, setVisitMediaFilter] = useState<'all' | VisitMediaKind>('all');
-  const [visitPrefecture, setVisitPrefecture] = useState<string>(() => getVisitPrefectureFilter());
+  const [visitPrefecture, setVisitPrefecture] = useState<string>(() => {
+    const saved = getVisitPrefectureFilter();
+    if (saved === 'all' && activityAreas.length > 0) return 'activity';
+    return saved;
+  });
+  const [hallEventsPayload, setHallEventsPayload] = useState<HallEventsPayload | null>(() =>
+    getCachedHallEvents()
+  );
   const [busyCandidateKey, setBusyCandidateKey] = useState<string | null>(null);
   const [deletingEventKey, setDeletingEventKey] = useState<string | null>(null);
 
@@ -98,6 +124,13 @@ export function HomeEventsView({
       .finally(() => {
         if (active) setVisitLoading(false);
       });
+    void fetchHallEvents(false)
+      .then((data) => {
+        if (active) setHallEventsPayload(data);
+      })
+      .catch(() => {
+        // 店舗イベント読込失敗時は空表示
+      });
     return () => {
       active = false;
     };
@@ -119,7 +152,18 @@ export function HomeEventsView({
 
   const handleChangeVisitPrefecture = (nextPref: string) => {
     setVisitPrefecture(nextPref);
-    setVisitPrefectureFilter(nextPref);
+    setVisitPrefectureFilter(nextPref === 'activity' ? 'all' : nextPref);
+  };
+
+  const handleToggleHallEvent = async (event: HallEventItem) => {
+    const busyKey = `hallEvent:${event.id}`;
+    if (busyCandidateKey === busyKey) return;
+    setBusyCandidateKey(busyKey);
+    try {
+      await onToggleHallEventInCalendar(event);
+    } finally {
+      setBusyCandidateKey(null);
+    }
   };
 
   const handleToggleVisit = async (visit: VisitScheduleItem) => {
@@ -265,29 +309,59 @@ export function HomeEventsView({
 
   const visitPrefectureOptions = useMemo(() => {
     const prefs = extractVisitPrefectures(monthVisitItems);
-    if (visitPrefecture !== 'all' && !prefs.includes(visitPrefecture)) {
+    if (
+      visitPrefecture !== 'all' &&
+      visitPrefecture !== 'activity' &&
+      !prefs.includes(visitPrefecture)
+    ) {
       prefs.push(visitPrefecture);
     }
+    const activityCnt =
+      activityAreas.length > 0
+        ? monthVisitItems.filter((item) => activityAreas.includes(item.prefecture)).length
+        : monthVisitItems.length;
     return [
+      ...(activityAreas.length > 0
+        ? [
+            {
+              value: 'activity',
+              label: `マイエリア：${formatActivityAreasSummary(activityAreas)}（${activityCnt}件）`,
+            },
+          ]
+        : []),
       { value: 'all', label: `全国（${monthVisitItems.length}件）` },
       ...prefs.map((p) => {
         const cnt = monthVisitItems.filter((item) => item.prefecture === p).length;
         return { value: p, label: `${p}（${cnt}件）` };
       }),
     ];
-  }, [monthVisitItems, visitPrefecture]);
+  }, [monthVisitItems, visitPrefecture, activityAreas]);
+
+  const monthHallEvents = useMemo(() => {
+    const prefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}-`;
+    return (hallEventsPayload?.items ?? []).filter((ev) => ev.dateKey.startsWith(prefix));
+  }, [hallEventsPayload, year, monthIndex]);
 
   const candidateDateGroups = useMemo(() => {
     const applyUpcoming = isCurrentMonth && upcomingOnly;
+    const normalizedQ = normalizeSearchKey(eventQuery);
     const map = new Map<
       string,
-      { specials: DayHallHighlight[]; visits: VisitScheduleItem[] }
+      {
+        specials: DayHallHighlight[];
+        hallEvents: HallEventItem[];
+        visits: VisitScheduleItem[];
+      }
     >();
 
     const ensureBucket = (dateKey: string) => {
       const existing = map.get(dateKey);
       if (existing) return existing;
-      const created = { specials: [] as DayHallHighlight[], visits: [] as VisitScheduleItem[] };
+      const created = {
+        specials: [] as DayHallHighlight[],
+        hallEvents: [] as HallEventItem[],
+        visits: [] as VisitScheduleItem[],
+      };
       map.set(dateKey, created);
       return created;
     };
@@ -295,13 +369,36 @@ export function HomeEventsView({
     if (candidateSource === 'all' || candidateSource === 'special') {
       for (const entry of specialMonthEntries) {
         if (applyUpcoming && entry.dateKey < todayDateKey) continue;
-        const filtered =
+        let filtered =
           candidateSource === 'special' && effectiveSelectedSpecialHallId !== 'all'
             ? entry.items.filter((h) => h.hallId === effectiveSelectedSpecialHallId)
             : entry.items;
+        if (normalizedQ) {
+          filtered = filtered.filter((h) =>
+            normalizeSearchKey(`${h.hallName} ${h.specialDayLabels.join(' ')}`).includes(normalizedQ)
+          );
+        }
         if (filtered.length > 0) {
           ensureBucket(entry.dateKey).specials.push(...filtered);
         }
+      }
+    }
+
+    if (candidateSource === 'all' || candidateSource === 'hallEvents') {
+      for (const ev of monthHallEvents) {
+        if (applyUpcoming && ev.dateKey < todayDateKey) continue;
+        if (eventScope === 'registered') {
+          if (!isHallRegisteredInMyList(ev.hallName, halls, ev.hallCatalogId)) continue;
+        } else if (activityAreas.length > 0 && !activityAreas.includes(ev.prefecture)) {
+          continue;
+        }
+        if (normalizedQ) {
+          const hay = normalizeSearchKey(
+            `${ev.hallName} ${ev.prefecture} ${ev.area ?? ''} ${ev.title} ${ev.media ?? ''}`
+          );
+          if (!hay.includes(normalizedQ)) continue;
+        }
+        ensureBucket(ev.dateKey).hallEvents.push(ev);
       }
     }
 
@@ -312,12 +409,27 @@ export function HomeEventsView({
         monthIndex,
         {
           media: candidateSource === 'visits' ? visitMediaFilter : 'all',
-          prefecture: visitPrefecture,
+          prefecture: visitPrefecture === 'activity' ? 'all' : visitPrefecture,
+          prefectures: visitPrefecture === 'activity' ? activityAreas : undefined,
           minDateKey: applyUpcoming ? todayDateKey : undefined,
         }
       );
       for (const group of groupedVisits) {
-        ensureBucket(group.dateKey).visits.push(...group.items);
+        const filteredVisits = group.items.filter((item) => {
+          if (eventScope === 'registered') {
+            if (!item.hallName || !isHallRegisteredInMyList(item.hallName, halls)) return false;
+          }
+          if (normalizedQ) {
+            const hay = normalizeSearchKey(
+              `${item.hallName} ${item.prefecture} ${item.area ?? ''} ${item.performers.join(' ')}`
+            );
+            if (!hay.includes(normalizedQ)) return false;
+          }
+          return true;
+        });
+        if (filteredVisits.length > 0) {
+          ensureBucket(group.dateKey).visits.push(...filteredVisits);
+        }
       }
     }
 
@@ -329,8 +441,13 @@ export function HomeEventsView({
     isCurrentMonth,
     upcomingOnly,
     todayDateKey,
+    eventScope,
+    eventQuery,
+    halls,
+    activityAreas,
     specialMonthEntries,
     effectiveSelectedSpecialHallId,
+    monthHallEvents,
     visitPayload,
     year,
     monthIndex,
@@ -343,7 +460,7 @@ export function HomeEventsView({
     isCurrentMonth &&
     upcomingOnly &&
     candidateDateGroups.length === 0 &&
-    ((candidateSource !== 'visits' && hasAnySpecialRule) ||
+    ((candidateSource !== 'visits' && (hasAnySpecialRule || monthHallEvents.length > 0)) ||
       (candidateSource !== 'special' && monthVisitItems.length > 0));
 
   const listHeading = isCurrentMonth ? '今月のイベント日' : `${monthIndex + 1}月のイベント日`;
@@ -457,40 +574,38 @@ export function HomeEventsView({
           )
         ) : (
           <div className="space-y-2">
-            {/* 1段目：すべて / 特定日 / 来店 ＋ 今日以降のみ */}
-            <div className="flex items-center gap-2">
-              <div className="grid min-w-0 flex-1 grid-cols-3 gap-1.5">
-                {(
-                  [
-                    ['all', 'すべて'],
-                    ['special', '特定日'],
-                    ['visits', '来店'],
-                  ] as const
-                ).map(([key, label]) => {
-                  const active = candidateSource === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setCandidateSource(key)}
-                      className={`inline-flex h-9 items-center justify-center rounded-[8px] px-2 text-[12px] font-semibold shadow-xs transition-colors ${
-                        active
-                          ? 'bg-panel-raised text-chalk'
-                          : 'bg-panel text-pewter active:text-chalk'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
+            {/* 表示スコープ：登録店舗のみ ／ マイエリア検索 */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
+                <button
+                  type="button"
+                  onClick={() => setEventScope('registered')}
+                  className={`h-8 rounded-[6px] px-2 text-[12px] font-semibold transition-colors ${
+                    eventScope === 'registered'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  登録店舗のみ
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEventScope('area')}
+                  className={`h-8 rounded-[6px] px-2 text-[12px] font-semibold transition-colors ${
+                    eventScope === 'area'
+                      ? 'bg-brass text-on-brass'
+                      : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  エリア全体・検索
+                </button>
               </div>
-
               {isCurrentMonth && (
                 <button
                   type="button"
                   aria-pressed={upcomingOnly}
                   onClick={() => setUpcomingOnly((v) => !v)}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[8px] px-3 text-[12px] font-semibold shadow-xs transition-colors ${
+                  className={`inline-flex h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[8px] px-3 text-[12px] font-semibold shadow-xs transition-colors ${
                     upcomingOnly
                       ? 'bg-jade/16 text-jade'
                       : 'bg-panel text-pewter active:text-chalk'
@@ -500,6 +615,47 @@ export function HomeEventsView({
                   <span>今日以降</span>
                 </button>
               )}
+            </div>
+
+            {eventScope === 'area' && (
+              <div className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pewter" />
+                <input
+                  type="text"
+                  value={eventQuery}
+                  onChange={(e) => setEventQuery(e.target.value)}
+                  placeholder="店名・エリア・取材名・演者名で検索"
+                  className="h-10 w-full rounded-[10px] border border-control-border bg-panel pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
+                />
+              </div>
+            )}
+
+            {/* 1段目：すべて / 特定日 / 取材・周年 / 来店 */}
+            <div className="grid grid-cols-4 gap-1.5">
+              {(
+                [
+                  ['all', 'すべて'],
+                  ['special', '特定日'],
+                  ['hallEvents', '取材・周年'],
+                  ['visits', '来店'],
+                ] as const
+              ).map(([key, label]) => {
+                const active = candidateSource === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setCandidateSource(key)}
+                    className={`inline-flex h-9 items-center justify-center rounded-[8px] px-1.5 text-[11.5px] font-semibold shadow-xs transition-colors ${
+                      active
+                        ? 'bg-panel-raised text-chalk'
+                        : 'bg-panel text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* 2段目：サブ切替に応じた絞り込み */}
@@ -649,13 +805,16 @@ export function HomeEventsView({
           onShowAllDates={() => setUpcomingOnly(false)}
           onResetFilters={() => {
             setCandidateSource('all');
+            setEventScope('registered');
+            setEventQuery('');
             setVisitMediaFilter('all');
-            handleChangeVisitPrefecture('all');
+            handleChangeVisitPrefecture(activityAreas.length > 0 ? 'activity' : 'all');
             setSelectedSpecialHallId('all');
           }}
           onSelectHall={onSelectHall}
           onOpenMyList={onOpenMyList}
           onToggleSpecialDay={handleToggleSpecialDay}
+          onToggleHallEvent={handleToggleHallEvent}
           onToggleVisit={handleToggleVisit}
         />
       )}
