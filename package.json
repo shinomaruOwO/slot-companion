@@ -6,9 +6,6 @@
   "scripts": {
     "dev": "node scripts/build-preset-catalog.mjs && vite",
     "catalog:build": "node scripts/build-preset-catalog.mjs",
-    "catalog:update-new": "node scripts/update-new-machines.mjs",
-    "news:update": "node scripts/update-news.mjs",
-    "visits:update": "node scripts/update-visits.mjs",
     "build": "node scripts/build-preset-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",
     "test": "node scripts/build-preset-catalog.mjs && node scripts/run-tests.mjs",
@@ -28,7 +25,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@google/genai": "^3.9.0",
     "@tailwindcss/vite": "^4.0.14",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",

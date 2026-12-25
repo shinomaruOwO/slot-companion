@@ -1,6 +1,6 @@
 ---
 name: catalog-spec-maintenance
-description: スロログ（slot-companion）の機種プリセットカタログ（data/presets/*.json）および週刊ニュースレター（data/news.json）を作成・更新する際の共通品質ガイドライン。
+description: スロログ（slot-companion）の機種プリセットカタログ（data/presets/*.json）、週刊ニュースレター（data/news.json）、および来店スケジュール（data/visits.json）を作成・更新する際の共通品質ガイドライン。
 ---
 
 # カタログ詳細スペック・ニュースレター保守ガイドライン
@@ -113,16 +113,16 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
   }
   ```
 
-## 5. 定期更新（週2回：月・木 9:00 JST）＆ニュースレター更新手順
+## 5. 定期更新（毎週日曜 9:00 JST）＆ニュースレター更新手順
 1. 公式X・主要解析サイト（ちょんぼりすた、DMMぱちタウン、1GAME/一撃、ななプレス等）から以下を調査する：
    - 今週・来月の新台スロット導入情報（未登録機種の追加）
    - 直近3ヶ月以内または話題の既存スロット機種の最新解析（確定画面・設定差・特殊モード・突破率など）
 2. `data/presets/*.json` を更新する（`quickSpec.updatedAt` に更新日 `YYYY-MM-DD` を記録）。
 3. `data/news.json` の配列先頭に最新号ニュースレターを追加する（同日付の号が既にあれば更新、バックナンバーとして最大20号程度を維持。上記セクション4の基準を厳守し、重要トピック・設定差速報では詳細記事フォーマット（`paragraphs`・`table`・`sourceUrl`/`sourceLabel`）を活用する。アプリ側の変更報告や整備報告は一切書かない）。
 4. `npm run verify` を実行し、全チェック（`lint`, `fitness:check`, `test`, `build`, `budget:check`）がパスすることを確認する。
-5. すべてパスした場合のみ、`data/presets`・`public/presets`・`data/news.json` の変更をコミットし、`git pull --rebase origin main` のうえで `git push origin main` して GitHub Pages へ自動デプロイする。
+5. すべてパスした場合のみ、`data/presets` と `data/news.json` の変更をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して GitHub Pages へ自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
-## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆月2回定期更新（毎月1日・15日 9:00 JST）
+## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆定期更新（毎週日曜 9:00 JST）
 - **対象媒体**：スロパチステーション来店（`slopachi`）、セブンズTV来店（`sevens`）
 - **対象地域**：全国
 - **情報源**：
@@ -147,4 +147,4 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 - **反映手順**：
   1. `data/visits.json` を更新する。
   2. `npm run verify` を実行し、`build-preset-catalog.mjs` による検証・`public/presets/visits.json` 出力を含む全チェックがパスすることを確認する。
-  3. すべてパスした場合のみ、`data/visits.json` をコミットし（`public/presets/visits.json` は `.gitignore` 対象のためビルド時に自動生成）、`git pull --rebase origin main` のうえで `git push origin main` して自動デプロイする。
+  3. すべてパスした場合のみ、`data/visits.json` をコミットし（`public/presets/visits.json` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。

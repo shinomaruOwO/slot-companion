@@ -10,8 +10,9 @@ coverage
 # Generated preset catalog (built from data/presets/* via scripts/build-preset-catalog.mjs)
 public/presets/
 
-# Local AI agent tooling (keep catalog maintenance skill tracked for Cloud Automations)
+# Local AI agent tooling (keep project rules and catalog maintenance skill tracked)
 .agents/*
+!.agents/rules/
 !.agents/skills/
 .agents/skills/*
 !.agents/skills/catalog-spec-maintenance/

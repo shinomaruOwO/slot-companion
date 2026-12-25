@@ -13,8 +13,9 @@
   - スケジュール：**毎週日曜 9:00（JST）**
   - 内容：機種カタログ（`data/presets/*.json`）・パチスロニュース（`data/news.json`）・来店スケジュール（`data/visits.json`）を一括調査・更新し、`npm run verify` 通過後に `main` へ反映（直 push 不可の場合は PR 作成）する。
 - **GitHub Actions**：
-  - `.github/workflows/update-catalog.yml` / `.github/workflows/update-visits.yml` は手動バックアップ（`workflow_dispatch`）専用とし、定期実行（`schedule`）は有効化しない。
-  - `main` への push をトリガーに `.github/workflows/deploy.yml` が GitHub Pages へ自動デプロイする。
+  - カタログ・ニュース・来店スケジュールの更新は Cloud Automations へ完全一本化済み（旧 `update-catalog.yml` / `update-visits.yml` および関連 Gemini 更新スクリプトは廃止）。
+  - `.github/workflows/deploy.yml`：`main` への push（および手動実行）をトリガーに検証・ビルドし、GitHub Pages へ自動デプロイする。
+  - `.github/workflows/security.yml`：PR / `main` push / 毎週水曜 9:00（JST）に依存脆弱性監査（`npm audit`）・`npm run verify`・シークレット検査（Gitleaks）を実行する。
 
 ---
 
@@ -29,7 +30,9 @@
 
 ## 3. 主要ルール・ドキュメント参照先
 
-- [デザインコンセプト・意図的仕様ルール](.agents/rules/design-concept.md)
+- [デザインコンセプト & アーキテクチャ指針](docs/DESIGN_CONCEPT.md)
+- [デザイン・意図的仕様ルール（エージェント用）](.agents/rules/design-concept.md)
 - [Git 運用ルール](.agents/rules/git-workflow.md)
+- [バージョニング・パッチノート運用ルール](.agents/rules/versioning.md)
 - [カタログ・ニュース・来店スケジュール保守基準](.agents/skills/catalog-spec-maintenance/SKILL.md)
-- [Cloud Automations 設定・プロンプト集](docs/cloud-automations-setup.md)
+- [Cloud Automations 運用ガイド](docs/cloud-automations-setup.md)
