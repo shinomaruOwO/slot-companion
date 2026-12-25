@@ -634,5 +634,544 @@
     "station": "京王線府中駅",
     "specialDayHints": ["3のつく日", "9のつく日"],
     "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-sparkle-v-fuchu",
+    "name": "スパークルV",
+    "aliases": ["スパークル5", "スパークルファイブ", "SPARKLE V"],
+    "prefecture": "東京都",
+    "area": "府中市・府中町",
+    "station": "京王線府中駅 北口",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-aviva-fuchu",
+    "name": "アビバ府中店",
+    "aliases": ["アビバ府中"],
+    "prefecture": "東京都",
+    "area": "府中市・宮町",
+    "station": "京王線府中駅 南口",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-concert-chofu",
+    "name": "コンサートホール調布店",
+    "aliases": ["コンサートホール調布"],
+    "prefecture": "東京都",
+    "area": "調布市・布田",
+    "station": "京王線調布駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-million-chofu",
+    "name": "ミリオン調布店",
+    "aliases": ["ミリオン調布"],
+    "prefecture": "東京都",
+    "area": "調布市・小島町",
+    "station": "京王線調布駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-tachikawa",
+    "name": "楽園立川店",
+    "aliases": ["楽園立川"],
+    "prefecture": "東京都",
+    "area": "立川市・曙町",
+    "station": "JR立川駅 北口",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-island-tachikawa",
+    "name": "アイランド立川店",
+    "aliases": ["アイランド立川"],
+    "prefecture": "東京都",
+    "area": "立川市・曙町",
+    "station": "JR立川駅 北口",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-hyper-zias-tachikawa",
+    "name": "ハイパージアス立川",
+    "aliases": ["ジアス立川北口"],
+    "prefecture": "東京都",
+    "area": "立川市・曙町",
+    "station": "JR立川駅 北口",
+    "specialDayHints": ["9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-dstation-hachioji-kitano",
+    "name": "D'station八王子北野店",
+    "aliases": ["Dステ八王子北野"],
+    "prefecture": "東京都",
+    "area": "八王子市・北野町",
+    "station": "京王線北野駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-cosmic-hachioji",
+    "name": "コスミック八王子店",
+    "aliases": ["コスミック八王子"],
+    "prefecture": "東京都",
+    "area": "八王子市・旭町",
+    "station": "JR八王子駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-hachioji-yotsuya",
+    "name": "マルハン八王子四谷店",
+    "aliases": ["マルハン八王子四谷"],
+    "prefecture": "東京都",
+    "area": "八王子市・四谷町",
+    "station": "陣馬街道沿い",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-akishima",
+    "name": "マルハン昭島店",
+    "aliases": ["マルハン昭島"],
+    "prefecture": "東京都",
+    "area": "昭島市・田中町",
+    "station": "JR昭島駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-ome",
+    "name": "マルハン青梅店",
+    "aliases": ["マルハン青梅"],
+    "prefecture": "東京都",
+    "area": "青梅市・今井",
+    "station": "青梅IC近く",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-ome-shinmachi",
+    "name": "マルハン青梅新町店",
+    "aliases": ["マルハン青梅新町"],
+    "prefecture": "東京都",
+    "area": "青梅市・新町",
+    "station": "JR小作駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-higashiyamato",
+    "name": "マルハン東大和店",
+    "aliases": ["マルハン東大和"],
+    "prefecture": "東京都",
+    "area": "東大和市・南街",
+    "station": "西武東大和市駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-murayama",
+    "name": "マルハン村山店",
+    "aliases": ["マルハン村山"],
+    "prefecture": "東京都",
+    "area": "武蔵村山市・伊奈平",
+    "station": "新青梅街道沿い",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-koiwa-slot",
+    "name": "マルハン小岩スロット館",
+    "aliases": ["マルハン小岩"],
+    "prefecture": "東京都",
+    "area": "江戸川区・南小岩",
+    "station": "JR小岩駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-oyama",
+    "name": "マルハン大山店",
+    "aliases": ["マルハン大山"],
+    "prefecture": "東京都",
+    "area": "板橋区・大山町",
+    "station": "東武大山駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-kamata-higashi",
+    "name": "マルハン蒲田駅東口店",
+    "aliases": ["マルハン蒲田東口"],
+    "prefecture": "東京都",
+    "area": "大田区・蒲田",
+    "station": "JR蒲田駅 東口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-oyama",
+    "name": "楽園大山店",
+    "aliases": ["楽園大山"],
+    "prefecture": "東京都",
+    "area": "板橋区・大山町",
+    "station": "東武大山駅",
+    "specialDayHints": ["1のつく日", "毎月11日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-granpa-nakano",
+    "name": "グランパ中野",
+    "aliases": ["中野グランパ"],
+    "prefecture": "東京都",
+    "area": "中野区・中野",
+    "station": "JR中野駅",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-granpa-okubo",
+    "name": "グランパ大久保",
+    "aliases": ["大久保グランパ"],
+    "prefecture": "東京都",
+    "area": "新宿区・百人町",
+    "station": "JR新大久保駅",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-zent1700-shinokubo",
+    "name": "ZENT1700新大久保店",
+    "aliases": ["ZENT新大久保", "ゼント新大久保"],
+    "prefecture": "東京都",
+    "area": "新宿区・百人町",
+    "station": "JR新大久保駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-dstation-kinshicho",
+    "name": "Super D'station錦糸町店",
+    "aliases": ["Dステ錦糸町", "スーパーDステーション錦糸町"],
+    "prefecture": "東京都",
+    "area": "墨田区・江東橋",
+    "station": "JR錦糸町駅 南口",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-million-tobuneri",
+    "name": "ミリオン東武練馬店",
+    "aliases": ["ミリオン東武練馬"],
+    "prefecture": "東京都",
+    "area": "練馬区・北町",
+    "station": "東武東武練馬駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-million-heiwadai",
+    "name": "ミリオン平和台店",
+    "aliases": ["ミリオン平和台"],
+    "prefecture": "東京都",
+    "area": "練馬区・早宮",
+    "station": "東京メトロ平和台駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-million-meidaimae",
+    "name": "ミリオン明大前店",
+    "aliases": ["ミリオン明大前"],
+    "prefecture": "東京都",
+    "area": "世田谷区・松原",
+    "station": "京王明大前駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-million-narimasu",
+    "name": "ミリオン成増店",
+    "aliases": ["ミリオン成増"],
+    "prefecture": "東京都",
+    "area": "板橋区・成増",
+    "station": "東武成増駅 / 東京メトロ地下鉄成増駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-concert-narimasu-slot",
+    "name": "コンサートホール成増スロット館",
+    "aliases": ["コンサ成増スロット館"],
+    "prefecture": "東京都",
+    "area": "板橋区・成増",
+    "station": "東武成増駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-concert-arakawa",
+    "name": "コンサートホール荒川店",
+    "aliases": ["コンサートホール荒川"],
+    "prefecture": "東京都",
+    "area": "荒川区・西日暮里",
+    "station": "JR西日暮里駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-concert-f-narimasu",
+    "name": "コンサートホールエフ成増",
+    "aliases": ["コンサF成増"],
+    "prefecture": "東京都",
+    "area": "板橋区・成増",
+    "station": "東武成増駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinjuku-higashi",
+    "name": "エスパス日拓新宿東口駅前店",
+    "aliases": ["エスパス新宿東口"],
+    "prefecture": "東京都",
+    "area": "新宿区・新宿",
+    "station": "JR新宿駅 東口",
+    "specialDayHints": ["6のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinokubo",
+    "name": "エスパス日拓新大久保駅前店",
+    "aliases": ["エスパス新大久保"],
+    "prefecture": "東京都",
+    "area": "新宿区・百人町",
+    "station": "JR新大久保駅",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinkoiwa",
+    "name": "エスパス日拓新小岩駅前店",
+    "aliases": ["エスパス新小岩"],
+    "prefecture": "東京都",
+    "area": "葛飾区・新小岩",
+    "station": "JR新小岩駅",
+    "specialDayHints": ["8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-bigdipper-shinbashi2",
+    "name": "ビッグディッパー新橋2号店",
+    "aliases": ["ビッグディッパー新橋2"],
+    "prefecture": "東京都",
+    "area": "港区・新橋",
+    "station": "JR新橋駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-bigdipper-monnaka",
+    "name": "ビッグディッパー門前仲町店",
+    "aliases": ["ビッグディッパー門仲"],
+    "prefecture": "東京都",
+    "area": "江東区・富岡",
+    "station": "東京メトロ門前仲町駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-bigdipper-togoshi",
+    "name": "ビッグディッパー戸越銀座店",
+    "aliases": ["ビッグディッパー戸越"],
+    "prefecture": "東京都",
+    "area": "品川区・平塚",
+    "station": "東急戸越銀座駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-bigdipper-hanakoganei",
+    "name": "ビッグディッパー花小金井店",
+    "aliases": ["ビッグディッパー花小金井"],
+    "prefecture": "東京都",
+    "area": "小平市・花小金井",
+    "station": "西武花小金井駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-oripasa-nishiogikubo",
+    "name": "オリエンタルパサージュ西荻窪",
+    "aliases": ["オリパサ西荻窪"],
+    "prefecture": "東京都",
+    "area": "杉並区・西荻南",
+    "station": "JR西荻窪駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-oripasa-imperial",
+    "name": "オリエンタルパサージュインペリアル",
+    "aliases": ["オリパサ吉祥寺"],
+    "prefecture": "東京都",
+    "area": "武蔵野市・吉祥寺本町",
+    "station": "JR吉祥寺駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-oyama",
+    "name": "やすだ大山店",
+    "aliases": ["やすだ大山"],
+    "prefecture": "東京都",
+    "area": "板橋区・大山東町",
+    "station": "東武大山駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-nakajuku",
+    "name": "やすだ仲宿店",
+    "aliases": ["やすだ仲宿"],
+    "prefecture": "東京都",
+    "area": "板橋区・仲宿",
+    "station": "都営板橋区役所前駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-higashiikebukuro",
+    "name": "やすだ東池袋店",
+    "aliases": ["やすだ東池袋"],
+    "prefecture": "東京都",
+    "area": "豊島区・東池袋",
+    "station": "JR池袋駅 東口",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-hibarigaoka",
+    "name": "やすだひばりヶ丘店",
+    "aliases": ["やすだひばりヶ丘"],
+    "prefecture": "東京都",
+    "area": "西東京市・谷戸町",
+    "station": "西武ひばりヶ丘駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-musashisakai",
+    "name": "メッセ武蔵境店",
+    "aliases": ["メッセ武蔵境"],
+    "prefecture": "東京都",
+    "area": "武蔵野市・境",
+    "station": "JR武蔵境駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-takenotsuka",
+    "name": "メッセ竹の塚店",
+    "aliases": ["メッセ竹の塚"],
+    "prefecture": "東京都",
+    "area": "足立区・竹の塚",
+    "station": "東武竹ノ塚駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-sasazuka",
+    "name": "メッセ笹塚店",
+    "aliases": ["メッセ笹塚"],
+    "prefecture": "東京都",
+    "area": "渋谷区・笹塚",
+    "station": "京王笹塚駅",
+    "specialDayHints": ["6のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-md-meguro",
+    "name": "エムディー目黒",
+    "aliases": ["MD目黒"],
+    "prefecture": "東京都",
+    "area": "品川区・上大崎",
+    "station": "JR目黒駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-gordon-soshigaya",
+    "name": "ゴードン祖師谷店",
+    "aliases": ["ゴードン祖師谷"],
+    "prefecture": "東京都",
+    "area": "世田谷区・祖師谷",
+    "station": "小田急祖師ヶ谷大蔵駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-gordon-nagayama",
+    "name": "ゴードン永山店",
+    "aliases": ["ゴードン永山"],
+    "prefecture": "東京都",
+    "area": "多摩市・永山",
+    "station": "京王・小田急永山駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-gordon-shinagawa",
+    "name": "ゴードン品川店",
+    "aliases": ["ゴードン品川"],
+    "prefecture": "東京都",
+    "area": "港区・港南",
+    "station": "JR品川駅 港南口",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-aomono",
+    "name": "キコーナ青物横丁店",
+    "aliases": ["キコーナ青物横丁"],
+    "prefecture": "東京都",
+    "area": "品川区・南品川",
+    "station": "京急青物横丁駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-takaido",
+    "name": "キコーナ高井戸店",
+    "aliases": ["キコーナ高井戸"],
+    "prefecture": "東京都",
+    "area": "杉並区・高井戸東",
+    "station": "京王井の頭線高井戸駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-park-piikun-plaza",
+    "name": "ピーアークピーくんプラザ",
+    "aliases": ["ピーくんプラザ"],
+    "prefecture": "東京都",
+    "area": "足立区・谷在家",
+    "station": "日暮里・舎人ライナー谷在家駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-park-mita",
+    "name": "ピーアーク三田",
+    "aliases": ["ピーアーク田町"],
+    "prefecture": "東京都",
+    "area": "港区・芝",
+    "station": "JR田町駅 / 都営三田駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-park-shinkoiwa",
+    "name": "ピーアーク新小岩",
+    "aliases": ["新小岩ピーアーク"],
+    "prefecture": "東京都",
+    "area": "葛飾区・新小岩",
+    "station": "JR新小岩駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
   }
 ]

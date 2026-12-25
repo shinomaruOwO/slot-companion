@@ -348,5 +348,320 @@
     "station": "東武坂戸駅",
     "specialDayHints": ["1のつく日"],
     "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-omiya-ekimae",
+    "name": "マルハン大宮駅前店",
+    "aliases": ["マルハン大宮"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市大宮区・大門町",
+    "station": "JR大宮駅 東口",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-megacity-misato",
+    "name": "マルハンメガシティ三郷",
+    "aliases": ["メガシティ三郷", "マルハン三郷"],
+    "prefecture": "埼玉県",
+    "area": "三郷市・ピアラシティ",
+    "station": "三郷IC近く",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-washinomiya",
+    "name": "マルハン鷲宮店",
+    "aliases": ["マルハン鷲宮"],
+    "prefecture": "埼玉県",
+    "area": "久喜市・西大輪",
+    "station": "JR東鷲宮駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-iruma",
+    "name": "マルハン入間店",
+    "aliases": ["マルハン入間"],
+    "prefecture": "埼玉県",
+    "area": "入間市・宮寺",
+    "station": "国道16号沿い",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-higashimatsuyama",
+    "name": "マルハン東松山店",
+    "aliases": ["マルハン東松山"],
+    "prefecture": "埼玉県",
+    "area": "東松山市・あずま町",
+    "station": "東武高坂駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-fukaya",
+    "name": "マルハン深谷店",
+    "aliases": ["マルハン深谷"],
+    "prefecture": "埼玉県",
+    "area": "深谷市・上柴町",
+    "station": "JR深谷駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-honjo",
+    "name": "マルハン本庄店",
+    "aliases": ["マルハン本庄"],
+    "prefecture": "埼玉県",
+    "area": "本庄市・若泉",
+    "station": "JR本庄駅",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-maruhan-seiganji",
+    "name": "マルハン清河寺店",
+    "aliases": ["マルハン清河寺"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市西区・清河寺",
+    "station": "新大宮バイパス沿い",
+    "specialDayHints": ["7のつく日", "毎月1日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-mgm-urawa",
+    "name": "MGM浦和店",
+    "aliases": ["MGM浦和"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市浦和区・高砂",
+    "station": "JR浦和駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-firstplaza-nishiurawa",
+    "name": "第一プラザ西浦和店",
+    "aliases": ["一プラ西浦和"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市桜区・田島",
+    "station": "JR西浦和駅",
+    "specialDayHints": ["1のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-firstplaza-mizuhodai",
+    "name": "第一プラザみずほ台店",
+    "aliases": ["一プラみずほ台"],
+    "prefecture": "埼玉県",
+    "area": "富士見市・東みずほ台",
+    "station": "東武みずほ台駅",
+    "specialDayHints": ["1のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-firstplaza-yashio",
+    "name": "第一プラザ八潮店",
+    "aliases": ["一プラ八潮"],
+    "prefecture": "埼玉県",
+    "area": "八潮市・大瀬",
+    "station": "つくばエクスプレス八潮駅",
+    "specialDayHints": ["1のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-firstplaza-minamikoshigaya",
+    "name": "第一プラザ南越谷店",
+    "aliases": ["一プラ南越谷"],
+    "prefecture": "埼玉県",
+    "area": "越谷市・南越谷",
+    "station": "JR南越谷駅",
+    "specialDayHints": ["1のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-gordon-nishikawaguchi",
+    "name": "ゴードン西川口店",
+    "aliases": ["ゴードン西川口"],
+    "prefecture": "埼玉県",
+    "area": "川口市・並木",
+    "station": "JR西川口駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-megagarden-tokorozawa-slot",
+    "name": "メガガーデン所沢スロット館",
+    "aliases": ["メガガーデン所沢スロ館", "ガーデン所沢スロ"],
+    "prefecture": "埼玉県",
+    "area": "所沢市・日吉町",
+    "station": "西武所沢駅 西口",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-megagarden-tokorozawa",
+    "name": "メガガーデン所沢本館",
+    "aliases": ["メガガーデン所沢"],
+    "prefecture": "埼玉県",
+    "area": "所沢市・日吉町",
+    "station": "西武所沢駅 西口",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-megagarden-yashio",
+    "name": "メガガーデン八潮",
+    "aliases": ["ガーデン八潮メガ"],
+    "prefecture": "埼玉県",
+    "area": "八潮市・大瀬",
+    "station": "つくばエクスプレス八潮駅",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-megagarden-okegawa",
+    "name": "メガガーデン桶川",
+    "aliases": ["ガーデン桶川"],
+    "prefecture": "埼玉県",
+    "area": "桶川市・坂田",
+    "station": "JR桶川駅",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-shingarden-kawaguchi-angyo",
+    "name": "新！ガーデン川口安行",
+    "aliases": ["ガーデン川口安行"],
+    "prefecture": "埼玉県",
+    "area": "川口市・安行領根岸",
+    "station": "外環道川口東IC近く",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-shingarden-higashiurawa",
+    "name": "新！ガーデン東浦和",
+    "aliases": ["ガーデン東浦和"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市緑区・東浦和",
+    "station": "JR東浦和駅",
+    "specialDayHints": ["2のつく日", "8のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-park-kasukabe",
+    "name": "ピーアーク春日部",
+    "aliases": ["ピアーク春日部"],
+    "prefecture": "埼玉県",
+    "area": "春日部市・中央",
+    "station": "東武春日部駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-park-koshigaya",
+    "name": "ピーアーク越谷",
+    "aliases": ["ピアーク越谷"],
+    "prefecture": "埼玉県",
+    "area": "越谷市・赤山町",
+    "station": "東武越谷駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-park-matsubara",
+    "name": "ピーアーク松原",
+    "aliases": ["ピーアーク獨協大学前"],
+    "prefecture": "埼玉県",
+    "area": "草加市・栄町",
+    "station": "東武獨協大学前駅",
+    "specialDayHints": ["3のつく日", "9のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-yasuda-toda",
+    "name": "やすだ戸田店",
+    "aliases": ["やすだ戸田"],
+    "prefecture": "埼玉県",
+    "area": "戸田市・新曽",
+    "station": "JR戸田駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-yasuda-higashiomiya",
+    "name": "やすだ東大宮店",
+    "aliases": ["やすだ東大宮"],
+    "prefecture": "埼玉県",
+    "area": "さいたま市見沼区・東大宮",
+    "station": "JR東大宮駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-yasuda-misato",
+    "name": "やすだ三郷店",
+    "aliases": ["やすだ三郷"],
+    "prefecture": "埼玉県",
+    "area": "三郷市・三郷",
+    "station": "JR三郷駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-yasuda-yashio",
+    "name": "やすだ八潮店",
+    "aliases": ["やすだ八潮"],
+    "prefecture": "埼玉県",
+    "area": "八潮市・大瀬",
+    "station": "つくばエクスプレス八潮駅",
+    "specialDayHints": ["7のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-tomoe-kawagoe",
+    "name": "パールショップともえ川越店",
+    "aliases": ["ともえ川越"],
+    "prefecture": "埼玉県",
+    "area": "川越市・南大塚",
+    "station": "西武南大塚駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-newcrown-kawagoe2",
+    "name": "ニュークラウン川越2号店",
+    "aliases": ["ニュークラウン川越"],
+    "prefecture": "埼玉県",
+    "area": "川越市・脇田本町",
+    "station": "JR・東武川越駅",
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-palazzo-misato-chuo",
+    "name": "パラッツォ三郷中央店",
+    "aliases": ["パラッツォ三郷中央"],
+    "prefecture": "埼玉県",
+    "area": "三郷市・中央",
+    "station": "つくばエクスプレス三郷中央駅",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-palazzo-kawagoe",
+    "name": "パラッツォ川越店",
+    "aliases": ["パラッツォ川越"],
+    "prefecture": "埼玉県",
+    "area": "川越市・大字小仙波",
+    "station": "国道16号沿い",
+    "specialDayHints": ["5のつく日"],
+    "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-saitama-sap-soka",
+    "name": "SAP草加",
+    "aliases": ["サップ草加"],
+    "prefecture": "埼玉県",
+    "area": "草加市・氷川町",
+    "station": "東武草加駅",
+    "verifiedAt": "2026-12-25"
   }
 ]
