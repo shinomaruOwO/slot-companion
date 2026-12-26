@@ -16,6 +16,7 @@ import {
   setMachineFavorite,
 } from '../../db/repositories';
 import { normalizeCompareKey } from '../../db/normalize';
+import { CATALOG_POLICY } from '../../domain/policies';
 import type { MachinePreset } from '../../db/types';
 import {
   CATALOG_COIN_PRICE_OPTIONS,
@@ -78,7 +79,7 @@ export function MachineCatalogSubPage({
   const [catalogCoinPrice, setCatalogCoinPrice] = useState<CatalogCoinPriceFilter>('all');
   const [catalogFirstHit, setCatalogFirstHit] = useState<CatalogFirstHitFilter>('all');
   const [catalogSort, setCatalogSort] = useState<CatalogSortOption>(DEFAULT_CATALOG_SORT);
-  const [showFavorites, setShowFavorites] = useState(false);
+  const [showFavorites, setShowFavorites] = useState<boolean>(CATALOG_POLICY.initialShowFavorites);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [catalogTogglingFavId, setCatalogTogglingFavId] = useState<string | null>(null);
   const [detailEntry, setDetailEntry] = useState<CatalogMachineEntry | null>(null);

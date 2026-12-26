@@ -5,6 +5,7 @@ import { CompactSelect } from '../../components/CompactSelect';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
+import { ANALYTICS_INITIAL_POLICY } from '../../domain/policies';
 import { getMonthPrefix } from '../session/calculations';
 import {
   formatMonthKey,
@@ -64,7 +65,7 @@ export function AnalyticsScreen({
   const currentYear = now.getFullYear();
   const currentMonthKey = getMonthPrefix(now.getFullYear(), now.getMonth());
 
-  const [scope, setScope] = useState<AnalyticsScope>('year');
+  const [scope, setScope] = useState<AnalyticsScope>(ANALYTICS_INITIAL_POLICY.scope);
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(currentMonthKey);
   const [rangeStartMonthKey, setRangeStartMonthKey] = useState<string>(() =>
     shiftMonthKey(currentMonthKey, -2)
@@ -73,9 +74,9 @@ export function AnalyticsScreen({
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
   // デフォルトは「精算後（手元収支）」・年別
-  const [profitBasis, setProfitBasis] = useState<ProfitBasis>('settled');
+  const [profitBasis, setProfitBasis] = useState<ProfitBasis>(ANALYTICS_INITIAL_POLICY.profitMode);
   const [styleFilter, setStyleFilter] = useState<PlayStyleFilter>('all');
-  const [chartMode, setChartMode] = useState<ChartMode>('slump');
+  const [chartMode, setChartMode] = useState<ChartMode>(ANALYTICS_INITIAL_POLICY.chartMode);
   const [compareOverlay, setCompareOverlay] = useState<boolean>(false);
   const [barCumOverlay, setBarCumOverlay] = useState<boolean>(false);
   const [breakdownGroup, setBreakdownGroup] = useState<BreakdownGroup>('timeline');

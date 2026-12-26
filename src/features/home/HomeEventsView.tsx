@@ -15,6 +15,7 @@ import {
   setVisitPrefectureFilter,
 } from '../../db/uiPrefs';
 import { useActivityAreas } from '../../hooks/useUserProfile';
+import { INITIAL_TAB_POLICY } from '../../domain/policies';
 import type { HallPreset } from '../../db/types';
 import {
   extractVisitPrefectures,
@@ -77,7 +78,9 @@ export function HomeEventsView({
 }: HomeEventsViewProps) {
   const activityAreas = useActivityAreas();
   const [mainTab, setMainTab] = useState<EventsMainTab>(() =>
-    scheduledMonthHighlights.size > 0 ? 'registered' : 'candidates'
+    scheduledMonthHighlights.size > 0
+      ? INITIAL_TAB_POLICY.homeEventsWithRegistered
+      : INITIAL_TAB_POLICY.homeEventsWhenRegisteredEmpty
   );
   const [eventScope, setEventScope] = useState<EventScopeFilter>('registered');
   const [eventQuery, setEventQuery] = useState('');

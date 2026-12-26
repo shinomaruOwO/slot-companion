@@ -418,3 +418,13 @@ export interface BackupPayload {
 export interface MediaAssetRecord extends MediaAssetMeta {
   blob?: Blob | null;
 }
+
+/**
+ * IndexedDB v8 で追加された統合メタストア用レコード
+ * localStorage に散在していた設定・状態・Tombstone を段階的に集約する
+ */
+export interface AppMetaRecord {
+  key: string;
+  value: unknown;
+  updatedAt: number;
+}

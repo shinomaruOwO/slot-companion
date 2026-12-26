@@ -33,6 +33,7 @@ import type { MyPageNavigationRequest, MyPageNavigationSubPage } from '../featur
 import { AppNoticeBanner } from './AppNoticeBanner';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { SideNav } from './SideNav';
+import { clearForeignTabHash, resolveInitialTabFromHash } from './router';
 import { Toast, type ToastMessage } from '../components/Toast';
 
 // 初回表示（ホーム画面）以外の画面・シートを遅延読み込みして初期バンドルを軽量化
@@ -78,10 +79,7 @@ const OVERLAY_SUB_PAGES = ['news', 'album', 'changelog'] as const;
 
 function resolveInitialRouteFromHash(): NavRoute {
   if (typeof window === 'undefined') return 'home';
-  const hash = window.location.hash;
-  if (hash.startsWith('#/settings/')) return 'settings';
-  if (hash.startsWith('#/mylist/')) return 'halls';
-  return 'home';
+  return resolveInitialTabFromHash(window.location.hash);
 }
 
 function ScreenLoadingFallback() {
@@ -378,11 +376,7 @@ export function App() {
     (nextRoute: NavRoute) => {
       resetOverlayPage();
       if (typeof window !== 'undefined') {
-        const hash = window.location.hash;
-        if (
-          (nextRoute !== 'settings' && hash.startsWith('#/settings/')) ||
-          (nextRoute !== 'halls' && hash.startsWith('#/mylist/'))
-        ) {
+        if (clearForeignTabHash(nextRoute, window.location.hash)) {
           window.history.replaceState(
             null,
             '',
