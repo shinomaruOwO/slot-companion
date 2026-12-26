@@ -578,9 +578,16 @@ export function MyListScreen({
                         ? '機種一覧から追加'
                         : 'メンバーを追加'
                   }
-                  className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brass text-on-brass active:opacity-80"
+                  className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] bg-brass px-3 text-[12.5px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed"
                 >
-                  <Plus className="h-5 w-5" />
+                  <Plus className="h-4 w-4 shrink-0" />
+                  <span>
+                    {subPage === 'halls'
+                      ? '店舗を追加'
+                      : subPage === 'machines'
+                        ? '機種を追加'
+                        : '追加'}
+                  </span>
                 </button>
               ) : undefined
             }
