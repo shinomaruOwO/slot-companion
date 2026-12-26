@@ -1,8 +1,7 @@
-import { useMemo, type PointerEvent } from 'react';
+import { useMemo } from 'react';
 import {
   AlertTriangle,
   ChevronRight,
-  GripVertical,
   MapPin,
   Pencil,
   Sparkles,
@@ -13,22 +12,13 @@ import type { HallPreset } from '../../db/types';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { formatSpecialDayRuleLabel, serializeSpecialDayRuleKey } from './hallEvents';
 
-export type LongPressButtonHandlers = {
-  onPointerDown: (e: PointerEvent<HTMLButtonElement>) => void;
-  onPointerMove: (e: PointerEvent<HTMLButtonElement>) => void;
-  onPointerUp: () => void;
-  onPointerCancel: () => void;
-  onContextMenu: (e: { preventDefault: () => void }) => void;
-  onClick: () => void;
-};
-
 interface HallsTabViewProps {
   halls: HallPreset[];
   hallCatalogCount: number;
   reorderMode: boolean;
   unlinkedCount: number;
   unlinkedHallKeys: ReadonlySet<string>;
-  makeLongPressHandlers: (canReorder: boolean, onTap: () => void) => LongPressButtonHandlers;
+  onEnterReorderMode: () => void;
   onOpenCatalog: () => void;
   onOpenUnlinked: () => void;
   onOpenCreateHall: () => void;
@@ -43,7 +33,7 @@ export function HallsTabView({
   reorderMode,
   unlinkedCount,
   unlinkedHallKeys,
-  makeLongPressHandlers,
+  onEnterReorderMode,
   onOpenCatalog,
   onOpenUnlinked,
   onOpenCreateHall,
@@ -52,11 +42,12 @@ export function HallsTabView({
   onCommitHallOrder,
 }: HallsTabViewProps) {
   const hallIds = useMemo(() => halls.map((h) => h.id), [halls]);
-  const { listRef, orderedIds, draggingId, getHandleProps } = useDragReorder({
-    ids: hallIds,
-    enabled: reorderMode,
-    onCommitOrder: onCommitHallOrder,
-  });
+  const { listRef, orderedIds, draggingId, getLongPressDragProps, getDragItemStyle } =
+    useDragReorder({
+      ids: hallIds,
+      enabled: halls.length > 1,
+      onCommitOrder: onCommitHallOrder,
+    });
   const displayHalls = useMemo(() => {
     const byId = new Map(halls.map((h) => [h.id, h]));
     return orderedIds.map((id) => byId.get(id)).filter((h): h is HallPreset => Boolean(h));
@@ -154,7 +145,9 @@ export function HallsTabView({
     {catalogBanner}
     <ul
       ref={listRef}
-      className="mx-3 mt-2 divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0"
+      className={`mx-3 mt-2 divide-y divide-hairline rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 ${
+        draggingId ? 'overflow-visible' : 'overflow-hidden'
+      }`}
     >
       {displayHalls.map((hall) => {
         const rules = hall.specialDayRules ?? [];
@@ -166,14 +159,25 @@ export function HallsTabView({
         <li
           key={hall.id}
           data-reorder-item-id={hall.id}
+          style={getDragItemStyle(hall.id)}
           className={`flex items-center transition-colors ${
-            isDragging ? 'relative z-10 bg-panel-raised ring-1 ring-brass/60 shadow-lg' : ''
+            reorderMode && !isDragging ? 'reorder-jiggle' : ''
+          } ${
+            isDragging
+              ? 'rounded-[12px] bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/60'
+              : ''
           }`}
         >
           <button
             type="button"
-            {...makeLongPressHandlers(halls.length > 1, () => onOpenGuideHall(hall))}
-            className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised"
+            {...getLongPressDragProps(hall.id, {
+              isReorderMode: reorderMode,
+              onTap: () => onOpenGuideHall(hall),
+              onEnterReorderMode,
+            })}
+            className={`flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 px-3.5 py-2.5 text-left hover:bg-panel-raised/60 active:bg-panel-raised ${
+              reorderMode ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+            }`}
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
@@ -230,18 +234,6 @@ export function HallsTabView({
             >
               <Pencil className="h-4 w-4" />
             </button>
-          )}
-          {reorderMode && (
-            <div className="flex shrink-0 items-center pr-2.5">
-              <button
-                type="button"
-                {...getHandleProps(hall.id)}
-                aria-label={`${hall.name}をドラッグして並び替え`}
-                className="flex h-9 w-9 touch-none cursor-grab items-center justify-center rounded-[8px] text-brass active:cursor-grabbing"
-              >
-                <GripVertical className="h-4.5 w-4.5" />
-              </button>
-            </div>
           )}
         </li>
         );

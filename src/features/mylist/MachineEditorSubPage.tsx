@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpDown,
   BookOpen,
   ChevronDown,
   ChevronUp,
-  GripVertical,
   Lock,
   Pencil,
   Plus,
@@ -192,12 +192,15 @@ export function MachineEditorSubPage({
     if (expandedDefId === id) setExpandedDefId(null);
   };
 
+  const [defReorderMode, setDefReorderMode] = useState(false);
+
   const defIds = useMemo(() => counterDefs.map((d) => d.id), [counterDefs]);
   const {
     listRef: defsListRef,
     orderedIds: orderedDefIds,
     draggingId: draggingDefId,
-    getHandleProps: getDefHandleProps,
+    getLongPressDragProps: getDefLongPressDragProps,
+    getDragItemStyle: getDefDragItemStyle,
   } = useDragReorder<HTMLDivElement>({
     ids: defIds,
     enabled: counterDefs.length > 1,
@@ -210,6 +213,9 @@ export function MachineEditorSubPage({
       });
     },
   });
+  if (defReorderMode && counterDefs.length <= 1) {
+    setDefReorderMode(false);
+  }
   const displayCounterDefs = useMemo(() => {
     const byId = new Map(counterDefs.map((d) => [d.id, d]));
     return orderedDefIds
@@ -426,6 +432,22 @@ export function MachineEditorSubPage({
               </span>
             </div>
 
+            {defReorderMode && (
+              <div className="flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2">
+                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
+                  <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+                  <span>並び替え中（項目を上下にドラッグ）</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDefReorderMode(false)}
+                  className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
+                >
+                  完了
+                </button>
+              </div>
+            )}
+
             {displayCounterDefs.length > 0 && (
               <div ref={defsListRef} className="space-y-2">
                 {displayCounterDefs.map((def) => {
@@ -435,17 +457,30 @@ export function MachineEditorSubPage({
                     <div
                       key={def.id}
                       data-reorder-item-id={def.id}
+                      style={getDefDragItemStyle(def.id)}
                       className={`rounded-[8px] border transition-colors ${
+                        defReorderMode && !isDragging ? 'reorder-jiggle' : ''
+                      } ${
                         isDragging
-                          ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
+                          ? 'border-brass bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/40'
                           : 'border-hairline bg-obsidian'
                       }`}
                     >
-                      <div className="flex items-center gap-1 pr-1.5">
+                      <div className="flex items-center">
                         <button
                           type="button"
-                          onClick={() => setExpandedDefId(isOpen ? null : def.id)}
-                          className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2.5 pl-3 text-left"
+                          {...getDefLongPressDragProps(def.id, {
+                            isReorderMode: defReorderMode,
+                            onTap: () => setExpandedDefId(isOpen ? null : def.id),
+                            onEnterReorderMode: () => {
+                              setExpandedDefId(null);
+                              setDefReorderMode(true);
+                              onNotify('並び替えモードになりました（そのまま上下にドラッグ）');
+                            },
+                          })}
+                          className={`flex min-w-0 flex-1 select-none items-center justify-between gap-2 py-2.5 px-3 text-left ${
+                            defReorderMode ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+                          }`}
                         >
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-2">
@@ -473,22 +508,13 @@ export function MachineEditorSubPage({
                               </p>
                             )}
                           </div>
-                          {isOpen ? (
-                            <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
-                          ) : (
-                            <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
-                          )}
+                          {!defReorderMode &&
+                            (isOpen ? (
+                              <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
+                            ))}
                         </button>
-                        {displayCounterDefs.length > 1 && (
-                          <button
-                            type="button"
-                            {...getDefHandleProps(def.id)}
-                            aria-label={`${def.label || '判別項目'}をドラッグして並び替え`}
-                            className="flex h-9 w-9 shrink-0 touch-none cursor-grab items-center justify-center rounded-[7px] text-brass active:cursor-grabbing"
-                          >
-                            <GripVertical className="h-4 w-4" />
-                          </button>
-                        )}
                       </div>
 
                       {isOpen && (

@@ -4,7 +4,6 @@ import {
   BarChart3,
   BookOpen,
   ChevronRight,
-  GripVertical,
   Loader2,
   RefreshCw,
 } from 'lucide-react';
@@ -20,7 +19,6 @@ import {
   type CatalogMachineEntry,
 } from '../../db/presetCatalog';
 import type { MachinePreset } from '../../db/types';
-import type { LongPressButtonHandlers } from './HallsTabView';
 
 interface MachinesTabViewProps {
   machines: MachinePreset[];
@@ -48,7 +46,7 @@ interface MachinesTabViewProps {
   sessionCountByMachineKey?: ReadonlyMap<string, number>;
   onOpenMachineHistory?: (machineName: string) => void;
   reorderMode: boolean;
-  makeLongPressHandlers: (canReorder: boolean, onTap: () => void) => LongPressButtonHandlers;
+  onEnterReorderMode: () => void;
   onCommitMachineOrder: (nextIds: string[]) => void;
 }
 
@@ -78,15 +76,16 @@ export function MachinesTabView({
   sessionCountByMachineKey,
   onOpenMachineHistory,
   reorderMode,
-  makeLongPressHandlers,
+  onEnterReorderMode,
   onCommitMachineOrder,
 }: MachinesTabViewProps) {
   const machineIds = useMemo(() => filteredMachines.map((m) => m.id), [filteredMachines]);
-  const { listRef, orderedIds, draggingId, getHandleProps } = useDragReorder({
-    ids: machineIds,
-    enabled: reorderMode,
-    onCommitOrder: onCommitMachineOrder,
-  });
+  const { listRef, orderedIds, draggingId, getLongPressDragProps, getDragItemStyle } =
+    useDragReorder({
+      ids: machineIds,
+      enabled: filteredMachines.length > 1,
+      onCommitOrder: onCommitMachineOrder,
+    });
   const displayMachines = useMemo(() => {
     const byId = new Map(filteredMachines.map((m) => [m.id, m]));
     return orderedIds.map((id) => byId.get(id)).filter((m): m is MachinePreset => Boolean(m));
@@ -354,18 +353,25 @@ export function MachinesTabView({
               <li
                 key={machine.id}
                 data-reorder-item-id={machine.id}
+                style={getDragItemStyle(machine.id)}
                 className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
+                  reorderMode && !isDragging ? 'reorder-jiggle' : ''
+                } ${
                   isDragging
-                    ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
+                    ? 'border-brass bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/40'
                     : 'border-hairline bg-panel'
                 }`}
               >
                 <button
                   type="button"
-                  {...makeLongPressHandlers(displayMachines.length > 1, () =>
-                    onOpenEditMachine(machine)
-                  )}
-                  className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 pl-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
+                  {...getLongPressDragProps(machine.id, {
+                    isReorderMode: reorderMode,
+                    onTap: () => onOpenEditMachine(machine),
+                    onEnterReorderMode,
+                  })}
+                  className={`flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 pl-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70 ${
+                    reorderMode ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+                  }`}
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[14.5px] font-semibold text-chalk">
@@ -407,18 +413,6 @@ export function MachinesTabView({
                       {sessionCount > 0 ? `${sessionCount}戦` : '履歴'}
                     </span>
                   </button>
-                )}
-                {reorderMode && (
-                  <div className="flex shrink-0 items-center pr-2.5">
-                    <button
-                      type="button"
-                      {...getHandleProps(machine.id)}
-                      aria-label={`${machine.name}をドラッグして並び替え`}
-                      className="flex h-9 w-9 touch-none cursor-grab items-center justify-center rounded-[8px] text-brass active:cursor-grabbing"
-                    >
-                      <GripVertical className="h-4.5 w-4.5" />
-                    </button>
-                  </div>
                 )}
               </li>
             );

@@ -6,7 +6,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type PointerEvent,
 } from 'react';
 import { ArrowUpDown, Plus } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
@@ -160,57 +159,10 @@ export function MyListScreen({
   const members = sortPresetsByOrder(rawMembers);
 
   const activityAreas = useActivityAreas();
-  const longPressTimerRef = useRef<number | null>(null);
-  const longPressTriggeredRef = useRef(false);
-  const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
-
-  const clearLongPressTimer = useCallback(() => {
-    if (longPressTimerRef.current !== null) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-    longPressOriginRef.current = null;
-  }, []);
-
-  useEffect(() => clearLongPressTimer, [clearLongPressTimer]);
-
-  const makeLongPressHandlers = (canReorder: boolean, onTap: () => void) => ({
-    onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {
-      if (reorderMode || !canReorder || e.button > 0) return;
-      clearLongPressTimer();
-      longPressTriggeredRef.current = false;
-      longPressOriginRef.current = { x: e.clientX, y: e.clientY };
-      longPressTimerRef.current = window.setTimeout(() => {
-        longPressTimerRef.current = null;
-        longPressTriggeredRef.current = true;
-        setReorderMode(true);
-        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(18);
-        }
-        onNotify('並び替えモードになりました（≡ をドラッグして移動）');
-      }, 450);
-    },
-    onPointerMove: (e: PointerEvent<HTMLButtonElement>) => {
-      const origin = longPressOriginRef.current;
-      if (!origin) return;
-      if (Math.abs(e.clientX - origin.x) > 10 || Math.abs(e.clientY - origin.y) > 10) {
-        clearLongPressTimer();
-      }
-    },
-    onPointerUp: clearLongPressTimer,
-    onPointerCancel: clearLongPressTimer,
-    onContextMenu: (e: { preventDefault: () => void }) => {
-      if (canReorder && !reorderMode) e.preventDefault();
-    },
-    onClick: () => {
-      if (longPressTriggeredRef.current) {
-        longPressTriggeredRef.current = false;
-        return;
-      }
-      if (reorderMode) return;
-      onTap();
-    },
-  });
+  const enterReorderMode = useCallback(() => {
+    setReorderMode(true);
+    onNotify('並び替えモードになりました（そのまま上下にドラッグ）');
+  }, [onNotify]);
 
   const [machineMediaKind, setMachineMediaKind] = useState<'slot' | 'pachinko'>('slot');
   const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | 'smart' | 'medal'>('all');
@@ -619,7 +571,7 @@ export function MyListScreen({
                 <div className="mx-3 mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2 lg:mx-0 lg:mt-0 lg:mb-3">
                   <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
                     <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
-                    <span>並び替え中（≡ をドラッグして移動）</span>
+                    <span>並び替え中（カードを上下にドラッグ）</span>
                   </div>
                   <button
                     type="button"
@@ -638,7 +590,7 @@ export function MyListScreen({
                   reorderMode={reorderMode}
                   unlinkedCount={unlinkedHallGroups.length}
                   unlinkedHallKeys={unlinkedHallKeys}
-                  makeLongPressHandlers={makeLongPressHandlers}
+                  onEnterReorderMode={enterReorderMode}
                   onOpenCatalog={() => openSubPage('hall-catalog')}
                   onOpenUnlinked={() => openSubPage('unlinked-halls')}
                   onOpenCreateHall={openCreateHall}
@@ -682,7 +634,7 @@ export function MyListScreen({
                   sessionCountByMachineKey={sessionCountByMachineKey}
                   onOpenMachineHistory={onOpenMachineHistory}
                   reorderMode={reorderMode}
-                  makeLongPressHandlers={makeLongPressHandlers}
+                  onEnterReorderMode={enterReorderMode}
                   onCommitMachineOrder={(nextIds) =>
                     void handleCommitVisibleOrder(
                       'machines',
@@ -695,7 +647,7 @@ export function MyListScreen({
                 <MembersTabView
                   members={members}
                   reorderMode={reorderMode}
-                  makeLongPressHandlers={makeLongPressHandlers}
+                  onEnterReorderMode={enterReorderMode}
                   onOpenCreateMember={openCreateMember}
                   onOpenEditMember={openEditMember}
                   onCommitMemberOrder={(nextIds) =>
