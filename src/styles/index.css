@@ -503,19 +503,21 @@ button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active
 }
 
 /* 見た目のコンパクトさを保ちつつ、タップ判定領域を最低44x44pxに拡張するヘルパー */
-.hit-44 {
-  position: relative;
-}
-.hit-44::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  min-width: 44px;
-  min-height: 44px;
-  width: 100%;
-  height: 100%;
+@layer components {
+  .hit-44 {
+    position: relative;
+  }
+  .hit-44::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    min-width: 44px;
+    min-height: 44px;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 /* iPhoneホーム画面風の控えめな並び替えジグル */

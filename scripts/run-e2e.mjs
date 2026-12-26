@@ -113,7 +113,43 @@ async function main() {
     await startDialog.waitFor({ state: 'visible', timeout: 5000 });
 
     await startDialog.getByRole('button', { name: '機種名で検索' }).click();
-    await startDialog.locator('input[type="text"]').first().fill('マイジャグラーVI');
+    const machineSearchInput = startDialog.locator('input[type="text"]').first();
+    const boxBeforeSearch = await machineSearchInput.evaluate((el) => {
+      const parent = el.parentElement;
+      const icon = parent?.querySelector('svg');
+      return {
+        parentHeight: parent ? parent.getBoundingClientRect().height : 0,
+        inputCenterY: el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2,
+        iconCenterY: icon ? icon.getBoundingClientRect().top + icon.getBoundingClientRect().height / 2 : 0,
+      };
+    });
+    await machineSearchInput.fill('マイジャグラーVI');
+    const clearSearchBtn = startDialog.getByRole('button', { name: '検索をクリア' });
+    await clearSearchBtn.waitFor({ state: 'visible', timeout: 5000 });
+    const afterSearchMetrics = await machineSearchInput.evaluate((el) => {
+      const parent = el.parentElement;
+      const icon = parent?.querySelector('svg');
+      const clearBtn = parent?.querySelector('button[aria-label="検索をクリア"]');
+      return {
+        parentHeight: parent ? parent.getBoundingClientRect().height : 0,
+        inputCenterY: el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2,
+        iconCenterY: icon ? icon.getBoundingClientRect().top + icon.getBoundingClientRect().height / 2 : 0,
+        clearPosition: clearBtn ? window.getComputedStyle(clearBtn).position : '',
+      };
+    });
+    if (afterSearchMetrics.clearPosition !== 'absolute') {
+      throw new Error(`検索クリアボタンの position が absolute ではありません: ${afterSearchMetrics.clearPosition}`);
+    }
+    if (Math.abs(afterSearchMetrics.parentHeight - boxBeforeSearch.parentHeight) > 2) {
+      throw new Error(
+        `検索入力後に検索欄ラッパーの高さが変化しました: ${boxBeforeSearch.parentHeight} -> ${afterSearchMetrics.parentHeight}`
+      );
+    }
+    if (Math.abs(afterSearchMetrics.iconCenterY - afterSearchMetrics.inputCenterY) > 2) {
+      throw new Error(
+        `検索アイコンの縦中心が入力欄からずれています: icon=${afterSearchMetrics.iconCenterY}, input=${afterSearchMetrics.inputCenterY}`
+      );
+    }
     await startDialog.getByRole('button', { name: /マイジャグラーVI/ }).first().click();
     await startDialog.getByRole('button', { name: '「マイジャグラーVI」で実戦を開始' }).click();
 
