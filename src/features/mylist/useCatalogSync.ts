@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { applyCatalogSyncToMachines } from '../../db/repositories';
 import {
   fetchMachineCatalog,
@@ -28,6 +28,7 @@ export function useCatalogSync({
   const [catalogSyncing, setCatalogSyncing] = useState(false);
   const [syncConfirmPlan, setSyncConfirmPlan] = useState<CatalogSyncPlan | null>(null);
   const [applyingSyncConfirm, setApplyingSyncConfirm] = useState(false);
+  const lastAutoSyncSignatureRef = useRef<string>('');
 
   const previewSyncPlan = useMemo(
     () =>
@@ -37,9 +38,24 @@ export function useCatalogSync({
     [machines, catalogEntries]
   );
 
-  const pendingUpdateCount = previewSyncPlan
-    ? previewSyncPlan.autoUpdate.length + previewSyncPlan.needsConfirm.length
-    : 0;
+  useEffect(() => {
+    const autoUpdates = previewSyncPlan?.autoUpdate ?? [];
+    if (autoUpdates.length === 0) return;
+    const signature = autoUpdates
+      .map((c) => `${c.machine.id}:${c.catalogEntry.catalogId}:${c.catalogEntry.quickSpec?.updatedAt ?? ''}`)
+      .join('|');
+    if (lastAutoSyncSignatureRef.current === signature) return;
+    lastAutoSyncSignatureRef.current = signature;
+    void applyCatalogSyncToMachines(
+      autoUpdates.map((c) => ({ machineId: c.machine.id, entry: c.catalogEntry }))
+    ).catch(() => {
+      if (lastAutoSyncSignatureRef.current === signature) {
+        lastAutoSyncSignatureRef.current = '';
+      }
+    });
+  }, [previewSyncPlan]);
+
+  const pendingUpdateCount = previewSyncPlan ? previewSyncPlan.needsConfirm.length : 0;
 
   const triggerCatalogSync = async () => {
     if (catalogSyncing) return;

@@ -7,6 +7,7 @@ import {
   formatHallMigrationMessage,
   matchCatalogHall,
   parseSpecialDayHintsToRules,
+  planHallCatalogAutoSync,
   sanitizeHallCatalogPayload,
   sanitizeHallEventsPayload,
   type CatalogHallEntry,
@@ -246,5 +247,61 @@ test('buildHallExternalLinks は P-WORLD 直リンクがある場合のみリン
   });
   assert.deepEqual(directLinks, [
     { label: 'P-WORLD', url: 'https://www.p-world.co.jp/tokyo/island-akihabara.htm' },
+  ]);
+});
+
+test('planHallCatalogAutoSync は自由入力店舗の catalogId・都道府県・エリアのみ自動補完対象にする', () => {
+  const catalog: CatalogHallEntry[] = [
+    {
+      catalogId: 'hall-kanagawa-asahi3nakahara',
+      name: 'アサヒ3武蔵中原店',
+      prefecture: '神奈川県',
+      area: '川崎市中原区',
+    },
+    {
+      catalogId: 'hall-tokyo-island-akihabara',
+      name: 'アイランド秋葉原店',
+      prefecture: '東京都',
+      area: '千代田区・秋葉原',
+    },
+  ];
+  const halls: HallPreset[] = [
+    {
+      id: 'h1',
+      name: 'アサヒ3武蔵中原店',
+      exchangeRateType: 'equal',
+      replayMemo: '',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+    {
+      id: 'h2',
+      catalogId: 'hall-tokyo-island-akihabara',
+      prefecture: '東京都',
+      area: '千代田区・秋葉原',
+      name: 'アイランド秋葉原店',
+      exchangeRateType: 'equal',
+      replayMemo: '',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+    {
+      id: 'h3',
+      name: 'カタログ未掲載ホール',
+      exchangeRateType: 'none',
+      replayMemo: '',
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  ];
+
+  const updates = planHallCatalogAutoSync(halls, catalog);
+  assert.deepEqual(updates, [
+    {
+      hallId: 'h1',
+      catalogId: 'hall-kanagawa-asahi3nakahara',
+      prefecture: '神奈川県',
+      area: '川崎市中原区',
+    },
   ]);
 });

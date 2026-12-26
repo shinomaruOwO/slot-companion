@@ -179,6 +179,11 @@ export function HallsTabView({
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-[14.5px] font-semibold text-chalk">{hall.name}</span>
                 {isUnlinked && <UnlinkedBadge />}
+                {(hall.prefecture || hall.area) && (
+                  <span className="shrink-0 truncate text-[11px] text-pewter">
+                    {[hall.prefecture, hall.area].filter(Boolean).join('・')}
+                  </span>
+                )}
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1.5">
                 {hall.exchangeRateLabel && (

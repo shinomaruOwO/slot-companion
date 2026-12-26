@@ -813,3 +813,47 @@ export async function migrateUnlinkedHallToCatalog(input: {
   }
   return { updatedSessions, presetAction };
 }
+
+/**
+ * マイ店舗の catalogId / prefecture / area を共通カタログと照合して自動補完する（手動設定は変更しない）
+ */
+export async function applyHallCatalogAutoSync(
+  updates: Array<{ hallId: string; catalogId: string; prefecture: string; area: string }>
+): Promise<number> {
+  if (updates.length === 0) return 0;
+  const now = Date.now();
+  let updatedCount = 0;
+
+  await db.transaction('rw', db.halls, async () => {
+    const existingList = await db.halls.toArray();
+    const byId = new Map(existingList.map((h) => [h.id, h]));
+    const toPut: HallPreset[] = [];
+    for (const u of updates) {
+      const current = byId.get(u.hallId);
+      if (!current) continue;
+      if (
+        current.catalogId === u.catalogId &&
+        current.prefecture === u.prefecture &&
+        current.area === u.area
+      ) {
+        continue;
+      }
+      toPut.push({
+        ...current,
+        catalogId: u.catalogId,
+        prefecture: u.prefecture,
+        area: u.area,
+        updatedAt: now,
+      });
+    }
+    if (toPut.length > 0) {
+      await db.halls.bulkPut(toPut);
+      updatedCount = toPut.length;
+    }
+  });
+
+  if (updatedCount > 0) {
+    scheduleAutoRepoSync();
+  }
+  return updatedCount;
+}

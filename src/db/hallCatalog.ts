@@ -451,3 +451,40 @@ export function buildHallExternalLinks(
   const pworldUrl = sanitizeExternalHttpUrl(entry.infoUrls?.pworld);
   return pworldUrl ? [{ label: 'P-WORLD', url: pworldUrl }] : [];
 }
+
+export interface HallAutoSyncUpdate {
+  hallId: string;
+  catalogId: string;
+  prefecture: string;
+  area: string;
+}
+
+/**
+ * マイ店舗のうち、カタログ名と一致するが catalogId / 都道府県 / エリアが未設定・古い店舗を抽出する
+ */
+export function planHallCatalogAutoSync(
+  halls: HallPreset[],
+  catalog: CatalogHallEntry[]
+): HallAutoSyncUpdate[] {
+  if (halls.length === 0 || catalog.length === 0) return [];
+  const updates: HallAutoSyncUpdate[] = [];
+  for (const hall of halls) {
+    if (!isHallNameSet(hall.name)) continue;
+    const matched = matchCatalogHall(hall.name, catalog, hall.catalogId);
+    if (!matched) continue;
+    if (
+      hall.catalogId === matched.catalogId &&
+      hall.prefecture === matched.prefecture &&
+      hall.area === matched.area
+    ) {
+      continue;
+    }
+    updates.push({
+      hallId: hall.id,
+      catalogId: matched.catalogId,
+      prefecture: matched.prefecture,
+      area: matched.area,
+    });
+  }
+  return updates;
+}

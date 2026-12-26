@@ -79,7 +79,11 @@ export function HallGuideSubPage({
 
       <SubPageHeader
         title={hall.name}
-        subtitle="特定日・取材カレンダー"
+        subtitle={
+          hall.prefecture || hall.area
+            ? `${[hall.prefecture, hall.area].filter(Boolean).join(' ')}・特定日・取材カレンダー`
+            : '特定日・取材カレンダー'
+        }
         onBack={onBack}
         maxWidthClass="max-w-[860px]"
         rightSlot={
