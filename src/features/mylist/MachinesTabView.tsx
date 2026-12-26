@@ -2,10 +2,10 @@ import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
-  ChevronDown,
   ChevronRight,
   Loader2,
   RefreshCw,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { UnlinkedBadge } from '../../components/UnlinkedBadge';
@@ -82,11 +82,9 @@ export function MachinesTabView({
   onEnterReorderMode,
   onCommitMachineOrder,
 }: MachinesTabViewProps) {
-  const [viewMode, setViewMode] = useState<'list' | 'tier'>('list');
+  const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [filterTier, setFilterTier] = useState<'all' | MachineTierRank>('all');
   const [tierEditingMachine, setTierEditingMachine] = useState<MachinePreset | null>(null);
-
-  const effectiveViewMode = reorderMode ? 'list' : viewMode;
 
   const currentMediaMachines = useMemo(
     () =>
@@ -114,13 +112,22 @@ export function MachinesTabView({
   const { listRef, orderedIds, draggingId, getLongPressDragProps, getDragItemStyle } =
     useDragReorder({
       ids: machineIds,
-      enabled: tierFilteredMachines.length > 1 && effectiveViewMode === 'list',
+      enabled: tierFilteredMachines.length > 1,
       onCommitOrder: onCommitMachineOrder,
     });
   const displayMachines = useMemo(() => {
     const byId = new Map(tierFilteredMachines.map((m) => [m.id, m]));
     return orderedIds.map((id) => byId.get(id)).filter((m): m is MachinePreset => Boolean(m));
   }, [tierFilteredMachines, orderedIds]);
+
+  const hasActiveFilters =
+    filterTier !== 'all' || machineFilterGroup !== 'all' || machineFilterCategory !== 'all';
+
+  const resetAllFilters = () => {
+    setFilterTier('all');
+    onChangeFilterGroup('all');
+    onChangeFilterCategory('all');
+  };
 
   const handleAssignTier = async (machine: MachinePreset, nextTier: MachineTierRank | null) => {
     await setMachineTier(machine.id, nextTier);
@@ -215,8 +222,8 @@ export function MachinesTabView({
 
         {myListMachines.length > 0 && (
           <div className="space-y-2">
-            {/* スロット / パチンコ 2分割切替 ＋ リスト/ティア切替 */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* スロット / パチンコ 2分割切替 ＋ 絞り込みボタン */}
+            <div className="flex items-center justify-between gap-2">
               <div className="grid flex-1 grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1 sm:max-w-[320px]">
                 {(
                   [
@@ -253,78 +260,80 @@ export function MachinesTabView({
                 })}
               </div>
 
-              {!reorderMode && (
-                <div className="inline-flex shrink-0 rounded-[9px] border border-hairline bg-obsidian p-0.5 text-[11.5px] font-semibold">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('list')}
-                    className={`rounded-[7px] px-2.5 py-1.5 transition-colors ${
-                      effectiveViewMode === 'list'
-                        ? 'bg-brass text-on-brass shadow-xs'
-                        : 'text-pewter hover:text-chalk'
-                    }`}
-                  >
-                    リスト
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('tier')}
-                    className={`rounded-[7px] px-2.5 py-1.5 transition-colors ${
-                      effectiveViewMode === 'tier'
-                        ? 'bg-brass text-on-brass shadow-xs'
-                        : 'text-pewter hover:text-chalk'
-                    }`}
-                  >
-                    ティア
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* ティア絞り込みチップ */}
-            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setFilterTier('all')}
-                className={`inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
-                  filterTier === 'all'
+                onClick={() => setFilterPanelOpen((v) => !v)}
+                aria-expanded={filterPanelOpen}
+                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] border px-3 text-[12px] font-semibold transition-colors ${
+                  filterPanelOpen || hasActiveFilters
                     ? 'border-brass bg-brass/15 text-brass'
                     : 'border-hairline bg-obsidian text-pewter active:text-chalk'
                 }`}
               >
-                <span>すべて</span>
-                <span className="font-num text-[10px] opacity-80">
-                  {currentMediaMachines.length}
-                </span>
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+                <span>絞り込み</span>
+                {hasActiveFilters && (
+                  <span className="h-1.5 w-1.5 rounded-full bg-brass" aria-hidden="true" />
+                )}
               </button>
-              {TIER_META_LIST.map((t) => {
-                const active = filterTier === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setFilterTier(t.id)}
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
-                      active
-                        ? 'border-brass bg-brass/15 text-chalk'
-                        : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="h-3 w-3 shrink-0 rounded-full"
-                      style={t.badgeStyle}
-                    />
-                    <span>{t.label}</span>
-                    <span className="font-num text-[10px] opacity-80">
-                      {tierCountByRank[t.id]}
-                    </span>
-                  </button>
-                );
-              })}
             </div>
 
-            {machineMediaKind === 'slot' ? (
+            {filterPanelOpen && (
+              <div className="space-y-2 border-t border-hairline/70 pt-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setFilterTier('all')}
+                      className={`inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                        filterTier === 'all'
+                          ? 'border-brass bg-brass/15 text-brass'
+                          : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                      }`}
+                    >
+                      <span>すべて</span>
+                      <span className="font-num text-[10px] opacity-80">
+                        {currentMediaMachines.length}
+                      </span>
+                    </button>
+                    {TIER_META_LIST.map((t) => {
+                      const active = filterTier === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setFilterTier(t.id)}
+                          className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                            active
+                              ? 'border-brass bg-brass/15 text-chalk'
+                              : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-3 w-3 shrink-0 rounded-full"
+                            style={t.badgeStyle}
+                          />
+                          <span>{t.label}</span>
+                          <span className="font-num text-[10px] opacity-80">
+                            {tierCountByRank[t.id]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={resetAllFilters}
+                      className="text-[11px] font-semibold text-brass underline-offset-2 hover:underline"
+                    >
+                      リセット
+                    </button>
+                  )}
+                </div>
+
+                {machineMediaKind === 'slot' ? (
               <>
                 <div className="grid grid-cols-3 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
                   {(
@@ -420,6 +429,8 @@ export function MachinesTabView({
                 })}
               </div>
             )}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -456,221 +467,179 @@ export function MachinesTabView({
             <div className="px-4 py-10 text-center text-[13px] text-pewter">
               この条件に該当するマイ機種はありません
             </div>
-          ) : effectiveViewMode === 'tier' ? (
-            <div className="space-y-4 px-3 py-3 lg:p-0">
-              {(filterTier === 'all'
-                ? TIER_META_LIST
-                : TIER_META_LIST.filter((t) => t.id === filterTier)
-              ).map((tierMeta) => {
-                const groupItems = displayMachines.filter((m) => m.tier === tierMeta.id);
-                return (
-                  <section key={tierMeta.id} className="space-y-2">
-                    <div className="flex items-center justify-between px-0.5">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-flex h-6 items-center justify-center rounded-[6px] px-2 text-[11.5px] font-black shadow-xs"
-                          style={tierMeta.badgeStyle}
-                        >
-                          {tierMeta.label}
-                        </span>
-                        <span className="text-[12px] text-pewter">{tierMeta.desc}</span>
-                      </div>
-                      <span className="font-num text-[11px] text-pewter">
-                        {groupItems.length}機種
-                      </span>
-                    </div>
-
-                    {groupItems.length > 0 ? (
-                      <ul className="space-y-1.5 lg:grid lg:grid-cols-2 lg:gap-2.5 lg:space-y-0">
-                        {groupItems.map((machine) => {
-                          const machineKey = normalizeCompareKey(machine.name);
-                          const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
-                          return (
-                            <li
-                              key={machine.id}
-                              className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
-                            >
-                              <span
-                                aria-hidden="true"
-                                className="w-[3.5px] shrink-0 self-stretch"
-                                style={tierMeta.stripeStyle}
-                              />
-                              <button
-                                type="button"
-                                onClick={() => setTierEditingMachine(machine)}
-                                className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="truncate text-[14px] font-semibold text-chalk">
-                                    {machine.name}
-                                  </div>
-                                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
-                                    {machine.category && (
-                                      <span>{getCatalogCategoryLabel(machine.category)}</span>
-                                    )}
-                                    {sessionCount > 0 && (
-                                      <span className="font-num text-chalk/80">
-                                        {sessionCount}戦
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                                <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-chalk">
-                                  <span>変更</span>
-                                  <ChevronDown className="h-3.5 w-3.5 text-pewter" />
-                                </span>
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    ) : (
-                      <div className="rounded-[10px] border border-dashed border-hairline/70 py-2.5 text-center text-[11.5px] text-pewter/75">
-                        まだ登録されていません
-                      </div>
-                    )}
-                  </section>
-                );
-              })}
-
-              {filterTier === 'all' && (
-                <section className="space-y-2">
-                  <div className="flex items-center justify-between px-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex h-6 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] font-bold text-pewter">
-                        未設定
-                      </span>
-                      <span className="text-[12px] text-pewter">タップして色分け</span>
-                    </div>
-                    <span className="font-num text-[11px] text-pewter">
-                      {displayMachines.filter((m) => !m.tier).length}機種
-                    </span>
-                  </div>
-                  <ul className="space-y-1.5 lg:grid lg:grid-cols-2 lg:gap-2.5 lg:space-y-0">
-                    {displayMachines
-                      .filter((m) => !m.tier)
-                      .map((machine) => (
-                        <li
-                          key={machine.id}
-                          className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setTierEditingMachine(machine)}
-                            className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="truncate text-[14px] font-semibold text-chalk">
-                                {machine.name}
-                              </div>
-                              {machine.category && (
-                                <div className="mt-0.5 text-[11px] text-pewter">
-                                  {getCatalogCategoryLabel(machine.category)}
-                                </div>
-                              )}
-                            </div>
-                            <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass">
-                              <span>設定</span>
-                              <ChevronDown className="h-3.5 w-3.5" />
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                  </ul>
-                </section>
-              )}
-            </div>
-          ) : (
-            <ul
-          ref={listRef}
-          className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0"
-        >
-          {displayMachines.map((machine) => {
-            const defCount = machine.counterDefs?.length ?? 0;
-            const machineKey = normalizeCompareKey(machine.name);
-            const isUnlinked = unlinkedMachineKeys.has(machineKey);
-            const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
-            const tierStripeStyle = machine.tier
-              ? TIER_META_BY_RANK[machine.tier].stripeStyle
-              : undefined;
-            const isDragging = draggingId === machine.id;
-            return (
-              <li
-                key={machine.id}
-                data-reorder-item-id={machine.id}
-                style={getDragItemStyle(machine.id)}
-                className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
-                  reorderMode && !isDragging ? 'reorder-jiggle' : ''
-                } ${
-                  isDragging
-                    ? 'border-brass bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/40'
-                    : 'border-hairline bg-panel'
-                }`}
-              >
-                {tierStripeStyle && (
-                  <span
-                    aria-hidden="true"
-                    className="w-[3.5px] shrink-0 self-stretch"
-                    style={tierStripeStyle}
-                  />
-                )}
-                <button
-                  type="button"
-                  {...getLongPressDragProps(machine.id, {
-                    isReorderMode: reorderMode,
-                    onTap: () => onOpenEditMachine(machine),
-                    onEnterReorderMode,
-                  })}
-                  className={`flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 pl-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70 ${
-                    reorderMode ? 'touch-none cursor-grab active:cursor-grabbing' : ''
+          ) : (() => {
+            const renderMachineCard = (machine: MachinePreset) => {
+              const defCount = machine.counterDefs?.length ?? 0;
+              const machineKey = normalizeCompareKey(machine.name);
+              const isUnlinked = unlinkedMachineKeys.has(machineKey);
+              const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
+              const tierMeta = machine.tier ? TIER_META_BY_RANK[machine.tier] : undefined;
+              const isDragging = draggingId === machine.id;
+              return (
+                <li
+                  key={machine.id}
+                  data-reorder-item-id={machine.id}
+                  style={getDragItemStyle(machine.id)}
+                  className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
+                    reorderMode && !isDragging ? 'reorder-jiggle' : ''
+                  } ${
+                    isDragging
+                      ? 'border-brass bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/40'
+                      : 'border-hairline bg-panel'
                   }`}
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14.5px] font-semibold text-chalk">
-                      {machine.name}
-                    </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                      {isUnlinked && <UnlinkedBadge compact />}
-                      {machine.category && (
+                  {tierMeta && (
+                    <span
+                      aria-hidden="true"
+                      className="w-[3.5px] shrink-0 self-stretch"
+                      style={tierMeta.stripeStyle}
+                    />
+                  )}
+                  {!reorderMode && (
+                    <button
+                      type="button"
+                      onClick={() => setTierEditingMachine(machine)}
+                      aria-label={`${machine.name}の色分けを変更`}
+                      className="hit-44 flex h-11 w-9 shrink-0 items-center justify-center pl-1 active:scale-90"
+                    >
+                      {tierMeta ? (
                         <span
-                          className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
-                            getCatalogCategoryGroup(machine.category) === 'pachinko'
-                              ? 'border-jade/35 bg-jade/10 text-jade'
-                              : 'border-hairline bg-obsidian text-pewter'
-                          }`}
-                        >
-                          {getCatalogCategoryLabel(machine.category)}
-                        </span>
-                      )}
-                      {defCount > 0 ? (
-                        <span className="font-num text-[11px] font-medium text-brass">
-                          判別 {defCount}項目
-                        </span>
+                          className="h-4 w-4 rounded-full shadow-xs"
+                          style={tierMeta.badgeStyle}
+                        />
                       ) : (
-                        <span className="text-[11px] text-pewter/55">判別未設定</span>
+                        <span className="h-4 w-4 rounded-full border-2 border-dashed border-pewter/50" />
                       )}
-                    </div>
-                  </div>
-                  {!reorderMode && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
-                </button>
-                {!reorderMode && onOpenMachineHistory && (
+                    </button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => onOpenMachineHistory(machine.name)}
-                    aria-label={`${machine.name}の実戦履歴を見る`}
-                    className="mr-2.5 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
+                    {...getLongPressDragProps(machine.id, {
+                      isReorderMode: reorderMode,
+                      onTap: () => onOpenEditMachine(machine),
+                      onEnterReorderMode,
+                    })}
+                    className={`flex min-w-0 flex-1 select-none items-center justify-between gap-2 py-2.5 pr-2 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70 ${
+                      reorderMode ? 'pl-3.5 touch-none cursor-grab active:cursor-grabbing' : 'pl-0.5'
+                    }`}
                   >
-                    <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-                    <span className="font-num">
-                      {sessionCount > 0 ? `${sessionCount}戦` : '履歴'}
-                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[14.5px] font-semibold text-chalk">
+                        {machine.name}
+                      </div>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {isUnlinked && <UnlinkedBadge compact />}
+                        {machine.category && (
+                          <span
+                            className={`shrink-0 rounded-[4px] border px-1.5 py-0.5 text-[10px] font-medium ${
+                              getCatalogCategoryGroup(machine.category) === 'pachinko'
+                                ? 'border-jade/35 bg-jade/10 text-jade'
+                                : 'border-hairline bg-obsidian text-pewter'
+                            }`}
+                          >
+                            {getCatalogCategoryLabel(machine.category)}
+                          </span>
+                        )}
+                        {defCount > 0 ? (
+                          <span className="font-num text-[11px] font-medium text-brass">
+                            判別 {defCount}項目
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-pewter/55">判別未設定</span>
+                        )}
+                      </div>
+                    </div>
+                    {!reorderMode && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
                   </button>
+                  {!reorderMode && onOpenMachineHistory && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenMachineHistory(machine.name)}
+                      aria-label={`${machine.name}の実戦履歴を見る`}
+                      className="mr-2.5 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
+                    >
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+                      <span className="font-num">
+                        {sessionCount > 0 ? `${sessionCount}戦` : '履歴'}
+                      </span>
+                    </button>
+                  )}
+                </li>
+              );
+            };
+
+            if (reorderMode) {
+              return (
+                <ul
+                  ref={listRef}
+                  className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0"
+                >
+                  {displayMachines.map(renderMachineCard)}
+                </ul>
+              );
+            }
+
+            const targetTiers =
+              filterTier === 'all'
+                ? TIER_META_LIST
+                : TIER_META_LIST.filter((t) => t.id === filterTier);
+            const unrankedMachines = displayMachines.filter((m) => !m.tier);
+
+            return (
+              <div className="space-y-4 px-3 py-3 lg:p-0">
+                {targetTiers.map((tierMeta) => {
+                  const groupItems = displayMachines.filter((m) => m.tier === tierMeta.id);
+                  return (
+                    <section key={tierMeta.id} className="space-y-2">
+                      <div className="flex items-center justify-between px-0.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-flex h-6 items-center justify-center rounded-[6px] px-2 text-[11.5px] font-black shadow-xs"
+                            style={tierMeta.badgeStyle}
+                          >
+                            {tierMeta.label}
+                          </span>
+                          <span className="text-[12px] text-pewter">{tierMeta.desc}</span>
+                        </div>
+                        <span className="font-num text-[11px] text-pewter">
+                          {groupItems.length}機種
+                        </span>
+                      </div>
+
+                      {groupItems.length > 0 ? (
+                        <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                          {groupItems.map(renderMachineCard)}
+                        </ul>
+                      ) : (
+                        <div className="rounded-[10px] border border-dashed border-hairline/70 py-2.5 text-center text-[11.5px] text-pewter/75">
+                          まだ登録されていません
+                        </div>
+                      )}
+                    </section>
+                  );
+                })}
+
+                {filterTier === 'all' && unrankedMachines.length > 0 && (
+                  <section className="space-y-2">
+                    <div className="flex items-center justify-between px-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex h-6 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] font-bold text-pewter">
+                          未設定
+                        </span>
+                        <span className="text-[12px] text-pewter">左の丸タップで色分け</span>
+                      </div>
+                      <span className="font-num text-[11px] text-pewter">
+                        {unrankedMachines.length}機種
+                      </span>
+                    </div>
+                    <ul className="space-y-2 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
+                      {unrankedMachines.map(renderMachineCard)}
+                    </ul>
+                  </section>
                 )}
-              </li>
+              </div>
             );
-          })}
-        </ul>
-          )}
+          })()}
         </div>
       )}
 
