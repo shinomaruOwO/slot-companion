@@ -52,11 +52,12 @@ function main() {
       if (idSet.has(h.catalogId)) {
         duplicates.push(`重複ID: ${h.catalogId}`);
       }
-      if (nameSet.has(h.name)) {
-        duplicates.push(`重複店舗名: ${h.name}`);
+      const prefNameKey = `${h.prefecture}:${h.name}`;
+      if (nameSet.has(prefNameKey)) {
+        duplicates.push(`重複店舗名: ${h.prefecture} ${h.name}`);
       }
       idSet.add(h.catalogId);
-      nameSet.add(h.name);
+      nameSet.add(prefNameKey);
       knownKeys.add(normalizeKey(h.name));
       for (const alias of h.aliases ?? []) {
         knownKeys.add(normalizeKey(alias));
@@ -121,12 +122,38 @@ function main() {
     }
   }
 
-  // data/hall-events.json の件数確認
+  // data/hall-events.json の件数確認＆未掲載の関東店舗候補
   if (existsSync(HALL_EVENTS_PATH)) {
     const events = JSON.parse(readFileSync(HALL_EVENTS_PATH, 'utf-8'));
     console.log(
       `\n店舗イベント (data/hall-events.json): ${(events.items ?? []).length}件 (updatedAt: ${events.updatedAt})`
     );
+    const uncatalogedEvents = [];
+    const seenEventHalls = new Set();
+    for (const item of events.items ?? []) {
+      if (!TARGET_PREFECTURES.has(item.prefecture)) continue;
+      const hallName = (item.hallName || '').trim();
+      if (!hallName) continue;
+      const key = normalizeKey(hallName);
+      if (
+        !idSet.has(item.hallCatalogId) &&
+        !knownKeys.has(key) &&
+        !seenEventHalls.has(`${item.prefecture}:${key}`)
+      ) {
+        seenEventHalls.add(`${item.prefecture}:${key}`);
+        uncatalogedEvents.push(
+          `${item.prefecture} ${hallName}${item.area ? ` (${item.area})` : ''}`
+        );
+      }
+    }
+    if (uncatalogedEvents.length > 0) {
+      console.log(
+        `[候補] data/hall-events.json に登場する未掲載の関東店舗 (${uncatalogedEvents.length}件):`
+      );
+      for (const msg of uncatalogedEvents) console.log(`  * ${msg}`);
+    } else {
+      console.log('[OK] data/hall-events.json の関東3都県店舗はすべてカタログ掲載済みです');
+    }
   }
 
   if (missingFields.length > 0 || duplicates.length > 0) {

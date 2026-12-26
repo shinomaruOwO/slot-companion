@@ -572,5 +572,121 @@
         "referenceText": "初当り約1/199。通常RUSH継続約65%、LT継続約87%（時短60 or 120回）。【数え方】初当り時に分母+1、マギカRUSHまたはLT突入時に分子+1。"
       }
     ]
+  },
+  {
+    "catalogId": "p-symphogear-3",
+    "category": "pachinko-light",
+    "name": "Pフィーバー戦姫絶唱シンフォギア3 黄金絶唱",
+    "aliases": [
+      "シンフォギア3",
+      "黄金絶唱"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2022-09",
+    "tags": [
+      "P機",
+      "ライトミドル"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/199.8 / 1種2種混合 / 継続率約82%",
+      "firstHit": "通常時大当り 1/199.8（右打ち中 1/7.8）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "RUSH突入率約63%（直行約26%＋最終決戦突破約50%）",
+        "トータル継続率約82%（上位70億の絶唱FEVER搭載）"
+      ]
+    },
+    "memo": "人気ライトミドル。最終決戦突破型の1種2種混合機。",
+    "counterDefs": [
+      {
+        "id": "p-sympho3-rush",
+        "label": "シンフォギアGX突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/199.8。RUSH突入率約63%、トータル継続率約82%。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-azur-lane-ijigen",
+    "category": "pachinko-light",
+    "name": "Pアズールレーン THE ANIMATION 異次元トリガー",
+    "aliases": [
+      "アズールレーン異次元",
+      "Pアズレン"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2024-07",
+    "tags": [
+      "P機",
+      "ライトミドル",
+      "LT"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/199 / 突破型 / ラッキートリガー搭載",
+      "firstHit": "通常時大当り 1/199",
+      "payoutOrBorder": "4.0円等価：約17.0回転/1k前後",
+      "keyMetrics": [
+        "初当り後は時短突破でメインRUSHへ",
+        "ラッキートリガー突入で上位RUSHへ昇格"
+      ]
+    },
+    "memo": "ラッキートリガー搭載のライトミドル突破型。",
+    "counterDefs": [
+      {
+        "id": "p-azur-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/199。時短引き戻しからRUSH・LTを目指す仕様。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-nyanko-daisensou",
+    "category": "pachinko-light",
+    "name": "Pにゃんこ大戦争 多様性のネコ",
+    "aliases": [
+      "にゃんこ大戦争",
+      "多様性のネコ"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2024-11",
+    "tags": [
+      "P機",
+      "ライトミドル",
+      "LT"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "降臨ガチャ約1/155 / ラッキートリガー継続率約88%",
+      "firstHit": "降臨ガチャ確率 約1/155（成功約1/4）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "ガチャ成功で3,000個＋RUSHまたはLTへ",
+        "LT「神域ULTIMATE」は継続率約88%（右打ち中ALL1,500個）"
+      ]
+    },
+    "memo": "ライト帯からLT88%ループを狙える特殊スペック。",
+    "counterDefs": [
+      {
+        "id": "p-nyanko-gacha",
+        "label": "降臨ガチャ成功",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "降臨ガチャ",
+        "numerLabel": "成功",
+        "referenceText": "降臨ガチャ約1/155、成功率約1/4。成功で3,000個＋RUSH/LT。"
+      }
+    ]
   }
 ]

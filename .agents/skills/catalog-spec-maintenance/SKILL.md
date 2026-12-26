@@ -117,6 +117,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 ## 5. 定期更新（毎週日曜 9:00 JST）＆ニュースレター更新手順
 1. 公式X・主要解析サイト（ちょんぼりすた、DMMぱちタウン、1GAME/一撃、ななプレス等）から以下を調査する：
    - 今週・来月の新台スロット導入情報（未登録機種の追加）
+   - 今週・来月の新台パチンコ（P機・e機）導入情報および不足している定番人気スペックの追加
    - 直近3ヶ月以内または話題の既存スロット機種の最新解析（確定画面・設定差・特殊モード・突破率など）
 2. `data/presets/*.json` を更新する（`quickSpec.updatedAt` に更新日 `YYYY-MM-DD` を記録）。
 3. `data/news.json` の配列先頭に最新号ニュースレターを追加する（同日付の号が既にあれば更新、バックナンバーとして最大20号程度を維持。上記セクション4の基準を厳守し、重要トピック・設定差速報では詳細記事フォーマット（`paragraphs`・`table`・`sourceUrl`/`sourceLabel`）を活用する。アプリ側の変更報告や整備報告は一切書かない）。
@@ -158,8 +159,11 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
     - ※「◯のつく日」等の特定日ルール（`specialDayHints`）はユーザー側で個別設定するため記載しない。
   - `data/hall-events.json`：`updatedAt`, `items[]`（`id`, `dateKey`, `prefecture`, `area`, `hallCatalogId`, `hallName`, `kind: 'coverage' | 'anniversary' | 'open'`, `title`, `media`, `note`, `sourceUrl`）
 - **調査・収集方針（個別巡回禁止）**：
-  - `data/halls/*.json` に掲載された130店舗以上を1店舗ずつ巡回調査しない。
+  - `data/halls/*.json` に掲載された店舗を1店舗ずつ巡回調査しない。
   - DMMぱちタウン（関東取材一覧）・みんパチ・でちゃう・P-WORLD等の「エリア・媒体一覧」から当月分の取材・周年・グランド/リニューアルオープンを一括抽出して `data/hall-events.json` を更新する（前月以前の過去エントリは整理し、未確認情報は捏造しない）。
+- **店舗台帳の自動補完＆月次棚卸しルール**：
+  - 毎週金曜の更新時、`data/visits.json` または `data/hall-events.json` に登場した関東3都県の未掲載店舗（グランドオープン等含む）が `npm run halls:audit` で検出された場合は、そのまま `data/halls/*.json` へ自動登録する。
+  - **毎月第1金曜の月次棚卸し**：関東3都県のグランドオープン店舗の追加および閉店・休業店舗の除外を行い、店舗台帳を最新状態に保つ（`meta.json` の `updatedAt` も更新）。
 - **監査＆反映手順**：
-  1. `npm run halls:audit` を実行し、都道府県別の店舗数、重複、必須項目欠落、90日以上未更新店舗、`data/visits.json` 内の関東未掲載店舗を確認する。
+  1. `npm run halls:audit` を実行し、都道府県別の店舗数、重複、必須項目欠落、90日以上未更新店舗、`data/visits.json`・`data/hall-events.json` 内の関東未掲載店舗を確認する。
   2. `npm run verify` パス後、`public/presets/` を含めずにコミット＆プッシュする。

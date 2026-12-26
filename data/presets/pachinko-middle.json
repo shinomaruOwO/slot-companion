@@ -1468,5 +1468,370 @@
         "referenceText": "1/319.7。ヘソ確変59%＋時短100回引き戻し込み約70%、ST継続約81%。【数え方】初当り時に分母+1、ST直行または時短引き戻し時に分子+1。"
       }
     ]
+  },
+  {
+    "catalogId": "p-gundam-seed",
+    "category": "pachinko-middle",
+    "name": "Pフィーバー機動戦士ガンダムSEED",
+    "aliases": [
+      "ガンダムSEED",
+      "PガンダムSEED",
+      "SEEDパチンコ"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2023-08",
+    "tags": [
+      "P機",
+      "ミドル",
+      "ST"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.7 / 1種2種混合 / ST120回 / 継続率約81%",
+      "firstHit": "通常時大当り 1/319.7（RUSH中 1/84.0）",
+      "payoutOrBorder": "4.0円等価：約17.3〜18.4回転/1k",
+      "keyMetrics": [
+        "RUSH突入率約66%（ST直行60%＋時短100回引き戻し約6%）",
+        "RUSH継続率約81%（ST120回・時短10000回含む）",
+        "右打ち中大当りの約15%が3000個（1500個×2）、約80%が1500個"
+      ]
+    },
+    "memo": "ミドルST機。等価ボーダー目安：約17.3〜18.4回転/1k。",
+    "counterDefs": [
+      {
+        "id": "p-seed-rush",
+        "label": "ST / RUSH突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/319.7。RUSH突入率約66%（直行60%＋時短引き戻し込み）、継続率約81%。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-gundam-unicorn",
+    "category": "pachinko-middle",
+    "name": "Pフィーバー機動戦士ガンダムユニコーン",
+    "aliases": [
+      "ユニコーン初代",
+      "Pユニコーン",
+      "ガンダムユニコーン"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2021-08",
+    "tags": [
+      "P機",
+      "ミドル",
+      "転落式"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.7 / 1種2種混合（転落式）/ 継続率約81%",
+      "firstHit": "通常時大当り 1/319.7（右打ち中合算 1/41.1 / 転落 1/153.7）",
+      "payoutOrBorder": "4.0円等価：約17.5〜18.0回転/1k",
+      "keyMetrics": [
+        "RUSH突入率60%（初回7図柄揃いは3000個＋RUSH直行）",
+        "RUSH中大当りはALL10R（約1,500個）",
+        "3連チャン達成で高速消化の覚醒HYPERへ移行"
+      ]
+    },
+    "memo": "転落式ミドル機。等価ボーダー目安：約17.5〜18.0回転/1k。",
+    "counterDefs": [
+      {
+        "id": "p-uc-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/319.7。RUSH突入率60%、継続率約81%。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-rezero-onigakari",
+    "category": "pachinko-middle",
+    "name": "P Re:ゼロから始める異世界生活 鬼がかりver.",
+    "aliases": [
+      "リゼロ鬼がかり",
+      "鬼がかり",
+      "Pリゼロ鬼がかり"
+    ],
+    "maker": "大都技研",
+    "releaseMonth": "2022-01",
+    "tags": [
+      "P機",
+      "ミドル",
+      "ST"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.6 / 1種2種混合 / ST144回 / 継続率約77%",
+      "firstHit": "通常時大当り 1/319.6（RUSH中 1/99.9）",
+      "payoutOrBorder": "4.0円等価：約17.5〜18.0回転/1k",
+      "keyMetrics": [
+        "RUSH突入率55%（初回RUSH時は鬼がかり3000BONUS）",
+        "RUSH継続率約77%（ST144回）",
+        "右打ち中大当りの50%で3000個（1500個×2）"
+      ]
+    },
+    "memo": "高速ST＋3000BONUS搭載。等価ボーダー目安：約17.5〜18.0回転/1k。",
+    "counterDefs": [
+      {
+        "id": "p-rezero-oni-rush",
+        "label": "鬼がかりRUSH突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/319.6。RUSH突入率55%、継続率約77%。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-shin-eva-type-rei",
+    "category": "pachinko-middle",
+    "name": "ぱちんこ シン・エヴァンゲリオン Type レイ",
+    "aliases": [
+      "シンエヴァ",
+      "シン・エヴァ Typeレイ",
+      "エヴァ16"
+    ],
+    "maker": "ビスティ",
+    "releaseMonth": "2023-12",
+    "tags": [
+      "P機",
+      "ミドル",
+      "ST"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.7 / V-ST機 / ST163回 / 継続率約81%",
+      "firstHit": "通常時大当り 1/319.7（ST中 1/99.5）",
+      "payoutOrBorder": "4.0円等価：約16.9回転/1k",
+      "keyMetrics": [
+        "ST突入率約73%（直行63%＋時短100回引き戻し込み）",
+        "ST継続率約81%（残保留引き戻し込み）",
+        "右打ち中大当りはALL10R（約1,500個）"
+      ]
+    },
+    "memo": "王道V-ST機。等価ボーダー目安：約16.9回転/1k。",
+    "counterDefs": [
+      {
+        "id": "p-shineva-st",
+        "label": "ST突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "ST突入",
+        "referenceText": "通常時1/319.7。ST突入率約73%（時短引き戻し込み）、継続率約81%。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-karakuri-circus",
+    "category": "pachinko-middle",
+    "name": "Pフィーバーからくりサーカス",
+    "aliases": [
+      "Pからくりサーカス",
+      "からくりサーカス初代"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2022-08",
+    "tags": [
+      "P機",
+      "ミドル",
+      "2段階RUSH"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.9 / 1種2種混合 / 継続率約81%（上位）",
+      "firstHit": "通常時大当り 1/319.9（右打ち中合算 1/45.0）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "RUSH突入率約75%（超からくりRUSH∞直行含む）",
+        "からくりRUSH（37回＋残保留4個）継続率約60.2%",
+        "超からくりRUSH（70回＋残保留4個）継続率約81.0%、ALL1,500個"
+      ]
+    },
+    "memo": "2段階RUSHミドル機。右打ち中ALL1,500個。",
+    "counterDefs": [
+      {
+        "id": "p-karakuri-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/319.9。RUSH突入率約75%。上位RUSH継続率約81%。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-enen-no-shouboutai",
+    "category": "pachinko-middle",
+    "name": "Pフィーバー炎炎ノ消防隊",
+    "aliases": [
+      "P炎炎ノ消防隊",
+      "炎炎初代"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2023-04",
+    "tags": [
+      "P機",
+      "ミドル",
+      "転落式"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.7 / 1種2種混合（転落式）/ 継続率約81%",
+      "firstHit": "通常時大当り 1/319.7（右打ち中合算 1/1.99 / 転落 1/5.4）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "BATTLE BONUS突入率約50.5%",
+        "炎上モード継続率約81%（250回・転落式）",
+        "右打ち中大当りの約30%で3,000個（超炎上FEVER）"
+      ]
+    },
+    "memo": "転落式ハイスピードバトルスペック。右打ち中30%で3,000個。",
+    "counterDefs": [
+      {
+        "id": "p-enen-rush",
+        "label": "炎上モード突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/319.7。BATTLE BONUS勝利で炎上モード（継続率約81%）。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-okinawa-5",
+    "category": "pachinko-middle",
+    "name": "Pスーパー海物語 IN 沖縄5",
+    "aliases": [
+      "沖海5",
+      "スーパー海物語IN沖縄5",
+      "沖縄5"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2021-07",
+    "tags": [
+      "P機",
+      "ミドル",
+      "確変ループ"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.6 / 確変ループ（60%）/ 遊タイム非搭載",
+      "firstHit": "通常時大当り 1/319.6（確変中 1/38.0）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "確変突入率60%（ヘソ・電チュー共通）",
+        "10R大当り約1,500個 / 通常大当り後時短100回（電チュー後120回）"
+      ]
+    },
+    "memo": "王道確変ループの定番海シリーズ。",
+    "counterDefs": [
+      {
+        "id": "p-oki5-kakuhen",
+        "label": "確変大当り",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "確変",
+        "referenceText": "通常時1/319.6、確変割合60%。通常大当り後は時短100回（電チュー120回）。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-ooumi-5-special",
+    "category": "pachinko-middle",
+    "name": "P大海物語5 スペシャル",
+    "aliases": [
+      "大海5スペシャル",
+      "大海5SP"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2024-11",
+    "tags": [
+      "P機",
+      "ミドル",
+      "確変ループ",
+      "遊タイム"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.6 / 確変ループ（54%）/ 遊タイム搭載",
+      "firstHit": "通常時大当り 1/319.6",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "確変突入率54%・時短100回（条件満たしで200回）",
+        "低確率950回転消化で遊タイム（時短350回）発動"
+      ]
+    },
+    "memo": "大海5の遊タイム＆BIGアシスト搭載バージョン。",
+    "counterDefs": [
+      {
+        "id": "p-ooumi5sp-kakuhen",
+        "label": "確変大当り",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "確変",
+        "referenceText": "通常時1/319.6、確変54%。低確率950回転で遊タイム（時短350回）。"
+      }
+    ]
+  },
+  {
+    "catalogId": "p-toaru-index-2",
+    "category": "pachinko-middle",
+    "name": "Pとある魔術の禁書目録2",
+    "aliases": [
+      "とある2",
+      "禁書目録2",
+      "Pとある2"
+    ],
+    "maker": "JFJ",
+    "releaseMonth": "2024-01",
+    "tags": [
+      "P機",
+      "ミドル",
+      "ST"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/319.6 / 1種2種混合 / ST144回 / 継続率約77%",
+      "firstHit": "通常時大当り 1/319.6（右打ち中 1/99.9）",
+      "payoutOrBorder": "4.0円等価：約17.2回転/1k前後",
+      "keyMetrics": [
+        "RUSH突入率70%（初回図柄揃い最低1,500個）",
+        "RUSH継続率約77%（ST144回）",
+        "3,000個大当りも搭載"
+      ]
+    },
+    "memo": "突入率70%・最低1,500個のミドルST機。",
+    "counterDefs": [
+      {
+        "id": "p-toaru2-rush",
+        "label": "RUSH突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/319.6。RUSH突入率70%、継続率約77%。"
+      }
+    ]
   }
 ]

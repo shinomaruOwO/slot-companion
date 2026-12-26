@@ -239,11 +239,12 @@ function main() {
         if (hallIdSet.has(entry.catalogId)) {
           throw new Error(`data/halls/${filename}: 重複する catalogId "${entry.catalogId}"`);
         }
-        if (hallNameSet.has(entry.name)) {
+        const hallPrefNameKey = `${entry.prefecture}:${entry.name}`;
+        if (hallNameSet.has(hallPrefNameKey)) {
           throw new Error(`data/halls/${filename}: 重複する店舗名 "${entry.name}"`);
         }
         hallIdSet.add(entry.catalogId);
-        hallNameSet.add(entry.name);
+        hallNameSet.add(hallPrefNameKey);
         prefCounts[entry.prefecture] = (prefCounts[entry.prefecture] ?? 0) + 1;
         allHalls.push(entry);
       }

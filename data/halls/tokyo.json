@@ -11,7 +11,7 @@
     "station": "JR秋葉原駅 電気街口",
     "exchangeRateLabel": "46枚貸/46枚交換（等価）",
     "anniversaryDate": "08-08",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-akihabara",
@@ -24,7 +24,7 @@
     "area": "千代田区・秋葉原",
     "station": "JR秋葉原駅 電気街口",
     "exchangeRateLabel": "46枚貸/46枚交換（等価）",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-bigapple-akihabara",
@@ -36,7 +36,7 @@
     "prefecture": "東京都",
     "area": "千代田区・秋葉原",
     "station": "JR秋葉原駅 電気街口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-shinjuku-toho",
@@ -51,7 +51,7 @@
     "station": "JR新宿駅 東口",
     "exchangeRateLabel": "46枚貸/52枚交換",
     "anniversaryDate": "04-24",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-kabukicho",
@@ -65,7 +65,7 @@
     "area": "新宿区・歌舞伎町",
     "station": "西武新宿駅 / JR新宿駅",
     "exchangeRateLabel": "46枚貸/52枚交換",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-shinjuku-west",
@@ -110,7 +110,7 @@
     "prefecture": "東京都",
     "area": "新宿区・西新宿",
     "station": "JR新宿駅 西口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-rakuen-shinjuku",
@@ -132,7 +132,7 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-rakuen-ikebukuro-green",
@@ -143,7 +143,7 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-ikebukuro",
@@ -154,7 +154,7 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-ikebukuro-slot",
@@ -166,7 +166,7 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-pia-ikebukuro",
@@ -200,7 +200,7 @@
     "prefecture": "東京都",
     "area": "渋谷区・道玄坂",
     "station": "JR渋谷駅 ハチ公口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-rakuen-shibuya-ekimae",
@@ -211,7 +211,7 @@
     "prefecture": "東京都",
     "area": "渋谷区・渋谷駅",
     "station": "JR渋谷駅 ハチ公口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-shibuya-honkan",
@@ -257,7 +257,7 @@
     "prefecture": "東京都",
     "area": "台東区・上野",
     "station": "JR上野駅 広小路口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-ueno-shinkan",
@@ -268,7 +268,7 @@
     "prefecture": "東京都",
     "area": "台東区・上野",
     "station": "JR上野駅 広小路口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-pia-ueno",
@@ -301,7 +301,7 @@
     "prefecture": "東京都",
     "area": "台東区・浅草",
     "station": "東京メトロ浅草駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-megacity-kamata",
@@ -325,7 +325,7 @@
     "prefecture": "東京都",
     "area": "大田区・蒲田",
     "station": "JR蒲田駅 東口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-rakuen-kamata",
@@ -336,7 +336,7 @@
     "prefecture": "東京都",
     "area": "大田区・蒲田",
     "station": "JR蒲田駅 西口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-pia-omori",
@@ -402,7 +402,7 @@
     "prefecture": "東京都",
     "area": "足立区・扇",
     "station": "日暮里・舎人ライナー 扇大橋駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-park-kitaayase",
@@ -414,7 +414,7 @@
     "prefecture": "東京都",
     "area": "足立区・北綾瀬",
     "station": "東京メトロ北綾瀬駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-park-takenotsuka",
@@ -425,7 +425,7 @@
     "prefecture": "東京都",
     "area": "足立区・竹ノ塚",
     "station": "東武竹ノ塚駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-messe-nishiarai",
@@ -447,7 +447,7 @@
     "prefecture": "東京都",
     "area": "荒川区・南千住",
     "station": "JR南千住駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-pia-kitasenju",
@@ -481,7 +481,7 @@
     "prefecture": "東京都",
     "area": "江東区・亀戸",
     "station": "JR亀戸駅 北口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-kameari",
@@ -492,7 +492,7 @@
     "prefecture": "東京都",
     "area": "葛飾区・亀有",
     "station": "JR亀有駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-shinkoiwa",
@@ -547,7 +547,7 @@
     "prefecture": "東京都",
     "area": "足立区・鹿浜",
     "station": "環七沿い",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-akabane",
@@ -581,7 +581,7 @@
     "prefecture": "東京都",
     "area": "新宿区・高田馬場",
     "station": "JR高田馬場駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-messe-koenji",
@@ -592,7 +592,7 @@
     "prefecture": "東京都",
     "area": "杉並区・高円寺",
     "station": "JR高円寺駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-messe-ogikubo",
@@ -625,7 +625,7 @@
     "prefecture": "東京都",
     "area": "三鷹市・三鷹駅",
     "station": "JR三鷹駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-super-dstation-tachikawa",
@@ -659,7 +659,7 @@
     "prefecture": "東京都",
     "area": "立川市・曙町",
     "station": "JR立川駅 北口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-pia-machida",
@@ -681,7 +681,7 @@
     "prefecture": "東京都",
     "area": "町田市・原町田",
     "station": "JR・小田急町田駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-pia-hachioji",
@@ -703,7 +703,7 @@
     "prefecture": "東京都",
     "area": "日野市・日野",
     "station": "甲州街道沿い",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-kicona-fuchu",
@@ -714,7 +714,7 @@
     "prefecture": "東京都",
     "area": "府中市・府中町",
     "station": "京王線府中駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-sparkle-v-fuchu",
@@ -727,7 +727,7 @@
     "prefecture": "東京都",
     "area": "府中市・府中町",
     "station": "京王線府中駅 北口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-aviva-fuchu",
@@ -749,7 +749,7 @@
     "prefecture": "東京都",
     "area": "調布市・布田",
     "station": "京王線調布駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-million-chofu",
@@ -771,7 +771,7 @@
     "prefecture": "東京都",
     "area": "立川市・曙町",
     "station": "JR立川駅 北口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-island-tachikawa",
@@ -793,7 +793,7 @@
     "prefecture": "東京都",
     "area": "立川市・曙町",
     "station": "JR立川駅 北口",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-dstation-hachioji-kitano",
@@ -826,7 +826,7 @@
     "prefecture": "東京都",
     "area": "八王子市・四谷町",
     "station": "陣馬街道沿い",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-akishima",
@@ -837,7 +837,7 @@
     "prefecture": "東京都",
     "area": "昭島市・田中町",
     "station": "JR昭島駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-ome",
@@ -848,7 +848,7 @@
     "prefecture": "東京都",
     "area": "青梅市・今井",
     "station": "青梅IC近く",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-ome-shinmachi",
@@ -859,7 +859,7 @@
     "prefecture": "東京都",
     "area": "青梅市・新町",
     "station": "JR小作駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-higashiyamato",
@@ -892,7 +892,7 @@
     "prefecture": "東京都",
     "area": "江戸川区・南小岩",
     "station": "JR小岩駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-oyama",
@@ -903,7 +903,7 @@
     "prefecture": "東京都",
     "area": "板橋区・大山町",
     "station": "東武大山駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-maruhan-kamata-higashi",
@@ -936,7 +936,7 @@
     "prefecture": "東京都",
     "area": "中野区・中野",
     "station": "JR中野駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-granpa-okubo",
@@ -959,7 +959,7 @@
     "prefecture": "東京都",
     "area": "新宿区・百人町",
     "station": "JR新大久保駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-dstation-kinshicho",
@@ -1037,7 +1037,7 @@
     "prefecture": "東京都",
     "area": "荒川区・西日暮里",
     "station": "JR西日暮里駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-concert-f-narimasu",
@@ -1048,7 +1048,7 @@
     "prefecture": "東京都",
     "area": "板橋区・成増",
     "station": "東武成増駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-shinjuku-higashi",
@@ -1070,7 +1070,7 @@
     "prefecture": "東京都",
     "area": "新宿区・百人町",
     "station": "JR新大久保駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-espace-shinkoiwa",
@@ -1169,7 +1169,7 @@
     "prefecture": "東京都",
     "area": "板橋区・仲宿",
     "station": "都営板橋区役所前駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-yasuda-higashiikebukuro",
@@ -1191,7 +1191,7 @@
     "prefecture": "東京都",
     "area": "西東京市・谷戸町",
     "station": "西武ひばりヶ丘駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-messe-musashisakai",
@@ -1202,7 +1202,7 @@
     "prefecture": "東京都",
     "area": "武蔵野市・境",
     "station": "JR武蔵境駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-messe-takenotsuka",
@@ -1213,7 +1213,7 @@
     "prefecture": "東京都",
     "area": "足立区・竹の塚",
     "station": "東武竹ノ塚駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-messe-sasazuka",
@@ -1224,7 +1224,7 @@
     "prefecture": "東京都",
     "area": "渋谷区・笹塚",
     "station": "京王笹塚駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-md-meguro",
@@ -1235,7 +1235,7 @@
     "prefecture": "東京都",
     "area": "品川区・上大崎",
     "station": "JR目黒駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-gordon-soshigaya",
@@ -1246,7 +1246,7 @@
     "prefecture": "東京都",
     "area": "世田谷区・祖師谷",
     "station": "小田急祖師ヶ谷大蔵駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-gordon-nagayama",
@@ -1257,7 +1257,7 @@
     "prefecture": "東京都",
     "area": "多摩市・永山",
     "station": "京王・小田急永山駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-gordon-shinagawa",
@@ -1312,7 +1312,7 @@
     "prefecture": "東京都",
     "area": "港区・芝",
     "station": "JR田町駅 / 都営三田駅",
-    "verifiedAt": "2026-12-25"
+    "verifiedAt": "2026-12-26"
   },
   {
     "catalogId": "hall-tokyo-park-shinkoiwa",
@@ -1324,5 +1324,3137 @@
     "area": "葛飾区・新小岩",
     "station": "JR新小岩駅",
     "verifiedAt": "2026-12-25"
+  },
+  {
+    "catalogId": "hall-tokyo-exafirst",
+    "name": "EXA　FIRST",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ziath-minami",
+    "name": "ジアス南大沢",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-vega-tateishi",
+    "name": "オーパス・ワンアネックス立石店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-derupara9-h",
+    "name": "デルパラ9東村山店",
+    "prefecture": "東京都",
+    "area": "東村",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mikado-tanashi",
+    "name": "ミカド田無店",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-gotanno",
+    "name": "PIA五反野店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-h",
+    "name": "PIA八王子店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-zousiki2",
+    "name": "PIA雑色店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pia1",
+    "name": "PIA大森店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-parkkitasenju",
+    "name": "ピーアーク北千住",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-u",
+    "name": "PIA上野店",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-op-jiyugaoka",
+    "name": "オリエンタルパサージュ自由が丘",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pia-machida2",
+    "name": "PIA町田店",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hiroki-higashi",
+    "name": "ヒロキ東口店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kaneman-hibarigaoka",
+    "name": "カネマンひばりが丘本店",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-p-jiyugaoka",
+    "name": "プレゴ自由が丘店",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-palazzo-shimura",
+    "name": "パラッツォ志村店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "50枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinjuku",
+    "name": "エスパス日拓西武新宿駅前",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-prego-ex",
+    "name": "プレゴ池袋南口店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hiroki-3",
+    "name": "ヒロキMAX蒲田店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dstation-kinshicho-2",
+    "name": "Super　Ｄ’station錦糸町店",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ch-kitasenjyu",
+    "name": "コンサートホール北千住",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gardenitabashi",
+    "name": "新！ガーデン板橋",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-123plusshinonome",
+    "name": "１２３＋Ｎ東雲店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-ohyama",
+    "name": "楽園　ハッピーロード大山",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-crown-s",
+    "name": "パ－ラ－クラウン桜上水店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-rakuen-ameyoko",
+    "name": "楽園アメ横店",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mikado-gotannno",
+    "name": "ミカド五反野店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-vegas-shinjuku",
+    "name": "ベガスベガス新宿東南口店",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-tomoe-machida",
+    "name": "パールショップともえ町田609",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-smart-prego",
+    "name": "スマートプレゴ池袋店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dmg-diamondgames",
+    "name": "ＤＭＧ　ダイヤモンドゲームズ",
+    "prefecture": "東京都",
+    "area": "小金井市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-diamond",
+    "name": "ダイヤモンド",
+    "prefecture": "東京都",
+    "area": "小金井市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-asahihatagaya2",
+    "name": "アサヒ幡ヶ谷2号店",
+    "prefecture": "東京都",
+    "area": "渋谷区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-imazuya",
+    "name": "ニュー今津屋",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dstation-shinkoiwa",
+    "name": "Ｄ’station新小岩店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-hyamato",
+    "name": "マルハンメガシティ東大和",
+    "prefecture": "東京都",
+    "area": "東大和市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-opa",
+    "name": "オーパ　荻窪",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hiroki-seiwa",
+    "name": "ヒロキ蒲田西口店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shibuya-n",
+    "name": "エスパス日拓渋谷駅前新館",
+    "prefecture": "東京都",
+    "area": "渋谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-prego-nagayama",
+    "name": "プレゴ永山店",
+    "prefecture": "東京都",
+    "area": "多摩市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-shinkoiwa39",
+    "name": "エスパス１３００新小岩北口駅前店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-espace-aka-shin",
+    "name": "エスパス日拓赤坂見附駅前新館",
+    "prefecture": "東京都",
+    "area": "港区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-parco",
+    "name": "オーパ　阿佐ヶ谷",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-newgrand",
+    "name": "ニューグランド土支田店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-western-ka",
+    "name": "ウエスタン葛西店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-western-part1",
+    "name": "ウエスタン西葛西店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sandra",
+    "name": "サンドラ大塚店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-grandship",
+    "name": "グランドシップ",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-grandhall-n",
+    "name": "グランドホール西高島平店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pandora-m",
+    "name": "PANDORA町田店",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-western-kan7",
+    "name": "ウエスタン環七南葛西店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-ooizumigakuen",
+    "name": "ガイア大泉学園",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-shimizu",
+    "name": "やすだ清水町店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-shogunkasai",
+    "name": "将軍葛西店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-shogun",
+    "name": "将軍　下赤塚店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-garden-chitose",
+    "name": "新！ガーデン千歳烏山",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-arrow-ikegami",
+    "name": "ＡＲＲＯＷ池上店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "50枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-big-dipper-kouen",
+    "name": "BIGディッパー戸越公園",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-7",
+    "name": "YASUDA7（東池袋7号店）",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-6",
+    "name": "やすだ西池袋６号店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-oyama-2",
+    "name": "YASUDA5（大山駅前5号店）",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda4",
+    "name": "やすだ大山４号店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yasuda-9",
+    "name": "YASUDA9（東池袋9号店）",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-big-dipper",
+    "name": "BIGディッパー新橋１号店",
+    "prefecture": "東京都",
+    "area": "港区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-narimasukaikan",
+    "name": "成増会館",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mg-chofu",
+    "name": "メガガイア調布",
+    "prefecture": "東京都",
+    "area": "調布市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-shogun-tabata",
+    "name": "将軍　田端店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ozec-kokubunji",
+    "name": "オゼック国分寺",
+    "prefecture": "東京都",
+    "area": "国分寺市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-western-ichinoe",
+    "name": "ウエスタン一之江店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-monzen",
+    "name": "BIGディッパー門前仲町店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-big-dipper-kiba",
+    "name": "BIGディッパー木場店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-k1-akabane",
+    "name": "Ｋ－１赤羽店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ais-akishima",
+    "name": "ＡＩＳ昭島店",
+    "prefecture": "東京都",
+    "area": "昭島市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bigdipper-higanaka",
+    "name": "BIGディッパー東中野店",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-seven-shinkoenji",
+    "name": "パーラースーパーセブン新高円寺店",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-derupara7horinouti",
+    "name": "デルパラ７堀之内店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-derupara6-akiruno",
+    "name": "デルパラ6あきる野店",
+    "prefecture": "東京都",
+    "area": "あきる野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-derupara10",
+    "name": "デルパラ10南大沢店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-derupara9-asakawa",
+    "name": "デルパラ9東浅川店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-toyohall",
+    "name": "トーヨーホール木場駅前店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jaran-gotanda",
+    "name": "ジャラン五反田店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-koshien-ikebukuro",
+    "name": "甲子園　池袋店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-creer-fuchu",
+    "name": "クリエ府中西原店",
+    "prefecture": "東京都",
+    "area": "府中市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gap",
+    "name": "レイトギャップ平和島",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-nishikoyama",
+    "name": "ヒノマル西小山店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-kinshicho2",
+    "name": "ヒノマル錦糸町店IIパチンコ館",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-megagaia-meidaimae",
+    "name": "メガガイア明大前店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-2010uno",
+    "name": "三ノ輪ＵＮＯ",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-janjan-asagaya",
+    "name": "ジャンジャンマールゴット南阿佐ヶ谷",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoya-p1",
+    "name": "みとや浅草千束店",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-challenger-tama",
+    "name": "チャレンジャー多摩大塚店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-papple",
+    "name": "ピーアップル小台店",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-fiore-hamadayama",
+    "name": "パーラーフィオーレ浜田山",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-zap-oomori",
+    "name": "ＭＡＸ　ＳＬＯＴ　ＺＡＰ",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gogo7",
+    "name": "パチスロ　ゴーゴーセブン",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-uchu-ayase",
+    "name": "宇宙センター綾瀬店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-matsuya",
+    "name": "MATSUYA",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sparkle-f",
+    "name": "スパークル",
+    "prefecture": "東京都",
+    "area": "府中市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kokubunji-monaco",
+    "name": "国分寺モナコ",
+    "prefecture": "東京都",
+    "area": "国分寺市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kameido-stardust",
+    "name": "亀戸スターダスト",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bambii",
+    "name": "バンビー門前仲町店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaianext-hkoganei",
+    "name": "ガイアネクスト東小金井",
+    "prefecture": "東京都",
+    "area": "小金井市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-yoga",
+    "name": "ヒノマル用賀店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sparkle1",
+    "name": "スパークルI",
+    "prefecture": "東京都",
+    "area": "府中市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-concert-nogata",
+    "name": "コンサートホール野方",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-papple-oku",
+    "name": "ピーアップル尾久店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-m20",
+    "name": "ミリオン石神井公園店スロット館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-seven-nishihachioji",
+    "name": "スーパーセブン西八王子店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-atkodaira",
+    "name": "＠！[アット]小平",
+    "prefecture": "東京都",
+    "area": "小平市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-m1",
+    "name": "ミリオン石神井公園店　パチンコ館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoya-oomorimachi",
+    "name": "みとや大森町店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kintoki-k-kamata",
+    "name": "金時京急蒲田店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bigdipper",
+    "name": "BIGディッパー大井町店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-kamata-h",
+    "name": "マルハンメガシティ2000　蒲田1",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ch-simura",
+    "name": "コンサートホール志村",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-fiore",
+    "name": "フィオーレ荻窪",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-palazzo-katsu",
+    "name": "パラッツォ葛西店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-shin",
+    "name": "キコーナ新宿三丁目店",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sparkle2",
+    "name": "スパークルII",
+    "prefecture": "東京都",
+    "area": "府中市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-suidou-mitoya",
+    "name": "みとや水道橋店",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gran-haneda",
+    "name": "グラン羽田店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-fiore-eifuku",
+    "name": "パーラーフィオーレ永福町",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pdr-maruhon",
+    "name": "マルホン",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoya-m2",
+    "name": "みとや鶯谷Ｍ－２店",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-academy",
+    "name": "アカデミー",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoya-m1",
+    "name": "みとや鶯谷Ｍ－１店",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bambie",
+    "name": "バンビー大島店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sanei",
+    "name": "三栄ホール",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobuki-kouenji",
+    "name": "コトブキプラス東高円寺店",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kokusai-center",
+    "name": "国際センター",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-monzen-stardust",
+    "name": "門前仲町スターダスト",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-fortune",
+    "name": "フォーチュンお花茶屋店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pdk",
+    "name": "パチンコ大学",
+    "prefecture": "東京都",
+    "area": "東村",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dstation-hachiouji",
+    "name": "Ｄ’station八王子北野店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-imazuya-iriya",
+    "name": "ニュー今津屋入谷店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-das",
+    "name": "DAS小山",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-opusoneebisu",
+    "name": "オーパス・ワン　恵比寿店",
+    "prefecture": "東京都",
+    "area": "渋谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-daio",
+    "name": "パチンコ大王　高島平店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pony",
+    "name": "ポニー",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-otsuka",
+    "name": "ガイア大塚北口",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-city-shinozakisouth1",
+    "name": "ベルシティ/ザシティ篠崎南口１",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-core21",
+    "name": "パーラーコア21",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-p-apple-h",
+    "name": "ピーアップル東尾久店",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-grand",
+    "name": "ニューグランド保木間店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-park",
+    "name": "パーラーパーク",
+    "prefecture": "東京都",
+    "area": "あきる野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-grandohta-s",
+    "name": "ドキわくランド聖蹟桜ヶ丘店",
+    "prefecture": "東京都",
+    "area": "多摩市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-winbell-east",
+    "name": "ウインベルイースト3rd",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sunpalace-o",
+    "name": "サンパレス環七大杉店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-granport",
+    "name": "グランポート　青物横丁店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-welcome-h",
+    "name": "オータ東久留米店",
+    "prefecture": "東京都",
+    "area": "東久留米市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kitasenjusss",
+    "name": "ピーアーク北千住ＳＳＳ",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-fullhouse",
+    "name": "フルハウス　中延店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-wing",
+    "name": "ウイング",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-to",
+    "name": "ヒノマル都立大店",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kaleido-kyodo",
+    "name": "カレイド経堂店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-hamura",
+    "name": "トワーズ羽村店",
+    "prefecture": "東京都",
+    "area": "羽村",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-palazzo-senkawa",
+    "name": "パラッツォ千川店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-million22",
+    "name": "ミリオン高円寺２２号店",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-komazawa",
+    "name": "ヒノマル駒沢店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kings",
+    "name": "キングス",
+    "prefecture": "東京都",
+    "area": "北区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-komae",
+    "name": "ヒノマル狛江店",
+    "prefecture": "東京都",
+    "area": "狛江市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-venus",
+    "name": "アミューズメント　ヴィーナス5",
+    "prefecture": "東京都",
+    "area": "昭島市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gold-on-tama",
+    "name": "ゴードン多摩センターA館",
+    "prefecture": "東京都",
+    "area": "多摩市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sparkle",
+    "name": "スパークル亀戸店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-marche-a",
+    "name": "マルシェ赤羽店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-kanda",
+    "name": "コーシン神田店",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-world",
+    "name": "ワールド",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kaleido-shimokita",
+    "name": "カレイド下北沢店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-musashi",
+    "name": "トワーズ武蔵村山店",
+    "prefecture": "東京都",
+    "area": "武蔵村",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-juraku-ouji",
+    "name": "ジュラク王子店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-shimoigusa",
+    "name": "ヒノマル下井草店",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-yotsuya",
+    "name": "トワーズ四谷店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jaran-takashimadaira",
+    "name": "ジャラン高島平店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-delfeel",
+    "name": "ＤＥＬＦＥＥＬ　NEW　TOKYO",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-kameari",
+    "name": "ダイナム亀有店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jaranmizumoto",
+    "name": "ジャラン水元店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-kanouya",
+    "name": "トワーズ叶谷店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-challenger-nozuta",
+    "name": "チャレンジャー野津田店",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-m5",
+    "name": "ミリオン上石神井５号店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-arena-t",
+    "name": "エクス・アリーナ　東京",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sap-hino",
+    "name": "ＳＡＰ日野",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-newgrand-takai",
+    "name": "ニューグランド貫井店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-2000uno",
+    "name": "有楽町ウノ",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jumbo-machida",
+    "name": "チャレンジャー町田",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-lakata-mizuho",
+    "name": "グランド　ラ・カータ　1111瑞穂店",
+    "prefecture": "東京都",
+    "area": "西多摩郡瑞穂町",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-higashi",
+    "name": "トワーズ東久留米店",
+    "prefecture": "東京都",
+    "area": "東久留米市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-2090uno",
+    "name": "秋葉原UNO",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-d-fly",
+    "name": "Ｄ－ＦＬＹ",
+    "prefecture": "東京都",
+    "area": "東村",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-newtokyo-higashi",
+    "name": "大井ニュー東京　東口店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-aion-toyoda",
+    "name": "アイオン豊田店",
+    "prefecture": "東京都",
+    "area": "日野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ox-honisshiki",
+    "name": "オックス本一色",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sap-tachikawa",
+    "name": "ＳＡＰ立川店",
+    "prefecture": "東京都",
+    "area": "立川市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-nishihachi",
+    "name": "トワーズ西八店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ramo",
+    "name": "RAMO",
+    "prefecture": "東京都",
+    "area": "日野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-miyako",
+    "name": "金時蒲田東口店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-loonloon",
+    "name": "王子龍龍",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jaran-asakusa",
+    "name": "ジャラン浅草店",
+    "prefecture": "東京都",
+    "area": "台東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-million16th",
+    "name": "ミリオン平和台店スロット館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jaran-yazaike",
+    "name": "ジャラン谷在家店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sh-shinagawa",
+    "name": "スーパーハリウッド品川",
+    "prefecture": "東京都",
+    "area": "港区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-seed-kamiitabashi",
+    "name": "シード上板橋店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-monaco",
+    "name": "モナコ",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-2050uno",
+    "name": "新橋ＵＮＯ店",
+    "prefecture": "東京都",
+    "area": "港区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-toho-ikebukuro",
+    "name": "ＴＯＨＯ　池袋店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-redorock-g",
+    "name": "レッドロック学芸大学駅前店",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-face1100",
+    "name": "フェイス１１００瑞穂店",
+    "prefecture": "東京都",
+    "area": "西多摩郡瑞穂町",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-123sasazukaten",
+    "name": "１２３笹塚店",
+    "prefecture": "東京都",
+    "area": "渋谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-cosmic-hachioji2",
+    "name": "コスミック八王子２号店",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sunshine-naka",
+    "name": "ドキわくランド中河原駅前店",
+    "prefecture": "東京都",
+    "area": "府中市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-7",
+    "name": "パーラースーパーセブン学芸大学店",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-crown",
+    "name": "ニュークラウン綾瀬店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-challenger",
+    "name": "チャレンジャー福生",
+    "prefecture": "東京都",
+    "area": "福生市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kuronosu",
+    "name": "クロノス",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-challenger7",
+    "name": "チャレンジャー７",
+    "prefecture": "東京都",
+    "area": "福生市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-crown-n",
+    "name": "パ－ラ－クラウン中井店",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sunflower",
+    "name": "サンフラワー千ヶ瀬店",
+    "prefecture": "東京都",
+    "area": "青梅市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-newmatuya",
+    "name": "麻布ニューマツヤ",
+    "prefecture": "東京都",
+    "area": "港区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-m12",
+    "name": "ミリオン東武練馬店パチンコ館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-asahi-morishita",
+    "name": "パーラーアサヒ",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kicona-hirai",
+    "name": "キコーナ平井店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-vegas-kokubunji",
+    "name": "ベガスベガス国分寺恋ヶ窪店",
+    "prefecture": "東京都",
+    "area": "国分寺市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-amijaamigo-akishima",
+    "name": "ＡｍｉｊａＡｍｉｇｏ昭島店",
+    "prefecture": "東京都",
+    "area": "昭島市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-angel",
+    "name": "エンジェル本店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-oojima",
+    "name": "ガイア大島店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jipang",
+    "name": "スロット　ジパング",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-angel-v",
+    "name": "エンジェルＶ",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-janjan-part2",
+    "name": "オーパス・ワン　成瀬店",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bellagio-higashijujo",
+    "name": "ベラジオ東十条店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-cosmo-hikari",
+    "name": "コスモ光が丘店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-omori-kintoki",
+    "name": "金時大森東口店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-city-z",
+    "name": "ベルシティ/ザシティ雑色店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-galileo",
+    "name": "ガリレオ",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gold-se",
+    "name": "ゴールド　二子玉川店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ais",
+    "name": "AIS小川店",
+    "prefecture": "東京都",
+    "area": "小平市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-king-setagaya",
+    "name": "キングNo．1世田谷店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-janjan-ko",
+    "name": "ジャンジャンマールゴット調布国領駅前",
+    "prefecture": "東京都",
+    "area": "調布市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-janjan-marlgod",
+    "name": "ジャンジャンマールゴット日野駅前店",
+    "prefecture": "東京都",
+    "area": "日野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-hiroo",
+    "name": "ヒノマル広尾店",
+    "prefecture": "東京都",
+    "area": "渋谷区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-janjan-takashima",
+    "name": "ジャンジャン高島平駅前店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-oumeic",
+    "name": "トワーズ青梅ＩＣ店",
+    "prefecture": "東京都",
+    "area": "青梅市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-mizue2",
+    "name": "ガイア瑞江Ⅱ",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kamataseven",
+    "name": "マルハンメガシティ2000　蒲田7",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kyuden-higashiguchi",
+    "name": "キューデン東口店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-city-southzero",
+    "name": "ベルシティザシティ篠崎南口０",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-city-shinozaki",
+    "name": "ベルシティ/ザシティ篠崎店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-kinshicho",
+    "name": "ヒノマル錦糸町店スロット館",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-maruhan-koiwa-p",
+    "name": "マルハン小岩パチンコ館",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pacino-s",
+    "name": "ヒノマル下丸子店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-ekoda",
+    "name": "ヒノマル江古田店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hinomaru-nerima",
+    "name": "ヒノマル練馬店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-aion-n",
+    "name": "アイオン西葛西北口店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-marmade2",
+    "name": "ピートレック　マーメイド五反田店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-juraku3",
+    "name": "ジュラク３",
+    "prefecture": "東京都",
+    "area": "北区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-slot-ocean",
+    "name": "大山オーシャンスロット専門館",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-oyama-ocean",
+    "name": "大山オーシャンパチンコ専門館",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kokusai-nakamura",
+    "name": "国際センター中村橋店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dstation-tachikawa",
+    "name": "Super　Ｄ’station立川店",
+    "prefecture": "東京都",
+    "area": "立川市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jumbo",
+    "name": "ジャンボ",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-okudo-messe",
+    "name": "メッセ奥戸店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ke",
+    "name": "京浜ホール",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoya-kandanishi",
+    "name": "みとや神田西口店",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-wbeast-s",
+    "name": "ウインベル・イースト・スロット",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-apple",
+    "name": "パーラーアップル砂町店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-orient-akigawa",
+    "name": "パーラーオリエント秋川店",
+    "prefecture": "東京都",
+    "area": "あきる野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-presas",
+    "name": "PRESAS",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sanko-sekimachi",
+    "name": "サンコー関町店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-pacino-nakameguro",
+    "name": "ヒノマル中目黒",
+    "prefecture": "東京都",
+    "area": "目黒区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sap-kitano",
+    "name": "ＳＡＰ北野",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dedamaou",
+    "name": "出玉王田無店",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kyuden-annex",
+    "name": "キューデン・アネックス",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-aquamtg",
+    "name": "AQUAミッドタワーグランド店",
+    "prefecture": "東京都",
+    "area": "中央区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-minowa-sunlucky",
+    "name": "サンラッキー三ノ輪店",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sanco-umejima",
+    "name": "SANCO梅島店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sigma-kotobuki",
+    "name": "コトブキプラス谷在家店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-eleven-umeyashiki",
+    "name": "イレブン梅屋敷店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-palazzo-akitu",
+    "name": "パラッツォ秋津店",
+    "prefecture": "東京都",
+    "area": "清瀬市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-orient-shinmachi",
+    "name": "オリエントインペリアルホール",
+    "prefecture": "東京都",
+    "area": "青梅市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ozec-littleangel",
+    "name": "オゼック羽村",
+    "prefecture": "東京都",
+    "area": "羽村",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobukidaisiten",
+    "name": "コトブキプラス大師店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sancha2",
+    "name": "ガイアネクスト三軒茶屋Ⅱ",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-golden-bell",
+    "name": "ゴールデンベル　新高島平駅前店",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ruminasu-n",
+    "name": "ルミナス日暮里店",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sancha1",
+    "name": "ガイアネクスト三軒茶屋Ⅰ",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-beam-takakura",
+    "name": "ビーム高倉",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-taihei",
+    "name": "ニュー太平",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-g-hikifune",
+    "name": "ガイア曳舟",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoyakinsityominami",
+    "name": "みとや錦糸町南口店",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mitoya-jackpot",
+    "name": "みとやジャックポット錦糸町店",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kinshi-mitoya",
+    "name": "みとや錦糸町北口店",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-toho-kaname",
+    "name": "ＴＯＨＯ　要町店",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kainosneos",
+    "name": "カイノスネオス",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dia",
+    "name": "DIA",
+    "prefecture": "東京都",
+    "area": "町田市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-kanamachi-s",
+    "name": "ダイナム金町南口店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-h-murayama",
+    "name": "ダイナム東村山店",
+    "prefecture": "東京都",
+    "area": "東村",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-nishinippori-s",
+    "name": "ダイナム西日暮里スロット店",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-kyodo",
+    "name": "ガイア経堂店",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-orient-kabe",
+    "name": "オリエント　ヴィーナスホール",
+    "prefecture": "東京都",
+    "area": "青梅市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-juraku2",
+    "name": "ジュラク２",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yugekijou3",
+    "name": "遊劇場III",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-fujimidai",
+    "name": "ガイア富士見台南口店",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-m13",
+    "name": "ミリオン東武練馬店スロット館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kokusai-nakano",
+    "name": "国際センター中野店",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-sugamokaikan",
+    "name": "巣鴨会館",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobuki-shikahama",
+    "name": "コトブキプラス鹿浜店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobuki-shikahama2",
+    "name": "コトブキプラスα鹿浜店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-o-kurashinnakano",
+    "name": "オークラ　新中野店",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobuki-yazaike",
+    "name": "コトブキプラスα谷在家店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-prime-hirai",
+    "name": "プライム平井",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-big-dipper2",
+    "name": "BIGディッパー新橋２号店",
+    "prefecture": "東京都",
+    "area": "港区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-akishima",
+    "name": "メッセ昭島店",
+    "prefecture": "東京都",
+    "area": "昭島市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-1011duo",
+    "name": "有楽町ＤＵＯ",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yuugijyou",
+    "name": "遊劇場II",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bb-nippori",
+    "name": "BBステーション日暮里店",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-forte",
+    "name": "フォルテ",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-bigone",
+    "name": "アムディ亀有",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-spospo",
+    "name": "スポスポ",
+    "prefecture": "東京都",
+    "area": "豊島区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-asia-center",
+    "name": "アジアセンター",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hanakoganei",
+    "name": "BIGディッパー花小金井店",
+    "prefecture": "東京都",
+    "area": "小平市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-la-ver",
+    "name": "ラウェール",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobuki-hirano",
+    "name": "コトブキプラス平野店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-sunamachiginza",
+    "name": "ダイナム砂町銀座店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-1ban-higashikurume",
+    "name": "一番舘　東久留米店",
+    "prefecture": "東京都",
+    "area": "東久留米市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-nishikasai",
+    "name": "メッセ西葛西店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-p-apple",
+    "name": "パーラーアップル住吉店",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-seven-shinnakano",
+    "name": "パーラースーパーセブン新中野店",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mainichi",
+    "name": "マイニチ　WOW’ON",
+    "prefecture": "東京都",
+    "area": "多摩市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hippo",
+    "name": "ひっぽ",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-million",
+    "name": "ミリオン平和台店パチンコ館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-taihei",
+    "name": "ＴＡＩＨＥＩ",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-beam-araiyakushi",
+    "name": "BEAM新井薬師",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-p-stacion",
+    "name": "ピースタシオン",
+    "prefecture": "東京都",
+    "area": "中央区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-plazanisidai",
+    "name": "プラザ西台",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-joy-hounancho",
+    "name": "パーラーＪＯＹ方南町店",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-newsports",
+    "name": "ニュースポーツ",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "50枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-meese-kitijoji2",
+    "name": "メッセ吉祥寺店新館",
+    "prefecture": "東京都",
+    "area": "武蔵野市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-1030uno",
+    "name": "仙川ＵＮＯ",
+    "prefecture": "東京都",
+    "area": "調布市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-big-dipper-togin",
+    "name": "ＢＩＧディッパー戸越銀座店",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-niraku-inadaira",
+    "name": "ニラク　武蔵村山伊奈平店",
+    "prefecture": "東京都",
+    "area": "武蔵村",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-tomoe",
+    "name": "パーラートモエ",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kamikitadai",
+    "name": "ニラク　上北台店",
+    "prefecture": "東京都",
+    "area": "東大和市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-asagaya-ocean",
+    "name": "阿佐ヶ谷オーシャン",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-white-tiger",
+    "name": "ホワイト　タイガー",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-niraku-n-2",
+    "name": "ニラク　中野サンモール・2号店",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-nirakuootanagahara",
+    "name": "ニラク　大田長原店",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-higashiyamato",
+    "name": "ニラク東大和店",
+    "prefecture": "東京都",
+    "area": "東大和市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-rihgasun",
+    "name": "リーガサン",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-challenger-hikari",
+    "name": "チャレンジャー光が丘",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-shinsekai",
+    "name": "新世界",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-1070uno",
+    "name": "清瀬ＵＮＯ",
+    "prefecture": "東京都",
+    "area": "清瀬市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-primax",
+    "name": "プリマクラブエックス",
+    "prefecture": "東京都",
+    "area": "江東区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-napoleon",
+    "name": "ナポレオン八王子",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "50枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-cy-akihabara",
+    "name": "サイバーパチンコ秋葉原昭和通り口",
+    "prefecture": "東京都",
+    "area": "千代田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-newstar-h",
+    "name": "ニュースター一ツ家店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-star",
+    "name": "ニュースター",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-max-1",
+    "name": "ＭＡＸ１",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobukia-hirano2",
+    "name": "コトブキプラスα平野店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-plaza515",
+    "name": "プラザ５１５",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-hyakuoku",
+    "name": "百億",
+    "prefecture": "東京都",
+    "area": "国立市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-gaia-mizue",
+    "name": "ガイア瑞江店",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-togoshi-minato",
+    "name": "戸越ミナト",
+    "prefecture": "東京都",
+    "area": "品川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-ayasehigasi",
+    "name": "ダイナム綾瀬東口店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dynam-kanamachi-n",
+    "name": "ダイナム金町北口店",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-lion",
+    "name": "ライオン",
+    "prefecture": "東京都",
+    "area": "清瀬市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-elandor-tanashi",
+    "name": "スロットエランドール田無店",
+    "prefecture": "東京都",
+    "area": "西東京市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-das-higashijuujou",
+    "name": "ＤＡＳ東十条店",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-crown",
+    "name": "クラウン",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kotobuki-daishi2",
+    "name": "コトブキプラスα大師店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ocean-slot-tower",
+    "name": "練馬オーシャンスロット専門館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-janjan-bubaigawara",
+    "name": "ジャンジャンマールゴット分倍河原駅前",
+    "prefecture": "東京都",
+    "area": "府中市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-avanzer",
+    "name": "アバンザ十条",
+    "prefecture": "東京都",
+    "area": "北区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mgm",
+    "name": "MGM綾瀬西口店",
+    "prefecture": "東京都",
+    "area": "足立区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-excelle",
+    "name": "パーラーエクセレ",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-wbeast",
+    "name": "ウインベル・イースト・パチンコ",
+    "prefecture": "東京都",
+    "area": "荒川区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ippuku",
+    "name": "IPPUKU",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-nerima-ocean",
+    "name": "練馬オーシャンパチンコ専門館",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-dios",
+    "name": "パーラーＤＩＯＳ（ディオス）",
+    "prefecture": "東京都",
+    "area": "板橋区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-aqua-h2o",
+    "name": "ＡＱＵＡ　Ｈ２Ｏ",
+    "prefecture": "東京都",
+    "area": "世田谷区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-kaleido",
+    "name": "カレイド新宿店",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-ogikubo2",
+    "name": "メッセ荻窪店新館",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-ozec-kodaira",
+    "name": "オゼック小平",
+    "prefecture": "東京都",
+    "area": "小平市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-nogata-jls",
+    "name": "サンラッキー野方店",
+    "prefecture": "東京都",
+    "area": "中野区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-superslotsunflower",
+    "name": "SUPER　SLOT　SUNFLOWER＋",
+    "prefecture": "東京都",
+    "area": "西多摩郡瑞穂町",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-meese-kitijoji",
+    "name": "メッセ吉祥寺店本館",
+    "prefecture": "東京都",
+    "area": "武蔵野市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-asuka-r",
+    "name": "あすか両国駅前店",
+    "prefecture": "東京都",
+    "area": "墨田区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-messe-nishiogikubo",
+    "name": "メッセ西荻窪店",
+    "prefecture": "東京都",
+    "area": "杉並区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-atlas",
+    "name": "アトラス２",
+    "prefecture": "東京都",
+    "area": "江戸川区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yugekijou4",
+    "name": "遊劇場IV",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-plaza5",
+    "name": "プラザ５",
+    "prefecture": "東京都",
+    "area": "昭島市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-plaza-nerima",
+    "name": "パチンコプラザ練馬",
+    "prefecture": "東京都",
+    "area": "練馬区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-daiitiholl",
+    "name": "第一ホール",
+    "prefecture": "東京都",
+    "area": "稲城市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-new-parco",
+    "name": "ニューパルコ",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-jaran634",
+    "name": "じゃらん六三四",
+    "prefecture": "東京都",
+    "area": "大島町",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-victory",
+    "name": "ビクトリー",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-chigase",
+    "name": "トワーズ千ヶ瀬店",
+    "prefecture": "東京都",
+    "area": "青梅市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-towars-nogami",
+    "name": "トワーズ野上店",
+    "prefecture": "東京都",
+    "area": "青梅市",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-a3",
+    "name": "Ａ３",
+    "prefecture": "東京都",
+    "area": "八王子市",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-mgm-kokuryo",
+    "name": "ＭＧＭ国領店",
+    "prefecture": "東京都",
+    "area": "調布市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-world-chofu",
+    "name": "つつじヶ丘ワールド",
+    "prefecture": "東京都",
+    "area": "調布市",
+    "exchangeRateLabel": "47枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-yotuyatiger",
+    "name": "四谷タイガ－",
+    "prefecture": "東京都",
+    "area": "新宿区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-niraku-hall",
+    "name": "二楽ホール",
+    "prefecture": "東京都",
+    "area": "葛飾区",
+    "verifiedAt": "2026-12-26"
+  },
+  {
+    "catalogId": "hall-tokyo-vegabiq-kamata",
+    "name": "ベガビック京急蒲田",
+    "prefecture": "東京都",
+    "area": "大田区",
+    "exchangeRateLabel": "46枚貸",
+    "verifiedAt": "2026-12-26"
   }
 ]

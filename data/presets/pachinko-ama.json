@@ -254,5 +254,86 @@
         "referenceText": "ST突入率約40.7%・継続率約67%・等価ボーダー約18.5〜19.6回転/1k【数え方】通常時初当りで「初当り+1」、ST突入で「RUSH突入+1」"
       }
     ]
+  },
+  {
+    "catalogId": "pa-ooumi-5-agnes",
+    "category": "pachinko-ama",
+    "name": "PA大海物語5 Withアグネス・ラム",
+    "aliases": [
+      "アグネス5",
+      "大海5アグネス",
+      "大海5甘"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2023-07",
+    "tags": [
+      "P機",
+      "甘デジ",
+      "ST",
+      "遊タイム"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/99.9 / ST10回＋時短 / 遊タイム搭載",
+      "firstHit": "通常時大当り 1/99.9（ST中 1/19.5）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "ST突入率100%（ST10回＋時短15/40/110回）",
+        "10R大当り後は電サポ120回（ハピネスチャンス・継続率約81%）",
+        "低確率299回転消化で遊タイム（時短379回）"
+      ]
+    },
+    "memo": "ST100%突入＆遊タイム搭載の定番甘デジ。",
+    "counterDefs": [
+      {
+        "id": "pa-agnes5-10r",
+        "label": "10R（ハピネスチャンス）",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "10R",
+        "referenceText": "通常時1/99.9。10R後は電サポ120回（継続率約81%）。"
+      }
+    ]
+  },
+  {
+    "catalogId": "pa-okinawa-5-yozakura-99",
+    "category": "pachinko-ama",
+    "name": "PAスーパー海物語 IN 沖縄5 夜桜超旋風99ver.",
+    "aliases": [
+      "夜桜超旋風99",
+      "沖海5夜桜99"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2023-06",
+    "tags": [
+      "P機",
+      "甘デジ",
+      "高継続"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "specType": "1/99.9 / 1種2種混合 / RUSH継続率約90%",
+      "firstHit": "通常時大当り 1/99.9（右打ち中合算 1/3.9）",
+      "payoutOrBorder": "4.0円等価：約17.5回転/1k前後",
+      "keyMetrics": [
+        "RUSH突入率約50%",
+        "時短6回＋残保留2個・継続率約90%の高速RUSH"
+      ]
+    },
+    "memo": "継続率約90%の甘デジ1種2種混合機。",
+    "counterDefs": [
+      {
+        "id": "pa-yozakura99-rush",
+        "label": "夜桜RUSH突入",
+        "kind": "rate",
+        "icon": "seven",
+        "rarity": "normal",
+        "denomLabel": "大当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時1/99.9。RUSH突入率約50%、継続率約90%。"
+      }
+    ]
   }
 ]
