@@ -204,6 +204,48 @@ describe('normalize helpers', () => {
     assert.equal(second.changed, false);
   });
 
+  it('normalizeBackupPayload は総合ランキングを最大10件・年代別を最大5件で保持する', () => {
+    const makeItems = (count: number) =>
+      Array.from({ length: count }, (_, idx) => ({
+        id: `item-${idx + 1}`,
+        machineName: `テスト機種${idx + 1}`,
+        comment: '',
+      }));
+
+    const payload: BackupPayload = {
+      app: 'slot-companion',
+      schemaVersion: 6,
+      exportedAt: '2026-12-26T00:00:00.000Z',
+      data: {
+        halls: [],
+        sessions: [],
+        counterRecords: [],
+        machineRankings: [
+          {
+            id: 'slot:all',
+            mediaKind: 'slot',
+            era: 'all',
+            items: makeItems(11),
+            updatedAt: 1000,
+          },
+          {
+            id: 'slot:2026',
+            mediaKind: 'slot',
+            era: '2026',
+            items: makeItems(7),
+            updatedAt: 1000,
+          },
+        ],
+      },
+    };
+
+    const res = normalizeBackupPayload(payload);
+    const allList = res.payload.data.machineRankings?.find((r) => r.id === 'slot:all');
+    const yearList = res.payload.data.machineRankings?.find((r) => r.id === 'slot:2026');
+    assert.equal(allList?.items.length, 10);
+    assert.equal(yearList?.items.length, 5);
+  });
+
   it('sanitizeExternalHttpUrl が http/https のみ許可し不正スキームを拒否する', () => {
     assert.equal(
       sanitizeExternalHttpUrl('  https://p-town.dmm.com/shops/tokyo/123  '),
