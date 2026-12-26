@@ -11,6 +11,7 @@ import {
 } from '../src/db/githubApi';
 import { saveRepoSyncConfig, syncWithGitHubRepo } from '../src/db/cloudSync';
 import { db } from '../src/db/database';
+import { ensureMediaAssetBlob, prefetchUncachedMediaAssets } from '../src/db/mediaSync';
 import { saveLocalTombstones } from '../src/db/syncMerge';
 import type { BackupPayload, MediaAssetRecord, SessionRecord } from '../src/db/types';
 
@@ -520,6 +521,123 @@ describe('syncWithGitHubRepo media Git Data API integration', () => {
         assert.equal(res.ok, true);
         assert.equal(res.direction, 'noop');
         assert.equal(gitWriteCalled, false);
+      }
+    );
+  });
+
+  it('0バイトの破損ローカルBlobはアップロードせず、リモート参照がある破損キャッシュは再取得で修復する', async () => {
+    const brokenPending: MediaAssetRecord = {
+      id: 'p-broken-empty',
+      ownerKey: 'session:s1',
+      kind: 'session_photo',
+      label: '破損未送信',
+      mimeType: 'image/webp',
+      blob: new Blob([], { type: 'image/webp' }),
+      width: 100,
+      height: 100,
+      sizeBytes: 0,
+      sortOrder: 0,
+      createdAt: Date.parse('2026-12-20T05:00:00.000Z'),
+      updatedAt: 5000,
+    };
+    const brokenCachedSynced: MediaAssetRecord = {
+      id: 'p-corrupt-cache',
+      ownerKey: 'session:s1',
+      kind: 'session_photo',
+      label: 'キャッシュ破損',
+      mimeType: 'image/webp',
+      blob: new Blob([], { type: 'image/webp' }),
+      width: 100,
+      height: 100,
+      sizeBytes: 0,
+      sortOrder: 1,
+      remotePath: 'media/2026-12/p-corrupt-cache.webp',
+      remoteSha: 'sha-valid-remote',
+      createdAt: Date.parse('2026-12-20T05:00:00.000Z'),
+      updatedAt: 4000,
+    };
+    const validBytes = new Uint8Array([10, 20, 30, 40, 50]);
+    const validBase64 = await blobToBase64(new Blob([validBytes], { type: 'image/webp' }));
+    let blobUploadCount = 0;
+
+    const remotePayload = makePayload({
+      mediaAssets: [
+        {
+          id: 'p-corrupt-cache',
+          ownerKey: 'session:s1',
+          kind: 'session_photo',
+          label: 'キャッシュ破損',
+          mimeType: 'image/webp',
+          width: 100,
+          height: 100,
+          sizeBytes: validBytes.length,
+          sortOrder: 1,
+          remotePath: 'media/2026-12/p-corrupt-cache.webp',
+          remoteSha: 'sha-valid-remote',
+          createdAt: Date.parse('2026-12-20T05:00:00.000Z'),
+          updatedAt: 4000,
+        },
+      ],
+    });
+
+    await withMockEnv(
+      { sessions: [makeSession('s1')], mediaAssets: [brokenPending, brokenCachedSynced] },
+      async (url, init) => {
+        const method = init?.method ?? 'GET';
+        if (method === 'GET' && url.includes('/contents/slot-companion-data.json')) {
+          return jsonResponse({
+            sha: 'json-sha-0',
+            content: encodeUtf8ToBase64(JSON.stringify(remotePayload)),
+            encoding: 'base64',
+          });
+        }
+        if (method === 'GET' && url.includes('/git/blobs/sha-valid-remote')) {
+          return jsonResponse({ content: validBase64, encoding: 'base64' });
+        }
+        if (method === 'POST' && url.endsWith('/git/blobs')) {
+          blobUploadCount += 1;
+          return jsonResponse({ sha: 'unexpected-upload' });
+        }
+        if (method === 'PUT' && url.includes('/contents/slot-companion-data.json')) {
+          return jsonResponse({ content: { sha: 'json-sha-1' } });
+        }
+        throw new Error(`Unexpected fetch: ${method} ${url}`);
+      },
+      async (harness) => {
+        const cfg = {
+          enabled: true,
+          repo: 'owner/repo',
+          branch: 'main',
+          filePath: 'slot-companion-data.json',
+          token: 'github_pat_test',
+          autoSync: true,
+          syncPhotos: true,
+          lastSha: null,
+          lastSyncedAt: null,
+          lastDirection: null,
+          lastSummary: null,
+          lastError: null,
+        };
+        saveRepoSyncConfig(cfg);
+
+        const syncRes = await syncWithGitHubRepo('manual', cfg);
+        assert.equal(syncRes.ok, true);
+        assert.equal(syncRes.uploadedPhotosCount, 0);
+        assert.equal(blobUploadCount, 0);
+
+        // 0バイトキャッシュは未取得扱いとなり、prefetchUncachedMediaAssets で自動修復される
+        const prefetchRes = await prefetchUncachedMediaAssets();
+        assert.equal(prefetchRes.total, 1);
+        assert.equal(prefetchRes.downloaded, 1);
+        assert.equal(prefetchRes.failed, 0);
+
+        const repaired = harness.mediaAssets.map.get('p-corrupt-cache');
+        assert.ok(repaired);
+        assert.equal(repaired.blob?.size, validBytes.length);
+
+        // forceRefresh=true でキャッシュがあってもリモートから再取得できる
+        const forced = await ensureMediaAssetBlob(repaired, { forceRefresh: true });
+        assert.equal(forced.size, validBytes.length);
       }
     );
   });

@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.2.1';
+export const LATEST_CHANGELOG_VERSION = 'v5.2.2';
 export const LATEST_CHANGELOG_TITLE =
-  '検索アイコン・並び替え挙動の安定化、マイ店舗カード幅の統一、主要パチンコ・スロット17機種を追加';
+  '思い出ギャラリーの写真表示・並び順不具合を修正し、写真追加・タグ選択・同期の安定性を改善';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

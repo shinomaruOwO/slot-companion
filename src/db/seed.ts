@@ -23,63 +23,15 @@ export async function dedupePresetsAndNormalize(): Promise<{
   removedMachines: number;
   updatedSessions: number;
 }> {
-  const [
-    halls,
-    machines,
-    members,
-    sessions,
-    counterRecords,
-    dayGroupSettlements,
-    machineRankings,
-    mediaAssets,
-  ] = await Promise.all([
-    db.halls.toArray(),
-    db.machines.toArray(),
-    db.members.toArray(),
-    db.sessions.toArray(),
-    db.counterRecords.toArray(),
-    db.dayGroupSettlements.toArray(),
-    db.machineRankings.toArray(),
-    db.mediaAssets.toArray(),
-  ]);
-
-  const blobByMediaId = new Map(mediaAssets.map((m) => [m.id, m.blob] as const));
-  const mediaMetaList = mediaAssets.map(({ blob: _blob, ...meta }) => meta);
-
-  const currentTombstones = loadLocalTombstones();
-  const currentPayload: BackupPayload = {
-    app: 'slot-companion',
-    schemaVersion: 6,
-    exportedAt: new Date().toISOString(),
-    data: {
-      halls,
-      machines,
-      members,
-      sessions,
-      counterRecords,
-      dayGroupSettlements,
-      machineRankings,
-      mediaAssets: mediaMetaList,
-      tombstones: currentTombstones,
-    },
+  let resultSummary = {
+    changed: false,
+    removedHalls: 0,
+    removedMachines: 0,
+    updatedSessions: 0,
   };
+  let nextTombstones: BackupPayload['data']['tombstones'] | null = null;
 
-  const result = normalizeBackupPayload(currentPayload);
-  if (!result.changed) {
-    return {
-      changed: false,
-      removedHalls: 0,
-      removedMachines: 0,
-      updatedSessions: 0,
-    };
-  }
-
-  const next = result.payload.data;
-  const restoredMediaRecords = (next.mediaAssets ?? []).map((meta) => ({
-    ...meta,
-    blob: blobByMediaId.get(meta.id) ?? null,
-  }));
-
+  // 読み取りから差分適用までを単一トランザクション内で完結させ、並行する写真追加やBlobキャッシュ書込の消失を防止
   await db.transaction(
     'rw',
     [
@@ -93,43 +45,100 @@ export async function dedupePresetsAndNormalize(): Promise<{
       db.mediaAssets,
     ],
     async () => {
-      await Promise.all([
-        db.halls.clear(),
-        db.machines.clear(),
-        db.members.clear(),
-        db.sessions.clear(),
-        db.counterRecords.clear(),
-        db.dayGroupSettlements.clear(),
-        db.machineRankings.clear(),
-        db.mediaAssets.clear(),
+      const [
+        halls,
+        machines,
+        members,
+        sessions,
+        counterRecords,
+        dayGroupSettlements,
+        machineRankings,
+        mediaAssets,
+      ] = await Promise.all([
+        db.halls.toArray(),
+        db.machines.toArray(),
+        db.members.toArray(),
+        db.sessions.toArray(),
+        db.counterRecords.toArray(),
+        db.dayGroupSettlements.toArray(),
+        db.machineRankings.toArray(),
+        db.mediaAssets.toArray(),
       ]);
 
-      if (next.halls.length > 0) await db.halls.bulkPut(next.halls);
-      if (next.machines && next.machines.length > 0) await db.machines.bulkPut(next.machines);
-      if (next.members && next.members.length > 0) await db.members.bulkPut(next.members);
-      if (next.sessions.length > 0) await db.sessions.bulkPut(next.sessions);
-      if (next.counterRecords.length > 0) await db.counterRecords.bulkPut(next.counterRecords);
-      if (next.dayGroupSettlements && next.dayGroupSettlements.length > 0) {
-        await db.dayGroupSettlements.bulkPut(next.dayGroupSettlements);
+      const blobByMediaId = new Map<string, Blob | null>();
+      for (const m of mediaAssets) {
+        blobByMediaId.set(m.id, m.blob instanceof Blob && m.blob.size > 0 ? m.blob : null);
       }
-      if (next.machineRankings && next.machineRankings.length > 0) {
-        await db.machineRankings.bulkPut(next.machineRankings);
+      const mediaMetaList = mediaAssets.map(({ blob: _blob, ...meta }) => meta);
+
+      const currentTombstones = loadLocalTombstones();
+      const currentPayload: BackupPayload = {
+        app: 'slot-companion',
+        schemaVersion: 6,
+        exportedAt: new Date().toISOString(),
+        data: {
+          halls,
+          machines,
+          members,
+          sessions,
+          counterRecords,
+          dayGroupSettlements,
+          machineRankings,
+          mediaAssets: mediaMetaList,
+          tombstones: currentTombstones,
+        },
+      };
+
+      const result = normalizeBackupPayload(currentPayload);
+      if (!result.changed) {
+        return;
       }
-      if (restoredMediaRecords.length > 0) {
-        await db.mediaAssets.bulkPut(restoredMediaRecords);
-      }
+
+      const next = result.payload.data;
+      const restoredMediaRecords = (next.mediaAssets ?? []).map((meta) => ({
+        ...meta,
+        blob: blobByMediaId.get(meta.id) ?? null,
+      }));
+
+      const applyDiff = async <T extends { id: string }>(
+        table: {
+          bulkPut: (items: T[]) => Promise<unknown>;
+          bulkDelete: (keys: string[]) => Promise<unknown>;
+        },
+        prevItems: T[],
+        nextItems: T[]
+      ) => {
+        const nextIds = new Set(nextItems.map((x) => x.id));
+        const toDelete = prevItems.filter((x) => !nextIds.has(x.id)).map((x) => x.id);
+        if (toDelete.length > 0) await table.bulkDelete(toDelete);
+        if (nextItems.length > 0) await table.bulkPut(nextItems);
+      };
+
+      await applyDiff(db.halls, halls, next.halls);
+      await applyDiff(db.machines, machines, next.machines ?? []);
+      await applyDiff(db.members, members, next.members ?? []);
+      await applyDiff(db.sessions, sessions, next.sessions);
+      await applyDiff(db.counterRecords, counterRecords, next.counterRecords);
+      await applyDiff(db.dayGroupSettlements, dayGroupSettlements, next.dayGroupSettlements ?? []);
+      await applyDiff(db.machineRankings, machineRankings, next.machineRankings ?? []);
+      await applyDiff(db.mediaAssets, mediaAssets, restoredMediaRecords);
+
+      nextTombstones = next.tombstones ?? [];
+      resultSummary = {
+        changed: true,
+        removedHalls: result.removedHalls,
+        removedMachines: result.removedMachines,
+        updatedSessions: result.updatedSessions,
+      };
     }
   );
 
-  saveLocalTombstones(next.tombstones ?? []);
-  scheduleAutoRepoSync();
+  if (resultSummary.changed) {
+    if (nextTombstones) saveLocalTombstones(nextTombstones);
+    scheduleAutoRepoSync();
+  }
 
-  return {
-    changed: true,
-    removedHalls: result.removedHalls,
-    removedMachines: result.removedMachines,
-    updatedSessions: result.updatedSessions,
-  };
+  return resultSummary;
 }
 
 let normalizePromise: Promise<void> | null = null;

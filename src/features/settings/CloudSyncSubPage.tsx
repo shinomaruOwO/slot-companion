@@ -50,11 +50,12 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
     let pendingUpload = 0;
     let uncached = 0;
     for (const item of mediaAssets) {
+      const hasBlob = item.blob instanceof Blob && item.blob.size > 0;
       const isSynced = Boolean(item.remotePath && item.remoteSha);
       if (isSynced) {
         synced += 1;
-        if (!item.blob) uncached += 1;
-      } else if (item.blob) {
+        if (!hasBlob) uncached += 1;
+      } else if (hasBlob) {
         pendingUpload += 1;
       }
     }

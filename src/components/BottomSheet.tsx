@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { isTopOverlay, pushOverlay, removeOverlay } from './overlayStack';
 
@@ -177,7 +178,7 @@ export function BottomSheet({
 
   const backdropOpacity = Math.max(0.2, 0.72 * (1 - dragY / 360));
 
-  return (
+  const sheetNode = (
     <div
       className="sheet-backdrop fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6"
       style={{ backgroundColor: `rgba(0, 0, 0, ${backdropOpacity.toFixed(3)})` }}
@@ -244,4 +245,6 @@ export function BottomSheet({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(sheetNode, document.body) : sheetNode;
 }

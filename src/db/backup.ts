@@ -275,7 +275,10 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
       const existingMedia = hasMediaAssets ? await db.mediaAssets.toArray() : [];
       const existingBlobById = new Map<string, Blob | null>();
       for (const item of existingMedia) {
-        existingBlobById.set(item.id, item.blob ?? null);
+        existingBlobById.set(
+          item.id,
+          item.blob instanceof Blob && item.blob.size > 0 ? item.blob : null
+        );
       }
 
       await Promise.all([
@@ -423,7 +426,10 @@ export async function reconcileAndApplyRemotePayload(
     if (includeMediaAssets) {
       const prevBlobById = new Map<string, Blob | null>();
       for (const item of existingMediaAssets) {
-        prevBlobById.set(item.id, item.blob ?? null);
+        prevBlobById.set(
+          item.id,
+          item.blob instanceof Blob && item.blob.size > 0 ? item.blob : null
+        );
       }
       const nextMediaRecords: MediaAssetRecord[] = (next.mediaAssets ?? []).map((meta) => ({
         ...meta,

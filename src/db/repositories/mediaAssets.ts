@@ -43,14 +43,24 @@ async function scheduleSyncIfSessionCompleted(ownerKey: string | undefined): Pro
   }
 }
 
+export function hasValidMediaBlob(blob: Blob | null | undefined): blob is Blob {
+  return blob instanceof Blob && blob.size > 0;
+}
+
 /**
  * 実戦記録に写真を追加（1実戦あたり最大6枚）
+ * 複数枚選択時は1枚ずつ処理し、一部が破損・未対応形式でも正常な写真はすべて保存する
  */
 export async function addSessionPhotos(
   sessionId: string,
   files: File[],
   defaultLabel = '確定画面'
-): Promise<{ added: MediaAssetRecord[]; skippedCount: number }> {
+): Promise<{
+  added: MediaAssetRecord[];
+  skippedCount: number;
+  failedCount: number;
+  lastError: string | null;
+}> {
   const ownerKey = resolveSessionMediaKey(sessionId);
   const existing = await db.mediaAssets
     .where('[ownerKey+kind]')
@@ -67,25 +77,39 @@ export async function addSessionPhotos(
   const maxSortOrder = existing.reduce((max, item) => Math.max(max, item.sortOrder), -1);
 
   const records: MediaAssetRecord[] = [];
+  let failedCount = 0;
+  let lastError: string | null = null;
   for (let i = 0; i < targetFiles.length; i++) {
     const file = targetFiles[i];
     if (!file) continue;
-    const compressed = await compressImageFile(file, SESSION_PHOTO_COMPRESS_OPTIONS);
-    const now = Date.now();
-    records.push({
-      id: createId(),
-      ownerKey,
-      kind: 'session_photo',
-      label: defaultLabel.trim() || '実戦写真',
-      mimeType: compressed.mimeType,
-      blob: compressed.blob,
-      width: compressed.width,
-      height: compressed.height,
-      sizeBytes: compressed.blob.size,
-      sortOrder: maxSortOrder + 1 + i,
-      createdAt: now,
-      updatedAt: now,
-    });
+    try {
+      const compressed = await compressImageFile(file, SESSION_PHOTO_COMPRESS_OPTIONS);
+      if (!hasValidMediaBlob(compressed.blob)) {
+        throw new Error('圧縮後の画像データが空になりました');
+      }
+      const now = Date.now();
+      records.push({
+        id: createId(),
+        ownerKey,
+        kind: 'session_photo',
+        label: defaultLabel.trim() || '実戦写真',
+        mimeType: compressed.mimeType,
+        blob: compressed.blob,
+        width: compressed.width,
+        height: compressed.height,
+        sizeBytes: compressed.blob.size,
+        sortOrder: maxSortOrder + 1 + records.length,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } catch (err) {
+      failedCount += 1;
+      lastError = err instanceof Error ? err.message : '画像の読み込みに失敗しました';
+    }
+  }
+
+  if (records.length === 0 && failedCount > 0) {
+    throw new Error(lastError ?? '写真の保存に失敗しました');
   }
 
   let addedRecords: MediaAssetRecord[] = [];
@@ -99,7 +123,7 @@ export async function addSessionPhotos(
         .toArray();
       const latestRemaining = Math.max(0, MAX_SESSION_PHOTOS - latestExisting.length);
       if (latestRemaining === 0) {
-        actualSkipped = files.length;
+        actualSkipped = Math.max(0, files.length - failedCount);
         return;
       }
       const latestMaxSort = latestExisting.reduce((max, item) => Math.max(max, item.sortOrder), -1);
@@ -107,7 +131,7 @@ export async function addSessionPhotos(
         ...r,
         sortOrder: latestMaxSort + 1 + idx,
       }));
-      actualSkipped = Math.max(0, files.length - toInsert.length);
+      actualSkipped = Math.max(0, files.length - failedCount - toInsert.length);
       if (toInsert.length > 0) {
         await db.mediaAssets.bulkAdd(toInsert);
         addedRecords = toInsert;
@@ -119,7 +143,7 @@ export async function addSessionPhotos(
     }
   }
 
-  return { added: addedRecords, skippedCount: actualSkipped };
+  return { added: addedRecords, skippedCount: actualSkipped, failedCount, lastError };
 }
 
 export async function updateMediaAssetLabel(id: string, label: string): Promise<void> {
@@ -182,20 +206,20 @@ export async function getMediaAssetsSummary(): Promise<MediaAssetsSummary> {
   let totalBytes = 0;
 
   for (const item of all) {
-    const hasBlob = Boolean(item.blob);
+    const validBlob = hasValidMediaBlob(item.blob) ? item.blob : null;
     const isSynced = Boolean(item.remotePath && item.remoteSha);
-    const itemSize = item.blob?.size ?? item.sizeBytes ?? 0;
+    const itemSize = validBlob ? validBlob.size : (item.sizeBytes ?? 0);
     totalBytes += itemSize;
-    if (hasBlob) {
+    if (validBlob) {
       cachedCount += 1;
-      cachedBytes += item.blob?.size ?? item.sizeBytes ?? 0;
+      cachedBytes += validBlob.size;
     } else if (isSynced) {
       uncachedCount += 1;
     }
     if (isSynced) {
       syncedCount += 1;
-      if (hasBlob) syncedCachedCount += 1;
-    } else if (hasBlob) {
+      if (validBlob) syncedCachedCount += 1;
+    } else if (validBlob) {
       pendingUploadCount += 1;
     }
   }

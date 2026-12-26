@@ -81,7 +81,7 @@ export async function collectPendingMediaChanges(
     for (let i = 0; i < needUpload.length; i += 1) {
       const meta = needUpload[i];
       const rec = localRecords[i];
-      if (!meta || !rec?.blob || !(rec.blob instanceof Blob)) continue;
+      if (!meta || !rec?.blob || !(rec.blob instanceof Blob) || rec.blob.size === 0) continue;
       const remotePath = meta.remotePath?.trim() || buildRemoteMediaPath(filePath, meta);
       pendingUploads.push({ meta, remotePath, blob: rec.blob });
     }

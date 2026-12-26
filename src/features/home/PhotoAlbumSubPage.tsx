@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowDownUp,
+  ImageOff,
   Images,
   LayoutGrid,
   Loader2,
@@ -18,15 +19,20 @@ import { resolveSessionMediaKey, updateMediaAssetLabel } from '../../db/reposito
 import { useMediaAssetUrl } from '../../hooks/useMediaBlobUrl';
 import { CompactSelect } from '../../components/CompactSelect';
 import { ImageLightboxModal } from '../../components/ImageLightboxModal';
+import { MediaAssetImage } from '../../components/MediaAssetImage';
 import { PHOTO_LABEL_PRESETS } from '../../components/SessionPhotoGallery';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import {
+  filterAndSortAlbumPhotos,
+  groupAlbumPhotos,
+  type AlbumGroupMode,
+} from './photoAlbumUtils';
 
 const SessionDetailModal = lazy(() =>
   import('../session/SessionDetailModal').then((m) => ({ default: m.SessionDetailModal }))
 );
 
 type AlbumViewMode = 'grid' | 'cards';
-type AlbumGroupMode = 'month' | 'tag' | 'machine' | 'hall';
 
 interface AlbumTileProps {
   item: MediaAssetRecord;
@@ -35,8 +41,7 @@ interface AlbumTileProps {
 }
 
 function AlbumGridTile({ item, session, onOpen }: AlbumTileProps) {
-  const { url, status, retry } = useMediaAssetUrl(item);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  const { url, status, retry, reportRenderError } = useMediaAssetUrl(item);
   const label = item.label?.trim() || '実戦写真';
   const shortDate = session?.dateKey ? session.dateKey.slice(5).replace('-', '/') : '';
 
@@ -48,21 +53,21 @@ function AlbumGridTile({ item, session, onOpen }: AlbumTileProps) {
       className="group relative aspect-square w-full overflow-hidden rounded-[6px] bg-panel text-left active:opacity-80"
     >
       {url ? (
-        <>
-          {!imgLoaded && <div aria-hidden="true" className="skeleton-shimmer absolute inset-0" />}
-          <img
-            src={url}
-            alt={label}
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setImgLoaded(true)}
-            className={`h-full w-full object-cover ${imgLoaded ? 'img-fade-in opacity-100' : 'opacity-0'}`}
-          />
-        </>
+        <MediaAssetImage
+          src={url}
+          alt={label}
+          onError={reportRenderError}
+          className="h-full w-full object-cover"
+        />
       ) : status === 'error' ? (
         <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center text-[10px] text-pewter">
           <RefreshCw className="h-4 w-4 text-brass" />
           <span>再試行</span>
+        </div>
+      ) : status === 'empty' ? (
+        <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center text-[10px] text-pewter">
+          <ImageOff className="h-4 w-4 text-pewter/75" />
+          <span>データなし</span>
         </div>
       ) : (
         <div className="skeleton-shimmer flex h-full w-full items-center justify-center text-pewter">
@@ -91,8 +96,7 @@ interface AlbumCardProps {
 }
 
 function AlbumPhotoCard({ item, session, onOpen, onOpenSession }: AlbumCardProps) {
-  const { url, status, retry } = useMediaAssetUrl(item);
-  const [imgLoaded, setImgLoaded] = useState(false);
+  const { url, status, retry, reportRenderError } = useMediaAssetUrl(item);
   const label = item.label?.trim() || '実戦写真';
 
   return (
@@ -104,26 +108,26 @@ function AlbumPhotoCard({ item, session, onOpen, onOpenSession }: AlbumCardProps
         aria-label={status === 'error' ? '写真を再取得する' : label}
       >
         {url ? (
-          <>
-            {!imgLoaded && <div aria-hidden="true" className="skeleton-shimmer absolute inset-0" />}
-            <img
-              src={url}
-              alt={label}
-              loading="lazy"
-              decoding="async"
-              onLoad={() => setImgLoaded(true)}
-              className={`h-full w-full object-cover ${imgLoaded ? 'img-fade-in opacity-100' : 'opacity-0'}`}
-            />
-          </>
+          <MediaAssetImage
+            src={url}
+            alt={label}
+            onError={reportRenderError}
+            className="h-full w-full object-cover"
+          />
         ) : status === 'error' ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-[11px] text-pewter">
             <RefreshCw className="h-4 w-4 text-brass" />
             <span>取得に失敗・タップで再試行</span>
           </div>
+        ) : status === 'empty' ? (
+          <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-2 text-center text-[11px] text-pewter">
+            <ImageOff className="h-4 w-4 text-pewter/75" />
+            <span>この端末に画像がありません</span>
+          </div>
         ) : (
           <div className="skeleton-shimmer flex h-full w-full flex-col items-center justify-center gap-1 text-[11px] text-pewter">
             <Loader2 className="h-4 w-4 animate-spin text-brass/80" />
-            <span>{status === 'loading' ? 'GitHubから取得中...' : '未取得'}</span>
+            <span>GitHubから取得中...</span>
           </div>
         )}
         <span className="absolute top-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-[4px] border border-brass/40 bg-obsidian/85 px-1.5 py-0.5 text-[10px] font-bold text-brass backdrop-blur-xs">
@@ -167,12 +171,6 @@ const GROUP_OPTIONS: { key: AlbumGroupMode; label: string }[] = [
   { key: 'hall', label: '店舗別' },
 ];
 
-function formatMonthHeading(monthKey: string): string {
-  const [y, m] = monthKey.split('-').map(Number);
-  if (!y || !m) return '日付不明';
-  return `${y}年${m}月`;
-}
-
 /**
  * マイページから開く「思い出ギャラリー（全実戦写真一覧）」
  * iPhone「写真」風の月別3列グリッド・グループ切替・スワイプライトボックスに対応
@@ -211,80 +209,33 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
   const [openSessionId, setOpenSessionId] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  const filteredPhotos = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const base = photos.filter((p) => {
-      const label = p.label?.trim() || '実戦写真';
-      if (selectedTag !== 'all' && label !== selectedTag) return false;
-      if (!q) return true;
-      const session = sessionByMediaKey.get(p.ownerKey);
-      const haystack = [
-        label,
-        session?.machineName ?? '',
-        session?.hallSnapshot?.name ?? '',
-        session?.dateKey ?? new Date(p.createdAt).toISOString().slice(0, 10),
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-    const dayKey = (p: MediaAssetRecord) =>
-      sessionByMediaKey.get(p.ownerKey)?.dateKey ??
-      new Date(p.createdAt).toISOString().slice(0, 10);
-    const dir = newestFirst ? -1 : 1;
-    return [...base].sort((a, b) => {
-      const ka = dayKey(a);
-      const kb = dayKey(b);
-      if (ka !== kb) return ka < kb ? dir : -dir;
-      return (a.createdAt - b.createdAt) * dir;
-    });
-  }, [photos, selectedTag, searchQuery, sessionByMediaKey, newestFirst]);
+  const filteredPhotos = useMemo(
+    () =>
+      filterAndSortAlbumPhotos(photos, sessionByMediaKey, {
+        selectedTag,
+        searchQuery,
+        newestFirst,
+      }),
+    [photos, selectedTag, searchQuery, sessionByMediaKey, newestFirst]
+  );
+
+  const photoSections = useMemo(
+    () => groupAlbumPhotos(filteredPhotos, sessionByMediaKey, groupMode),
+    [filteredPhotos, groupMode, sessionByMediaKey]
+  );
+
+  const lightboxItems = useMemo(
+    () => photoSections.flatMap((section) => section.items),
+    [photoSections]
+  );
 
   const indexByPhotoId = useMemo(() => {
     const map = new Map<string, number>();
-    filteredPhotos.forEach((p, idx) => {
+    lightboxItems.forEach((p, idx) => {
       map.set(p.id, idx);
     });
     return map;
-  }, [filteredPhotos]);
-
-  const photoSections = useMemo(() => {
-    const groups = new Map<string, { title: string; items: MediaAssetRecord[] }>();
-    for (const p of filteredPhotos) {
-      const session = sessionByMediaKey.get(p.ownerKey);
-      const dateKey =
-        session?.dateKey ?? new Date(p.createdAt).toISOString().slice(0, 10);
-
-      let key = '';
-      let title = '';
-      if (groupMode === 'month') {
-        key = dateKey.slice(0, 7);
-        title = formatMonthHeading(key);
-      } else if (groupMode === 'tag') {
-        key = p.label?.trim() || '実戦写真';
-        title = key;
-      } else if (groupMode === 'machine') {
-        key = session?.machineName?.trim() || '機種未設定';
-        title = key;
-      } else {
-        key = session?.hallSnapshot?.name?.trim() || '店舗未設定';
-        title = key;
-      }
-
-      const existing = groups.get(key);
-      if (existing) {
-        existing.items.push(p);
-      } else {
-        groups.set(key, { title, items: [p] });
-      }
-    }
-
-    const list = Array.from(groups.values());
-    if (groupMode !== 'month') {
-      list.sort((a, b) => b.items.length - a.items.length);
-    }
-    return list;
-  }, [filteredPhotos, groupMode, sessionByMediaKey]);
+  }, [lightboxItems]);
 
   const openSession = openSessionId
     ? sessions.find((s) => s.id === openSessionId) ?? null
@@ -484,7 +435,7 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
       </div>
 
       <ImageLightboxModal
-        items={filteredPhotos}
+        items={lightboxItems}
         initialIndex={lightboxIndex ?? 0}
         open={lightboxIndex !== null}
         onClose={() => setLightboxIndex(null)}

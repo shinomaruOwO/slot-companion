@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ImageOff,
   Loader2,
   NotebookText,
   RefreshCw,
@@ -131,7 +133,13 @@ export function ImageLightboxModal({
   const nextItem =
     open && items.length > 1 ? (items[(index + 1) % items.length] ?? null) : null;
 
-  const { url: blobUrl, status, error, retry } = useMediaAssetUrl(currentItem, {
+  const {
+    url: blobUrl,
+    status,
+    error,
+    retry,
+    reportRenderError,
+  } = useMediaAssetUrl(currentItem, {
     priority: 'high',
   });
   // 前後1枚を先読みプリフェッチ
@@ -214,14 +222,14 @@ export function ImageLightboxModal({
     setCustomTagInput('');
   };
 
-  return (
+  const modalNode = (
     <div
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={currentItem.label || '画像プレビュー'}
       style={{ backgroundColor: `rgba(0, 0, 0, ${bgOpacity})` }}
-      className="fixed inset-0 z-50 flex flex-col text-chalk"
+      className="fixed inset-0 z-[60] flex flex-col text-chalk"
     >
       {/* 上部バー */}
       <div className="safe-top flex items-center justify-between gap-2 border-b border-white/10 bg-black/60 px-3 py-2.5">
@@ -301,6 +309,7 @@ export function ImageLightboxModal({
               <img
                 src={blobUrl}
                 alt={currentItem.label || '参考画像'}
+                onError={reportRenderError}
                 className={
                   zoomed
                     ? 'h-auto w-[180vw] max-w-none rounded-[6px] sm:w-[1300px]'
@@ -320,12 +329,15 @@ export function ImageLightboxModal({
                 <span>再試行</span>
               </button>
             </div>
+          ) : status === 'empty' ? (
+            <div className="flex flex-col items-center gap-2 px-6 text-center text-white/75">
+              <ImageOff className="h-7 w-7 text-white/55" />
+              <span className="text-[12.5px]">この端末に画像データがありません</span>
+            </div>
           ) : (
             <div className="flex flex-col items-center gap-2 text-white/75">
               <Loader2 className="h-7 w-7 animate-spin text-brass" />
-              <span className="text-[12.5px]">
-                {status === 'loading' ? 'GitHubから写真を取得中...' : '画像データがありません'}
-              </span>
+              <span className="text-[12.5px]">GitHubから写真を取得中...</span>
             </div>
           )}
         </div>
@@ -451,4 +463,6 @@ export function ImageLightboxModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalNode, document.body) : modalNode;
 }

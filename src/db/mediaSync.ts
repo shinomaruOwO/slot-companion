@@ -53,13 +53,22 @@ function enqueueDownload<T>(priority: DownloadPriority, task: () => Promise<T>):
   });
 }
 
-async function downloadAndCacheMediaBlob(asset: MediaAssetRecord): Promise<Blob> {
-  if (asset.blob instanceof Blob) {
+function isNonEmptyBlob(blob: Blob | null | undefined): blob is Blob {
+  return blob instanceof Blob && blob.size > 0;
+}
+
+async function downloadAndCacheMediaBlob(
+  asset: MediaAssetRecord,
+  options?: { forceRefresh?: boolean }
+): Promise<Blob> {
+  const forceRefresh = Boolean(options?.forceRefresh);
+
+  if (!forceRefresh && isNonEmptyBlob(asset.blob)) {
     return asset.blob;
   }
 
   const latest = await db.mediaAssets.get(asset.id);
-  if (latest?.blob instanceof Blob) {
+  if (!forceRefresh && isNonEmptyBlob(latest?.blob)) {
     return latest.blob;
   }
 
@@ -114,7 +123,21 @@ async function downloadAndCacheMediaBlob(asset: MediaAssetRecord): Promise<Blob>
     throw new Error(lastError);
   }
 
-  const blob = base64ToBlob(base64, mimeType);
+  let blob: Blob;
+  try {
+    blob = base64ToBlob(base64, mimeType);
+  } catch {
+    const decodeErr = '取得した写真データのデコードに失敗しました';
+    recordDiagnostic('error', 'sync', `写真デコード失敗 (${asset.id})`);
+    throw new Error(decodeErr);
+  }
+
+  if (!isNonEmptyBlob(blob)) {
+    const emptyErr = '取得した写真データが空でした';
+    recordDiagnostic('error', 'sync', `写真データ空 (${asset.id})`);
+    throw new Error(emptyErr);
+  }
+
   // updatedAt は変更せずローカルキャッシュのみ保存（不要な再同期ループを防止）
   await db.mediaAssets.update(asset.id, {
     blob,
@@ -124,13 +147,21 @@ async function downloadAndCacheMediaBlob(asset: MediaAssetRecord): Promise<Blob>
 }
 
 /**
+ * 壊れたローカルキャッシュのみをクリアする（リモート参照は保持し、トゥームストーンは作らない）
+ */
+export async function clearLocalMediaBlobCache(assetId: string): Promise<void> {
+  await db.mediaAssets.update(assetId, { blob: null });
+}
+
+/**
  * 必要に応じて GitHub から写真バイナリを取得し、IndexedDB にキャッシュする（重複排除＋同時3並列）
  */
 export function ensureMediaAssetBlob(
   asset: MediaAssetRecord,
-  options?: { priority?: DownloadPriority }
+  options?: { priority?: DownloadPriority; forceRefresh?: boolean }
 ): Promise<Blob> {
-  if (asset.blob instanceof Blob) {
+  const forceRefresh = Boolean(options?.forceRefresh);
+  if (!forceRefresh && isNonEmptyBlob(asset.blob)) {
     return Promise.resolve(asset.blob);
   }
 
@@ -140,7 +171,9 @@ export function ensureMediaAssetBlob(
   }
 
   const priority = options?.priority ?? 'normal';
-  const promise = enqueueDownload(priority, () => downloadAndCacheMediaBlob(asset)).finally(() => {
+  const promise = enqueueDownload(priority, () =>
+    downloadAndCacheMediaBlob(asset, { forceRefresh })
+  ).finally(() => {
     inFlightDownloads.delete(asset.id);
   });
   inFlightDownloads.set(asset.id, promise);
@@ -148,13 +181,15 @@ export function ensureMediaAssetBlob(
 }
 
 /**
- * 未取得（リモートのみ存在）の写真をまとめて端末にキャッシュする
+ * 未取得（リモートのみ存在、または空キャッシュ）の写真をまとめて端末にキャッシュする
  */
 export async function prefetchUncachedMediaAssets(
   onProgress?: (done: number, total: number) => void
 ): Promise<{ downloaded: number; failed: number; total: number }> {
   const all = await db.mediaAssets.toArray();
-  const targets = all.filter((item) => !item.blob && Boolean(item.remoteSha || item.remotePath));
+  const targets = all.filter(
+    (item) => !isNonEmptyBlob(item.blob) && Boolean(item.remoteSha || item.remotePath)
+  );
   const total = targets.length;
   if (total === 0) {
     return { downloaded: 0, failed: 0, total: 0 };

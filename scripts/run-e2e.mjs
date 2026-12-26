@@ -171,6 +171,48 @@ async function main() {
     await page.getByText('マイジャグラーVI').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('+¥7,000').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
+    // 3.5. 実戦詳細から写真を追加 → インラインタグ選択 → 思い出ギャラリーで正しく描画＆ライトボックス表示されること
+    await page.getByText('マイジャグラーVI').locator('visible=true').first().click();
+    const detailDialog = page.getByRole('dialog', { name: 'マイジャグラーVI' });
+    await detailDialog.waitFor({ state: 'visible', timeout: 5000 });
+
+    const png1x1Base64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const photoInput = detailDialog.locator('input[type="file"]');
+    await photoInput.setInputFiles([
+      {
+        name: 'test-photo-1.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(png1x1Base64, 'base64'),
+      },
+      {
+        name: 'test-photo-2.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(png1x1Base64, 'base64'),
+      },
+    ]);
+
+    // 二重 BottomSheet ではなくインラインのタグ選択パネルが開くこと
+    const openDialogCount = await page.getByRole('dialog').count();
+    if (openDialogCount !== 1) {
+      throw new Error(`写真追加後に二重ダイアログが発生しています: count=${openDialogCount}`);
+    }
+    const tagPanel = detailDialog.getByRole('region', { name: '写真のタグを選択' });
+    await tagPanel.waitFor({ state: 'visible', timeout: 5000 });
+    await tagPanel.getByRole('button', { name: '確定画面', exact: true }).click();
+    await tagPanel.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // 実戦詳細内のサムネイル画像がグレーのまま固まらず実際にロード完了していること
+    await page.waitForFunction(
+      () => {
+        const imgs = Array.from(document.querySelectorAll('[role="dialog"] img'));
+        return imgs.length >= 2 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+      },
+      { timeout: 5000 }
+    );
+    await detailDialog.getByRole('button', { name: '閉じる' }).click();
+    await detailDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
     // 4. データ画面へ遷移して表示エラーがないこと
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'データ' }).click();
     await page.getByText('内訳データ').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -189,10 +231,34 @@ async function main() {
     await page.getByText('ストレージ・実戦写真').first().click();
     await page.getByText('ローカル診断ログ').waitFor({ state: 'visible', timeout: 5000 });
 
-    // 6. マイページ → マイ店舗（カード幅均一） & マイランキング（総合TOP10枠）確認
+    // 6. マイページ → 思い出ギャラリー（写真描画＆ライトボックス） & マイ店舗 & マイランキング確認
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
     await page.getByText('マイ店舗').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('マイ機種').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    await page.getByRole('button', { name: /ギャラリー/ }).locator('visible=true').first().click();
+    await page.getByText('全 2 枚').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.waitForFunction(
+      () => {
+        const imgs = Array.from(document.querySelectorAll('img[alt="確定画面"]'));
+        return (
+          imgs.length >= 2 &&
+          imgs.every(
+            (img) =>
+              img.complete &&
+              img.naturalWidth > 0 &&
+              window.getComputedStyle(img).opacity === '1'
+          )
+        );
+      },
+      { timeout: 5000 }
+    );
+    await page.locator('img[alt="確定画面"]').first().click();
+    const lightbox = page.getByRole('dialog', { name: '確定画面' });
+    await lightbox.waitFor({ state: 'visible', timeout: 5000 });
+    await lightbox.getByRole('button', { name: '閉じる' }).click();
+    await lightbox.waitFor({ state: 'hidden', timeout: 5000 });
+    await page.getByRole('button', { name: '戻る' }).first().click();
 
     await page.getByText('マイ店舗').first().click();
     await page.getByRole('button', { name: '店舗一覧から追加' }).waitFor({ state: 'visible', timeout: 5000 });
