@@ -93,34 +93,11 @@ export function SettingsScreen({
       isActive
     ) ?? 0;
   const [syncConfig, setSyncConfig] = useState(() => loadRepoSyncConfig());
-  const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
 
   const isStandalone = isStandalonePwa();
   const lastBackupAt = getLastBackupAt();
-
-  const handleQuickSync = async () => {
-    setSyncing(true);
-    try {
-      const { syncWithGitHubRepo } = await import('../../db/cloudSync');
-      const res = await syncWithGitHubRepo('manual', syncConfig);
-      if (res.ok && (res.direction === 'down' || res.direction === 'both')) {
-        const { dedupePresetsAndNormalize } = await import('../../db/seed');
-        await dedupePresetsAndNormalize();
-      }
-      const nextCfg = loadRepoSyncConfig();
-      setSyncConfig(nextCfg);
-      onSyncErrorChange?.(Boolean(nextCfg.lastError));
-      if (res.ok) {
-        onNotify(res.summary ?? '双方向同期が完了しました');
-      } else {
-        onNotify(res.error ?? '同期に失敗しました', 'error');
-      }
-    } finally {
-      setSyncing(false);
-    }
-  };
 
   const handleQuickUpdateApp = async () => {
     setUpdatingApp(true);
@@ -342,16 +319,16 @@ export function SettingsScreen({
             </h2>
 
             <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
-              <div className="flex items-center justify-between gap-2 px-3.5 py-3">
-                <button
-                  type="button"
-                  onClick={() => openSubPage('sync')}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-80"
-                >
+              <button
+                type="button"
+                onClick={() => openSubPage('sync')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
                     <GitBranch className="h-4.5 w-4.5" />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0">
                     <div className="text-[14px] font-semibold text-chalk">
                       GitHub クラウド同期
                     </div>
@@ -363,22 +340,9 @@ export function SettingsScreen({
                       {syncStatusText}
                     </div>
                   </div>
-                  {!syncConfigured && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
-                </button>
-                {syncConfigured && (
-                  <button
-                    type="button"
-                    disabled={syncing}
-                    onClick={() => void handleQuickSync()}
-                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
-                  >
-                    <RefreshCw
-                      className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`}
-                    />
-                    <span>{syncing ? '同期中' : '今すぐ同期'}</span>
-                  </button>
-                )}
-              </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
 
               <button
                 type="button"
