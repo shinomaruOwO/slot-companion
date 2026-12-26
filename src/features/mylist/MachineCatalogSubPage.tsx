@@ -1,14 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ChevronDown,
-  Loader2,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
-import { CompactSelect } from '../../components/CompactSelect';
+import { Loader2, RefreshCw, RotateCcw } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId } from '../../db/database';
 import {
@@ -19,10 +10,7 @@ import { normalizeCompareKey } from '../../db/normalize';
 import { CATALOG_POLICY } from '../../domain/policies';
 import type { MachinePreset } from '../../db/types';
 import {
-  CATALOG_COIN_PRICE_OPTIONS,
-  CATALOG_FIRST_HIT_OPTIONS,
   CATALOG_SORT_OPTIONS,
-  extractCatalogSpecMetrics,
   filterAndSortCatalogMachines,
   type CatalogCoinPriceFilter,
   type CatalogFirstHitFilter,
@@ -31,11 +19,9 @@ import {
 import {
   CATALOG_ERA_OPTIONS,
   CATALOG_GROUP_OPTIONS,
-  CATALOG_SUBCATEGORY_OPTIONS,
   extractCatalogMakers,
   fetchMachineCatalog,
   getCatalogCategoryGroup,
-  getCatalogCategoryLabel,
   isRecentNewMachine,
   type CatalogEraFilter,
   type CatalogMachineCategory,
@@ -46,6 +32,8 @@ import { SubPageHeader } from '../../components/SubPageHeader';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { CatalogDetailSheet } from './CatalogDetailSheet';
 import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
+import { MachineCatalogCard } from './MachineCatalogCard';
+import { MachineCatalogFilters } from './MachineCatalogFilters';
 import { useCatalogSync } from './useCatalogSync';
 
 interface MachineCatalogSubPageProps {
@@ -384,264 +372,41 @@ export function MachineCatalogSubPage({
       />
 
       {/* 検索＆カテゴリ・スペックフィルタ（上部固定） */}
-      <div className="shrink-0 border-b border-hairline bg-panel/70">
-        <div className="mx-auto w-full max-w-[1040px] space-y-2 px-4 py-2.5 lg:px-6">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-pewter" />
-            <input
-              type="text"
-              value={catalogQuery}
-              onChange={(e) => setCatalogQuery(e.target.value)}
-              placeholder="機種名・略称・メーカーで検索（例：サミー、リコリコ）"
-              className="h-10 w-full rounded-[8px] border border-hairline bg-obsidian pl-9 pr-9 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13.5px]"
-            />
-            {catalogQuery && (
-              <button
-                type="button"
-                aria-label="検索条件をクリア"
-                onClick={() => setCatalogQuery('')}
-                className="hit-44 absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-4 gap-1 rounded-[8px] border border-hairline bg-obsidian p-1">
-            {CATALOG_GROUP_OPTIONS.map((opt) => {
-              const count =
-                opt.id === 'all'
-                  ? catalogItems.length
-                  : opt.id === 'smart'
-                    ? smartCatalogCount
-                    : opt.id === 'medal'
-                      ? medalCatalogCount
-                      : pachinkoCatalogCount;
-              const active = catalogGroup === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    setCatalogGroup(opt.id);
-                    setCatalogCategory('all');
-                  }}
-                  className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
-                    active ? 'bg-brass text-on-brass' : 'text-pewter active:text-chalk'
-                  }`}
-                >
-                  <span>{opt.label}</span>
-                  {catalogItems.length > 0 && (
-                    <span
-                      className={`font-num text-[10px] ${
-                        active ? 'text-on-brass/80' : 'text-pewter/70'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          {catalogGroup !== 'all' && (
-            <div className="flex flex-wrap gap-1.5">
-              {CATALOG_SUBCATEGORY_OPTIONS[catalogGroup].map((sub) => {
-                const subCount =
-                  sub.id === 'all'
-                    ? catalogGroup === 'smart'
-                      ? smartCatalogCount
-                      : catalogGroup === 'medal'
-                        ? medalCatalogCount
-                        : pachinkoCatalogCount
-                    : catalogItems.filter((m) => m.category === sub.id).length;
-                const active = catalogCategory === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => setCatalogCategory(sub.id)}
-                    className={`inline-flex h-9 items-center gap-1 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
-                      active
-                        ? 'border-brass bg-brass/15 text-brass'
-                        : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-                    }`}
-                  >
-                    <span>{sub.label}</span>
-                    {catalogItems.length > 0 && (
-                      <span className="font-num text-[10px] opacity-75">{subCount}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {/* スリムな1行コントロールバー（詳細フィルタは折りたたみ内へ集約） */}
-          <div className="flex items-center gap-1.5">
-            <CompactSelect
-              ariaLabel="年代・新台で絞り込み"
-              value={catalogEra}
-              onChange={(val) => setCatalogEra(val as CatalogEraFilter)}
-              options={eraSelectOptions}
-              className="h-9 w-[124px] shrink-0 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-chalk"
-              textClassName="text-[12px] font-medium"
-            />
-
-            <button
-              type="button"
-              onClick={() => setAdvancedOpen((prev) => !prev)}
-              aria-expanded={advancedOpen}
-              className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
-                advancedOpen || activeAdvancedFilterCount > 0
-                  ? 'border-brass bg-brass/15 text-brass'
-                  : 'border-hairline bg-obsidian text-pewter active:text-chalk'
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>絞り込み</span>
-              {activeAdvancedFilterCount > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brass px-1 font-num text-[10px] font-bold text-on-brass">
-                  {activeAdvancedFilterCount}
-                </span>
-              )}
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${advancedOpen ? 'rotate-180' : ''}`}
-              />
-            </button>
-
-            <div className="ml-auto flex shrink-0 items-center gap-1.5">
-              <span className="font-num text-[11px] text-pewter">
-                {filteredCatalog.length}/{catalogItems.length}件
-              </span>
-            </div>
-          </div>
-
-          {/* 折りたたみ式：お気に入り表示・メーカー・並び替え・スペック絞り込み */}
-          {advancedOpen && (
-            <div className="space-y-2.5 rounded-[8px] border border-hairline bg-obsidian/90 p-2.5">
-              {/* お気に入り表示 */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="shrink-0 text-[11px] font-semibold text-pewter">
-                  お気に入り機種
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowFavorites((prev) => !prev)}
-                  aria-pressed={showFavorites}
-                  title={
-                    showFavorites
-                      ? 'お気に入り登録済みの機種も表示中（タップで非表示）'
-                      : 'お気に入り登録済みの機種を非表示中（タップで表示）'
-                  }
-                  className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
-                    showFavorites
-                      ? 'favorite-machine-chip text-brass'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
-                  }`}
-                >
-                  <FavoriteStar active={showFavorites} size="sm" tone="filter" />
-                  <span>{showFavorites ? 'お気に入り表示中' : 'お気に入り表示'}</span>
-                  <span className="font-num text-[10.5px] opacity-80">{catalogFavoriteCount}</span>
-                </button>
-              </div>
-
-              {/* メーカー絞り込み */}
-              {catalogMakers.length > 0 && (
-                <div className="flex items-center justify-between gap-2">
-                  <span className="shrink-0 text-[11px] font-semibold text-pewter">メーカー</span>
-                  <CompactSelect
-                    ariaLabel="メーカー絞り込み"
-                    value={catalogMaker}
-                    onChange={setCatalogMaker}
-                    options={makerSelectOptions}
-                    className="h-9 w-[190px] rounded-[8px] border border-hairline bg-panel px-2.5 text-chalk"
-                    textClassName="text-[12px] font-medium"
-                  />
-                </div>
-              )}
-
-              {/* 並び替え */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="shrink-0 text-[11px] font-semibold text-pewter">並び替え</span>
-                <CompactSelect
-                  ariaLabel="並び替え"
-                  value={catalogSort}
-                  onChange={(val) => setCatalogSort(val as CatalogSortOption)}
-                  options={sortSelectOptions}
-                  className="h-9 w-[190px] rounded-[8px] border border-hairline bg-panel px-2.5 text-chalk"
-                  textClassName="text-[12px] font-medium"
-                />
-              </div>
-
-              {/* コイン単価 */}
-              <div className="space-y-1">
-                <div className="text-[11px] font-semibold text-pewter">コイン単価（スロット）</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {CATALOG_COIN_PRICE_OPTIONS.map((opt) => {
-                    const active = catalogCoinPrice === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setCatalogCoinPrice(opt.id)}
-                        className={`h-9 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
-                          active
-                            ? 'border-brass bg-brass/20 text-brass'
-                            : 'border-hairline bg-panel text-pewter active:text-chalk'
-                        }`}
-                      >
-                        {opt.shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* 初当たり確率 */}
-              <div className="space-y-1">
-                <div className="text-[11px] font-semibold text-pewter">
-                  初当たり確率（AT/ボーナス目安）
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {CATALOG_FIRST_HIT_OPTIONS.map((opt) => {
-                    const active = catalogFirstHit === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setCatalogFirstHit(opt.id)}
-                        className={`h-9 rounded-[8px] border px-2.5 text-[12px] font-medium transition-colors ${
-                          active
-                            ? 'border-brass bg-brass/20 text-brass'
-                            : 'border-hairline bg-panel text-pewter active:text-chalk'
-                        }`}
-                      >
-                        {opt.shortLabel}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* リセット */}
-              {hasAnyFilter && (
-                <div className="flex justify-end border-t border-hairline/70 pt-2">
-                  <button
-                    type="button"
-                    onClick={resetAllFilters}
-                    className="inline-flex h-9 items-center gap-1 rounded-[8px] px-3 text-[12px] font-semibold text-pewter active:text-chalk"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    条件をリセット
-                  </button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
+      <MachineCatalogFilters
+        catalogItems={catalogItems}
+        filteredCount={filteredCatalog.length}
+        catalogQuery={catalogQuery}
+        onChangeQuery={setCatalogQuery}
+        catalogGroup={catalogGroup}
+        onChangeGroup={setCatalogGroup}
+        catalogCategory={catalogCategory}
+        onChangeCategory={setCatalogCategory}
+        smartCatalogCount={smartCatalogCount}
+        medalCatalogCount={medalCatalogCount}
+        pachinkoCatalogCount={pachinkoCatalogCount}
+        catalogEra={catalogEra}
+        onChangeEra={setCatalogEra}
+        eraSelectOptions={eraSelectOptions}
+        advancedOpen={advancedOpen}
+        onToggleAdvancedOpen={() => setAdvancedOpen((prev) => !prev)}
+        activeAdvancedFilterCount={activeAdvancedFilterCount}
+        showFavorites={showFavorites}
+        onToggleShowFavorites={() => setShowFavorites((prev) => !prev)}
+        catalogFavoriteCount={catalogFavoriteCount}
+        catalogMakers={catalogMakers}
+        catalogMaker={catalogMaker}
+        onChangeMaker={setCatalogMaker}
+        makerSelectOptions={makerSelectOptions}
+        catalogSort={catalogSort}
+        onChangeSort={setCatalogSort}
+        sortSelectOptions={sortSelectOptions}
+        catalogCoinPrice={catalogCoinPrice}
+        onChangeCoinPrice={setCatalogCoinPrice}
+        catalogFirstHit={catalogFirstHit}
+        onChangeFirstHit={setCatalogFirstHit}
+        hasAnyFilter={hasAnyFilter}
+        onResetAllFilters={resetAllFilters}
+      />
 
       {/* 機種一覧（左右スワイプでカテゴリー切替） */}
       <div
@@ -707,109 +472,15 @@ export function MachineCatalogSubPage({
             <ul className="space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
               {filteredCatalog.map((entry) => {
                 const matchedRegistered = findRegisteredForEntry(entry);
-                const isFavorite = Boolean(matchedRegistered?.isFavorite);
-                const isTogglingFav = catalogTogglingFavId === entry.catalogId;
-                const group = getCatalogCategoryGroup(entry.category);
-                const metrics = extractCatalogSpecMetrics(entry);
                 return (
-                  <li
+                  <MachineCatalogCard
                     key={entry.catalogId}
-                    className={`flex flex-col justify-between space-y-2.5 rounded-[11px] border p-3 transition-colors ${
-                      isFavorite ? 'favorite-machine-card' : 'border-hairline bg-panel'
-                    }`}
-                  >
-                    {/* 上段：★ボタン ＋ 機種名（1行省略）＋ サブ情報＆スペックバッジ */}
-                    <div className="flex items-start gap-1.5">
-                      <button
-                        type="button"
-                        disabled={isTogglingFav}
-                        onClick={() => void handleToggleFavoriteFromCatalog(entry)}
-                        aria-label={
-                          isFavorite
-                            ? `${entry.name}（お気に入り登録済み）`
-                            : `${entry.name}をお気に入りに登録`
-                        }
-                        aria-pressed={isFavorite}
-                        className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] transition-transform active:scale-90 disabled:opacity-50"
-                      >
-                        <FavoriteStar active={isFavorite} size="lg" glow />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setDetailEntry(entry)}
-                        className="min-w-0 flex-1 space-y-1.5 text-left"
-                      >
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`h-4 w-1 shrink-0 rounded-full ${
-                              group === 'pachinko' ? 'bg-jade' : 'bg-brass'
-                            }`}
-                          />
-                          <span className="min-w-0 flex-1 truncate text-[14px] font-semibold text-chalk">
-                            {entry.name}
-                          </span>
-                          {isRecentNewMachine(entry.releaseMonth) && (
-                            <span className="shrink-0 rounded-[4px] border border-brass/50 bg-brass/15 px-1.5 py-0.5 text-[10px] font-semibold text-brass">
-                              新台
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 pl-2.5 text-[11px] text-pewter">
-                          {entry.maker && <span className="truncate">{entry.maker}</span>}
-                          {entry.maker && <span className="opacity-50">·</span>}
-                          <span className="shrink-0">{getCatalogCategoryLabel(entry.category)}</span>
-                          {metrics.coinPriceNum !== null && (
-                            <span className="rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.2 font-num text-[10.5px] font-semibold text-brass">
-                              単価 {metrics.coinPriceNum.toFixed(1)}円
-                            </span>
-                          )}
-                          {metrics.firstHitDenom !== null && (
-                            <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.2 font-num text-[10.5px] text-chalk/85">
-                              1/{Math.round(metrics.firstHitDenom)}
-                            </span>
-                          )}
-                          {entry.counterDefs.length > 0 && (
-                            <span className="shrink-0 font-num text-[10.5px] text-pewter">
-                              判別{entry.counterDefs.length}
-                            </span>
-                          )}
-                        </div>
-                      </button>
-                    </div>
-
-                    {/* 下段：詳細を見る ＋ お気に入りトグル */}
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDetailEntry(entry)}
-                        className="flex h-9 flex-1 items-center justify-center rounded-[7px] border border-hairline bg-obsidian text-[12px] font-medium text-chalk active:bg-panel-raised"
-                      >
-                        詳細・スペックを見る
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isTogglingFav}
-                        onClick={() => void handleToggleFavoriteFromCatalog(entry)}
-                        className={`flex h-9 flex-1 items-center justify-center gap-1 rounded-[7px] text-[12px] font-semibold transition-colors disabled:opacity-50 ${
-                          isFavorite
-                            ? 'favorite-machine-chip text-brass'
-                            : 'bg-brass text-on-brass active:bg-brass-pressed'
-                        }`}
-                      >
-                        {isTogglingFav ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <FavoriteStar
-                            active={isFavorite}
-                            size="sm"
-                            tone={isFavorite ? 'default' : 'on-brass'}
-                          />
-                        )}
-                        <span>{isFavorite ? 'お気に入り済み' : 'お気に入り登録'}</span>
-                      </button>
-                    </div>
-                  </li>
+                    entry={entry}
+                    isFavorite={Boolean(matchedRegistered?.isFavorite)}
+                    isTogglingFav={catalogTogglingFavId === entry.catalogId}
+                    onOpenDetail={setDetailEntry}
+                    onToggleFavorite={(target) => void handleToggleFavoriteFromCatalog(target)}
+                  />
                 );
               })}
             </ul>
