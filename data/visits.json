@@ -1,20 +1,35 @@
 {
-  "updatedAt": "2026-12-23",
+  "updatedAt": "2026-12-26",
   "items": [
     {
       "id": "slopachi-2026-12-23-isomaru-venice-moriguchi",
       "dateKey": "2026-12-23",
       "media": "slopachi",
-      "performers": ["いそまる"],
+      "performers": [
+        "いそまる"
+      ],
       "hallName": "ベニス守口店",
       "prefecture": "大阪府",
       "area": "守口市"
     },
     {
+      "id": "slopachi-2026-12-23-ruibee-castle-komaki",
+      "dateKey": "2026-12-23",
+      "media": "slopachi",
+      "performers": [
+        "るいべえ"
+      ],
+      "hallName": "プレイランドキャッスル小牧店",
+      "prefecture": "愛知県",
+      "area": "小牧市"
+    },
+    {
       "id": "sevens-2026-12-23-ytr-rakuen-ikebukuro",
       "dateKey": "2026-12-23",
       "media": "sevens",
-      "performers": ["ytr"],
+      "performers": [
+        "ytr"
+      ],
       "hallName": "楽園池袋店",
       "prefecture": "東京都",
       "area": "豊島区"
@@ -23,7 +38,9 @@
       "id": "slopachi-2026-12-24-isomaru-castle-togo",
       "dateKey": "2026-12-24",
       "media": "slopachi",
-      "performers": ["いそまる"],
+      "performers": [
+        "いそまる"
+      ],
       "hallName": "プレイランドキャッスル東郷店",
       "prefecture": "愛知県",
       "area": "愛知郡東郷町"
@@ -32,7 +49,11 @@
       "id": "sevens-2026-12-24-peark-kitaayase",
       "dateKey": "2026-12-24",
       "media": "sevens",
-      "performers": ["ワロス", "司芭扶", "ティナ"],
+      "performers": [
+        "ワロス",
+        "司芭扶",
+        "ティナ"
+      ],
       "hallName": "ピーアーク北綾瀬駅前",
       "prefecture": "東京都",
       "area": "足立区"
@@ -41,8 +62,10 @@
       "id": "slopachi-2026-12-25-yoshiki-sakai-mihara",
       "dateKey": "2026-12-25",
       "media": "slopachi",
-      "performers": ["よしき"],
-      "hallName": "",
+      "performers": [
+        "よしき"
+      ],
+      "hallName": "HYPER ARROW 美原店",
       "prefecture": "大阪府",
       "area": "堺市美原区"
     },
@@ -50,178 +73,20 @@
       "id": "slopachi-2026-12-25-janjan-tokyo",
       "dateKey": "2026-12-25",
       "media": "slopachi",
-      "performers": ["じゃんじゃん"],
+      "performers": [
+        "じゃんじゃん"
+      ],
       "hallName": "Super D'station立川店",
       "prefecture": "東京都",
       "area": "立川市"
     },
     {
-      "id": "sevens-2026-12-25-warosu-maruhan-kawaguchi",
-      "dateKey": "2026-12-25",
-      "media": "sevens",
-      "performers": ["ワロス"],
-      "hallName": "マルハン川口店",
-      "prefecture": "埼玉県",
-      "area": "川口市"
-    },
-    {
-      "id": "sevens-2026-12-25-shibafu-garden-kasukabe",
-      "dateKey": "2026-12-25",
-      "media": "sevens",
-      "performers": ["司芭扶"],
-      "hallName": "新！ガーデン春日部",
-      "prefecture": "埼玉県",
-      "area": "春日部市"
-    },
-    {
-      "id": "slopachi-2026-12-26-janjan-sendai-wakabayashi",
-      "dateKey": "2026-12-26",
-      "media": "slopachi",
-      "performers": ["じゃんじゃん"],
-      "hallName": "",
-      "prefecture": "宮城県",
-      "area": "仙台市若林区"
-    },
-    {
-      "id": "slopachi-2026-12-26-renjiro-fujisawa",
-      "dateKey": "2026-12-26",
-      "media": "slopachi",
-      "performers": ["れんじろう"],
-      "hallName": "",
-      "prefecture": "神奈川県",
-      "area": "藤沢市"
-    },
-    {
-      "id": "sevens-2026-12-26-shibafu-rakuen-shibuya",
-      "dateKey": "2026-12-26",
-      "media": "sevens",
-      "performers": ["司芭扶"],
-      "hallName": "楽園渋谷道玄坂店",
-      "prefecture": "東京都",
-      "area": "渋谷区"
-    },
-    {
-      "id": "slopachi-2026-12-27-isomaru-festa-kuyama",
-      "dateKey": "2026-12-27",
-      "media": "slopachi",
-      "performers": ["いそまる"],
-      "hallName": "フェスタ・久山店",
-      "prefecture": "長崎県",
-      "area": "諫早市"
-    },
-    {
-      "id": "slopachi-2026-12-27-yoshiki-higashiosaka",
-      "dateKey": "2026-12-27",
-      "media": "slopachi",
-      "performers": ["よしき"],
-      "hallName": "",
-      "prefecture": "大阪府",
-      "area": "東大阪市"
-    },
-    {
-      "id": "slopachi-2026-12-27-janjan-sendai-miyagino",
-      "dateKey": "2026-12-27",
-      "media": "slopachi",
-      "performers": ["じゃんじゃん"],
-      "hallName": "",
-      "prefecture": "宮城県",
-      "area": "仙台市宮城野区"
-    },
-    {
-      "id": "slopachi-2026-12-27-renjiro-isesaki",
-      "dateKey": "2026-12-27",
-      "media": "slopachi",
-      "performers": ["れんじろう"],
-      "hallName": "",
-      "prefecture": "群馬県",
-      "area": "伊勢崎市"
-    },
-    {
-      "id": "sevens-2026-12-27-garden-kitatoda",
-      "dateKey": "2026-12-27",
-      "media": "sevens",
-      "performers": ["ワロス", "司芭扶"],
-      "hallName": "新！ガーデン北戸田駅前",
-      "prefecture": "埼玉県",
-      "area": "さいたま市"
-    },
-    {
-      "id": "slopachi-2026-12-28-isomaru-wonderland-isahaya",
-      "dateKey": "2026-12-28",
-      "media": "slopachi",
-      "performers": ["いそまる"],
-      "hallName": "ワンダーランド1188諫早店",
-      "prefecture": "長崎県",
-      "area": "諫早市"
-    },
-    {
-      "id": "slopachi-2026-12-28-yoshiki-yawata",
-      "dateKey": "2026-12-28",
-      "media": "slopachi",
-      "performers": ["よしき"],
-      "hallName": "",
-      "prefecture": "京都府",
-      "area": "八幡市"
-    },
-    {
-      "id": "slopachi-2026-12-28-janjan-oshu",
-      "dateKey": "2026-12-28",
-      "media": "slopachi",
-      "performers": ["じゃんじゃん"],
-      "hallName": "",
-      "prefecture": "岩手県",
-      "area": "奥州市"
-    },
-    {
-      "id": "slopachi-2026-12-28-renjiro-sumida",
-      "dateKey": "2026-12-28",
-      "media": "slopachi",
-      "performers": ["れんじろう"],
-      "hallName": "",
-      "prefecture": "東京都",
-      "area": "墨田区"
-    },
-    {
-      "id": "sevens-2026-12-28-garden-kameido",
-      "dateKey": "2026-12-28",
-      "media": "sevens",
-      "performers": ["ワロス", "ytr", "司芭扶"],
-      "hallName": "新！ガーデン亀戸",
-      "prefecture": "東京都",
-      "area": "江東区"
-    },
-    {
-      "id": "sevens-2026-12-28-tina-maruhan-hamamatsu",
-      "dateKey": "2026-12-28",
-      "media": "sevens",
-      "performers": ["ティナ"],
-      "hallName": "マルハン浜松中央店",
-      "prefecture": "静岡県",
-      "area": "浜松市"
-    },
-    {
-      "id": "slopachi-2026-12-29-isomaru-yesland-satsumasendai",
-      "dateKey": "2026-12-29",
-      "media": "slopachi",
-      "performers": ["いそまる"],
-      "hallName": "イエスランド1188薩摩川内",
-      "prefecture": "鹿児島県",
-      "area": "薩摩川内市"
-    },
-    {
-      "id": "slopachi-2026-12-23-ruibee-castle-komaki",
-      "dateKey": "2026-12-23",
-      "media": "slopachi",
-      "performers": ["るいべえ"],
-      "hallName": "プレイランドキャッスル小牧店",
-      "prefecture": "愛知県",
-      "area": "小牧市"
-    },
-    {
       "id": "slopachi-2026-12-25-ruibee-maruhan-kusanagi",
       "dateKey": "2026-12-25",
       "media": "slopachi",
-      "performers": ["るいべえ"],
+      "performers": [
+        "るいべえ"
+      ],
       "hallName": "マルハン草薙アピア店",
       "prefecture": "静岡県",
       "area": "静岡市駿河区"
@@ -230,25 +95,142 @@
       "id": "slopachi-2026-12-25-jurison-yesland-kajiki",
       "dateKey": "2026-12-25",
       "media": "slopachi",
-      "performers": ["じゅりそん"],
+      "performers": [
+        "じゅりそん"
+      ],
       "hallName": "イエスランド加治木店",
       "prefecture": "鹿児島県",
       "area": "姶良市"
     },
     {
+      "id": "sevens-2026-12-25-warosu-maruhan-kawaguchi",
+      "dateKey": "2026-12-25",
+      "media": "sevens",
+      "performers": [
+        "ワロス"
+      ],
+      "hallName": "マルハン川口店",
+      "prefecture": "埼玉県",
+      "area": "川口市"
+    },
+    {
+      "id": "sevens-2026-12-25-shibafu-garden-kasukabe",
+      "dateKey": "2026-12-25",
+      "media": "sevens",
+      "performers": [
+        "司芭扶"
+      ],
+      "hallName": "新！ガーデン春日部",
+      "prefecture": "埼玉県",
+      "area": "春日部市"
+    },
+    {
+      "id": "slopachi-2026-12-26-janjan-sendai-wakabayashi",
+      "dateKey": "2026-12-26",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "パラディソ沖野店",
+      "prefecture": "宮城県",
+      "area": "仙台市若林区"
+    },
+    {
+      "id": "slopachi-2026-12-26-renjiro-fujisawa",
+      "dateKey": "2026-12-26",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "アビバ湘南台店",
+      "prefecture": "神奈川県",
+      "area": "藤沢市"
+    },
+    {
       "id": "slopachi-2026-12-26-ruibee-castle-ogaki",
       "dateKey": "2026-12-26",
       "media": "slopachi",
-      "performers": ["るいべえ"],
+      "performers": [
+        "るいべえ"
+      ],
       "hallName": "プレイランドキャッスル大垣店",
       "prefecture": "岐阜県",
       "area": "大垣市"
     },
     {
+      "id": "sevens-2026-12-26-ytr-garden-kawaguchi-angyo",
+      "dateKey": "2026-12-26",
+      "media": "sevens",
+      "performers": [
+        "ytr"
+      ],
+      "hallName": "新！ガーデン川口安行",
+      "prefecture": "埼玉県",
+      "area": "川口市"
+    },
+    {
+      "id": "sevens-2026-12-26-shibafu-rakuen-shibuya",
+      "dateKey": "2026-12-26",
+      "media": "sevens",
+      "performers": [
+        "司芭扶"
+      ],
+      "hallName": "楽園渋谷道玄坂店",
+      "prefecture": "東京都",
+      "area": "渋谷区"
+    },
+    {
+      "id": "slopachi-2026-12-27-isomaru-festa-kuyama",
+      "dateKey": "2026-12-27",
+      "media": "slopachi",
+      "performers": [
+        "いそまる"
+      ],
+      "hallName": "フェスタ・久山店",
+      "prefecture": "長崎県",
+      "area": "諫早市"
+    },
+    {
+      "id": "slopachi-2026-12-27-yoshiki-higashiosaka",
+      "dateKey": "2026-12-27",
+      "media": "slopachi",
+      "performers": [
+        "よしき"
+      ],
+      "hallName": "ベニス外環店",
+      "prefecture": "大阪府",
+      "area": "東大阪市"
+    },
+    {
+      "id": "slopachi-2026-12-27-janjan-sendai-miyagino",
+      "dateKey": "2026-12-27",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "D'station仙台東店",
+      "prefecture": "宮城県",
+      "area": "仙台市宮城野区"
+    },
+    {
+      "id": "slopachi-2026-12-27-renjiro-isesaki",
+      "dateKey": "2026-12-27",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "マルハンメガシティ伊勢崎",
+      "prefecture": "群馬県",
+      "area": "伊勢崎市",
+      "note": "予定"
+    },
+    {
       "id": "slopachi-2026-12-27-ruibee-rakuen-plus-sakai",
       "dateKey": "2026-12-27",
       "media": "slopachi",
-      "performers": ["るいべえ"],
+      "performers": [
+        "るいべえ"
+      ],
       "hallName": "ラクエンプラス",
       "prefecture": "大阪府",
       "area": "堺市"
@@ -257,16 +239,76 @@
       "id": "slopachi-2026-12-27-jurison-maruhan-yoshiwara",
       "dateKey": "2026-12-27",
       "media": "slopachi",
-      "performers": ["じゅりそん"],
+      "performers": [
+        "じゅりそん"
+      ],
       "hallName": "マルハン吉原店",
       "prefecture": "静岡県",
       "area": "富士市"
     },
     {
+      "id": "sevens-2026-12-27-garden-kitatoda",
+      "dateKey": "2026-12-27",
+      "media": "sevens",
+      "performers": [
+        "ワロス",
+        "司芭扶"
+      ],
+      "hallName": "新！ガーデン北戸田駅前",
+      "prefecture": "埼玉県",
+      "area": "さいたま市"
+    },
+    {
+      "id": "slopachi-2026-12-28-isomaru-wonderland-isahaya",
+      "dateKey": "2026-12-28",
+      "media": "slopachi",
+      "performers": [
+        "いそまる"
+      ],
+      "hallName": "ワンダーランド1188諫早店",
+      "prefecture": "長崎県",
+      "area": "諫早市"
+    },
+    {
+      "id": "slopachi-2026-12-28-yoshiki-yawata",
+      "dateKey": "2026-12-28",
+      "media": "slopachi",
+      "performers": [
+        "よしき"
+      ],
+      "hallName": "ベニス京都八幡店",
+      "prefecture": "京都府",
+      "area": "八幡市"
+    },
+    {
+      "id": "slopachi-2026-12-28-janjan-oshu",
+      "dateKey": "2026-12-28",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "カネマン奥州1111",
+      "prefecture": "岩手県",
+      "area": "奥州市"
+    },
+    {
+      "id": "slopachi-2026-12-28-renjiro-sumida",
+      "dateKey": "2026-12-28",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "Super D'station錦糸町店",
+      "prefecture": "東京都",
+      "area": "墨田区"
+    },
+    {
       "id": "slopachi-2026-12-28-ruibee-dstation-otayajima",
       "dateKey": "2026-12-28",
       "media": "slopachi",
-      "performers": ["るいべえ"],
+      "performers": [
+        "るいべえ"
+      ],
       "hallName": "D'station太田矢島店",
       "prefecture": "群馬県",
       "area": "太田市",
@@ -276,25 +318,67 @@
       "id": "slopachi-2026-12-28-jurison-vegabig-hirakata",
       "dateKey": "2026-12-28",
       "media": "slopachi",
-      "performers": ["じゅりそん"],
+      "performers": [
+        "じゅりそん"
+      ],
       "hallName": "ベガビック1700枚方店",
       "prefecture": "大阪府",
       "area": "枚方市"
     },
     {
+      "id": "sevens-2026-12-28-garden-kameido",
+      "dateKey": "2026-12-28",
+      "media": "sevens",
+      "performers": [
+        "ワロス",
+        "ytr",
+        "司芭扶"
+      ],
+      "hallName": "新！ガーデン亀戸",
+      "prefecture": "東京都",
+      "area": "江東区"
+    },
+    {
+      "id": "sevens-2026-12-28-tina-maruhan-hamamatsu",
+      "dateKey": "2026-12-28",
+      "media": "sevens",
+      "performers": [
+        "ティナ"
+      ],
+      "hallName": "マルハン浜松中央店",
+      "prefecture": "静岡県",
+      "area": "浜松市"
+    },
+    {
+      "id": "slopachi-2026-12-29-isomaru-yesland-satsumasendai",
+      "dateKey": "2026-12-29",
+      "media": "slopachi",
+      "performers": [
+        "いそまる"
+      ],
+      "hallName": "イエスランド1188薩摩川内",
+      "prefecture": "鹿児島県",
+      "area": "薩摩川内市"
+    },
+    {
       "id": "slopachi-2026-12-29-jurison-richland-ageo",
       "dateKey": "2026-12-29",
       "media": "slopachi",
-      "performers": ["じゅりそん"],
-      "hallName": "りっちらんど上尾",
+      "performers": [
+        "じゅりそん"
+      ],
+      "hallName": "グランドガーデン上尾1028",
       "prefecture": "埼玉県",
-      "area": "上尾市"
+      "area": "上尾市",
+      "note": "旧：りっちらんど上尾"
     },
     {
       "id": "sevens-2026-12-29-tina-maruhan-mishima",
       "dateKey": "2026-12-29",
       "media": "sevens",
-      "performers": ["ティナ"],
+      "performers": [
+        "ティナ"
+      ],
       "hallName": "マルハンメガシティ三島駿東",
       "prefecture": "静岡県",
       "area": "駿東郡"
@@ -303,19 +387,325 @@
       "id": "slopachi-2027-01-01-jurison-venice-sotokan",
       "dateKey": "2027-01-01",
       "media": "slopachi",
-      "performers": ["じゅりそん"],
+      "performers": [
+        "じゅりそん"
+      ],
       "hallName": "ベニス外環店",
       "prefecture": "大阪府",
       "area": "東大阪市"
     },
     {
+      "id": "slopachi-2027-01-05-jurison-maruhan-mishima",
+      "dateKey": "2027-01-05",
+      "media": "slopachi",
+      "performers": [
+        "じゅりそん"
+      ],
+      "hallName": "マルハンメガシティ三島駿東",
+      "prefecture": "静岡県",
+      "area": "駿東郡清水町"
+    },
+    {
+      "id": "slopachi-2027-01-07-renjiro-exarena-tokyo",
+      "dateKey": "2027-01-07",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "エクス・アリーナ 東京",
+      "prefecture": "東京都",
+      "area": "墨田区"
+    },
+    {
+      "id": "slopachi-2027-01-09-janjan-maruhan-isesaki",
+      "dateKey": "2027-01-09",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "マルハンメガシティ伊勢崎",
+      "prefecture": "群馬県",
+      "area": "伊勢崎市",
+      "note": "予定"
+    },
+    {
+      "id": "slopachi-2027-01-09-renjiro-maruhan-tokorozawa",
+      "dateKey": "2027-01-09",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "マルハン所沢店",
+      "prefecture": "埼玉県",
+      "area": "所沢市"
+    },
+    {
+      "id": "slopachi-2027-01-10-janjan-maruhan-ota-shindou",
+      "dateKey": "2027-01-10",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "マルハン太田新道町店",
+      "prefecture": "群馬県",
+      "area": "太田市",
+      "note": "予定"
+    },
+    {
+      "id": "slopachi-2027-01-10-jurison-maruhan-shizuoka",
+      "dateKey": "2027-01-10",
+      "media": "slopachi",
+      "performers": [
+        "じゅりそん"
+      ],
+      "hallName": "マルハンメガシティ静岡",
+      "prefecture": "静岡県",
+      "area": "静岡市駿河区"
+    },
+    {
+      "id": "slopachi-2027-01-11-isomaru-dstation-tachikawa",
+      "dateKey": "2027-01-11",
+      "media": "slopachi",
+      "performers": [
+        "いそまる"
+      ],
+      "hallName": "Super D'station立川店",
+      "prefecture": "東京都",
+      "area": "立川市"
+    },
+    {
+      "id": "slopachi-2027-01-11-renjiro-abc-fuji-imaizumi",
+      "dateKey": "2027-01-11",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "ABC富士今泉店",
+      "prefecture": "静岡県",
+      "area": "富士市"
+    },
+    {
+      "id": "slopachi-2027-01-11-ruibee-maruhan-kannami",
+      "dateKey": "2027-01-11",
+      "media": "slopachi",
+      "performers": [
+        "るいべえ"
+      ],
+      "hallName": "マルハン函南店",
+      "prefecture": "静岡県",
+      "area": "田方郡"
+    },
+    {
+      "id": "slopachi-2027-01-11-jurison-maruhan-hamamatsu",
+      "dateKey": "2027-01-11",
+      "media": "slopachi",
+      "performers": [
+        "じゅりそん"
+      ],
+      "hallName": "マルハン浜松中央店",
+      "prefecture": "静岡県",
+      "area": "浜松市中央区"
+    },
+    {
+      "id": "slopachi-2027-01-15-janjan-maruhan-miyakonojo",
+      "dateKey": "2027-01-15",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "マルハン都城店",
+      "prefecture": "宮崎県",
+      "area": "都城市"
+    },
+    {
+      "id": "slopachi-2027-01-16-isomaru-dstation-kinshicho",
+      "dateKey": "2027-01-16",
+      "media": "slopachi",
+      "performers": [
+        "いそまる"
+      ],
+      "hallName": "Super D'station錦糸町店",
+      "prefecture": "東京都",
+      "area": "墨田区"
+    },
+    {
+      "id": "slopachi-2027-01-16-janjan-maruhan-miyakonojo-minami",
+      "dateKey": "2027-01-16",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "マルハン都城南店",
+      "prefecture": "宮崎県",
+      "area": "都城市"
+    },
+    {
+      "id": "slopachi-2027-01-16-ruibee-maruhan-oyama-sendatsuka",
+      "dateKey": "2027-01-16",
+      "media": "slopachi",
+      "performers": [
+        "るいべえ"
+      ],
+      "hallName": "マルハン小山千駄塚店",
+      "prefecture": "栃木県",
+      "area": "小山市"
+    },
+    {
+      "id": "slopachi-2027-01-16-jurison-dstation-kuragano",
+      "dateKey": "2027-01-16",
+      "media": "slopachi",
+      "performers": [
+        "じゅりそん"
+      ],
+      "hallName": "Super D'station倉賀野店",
+      "prefecture": "群馬県",
+      "area": "高崎市",
+      "note": "予定"
+    },
+    {
+      "id": "slopachi-2027-01-19-ruibee-maruhan-ichihara",
+      "dateKey": "2027-01-19",
+      "media": "slopachi",
+      "performers": [
+        "るいべえ"
+      ],
+      "hallName": "マルハンメガシティ市原",
+      "prefecture": "千葉県",
+      "area": "市原市"
+    },
+    {
       "id": "slopachi-2027-01-19-jurison-123-maya",
       "dateKey": "2027-01-19",
       "media": "slopachi",
-      "performers": ["じゅりそん"],
+      "performers": [
+        "じゅりそん"
+      ],
       "hallName": "123+Nフェニックスプラザ摩耶店",
       "prefecture": "兵庫県",
       "area": "神戸市灘区味泥町"
+    },
+    {
+      "id": "slopachi-2027-01-20-renjiro-maruhan-kashiwa",
+      "dateKey": "2027-01-20",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "マルハンメガシティ柏店",
+      "prefecture": "千葉県",
+      "area": "柏市"
+    },
+    {
+      "id": "slopachi-2027-01-21-janjan-maruhan-sasebo",
+      "dateKey": "2027-01-21",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "マルハン佐世保店",
+      "prefecture": "長崎県",
+      "area": "佐世保市"
+    },
+    {
+      "id": "slopachi-2027-01-23-yoshiki-superdome-yamatotakada",
+      "dateKey": "2027-01-23",
+      "media": "slopachi",
+      "performers": [
+        "よしき"
+      ],
+      "hallName": "スーパードーム大和高田店",
+      "prefecture": "奈良県",
+      "area": "大和高田市"
+    },
+    {
+      "id": "slopachi-2027-01-23-janjan-maruhan-kudamatsu",
+      "dateKey": "2027-01-23",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "マルハン下松店",
+      "prefecture": "山口県",
+      "area": "下松市"
+    },
+    {
+      "id": "slopachi-2027-01-23-ruibee-maruhan-hamamatsu-izumi",
+      "dateKey": "2027-01-23",
+      "media": "slopachi",
+      "performers": [
+        "るいべえ"
+      ],
+      "hallName": "マルハン浜松泉店",
+      "prefecture": "静岡県",
+      "area": "浜松市中央区"
+    },
+    {
+      "id": "slopachi-2027-01-24-jurison-dstation-takasaki",
+      "dateKey": "2027-01-24",
+      "media": "slopachi",
+      "performers": [
+        "じゅりそん"
+      ],
+      "hallName": "Super D'STATION高崎本店",
+      "prefecture": "群馬県",
+      "area": "高崎市",
+      "note": "予定"
+    },
+    {
+      "id": "slopachi-2027-01-27-renjiro-maruhan-chiba-minato",
+      "dateKey": "2027-01-27",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "マルハン千葉みなと店",
+      "prefecture": "千葉県",
+      "area": "千葉市中央区"
+    },
+    {
+      "id": "slopachi-2027-01-29-janjan-dstation-oyodo",
+      "dateKey": "2027-01-29",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "Super D'STATION39大淀店",
+      "prefecture": "宮崎県",
+      "area": "宮崎市"
+    },
+    {
+      "id": "slopachi-2027-01-30-ruibee-dstation-otayajima",
+      "dateKey": "2027-01-30",
+      "media": "slopachi",
+      "performers": [
+        "るいべえ"
+      ],
+      "hallName": "D'station太田矢島店",
+      "prefecture": "群馬県",
+      "area": "太田市",
+      "note": "予定"
+    },
+    {
+      "id": "slopachi-2027-02-06-janjan-central-megastage1000",
+      "dateKey": "2027-02-06",
+      "media": "slopachi",
+      "performers": [
+        "じゃんじゃん"
+      ],
+      "hallName": "セントラルMEGASTAGE1000",
+      "prefecture": "福島県",
+      "area": "南相馬市"
+    },
+    {
+      "id": "slopachi-2027-02-06-renjiro-hiroki-kamata-higashi",
+      "dateKey": "2027-02-06",
+      "media": "slopachi",
+      "performers": [
+        "れんじろう"
+      ],
+      "hallName": "ヒロキ蒲田東口店",
+      "prefecture": "東京都",
+      "area": "大田区"
     }
   ]
 }
