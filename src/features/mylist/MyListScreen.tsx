@@ -26,7 +26,7 @@ import {
 import { formatActivityAreasSummary } from '../../db/uiPrefs';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
-import { useActivityAreas, useMyNickname } from '../../hooks/useUserProfile';
+import { useActivityAreas } from '../../hooks/useUserProfile';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import type { MachineEditorDraft } from './MachineEditorSubPage';
@@ -109,6 +109,7 @@ interface MyListScreenProps {
   photoCount?: number;
   hasUnreadNews?: boolean;
   latestNewsDate?: string | null;
+  latestNewsTitle?: string | null;
   onOpenPhotoAlbum?: () => void;
   onOpenNews?: () => void;
   onJumpToDate?: (dateKey: string) => void;
@@ -123,6 +124,7 @@ export function MyListScreen({
   photoCount = 0,
   hasUnreadNews = false,
   latestNewsDate = null,
+  latestNewsTitle = null,
   onOpenPhotoAlbum,
   onOpenNews,
   onJumpToDate,
@@ -158,7 +160,6 @@ export function MyListScreen({
   const members = sortPresetsByOrder(rawMembers);
 
   const activityAreas = useActivityAreas();
-  const myNickname = useMyNickname();
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
   const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -720,7 +721,6 @@ export function MyListScreen({
     return (
       <MyListMenuView
         activityAreasSummary={activityAreasSummary}
-        myNickname={myNickname}
         hallCount={halls.length}
         unlinkedHallCount={unlinkedHallGroups.length}
         machineCount={myListMachines.length}
@@ -731,6 +731,7 @@ export function MyListScreen({
         photoCount={photoCount}
         hasUnreadNews={hasUnreadNews}
         latestNewsDate={latestNewsDate}
+        latestNewsTitle={latestNewsTitle}
         onOpenSubPage={(target) => openSubPage(target)}
         onOpenPhotoAlbum={onOpenPhotoAlbum}
         onOpenNews={onOpenNews}

@@ -580,6 +580,7 @@ export function App() {
                     photoCount={totalPhotoCount}
                     hasUnreadNews={newsletterBannerVisible}
                     latestNewsDate={latestNewsletter?.date ?? null}
+                    latestNewsTitle={latestNewsletter?.title ?? null}
                     onOpenPhotoAlbum={() => openOverlayPage('album')}
                     onOpenNews={handleOpenNewsletter}
                     onJumpToDate={handleJumpHomeToDate}
