@@ -386,8 +386,6 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
       .filter((item): item is MachineRankingItem => Boolean(item));
   }, [currentItems, orderedRankingIds]);
 
-  const [confirmRemoveIdx, setConfirmRemoveIdx] = useState<number | null>(null);
-
   const handleRemoveItem = async (index: number) => {
     const target = currentItems[index];
     if (!target) return;
@@ -396,7 +394,6 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     if (editingIndex === index) {
       setEditingIndex(null);
     }
-    setConfirmRemoveIdx(null);
     onNotify(`「${target.machineName}」をランキングから外しました`);
   };
 
@@ -646,17 +643,12 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
                   item={item}
                   totalItems={displayItems.length}
                   favoriteLookup={favoriteLookup}
-                  confirmingRemove={confirmRemoveIdx === idx}
                   isDragging={Boolean(item && draggingId === item.id)}
                   dragHandleProps={
                     item && displayItems.length > 1 ? getHandleProps(item.id) : undefined
                   }
                   onAddEmpty={() => openPickerForSlot(null)}
                   onEditComment={() => openEditComment(idx)}
-                  onReplace={() => openPickerForSlot(idx)}
-                  onRequestRemove={() => setConfirmRemoveIdx(idx)}
-                  onCancelRemove={() => setConfirmRemoveIdx(null)}
-                  onConfirmRemove={() => void handleRemoveItem(idx)}
                 />
               );
             })}
@@ -704,6 +696,18 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
         onAppendChip={handleAppendCommentChip}
         onSave={() => void handleSaveComment()}
         onAddToMyPreset={(item) => void handleAddToMyPreset(item)}
+        onReplace={() => {
+          const targetIdx = editingIndex;
+          setEditingIndex(null);
+          if (targetIdx !== null) {
+            openPickerForSlot(targetIdx);
+          }
+        }}
+        onRemove={() => {
+          if (editingIndex !== null) {
+            void handleRemoveItem(editingIndex);
+          }
+        }}
         onClose={() => setEditingIndex(null)}
       />
       {/* シェア・画像保存＆スクショ用モーダル */}

@@ -1,4 +1,5 @@
-import { BookmarkPlus, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { BookmarkPlus, RefreshCw, Sparkles, Trash2 } from 'lucide-react';
 import { BottomSheet } from '../../components/BottomSheet';
 import type { MachineRankingItem } from '../../db/types';
 
@@ -23,6 +24,8 @@ interface RankingCommentSheetProps {
   onAppendChip: (chip: string) => void;
   onSave: () => void;
   onAddToMyPreset: (item: MachineRankingItem) => void;
+  onReplace: () => void;
+  onRemove: () => void;
   onClose: () => void;
 }
 
@@ -37,8 +40,17 @@ export function RankingCommentSheet({
   onAppendChip,
   onSave,
   onAddToMyPreset,
+  onReplace,
+  onRemove,
   onClose,
 }: RankingCommentSheetProps) {
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const currentItemKey = `${open}:${editingItem?.id ?? ''}`;
+  const [prevItemKey, setPrevItemKey] = useState(currentItemKey);
+  if (prevItemKey !== currentItemKey) {
+    setPrevItemKey(currentItemKey);
+    if (confirmingRemove) setConfirmingRemove(false);
+  }
   return (
     <BottomSheet
       open={open}
@@ -113,6 +125,54 @@ export function RankingCommentSheet({
                 <span>マイページに追加</span>
               </button>
             </div>
+          </div>
+        )}
+
+        {editingItem && (
+          <div className="border-t border-hairline pt-3">
+            <div className="mb-2 text-[11.5px] font-medium text-pewter">この枠の操作</div>
+            {confirmingRemove ? (
+              <div className="flex items-center justify-between gap-2 rounded-[10px] border border-crimson/40 bg-crimson/10 px-3 py-2">
+                <span className="text-[12.5px] font-medium text-chalk">
+                  本当にランキングから外しますか？
+                </span>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingRemove(false)}
+                    className="h-9 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-medium text-pewter"
+                  >
+                    戻る
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onRemove}
+                    className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-semibold text-white"
+                  >
+                    外す
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={onReplace}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12.5px] font-semibold text-chalk active:bg-panel-raised"
+                >
+                  <RefreshCw className="h-3.5 w-3.5 text-brass" />
+                  <span>機種を差し替える</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingRemove(true)}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12.5px] font-semibold text-crimson active:bg-panel-raised"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>ランキングから外す</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>

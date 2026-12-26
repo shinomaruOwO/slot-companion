@@ -2,8 +2,6 @@ import type { HTMLAttributes } from 'react';
 import {
   GripVertical,
   Plus,
-  RefreshCw,
-  Trash2,
 } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { RankMedallion } from '../../components/RankMedallion';
@@ -29,15 +27,10 @@ interface RankingSlotCardProps {
   item: MachineRankingItem | undefined;
   totalItems: number;
   favoriteLookup: RankingFavoriteLookup;
-  confirmingRemove: boolean;
   isDragging?: boolean;
   dragHandleProps?: HTMLAttributes<HTMLButtonElement>;
   onAddEmpty: () => void;
   onEditComment: () => void;
-  onReplace: () => void;
-  onRequestRemove: () => void;
-  onCancelRemove: () => void;
-  onConfirmRemove: () => void;
 }
 
 export function RankingSlotCard({
@@ -46,15 +39,10 @@ export function RankingSlotCard({
   item,
   totalItems,
   favoriteLookup,
-  confirmingRemove,
   isDragging = false,
   dragHandleProps,
   onAddEmpty,
   onEditComment,
-  onReplace,
-  onRequestRemove,
-  onCancelRemove,
-  onConfirmRemove,
 }: RankingSlotCardProps) {
   if (!item) {
     const isNextSlot = index === totalItems;
@@ -171,45 +159,6 @@ export function RankingSlotCard({
               {item.comment}
             </button>
           ) : null}
-
-          {/* アクション行 */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onReplace}
-              className="flex h-9 items-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>差替</span>
-            </button>
-            {confirmingRemove ? (
-              <div className="ml-auto flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={onCancelRemove}
-                  className="h-9 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter"
-                >
-                  戻る
-                </button>
-                <button
-                  type="button"
-                  onClick={onConfirmRemove}
-                  className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-semibold text-white"
-                >
-                  外す
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={onRequestRemove}
-                aria-label="ランキングから外す"
-                className="hit-44 ml-auto flex h-9 w-9 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-pewter hover:text-crimson active:bg-panel-raised"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            )}
-          </div>
         </div>
       </div>
     </div>

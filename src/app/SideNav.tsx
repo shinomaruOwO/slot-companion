@@ -39,7 +39,7 @@ export function SideNav({
   return (
     <aside
       aria-label="サイドナビゲーション"
-      className="ui-side-nav hidden h-full w-[236px] shrink-0 flex-col border-r border-hairline bg-panel lg:flex"
+      className="hidden h-full w-[236px] shrink-0 flex-col border-r border-hairline bg-panel lg:flex"
     >
       {/* ブランドヘッダー */}
       <div className="flex items-center gap-3 border-b border-hairline px-4 py-4">
@@ -65,7 +65,7 @@ export function SideNav({
         <button
           type="button"
           onClick={onStartOrResume}
-          className="ui-side-nav-cta flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brass px-3 text-on-brass shadow-xs transition-colors hover:bg-brass-pressed active:bg-brass-pressed"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-brass px-3 text-on-brass shadow-xs transition-colors hover:bg-brass-pressed active:bg-brass-pressed"
         >
           {activeSession ? (
             <>
@@ -96,8 +96,7 @@ export function SideNav({
               type="button"
               onClick={() => onNavigate(key)}
               aria-current={active ? 'page' : undefined}
-              data-active={active ? 'true' : undefined}
-              className={`ui-side-nav-item group relative flex w-full items-center gap-3 rounded-[9px] px-3 py-2.5 text-left transition-colors ${
+              className={`group relative flex w-full items-center gap-3 rounded-[9px] px-3 py-2.5 text-left transition-colors ${
                 active
                   ? 'bg-brass/12 text-brass'
                   : 'text-pewter hover:bg-panel-raised hover:text-chalk'

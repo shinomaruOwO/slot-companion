@@ -7,7 +7,6 @@ import { loadRepoSyncConfig } from '../db/cloudSyncState';
 import { requestPersistentStorage } from '../db/storageHealth';
 import {
   applyTopInsetExtraPref,
-  applyUiStylePref,
   getShowWhatsNewBannerPref,
   watchSystemTheme,
 } from '../db/uiPrefs';
@@ -177,7 +176,6 @@ export function App() {
 
   useEffect(() => {
     applyTopInsetExtraPref();
-    applyUiStylePref();
     void requestPersistentStorage();
     const stopThemeWatcher = watchSystemTheme();
 

@@ -28,13 +28,12 @@ export function BottomNav({
       aria-label="メインナビゲーション"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] lg:hidden"
     >
-      <div className="pointer-events-auto ios-glass ui-bottom-nav-shell flex w-full max-w-[440px] items-center gap-1 rounded-[28px] border px-2 py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
+      <div className="pointer-events-auto ios-glass flex w-full max-w-[440px] items-center gap-1 rounded-[28px] border px-2 py-1.5 shadow-[0_8px_28px_rgba(0,0,0,0.28)]">
         <button
           type="button"
           onClick={() => onNavigate('home')}
           aria-current={route === 'home' ? 'page' : undefined}
-          data-active={route === 'home' ? 'true' : undefined}
-          className={`ui-bottom-nav-item flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
+          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
             route === 'home' ? activeTabClass : inactiveTabClass
           }`}
         >
@@ -46,8 +45,7 @@ export function BottomNav({
           type="button"
           onClick={() => onNavigate('analytics')}
           aria-current={route === 'analytics' ? 'page' : undefined}
-          data-active={route === 'analytics' ? 'true' : undefined}
-          className={`ui-bottom-nav-item flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
+          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
             route === 'analytics' ? activeTabClass : inactiveTabClass
           }`}
         >
@@ -59,7 +57,7 @@ export function BottomNav({
           <button
             type="button"
             onClick={onStartOrResume}
-            className={`ui-bottom-nav-cta flex h-10 items-center justify-center gap-1 rounded-full bg-brass px-2.5 text-on-brass shadow-sm transition-colors active:bg-brass-pressed ${
+            className={`flex h-10 items-center justify-center gap-1 rounded-full bg-brass px-2.5 text-on-brass shadow-sm transition-colors active:bg-brass-pressed ${
               activeSession ? 'w-[102px] sm:w-[116px]' : 'w-[86px] sm:w-[98px]'
             }`}
           >
@@ -86,8 +84,7 @@ export function BottomNav({
           type="button"
           onClick={() => onNavigate('halls')}
           aria-current={route === 'halls' ? 'page' : undefined}
-          data-active={route === 'halls' ? 'true' : undefined}
-          className={`ui-bottom-nav-item flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
+          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
             route === 'halls' ? activeTabClass : inactiveTabClass
           }`}
         >
@@ -99,9 +96,8 @@ export function BottomNav({
           type="button"
           onClick={() => onNavigate('settings')}
           aria-current={route === 'settings' ? 'page' : undefined}
-          data-active={route === 'settings' ? 'true' : undefined}
           aria-label={settingsHasError ? '設定（同期エラーあり）' : '設定'}
-          className={`ui-bottom-nav-item relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
+          className={`relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
             route === 'settings' ? activeTabClass : inactiveTabClass
           }`}
         >
