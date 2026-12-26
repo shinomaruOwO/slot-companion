@@ -56,11 +56,17 @@ export interface AnalyticsMachineHistoryRequest {
   nonce: number;
 }
 
+export interface AnalyticsHallHistoryRequest {
+  hallName: string;
+  nonce: number;
+}
+
 interface AnalyticsScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   resetToYearNonce?: number;
   machineHistoryRequest?: AnalyticsMachineHistoryRequest | null;
+  hallHistoryRequest?: AnalyticsHallHistoryRequest | null;
   onJumpToDate?: (dateKey: string) => void;
 }
 
@@ -69,6 +75,7 @@ export function AnalyticsScreen({
   onNotify,
   resetToYearNonce = 0,
   machineHistoryRequest = null,
+  hallHistoryRequest = null,
   onJumpToDate,
 }: AnalyticsScreenProps) {
   const { today: now } = useTodayDate();
@@ -206,6 +213,7 @@ export function AnalyticsScreen({
 
   const lastHandledResetRef = useRef(resetToYearNonce);
   const lastHandledMachineReqRef = useRef(0);
+  const lastHandledHallReqRef = useRef(0);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -235,6 +243,34 @@ export function AnalyticsScreen({
     setDrilldown({ kind: 'machine', label: resolvedLabel });
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [machineHistoryRequest, allSessions]);
+
+  useEffect(() => {
+    if (!hallHistoryRequest) return;
+    if (hallHistoryRequest.nonce === lastHandledHallReqRef.current) return;
+    lastHandledHallReqRef.current = hallHistoryRequest.nonce;
+
+    const targetName = hallHistoryRequest.hallName.trim();
+    if (!targetName) return;
+
+    const targetKey = normalizeCompareKey(targetName);
+    const matchedSession = allSessions.find(
+      (s) => s.status === 'completed' && normalizeCompareKey(s.hallSnapshot?.name) === targetKey
+    );
+    const resolvedLabel = matchedSession?.hallSnapshot?.name.trim() || targetName;
+
+    setScope('all');
+    setStyleFilter('all');
+    setBreakdownMediaFilter('all');
+    setFavoriteMachinesOnly(false);
+    setBreakdownGroup('entity');
+    setEntitySubTab('hall');
+    setPickerTarget(null);
+    setSearchOpen(false);
+    setShareOpen(false);
+    setSelectedSessionId(null);
+    setDrilldown({ kind: 'hall', label: resolvedLabel });
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+  }, [hallHistoryRequest, allSessions]);
 
   useEffect(() => {
     if (resetToYearNonce === lastHandledResetRef.current) return;

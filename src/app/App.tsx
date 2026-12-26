@@ -163,6 +163,10 @@ export function App() {
     machineName: string;
     nonce: number;
   } | null>(null);
+  const [analyticsHallRequest, setAnalyticsHallRequest] = useState<{
+    hallName: string;
+    nonce: number;
+  } | null>(null);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
   const [bgSyncing, setBgSyncing] = useState(false);
 
@@ -454,6 +458,14 @@ export function App() {
     [activateRoute]
   );
 
+  const handleJumpAnalyticsToHall = useCallback(
+    (hallName: string) => {
+      setAnalyticsHallRequest({ hallName, nonce: Date.now() });
+      activateRoute('analytics');
+    },
+    [activateRoute]
+  );
+
   const topSafeBgClass = 'bg-obsidian';
 
   return (
@@ -560,6 +572,7 @@ export function App() {
                     onNotify={notify}
                     resetToYearNonce={analyticsResetToYearNonce}
                     machineHistoryRequest={analyticsMachineRequest}
+                    hallHistoryRequest={analyticsHallRequest}
                     onJumpToDate={handleJumpHomeToDate}
                   />
                 </Suspense>
@@ -585,6 +598,7 @@ export function App() {
                     onOpenNews={handleOpenNewsletter}
                     onJumpToDate={handleJumpHomeToDate}
                     onOpenMachineHistory={handleJumpAnalyticsToMachine}
+                    onOpenHallHistory={handleJumpAnalyticsToHall}
                     onNotify={notify}
                   />
                 </Suspense>

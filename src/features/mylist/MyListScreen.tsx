@@ -112,6 +112,7 @@ interface MyListScreenProps {
   onOpenNews?: () => void;
   onJumpToDate?: (dateKey: string) => void;
   onOpenMachineHistory?: (machineName: string) => void;
+  onOpenHallHistory?: (hallName: string) => void;
 }
 
 export function MyListScreen({
@@ -127,6 +128,7 @@ export function MyListScreen({
   onOpenNews,
   onJumpToDate,
   onOpenMachineHistory,
+  onOpenHallHistory,
 }: MyListScreenProps) {
   const { subPage, openSubPage: rawOpenSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
     'mylist',
@@ -199,22 +201,25 @@ export function MyListScreen({
     }
     return map;
   }, [allSessionsForUnlinked]);
-  const lastVisitDateByHallKey = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const s of allSessionsForUnlinked) {
-      if (s.status !== 'completed' || !s.dateKey) continue;
-      if (s.hallId) {
-        const prev = map.get(s.hallId);
-        if (!prev || s.dateKey > prev) map.set(s.hallId, s.dateKey);
-      }
-      const nameKey = normalizeCompareKey(s.hallSnapshot?.name);
-      if (nameKey) {
-        const prev = map.get(nameKey);
-        if (!prev || s.dateKey > prev) map.set(nameKey, s.dateKey);
+  const sessionCountByHallId = useMemo(() => {
+    const map = new Map<string, number>();
+    const hallIdByNameKey = new Map<string, string>();
+    for (const h of halls) {
+      const key = normalizeCompareKey(h.name);
+      if (key && !hallIdByNameKey.has(key)) {
+        hallIdByNameKey.set(key, h.id);
       }
     }
+    for (const s of allSessionsForUnlinked) {
+      if (s.status !== 'completed') continue;
+      const matchedHallId =
+        (s.hallId && halls.some((h) => h.id === s.hallId) ? s.hallId : undefined) ??
+        hallIdByNameKey.get(normalizeCompareKey(s.hallSnapshot?.name));
+      if (!matchedHallId) continue;
+      map.set(matchedHallId, (map.get(matchedHallId) ?? 0) + 1);
+    }
     return map;
-  }, [allSessionsForUnlinked]);
+  }, [allSessionsForUnlinked, halls]);
   const {
     setHallCatalogEntries,
     unlinkedHallGroups,
@@ -316,11 +321,6 @@ export function MyListScreen({
 
   const openCreateHall = () => {
     setEditingHall(null);
-    setHallSheetOpen(true);
-  };
-
-  const openEditHall = (hall: HallPreset) => {
-    setEditingHall(hall);
     setHallSheetOpen(true);
   };
 
@@ -604,7 +604,7 @@ export function MyListScreen({
                   reorderMode={reorderMode}
                   unlinkedCount={unlinkedHallGroups.length}
                   unlinkedHallKeys={unlinkedHallKeys}
-                  lastVisitDateByHallKey={lastVisitDateByHallKey}
+                  sessionCountByHallId={sessionCountByHallId}
                   onEnterReorderMode={enterReorderMode}
                   onOpenCatalog={() => openSubPage('hall-catalog')}
                   onOpenUnlinked={() => openSubPage('unlinked-halls')}
@@ -613,7 +613,7 @@ export function MyListScreen({
                     setGuideHallId(hall.id);
                     openSubPage('hall-guide');
                   }}
-                  onOpenEditHall={openEditHall}
+                  onOpenHallHistory={onOpenHallHistory}
                   onCommitHallOrder={(nextIds) =>
                     void handleCommitVisibleOrder(
                       'halls',
