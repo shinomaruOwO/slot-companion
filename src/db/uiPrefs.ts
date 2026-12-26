@@ -4,6 +4,7 @@ import type { MachineInfoUrls } from './types';
 
 const TOP_INSET_PREF_KEY = STORAGE_KEYS.TOP_INSET_EXTRA;
 const THEME_PREF_KEY = STORAGE_KEYS.THEME_PREF;
+const UI_STYLE_PREF_KEY = STORAGE_KEYS.UI_STYLE_PREF;
 const HOME_VIEW_PREF_KEY = STORAGE_KEYS.HOME_VIEW_MODE;
 const COUNTER_VIEW_PREF_KEY = STORAGE_KEYS.COUNTER_VIEW_MODE;
 const MACHINE_INFO_SITE_KEY = STORAGE_KEYS.MACHINE_INFO_SITE;
@@ -13,6 +14,7 @@ export const DEFAULT_STANDALONE_TOP_EXTRA_PX = 22;
 
 export type TopInsetExtraOption = 'auto' | 0 | 16 | 24 | 36;
 export type ThemePref = 'system' | 'dark' | 'light';
+export type UiStylePref = 'classic' | 'liquid-glass' | 'm3-expressive';
 export type HomeViewMode = 'calendar' | 'events';
 export type CounterViewMode = 'tile' | 'list';
 export type MachineInfoSite = 'chonborista' | 'dmm' | 'google';
@@ -65,11 +67,22 @@ export function resolveTheme(pref: ThemePref = getThemePref()): 'dark' | 'light'
   return 'dark';
 }
 
-function updateThemeColorMeta(resolvedTheme: 'dark' | 'light'): void {
+function updateThemeColorMeta(
+  resolvedTheme: 'dark' | 'light',
+  uiStyle: UiStylePref = getUiStylePref()
+): void {
   if (typeof document === 'undefined') return;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  meta.setAttribute('content', resolvedTheme === 'light' ? '#F2F2F7' : '#000000');
+  const content =
+    uiStyle === 'm3-expressive'
+      ? resolvedTheme === 'light'
+        ? '#F4F6FB'
+        : '#0E1117'
+      : resolvedTheme === 'light'
+        ? '#F2F2F7'
+        : '#000000';
+  meta.setAttribute('content', content);
 }
 
 export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'light' {
@@ -84,6 +97,31 @@ export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'ligh
 export function setThemePref(pref: ThemePref): 'dark' | 'light' {
   writeStorageItem(THEME_PREF_KEY, pref);
   return applyThemePref(pref);
+}
+
+export function getUiStylePref(): UiStylePref {
+  const raw = readStorageItem(UI_STYLE_PREF_KEY);
+  if (raw === 'liquid-glass' || raw === 'm3-expressive') return raw;
+  return 'classic';
+}
+
+export function applyUiStylePref(pref: UiStylePref = getUiStylePref()): UiStylePref {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.uiStyle = pref;
+    updateThemeColorMeta(resolveTheme(), pref);
+  }
+  return pref;
+}
+
+export function setUiStylePref(pref: UiStylePref): UiStylePref {
+  writeStorageItem(UI_STYLE_PREF_KEY, pref);
+  return applyUiStylePref(pref);
+}
+
+export function getUiStyleLabel(pref: UiStylePref): string {
+  if (pref === 'liquid-glass') return 'Liquid Glass';
+  if (pref === 'm3-expressive') return 'M3 Expressive';
+  return '標準';
 }
 
 /**

@@ -15,9 +15,13 @@ import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { loadRepoSyncConfig } from '../../db/cloudSyncState';
 import {
   getThemePref,
+  getUiStyleLabel,
+  getUiStylePref,
   isStandalonePwa,
   setThemePref,
+  setUiStylePref,
   type ThemePref,
+  type UiStylePref,
 } from '../../db/uiPrefs';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { updateAndReloadApp } from '../../pwa/updater';
@@ -96,6 +100,7 @@ export function SettingsScreen({
   const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
+  const [uiStylePref, setUiStylePrefState] = useState<UiStylePref>(() => getUiStylePref());
 
   const isStandalone = isStandalonePwa();
   const lastBackupAt = getLastBackupAt();
@@ -141,6 +146,12 @@ export function SettingsScreen({
           ? '外観テーマを「ダーク」にしました'
           : '外観テーマを「ライト」にしました'
     );
+  };
+
+  const handleUiStyleChange = (pref: UiStylePref) => {
+    setUiStylePrefState(pref);
+    setUiStylePref(pref);
+    onNotify(`UIスタイルを「${getUiStyleLabel(pref)}」にしました`);
   };
 
   if (subPage === 'sync') {
@@ -226,7 +237,7 @@ export function SettingsScreen({
         className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8"
       >
         <div className="mx-auto w-full max-w-[860px] space-y-5">
-          {/* クイック操作：外観テーマ */}
+          {/* クイック操作：外観テーマ・UIスタイル */}
           <section className="rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)]">
             <div>
               <div className="flex items-center justify-between gap-2">
@@ -254,6 +265,44 @@ export function SettingsScreen({
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="mt-3.5 border-t border-hairline pt-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-semibold text-chalk">UIスタイル</span>
+                <span className="rounded-[4px] bg-brass/12 px-1.5 py-0.5 text-[10px] font-semibold text-brass">
+                  切替可
+                </span>
+              </div>
+              <div className="ui-segment-track mt-2 grid grid-cols-3 gap-1 rounded-[8px] border border-control-border bg-obsidian p-1">
+                {(
+                  [
+                    ['classic', '標準'],
+                    ['liquid-glass', 'Liquid Glass'],
+                    ['m3-expressive', 'M3 Expressive'],
+                  ] as const
+                ).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => handleUiStyleChange(val)}
+                    className={`h-9 rounded-[6px] text-[12px] font-semibold transition-colors ${
+                      uiStylePref === val
+                        ? 'bg-brass text-on-brass'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-pewter">
+                {uiStylePref === 'liquid-glass'
+                  ? 'Apple HIG準拠：操作バー等の機能層のみ半透明ガラスとカプセル角丸を適用します。'
+                  : uiStylePref === 'm3-expressive'
+                    ? 'Material 3 Expressive準拠：面の色差による階層・大きな角丸・バネ感のある動きを適用します。'
+                    : '現行の落ち着いた標準デザイン。いつでもこの表示に戻せます。'}
+              </p>
             </div>
           </section>
 

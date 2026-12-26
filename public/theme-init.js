@@ -8,9 +8,21 @@
         window.matchMedia('(prefers-color-scheme: light)').matches);
     var theme = isLight ? 'light' : 'dark';
     document.documentElement.dataset.theme = theme;
+    var rawUiStyle = window.localStorage.getItem('slot-companion:ui-style-pref');
+    var uiStyle =
+      rawUiStyle === 'liquid-glass' || rawUiStyle === 'm3-expressive' ? rawUiStyle : 'classic';
+    document.documentElement.dataset.uiStyle = uiStyle;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', isLight ? '#F2F2F7' : '#000000');
+      var themeColor =
+        uiStyle === 'm3-expressive'
+          ? isLight
+            ? '#F4F6FB'
+            : '#0E1117'
+          : isLight
+            ? '#F2F2F7'
+            : '#000000';
+      meta.setAttribute('content', themeColor);
     }
   } catch (e) {
     // ストレージアクセス不可環境ではデフォルトテーマを維持
