@@ -17,6 +17,7 @@ import { useActivityAreas } from '../../hooks/useUserProfile';
 interface HallCatalogSubPageProps {
   registeredHalls: HallPreset[];
   onBack: () => void;
+  onOpenCreateManual?: () => void;
   onCatalogLoaded?: (entries: CatalogHallEntry[]) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
@@ -26,6 +27,7 @@ type PrefFilter = 'activity' | 'all' | '東京都' | '神奈川県' | '埼玉県
 export function HallCatalogSubPage({
   registeredHalls,
   onBack,
+  onOpenCreateManual,
   onCatalogLoaded,
   onNotify,
 }: HallCatalogSubPageProps) {
@@ -172,6 +174,18 @@ export function HallCatalogSubPage({
         title="店舗一覧（関東3都県）"
         subtitle={`${filtered.length}店舗表示`}
         onBack={onBack}
+        rightSlot={
+          onOpenCreateManual ? (
+            <button
+              type="button"
+              onClick={onOpenCreateManual}
+              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+            >
+              <Plus className="h-3.5 w-3.5 text-brass" />
+              <span>自由入力</span>
+            </button>
+          ) : undefined
+        }
       />
 
       <div className="flex-1 overflow-y-auto px-3 pt-3 pb-24 lg:mx-auto lg:w-full lg:max-w-[960px] lg:px-6 lg:py-5">

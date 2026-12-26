@@ -1,3 +1,8 @@
+import {
+  getRankingMaxItems,
+  MACHINE_RANKING_ALL_MAX_ITEMS,
+  MACHINE_RANKING_MAX_ITEMS,
+} from '../../domain/rankingLimits';
 import { db, createId } from '../database';
 import { clearTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
@@ -8,12 +13,7 @@ import type {
   RankingMediaKind,
 } from '../types';
 
-export const MACHINE_RANKING_MAX_ITEMS = 5;
-export const MACHINE_RANKING_ALL_MAX_ITEMS = 10;
-
-export function getRankingMaxItems(era: RankingEraKey): number {
-  return era === 'all' ? MACHINE_RANKING_ALL_MAX_ITEMS : MACHINE_RANKING_MAX_ITEMS;
-}
+export { getRankingMaxItems, MACHINE_RANKING_ALL_MAX_ITEMS, MACHINE_RANKING_MAX_ITEMS };
 
 export function makeMachineRankingListId(
   mediaKind: RankingMediaKind,

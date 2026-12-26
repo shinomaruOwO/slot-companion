@@ -8,7 +8,6 @@ import {
   formatSpecialDayRuleLabel,
   serializeSpecialDayRuleKey,
 } from './hallEvents';
-import { EventMediaQuickPicker } from './EventMediaQuickPicker';
 import { HallFormSheet } from './HallFormSheet';
 import { HallGuideCalendarSection } from './HallGuideCalendarSection';
 
@@ -169,8 +168,6 @@ export function HallGuideSubPage({
                 <span>追加</span>
               </button>
             </div>
-
-            <EventMediaQuickPicker value={eventTitle} onChange={setEventTitle} />
 
             {events.length > 0 ? (
               <ul className="divide-y divide-hairline overflow-hidden rounded-[12px] border border-hairline bg-obsidian">

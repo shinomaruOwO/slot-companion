@@ -7,7 +7,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { ArrowUpDown, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
+import { ReorderModeBanner } from '../../components/ReorderModeBanner';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { createId, db } from '../../db/database';
 import { reorderPresets } from '../../db/repositories';
@@ -22,10 +23,8 @@ import {
   type CatalogMachineCategory,
   type CatalogMachineEntry,
 } from '../../db/presetCatalog';
-import { formatActivityAreasSummary } from '../../db/uiPrefs';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
-import { useActivityAreas } from '../../hooks/useUserProfile';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import type { MachineEditorDraft } from './MachineEditorSubPage';
@@ -158,7 +157,6 @@ export function MyListScreen({
   const machines = sortPresetsByOrder(rawMachines);
   const members = sortPresetsByOrder(rawMembers);
 
-  const activityAreas = useActivityAreas();
   const enterReorderMode = useCallback(() => {
     setReorderMode(true);
     onNotify('並び替えモードになりました（そのまま上下にドラッグ）');
@@ -218,7 +216,6 @@ export function MyListScreen({
     return map;
   }, [allSessionsForUnlinked]);
   const {
-    hallCatalogEntries,
     setHallCatalogEntries,
     unlinkedHallGroups,
     unlinkedHallKeys,
@@ -428,8 +425,6 @@ export function MyListScreen({
     await reorderPresets(entity, merged);
   };
 
-  const activityAreasSummary = formatActivityAreasSummary(activityAreas);
-
   const renderContent = () => {
     if (subPage === 'events') {
       return (
@@ -490,6 +485,7 @@ export function MyListScreen({
           <HallCatalogSubPage
             registeredHalls={halls}
             onBack={closeSubPage}
+            onOpenCreateManual={openCreateHall}
             onCatalogLoaded={setHallCatalogEntries}
             onNotify={onNotify}
           />
@@ -565,11 +561,23 @@ export function MyListScreen({
             subtitle={headerSubtitle}
             onBack={closeSubPage}
             rightSlot={
-              (subPage === 'halls' || subPage === 'members') && !reorderMode ? (
+              !reorderMode ? (
                 <button
                   type="button"
-                  onClick={subPage === 'halls' ? openCreateHall : openCreateMember}
-                  aria-label={subPage === 'halls' ? '店舗を追加' : 'メンバーを追加'}
+                  onClick={
+                    subPage === 'halls'
+                      ? () => openSubPage('hall-catalog')
+                      : subPage === 'machines'
+                        ? () => openSubPage('catalog')
+                        : openCreateMember
+                  }
+                  aria-label={
+                    subPage === 'halls'
+                      ? '店舗一覧から追加'
+                      : subPage === 'machines'
+                        ? '機種一覧から追加'
+                        : 'メンバーを追加'
+                  }
                   className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brass text-on-brass active:opacity-80"
                 >
                   <Plus className="h-5 w-5" />
@@ -584,25 +592,15 @@ export function MyListScreen({
           >
             <div className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-4">
               {reorderMode && (
-                <div className="mx-3 mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2 lg:mx-0 lg:mt-0 lg:mb-3">
-                  <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
-                    <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
-                    <span>並び替え中（カードを上下にドラッグ）</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setReorderMode(false)}
-                    className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
-                  >
-                    完了
-                  </button>
-                </div>
+                <ReorderModeBanner
+                  className="mx-3 mt-2.5 lg:mx-0 lg:mt-0 lg:mb-3"
+                  onDone={() => setReorderMode(false)}
+                />
               )}
 
               {subPage === 'halls' ? (
                 <HallsTabView
                   halls={halls}
-                  hallCatalogCount={hallCatalogEntries?.length ?? 0}
                   reorderMode={reorderMode}
                   unlinkedCount={unlinkedHallGroups.length}
                   unlinkedHallKeys={unlinkedHallKeys}
@@ -639,7 +637,6 @@ export function MyListScreen({
                   onChangeMediaKind={setMachineMediaKind}
                   onChangeFilterGroup={setMachineFilterGroup}
                   onChangeFilterCategory={setMachineFilterCategory}
-                  catalogEntries={catalogEntries}
                   pendingCatalogUpdateCount={pendingCatalogUpdateCount}
                   catalogSyncing={catalogSyncing}
                   onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
@@ -684,7 +681,6 @@ export function MyListScreen({
 
     return (
       <MyListMenuView
-        activityAreasSummary={activityAreasSummary}
         hallCount={halls.length}
         unlinkedHallCount={unlinkedHallGroups.length}
         machineCount={myListMachines.length}

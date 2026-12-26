@@ -32,6 +32,7 @@ import {
   type VisitScheduleItem,
 } from '../../db/visitSchedule';
 import { useTodayDate } from '../../hooks/useTodayDate';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { getMonthPrefix, toDateKey } from '../session/calculations';
 import {
   collectHallEventsForMonth,
@@ -279,8 +280,16 @@ export function HallGuideCalendarSection({
     }
   };
 
+  const calendarSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => shiftMonth(1),
+    onSwipeRight: () => shiftMonth(-1),
+  });
+
   return (
-    <section className="space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
+    <section
+      {...calendarSwipe.handlers}
+      className="space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]"
+    >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[13px] font-semibold text-chalk">
           <CalendarDays className="h-4 w-4 text-brass" />

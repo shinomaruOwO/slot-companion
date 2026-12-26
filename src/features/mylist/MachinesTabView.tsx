@@ -2,13 +2,13 @@ import { useMemo } from 'react';
 import {
   AlertTriangle,
   BarChart3,
-  BookOpen,
   ChevronRight,
   Loader2,
   RefreshCw,
 } from 'lucide-react';
 import { UnlinkedBadge } from '../../components/UnlinkedBadge';
 import { useDragReorder } from '../../hooks/useDragReorder';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { normalizeCompareKey } from '../../db/normalize';
 import {
   CATALOG_SUBCATEGORY_OPTIONS,
@@ -16,7 +16,6 @@ import {
   getCatalogCategoryLabel,
   normalizeMachineCategory,
   type CatalogMachineCategory,
-  type CatalogMachineEntry,
 } from '../../db/presetCatalog';
 import type { MachinePreset } from '../../db/types';
 
@@ -34,7 +33,6 @@ interface MachinesTabViewProps {
   onChangeMediaKind: (kind: 'slot' | 'pachinko') => void;
   onChangeFilterGroup: (group: 'all' | 'smart' | 'medal') => void;
   onChangeFilterCategory: (cat: 'all' | CatalogMachineCategory) => void;
-  catalogEntries: CatalogMachineEntry[] | null;
   pendingCatalogUpdateCount: number;
   catalogSyncing: boolean;
   onOneTapCatalogSync: () => void;
@@ -64,7 +62,6 @@ export function MachinesTabView({
   onChangeMediaKind,
   onChangeFilterGroup,
   onChangeFilterCategory,
-  catalogEntries,
   pendingCatalogUpdateCount,
   catalogSyncing,
   onOneTapCatalogSync,
@@ -91,41 +88,34 @@ export function MachinesTabView({
     return orderedIds.map((id) => byId.get(id)).filter((m): m is MachinePreset => Boolean(m));
   }, [filteredMachines, orderedIds]);
 
+  const mediaSwipe = useHorizontalSwipe({
+    enabled: !reorderMode && draggingId === null && myListMachines.length > 0,
+    onSwipeLeft: () => {
+      if (machineMediaKind === 'slot') {
+        onChangeMediaKind('pachinko');
+        onChangeFilterGroup('all');
+        onChangeFilterCategory('all');
+      }
+    },
+    onSwipeRight: () => {
+      if (machineMediaKind === 'pachinko') {
+        onChangeMediaKind('slot');
+        onChangeFilterGroup('all');
+        onChangeFilterCategory('all');
+      }
+    },
+  });
+
+  const hasControlsPanel =
+    (machines.length > 0 && pendingCatalogUpdateCount > 0) ||
+    unlinkedCount > 0 ||
+    myListMachines.length > 0;
+
   return (
     <div className="pb-4 lg:space-y-4">
-      <div className="mx-3 mt-2 space-y-2.5 rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
-        <button
-          type="button"
-          onClick={onOpenCatalog}
-          className="flex w-full items-center justify-between gap-3 rounded-[12px] bg-brass/12 px-3.5 py-3 text-left transition-colors hover:bg-brass/16 active:bg-brass/22"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-brass/18 text-brass">
-              <BookOpen className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[14.5px] font-bold tracking-tight text-chalk">
-                  機種一覧から探す
-                </span>
-                {catalogEntries && catalogEntries.length > 0 && (
-                  <span className="rounded-full bg-obsidian/80 px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
-                    {catalogEntries.length}機種
-                  </span>
-                )}
-              </div>
-              <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
-                新台・スペック検索・マイ機種に追加
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-[9px] bg-brass px-3.5 text-[13px] font-bold text-on-brass">
-            <span>開く</span>
-            <ChevronRight className="h-4 w-4 shrink-0" />
-          </span>
-        </button>
-
-        {machines.length > 0 && pendingCatalogUpdateCount > 0 && (
+      {hasControlsPanel && (
+        <div className="mx-3 mt-2 space-y-2.5 rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
+          {machines.length > 0 && pendingCatalogUpdateCount > 0 && (
           <button
             type="button"
             disabled={catalogSyncing}
@@ -317,12 +307,13 @@ export function MachinesTabView({
           </div>
         )}
       </div>
+      )}
 
       {myListMachines.length === 0 ? (
         <div className="px-4 py-12 text-center">
           <p className="text-[14px] text-chalk">マイ機種はまだありません</p>
           <p className="mt-1.5 text-[12px] text-pewter">
-            上の「機種一覧から探す」からマイ機種に追加できます。
+            右上の「＋」または下のボタンから機種一覧を開いて追加できます。
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
@@ -334,12 +325,23 @@ export function MachinesTabView({
             </button>
           </div>
         </div>
-      ) : displayMachines.length === 0 ? (
-        <div className="px-4 py-10 text-center text-[13px] text-pewter">
-          このカテゴリーにマイ機種はありません
-        </div>
       ) : (
-        <ul
+        <div
+          {...(reorderMode || draggingId ? {} : mediaSwipe.handlers)}
+          style={{
+            transform:
+              !reorderMode && !draggingId && mediaSwipe.dragOffset
+                ? `translateX(${mediaSwipe.dragOffset}px)`
+                : undefined,
+            transition: mediaSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
+          }}
+        >
+          {displayMachines.length === 0 ? (
+            <div className="px-4 py-10 text-center text-[13px] text-pewter">
+              このカテゴリーにマイ機種はありません
+            </div>
+          ) : (
+            <ul
           ref={listRef}
           className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0"
         >
@@ -418,6 +420,8 @@ export function MachinesTabView({
             );
           })}
         </ul>
+          )}
+        </div>
       )}
     </div>
   );

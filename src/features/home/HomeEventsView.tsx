@@ -13,6 +13,7 @@ import {
   setVisitPrefectureFilter,
 } from '../../db/uiPrefs';
 import { useActivityAreas } from '../../hooks/useUserProfile';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { INITIAL_TAB_POLICY } from '../../domain/policies';
 import type { HallPreset } from '../../db/types';
 import {
@@ -105,6 +106,15 @@ export function HomeEventsView({
   );
   const [busyCandidateKey, setBusyCandidateKey] = useState<string | null>(null);
   const [deletingEventKey, setDeletingEventKey] = useState<string | null>(null);
+
+  const tabSwipe = useHorizontalSwipe({
+    onSwipeLeft: () => {
+      if (mainTab === 'registered') setMainTab('candidates');
+    },
+    onSwipeRight: () => {
+      if (mainTab === 'candidates') setMainTab('registered');
+    },
+  });
 
   useEffect(() => {
     let active = true;
@@ -697,7 +707,14 @@ export function HomeEventsView({
       </div>
 
       {/* タブ本体 */}
-      {mainTab === 'registered' ? (
+      <div
+        {...tabSwipe.handlers}
+        style={{
+          transform: tabSwipe.dragOffset ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
+          transition: tabSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
+        }}
+      >
+        {mainTab === 'registered' ? (
         <HomeEventsRegisteredTab
           todayDateKey={todayDateKey}
           hallById={hallById}
@@ -748,6 +765,7 @@ export function HomeEventsView({
           onToggleVisit={handleToggleVisit}
         />
       )}
+      </div>
     </div>
   );
 }

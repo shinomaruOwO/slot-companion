@@ -10,6 +10,8 @@ import {
   Users,
 } from 'lucide-react';
 import { formatNewsShortDate } from '../../db/catalogNews';
+import { formatActivityAreasSummary } from '../../db/uiPrefs';
+import { useActivityAreas } from '../../hooks/useUserProfile';
 
 export type MyListMenuTarget =
   | 'events'
@@ -20,7 +22,6 @@ export type MyListMenuTarget =
   | 'ranking';
 
 interface MyListMenuViewProps {
-  activityAreasSummary: string;
   hallCount: number;
   unlinkedHallCount: number;
   machineCount: number;
@@ -40,7 +41,6 @@ const TILE_CARD_CLASS =
   'flex flex-col justify-between rounded-[16px] border border-hairline bg-panel p-3.5 text-left shadow-[var(--ios-card-shadow)] transition-colors active:bg-panel-raised lg:hover:bg-panel-raised';
 
 export function MyListMenuView({
-  activityAreasSummary,
   hallCount,
   unlinkedHallCount,
   machineCount,
@@ -55,6 +55,7 @@ export function MyListMenuView({
   onOpenPhotoAlbum,
   onOpenNews,
 }: MyListMenuViewProps) {
+  const activityAreasSummary = formatActivityAreasSummary(useActivityAreas());
   const headline = latestNewsTitle?.trim() || '週刊パチスロニュース・カタログ更新';
 
   return (

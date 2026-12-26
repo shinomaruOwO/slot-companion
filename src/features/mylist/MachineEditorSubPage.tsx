@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowUpDown,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -10,6 +9,7 @@ import {
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { ReorderModeBanner } from '../../components/ReorderModeBanner';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { MachineDetailTab } from './MachineDetailTab';
 import { createId } from '../../db/database';
@@ -433,19 +433,10 @@ export function MachineEditorSubPage({
             </div>
 
             {defReorderMode && (
-              <div className="flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2">
-                <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
-                  <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
-                  <span>並び替え中（項目を上下にドラッグ）</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDefReorderMode(false)}
-                  className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
-                >
-                  完了
-                </button>
-              </div>
+              <ReorderModeBanner
+                label="並び替え中（項目を上下にドラッグ）"
+                onDone={() => setDefReorderMode(false)}
+              />
             )}
 
             {displayCounterDefs.length > 0 && (

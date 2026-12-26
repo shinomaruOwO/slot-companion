@@ -2,8 +2,6 @@ import { useMemo } from 'react';
 import {
   AlertTriangle,
   Calendar,
-  ChevronRight,
-  MapPin,
   Pencil,
   Sparkles,
 } from 'lucide-react';
@@ -20,7 +18,6 @@ import {
 
 interface HallsTabViewProps {
   halls: HallPreset[];
-  hallCatalogCount: number;
   reorderMode: boolean;
   unlinkedCount: number;
   unlinkedHallKeys: ReadonlySet<string>;
@@ -42,7 +39,6 @@ function formatShortVisitDate(dateKey: string): string {
 
 export function HallsTabView({
   halls,
-  hallCatalogCount,
   reorderMode,
   unlinkedCount,
   unlinkedHallKeys,
@@ -68,40 +64,9 @@ export function HallsTabView({
     return orderedIds.map((id) => byId.get(id)).filter((h): h is HallPreset => Boolean(h));
   }, [halls, orderedIds]);
 
-  const catalogBanner = (
-    <div className="mx-3 mt-2 space-y-2.5 rounded-[18px] bg-panel p-3.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
-      <button
-        type="button"
-        onClick={onOpenCatalog}
-        className="flex w-full items-center justify-between gap-3 rounded-[12px] bg-brass/12 px-3.5 py-3 text-left transition-colors hover:bg-brass/16 active:bg-brass/22"
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-brass/18 text-brass">
-            <MapPin className="h-5 w-5" />
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[14.5px] font-bold tracking-tight text-chalk">
-                店舗一覧から探す
-              </span>
-              {hallCatalogCount > 0 && (
-                <span className="rounded-full bg-obsidian/80 px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
-                  {hallCatalogCount}店舗
-                </span>
-              )}
-            </div>
-            <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
-              東京・神奈川・埼玉の主要ホールを検索
-            </p>
-          </div>
-        </div>
-        <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-[9px] bg-brass px-3.5 text-[13px] font-bold text-on-brass">
-          <span>開く</span>
-          <ChevronRight className="h-4 w-4 shrink-0" />
-        </span>
-      </button>
-
-      {unlinkedCount > 0 && (
+  const unlinkedBanner =
+    unlinkedCount > 0 ? (
+      <div className="mx-3 mt-2 lg:mx-0 lg:mt-0">
         <button
           type="button"
           onClick={onOpenUnlinked}
@@ -131,26 +96,34 @@ export function HallsTabView({
             確認・変更
           </span>
         </button>
-      )}
-    </div>
-  );
+      </div>
+    ) : null;
 
   if (halls.length === 0) {
     return (
       <div className="pb-4 lg:space-y-4">
-        {catalogBanner}
-        <div className="px-4 py-10 text-center">
+        {unlinkedBanner}
+        <div className="px-4 py-12 text-center">
           <p className="text-[14px] text-chalk">登録済みの店舗はまだありません</p>
           <p className="mt-1.5 text-[12px] text-pewter">
-            上の店舗一覧、または下のボタンからよく行く店舗を登録できます。
+            右上の「＋」または下のボタンからよく行く店舗を追加できます。
           </p>
-          <button
-            type="button"
-            onClick={onOpenCreateHall}
-            className="mt-4 h-10 rounded-[8px] bg-brass px-5 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
-          >
-            自由入力で店舗を登録
-          </button>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenCatalog}
+              className="h-11 rounded-[8px] bg-brass px-5 text-[14px] font-semibold text-on-brass active:bg-brass-pressed"
+            >
+              店舗一覧から探す
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCreateHall}
+              className="h-11 rounded-[8px] border border-hairline bg-panel px-4 text-[13px] font-semibold text-chalk active:bg-panel-raised"
+            >
+              自由入力で登録
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -158,7 +131,7 @@ export function HallsTabView({
 
   return (
     <div className="pb-4 lg:space-y-4">
-      {catalogBanner}
+      {unlinkedBanner}
       <ul
         ref={listRef}
         className="space-y-2.5 px-3 py-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0"

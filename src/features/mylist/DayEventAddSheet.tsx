@@ -7,7 +7,6 @@ import {
 } from '../../db/repositories/halls';
 import type { HallPreset } from '../../db/types';
 import { collectHallEventsForDate } from './hallEvents';
-import { EventMediaQuickPicker } from './EventMediaQuickPicker';
 
 function getLocalTodayDateKey(): string {
   const now = new Date();
@@ -275,12 +274,9 @@ export function DayEventAddSheet({
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder="例：スロパチ取材、セブンズTV来店"
+            placeholder="例：周年イベント、DMM取材"
             className="h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
           />
-          <div className="mt-2">
-            <EventMediaQuickPicker value={title} onChange={setTitle} />
-          </div>
         </div>
 
         {/* 4. 選択日の登録済み予定 */}

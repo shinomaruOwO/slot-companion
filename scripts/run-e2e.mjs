@@ -139,10 +139,27 @@ async function main() {
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'データ' }).click();
     await page.getByText('内訳データ').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    // 5. 設定 → ストレージ・実戦写真で「ローカル診断ログ」が表示されること
+    // 5. 設定 → 更新履歴（最新以外初期折りたたみ）＆ ストレージ・実戦写真で「ローカル診断ログ」が表示されること
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: /設定/ }).click();
+    await page.getByText('更新履歴（パッチノート）').first().click();
+    await page.getByText('バージョンをタップすると詳細を開きます').waitFor({ state: 'visible', timeout: 5000 });
+    const v4Toggle = page.getByRole('button', { name: /v4\.x/ }).first();
+    await v4Toggle.waitFor({ state: 'visible', timeout: 5000 });
+    if ((await v4Toggle.getAttribute('aria-expanded')) !== 'false') {
+      throw new Error('更新履歴の過去シリーズ（v4.x）が初期状態で折りたたまれていません');
+    }
+    await page.getByRole('button', { name: '戻る' }).first().click();
+
     await page.getByText('ストレージ・実戦写真').first().click();
     await page.getByText('ローカル診断ログ').waitFor({ state: 'visible', timeout: 5000 });
+
+    // 6. マイページ → 統一グリッド & マイランキング（総合TOP10枠）確認
+    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
+    await page.getByText('マイ店舗').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('マイ機種').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('マイランキング').first().click();
+    await page.getByText('0 / 10 枠').waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('10位を選ぶ').waitFor({ state: 'visible', timeout: 5000 });
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors detected: ${pageErrors.join(' | ')}`);
@@ -152,7 +169,7 @@ async function main() {
     }
 
     console.log(
-      '[E2E] OK: 初期表示・CSP・Viewport・BottomSheet(フォーカストラップ/Escape)・実戦開始〜投資〜精算〜反映・データ画面・設定画面を検証完了'
+      '[E2E] OK: 初期表示・CSP・Viewport・BottomSheet・実戦記録・データ・設定/更新履歴・マイページ/総合TOP10を検証完了'
     );
   } finally {
     if (browser) await browser.close();

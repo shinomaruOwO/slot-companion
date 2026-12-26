@@ -1,3 +1,4 @@
+import { getRankingMaxItems } from '../domain/rankingLimits';
 import type {
   BackupPayload,
   DayGroupSettlement,
@@ -548,7 +549,7 @@ export function normalizeBackupPayload(
     )
     .map((r) => ({
       ...r,
-      items: r.items.slice(0, r.era === 'all' ? 10 : 5).map((item) => ({
+      items: r.items.slice(0, getRankingMaxItems(r.era)).map((item) => ({
         ...item,
         machineName: item.machineName.trim(),
         comment: (item.comment ?? '').trim(),
