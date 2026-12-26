@@ -1,3 +1,4 @@
+import { getRankingMaxItems } from '../../db/repositories/rankings';
 import type { RankingEraKey, RankingMediaKind } from '../../db/types';
 import { getMyNickname } from '../../db/uiPrefs';
 import { formatYen } from '../session/calculations';
@@ -151,7 +152,8 @@ export function buildRankingImageFilename(
 
 export function buildRankingShareText(options: RankingShareOptions): string {
   const mediaLabel = getRankingMediaLabel(options.mediaKind);
-  const lines: string[] = [`🏆 ${mediaLabel} ${options.eraLabel} TOP5`];
+  const topLabel = `TOP${getRankingMaxItems(options.eraId)}`;
+  const lines: string[] = [`🏆 ${mediaLabel} ${options.eraLabel} ${topLabel}`];
 
   if (options.items.length === 0) {
     lines.push('（登録なし）');
@@ -457,11 +459,12 @@ export async function renderRankingShareCanvas(
   ctx.restore();
 
   // メインタイトル
+  const maxItems = getRankingMaxItems(options.eraId);
   ctx.save();
   ctx.font = `800 50px ${sansFont}`;
   ctx.fillStyle = palette.textPrimary;
   ctx.textBaseline = 'top';
-  ctx.fillText(`${options.eraLabel} TOP5`, padX, cursorY + 54);
+  ctx.fillText(`${options.eraLabel} TOP${maxItems}`, padX, cursorY + 54);
   ctx.restore();
 
   // 右上の件数表示
@@ -470,7 +473,7 @@ export async function renderRankingShareCanvas(
   ctx.fillStyle = palette.textMuted;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  ctx.fillText(`${options.items.length} / 5`, width - padX, cursorY + 20);
+  ctx.fillText(`${options.items.length} / ${maxItems}`, width - padX, cursorY + 20);
   ctx.restore();
 
   cursorY += headerHeight;

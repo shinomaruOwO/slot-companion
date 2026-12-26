@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { RankMedallion } from '../../components/RankMedallion';
 import { ShareCardModal, type ShareCardBusyAction } from '../../components/ShareCardModal';
+import { getRankingMaxItems } from '../../db/repositories/rankings';
 import type { RankingEraKey, RankingMediaKind } from '../../db/types';
 import { resolveTheme } from '../../db/uiPrefs';
 import { formatYen } from '../session/calculations';
@@ -59,6 +60,9 @@ function PreviewCard({
     ? 'border-[#DCE1E8] bg-[#F4F6F9] text-[#151921]'
     : 'border-[#2B3038]/85 bg-[#141619]/65 text-[#ECEEF0]/95';
 
+  const maxItems = getRankingMaxItems(options.eraId);
+  const topLabel = `TOP${maxItems}`;
+
   return (
     <div
       className={`w-full overflow-hidden rounded-[16px] border shadow-2xl ${outerBg}`}
@@ -76,7 +80,7 @@ function PreviewCard({
               {mediaLabel} MY RANKING
             </span>
             <span className={`font-num text-[11px] font-semibold ${mutedText}`}>
-              {options.items.length} / 5
+              {options.items.length} / {maxItems}
             </span>
           </div>
           <h3
@@ -84,7 +88,7 @@ function PreviewCard({
               compact ? 'text-[18px] leading-tight' : 'text-[21px] leading-tight'
             }`}
           >
-            {options.eraLabel} TOP5
+            {options.eraLabel} {topLabel}
           </h3>
         </div>
 
@@ -271,7 +275,8 @@ export function RankingShareModal({
   if (!open) return null;
 
   const mediaLabel = getRankingMediaLabel(mediaKind);
-  const shareTitle = `${mediaLabel} ${eraLabel} TOP5`;
+  const maxItems = getRankingMaxItems(eraId);
+  const shareTitle = `${mediaLabel} ${eraLabel} TOP${maxItems}`;
 
   const handleShareImage = async () => {
     if (busyAction) return;

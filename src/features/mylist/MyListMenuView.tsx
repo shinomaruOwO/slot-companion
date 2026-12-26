@@ -259,9 +259,9 @@ export function MyListMenuView({
                   className="font-num text-[21px] font-bold leading-none"
                   style={{ color: 'var(--tag-over6-accent)' }}
                 >
-                  TOP5
+                  TOP10
                 </span>
-                <span className="text-[11px] text-pewter">年代別</span>
+                <span className="text-[11px] text-pewter">総合・年代別</span>
               </div>
               <div className="mt-1 text-[11px] text-pewter">推し機種＆シェア</div>
             </button>

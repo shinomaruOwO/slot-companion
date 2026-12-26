@@ -39,9 +39,9 @@ function makeOptions(overrides: Partial<RankingShareOptions> = {}): RankingShare
 }
 
 describe('rankingShare', () => {
-  it('共有用テキストを成績・コメントONで正しく整形する', () => {
+  it('共有用テキストを成績・コメントONで正しく整形する（総合はTOP10）', () => {
     const text = buildRankingShareText(makeOptions());
-    assert.ok(text.includes('🏆 スロット 総合（殿堂入り） TOP5'));
+    assert.ok(text.includes('🏆 スロット 総合（殿堂入り） TOP10'));
     assert.ok(text.includes('1位 モンキーターンV（スマスロAT / 山佐）'));
     assert.ok(text.includes('実戦10回 / 勝率60% / +¥85,000'));
     assert.ok(text.includes('「演出が神 / ゲーム性が面白い」'));
@@ -50,11 +50,17 @@ describe('rankingShare', () => {
     assert.ok(text.endsWith('#マイ機種ランキング'));
   });
 
-  it('showStats=false / showComments=false のときは該当行を出力しない', () => {
+  it('showStats=false / showComments=false かつ年代別(TOP5)のときは該当行を出力しない', () => {
     const text = buildRankingShareText(
-      makeOptions({ mediaKind: 'pachinko', showStats: false, showComments: false })
+      makeOptions({
+        mediaKind: 'pachinko',
+        eraId: '2026',
+        eraLabel: '2026年',
+        showStats: false,
+        showComments: false,
+      })
     );
-    assert.ok(text.includes('🏆 パチンコ 総合（殿堂入り） TOP5'));
+    assert.ok(text.includes('🏆 パチンコ 2026年 TOP5'));
     assert.ok(!text.includes('実戦10回'));
     assert.ok(!text.includes('演出が神'));
   });

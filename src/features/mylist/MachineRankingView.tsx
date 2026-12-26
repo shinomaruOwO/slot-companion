@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Share2, Trophy } from 'lucide-react';
+import { ArrowUpDown, Share2, Trophy } from 'lucide-react';
 import { createId, db } from '../../db/database';
 import {
   createMachinePreset,
+  getRankingMaxItems,
+  MACHINE_RANKING_ALL_MAX_ITEMS,
   MACHINE_RANKING_MAX_ITEMS,
   makeMachineRankingListId,
   saveMachineRankingList,
@@ -87,8 +89,10 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
 
   const [mediaKind, setMediaKind] = useState<RankingMediaKind>('slot');
   const [era, setEra] = useState<RankingEraKey>('all');
+  const [reorderMode, setReorderMode] = useState(false);
 
   const selectEra = (nextEra: RankingEraKey) => {
+    setReorderMode(false);
     setEra(nextEra);
   };
 
@@ -142,8 +146,13 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     return map;
   }, [rankings]);
 
+  const currentMaxItems = getRankingMaxItems(era);
   const currentListId = makeMachineRankingListId(mediaKind, era);
   const currentItems = rankingMap.get(currentListId) ?? [];
+
+  if (reorderMode && currentItems.length <= 1) {
+    setReorderMode(false);
+  }
 
   // 完了済み実戦から機種別の簡易成績を集計
   const statsByKey = useMemo(() => {
@@ -339,8 +348,8 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
       await saveMachineRankingList(mediaKind, era, nextItems);
       onNotify(`${pickerTargetIndex + 1}位を「${candidate.name}」に変更しました`);
     } else {
-      if (nextItems.length >= MACHINE_RANKING_MAX_ITEMS) {
-        onNotify('TOP5は最大5機種までです', 'error');
+      if (nextItems.length >= currentMaxItems) {
+        onNotify(`TOP${currentMaxItems}は最大${currentMaxItems}機種までです`, 'error');
         return;
       }
       const rankNum = nextItems.length + 1;
@@ -365,7 +374,8 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     listRef: rankingListRef,
     orderedIds: orderedRankingIds,
     draggingId,
-    getHandleProps,
+    getLongPressDragProps,
+    getDragItemStyle,
   } = useDragReorder<HTMLDivElement>({
     ids: itemIds,
     enabled: currentItems.length > 1,
@@ -529,7 +539,10 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setMediaKind(opt.id)}
+                  onClick={() => {
+                    setReorderMode(false);
+                    setMediaKind(opt.id);
+                  }}
                   className={`flex h-9 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition-colors ${
                     active
                       ? 'bg-brass text-on-brass shadow-xs'
@@ -569,7 +582,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
                   era === 'all' ? 'bg-on-brass/15 text-on-brass' : 'bg-obsidian text-pewter'
                 }`}
               >
-                {allEraCount}/{MACHINE_RANKING_MAX_ITEMS}
+                {allEraCount}/{MACHINE_RANKING_ALL_MAX_ITEMS}
               </span>
             </button>
 
@@ -593,14 +606,17 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
         </div>
       </div>
 
-      {/* TOP5 本体（左右スワイプで総合・年代を行き来可能） */}
+      {/* ランキング本体（左右スワイプで総合・年代を行き来可能） */}
       <div
-        {...eraSwipe.handlers}
+        {...(reorderMode || draggingId ? {} : eraSwipe.handlers)}
         className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:px-6 lg:pb-8"
       >
         <div
           style={{
-            transform: eraSwipe.dragOffset ? `translateX(${eraSwipe.dragOffset}px)` : undefined,
+            transform:
+              !reorderMode && !draggingId && eraSwipe.dragOffset
+                ? `translateX(${eraSwipe.dragOffset}px)`
+                : undefined,
             transition: eraSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
           }}
           className="mx-auto w-full max-w-[760px] space-y-3"
@@ -610,12 +626,13 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
             <div className="flex min-w-0 items-center gap-2">
               <Trophy className="h-4 w-4 shrink-0 text-brass" />
               <h2 className="truncate text-[14px] font-semibold text-chalk">
-                {mediaKind === 'slot' ? 'スロット' : 'パチンコ'} {currentEraMeta.label} TOP5
+                {mediaKind === 'slot' ? 'スロット' : 'パチンコ'} {currentEraMeta.label} TOP
+                {currentMaxItems}
               </h2>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <span className="font-num text-[12px] text-pewter">
-                {currentItems.length} / {MACHINE_RANKING_MAX_ITEMS} 枠
+                {currentItems.length} / {currentMaxItems} 枠
               </span>
               <button
                 type="button"
@@ -630,9 +647,25 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
             </div>
           </div>
 
-          {/* 1位〜5位の5枠 */}
+          {reorderMode && (
+            <div className="flex items-center justify-between gap-2 rounded-[10px] border border-brass/45 bg-brass/12 px-3 py-2">
+              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
+                <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+                <span>並び替え中（カードを上下にドラッグ）</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReorderMode(false)}
+                className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
+              >
+                完了
+              </button>
+            </div>
+          )}
+
+          {/* 1位〜N位の枠 */}
           <div ref={rankingListRef} className="space-y-2.5">
-            {Array.from({ length: MACHINE_RANKING_MAX_ITEMS }, (_, idx) => {
+            {Array.from({ length: currentMaxItems }, (_, idx) => {
               const rank = idx + 1;
               const item = displayItems[idx];
               return (
@@ -643,9 +676,20 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
                   item={item}
                   totalItems={displayItems.length}
                   favoriteLookup={favoriteLookup}
+                  reorderMode={reorderMode}
                   isDragging={Boolean(item && draggingId === item.id)}
-                  dragHandleProps={
-                    item && displayItems.length > 1 ? getHandleProps(item.id) : undefined
+                  dragStyle={item ? getDragItemStyle(item.id) : undefined}
+                  cardInteractionProps={
+                    item
+                      ? getLongPressDragProps(item.id, {
+                          isReorderMode: reorderMode,
+                          onTap: () => openEditComment(idx),
+                          onEnterReorderMode: () => {
+                            setReorderMode(true);
+                            onNotify('並び替えモードになりました（そのまま上下にドラッグ）');
+                          },
+                        })
+                      : undefined
                   }
                   onAddEmpty={() => openPickerForSlot(null)}
                   onEditComment={() => openEditComment(idx)}
@@ -655,7 +699,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
           </div>
 
           <p className="pt-1 text-center text-[11px] text-pewter/80">
-            登録したランキングはバックアップ・GitHub同期の対象になります
+            カードを長押しで順位を並び替えできます（総合TOP10・年代別TOP5）
           </p>
         </div>
       </div>

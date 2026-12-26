@@ -566,7 +566,7 @@ export function MyListScreen({
         <div className="flex min-h-0 flex-1 flex-col">
           <SubPageHeader
             title="マイ機種ランキング"
-            subtitle="スロット・パチンコ 年代別TOP5"
+            subtitle="総合TOP10・年代別TOP5"
             onBack={closeSubPage}
           />
           <Suspense fallback={null}>

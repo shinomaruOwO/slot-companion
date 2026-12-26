@@ -1,8 +1,5 @@
-import type { HTMLAttributes } from 'react';
-import {
-  GripVertical,
-  Plus,
-} from 'lucide-react';
+import type { CSSProperties, HTMLAttributes } from 'react';
+import { Plus } from 'lucide-react';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { RankMedallion } from '../../components/RankMedallion';
 import { normalizeCompareKey } from '../../db/normalize';
@@ -27,8 +24,10 @@ interface RankingSlotCardProps {
   item: MachineRankingItem | undefined;
   totalItems: number;
   favoriteLookup: RankingFavoriteLookup;
+  reorderMode: boolean;
   isDragging?: boolean;
-  dragHandleProps?: HTMLAttributes<HTMLButtonElement>;
+  dragStyle?: CSSProperties;
+  cardInteractionProps?: HTMLAttributes<HTMLButtonElement>;
   onAddEmpty: () => void;
   onEditComment: () => void;
 }
@@ -39,10 +38,11 @@ export function RankingSlotCard({
   item,
   totalItems,
   favoriteLookup,
+  reorderMode,
   isDragging = false,
-  dragHandleProps,
+  dragStyle,
+  cardInteractionProps,
   onAddEmpty,
-  onEditComment,
 }: RankingSlotCardProps) {
   if (!item) {
     const isNextSlot = index === totalItems;
@@ -95,11 +95,23 @@ export function RankingSlotCard({
     favoriteLookup.names.has(normalizeCompareKey(item.machineName));
 
   return (
-    <div
+    <button
+      type="button"
       data-reorder-item-id={item.id}
-      className={`rounded-[12px] border p-3.5 transition-colors ${
+      style={dragStyle}
+      aria-label={
+        reorderMode
+          ? `${rank}位 ${item.machineName}（ドラッグで並び替え）`
+          : `${rank}位 ${item.machineName}の詳細を開く`
+      }
+      {...cardInteractionProps}
+      className={`block w-full select-none rounded-[12px] border p-3.5 text-left transition-colors ${
+        reorderMode ? 'touch-none cursor-grab active:cursor-grabbing' : 'cursor-pointer'
+      } ${
+        reorderMode && !isDragging ? 'reorder-jiggle' : ''
+      } ${
         isDragging
-          ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
+          ? 'border-brass bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/40'
           : isFavorite
             ? 'favorite-machine-card'
             : rank === 1
@@ -111,56 +123,31 @@ export function RankingSlotCard({
         <RankMedallion rank={rank} />
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <button
-              type="button"
-              onClick={onEditComment}
-              className="min-w-0 flex-1 text-left"
-            >
-              <div className="flex items-center gap-1.5">
-                {isFavorite && <FavoriteStar aria-label="お気に入り台" size="md" />}
-                <span className="truncate text-[14.5px] font-bold text-chalk">
-                  {item.machineName}
-                </span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
-                {catLabel && (
-                  <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10px] font-medium text-chalk/80">
-                    {catLabel}
-                  </span>
-                )}
-                {item.maker && <span>{item.maker}</span>}
-                {item.releaseMonth && (
-                  <span className="font-num text-pewter/80">{item.releaseMonth}</span>
-                )}
-              </div>
-            </button>
-
-            {/* 順位ドラッグハンドル */}
-            {totalItems > 1 && dragHandleProps && (
-              <button
-                type="button"
-                {...dragHandleProps}
-                aria-label={`${item.machineName}をドラッグして順位を入替`}
-                className="flex h-9 w-9 shrink-0 touch-none cursor-grab items-center justify-center rounded-[8px] text-brass active:cursor-grabbing"
-              >
-                <GripVertical className="h-4.5 w-4.5" />
-              </button>
+          <div className="flex items-center gap-1.5">
+            {isFavorite && <FavoriteStar aria-label="マイ機種" size="md" />}
+            <span className="truncate text-[14.5px] font-bold text-chalk">
+              {item.machineName}
+            </span>
+          </div>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
+            {catLabel && (
+              <span className="rounded-[4px] border border-hairline bg-obsidian px-1.5 py-0.5 text-[10px] font-medium text-chalk/80">
+                {catLabel}
+              </span>
+            )}
+            {item.maker && <span>{item.maker}</span>}
+            {item.releaseMonth && (
+              <span className="font-num text-pewter/80">{item.releaseMonth}</span>
             )}
           </div>
 
-          {/* 推しポイント・ひとことコメント */}
           {item.comment ? (
-            <button
-              type="button"
-              onClick={onEditComment}
-              className="mt-2.5 block w-full rounded-[8px] border border-hairline/70 bg-obsidian/50 px-3 py-2 text-left text-[12px] leading-relaxed text-chalk/90 active:bg-obsidian"
-            >
+            <div className="mt-2.5 rounded-[8px] border border-hairline/70 bg-obsidian/50 px-3 py-2 text-[12px] leading-relaxed text-chalk/90">
               {item.comment}
-            </button>
+            </div>
           ) : null}
         </div>
       </div>
-    </div>
+    </button>
   );
 }

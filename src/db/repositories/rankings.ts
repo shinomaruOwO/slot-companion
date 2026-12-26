@@ -9,6 +9,11 @@ import type {
 } from '../types';
 
 export const MACHINE_RANKING_MAX_ITEMS = 5;
+export const MACHINE_RANKING_ALL_MAX_ITEMS = 10;
+
+export function getRankingMaxItems(era: RankingEraKey): number {
+  return era === 'all' ? MACHINE_RANKING_ALL_MAX_ITEMS : MACHINE_RANKING_MAX_ITEMS;
+}
 
 export function makeMachineRankingListId(
   mediaKind: RankingMediaKind,
@@ -25,7 +30,7 @@ export async function saveMachineRankingList(
   const id = makeMachineRankingListId(mediaKind, era);
   const now = Date.now();
   const sanitizedItems: MachineRankingItem[] = items
-    .slice(0, MACHINE_RANKING_MAX_ITEMS)
+    .slice(0, getRankingMaxItems(era))
     .map((item) => ({
       id: item.id || createId(),
       ...(item.catalogId ? { catalogId: item.catalogId } : {}),

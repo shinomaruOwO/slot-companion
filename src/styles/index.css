@@ -474,6 +474,9 @@ button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active
   .subpage-enter {
     animation: none;
   }
+  .reorder-jiggle {
+    animation: none;
+  }
 }
 
 /* iOS「透明度を下げる」設定への追従（操作層の可読性を確保） */
@@ -513,4 +516,23 @@ button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active
   min-height: 44px;
   width: 100%;
   height: 100%;
+}
+
+/* iPhoneホーム画面風の控えめな並び替えジグル */
+@keyframes iosJiggle {
+  0%,
+  100% {
+    transform: rotate(-0.45deg);
+  }
+  50% {
+    transform: rotate(0.45deg);
+  }
+}
+
+.reorder-jiggle {
+  animation: iosJiggle 260ms ease-in-out infinite;
+}
+
+.reorder-jiggle:nth-child(even) {
+  animation-delay: -130ms;
 }
