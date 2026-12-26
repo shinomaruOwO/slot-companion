@@ -82,4 +82,4 @@ src/
 | **Phase 2** | v6 コア基盤構築 | `src/domain/policies.ts`, `src/app/router.ts`, `src/schema/{legacy,validators}.ts`, `SlotCompanionDB` v8 + `src/db/appMeta.ts`, `tests/router.test.ts` | **完了** |
 | **Phase 3** | 実戦ドメイン統一（`SessionDraft` 状態機械）＆フォーム統合 | `src/domain/sessionDraft.ts`, `MedalRateConverterPanel.tsx`, `QuickHallCreateForm.tsx`, `tests/sessionDraft.test.ts` | **完了** |
 | **Phase 4** | 巨大画面の分割再設計（上位3画面の解体） | `MachineCatalogCard.tsx`, `MachineCatalogFilters.tsx`, `homeEventsAggregation.ts`, `AnalyticsBreakdownToolbar.tsx`, `tests/homeEventsAggregation.test.ts` | **完了** |
-| **Phase 5** | Canvas シェアカード共通エンジン化＆最終E2E・既存データ互換検証 | `profitShare.ts` / `rankingShare.ts` 統合、`npm run verify` + `test:e2e` 全通過 | 予定 |
+| **Phase 5** | Canvas シェアカード共通エンジン化＆最終E2E・既存データ互換検証 | `shareCanvasPrimitives.ts`, `tests/shareCanvasPrimitives.test.ts`, `npm run verify` + `test:e2e` 全通過 | **完了** |

@@ -17,6 +17,14 @@ import {
   type BaseSharePalette,
   type ShareTheme,
 } from '../../utils/shareHelpers';
+import {
+  createShareCanvas,
+  fillShareBackground,
+  SHARE_NUM_FONT,
+  SHARE_SANS_FONT,
+  waitForShareFonts,
+  wrapCanvasTextLines,
+} from '../../utils/shareCanvasPrimitives';
 
 export {
   canCopyImageToClipboard,
@@ -26,6 +34,7 @@ export {
   downloadRankingImageBlob,
   formatShareDateLabel,
   shareRankingImageFile,
+  wrapCanvasTextLines,
 };
 
 export interface RankingShareStat {
@@ -177,85 +186,6 @@ export function buildRankingShareText(options: RankingShareOptions): string {
   return lines.join('\n');
 }
 
-/**
- * Canvas 描画用にテキストを最大幅・最大行数で折り返す（末尾超過時は … を付与）
- */
-export function wrapCanvasTextLines(
-  text: string,
-  maxWidth: number,
-  measureWidth: (s: string) => number,
-  maxLines: number
-): string[] {
-  const normalized = text.replace(/\r\n/g, '\n').trim();
-  if (!normalized || maxLines <= 0) return [];
-
-  const paragraphs = normalized.split('\n');
-  const lines: string[] = [];
-  let truncated = false;
-
-  for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
-    const para = (paragraphs[pIdx] ?? '').trim();
-    if (!para) continue;
-
-    let current = '';
-    const chars = Array.from(para);
-    for (let i = 0; i < chars.length; i++) {
-      const ch = chars[i] ?? '';
-      const candidate = current + ch;
-      if (current.length > 0 && measureWidth(candidate) > maxWidth) {
-        if (lines.length + 1 >= maxLines) {
-          lines.push(ellipsisToFit(current, maxWidth, measureWidth));
-          truncated = true;
-          break;
-        }
-        lines.push(current);
-        current = ch;
-      } else {
-        current = candidate;
-      }
-    }
-
-    if (truncated) break;
-
-    if (current.length > 0) {
-      if (lines.length + 1 >= maxLines && pIdx < paragraphs.length - 1) {
-        const hasMoreParagraphs = paragraphs.slice(pIdx + 1).some((p) => p.trim().length > 0);
-        if (hasMoreParagraphs) {
-          lines.push(ellipsisToFit(current, maxWidth, measureWidth));
-          truncated = true;
-          break;
-        }
-      }
-      lines.push(current);
-      if (lines.length >= maxLines) {
-        break;
-      }
-    }
-  }
-
-  return lines;
-}
-
-function ellipsisToFit(
-  text: string,
-  maxWidth: number,
-  measureWidth: (s: string) => number
-): string {
-  const ellipsis = '…';
-  if (measureWidth(text + ellipsis) <= maxWidth) {
-    return text + ellipsis;
-  }
-  const chars = Array.from(text);
-  while (chars.length > 0) {
-    chars.pop();
-    const candidate = chars.join('') + ellipsis;
-    if (measureWidth(candidate) <= maxWidth) {
-      return candidate;
-    }
-  }
-  return ellipsis;
-}
-
 function drawCrownIcon(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -394,18 +324,11 @@ interface MeasuredCardLayout {
 export async function renderRankingShareCanvas(
   options: RankingShareOptions
 ): Promise<HTMLCanvasElement> {
-  if (typeof document !== 'undefined' && 'fonts' in document) {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // フォント待機失敗時はシステムフォントで続行
-    }
-  }
+  await waitForShareFonts();
 
   const palette = options.theme === 'light' ? LIGHT_PALETTE : DARK_PALETTE;
-  const sansFont =
-    "'IBM Plex Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif";
-  const numFont = `'Barlow Semi Condensed', ${sansFont}`;
+  const sansFont = SHARE_SANS_FONT;
+  const numFont = SHARE_NUM_FONT;
 
   const width = 1080;
   const padX = 56;
@@ -490,20 +413,10 @@ export async function renderRankingShareCanvas(
     padTop + headerHeight + cardsTotalHeight + 36 + footerHeight + padBottom
   );
 
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = totalHeight;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Canvas 2D コンテキストを初期化できませんでした');
-  }
+  const { canvas, ctx } = createShareCanvas(width, totalHeight);
 
   // 背景グラデーション
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, totalHeight);
-  bgGrad.addColorStop(0, palette.bgTop);
-  bgGrad.addColorStop(1, palette.bgBottom);
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, totalHeight);
+  fillShareBackground(ctx, width, totalHeight, palette);
 
   // 上部のスポットライト装飾
   const spotGrad = ctx.createRadialGradient(width * 0.25, 0, 20, width * 0.35, 80, width * 0.85);
