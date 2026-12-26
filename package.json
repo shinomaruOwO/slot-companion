@@ -9,6 +9,7 @@
     "halls:audit": "node scripts/audit-halls.mjs",
     "halls:sync": "node scripts/sync-halls-pworld.mjs",
     "data:audit": "node scripts/audit-data-integrity.mjs",
+    "urls:check": "node scripts/check-urls.mjs",
     "events:prune": "node scripts/prune-expired-events.mjs",
     "build": "node scripts/build-preset-catalog.mjs && tsc -b && vite build",
     "preview": "vite preview",

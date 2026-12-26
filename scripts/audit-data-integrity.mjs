@@ -53,7 +53,7 @@ function resolveBaselineRef() {
   }
 }
 
-function countMachinesFromWorktree() {
+function countMachinesFromWorktree(errors) {
   const meta = readJson(join(PRESETS_DIR, 'meta.json'), 'data/presets/meta.json');
   if (!Array.isArray(meta.files) || meta.files.length === 0) {
     throw new Error('data/presets/meta.json に files 配列がありません');
@@ -63,6 +63,14 @@ function countMachinesFromWorktree() {
     const items = readJson(join(PRESETS_DIR, filename), `data/presets/${filename}`);
     if (!Array.isArray(items)) {
       throw new Error(`data/presets/${filename} が配列ではありません`);
+    }
+    for (const [idx, item] of items.entries()) {
+      for (const key of ['chonborista', 'dmm']) {
+        const url = item?.infoUrls?.[key];
+        if (url !== undefined && !HTTP_URL_RE.test(String(url))) {
+          errors.push(`data/presets/${filename}[${idx}]: infoUrls.${key} が http(s):// 形式ではありません`);
+        }
+      }
     }
     count += items.length;
   }
@@ -262,7 +270,7 @@ function validateHallEvents(errors) {
 
 function main() {
   const errors = [];
-  const machineCount = countMachinesFromWorktree();
+  const machineCount = countMachinesFromWorktree(errors);
   const hallCount = countHallsFromWorktree(errors);
 
   if (machineCount < MIN_MACHINE_COUNT) {

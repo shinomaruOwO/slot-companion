@@ -71,7 +71,8 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 - 既存エントリの `catalogId`, `category`, `name`, `aliases`, `maker`, `releaseMonth`, `infoUrls`, `counterDefs` は破壊・削除しない。
 - `counterDefs[].label` に「初当り」を含めない（`build-preset-catalog.mjs` でエラーになる）。
 - 不明・未発表の数値は捏造せず、そのフィールドや行を省略する。
-- **外部解析URL（`infoUrls.chonborista` / `infoUrls.dmm`）について**：実際にアクセスして実在を確認できたURLのみ記載する。推測や未確認のURLは**絶対に記載せず省略**する（省略すればアプリ側が自動で機種名検索URLへフォールバックし、404を防止できる）。
+- **外部解析URL（`infoUrls.chonborista` / `infoUrls.dmm`）について**：実際にアクセスして実在および機種ページへの到達を確認できたURLのみ記載する。推測や未確認のURLは**絶対に記載せず省略**する（省略すればアプリ側が自動で機種名検索URLへフォールバックし、404を防止できる）。
+- 新規追加・変更した URL がある場合は、`npm run urls:check` を実行して実ページ到達・タイトル一致を確認すること。
 
 ## 4. `data/news.json`（パチスロニュース）の掲載基準
 - **表示仕様（`NewsSubPage`）**：
@@ -121,7 +122,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
    - 直近3ヶ月以内または話題の既存スロット機種の最新解析（確定画面・設定差・特殊モード・突破率など）
 2. `data/presets/*.json` を更新する（`quickSpec.updatedAt` に更新日 `YYYY-MM-DD` を記録）。
 3. `data/news.json` の配列先頭に最新号ニュースレターを追加する（同日付の号が既にあれば更新、バックナンバーとして最大20号程度を維持。上記セクション4の基準を厳守し、重要トピック・設定差速報では詳細記事フォーマット（`paragraphs`・`table`・`sourceUrl`/`sourceLabel`）を活用する。アプリ側の変更報告や整備報告は一切書かない）。
-4. `npm run verify` を実行し、全チェック（`lint`, `fitness:check`, `test`, `build`, `budget:check`）がパスすることを確認する。
+4. `npm run urls:check`（新規追加・変更した URL の実ページ到達確認）および `npm run verify`（`lint`, `fitness:check`, `data:audit`, `test`, `build`, `budget:check`）を実行し、すべてパスすることを確認する。
 5. すべてパスした場合のみ、`data/presets` と `data/news.json` の変更をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して GitHub Pages へ自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
 ## 6. 来店スケジュール（`data/visits.json`）の掲載基準＆定期更新（毎週金曜 9:00 JST）
@@ -155,7 +156,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 - **対象エリア**：東京都（`tokyo.json`）・神奈川県（`kanagawa.json`）・埼玉県（`saitama.json`）の3都県に限定し、定期メンテナンスの肥大化を防ぐ。
 - **データ構造**：
   - `data/halls/meta.json`：`version`, `updatedAt`, `files`
-  - `data/halls/*.json`：`catalogId`, `name`, `aliases`, `prefecture`, `area`, `station`, `exchangeRateLabel`（判明分のみ）, `anniversaryDate`（`MM-DD`・判明分のみ）, `verifiedAt`（`YYYY-MM-DD`）
+  - `data/halls/*.json`：`catalogId`, `name`, `aliases`, `prefecture`, `area`, `exchangeRateLabel`（判明分のみ）, `anniversaryDate`（`MM-DD`・判明分のみ）, `infoUrls: { pworld }`（P-WORLD 実在直URLが確認できた分のみ・推測禁止）, `verifiedAt`（`YYYY-MM-DD`）
     - ※「◯のつく日」等の特定日ルール（`specialDayHints`）はユーザー側で個別設定するため記載しない。
   - `data/hall-events.json`：`updatedAt`, `items[]`（`id`, `dateKey`, `prefecture`, `area`, `hallCatalogId`, `hallName`, `kind: 'coverage' | 'anniversary' | 'open'`, `title`, `media`, `note`, `sourceUrl`）
 - **調査・収集方針（個別巡回禁止）**：
@@ -166,4 +167,4 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
   - **毎月第1金曜の月次棚卸し**：`npm run halls:sync`（確認）および `npm run halls:sync -- --apply`（反映）を用いて関東3都県のグランドオープン店舗の追加および閉店・休業候補の確認を行い、店舗台帳を最新状態に保つ（`meta.json` の `updatedAt` も更新）。
 - **監査＆反映手順**：
   1. `npm run halls:audit` を実行し、都道府県別の店舗数、重複、必須項目欠落、90日以上未更新店舗、`data/visits.json`・`data/hall-events.json` 内の関東未掲載店舗を確認する。
-  2. `npm run verify`（異常検知ゲート `data:audit` 込み）パス後、`public/presets/` を含めずにコミット＆プッシュする。
+  2. 新規追加・変更した URL がある場合は `npm run urls:check` を実行し、`npm run verify`（異常検知ゲート `data:audit` 込み）パス後、`public/presets/` を含めずにコミット＆プッシュする。
