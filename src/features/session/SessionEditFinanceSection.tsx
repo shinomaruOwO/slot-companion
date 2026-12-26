@@ -4,8 +4,11 @@ import { FavoriteStar } from '../../components/FavoriteStar';
 import { createId } from '../../db/database';
 import { createMemberPreset } from '../../db/repositories';
 import type { DayGroupSettlement, MemberPreset, PlayStyle, SessionRecord } from '../../db/types';
+import { SESSION_FORM_POLICY } from '../../domain/policies';
+import { parseExchangeRate, type RoundingUnit } from '../../domain/sessionDraft';
 import { convertMedalsToYen, formatYen } from './calculations';
 import { defaultMemberLabel, parseNonNegativeInt } from './formParsers';
+import { MedalRateConverterPanel } from './MedalRateConverterPanel';
 
 export type GroupEditMode = 'detailed' | 'rough_total' | 'rough_mine';
 
@@ -86,8 +89,12 @@ export function SessionEditFinanceSection({
 }: SessionEditFinanceSectionProps) {
   const [quickTarget, setQuickTarget] = useState<'invest' | 'recovery'>('recovery');
   const [showMedalCalc, setShowMedalCalc] = useState(false);
-  const [ratePer1000Text, setRatePer1000Text] = useState(() => String(defaultRatePer1000));
-  const [roundUnit, setRoundUnit] = useState<500 | 100>(500);
+  const [ratePer1000Text, setRatePer1000Text] = useState(() =>
+    String(defaultRatePer1000 || SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen)
+  );
+  const [roundUnit, setRoundUnit] = useState<RoundingUnit>(
+    SESSION_FORM_POLICY.defaultRoundingUnitYen
+  );
   const [addingPresetMember, setAddingPresetMember] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
 
@@ -96,7 +103,10 @@ export function SessionEditFinanceSection({
 
   const convertedMedalYen = useMemo(() => {
     const medals = parseNonNegativeInt(recoveryMedalsText);
-    const rate = Number.parseFloat(ratePer1000Text) || defaultRatePer1000 || 50;
+    const rate = parseExchangeRate(
+      ratePer1000Text,
+      defaultRatePer1000 || SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen
+    );
     return convertMedalsToYen(medals, rate, roundUnit);
   }, [recoveryMedalsText, ratePer1000Text, defaultRatePer1000, roundUnit]);
 
@@ -395,74 +405,25 @@ export function SessionEditFinanceSection({
           </div>
 
           {showMedalCalc && (
-            <div className="space-y-2 rounded-[8px] border border-brass/35 bg-panel p-3">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-brass">回収枚数から換算</span>
-                <span className="font-num text-[15px] font-bold text-chalk">
-                  {formatYen(convertedMedalYen)}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label htmlFor="edit-calc-medals" className="block text-[11px] text-pewter">
-                    枚数
-                  </label>
-                  <input
-                    id="edit-calc-medals"
-                    type="number"
-                    inputMode="numeric"
-                    value={recoveryMedalsText}
-                    onChange={(e) => onChangeRecoveryMedalsText(e.target.value)}
-                    placeholder="例：1500"
-                    className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2.5 font-num text-[15px] text-chalk"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="edit-calc-rate" className="block text-[11px] text-pewter">
-                    回収枚数 / 1,000円
-                  </label>
-                  <input
-                    id="edit-calc-rate"
-                    type="number"
-                    inputMode="decimal"
-                    step="0.5"
-                    value={ratePer1000Text}
-                    onChange={(e) => setRatePer1000Text(e.target.value)}
-                    placeholder="50"
-                    className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-obsidian px-2.5 font-num text-[15px] text-chalk"
-                  />
-                </div>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex gap-1.5">
-                  {([500, 100] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => setRoundUnit(u)}
-                      className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] font-semibold ${
-                        roundUnit === u
-                          ? 'border-brass bg-brass/15 text-brass'
-                          : 'border-hairline bg-obsidian text-pewter'
-                      }`}
-                    >
-                      {u}円単位
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChangeRecoveryText(String(convertedMedalYen));
-                    setShowMedalCalc(false);
-                    onNotify(`枚数換算（${formatYen(convertedMedalYen)}）を回収額に反映しました`);
-                  }}
-                  className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
-                >
-                  回収額に反映
-                </button>
-              </div>
-            </div>
+            <MedalRateConverterPanel
+              mode="full"
+              title="回収枚数から換算"
+              medalsText={recoveryMedalsText}
+              onChangeMedalsText={onChangeRecoveryMedalsText}
+              ratePer1000Text={ratePer1000Text}
+              onChangeRatePer1000Text={setRatePer1000Text}
+              roundUnit={roundUnit}
+              onChangeRoundUnit={setRoundUnit}
+              convertedYen={convertedMedalYen}
+              onApplyYen={() => {
+                onChangeRecoveryText(String(convertedMedalYen));
+                setShowMedalCalc(false);
+                onNotify(`枚数換算（${formatYen(convertedMedalYen)}）を回収額に反映しました`);
+              }}
+              medalsInputId="edit-calc-medals"
+              rateInputId="edit-calc-rate"
+              containerClassName="space-y-2 rounded-[8px] border border-brass/35 bg-panel p-3"
+            />
           )}
 
           <label className="flex items-center gap-2 text-[12px] text-pewter">

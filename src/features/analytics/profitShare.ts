@@ -10,6 +10,14 @@ import {
   type BaseSharePalette,
   type ShareTheme,
 } from '../../utils/shareHelpers';
+import {
+  createShareCanvas,
+  fillShareBackground,
+  fitSingleLineText,
+  SHARE_NUM_FONT,
+  SHARE_SANS_FONT,
+  waitForShareFonts,
+} from '../../utils/shareCanvasPrimitives';
 
 export type ProfitShareTheme = ShareTheme;
 
@@ -178,42 +186,17 @@ export function normalizeSparklinePoints(
   };
 }
 
-function fitSingleLineText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number
-): string {
-  if (ctx.measureText(text).width <= maxWidth) return text;
-  const ellipsis = '…';
-  const chars = Array.from(text);
-  while (chars.length > 0) {
-    chars.pop();
-    const candidate = chars.join('') + ellipsis;
-    if (ctx.measureText(candidate).width <= maxWidth) {
-      return candidate;
-    }
-  }
-  return ellipsis;
-}
-
 /**
  * 収支レポートカードを高解像度 Canvas（幅 1080px）に描画して返す
  */
 export async function renderProfitShareCanvas(
   options: ProfitShareOptions
 ): Promise<HTMLCanvasElement> {
-  if (typeof document !== 'undefined' && 'fonts' in document) {
-    try {
-      await document.fonts.ready;
-    } catch {
-      // システムフォントで続行
-    }
-  }
+  await waitForShareFonts();
 
   const palette = options.theme === 'light' ? LIGHT_PALETTE : DARK_PALETTE;
-  const sansFont =
-    "'IBM Plex Sans JP', -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif";
-  const numFont = `'Barlow Semi Condensed', ${sansFont}`;
+  const sansFont = SHARE_SANS_FONT;
+  const numFont = SHARE_NUM_FONT;
 
   const { summary } = options;
   const sparkline = options.showGraph ? normalizeSparklinePoints(options.cumulativePoints) : null;
@@ -242,13 +225,7 @@ export async function renderProfitShareCanvas(
   if (machinesHeight > 0) totalHeight += gap + machinesHeight;
   totalHeight += 32 + footerHeight + padBottom;
 
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = totalHeight;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new Error('Canvas 2D コンテキストを初期化できませんでした');
-  }
+  const { canvas, ctx } = createShareCanvas(width, totalHeight);
 
   const profitColor =
     summary.totalProfit > 0
@@ -265,11 +242,7 @@ export async function renderProfitShareCanvas(
         : palette.accent;
 
   // 背景グラデーション
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, totalHeight);
-  bgGrad.addColorStop(0, palette.bgTop);
-  bgGrad.addColorStop(1, palette.bgBottom);
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(0, 0, width, totalHeight);
+  fillShareBackground(ctx, width, totalHeight, palette);
 
   // 上部アクセントライン
   ctx.fillStyle = topAccentColor;

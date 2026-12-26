@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, GitCompareArrows, TrendingUp } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
-import { CompactSelect } from '../../components/CompactSelect';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
+import { ANALYTICS_INITIAL_POLICY } from '../../domain/policies';
 import { getMonthPrefix } from '../session/calculations';
 import {
   formatMonthKey,
@@ -23,13 +23,16 @@ import { AnalyticsRankingPanel } from './AnalyticsRankingPanel';
 import { GroupAffinityPanel } from './GroupAffinityPanel';
 import type { DrilldownTarget } from './BreakdownDrilldownSheet';
 import { AnalyticsChartBody, type ChartMode } from './AnalyticsChartBody';
+import {
+  AnalyticsBreakdownSubBar,
+  AnalyticsBreakdownToolbar,
+  type BreakdownGroup,
+  type EntitySubTab,
+  type InsightsSubTab,
+  type TimelineSubTab,
+} from './AnalyticsBreakdownToolbar';
 import { AnalyticsSheets, type PickerTarget } from './AnalyticsSheets';
 import { useAnalyticsData, type SortKey } from './useAnalyticsData';
-
-type BreakdownGroup = 'timeline' | 'entity' | 'insights' | 'group';
-type TimelineSubTab = 'period' | 'weekday';
-type EntitySubTab = 'machine' | 'hall';
-type InsightsSubTab = 'ranking' | 'trends';
 
 type BreakdownViewStep =
   | { group: 'timeline'; subTab: TimelineSubTab }
@@ -64,7 +67,7 @@ export function AnalyticsScreen({
   const currentYear = now.getFullYear();
   const currentMonthKey = getMonthPrefix(now.getFullYear(), now.getMonth());
 
-  const [scope, setScope] = useState<AnalyticsScope>('year');
+  const [scope, setScope] = useState<AnalyticsScope>(ANALYTICS_INITIAL_POLICY.scope);
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(currentMonthKey);
   const [rangeStartMonthKey, setRangeStartMonthKey] = useState<string>(() =>
     shiftMonthKey(currentMonthKey, -2)
@@ -73,9 +76,9 @@ export function AnalyticsScreen({
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
 
   // デフォルトは「精算後（手元収支）」・年別
-  const [profitBasis, setProfitBasis] = useState<ProfitBasis>('settled');
+  const [profitBasis, setProfitBasis] = useState<ProfitBasis>(ANALYTICS_INITIAL_POLICY.profitMode);
   const [styleFilter, setStyleFilter] = useState<PlayStyleFilter>('all');
-  const [chartMode, setChartMode] = useState<ChartMode>('slump');
+  const [chartMode, setChartMode] = useState<ChartMode>(ANALYTICS_INITIAL_POLICY.chartMode);
   const [compareOverlay, setCompareOverlay] = useState<boolean>(false);
   const [barCumOverlay, setBarCumOverlay] = useState<boolean>(false);
   const [breakdownGroup, setBreakdownGroup] = useState<BreakdownGroup>('timeline');
@@ -430,178 +433,32 @@ export function AnalyticsScreen({
             transition: breakdownSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
           }}
         >
-        <div className="flex items-center justify-between px-1 pb-2">
-          <h2 className="text-[14px] font-bold text-chalk">
-            内訳データ
-            {(activeBreakdownView === 'machine' ||
-              activeBreakdownView === 'hall' ||
-              activeBreakdownView === 'ranking') && (
-              <span className="ml-1.5 text-[11.5px] font-normal text-pewter">（タップで詳細）</span>
-            )}
-            {activeBreakdownView === 'period' && scope === 'month' && onJumpToDate && (
-              <span className="ml-1.5 text-[11.5px] font-normal text-pewter">（タップで当日へ）</span>
-            )}
-            {activeBreakdownView === 'period' && scope !== 'month' && (
-              <span className="ml-1.5 text-[11.5px] font-normal text-pewter">（タップで月別へ）</span>
-            )}
-          </h2>
-        </div>
-
-        {/* 4大タブ（推移 / 機種・店舗 / ランキング・傾向 / ノリ打ち） */}
-        <div className="ui-segment-track mb-2.5 grid grid-cols-4">
-          {(
-            [
-              ['timeline', '推移'],
-              ['entity', '機種・店舗'],
-              ['insights', 'ランク・傾向'],
-              ['group', 'ノリ打ち'],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setBreakdownGroup(key)}
-              className={`h-10 whitespace-nowrap px-1.5 text-[12.5px] font-bold sm:text-[13px] ${
-                breakdownGroup === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        {breakdownGroup !== 'group' && (
-          <div className="ui-segment-track mb-2.5 grid grid-cols-3">
-            {(
-              [
-                ['all', 'すべて'],
-                ['slot', 'スロット'],
-                ['pachinko', 'パチンコ'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setBreakdownMediaFilter(key)}
-                className={`h-9 text-[12.5px] font-semibold ${
-                  breakdownMediaFilter === key
-                    ? 'bg-panel text-brass'
-                    : 'text-pewter active:text-chalk'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        )}
+        <AnalyticsBreakdownToolbar
+          activeBreakdownView={activeBreakdownView}
+          scope={scope}
+          hasOnJumpToDate={Boolean(onJumpToDate)}
+          breakdownGroup={breakdownGroup}
+          onChangeBreakdownGroup={setBreakdownGroup}
+          breakdownMediaFilter={breakdownMediaFilter}
+          onChangeBreakdownMediaFilter={setBreakdownMediaFilter}
+        />
 
         <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">
 
-        {/* サブ切替バー（グループ内の切替） */}
-        {breakdownGroup === 'timeline' && (
-          <div className="grid grid-cols-2 gap-2 border-b border-hairline bg-obsidian/70 p-2.5">
-            {(
-              [
-                ['period', scope === 'month' ? '日別推移' : '月別推移'],
-                ['weekday', '曜日別'],
-              ] as const
-            ).map(([subKey, subLabel]) => (
-              <button
-                key={subKey}
-                type="button"
-                onClick={() => setTimelineSubTab(subKey)}
-                className={`h-10 rounded-[9px] border px-3 text-[13px] font-semibold transition-colors ${
-                  timelineSubTab === subKey
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter active:text-chalk'
-                }`}
-              >
-                {subLabel}
-              </button>
-            ))}
-          </div>
-        )}
-
-        {breakdownGroup === 'entity' && (
-          <div className="space-y-2 border-b border-hairline bg-obsidian/70 p-2.5">
-            <div className="grid grid-cols-2 gap-2">
-              {(
-                [
-                  ['machine', '機種別'],
-                  ['hall', '店舗別'],
-                ] as const
-              ).map(([subKey, subLabel]) => (
-                <button
-                  key={subKey}
-                  type="button"
-                  onClick={() => setEntitySubTab(subKey)}
-                  className={`h-10 rounded-[9px] border px-3 text-[13px] font-semibold transition-colors ${
-                    entitySubTab === subKey
-                      ? 'border-brass bg-brass/15 text-brass'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
-                  }`}
-                >
-                  {subLabel}
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-2">
-              <CompactSelect
-                ariaLabel="並び替え順"
-                value={sortKey}
-                onChange={(val) => setSortKey(val as SortKey)}
-                options={[
-                  { value: 'profit_desc', label: '勝ち額順' },
-                  { value: 'profit_asc', label: '負け額順' },
-                  { value: 'count', label: '稼働順' },
-                ]}
-                className="h-9 min-w-0 flex-1 rounded-[8px] border border-hairline bg-panel px-3 text-chalk"
-                textClassName="text-[12.5px] font-semibold"
-              />
-
-              {entitySubTab === 'machine' && (
-                <button
-                  type="button"
-                  aria-pressed={favoriteMachinesOnly}
-                  onClick={() => setFavoriteMachinesOnly((v) => !v)}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
-                    favoriteMachinesOnly
-                      ? 'favorite-machine-chip text-brass'
-                      : 'border-hairline bg-panel text-pewter active:text-chalk'
-                  }`}
-                >
-                  <FavoriteStar active={favoriteMachinesOnly} size="sm" tone="filter" />
-                  <span>お気に入り</span>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {breakdownGroup === 'insights' && (
-          <div className="grid grid-cols-2 gap-2 border-b border-hairline bg-obsidian/70 p-2.5">
-            {(
-              [
-                ['ranking', '収支ランキング'],
-                ['trends', '立ち回り傾向'],
-              ] as const
-            ).map(([subKey, subLabel]) => (
-              <button
-                key={subKey}
-                type="button"
-                onClick={() => setInsightsSubTab(subKey)}
-                className={`h-10 rounded-[9px] border px-3 text-[13px] font-semibold transition-colors ${
-                  insightsSubTab === subKey
-                    ? 'border-brass bg-brass/15 text-brass'
-                    : 'border-hairline bg-panel text-pewter active:text-chalk'
-                }`}
-              >
-                {subLabel}
-              </button>
-            ))}
-          </div>
-        )}
+        <AnalyticsBreakdownSubBar
+          breakdownGroup={breakdownGroup}
+          scope={scope}
+          timelineSubTab={timelineSubTab}
+          onChangeTimelineSubTab={setTimelineSubTab}
+          entitySubTab={entitySubTab}
+          onChangeEntitySubTab={setEntitySubTab}
+          insightsSubTab={insightsSubTab}
+          onChangeInsightsSubTab={setInsightsSubTab}
+          sortKey={sortKey}
+          onChangeSortKey={setSortKey}
+          favoriteMachinesOnly={favoriteMachinesOnly}
+          onToggleFavoriteMachinesOnly={() => setFavoriteMachinesOnly((v) => !v)}
+        />
 
         {activeBreakdownView === 'period' &&
           (scope === 'month' ? (

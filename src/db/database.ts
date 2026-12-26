@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type {
+  AppMetaRecord,
   CounterRecord,
   DayGroupSettlement,
   HallPreset,
@@ -19,6 +20,7 @@ export class SlotCompanionDB extends Dexie {
   dayGroupSettlements!: EntityTable<DayGroupSettlement, 'id'>;
   machineRankings!: EntityTable<MachineRankingList, 'id'>;
   mediaAssets!: EntityTable<MediaAssetRecord, 'id'>;
+  appMeta!: EntityTable<AppMetaRecord, 'key'>;
 
   constructor() {
     super('SlotCompanionDB');
@@ -81,6 +83,18 @@ export class SlotCompanionDB extends Dexie {
       dayGroupSettlements: 'id, &dateKey, updatedAt',
       machineRankings: 'id, mediaKind, era, updatedAt',
       mediaAssets: 'id, ownerKey, kind, [ownerKey+kind], createdAt',
+    });
+
+    this.version(8).stores({
+      halls: 'id, name, updatedAt',
+      machines: 'id, name, updatedAt',
+      members: 'id, name, updatedAt',
+      sessions: 'id, status, dateKey, startedAt, hallId, machineId, machineName',
+      counterRecords: 'id, sessionId, pluginId, [sessionId+pluginId]',
+      dayGroupSettlements: 'id, &dateKey, updatedAt',
+      machineRankings: 'id, mediaKind, era, updatedAt',
+      mediaAssets: 'id, ownerKey, kind, [ownerKey+kind], createdAt',
+      appMeta: 'key, updatedAt',
     });
   }
 }
