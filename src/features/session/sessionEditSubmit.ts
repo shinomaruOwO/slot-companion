@@ -8,7 +8,6 @@ import type {
   ConfirmedSettingTag,
   EstimatedSetting,
   GroupMemberResult,
-  GroupSettlement,
   HallPreset,
   HitLogEntry,
   MachineCategory,
@@ -17,6 +16,7 @@ import type {
   SessionCounterPayload,
   SessionRecord,
 } from '../../db/types';
+import { buildUnsetHallSnapshot, resolveEditedSessionSettlement } from '../../domain/sessionDraft';
 import type { ExchangeRateDraft } from './SessionEditBasicSection';
 import type { GroupEditMode, MemberDraft } from './SessionEditFinanceSection';
 import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
@@ -99,7 +99,7 @@ export async function submitCompletedSessionEdit(params: {
     nextSnapshot = { name: '', exchangeRateLabel: '', replayMemo: '' };
   } else if (params.hallId === 'none') {
     nextHallId = null;
-    nextSnapshot = { name: '店舗未設定', exchangeRateLabel: '', replayMemo: '' };
+    nextSnapshot = buildUnsetHallSnapshot();
   } else if (params.hallId !== 'keep') {
     const found = halls.find((h) => h.id === params.hallId);
     if (found) {
@@ -108,38 +108,15 @@ export async function submitCompletedSessionEdit(params: {
     }
   }
 
-  let groupSettlement: GroupSettlement | null = null;
-  let finalNetProfit = params.myRecovery - params.myInvestment;
-  let finalRecovery = params.myRecovery;
-
-  if (params.playStyle === 'group') {
-    if (params.groupMode === 'detailed') {
-      groupSettlement = {
-        mode: 'detailed',
-        members: params.detailedCalc.parsedMembers,
-        groupTotalProfit: params.detailedCalc.groupTotalProfit,
-        perPersonProfit: params.detailedCalc.perPersonProfit,
-        myTransferAmount: params.detailedCalc.myTransferAmount,
-      };
-      finalNetProfit = params.detailedCalc.perPersonProfit;
-    } else if (params.groupMode === 'rough_total') {
-      groupSettlement = {
-        mode: 'rough_total',
-        groupTotalProfit: params.roughTotalCalc.groupTotalProfit,
-        headcount: params.roughTotalCalc.headcount,
-        perPersonProfit: params.roughTotalCalc.perPersonProfit,
-      };
-      finalNetProfit = params.roughTotalCalc.perPersonProfit;
-      finalRecovery = Math.max(0, params.myInvestment + finalNetProfit);
-    } else {
-      groupSettlement = {
-        mode: 'rough_mine',
-        myFinalProfit: params.roughMineProfit,
-      };
-      finalNetProfit = params.roughMineProfit;
-      finalRecovery = Math.max(0, params.myInvestment + finalNetProfit);
-    }
-  }
+  const { groupSettlement, finalNetProfit, finalRecovery } = resolveEditedSessionSettlement({
+    playStyle: params.playStyle,
+    groupMode: params.groupMode,
+    myInvestment: params.myInvestment,
+    myRecovery: params.myRecovery,
+    detailedCalc: params.detailedCalc,
+    roughTotalCalc: params.roughTotalCalc,
+    roughMineProfit: params.roughMineProfit,
+  });
 
   await updateCompletedSession(session.id, {
     dateKey: params.dateKey || session.dateKey,

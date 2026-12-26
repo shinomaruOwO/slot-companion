@@ -7,15 +7,16 @@ import { BottomSheet } from '../../components/BottomSheet';
 import { AmountText } from '../../components/AmountText';
 import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
+import { SESSION_FORM_POLICY } from '../../domain/policies';
+import { computeFinishSessionPreview, type RoundingUnit } from '../../domain/sessionDraft';
 import {
   calcMedalsExactYen,
   calcSessionProfitWithMedals,
-  convertMedalsToYen,
   formatMedals,
   formatYen,
   parseMedalsPerThousandYen,
 } from './calculations';
-import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
+import { MedalRateConverterPanel } from './MedalRateConverterPanel';
 
 export type FinishNextAction = 'home' | 'next_machine' | 'group_settle';
 
@@ -58,8 +59,12 @@ export function FinishSessionSheet({
   // 獲得枚数 → 円換算補助
   const [showMedalCalc, setShowMedalCalc] = useState(false);
   const [medalsText, setMedalsText] = useState('');
-  const [ratePer1000Text, setRatePer1000Text] = useState('50');
-  const [roundUnit, setRoundUnit] = useState<500 | 100>(500);
+  const [ratePer1000Text, setRatePer1000Text] = useState(
+    String(SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen)
+  );
+  const [roundUnit, setRoundUnit] = useState<RoundingUnit>(
+    SESSION_FORM_POLICY.defaultRoundingUnitYen
+  );
 
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -92,73 +97,47 @@ export function FinishSessionSheet({
     const parsedRate =
       resolveExchangeMedalsPerThousand(session.hallSnapshot) ??
       parseMedalsPerThousandYen(session.hallSnapshot.exchangeRateLabel);
-    setRatePer1000Text(String(parsedRate ?? 50));
-    setRoundUnit(500);
+    setRatePer1000Text(String(parsedRate ?? SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen));
+    setRoundUnit(SESSION_FORM_POLICY.defaultRoundingUnitYen);
     setConfirmDiscard(false);
   }
 
-  const cashInvestment = parseNonNegativeInt(cashInvestText);
-  const storedMedalInvestment = parseNonNegativeInt(storedInvestMedalsText);
-  const myRecovery = parseNonNegativeInt(recoveryText);
-  const storedOutMedals = parseNonNegativeInt(storedOutMedalsText);
-  const parsedMedals = parseOptionalNonNegativeInt(medalsText);
   const carryInMedals =
     session?.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
-  const exchangeRate = Number.parseFloat(ratePer1000Text) || 50;
-  const isCarryOutCandidate =
-    parsedMedals !== null && parsedMedals > 0 && myRecovery === 0 && storedOutMedals === 0;
 
-  const profitPreview = useMemo(
+  const {
+    cashInvestment,
+    storedMedalInvestment,
+    myRecovery,
+    storedOutMedals,
+    parsedMedals,
+    exchangeRate,
+    isCarryOutCandidate,
+    carryOutNetProfit: previewNetProfit,
+    convertedMedalYen,
+  } = useMemo(
     () =>
-      calcSessionProfitWithMedals({
-        cashInvestment,
-        storedMedalInvestment,
-        carryInMedals: carryInMedals ?? 0,
-        cashRecovery: myRecovery,
-        storedOutMedals,
-        carryOutMedals: 0,
-        exchangeMedalsPerThousand: exchangeRate,
+      computeFinishSessionPreview({
+        cashInvestText,
+        storedInvestMedalsText,
+        recoveryText,
+        storedOutMedalsText,
+        medalsText,
+        ratePer1000Text,
+        roundUnit,
+        carryInMedals,
       }),
     [
-      cashInvestment,
-      storedMedalInvestment,
+      cashInvestText,
+      storedInvestMedalsText,
+      recoveryText,
+      storedOutMedalsText,
+      medalsText,
+      ratePer1000Text,
+      roundUnit,
       carryInMedals,
-      myRecovery,
-      storedOutMedals,
-      exchangeRate,
     ]
   );
-
-  // 「次の台へ」ボタン用（持ちメダル移動を想定したときの台収支）
-  const carryOutProfitPreview = useMemo(
-    () =>
-      isCarryOutCandidate && parsedMedals !== null
-        ? calcSessionProfitWithMedals({
-            cashInvestment,
-            storedMedalInvestment,
-            carryInMedals: carryInMedals ?? 0,
-            cashRecovery: 0,
-            storedOutMedals: 0,
-            carryOutMedals: parsedMedals,
-            exchangeMedalsPerThousand: exchangeRate,
-          }).netProfit
-        : profitPreview.netProfit,
-    [
-      isCarryOutCandidate,
-      parsedMedals,
-      cashInvestment,
-      storedMedalInvestment,
-      carryInMedals,
-      exchangeRate,
-      profitPreview.netProfit,
-    ]
-  );
-  const previewNetProfit = carryOutProfitPreview;
-
-  const convertedMedalYen = useMemo(() => {
-    const medals = parsedMedals ?? 0;
-    return convertMedalsToYen(medals, exchangeRate, roundUnit);
-  }, [parsedMedals, exchangeRate, roundUnit]);
 
   if (!session) return null;
 
@@ -379,41 +358,19 @@ export function FinishSessionSheet({
                 </div>
               )}
             </div>
-            {isCarryOutCandidate && (
+            {isCarryOutCandidate && parsedMedals !== null && (
               <p className="text-[11px] leading-snug text-brass">
                 換金・貯メダル預入せず次の台へ持ち込む場合は、下の「{formatMedals(parsedMedals)}で次の台へ」を押してください。
               </p>
             )}
             {showMedalCalc && (
-              <div className="flex items-end justify-between gap-2 border-t border-hairline pt-2.5">
-                <div className="w-36">
-                  <label className="block text-[11px] text-pewter">1,000円あたり回収枚数</label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.5"
-                    value={ratePer1000Text}
-                    onChange={(e) => setRatePer1000Text(e.target.value)}
-                    className="mt-1 h-8 w-full rounded-[6px] border border-hairline bg-panel px-2 font-num text-[14px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                  />
-                </div>
-                <div className="flex gap-1 text-[11px]">
-                  {([500, 100] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => setRoundUnit(u)}
-                      className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] ${
-                        roundUnit === u
-                          ? 'border-brass bg-brass/15 text-brass'
-                          : 'border-hairline bg-panel text-pewter'
-                      }`}
-                    >
-                      {u}円単位
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <MedalRateConverterPanel
+                mode="rate-only"
+                ratePer1000Text={ratePer1000Text}
+                onChangeRatePer1000Text={setRatePer1000Text}
+                roundUnit={roundUnit}
+                onChangeRoundUnit={setRoundUnit}
+              />
             )}
           </div>
 

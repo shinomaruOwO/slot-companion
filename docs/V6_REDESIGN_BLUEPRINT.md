@@ -79,7 +79,7 @@ src/
 |---|---|---|---|
 | **Phase 0** | ロールバック安全ネット構築 | `v5.0.0-baseline` タグ、`v6-redesign` ブランチ | **完了** |
 | **Phase 1** | 仕様トレーサビリティ台帳＆v6詳細設計書 | `docs/V6_REDESIGN_BLUEPRINT.md` | **完了** |
-| **Phase 2** | v6 コア基盤構築 | `src/domain/policies.ts`, `src/app/router.ts`, `src/schema/{legacy,validators}.ts`, `SlotCompanionDB` v8 + `src/db/appMeta.ts`, `tests/router.test.ts` | **進行中** |
-| **Phase 3** | 実戦ドメイン統一（`SessionDraft` 状態機械）＆フォーム統合 | `StartSessionSheet` / `FinishSessionSheet` / `ManualSessionSheet` / `SessionEditScreen` の共通化 | 予定 |
+| **Phase 2** | v6 コア基盤構築 | `src/domain/policies.ts`, `src/app/router.ts`, `src/schema/{legacy,validators}.ts`, `SlotCompanionDB` v8 + `src/db/appMeta.ts`, `tests/router.test.ts` | **完了** |
+| **Phase 3** | 実戦ドメイン統一（`SessionDraft` 状態機械）＆フォーム統合 | `src/domain/sessionDraft.ts`, `MedalRateConverterPanel.tsx`, `QuickHallCreateForm.tsx`, `tests/sessionDraft.test.ts` | **完了** |
 | **Phase 4** | 巨大画面の分割再設計（600行超ファイルの解体） | `MachineCatalogSubPage` / `HomeEventsView` / `MachineEditorSubPage` / `AnalyticsScreen` / `HomeScreen` / `MyListScreen` | 予定 |
 | **Phase 5** | Canvas シェアカード共通エンジン化＆最終E2E・既存データ互換検証 | `profitShare.ts` / `rankingShare.ts` 統合、`npm run verify` + `test:e2e` 全通過 | 予定 |

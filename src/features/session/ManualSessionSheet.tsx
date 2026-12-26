@@ -8,27 +8,26 @@ import {
 } from '../../db/normalize';
 import {
   createCompletedSession,
-  createHallPreset,
 } from '../../db/repositories';
 import type { ConfirmedSettingTag, EstimatedSetting } from '../../db/types';
 import { BottomSheet } from '../../components/BottomSheet';
 import { CompactSelect } from '../../components/CompactSelect';
 import { FieldError, OptionalBadge, RequiredBadge } from '../../components/FormFieldMeta';
 import { AmountText } from '../../components/AmountText';
-import {
-  ExchangeRateSelector,
-  parseMedalInputText,
-  type ExchangeRateDraft,
-} from '../../components/ExchangeRateSelector';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
-import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { SESSION_FORM_POLICY } from '../../domain/policies';
 import {
-  convertMedalsToYen,
-  formatYen,
-  parseMedalsPerThousandYen,
-} from './calculations';
-import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
+  buildUnsetHallSnapshot,
+  computeManualSessionPreview,
+  parseOptionalNonNegativeInt,
+  resolveDefaultHallIdForDate,
+  type RoundingUnit,
+} from '../../domain/sessionDraft';
+import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { parseMedalsPerThousandYen } from './calculations';
 import { MachinePickerList } from './MachinePickerList';
+import { MedalRateConverterPanel } from './MedalRateConverterPanel';
+import { QuickHallCreateForm } from './QuickHallCreateForm';
 import { useMachinePicker } from './useMachinePicker';
 
 interface ManualSessionSheetProps {
@@ -38,12 +37,6 @@ interface ManualSessionSheetProps {
   onCreated: (dateKey: string, keepOpen: boolean) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
-
-const EMPTY_RATE_DRAFT: ExchangeRateDraft = {
-  type: 'none',
-  loanText: '',
-  exchangeText: '',
-};
 
 export function ManualSessionSheet({
   open,
@@ -58,9 +51,6 @@ export function ManualSessionSheet({
   const [dateKey, setDateKey] = useState(defaultDateKey);
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
   const [creatingHall, setCreatingHall] = useState(false);
-  const [newHallName, setNewHallName] = useState('');
-  const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
-  const [newHallReplayMemo, setNewHallReplayMemo] = useState('');
 
   const [investmentText, setInvestmentText] = useState('');
   const [recoveryText, setRecoveryText] = useState('');
@@ -72,8 +62,12 @@ export function ManualSessionSheet({
 
   const [showMedalCalc, setShowMedalCalc] = useState(false);
   const [medalsText, setMedalsText] = useState('');
-  const [ratePer1000Text, setRatePer1000Text] = useState('50');
-  const [roundUnit, setRoundUnit] = useState<500 | 100>(500);
+  const [ratePer1000Text, setRatePer1000Text] = useState(
+    String(SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen)
+  );
+  const [roundUnit, setRoundUnit] = useState<RoundingUnit>(
+    SESSION_FORM_POLICY.defaultRoundingUnitYen
+  );
   const [saving, setSaving] = useState(false);
   const [dateError, setDateError] = useState<string | null>(null);
   const dateInputRef = useRef<HTMLInputElement | null>(null);
@@ -98,18 +92,8 @@ export function ManualSessionSheet({
   });
 
   const defaultHallId = useMemo(() => {
-    const completed = allSessions
-      .filter((s) => s.status === 'completed' && s.hallId)
-      .sort((a, b) => b.startedAt - a.startedAt);
-    const sameDay = completed.find((s) => s.dateKey === defaultDateKey);
-    if (sameDay?.hallId && halls.some((h) => h.id === sameDay.hallId)) {
-      return sameDay.hallId;
-    }
-    const latest = completed[0];
-    if (latest?.hallId && halls.some((h) => h.id === latest.hallId)) {
-      return latest.hallId;
-    }
-    return 'none';
+    const hallIds = new Set(halls.map((h) => h.id));
+    return resolveDefaultHallIdForDate(allSessions, hallIds, defaultDateKey);
   }, [allSessions, halls, defaultDateKey]);
 
   const [wasOpen, setWasOpen] = useState(false);
@@ -118,12 +102,11 @@ export function ManualSessionSheet({
     setDateKey(defaultDateKey);
     setSelectedHallId(defaultHallId);
     const defaultHall = halls.find((h) => h.id === defaultHallId);
-    const defaultRate = defaultHall ? resolveExchangeMedalsPerThousand(defaultHall) : 50;
+    const defaultRate = defaultHall
+      ? resolveExchangeMedalsPerThousand(defaultHall)
+      : SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen;
     setRatePer1000Text(String(defaultRate));
     setCreatingHall(false);
-    setNewHallName('');
-    setNewHallRateDraft(EMPTY_RATE_DRAFT);
-    setNewHallReplayMemo('');
     setInvestmentText('');
     setRecoveryText('');
     setCarryInMedalsText('');
@@ -143,40 +126,17 @@ export function ManualSessionSheet({
     [halls, selectedHallId]
   );
 
-  const myInvestment = parseNonNegativeInt(investmentText);
-  const myRecovery = parseNonNegativeInt(recoveryText);
-  const previewNetProfit = myRecovery - myInvestment;
-
-  const convertedMedalYen = useMemo(() => {
-    const medals = parseNonNegativeInt(medalsText);
-    const rate = Number.parseFloat(ratePer1000Text) || 50;
-    return convertMedalsToYen(medals, rate, roundUnit);
-  }, [medalsText, ratePer1000Text, roundUnit]);
-
-  const handleQuickCreateHall = async () => {
-    if (!newHallName.trim()) {
-      onNotify('店舗名を入力してください', 'error');
-      return;
-    }
-    const loanMedals = parseMedalInputText(newHallRateDraft.loanText);
-    const exchangeMedals =
-      newHallRateDraft.type === 'equal'
-        ? loanMedals
-        : parseMedalInputText(newHallRateDraft.exchangeText);
-    const created = await createHallPreset({
-      name: newHallName,
-      exchangeRateType: newHallRateDraft.type,
-      loanMedals,
-      exchangeMedals,
-      replayMemo: newHallReplayMemo,
-    });
-    setSelectedHallId(created.id);
-    setCreatingHall(false);
-    setNewHallName('');
-    setNewHallRateDraft(EMPTY_RATE_DRAFT);
-    setNewHallReplayMemo('');
-    onNotify(`「${created.name}」をマイページに追加しました`);
-  };
+  const { myInvestment, myRecovery, netProfit: previewNetProfit, convertedMedalYen } = useMemo(
+    () =>
+      computeManualSessionPreview({
+        investmentText,
+        recoveryText,
+        medalsText,
+        ratePer1000Text,
+        roundUnit,
+      }),
+    [investmentText, recoveryText, medalsText, ratePer1000Text, roundUnit]
+  );
 
   const resetInputsForNext = (nextCarryIn?: number | null) => {
     picker.clearSelection();
@@ -215,14 +175,7 @@ export function ManualSessionSheet({
     try {
       const hallSnapshot = selectedHall
         ? buildHallSnapshotFromPreset(selectedHall)
-        : {
-            name: '店舗未設定',
-            exchangeRateType: 'none' as const,
-            loanMedals: null,
-            exchangeMedals: null,
-            exchangeRateLabel: '',
-            replayMemo: '',
-          };
+        : buildUnsetHallSnapshot();
 
       const parsedCarryIn = parseOptionalNonNegativeInt(carryInMedalsText);
       const parsedRecoveryMedals = parseOptionalNonNegativeInt(medalsText);
@@ -359,34 +312,14 @@ export function ManualSessionSheet({
               textClassName="text-[13.5px] font-medium"
             />
           ) : (
-            <div className="mt-1.5 space-y-2 rounded-[8px] border border-hairline bg-obsidian p-3">
-              <input
-                type="text"
-                value={newHallName}
-                onChange={(e) => setNewHallName(e.target.value)}
-                placeholder="店舗名（例：アイランド秋葉原店）"
-                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk"
-              />
-              <ExchangeRateSelector
-                compact
-                value={newHallRateDraft}
-                onChange={setNewHallRateDraft}
-              />
-              <input
-                type="text"
-                value={newHallReplayMemo}
-                onChange={(e) => setNewHallReplayMemo(e.target.value)}
-                placeholder="再プレイメモ（任意）"
-                className="h-10 w-full rounded-[6px] border border-hairline bg-panel px-3 text-[14px] text-chalk"
-              />
-              <button
-                type="button"
-                onClick={() => void handleQuickCreateHall()}
-                className="h-10 w-full rounded-[6px] border border-brass/50 bg-brass/15 text-[13px] font-semibold text-brass"
-              >
-                この店舗を保存して選択
-              </button>
-            </div>
+            <QuickHallCreateForm
+              onCreated={(created) => {
+                setSelectedHallId(created.id);
+                setCreatingHall(false);
+                onNotify(`「${created.name}」をマイページに追加しました`);
+              }}
+              onNotify={onNotify}
+            />
           )}
         </div>
 
@@ -524,61 +457,20 @@ export function ManualSessionSheet({
           </div>
 
           {showMedalCalc && (
-            <div className="space-y-2 rounded-[8px] border border-brass/35 bg-obsidian p-3">
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-semibold text-brass">獲得枚数から換算</span>
-                <span className="font-num text-[15px] font-bold text-chalk">
-                  {formatYen(convertedMedalYen)}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  value={medalsText}
-                  onChange={(e) => setMedalsText(e.target.value)}
-                  placeholder="枚数（例：1500）"
-                  className="h-9 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] text-chalk"
-                />
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  step="0.5"
-                  value={ratePer1000Text}
-                  onChange={(e) => setRatePer1000Text(e.target.value)}
-                  placeholder="回収枚数/1000円"
-                  className="h-9 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] text-chalk"
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex gap-1 text-[11px]">
-                  {([500, 100] as const).map((u) => (
-                    <button
-                      key={u}
-                      type="button"
-                      onClick={() => setRoundUnit(u)}
-                      className={`h-9 rounded-[8px] border px-2.5 font-num text-[12px] ${
-                        roundUnit === u
-                          ? 'border-brass bg-brass/15 text-brass'
-                          : 'border-hairline bg-panel text-pewter'
-                      }`}
-                    >
-                      {u}円単位
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRecoveryText(String(convertedMedalYen));
-                    setShowMedalCalc(false);
-                  }}
-                  className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass"
-                >
-                  回収額に反映
-                </button>
-              </div>
-            </div>
+            <MedalRateConverterPanel
+              mode="full"
+              medalsText={medalsText}
+              onChangeMedalsText={setMedalsText}
+              ratePer1000Text={ratePer1000Text}
+              onChangeRatePer1000Text={setRatePer1000Text}
+              roundUnit={roundUnit}
+              onChangeRoundUnit={setRoundUnit}
+              convertedYen={convertedMedalYen}
+              onApplyYen={() => {
+                setRecoveryText(String(convertedMedalYen));
+                setShowMedalCalc(false);
+              }}
+            />
           )}
         </div>
 
