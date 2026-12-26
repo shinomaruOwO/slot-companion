@@ -154,7 +154,7 @@ export function HallCatalogSubPage({
         area: entry.area,
         name: entry.name,
         exchangeRateType: 'none',
-        replayMemo: entry.station ? `最寄：${entry.station}` : '',
+        replayMemo: '',
       });
       onNotify(`「${entry.name}」をマイリストに追加しました`);
     } catch {
@@ -225,7 +225,7 @@ export function HallCatalogSubPage({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="店名・エリア・駅名で検索"
+                placeholder="店名・エリアで検索"
                 className="h-10 w-full rounded-[8px] border border-control-border bg-obsidian pr-9 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
               />
               {query && (
@@ -282,7 +282,6 @@ export function HallCatalogSubPage({
                             <MapPin className="h-3 w-3 text-brass" />
                             {entry.prefecture} {entry.area}
                           </span>
-                          {entry.station && <span>{entry.station}</span>}
                         </p>
                       </div>
                       {entry.anniversaryDate && (

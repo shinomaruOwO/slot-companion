@@ -160,7 +160,6 @@ export function HomeEventsRegisteredTab({
               {items.map((item) => {
                 const hall = hallById.get(item.hallId);
                 const storedMedals = hall?.storedMedals ?? 0;
-                const tendencyMemo = hall?.tendencyMemo?.trim();
 
                 return (
                   <li
@@ -240,10 +239,6 @@ export function HomeEventsRegisteredTab({
                         );
                       })}
                     </div>
-
-                    {tendencyMemo && (
-                      <p className="truncate text-[11px] text-pewter">傾向：{tendencyMemo}</p>
-                    )}
                   </li>
                 );
               })}

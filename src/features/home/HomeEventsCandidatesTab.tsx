@@ -193,7 +193,6 @@ export function HomeEventsCandidatesTab({
               {specials.map((item) => {
                 const hall = hallById.get(item.hallId);
                 const storedMedals = hall?.storedMedals ?? 0;
-                const tendencyMemo = hall?.tendencyMemo?.trim();
                 const matched = findMatchingSpecialDayScheduledEvent(
                   hall,
                   dateKey,
@@ -242,11 +241,6 @@ export function HomeEventsCandidatesTab({
                         <span className="font-semibold text-jade">
                           {item.specialDayLabels.join('・')}
                         </span>
-                        {tendencyMemo && (
-                          <span className="truncate text-[11px] text-pewter">
-                            傾向：{tendencyMemo}
-                          </span>
-                        )}
                       </div>
                     </button>
 

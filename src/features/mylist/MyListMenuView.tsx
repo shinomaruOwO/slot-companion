@@ -108,7 +108,7 @@ export function MyListMenuView({
                       )}
                     </div>
                     <div className="mt-0.5 truncate font-num text-[11px] text-pewter">
-                      登録 {hallCount}店舗・特定日・攻略ノート
+                      登録 {hallCount}店舗・特定日・取材カレンダー
                     </div>
                   </div>
                 </div>

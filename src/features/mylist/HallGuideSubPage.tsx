@@ -1,13 +1,8 @@
-import { useMemo, useState } from 'react';
-import { useLiveQuery } from 'dexie-react-hooks';
+import { useState } from 'react';
 import { CalendarDays, Coins, Flame, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
-import { AmountText } from '../../components/AmountText';
 import { SubPageHeader } from '../../components/SubPageHeader';
-import { db } from '../../db/database';
-import { normalizeCompareKey } from '../../db/normalize';
 import { addHallScheduledEvent, deleteHallScheduledEvent } from '../../db/repositories/halls';
 import type { HallPreset } from '../../db/types';
-import { formatYen, isLegacyGroupAdjustmentName } from '../session/calculations';
 import {
   detectStrongMediaKind,
   formatSpecialDayRuleLabel,
@@ -25,7 +20,7 @@ interface HallGuideSubPageProps {
 }
 
 /**
- * 店舗攻略ノート（全画面 SubPage：特定日・傾向メモ・通算戦績・取材予定）
+ * 店舗ごとの特定日・取材カレンダー＆手動イベント登録（全画面 SubPage）
  */
 export function HallGuideSubPage({
   hall,
@@ -33,8 +28,6 @@ export function HallGuideSubPage({
   onBack,
   onNotify,
 }: HallGuideSubPageProps) {
-  const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
-
   const [eventDateKey, setEventDateKey] = useState(
     () => defaultDateKey ?? new Date().toISOString().slice(0, 10)
   );
@@ -49,41 +42,6 @@ export function HallGuideSubPage({
     if (defaultDateKey) setEventDateKey(defaultDateKey);
     setEventTitle('');
   }
-
-  const hallStats = useMemo(() => {
-    const hallKey = normalizeCompareKey(hall.name);
-    const matched = sessions.filter(
-      (s) =>
-        s.status === 'completed' &&
-        !isLegacyGroupAdjustmentName(s) &&
-        (s.hallId === hall.id || normalizeCompareKey(s.hallSnapshot.name) === hallKey)
-    );
-    const totalProfit = matched.reduce((sum, s) => sum + s.netProfit, 0);
-    const wins = matched.filter((s) => s.netProfit > 0).length;
-    const winRate = matched.length > 0 ? Math.round((wins / matched.length) * 100) : 0;
-
-    const machineMap = new Map<string, { name: string; count: number; profit: number }>();
-    for (const s of matched) {
-      const mName = s.machineName.trim() || '未設定';
-      const prev = machineMap.get(mName);
-      if (prev) {
-        prev.count += 1;
-        prev.profit += s.netProfit;
-      } else {
-        machineMap.set(mName, { name: mName, count: 1, profit: s.netProfit });
-      }
-    }
-    const topMachines = Array.from(machineMap.values())
-      .sort((a, b) => b.count - a.count || b.profit - a.profit)
-      .slice(0, 3);
-
-    return {
-      count: matched.length,
-      totalProfit,
-      winRate,
-      topMachines,
-    };
-  }, [hall, sessions]);
 
   const rules = hall.specialDayRules ?? [];
   const events = [...(hall.scheduledEvents ?? [])].sort((a, b) =>
@@ -121,7 +79,7 @@ export function HallGuideSubPage({
 
       <SubPageHeader
         title={hall.name}
-        subtitle="店舗攻略ノート・戦績"
+        subtitle="特定日・取材カレンダー"
         onBack={onBack}
         maxWidthClass="max-w-[860px]"
         rightSlot={
@@ -162,73 +120,21 @@ export function HallGuideSubPage({
             ))}
           </div>
 
-          {/* この店舗の熱い日カレンダー */}
+          {hall.replayMemo.trim() && (
+            <div className="rounded-[14px] bg-panel px-4 py-3 text-[12.5px] text-pewter shadow-[var(--ios-card-shadow)]">
+              <span className="font-semibold text-chalk/85">再プレイ・メモ：</span>
+              <span className="whitespace-pre-wrap text-chalk">{hall.replayMemo}</span>
+            </div>
+          )}
+
+          {/* この店舗の特定日・取材カレンダー */}
           <HallGuideCalendarSection
             hall={hall}
             defaultDateKey={defaultDateKey}
             onNotify={onNotify}
           />
 
-          {/* 傾向・強い取材メモ */}
-          <section className="rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
-            <div className="text-[12px] font-semibold text-brass">傾向・強い取材・狙い目</div>
-            {hall.tendencyMemo?.trim() ? (
-              <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] leading-relaxed text-chalk">
-                {hall.tendencyMemo}
-              </p>
-            ) : (
-              <p className="mt-1.5 text-[12.5px] text-pewter/75">
-                まだ傾向メモはありません。「編集」から強い取材名や狙い目機種を残せます。
-              </p>
-            )}
-            {hall.replayMemo.trim() && (
-              <div className="mt-3 border-t border-hairline/70 pt-2.5 text-[12.5px] text-pewter">
-                <span className="font-semibold text-chalk/80">再プレイ・メモ: </span>
-                {hall.replayMemo}
-              </div>
-            )}
-          </section>
-
-          {/* この店舗の過去戦績 */}
-          <section className="rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
-            <div className="flex items-center justify-between">
-              <span className="text-[12px] font-semibold text-pewter">この店舗の通算戦績</span>
-              <span className="font-num text-[11.5px] text-pewter">
-                {hallStats.count}台 / 勝率 {hallStats.winRate}%
-              </span>
-            </div>
-            <div className="mt-1">
-              <AmountText amount={hallStats.totalProfit} className="text-[24px] font-bold" />
-            </div>
-            {hallStats.topMachines.length > 0 && (
-              <div className="mt-3 space-y-1.5 border-t border-hairline/70 pt-2.5">
-                <div className="text-[11px] font-medium text-pewter">よく打つ機種 TOP3</div>
-                {hallStats.topMachines.map((m) => (
-                  <div
-                    key={m.name}
-                    className="flex items-center justify-between gap-2 text-[12.5px]"
-                  >
-                    <span className="min-w-0 flex-1 truncate text-chalk">
-                      {m.name} <span className="font-num text-pewter">({m.count}回)</span>
-                    </span>
-                    <span
-                      className={`shrink-0 font-num font-semibold ${
-                        m.profit > 0
-                          ? 'text-jade'
-                          : m.profit < 0
-                            ? 'text-crimson'
-                            : 'text-pewter'
-                      }`}
-                    >
-                      {formatYen(m.profit, { showSign: true })}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </section>
-
-          {/* 単発イベント・取材予定 */}
+          {/* 単発イベント・取材予定（手動追加） */}
           <section className="space-y-3 rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">
             <div className="flex items-center gap-1.5 text-[13px] font-semibold text-chalk">
               <CalendarDays className="h-4 w-4 text-brass" />

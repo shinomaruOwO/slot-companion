@@ -51,7 +51,6 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
   const [storedMedalsText, setStoredMedalsText] = useState('');
   const [specialDayRules, setSpecialDayRules] = useState<HallSpecialDayRule[]>([]);
   const [monthDayInput, setMonthDayInput] = useState('');
-  const [tendencyMemo, setTendencyMemo] = useState('');
   const [replayMemo, setReplayMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -77,14 +76,12 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
           : ''
       );
       setSpecialDayRules(editingHall.specialDayRules ? [...editingHall.specialDayRules] : []);
-      setTendencyMemo(editingHall.tendencyMemo ?? '');
       setReplayMemo(editingHall.replayMemo);
     } else {
       setHallName('');
       setRateDraft(EMPTY_RATE_DRAFT);
       setStoredMedalsText('');
       setSpecialDayRules([]);
-      setTendencyMemo('');
       setReplayMemo('');
     }
   }, [open, editingHall]);
@@ -140,7 +137,6 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
           replayMemo,
           storedMedals,
           specialDayRules,
-          tendencyMemo,
         });
         onNotify('店舗を更新しました');
       } else {
@@ -152,7 +148,6 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
           replayMemo,
           storedMedals,
           specialDayRules,
-          tendencyMemo,
         });
         onNotify('マイリストに店舗を追加しました');
       }
@@ -366,21 +361,6 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
               </div>
             )}
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="hall-tendency" className="flex items-center text-[13px] font-medium text-pewter">
-            傾向・強い取材・狙い目機種
-            <OptionalBadge />
-          </label>
-          <textarea
-            id="hall-tendency"
-            rows={3}
-            value={tendencyMemo}
-            onChange={(e) => setTendencyMemo(e.target.value)}
-            placeholder="例：DMM取材が強い。5の付く日はジャグラー・スマスロ北斗が厚め。"
-            className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2.5 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-          />
         </div>
 
         <div>
