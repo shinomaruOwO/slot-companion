@@ -1,4 +1,4 @@
-import { BarChart3, Bookmark, CalendarDays, Images, Newspaper, Play, Settings } from 'lucide-react';
+import { BarChart3, CalendarDays, Images, Newspaper, Play, Settings, UserRound } from 'lucide-react';
 import { formatNewsShortDate } from '../db/catalogNews';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
@@ -20,7 +20,7 @@ interface SideNavProps {
 const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: typeof CalendarDays }[] = [
   { key: 'home', label: 'カレンダー', description: '収支・登録済み予定・日別履歴', icon: CalendarDays },
   { key: 'analytics', label: 'データ', description: 'グラフ・機種/店舗分析', icon: BarChart3 },
-  { key: 'halls', label: 'マイページ', description: 'イベント探し・ギャラリー・お気に入り', icon: Bookmark },
+  { key: 'halls', label: 'マイページ', description: 'イベント探し・ギャラリー・お気に入り', icon: UserRound },
   { key: 'settings', label: '設定', description: '同期・バックアップ・外観', icon: Settings },
 ];
 

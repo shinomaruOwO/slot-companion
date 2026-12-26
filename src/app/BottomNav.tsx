@@ -1,4 +1,4 @@
-import { BarChart3, Bookmark, CalendarDays, Play, Settings } from 'lucide-react';
+import { BarChart3, CalendarDays, Play, Settings, UserRound } from 'lucide-react';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
 
@@ -88,7 +88,7 @@ export function BottomNav({
             route === 'halls' ? activeTabClass : inactiveTabClass
           }`}
         >
-          <Bookmark className="h-[22px] w-[22px]" />
+          <UserRound className="h-[22px] w-[22px]" />
           <span className="mt-0.5 truncate">マイページ</span>
         </button>
 
