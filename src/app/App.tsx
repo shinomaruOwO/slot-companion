@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
@@ -100,9 +101,9 @@ function ScreenLoadingFallback() {
       role="status"
       aria-label="読み込み中"
     >
-      <div className="h-12 w-full rounded-[10px] border border-hairline bg-panel/70" />
-      <div className="h-44 w-full rounded-[10px] border border-hairline bg-panel/50" />
-      <div className="h-24 w-full rounded-[10px] border border-hairline bg-panel/40" />
+      <div className="skeleton-shimmer h-12 w-full rounded-[14px]" />
+      <div className="skeleton-shimmer h-44 w-full rounded-[18px]" />
+      <div className="skeleton-shimmer h-24 w-full rounded-[14px]" />
     </div>
   );
 }
@@ -159,6 +160,7 @@ export function App() {
   const [myPageNavigationRequest, setMyPageNavigationRequest] =
     useState<MyPageNavigationRequest | null>(null);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
+  const [bgSyncing, setBgSyncing] = useState(false);
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
     setToast({ id: Date.now(), text, tone });
@@ -194,6 +196,11 @@ export function App() {
     let disposed = false;
 
     const runBgSync = async (trigger: 'startup' | 'resume') => {
+      const cfg = loadRepoSyncConfig();
+      const canBgSync = Boolean(cfg.enabled && cfg.autoSync && cfg.repo.trim() && cfg.token.trim());
+      if (canBgSync && !disposed) {
+        setBgSyncing(true);
+      }
       try {
         const { syncWithGitHubRepo } = await import('../db/cloudSync');
         const res = await syncWithGitHubRepo(trigger);
@@ -210,6 +217,10 @@ export function App() {
         }
       } catch {
         // バックグラウンド同期エラーはサイレント無視
+      } finally {
+        if (!disposed) {
+          setBgSyncing(false);
+        }
       }
     };
 
@@ -469,9 +480,22 @@ export function App() {
             onOpenPhotoAlbum={() => openOverlayPage('album')}
             onOpenNews={handleOpenNewsletter}
           />
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
             <div aria-hidden="true" className={`safe-top shrink-0 lg:hidden ${topSafeBgClass}`} />
+
+            {bgSyncing && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="pointer-events-none fixed top-3 left-1/2 z-40 -translate-x-1/2 lg:left-[calc(50%+118px)]"
+              >
+                <div className="ios-glass inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-semibold text-chalk shadow-md">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-brass" aria-hidden="true" />
+                  <span>クラウド同期中...</span>
+                </div>
+              </div>
+            )}
 
           <AppNoticeBanner
             showAppUpdate={appUpdateAvailable && !appUpdateDismissed}
@@ -508,12 +532,6 @@ export function App() {
                 openGroupSettlementRequest={groupSettleRequest}
                 jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
-                photoCount={totalPhotoCount}
-                hasUnreadNews={newsletterBannerVisible}
-                latestNewsDate={latestNewsletter?.date ?? null}
-                onOpenPhotoAlbum={() => openOverlayPage('album')}
-                onOpenNews={handleOpenNewsletter}
-                onOpenMyList={() => openMyPage('halls')}
                 onNotify={notify}
               />
             </div>
@@ -546,6 +564,12 @@ export function App() {
                     isActive={route === 'halls' && !showActiveFullscreen}
                     navigationRequest={myPageNavigationRequest}
                     resetNonce={myListResetNonce}
+                    photoCount={totalPhotoCount}
+                    hasUnreadNews={newsletterBannerVisible}
+                    latestNewsDate={latestNewsletter?.date ?? null}
+                    onOpenPhotoAlbum={() => openOverlayPage('album')}
+                    onOpenNews={handleOpenNewsletter}
+                    onJumpToDate={handleJumpHomeToDate}
                     onNotify={notify}
                   />
                 </Suspense>
@@ -623,17 +647,17 @@ export function App() {
         </Suspense>
       )}
       {overlayPage === 'album' && (
-        <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+        <div className="subpage-enter fixed inset-0 z-[45] flex flex-col bg-obsidian">
           <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
-          <Suspense fallback={null}>
+          <Suspense fallback={<ScreenLoadingFallback />}>
             <PhotoAlbumSubPage onBack={closeOverlayPage} onNotify={notify} />
           </Suspense>
         </div>
       )}
       {overlayPage === 'changelog' && (
-        <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+        <div className="subpage-enter fixed inset-0 z-[45] flex flex-col bg-obsidian">
           <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
-          <Suspense fallback={null}>
+          <Suspense fallback={<ScreenLoadingFallback />}>
             <ChangelogSubPage
               onBack={closeOverlayPage}
               onSeen={() => setWhatsNewBannerVisible(false)}
@@ -643,9 +667,9 @@ export function App() {
       )}
       {overlayPage === 'news' &&
         (catalogAnnouncements.length > 0 || newsletters.length > 0) && (
-          <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+          <div className="subpage-enter fixed inset-0 z-[45] flex flex-col bg-obsidian">
             <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
-            <Suspense fallback={null}>
+            <Suspense fallback={<ScreenLoadingFallback />}>
               <NewsSubPage
                 announcements={catalogAnnouncements}
                 newsletters={newsletters}

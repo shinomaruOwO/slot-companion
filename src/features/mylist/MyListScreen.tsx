@@ -38,6 +38,9 @@ import { MyListMenuView } from './MyListMenuView';
 import { useCatalogSync } from './useCatalogSync';
 import { useHallCatalogData } from './useHallCatalogData';
 
+const MyPageEventsSubPage = lazy(() =>
+  import('./MyPageEventsSubPage').then((m) => ({ default: m.MyPageEventsSubPage }))
+);
 const MyProfileSubPage = lazy(() =>
   import('../settings/MyProfileSubPage').then((m) => ({ default: m.MyProfileSubPage }))
 );
@@ -64,6 +67,7 @@ const UnlinkedMachinesSubPage = lazy(() =>
 );
 
 const MYLIST_SUB_PAGES = [
+  'events',
   'profile',
   'halls',
   'machines',
@@ -79,7 +83,7 @@ const MYLIST_SUB_PAGES = [
 
 const MYLIST_HASH_OPTIONS = { ignorePrefixes: ['overlay'] } as const;
 
-export type MyPageNavigationSubPage = 'halls' | 'machines' | 'catalog' | 'profile';
+export type MyPageNavigationSubPage = 'halls' | 'machines' | 'catalog' | 'profile' | 'events';
 
 export interface MyPageNavigationRequest {
   subPage: MyPageNavigationSubPage;
@@ -87,11 +91,27 @@ export interface MyPageNavigationRequest {
   nonce: number;
 }
 
+function SubPageLoadingFallback() {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 bg-obsidian p-4" role="status" aria-label="読み込み中">
+      <div className="skeleton-shimmer h-10 w-44 rounded-[10px]" />
+      <div className="skeleton-shimmer h-36 w-full rounded-[16px]" />
+      <div className="skeleton-shimmer h-28 w-full rounded-[16px]" />
+    </div>
+  );
+}
+
 interface MyListScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   navigationRequest?: MyPageNavigationRequest | null;
   resetNonce?: number;
+  photoCount?: number;
+  hasUnreadNews?: boolean;
+  latestNewsDate?: string | null;
+  onOpenPhotoAlbum?: () => void;
+  onOpenNews?: () => void;
+  onJumpToDate?: (dateKey: string) => void;
 }
 
 export function MyListScreen({
@@ -99,6 +119,12 @@ export function MyListScreen({
   onNotify,
   navigationRequest,
   resetNonce = 0,
+  photoCount = 0,
+  hasUnreadNews = false,
+  latestNewsDate = null,
+  onOpenPhotoAlbum,
+  onOpenNews,
+  onJumpToDate,
 }: MyListScreenProps) {
   const { subPage, openSubPage: rawOpenSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
     'mylist',
@@ -429,9 +455,24 @@ export function MyListScreen({
   const activityAreasSummary = formatActivityAreasSummary(activityAreas);
 
   const renderContent = () => {
+    if (subPage === 'events') {
+      return (
+        <Suspense fallback={<SubPageLoadingFallback />}>
+          <MyPageEventsSubPage
+            onBack={closeSubPage}
+            onJumpToDate={(dateKey) => {
+              onJumpToDate?.(dateKey);
+            }}
+            onOpenHalls={() => openSubPage('halls')}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      );
+    }
+
     if (subPage === 'profile') {
       return (
-        <Suspense fallback={null}>
+        <Suspense fallback={<SubPageLoadingFallback />}>
           <MyProfileSubPage
             onBack={closeSubPage}
             onNotify={onNotify}
@@ -667,7 +708,12 @@ export function MyListScreen({
         pendingCatalogUpdateCount={pendingCatalogUpdateCount}
         unlinkedMachineCount={unlinkedGroups.length}
         memberCount={members.length}
+        photoCount={photoCount}
+        hasUnreadNews={hasUnreadNews}
+        latestNewsDate={latestNewsDate}
         onOpenSubPage={(target) => openSubPage(target)}
+        onOpenPhotoAlbum={onOpenPhotoAlbum}
+        onOpenNews={onOpenNews}
       />
     );
   };

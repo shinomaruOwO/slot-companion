@@ -292,6 +292,35 @@
   }
 }
 
+@keyframes iosShimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes imgFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes subpageEnter {
+  from {
+    transform: translateX(14px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 .counter-flash-plus {
   animation: counterFlashPlus 240ms ease-out;
 }
@@ -314,6 +343,26 @@
 
 .slide-in-left {
   animation: slideInFromLeft 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skeleton-shimmer {
+  background-color: var(--color-panel-raised);
+  background-image: linear-gradient(
+    90deg,
+    var(--color-panel-raised) 25%,
+    color-mix(in srgb, var(--color-chalk) 8%, var(--color-panel-raised)) 50%,
+    var(--color-panel-raised) 75%
+  );
+  background-size: 200% 100%;
+  animation: iosShimmer 1.35s ease-in-out infinite;
+}
+
+.img-fade-in {
+  animation: imgFadeIn 180ms ease-out;
+}
+
+.subpage-enter {
+  animation: subpageEnter 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* お気に入り台・左端カラー帯・設定バッジ */
@@ -419,7 +468,10 @@ button.bg-panel:is(.rounded-\[10px\], .rounded-\[8px\]):not(.tactile-key):active
   .sheet-backdrop,
   .sheet-panel,
   .slide-in-right,
-  .slide-in-left {
+  .slide-in-left,
+  .skeleton-shimmer,
+  .img-fade-in,
+  .subpage-enter {
     animation: none;
   }
 }

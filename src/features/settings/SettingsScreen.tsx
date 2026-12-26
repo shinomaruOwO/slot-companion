@@ -51,6 +51,16 @@ interface SettingsScreenProps {
 
 const SETTINGS_HASH_OPTIONS = { ignorePrefixes: ['overlay'] } as const;
 
+function SettingsSubPageFallback() {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 bg-obsidian p-4" role="status" aria-label="読み込み中">
+      <div className="skeleton-shimmer h-10 w-44 rounded-[10px]" />
+      <div className="skeleton-shimmer h-40 w-full rounded-[16px]" />
+      <div className="skeleton-shimmer h-28 w-full rounded-[16px]" />
+    </div>
+  );
+}
+
 export function SettingsScreen({
   isActive = true,
   onNotify,
@@ -135,49 +145,59 @@ export function SettingsScreen({
 
   if (subPage === 'sync') {
     return (
-      <Suspense fallback={null}>
-        <CloudSyncSubPage
-          onBack={closeSubPage}
-          onNotify={onNotify}
-          onSyncUpdated={() => {
-            const nextCfg = loadRepoSyncConfig();
-            setSyncConfig(nextCfg);
-            onSyncErrorChange?.(Boolean(nextCfg.lastError));
-          }}
-        />
-      </Suspense>
+      <div className="subpage-enter flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={<SettingsSubPageFallback />}>
+          <CloudSyncSubPage
+            onBack={closeSubPage}
+            onNotify={onNotify}
+            onSyncUpdated={() => {
+              const nextCfg = loadRepoSyncConfig();
+              setSyncConfig(nextCfg);
+              onSyncErrorChange?.(Boolean(nextCfg.lastError));
+            }}
+          />
+        </Suspense>
+      </div>
     );
   }
 
   if (subPage === 'backup') {
     return (
-      <Suspense fallback={null}>
-        <BackupSubPage onBack={closeSubPage} onNotify={onNotify} />
-      </Suspense>
+      <div className="subpage-enter flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={<SettingsSubPageFallback />}>
+          <BackupSubPage onBack={closeSubPage} onNotify={onNotify} />
+        </Suspense>
+      </div>
     );
   }
 
   if (subPage === 'storage') {
     return (
-      <Suspense fallback={null}>
-        <StorageSubPage onBack={closeSubPage} onNotify={onNotify} />
-      </Suspense>
+      <div className="subpage-enter flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={<SettingsSubPageFallback />}>
+          <StorageSubPage onBack={closeSubPage} onNotify={onNotify} />
+        </Suspense>
+      </div>
     );
   }
 
   if (subPage === 'display') {
     return (
-      <Suspense fallback={null}>
-        <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />
-      </Suspense>
+      <div className="subpage-enter flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={<SettingsSubPageFallback />}>
+          <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />
+        </Suspense>
+      </div>
     );
   }
 
   if (subPage === 'changelog') {
     return (
-      <Suspense fallback={null}>
-        <ChangelogSubPage onBack={closeSubPage} onSeen={onChangelogSeen} />
-      </Suspense>
+      <div className="subpage-enter flex min-h-0 flex-1 flex-col">
+        <Suspense fallback={<SettingsSubPageFallback />}>
+          <ChangelogSubPage onBack={closeSubPage} onSeen={onChangelogSeen} />
+        </Suspense>
+      </div>
     );
   }
 
@@ -237,98 +257,7 @@ export function SettingsScreen({
             </div>
           </section>
 
-          {/* 設定メニュー（サブ画面へ遷移） */}
-          <section className="space-y-2">
-            <h2 className="px-3 text-[12px] font-medium text-pewter">
-              データ管理・同期
-            </h2>
-
-            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
-              <div className="flex items-center justify-between gap-2 px-3.5 py-3">
-                <button
-                  type="button"
-                  onClick={() => openSubPage('sync')}
-                  className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-80"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
-                    <GitBranch className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[14px] font-semibold text-chalk">
-                      GitHub クラウド同期
-                    </div>
-                    <div
-                      className={`mt-0.5 truncate text-[11px] ${
-                        syncConfig.lastError ? 'text-crimson' : 'text-pewter'
-                      }`}
-                    >
-                      {syncStatusText}
-                    </div>
-                  </div>
-                  {!syncConfigured && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
-                </button>
-                {syncConfigured && (
-                  <button
-                    type="button"
-                    disabled={syncing}
-                    onClick={() => void handleQuickSync()}
-                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
-                  >
-                    <RefreshCw
-                      className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`}
-                    />
-                    <span>{syncing ? '同期中' : '同期'}</span>
-                  </button>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => openSubPage('backup')}
-                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-jade/12 text-jade">
-                    <HardDrive className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-semibold text-chalk">
-                      バックアップ・書き出し
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      実戦 {sessionCount}件・
-                      {lastBackupAt
-                        ? `最終保存 ${new Date(lastBackupAt).toLocaleDateString('ja-JP')}`
-                        : 'JSON / CSV / 復元'}
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => openSubPage('storage')}
-                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
-                    <Camera className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-semibold text-chalk">
-                      ストレージ・実戦写真
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      実戦写真 {photoCount}枚・端末容量と診断ログ
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
-              </button>
-            </div>
-          </section>
-
+          {/* アプリ設定 */}
           <section className="space-y-2">
             <h2 className="px-3 text-[12px] font-medium text-pewter">
               アプリ設定
@@ -398,6 +327,98 @@ export function SettingsScreen({
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
                       {LATEST_CHANGELOG_TITLE}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+            </div>
+          </section>
+
+          {/* データ管理・同期 */}
+          <section className="space-y-2">
+            <h2 className="px-3 text-[12px] font-medium text-pewter">
+              データ管理・同期
+            </h2>
+
+            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+                <button
+                  type="button"
+                  onClick={() => openSubPage('sync')}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left active:opacity-80"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                    <GitBranch className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      GitHub クラウド同期
+                    </div>
+                    <div
+                      className={`mt-0.5 truncate text-[11px] ${
+                        syncConfig.lastError ? 'text-crimson' : 'text-pewter'
+                      }`}
+                    >
+                      {syncStatusText}
+                    </div>
+                  </div>
+                  {!syncConfigured && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
+                </button>
+                {syncConfigured && (
+                  <button
+                    type="button"
+                    disabled={syncing}
+                    onClick={() => void handleQuickSync()}
+                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 text-brass ${syncing ? 'animate-spin' : ''}`}
+                    />
+                    <span>{syncing ? '同期中' : '今すぐ同期'}</span>
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openSubPage('backup')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-jade/12 text-jade">
+                    <HardDrive className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      バックアップ・書き出し
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      実戦 {sessionCount}件・
+                      {lastBackupAt
+                        ? `最終保存 ${new Date(lastBackupAt).toLocaleDateString('ja-JP')}`
+                        : 'JSON / CSV / 復元'}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSubPage('storage')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                    <Camera className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      ストレージ・実戦写真
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      実戦写真 {photoCount}枚・端末容量と診断ログ
                     </div>
                   </div>
                 </div>

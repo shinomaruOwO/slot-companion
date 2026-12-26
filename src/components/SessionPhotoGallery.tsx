@@ -12,7 +12,7 @@ import { useMediaAssetUrl, useSessionPhotos } from '../hooks/useMediaBlobUrl';
 import { BottomSheet } from './BottomSheet';
 import { ImageLightboxModal } from './ImageLightboxModal';
 
-const PHOTO_LABEL_PRESETS = [
+export const PHOTO_LABEL_PRESETS = [
   '確定画面',
   'トロフィー・プレート',
   'AT終了画面',
@@ -39,6 +39,7 @@ interface PhotoCardProps {
 
 function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProps) {
   const { url, status, retry } = useMediaAssetUrl(item);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
     <div className="overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
@@ -46,24 +47,28 @@ function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProp
         <button
           type="button"
           onClick={status === 'error' ? retry : onOpen}
-          className="block h-full w-full active:opacity-85"
+          className="relative block h-full w-full active:opacity-85"
           aria-label={status === 'error' ? '写真を再取得する' : item.label || '実戦写真'}
         >
           {url ? (
-            <img
-              src={url}
-              alt={item.label || '実戦写真'}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
+            <>
+              {!imgLoaded && <div aria-hidden="true" className="skeleton-shimmer absolute inset-0" />}
+              <img
+                src={url}
+                alt={item.label || '実戦写真'}
+                loading="lazy"
+                decoding="async"
+                onLoad={() => setImgLoaded(true)}
+                className={`h-full w-full object-cover ${imgLoaded ? 'img-fade-in opacity-100' : 'opacity-0'}`}
+              />
+            </>
           ) : status === 'error' ? (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1 px-1 text-center text-[10px] text-pewter">
               <RefreshCw className="h-4 w-4 text-brass" />
               <span>再試行</span>
             </div>
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] text-pewter">
+            <div className="skeleton-shimmer flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] text-pewter">
               <Loader2 className="h-4 w-4 animate-spin text-brass/80" />
               <span>{status === 'loading' ? '取得中...' : '未取得'}</span>
             </div>
@@ -98,10 +103,12 @@ function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProp
 
 function PhotoTagPreviewThumb({ item }: { item: MediaAssetRecord }) {
   const { url, status } = useMediaAssetUrl(item);
+  const [imgLoaded, setImgLoaded] = useState(false);
+
   if (!url) {
     if (status === 'loading') {
       return (
-        <div className="mx-auto flex aspect-[4/3] w-full max-w-[220px] items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-[11px] text-pewter">
+        <div className="skeleton-shimmer mx-auto flex aspect-[4/3] w-full max-w-[220px] items-center justify-center rounded-[8px] border border-hairline text-[11px] text-pewter">
           <Loader2 className="mr-1.5 h-4 w-4 animate-spin text-brass/80" />
           <span>取得中...</span>
         </div>
@@ -110,11 +117,13 @@ function PhotoTagPreviewThumb({ item }: { item: MediaAssetRecord }) {
     return null;
   }
   return (
-    <div className="mx-auto w-full max-w-[220px] overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
+    <div className="relative mx-auto w-full max-w-[220px] overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
+      {!imgLoaded && <div aria-hidden="true" className="skeleton-shimmer absolute inset-0" />}
       <img
         src={url}
         alt={item.label || '実戦写真'}
-        className="aspect-[4/3] w-full object-cover"
+        onLoad={() => setImgLoaded(true)}
+        className={`aspect-[4/3] w-full object-cover ${imgLoaded ? 'img-fade-in opacity-100' : 'opacity-0'}`}
       />
     </div>
   );

@@ -1,23 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
-import { getHomeViewMode, setHomeViewMode, type HomeViewMode } from '../../db/uiPrefs';
-import {
-  findMatchingHallScheduledEvent,
-  formatHallEventTitle,
-  type HallEventItem,
-} from '../../db/hallCatalog';
-import {
-  fetchVisitSchedule,
-  findMatchingScheduledEvent,
-  formatVisitEventTitle,
-  resolveVisitTargetHallName,
-  type VisitScheduleItem,
-} from '../../db/visitSchedule';
-import {
-  addScheduledEventForHallName,
-  deleteHallScheduledEventWithCleanup,
-} from '../../db/repositories/halls';
+import { deleteHallScheduledEventWithCleanup } from '../../db/repositories/halls';
 import type { SessionRecord } from '../../db/types';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
@@ -36,17 +20,11 @@ import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
 import { DaySessionList } from './DaySessionList';
 import {
-  collectHallEventsForMonth,
   collectScheduledEventsForDate,
   collectScheduledEventsForMonth,
-  findMatchingSpecialDayScheduledEvent,
-  formatSpecialDayEventTitle,
 } from '../mylist/hallEvents';
 
 // 大型ビュー・シート・サブページは開くタイミングまで遅延読み込みして初回バンドルを軽量化
-const HomeEventsView = lazy(() =>
-  import('./HomeEventsView').then((m) => ({ default: m.HomeEventsView }))
-);
 const MonthPickerSheet = lazy(() =>
   import('../../components/MonthPickerSheet').then((m) => ({ default: m.MonthPickerSheet }))
 );
@@ -75,18 +53,7 @@ interface HomeScreenProps {
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
   jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
-  photoCount?: number;
-  hasUnreadNews?: boolean;
-  latestNewsDate?: string | null;
-  onOpenPhotoAlbum: () => void;
-  onOpenNews?: () => void;
-  onOpenMyList?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-}
-
-function formatShortDate(dateKey: string): string {
-  const [, m = '', d = ''] = dateKey.split('-');
-  return `${Number(m)}/${Number(d)}`;
 }
 
 export function HomeScreen({
@@ -96,12 +63,6 @@ export function HomeScreen({
   openGroupSettlementRequest,
   jumpToDateRequest,
   resetToTodayNonce = 0,
-  photoCount = 0,
-  hasUnreadNews = false,
-  latestNewsDate = null,
-  onOpenPhotoAlbum,
-  onOpenNews,
-  onOpenMyList,
   onNotify,
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
@@ -120,20 +81,8 @@ export function HomeScreen({
   const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [groupSheetOpen, setGroupSheetOpen] = useState(false);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
-  const [homeViewMode, setHomeViewModeState] = useState<HomeViewMode>(() => getHomeViewMode());
   const [guideHallId, setGuideHallId] = useState<string | null>(null);
   const [addEventDateKey, setAddEventDateKey] = useState<string | null>(null);
-
-  const handleChangeHomeViewMode = useCallback((nextMode: HomeViewMode) => {
-    setHomeViewModeState(nextMode);
-    setHomeViewMode(nextMode);
-  }, []);
-
-  // ホーム表示中に来店スケジュールを先読みして「来店」タブ切替時の待ち時間を無くす
-  useEffect(() => {
-    if (!isActive) return;
-    void fetchVisitSchedule(false).catch(() => {});
-  }, [isActive]);
 
   // 月切替アニメーション
   const [monthSlide, setMonthSlide] = useState<{ dir: 'left' | 'right'; key: number } | null>(null);
@@ -164,14 +113,12 @@ export function HomeScreen({
       setViewMonthIndex(m - 1);
     }
     onSelectDateKey(jumpToDateRequest.dateKey);
-    handleChangeHomeViewMode('calendar');
-  }, [jumpToDateRequest, onSelectDateKey, handleChangeHomeViewMode]);
+  }, [jumpToDateRequest, onSelectDateKey]);
 
-  // 下部「カレンダー」タブ再タップでカレンダー初期表示・今月・今日へリセット
+  // 下部「カレンダー」タブ再タップで今月・今日へリセット
   useEffect(() => {
     if (resetToTodayNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetToTodayNonce;
-    handleChangeHomeViewMode('calendar');
     setViewYear(today.getFullYear());
     setViewMonthIndex(today.getMonth());
     onSelectDateKey(todayDateKey);
@@ -183,7 +130,7 @@ export function HomeScreen({
     setAddEventDateKey(null);
     setMonthSlide({ dir: 'right', key: Date.now() });
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey, handleChangeHomeViewMode]);
+  }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey]);
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
   const rawMonthSessions = useActiveLiveQuery(
@@ -210,10 +157,6 @@ export function HomeScreen({
     ) ?? [];
 
   const allHalls = useActiveLiveQuery(() => db.halls.toArray(), [], isActive) ?? [];
-  const monthHighlights = useMemo(
-    () => collectHallEventsForMonth(viewYear, viewMonthIndex, allHalls),
-    [viewYear, viewMonthIndex, allHalls]
-  );
   const calendarMonthScheduled = useMemo(
     () => collectScheduledEventsForMonth(viewYear, viewMonthIndex, allHalls),
     [viewYear, viewMonthIndex, allHalls]
@@ -400,54 +343,6 @@ export function HomeScreen({
     setSelectedSessionId(session.id);
   };
 
-  const handleToggleVisitInCalendar = useCallback(
-    async (visit: VisitScheduleItem) => {
-      const targetHallName = resolveVisitTargetHallName(visit);
-      const matched = findMatchingScheduledEvent(allHalls, visit);
-      if (matched) {
-        const res = await deleteHallScheduledEventWithCleanup(matched.hallId, matched.eventId);
-        if (res.deleted) {
-          onNotify(`${formatShortDate(visit.dateKey)} ${targetHallName}の予定を解除しました`);
-        }
-        return;
-      }
-
-      const title = formatVisitEventTitle(visit);
-      const res = await addScheduledEventForHallName({
-        hallName: targetHallName,
-        dateKey: visit.dateKey,
-        title,
-      });
-      if (res) {
-        onNotify(`${formatShortDate(visit.dateKey)} ${res.hall.name}を予定に追加しました`);
-      }
-    },
-    [allHalls, onNotify]
-  );
-
-  const handleToggleHallEventInCalendar = useCallback(
-    async (event: HallEventItem) => {
-      const matched = findMatchingHallScheduledEvent(allHalls, event);
-      if (matched) {
-        const res = await deleteHallScheduledEventWithCleanup(matched.hallId, matched.eventId);
-        if (res.deleted) {
-          onNotify(`${formatShortDate(event.dateKey)} ${event.hallName}の予定を解除しました`);
-        }
-        return;
-      }
-      const res = await addScheduledEventForHallName({
-        hallName: event.hallName,
-        dateKey: event.dateKey,
-        title: formatHallEventTitle(event),
-        memo: event.note,
-      });
-      if (res) {
-        onNotify(`${formatShortDate(event.dateKey)} ${res.hall.name}を予定に追加しました`);
-      }
-    },
-    [allHalls, onNotify]
-  );
-
   const handleDeleteScheduledEvent = useCallback(
     async (hallId: string, eventId: string, title: string) => {
       const res = await deleteHallScheduledEventWithCleanup(hallId, eventId);
@@ -456,31 +351,6 @@ export function HomeScreen({
       }
     },
     [onNotify]
-  );
-
-  const handleToggleSpecialDayInCalendar = useCallback(
-    async (dateKey: string, hallId: string, hallName: string, specialDayLabels: string[]) => {
-      const title = formatSpecialDayEventTitle(specialDayLabels);
-      if (!title) return;
-      const hall = allHalls.find((h) => h.id === hallId);
-      const matched = findMatchingSpecialDayScheduledEvent(hall, dateKey, specialDayLabels);
-      if (matched) {
-        const res = await deleteHallScheduledEventWithCleanup(matched.hallId, matched.eventId);
-        if (res.deleted) {
-          onNotify(`${formatShortDate(dateKey)} ${hallName}の予定を解除しました`);
-        }
-        return;
-      }
-      const res = await addScheduledEventForHallName({
-        hallId,
-        dateKey,
-        title,
-      });
-      if (res) {
-        onNotify(`${formatShortDate(dateKey)} ${hallName}を予定に追加しました`);
-      }
-    },
-    [allHalls, onNotify]
   );
 
   // カレンダー＋サマリー領域の左右スワイプ（右スワイプで前月・左スワイプで翌月）
@@ -532,96 +402,52 @@ export function HomeScreen({
             monthIndex={viewMonthIndex}
             isCurrentMonth={isCurrentMonth}
             summary={summary}
-            viewMode={homeViewMode}
-            photoCount={photoCount}
-            hasUnreadNews={hasUnreadNews}
-            latestNewsDate={latestNewsDate}
-            onChangeViewMode={handleChangeHomeViewMode}
             onPrevMonth={() => shiftMonth(-1)}
             onNextMonth={() => shiftMonth(1)}
             onJumpToday={handleJumpToday}
             onOpenMonthPicker={() => setMonthPickerOpen(true)}
-            onOpenPhotoAlbum={onOpenPhotoAlbum}
-            onOpenNews={onOpenNews}
           />
 
-          {homeViewMode === 'calendar' ? (
-            <div className="lg:mx-auto lg:grid lg:max-w-[1360px] lg:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-6 lg:px-6 lg:py-5">
-              <MonthCalendar
-                year={viewYear}
-                monthIndex={viewMonthIndex}
-                selectedDateKey={selectedDateKey}
-                todayDateKey={todayDateKey}
-                dailyTotals={dailyTotals}
-                dayHighlights={calendarMonthScheduled}
-                photoCounts={photoCountByDate}
-                onSelectDate={handleSelectDateKey}
-              />
+          <div className="lg:mx-auto lg:grid lg:max-w-[1360px] lg:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-6 lg:px-6 lg:py-5">
+            <MonthCalendar
+              year={viewYear}
+              monthIndex={viewMonthIndex}
+              selectedDateKey={selectedDateKey}
+              todayDateKey={todayDateKey}
+              dailyTotals={dailyTotals}
+              dayHighlights={calendarMonthScheduled}
+              photoCounts={photoCountByDate}
+              onSelectDate={handleSelectDateKey}
+            />
 
-              {/* PC時はカレンダー右横に選択日の実戦リストを並列・追従表示 */}
-              <div className="hidden lg:sticky lg:top-5 lg:block">
-                <DaySessionList
-                  dateKey={selectedDateKey}
-                  sessions={selectedDaySessions}
-                  effectiveDay={selectedEffectiveDay}
-                  dayHighlights={calendarSelectedDayScheduled}
-                  photoCountsBySession={photoCountBySessionId}
-                  hasHalls={allHalls.length > 0}
-                  loading={monthSessionsLoading}
-                  onPrevDay={() => shiftSelectedDay(-1)}
-                  onNextDay={() => shiftSelectedDay(1)}
-                  onSelectSession={handleSelectSession}
-                  onAddPastSession={() => setManualSheetOpen(true)}
-                  onOpenGroupSettlement={() => setGroupSheetOpen(true)}
-                  onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
-                  onAddDayEvent={() => setAddEventDateKey(selectedDateKey)}
-                  onDeleteScheduledEvent={(hallId, eventId, title) => {
-                    void handleDeleteScheduledEvent(hallId, eventId, title);
-                  }}
-                />
-              </div>
-            </div>
-          ) : (
-            <Suspense fallback={null}>
-              <HomeEventsView
-                year={viewYear}
-                monthIndex={viewMonthIndex}
-                todayDateKey={todayDateKey}
-                isCurrentMonth={isCurrentMonth}
-                halls={allHalls}
-                monthHighlights={monthHighlights}
-                scheduledMonthHighlights={calendarMonthScheduled}
-                dailyTotals={dailyTotals}
-                onSelectHall={(hallId) => setGuideHallId(hallId)}
-                onAddEventForDate={(targetDateKey) => {
-                  const resolvedDateKey =
-                    targetDateKey ??
-                    (isCurrentMonth
-                      ? todayDateKey
-                      : selectedDateKey.startsWith(monthPrefix)
-                        ? selectedDateKey
-                        : `${monthPrefix}-01`);
-                  handleSelectDateKey(resolvedDateKey);
-                  setAddEventDateKey(resolvedDateKey);
+            {/* PC時はカレンダー右横に選択日の実戦リストを並列・追従表示 */}
+            <div className="hidden lg:sticky lg:top-5 lg:block">
+              <DaySessionList
+                dateKey={selectedDateKey}
+                sessions={selectedDaySessions}
+                effectiveDay={selectedEffectiveDay}
+                dayHighlights={calendarSelectedDayScheduled}
+                photoCountsBySession={photoCountBySessionId}
+                hasHalls={allHalls.length > 0}
+                loading={monthSessionsLoading}
+                onPrevDay={() => shiftSelectedDay(-1)}
+                onNextDay={() => shiftSelectedDay(1)}
+                onSelectSession={handleSelectSession}
+                onAddPastSession={() => setManualSheetOpen(true)}
+                onOpenGroupSettlement={() => setGroupSheetOpen(true)}
+                onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
+                onAddDayEvent={() => setAddEventDateKey(selectedDateKey)}
+                onDeleteScheduledEvent={(hallId, eventId, title) => {
+                  void handleDeleteScheduledEvent(hallId, eventId, title);
                 }}
-                onToggleVisitInCalendar={handleToggleVisitInCalendar}
-                onToggleHallEventInCalendar={handleToggleHallEventInCalendar}
-                onToggleSpecialDayInCalendar={handleToggleSpecialDayInCalendar}
-                onDeleteScheduledEvent={handleDeleteScheduledEvent}
-                onJumpToDateCalendar={(targetDateKey) => {
-                  handleSelectDateKey(targetDateKey);
-                  handleChangeHomeViewMode('calendar');
-                }}
-                onOpenMyList={onOpenMyList}
               />
-            </Suspense>
-          )}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* モバイル・タブレットのカレンダー表示時のみ、選択日の実戦リスト（左右スワイプで前日・翌日移動）を下部に表示 */}
-      {homeViewMode === 'calendar' && (
-        <div {...daySwipe.handlers} className="overflow-x-clip lg:hidden">
+      {/* モバイル・タブレットの選択日実戦リスト（左右スワイプで前日・翌日移動） */}
+      <div {...daySwipe.handlers} className="overflow-x-clip lg:hidden">
           <div
             key={daySlide?.key ?? 'day-init'}
             className={dayAnimClass}
@@ -654,7 +480,6 @@ export function HomeScreen({
             />
           </div>
         </div>
-      )}
 
       {monthPickerOpen && (
         <Suspense fallback={null}>

@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.0.0';
+export const LATEST_CHANGELOG_VERSION = 'v5.1.0';
 export const LATEST_CHANGELOG_TITLE =
-  'マイページ刷新・店舗カレンダー・関東1,148店舗＆パチスロ分析切替・王冠バッジに対応';
+  'カレンダー・マイページの導線整理、設定画面の最適化、思い出ギャラリーを写真アプリ風に刷新';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

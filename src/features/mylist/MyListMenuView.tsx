@@ -1,14 +1,19 @@
 import {
+  CalendarSearch,
   ChevronRight,
   Cpu,
+  Images,
   MapPin,
+  Newspaper,
   Store,
   Trophy,
   UserCheck,
   Users,
 } from 'lucide-react';
+import { formatNewsShortDate } from '../../db/catalogNews';
 
 export type MyListMenuTarget =
+  | 'events'
   | 'profile'
   | 'halls'
   | 'machines'
@@ -25,7 +30,12 @@ interface MyListMenuViewProps {
   pendingCatalogUpdateCount: number;
   unlinkedMachineCount: number;
   memberCount: number;
+  photoCount?: number;
+  hasUnreadNews?: boolean;
+  latestNewsDate?: string | null;
   onOpenSubPage: (target: MyListMenuTarget) => void;
+  onOpenPhotoAlbum?: () => void;
+  onOpenNews?: () => void;
 }
 
 export function MyListMenuView({
@@ -38,7 +48,12 @@ export function MyListMenuView({
   pendingCatalogUpdateCount,
   unlinkedMachineCount,
   memberCount,
+  photoCount = 0,
+  hasUnreadNews = false,
+  latestNewsDate = null,
   onOpenSubPage,
+  onOpenPhotoAlbum,
+  onOpenNews,
 }: MyListMenuViewProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -50,26 +65,120 @@ export function MyListMenuView({
 
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[860px] space-y-5">
-          {/* マイ設定 */}
+          {/* 探す・情報 */}
           <section className="space-y-2">
-            <h2 className="px-3 text-[12px] font-medium text-pewter">マイ設定</h2>
-            <div className="overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+            <h2 className="px-3 text-[12px] font-medium text-pewter">探す・情報</h2>
+            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
               <button
                 type="button"
-                onClick={() => onOpenSubPage('profile')}
+                onClick={() => onOpenSubPage('events')}
                 className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
-                    <MapPin className="h-4.5 w-4.5" />
+                    <CalendarSearch className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[14px] font-semibold text-chalk">
-                      活動エリア・ニックネーム
+                      イベント・来店を探す
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      エリア：{activityAreasSummary}
-                      {myNickname ? ` ／ ${myNickname}` : ''}
+                      特定日・取材・来店からカレンダーへ登録
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              {onOpenNews && (
+                <button
+                  type="button"
+                  onClick={onOpenNews}
+                  className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-jade/12 text-jade">
+                      <Newspaper className="h-4.5 w-4.5" />
+                      {hasUnreadNews && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-crimson ring-2 ring-panel"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[14px] font-semibold text-chalk">
+                          ニュース・お知らせ
+                        </span>
+                        {hasUnreadNews && (
+                          <span className="rounded-[4px] bg-crimson/14 px-1.5 py-0.5 text-[10px] font-bold text-crimson">
+                            未読
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 truncate font-num text-[11px] text-pewter">
+                        {latestNewsDate
+                          ? `最新号 · ${formatNewsShortDate(latestNewsDate)}`
+                          : '週刊パチスロニュース・カタログ更新'}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* コレクション */}
+          <section className="space-y-2">
+            <h2 className="px-3 text-[12px] font-medium text-pewter">コレクション</h2>
+            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+              {onOpenPhotoAlbum && (
+                <button
+                  type="button"
+                  onClick={onOpenPhotoAlbum}
+                  className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                      <Images className="h-4.5 w-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[14px] font-semibold text-chalk">
+                          思い出ギャラリー
+                        </span>
+                        {photoCount > 0 && (
+                          <span className="rounded-full bg-brass/14 px-2 py-0.5 font-num text-[10px] font-bold text-brass">
+                            {photoCount}枚
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 truncate text-[11px] text-pewter">
+                        確定画面や思い出の写真をアルバムで振り返る
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => onOpenSubPage('ranking')}
+                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-brass">
+                    <Trophy className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      マイ機種ランキング（TOP5）
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      スロット・パチンコの年代別お気に入り＆シェア
                     </div>
                   </div>
                 </div>
@@ -179,25 +288,26 @@ export function MyListMenuView({
             </div>
           </section>
 
-          {/* ランキング */}
+          {/* マイ設定 */}
           <section className="space-y-2">
-            <h2 className="px-3 text-[12px] font-medium text-pewter">ランキング</h2>
+            <h2 className="px-3 text-[12px] font-medium text-pewter">マイ設定</h2>
             <div className="overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
               <button
                 type="button"
-                onClick={() => onOpenSubPage('ranking')}
+                onClick={() => onOpenSubPage('profile')}
                 className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-brass">
-                    <Trophy className="h-4.5 w-4.5" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                    <MapPin className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0">
                     <div className="text-[14px] font-semibold text-chalk">
-                      マイ機種ランキング（TOP5）
+                      活動エリア・ニックネーム
                     </div>
                     <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      スロット・パチンコの年代別お気に入り＆シェア
+                      エリア：{activityAreasSummary}
+                      {myNickname ? ` ／ ${myNickname}` : ''}
                     </div>
                   </div>
                 </div>
