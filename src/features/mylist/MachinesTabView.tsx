@@ -108,17 +108,51 @@ export function MachinesTabView({
     return filteredMachines.filter((m) => m.tier === filterTier);
   }, [filteredMachines, filterTier]);
 
-  const machineIds = useMemo(() => tierFilteredMachines.map((m) => m.id), [tierFilteredMachines]);
+  const tierGroupedMachines = useMemo(() => {
+    const groups: Record<'S' | 'A' | 'B' | '__none__', MachinePreset[]> = {
+      S: [],
+      A: [],
+      B: [],
+      __none__: [],
+    };
+    for (const m of tierFilteredMachines) {
+      const key = m.tier ?? '__none__';
+      groups[key].push(m);
+    }
+    return [...groups.S, ...groups.A, ...groups.B, ...groups.__none__];
+  }, [tierFilteredMachines]);
+
+  const tierById = useMemo(
+    () => new Map(tierGroupedMachines.map((m) => [m.id, m.tier ?? '__none__'])),
+    [tierGroupedMachines]
+  );
+
+  const groupCountByKey = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of tierGroupedMachines) {
+      const key = m.tier ?? '__none__';
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return counts;
+  }, [tierGroupedMachines]);
+
+  const canReorderAnyGroup = useMemo(
+    () => Array.from(groupCountByKey.values()).some((c) => c > 1),
+    [groupCountByKey]
+  );
+
+  const machineIds = useMemo(() => tierGroupedMachines.map((m) => m.id), [tierGroupedMachines]);
   const { listRef, orderedIds, draggingId, getLongPressDragProps, getDragItemStyle } =
-    useDragReorder({
+    useDragReorder<HTMLDivElement>({
       ids: machineIds,
-      enabled: tierFilteredMachines.length > 1,
+      enabled: canReorderAnyGroup,
+      getGroupKey: (id) => tierById.get(id) ?? '__none__',
       onCommitOrder: onCommitMachineOrder,
     });
   const displayMachines = useMemo(() => {
-    const byId = new Map(tierFilteredMachines.map((m) => [m.id, m]));
+    const byId = new Map(tierGroupedMachines.map((m) => [m.id, m]));
     return orderedIds.map((id) => byId.get(id)).filter((m): m is MachinePreset => Boolean(m));
-  }, [tierFilteredMachines, orderedIds]);
+  }, [tierGroupedMachines, orderedIds]);
 
   const hasActiveFilters =
     filterTier !== 'all' || machineFilterGroup !== 'all' || machineFilterCategory !== 'all';
@@ -440,7 +474,7 @@ export function MachinesTabView({
         <div className="px-4 py-12 text-center">
           <p className="text-[14px] text-chalk">マイ機種はまだありません</p>
           <p className="mt-1.5 text-[12px] text-pewter">
-            右上の「＋」または下のボタンから機種一覧を開いて追加できます。
+            右上の「＋ 機種を追加」または下のボタンから機種一覧を開いて追加できます。
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
@@ -475,13 +509,15 @@ export function MachinesTabView({
               const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
               const tierMeta = machine.tier ? TIER_META_BY_RANK[machine.tier] : undefined;
               const isDragging = draggingId === machine.id;
+              const groupKey = machine.tier ?? '__none__';
+              const canReorderCard = (groupCountByKey.get(groupKey) ?? 0) > 1;
               return (
                 <li
                   key={machine.id}
                   data-reorder-item-id={machine.id}
                   style={getDragItemStyle(machine.id)}
                   className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
-                    reorderMode && !isDragging ? 'reorder-jiggle' : ''
+                    reorderMode && !isDragging && canReorderCard ? 'reorder-jiggle' : ''
                   } ${
                     isDragging
                       ? 'border-brass bg-panel-raised shadow-[0_14px_34px_rgba(0,0,0,0.45)] ring-1 ring-brass/40'
@@ -520,7 +556,11 @@ export function MachinesTabView({
                       onEnterReorderMode,
                     })}
                     className={`flex min-w-0 flex-1 select-none items-center justify-between gap-2 py-2.5 pr-2 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70 ${
-                      reorderMode ? 'pl-3.5 touch-none cursor-grab active:cursor-grabbing' : 'pl-0.5'
+                      reorderMode && canReorderCard
+                        ? 'pl-3.5 touch-none cursor-grab active:cursor-grabbing'
+                        : reorderMode
+                          ? 'pl-3.5'
+                          : 'pl-0.5'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
@@ -556,7 +596,7 @@ export function MachinesTabView({
                       type="button"
                       onClick={() => onOpenMachineHistory(machine.name)}
                       aria-label={`${machine.name}の実戦履歴を見る`}
-                      className="mr-2.5 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
+                      className="mr-2.5 flex h-9 min-w-[66px] shrink-0 items-center justify-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
                     >
                       <BarChart3 className="h-3.5 w-3.5 shrink-0" />
                       <span className="font-num">
@@ -568,17 +608,6 @@ export function MachinesTabView({
               );
             };
 
-            if (reorderMode) {
-              return (
-                <ul
-                  ref={listRef}
-                  className="space-y-2 px-3 py-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0 lg:p-0"
-                >
-                  {displayMachines.map(renderMachineCard)}
-                </ul>
-              );
-            }
-
             const targetTiers =
               filterTier === 'all'
                 ? TIER_META_LIST
@@ -586,7 +615,7 @@ export function MachinesTabView({
             const unrankedMachines = displayMachines.filter((m) => !m.tier);
 
             return (
-              <div className="space-y-4 px-3 py-3 lg:p-0">
+              <div ref={listRef} className="space-y-4 px-3 py-3 lg:p-0">
                 {targetTiers.map((tierMeta) => {
                   const groupItems = displayMachines.filter((m) => m.tier === tierMeta.id);
                   return (

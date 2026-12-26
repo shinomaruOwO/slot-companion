@@ -13,6 +13,8 @@ interface UseDragReorderOptions {
   ids: readonly string[];
   enabled: boolean;
   onCommitOrder: (nextIds: string[]) => void;
+  /** 指定時、同じグループキーの要素間でのみ入れ替えを許可する */
+  getGroupKey?: (id: string) => string;
 }
 
 export interface LongPressDragOptions {
@@ -21,6 +23,9 @@ export interface LongPressDragOptions {
   onTap: () => void;
   onEnterReorderMode: () => void;
 }
+
+const SWAP_COOLDOWN_MS = 70;
+const HOLD_CANCEL_DISTANCE_PX = 12;
 
 function findScrollContainer(el: HTMLElement | null): HTMLElement | null {
   let cur = el?.parentElement ?? null;
@@ -47,11 +52,19 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
   ids,
   enabled,
   onCommitOrder,
+  getGroupKey,
 }: UseDragReorderOptions) {
   const listRef = useRef<T | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [draftIds, setDraftIds] = useState<string[] | null>(null);
   const [dragOffsetY, setDragOffsetY] = useState(0);
+
+  const idsRef = useRef(ids);
+  idsRef.current = ids;
+  const onCommitOrderRef = useRef(onCommitOrder);
+  onCommitOrderRef.current = onCommitOrder;
+  const getGroupKeyRef = useRef(getGroupKey);
+  getGroupKeyRef.current = getGroupKey;
 
   const activePointerIdRef = useRef<number | null>(null);
   const draggingIdRef = useRef<string | null>(null);
@@ -59,17 +72,20 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
   const lastClientYRef = useRef(0);
   const dragOffsetYRef = useRef(0);
   const prevItemTopRef = useRef<number | null>(null);
+  const lastSwapAtRef = useRef(0);
 
   // 長押しタイマー関連
   const holdTimerRef = useRef<number | null>(null);
   const holdOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const holdLatestYRef = useRef<number>(0);
   const holdTargetRef = useRef<HTMLElement | null>(null);
   const holdPointerIdRef = useRef<number | null>(null);
   const holdTriggeredRef = useRef(false);
 
-  // 画面端オートスクロール用
+  // 画面端オートスクロール＆windowリスナー解除用
   const autoScrollRafRef = useRef<number | null>(null);
   const latestPointerYForScrollRef = useRef<number | null>(null);
+  const detachWindowListenersRef = useRef<(() => void) | null>(null);
 
   const orderedIds = useMemo(() => draftIds ?? [...ids], [draftIds, ids]);
 
@@ -91,12 +107,20 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
     holdPointerIdRef.current = null;
   }, []);
 
+  const detachWindowListeners = useCallback(() => {
+    if (detachWindowListenersRef.current) {
+      detachWindowListenersRef.current();
+      detachWindowListenersRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       clearHoldTimer();
       stopAutoScroll();
+      detachWindowListeners();
     };
-  }, [clearHoldTimer, stopAutoScroll]);
+  }, [clearHoldTimer, stopAutoScroll, detachWindowListeners]);
 
   const getItemElement = useCallback((id: string): HTMLElement | null => {
     const container = listRef.current;
@@ -126,6 +150,113 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
     prevItemTopRef.current = rawTop;
   }, [orderedIds, getItemElement]);
 
+  const evaluateSwap = useCallback((clientY: number) => {
+    const currentDraggingId = draggingIdRef.current;
+    const container = listRef.current;
+    const current = draftRef.current;
+    if (!currentDraggingId || !container || !current) return;
+
+    const now = performance.now();
+    if (now - lastSwapAtRef.current < SWAP_COOLDOWN_MS) return;
+
+    const fromIdx = current.indexOf(currentDraggingId);
+    if (fromIdx < 0) return;
+
+    const groupFn = getGroupKeyRef.current;
+    const draggingGroup = groupFn ? groupFn(currentDraggingId) : null;
+
+    const elements = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-reorder-item-id]')
+    );
+    if (elements.length < 2) return;
+
+    let targetId: string | null = null;
+
+    // 上方向への移動（ヒステリシス：対象カードの45%より上に来たら入れ替え）
+    for (const el of elements) {
+      const elId = el.dataset.reorderItemId;
+      if (!elId || elId === currentDraggingId) continue;
+      if (groupFn && groupFn(elId) !== draggingGroup) continue;
+      const elIdx = current.indexOf(elId);
+      if (elIdx < 0 || elIdx >= fromIdx) continue;
+      const rect = el.getBoundingClientRect();
+      if (clientY < rect.top + rect.height * 0.45) {
+        targetId = elId;
+        break;
+      }
+    }
+
+    // 下方向への移動（ヒステリシス：対象カードの55%より下に来たら入れ替え）
+    if (!targetId) {
+      for (let i = elements.length - 1; i >= 0; i -= 1) {
+        const el = elements[i];
+        const elId = el?.dataset.reorderItemId;
+        if (!elId || elId === currentDraggingId) continue;
+        if (groupFn && groupFn(elId) !== draggingGroup) continue;
+        const elIdx = current.indexOf(elId);
+        if (elIdx <= fromIdx) continue;
+        const rect = el.getBoundingClientRect();
+        if (clientY > rect.top + rect.height * 0.55) {
+          targetId = elId;
+          break;
+        }
+      }
+    }
+
+    if (!targetId || targetId === currentDraggingId) return;
+    const toIdx = current.indexOf(targetId);
+    if (toIdx < 0 || fromIdx === toIdx) return;
+
+    const next = [...current];
+    const [moved] = next.splice(fromIdx, 1);
+    if (!moved) return;
+    next.splice(toIdx, 0, moved);
+    lastSwapAtRef.current = now;
+    draftRef.current = next;
+    setDraftIds(next);
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      navigator.vibrate(8);
+    }
+  }, []);
+
+  const moveDrag = useCallback(
+    (pointerId: number, clientY: number) => {
+      if (activePointerIdRef.current !== pointerId || !draggingIdRef.current) return;
+
+      const dy = clientY - lastClientYRef.current;
+      lastClientYRef.current = clientY;
+      latestPointerYForScrollRef.current = clientY;
+      const nextOffset = dragOffsetYRef.current + dy;
+      dragOffsetYRef.current = nextOffset;
+      setDragOffsetY(nextOffset);
+
+      evaluateSwap(clientY);
+    },
+    [evaluateSwap]
+  );
+
+  const finishDrag = useCallback(() => {
+    detachWindowListeners();
+    stopAutoScroll();
+    const finalIds = draftRef.current;
+    const prevIds = idsRef.current;
+    const changed =
+      finalIds !== null &&
+      (finalIds.length !== prevIds.length || finalIds.some((id, idx) => id !== prevIds[idx]));
+    activePointerIdRef.current = null;
+    draggingIdRef.current = null;
+    draftRef.current = null;
+    prevItemTopRef.current = null;
+    dragOffsetYRef.current = 0;
+    lastSwapAtRef.current = 0;
+    setDraggingId(null);
+    setDraftIds(null);
+    setDragOffsetY(0);
+    if (changed && finalIds) {
+      onCommitOrderRef.current(finalIds);
+    }
+  }, [detachWindowListeners, stopAutoScroll]);
+
   const startAutoScrollLoop = useCallback(() => {
     if (autoScrollRafRef.current !== null) return;
     const step = () => {
@@ -146,13 +277,60 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
           delta = Math.ceil(((pointerY - (rect.bottom - edge)) / edge) * 10);
         }
         if (delta !== 0) {
+          const before = scroller.scrollTop;
           scroller.scrollTop += delta;
+          const actualDelta = scroller.scrollTop - before;
+          if (actualDelta !== 0) {
+            const nextOffset = dragOffsetYRef.current + actualDelta;
+            dragOffsetYRef.current = nextOffset;
+            setDragOffsetY(nextOffset);
+            evaluateSwap(pointerY);
+          }
         }
       }
       autoScrollRafRef.current = window.requestAnimationFrame(step);
     };
     autoScrollRafRef.current = window.requestAnimationFrame(step);
-  }, []);
+  }, [evaluateSwap]);
+
+  const attachWindowListeners = useCallback(
+    (pointerId: number) => {
+      detachWindowListeners();
+      const handleWindowMove = (e: PointerEvent) => {
+        if (e.pointerId !== pointerId) return;
+        moveDrag(e.pointerId, e.clientY);
+      };
+      const handleWindowUp = (e: PointerEvent) => {
+        if (e.pointerId !== pointerId) return;
+        clearHoldTimer();
+        finishDrag();
+      };
+      const handleWindowBlur = () => {
+        clearHoldTimer();
+        finishDrag();
+      };
+      const preventTouchScroll = (e: TouchEvent) => {
+        if (draggingIdRef.current) {
+          e.preventDefault();
+        }
+      };
+
+      window.addEventListener('pointermove', handleWindowMove);
+      window.addEventListener('pointerup', handleWindowUp);
+      window.addEventListener('pointercancel', handleWindowUp);
+      window.addEventListener('blur', handleWindowBlur);
+      window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+
+      detachWindowListenersRef.current = () => {
+        window.removeEventListener('pointermove', handleWindowMove);
+        window.removeEventListener('pointerup', handleWindowUp);
+        window.removeEventListener('pointercancel', handleWindowUp);
+        window.removeEventListener('blur', handleWindowBlur);
+        window.removeEventListener('touchmove', preventTouchScroll);
+      };
+    },
+    [clearHoldTimer, detachWindowListeners, finishDrag, moveDrag]
+  );
 
   const beginDrag = useCallback(
     (id: string, pointerId: number, clientY: number, captureTarget: HTMLElement | null) => {
@@ -160,10 +338,10 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
         try {
           captureTarget.setPointerCapture(pointerId);
         } catch {
-          // 無視
+          // 無視（windowリスナーで補完される）
         }
       }
-      const initial = [...ids];
+      const initial = [...idsRef.current];
       const el = getItemElement(id);
       prevItemTopRef.current = el ? el.getBoundingClientRect().top : null;
       activePointerIdRef.current = pointerId;
@@ -171,85 +349,19 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
       draftRef.current = initial;
       lastClientYRef.current = clientY;
       dragOffsetYRef.current = 0;
+      lastSwapAtRef.current = 0;
       latestPointerYForScrollRef.current = clientY;
       setDraggingId(id);
       setDraftIds(initial);
       setDragOffsetY(0);
+      attachWindowListeners(pointerId);
       startAutoScrollLoop();
       if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
         navigator.vibrate(14);
       }
     },
-    [ids, getItemElement, startAutoScrollLoop]
+    [attachWindowListeners, getItemElement, startAutoScrollLoop]
   );
-
-  const moveDrag = useCallback((pointerId: number, clientY: number) => {
-    const currentDraggingId = draggingIdRef.current;
-    if (activePointerIdRef.current !== pointerId || !currentDraggingId) return;
-
-    const dy = clientY - lastClientYRef.current;
-    lastClientYRef.current = clientY;
-    latestPointerYForScrollRef.current = clientY;
-    const nextOffset = dragOffsetYRef.current + dy;
-    dragOffsetYRef.current = nextOffset;
-    setDragOffsetY(nextOffset);
-
-    const container = listRef.current;
-    const current = draftRef.current;
-    if (!container || !current) return;
-
-    const elements = Array.from(
-      container.querySelectorAll<HTMLElement>('[data-reorder-item-id]')
-    );
-    if (elements.length < 2) return;
-
-    let targetId: string | null = null;
-    for (const el of elements) {
-      const rect = el.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      if (clientY < midY) {
-        targetId = el.dataset.reorderItemId ?? null;
-        break;
-      }
-    }
-    if (!targetId) {
-      targetId = elements[elements.length - 1]?.dataset.reorderItemId ?? null;
-    }
-    if (!targetId || targetId === currentDraggingId) return;
-
-    const fromIdx = current.indexOf(currentDraggingId);
-    const toIdx = current.indexOf(targetId);
-    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
-
-    const next = [...current];
-    const [moved] = next.splice(fromIdx, 1);
-    if (!moved) return;
-    next.splice(toIdx, 0, moved);
-    draftRef.current = next;
-    setDraftIds(next);
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(8);
-    }
-  }, []);
-
-  const finishDrag = useCallback(() => {
-    stopAutoScroll();
-    const finalIds = draftRef.current;
-    const changed =
-      finalIds !== null &&
-      (finalIds.length !== ids.length || finalIds.some((id, idx) => id !== ids[idx]));
-    activePointerIdRef.current = null;
-    draggingIdRef.current = null;
-    draftRef.current = null;
-    prevItemTopRef.current = null;
-    dragOffsetYRef.current = 0;
-    setDraggingId(null);
-    setDraftIds(null);
-    setDragOffsetY(0);
-    if (changed && finalIds) {
-      onCommitOrder(finalIds);
-    }
-  }, [ids, onCommitOrder, stopAutoScroll]);
 
   const getHandleProps = (id: string) => ({
     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => {
@@ -290,6 +402,7 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
         clearHoldTimer();
         holdTriggeredRef.current = false;
         holdOriginRef.current = { x: e.clientX, y: e.clientY };
+        holdLatestYRef.current = e.clientY;
         holdTargetRef.current = e.currentTarget;
         holdPointerIdRef.current = e.pointerId;
         if (!enabled) return;
@@ -297,11 +410,11 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
         holdTimerRef.current = window.setTimeout(() => {
           holdTimerRef.current = null;
           holdTriggeredRef.current = true;
-          const originY = holdOriginRef.current?.y ?? e.clientY;
+          const latestY = holdLatestYRef.current;
           const targetEl = holdTargetRef.current;
           const pId = holdPointerIdRef.current ?? e.pointerId;
           onEnterReorderMode();
-          beginDrag(id, pId, originY, targetEl);
+          beginDrag(id, pId, latestY, targetEl);
         }, holdMs);
       },
       onPointerMove: (e: ReactPointerEvent<HTMLElement>) => {
@@ -311,7 +424,8 @@ export function useDragReorder<T extends HTMLElement = HTMLUListElement>({
         }
         const origin = holdOriginRef.current;
         if (!origin) return;
-        if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > 10) {
+        holdLatestYRef.current = e.clientY;
+        if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) > HOLD_CANCEL_DISTANCE_PX) {
           clearHoldTimer();
         }
       },

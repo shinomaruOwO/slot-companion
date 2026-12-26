@@ -113,7 +113,7 @@ export function HallsTabView({
         <div className="px-4 py-12 text-center">
           <p className="text-[14px] text-chalk">登録済みの店舗はまだありません</p>
           <p className="mt-1.5 text-[12px] text-pewter">
-            右上の「＋」または下のボタンからよく行く店舗を追加できます。
+            右上の「＋ 店舗を追加」または下のボタンからよく行く店舗を追加できます。
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
@@ -166,7 +166,7 @@ export function HallsTabView({
               key={hall.id}
               data-reorder-item-id={hall.id}
               style={getDragItemStyle(hall.id)}
-              className={`flex items-center overflow-hidden rounded-[12px] border bg-panel shadow-[var(--ios-card-shadow)] transition-colors ${
+              className={`flex min-h-[62px] w-full items-center overflow-hidden rounded-[12px] border bg-panel shadow-[var(--ios-card-shadow)] transition-colors ${
                 reorderMode && !isDragging ? 'reorder-jiggle' : ''
               } ${
                 isDragging
@@ -174,18 +174,17 @@ export function HallsTabView({
                   : 'border-hairline'
               }`}
             >
-              {hasTodayHighlight ? (
-                <span
-                  aria-hidden="true"
-                  className="w-[3.5px] shrink-0 self-stretch"
-                  style={{ backgroundColor: 'var(--warn-text)' }}
-                />
-              ) : hasUpcomingHighlight ? (
-                <span
-                  aria-hidden="true"
-                  className="w-[3.5px] shrink-0 self-stretch bg-brass"
-                />
-              ) : null}
+              <span
+                aria-hidden="true"
+                className={`w-[3.5px] shrink-0 self-stretch ${
+                  hasTodayHighlight
+                    ? ''
+                    : hasUpcomingHighlight
+                      ? 'bg-brass'
+                      : 'bg-transparent'
+                }`}
+                style={hasTodayHighlight ? { backgroundColor: 'var(--warn-text)' } : undefined}
+              />
 
               <button
                 type="button"
@@ -275,7 +274,7 @@ export function HallsTabView({
                   type="button"
                   onClick={() => onOpenHallHistory(hall.name)}
                   aria-label={`${hall.name}の実戦履歴を見る`}
-                  className="mr-2.5 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
+                  className="mr-2.5 flex h-9 min-w-[66px] shrink-0 items-center justify-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
                 >
                   <BarChart3 className="h-3.5 w-3.5 shrink-0" />
                   <span className="font-num">

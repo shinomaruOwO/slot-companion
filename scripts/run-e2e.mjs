@@ -189,10 +189,33 @@ async function main() {
     await page.getByText('ストレージ・実戦写真').first().click();
     await page.getByText('ローカル診断ログ').waitFor({ state: 'visible', timeout: 5000 });
 
-    // 6. マイページ → 統一グリッド & マイランキング（総合TOP10枠）確認
+    // 6. マイページ → マイ店舗（カード幅均一） & マイランキング（総合TOP10枠）確認
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
     await page.getByText('マイ店舗').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('マイ機種').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    await page.getByText('マイ店舗').first().click();
+    await page.getByRole('button', { name: '店舗一覧から追加' }).waitFor({ state: 'visible', timeout: 5000 });
+    const hallCardMetrics = await page.evaluate(() => {
+      const items = Array.from(document.querySelectorAll('li[data-reorder-item-id]'));
+      return items.map((el) => {
+        const rect = el.getBoundingClientRect();
+        return { width: rect.width, height: rect.height };
+      });
+    });
+    if (hallCardMetrics.length >= 2) {
+      const firstWidth = hallCardMetrics[0].width;
+      for (const m of hallCardMetrics) {
+        if (Math.abs(m.width - firstWidth) > 1) {
+          throw new Error(`マイ店舗カードの横幅が揃っていません: ${firstWidth} vs ${m.width}`);
+        }
+        if (m.height < 61) {
+          throw new Error(`マイ店舗カードの最小高さが不足しています: ${m.height}`);
+        }
+      }
+    }
+    await page.getByRole('button', { name: '戻る' }).first().click();
+
     await page.getByText('マイランキング').first().click();
     await page.getByText('0 / 10 枠').waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('10位を選ぶ').waitFor({ state: 'visible', timeout: 5000 });

@@ -8,7 +8,11 @@ import {
   getCachedHallCatalog,
   type CatalogHallEntry,
 } from '../../db/hallCatalog';
-import { normalizeCompareKey, normalizeSearchKey } from '../../db/normalize';
+import {
+  normalizeCompareKey,
+  normalizeExchangeRateFields,
+  normalizeSearchKey,
+} from '../../db/normalize';
 import { createHallPreset } from '../../db/repositories';
 import type { HallPreset } from '../../db/types';
 import { formatActivityAreasSummary } from '../../db/uiPrefs';
@@ -151,12 +155,17 @@ export function HallCatalogSubPage({
     if (addingId) return;
     setAddingId(entry.catalogId);
     try {
+      const rate = normalizeExchangeRateFields({
+        exchangeRateLabel: entry.exchangeRateLabel,
+      });
       await createHallPreset({
         catalogId: entry.catalogId,
         prefecture: entry.prefecture,
         area: entry.area,
         name: entry.name,
-        exchangeRateType: 'none',
+        exchangeRateType: rate.exchangeRateType,
+        loanMedals: rate.loanMedals,
+        exchangeMedals: rate.exchangeMedals,
         replayMemo: '',
       });
       onNotify(`「${entry.name}」をマイページに追加しました`);
@@ -179,7 +188,7 @@ export function HallCatalogSubPage({
             <button
               type="button"
               onClick={onOpenCreateManual}
-              className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+              className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
             >
               <Plus className="h-3.5 w-3.5 text-brass" />
               <span>自由入力</span>

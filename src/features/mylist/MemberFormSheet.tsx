@@ -25,15 +25,19 @@ export function MemberFormSheet({
   onNotify,
 }: MemberFormSheetProps) {
   const [memberName, setMemberName] = useState('');
+  const [nameDirty, setNameDirty] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [memberMemo, setMemberMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!open) return;
     setConfirmDelete(false);
+    setNameDirty(false);
     setNameError(null);
+    setSaving(false);
     if (editingMember) {
       setMemberName(editingMember.name);
       setMemberMemo(editingMember.memo);
@@ -54,6 +58,7 @@ export function MemberFormSheet({
   };
 
   const handleSave = async () => {
+    if (saving) return;
     const err = validateName(memberName);
     if (err) {
       setNameError(err);
@@ -61,15 +66,20 @@ export function MemberFormSheet({
       return;
     }
     setNameError(null);
-    const trimmed = memberName.trim();
-    if (editingMember) {
-      await updateMemberPreset(editingMember.id, { name: trimmed, memo: memberMemo });
-      onNotify('メンバーを更新しました');
-    } else {
-      await createMemberPreset({ name: trimmed, memo: memberMemo });
-      onNotify('メンバーを追加しました');
+    setSaving(true);
+    try {
+      const trimmed = memberName.trim();
+      if (editingMember) {
+        await updateMemberPreset(editingMember.id, { name: trimmed, memo: memberMemo });
+        onNotify('メンバーを更新しました');
+      } else {
+        await createMemberPreset({ name: trimmed, memo: memberMemo });
+        onNotify('メンバーを追加しました');
+      }
+      onClose();
+    } finally {
+      setSaving(false);
     }
-    onClose();
   };
 
   const handleDelete = async () => {
@@ -108,10 +118,11 @@ export function MemberFormSheet({
             ))}
           <button
             type="button"
+            disabled={saving}
             onClick={() => void handleSave()}
-            className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
+            className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-60"
           >
-            {editingMember ? '変更を保存' : 'メンバーを保存'}
+            {saving ? '保存中…' : editingMember ? '変更を保存' : 'メンバーを保存'}
           </button>
         </div>
       }
@@ -131,10 +142,12 @@ export function MemberFormSheet({
             aria-describedby={nameError ? 'member-name-error' : undefined}
             onChange={(e) => {
               const next = e.target.value;
+              setNameDirty(true);
               setMemberName(next);
               if (nameError && !validateName(next)) setNameError(null);
             }}
             onBlur={() => {
+              if (!nameDirty) return;
               const err = validateName(memberName);
               if (err) setNameError(err);
             }}

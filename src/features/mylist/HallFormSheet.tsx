@@ -45,6 +45,7 @@ interface HallFormSheetProps {
 
 export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallFormSheetProps) {
   const [hallName, setHallName] = useState('');
+  const [nameDirty, setNameDirty] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   const [rateDraft, setRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
@@ -57,6 +58,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
   useEffect(() => {
     if (!open) return;
     setConfirmDelete(false);
+    setNameDirty(false);
     setNameError(null);
     setMonthDayInput('');
     if (editingHall) {
@@ -192,10 +194,11 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
             ))}
           <button
             type="button"
+            disabled={saving}
             onClick={() => void handleSave()}
-            className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed"
+            className="h-12 flex-1 rounded-[8px] bg-brass text-[15px] font-semibold text-on-brass active:bg-brass-pressed disabled:opacity-60"
           >
-            {editingHall ? '変更を保存' : '店舗を保存'}
+            {saving ? '保存中…' : editingHall ? '変更を保存' : '店舗を保存'}
           </button>
         </div>
       }
@@ -214,11 +217,12 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
             aria-invalid={Boolean(nameError)}
             aria-describedby={nameError ? 'hall-name-error' : undefined}
             onChange={(e) => {
+              setNameDirty(true);
               setHallName(e.target.value);
               if (nameError && e.target.value.trim()) setNameError(null);
             }}
             onBlur={() => {
-              if (!hallName.trim()) setNameError('店舗名を入力してください');
+              if (nameDirty && !hallName.trim()) setNameError('店舗名を入力してください');
             }}
             placeholder="例：アイランド秋葉原店"
             className={`mt-1.5 h-11 w-full rounded-[8px] border bg-obsidian px-3 text-[15px] text-chalk placeholder:text-pewter/50 focus:outline-none ${
