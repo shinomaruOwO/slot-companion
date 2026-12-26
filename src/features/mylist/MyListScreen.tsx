@@ -492,12 +492,16 @@ export function MyListScreen({
 
     if (subPage === 'halls' || subPage === 'machines' || subPage === 'members') {
       const headerTitle =
-        subPage === 'halls' ? '店舗' : subPage === 'machines' ? '機種' : 'メンバー';
+        subPage === 'halls'
+          ? 'お気に入り店舗'
+          : subPage === 'machines'
+            ? 'お気に入り機種'
+            : 'ノリ打ちメンバー';
       const headerSubtitle =
         subPage === 'halls'
           ? `登録 ${halls.length}店舗`
           : subPage === 'machines'
-            ? `マイ機種 ${myListMachines.length}件`
+            ? `登録 ${myListMachines.length}件`
             : `登録 ${members.length}名`;
 
       return (

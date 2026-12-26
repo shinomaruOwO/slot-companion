@@ -78,9 +78,9 @@ export function MyListMenuView({
             </div>
           </section>
 
-          {/* マイデータ（店舗・機種・メンバー） */}
+          {/* お気に入り・登録 */}
           <section className="space-y-2">
-            <h2 className="px-3 text-[12px] font-medium text-pewter">マイデータ</h2>
+            <h2 className="px-3 text-[12px] font-medium text-pewter">お気に入り・登録</h2>
             <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
               <button
                 type="button"
@@ -93,7 +93,7 @@ export function MyListMenuView({
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-[14px] font-semibold text-chalk">店舗</span>
+                      <span className="text-[14px] font-semibold text-chalk">お気に入り店舗</span>
                       {unlinkedHallCount > 0 && (
                         <span
                           className="rounded-[4px] border px-1.5 py-0.5 font-num text-[10px] font-bold"
@@ -126,7 +126,7 @@ export function MyListMenuView({
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[14px] font-semibold text-chalk">機種</span>
+                      <span className="text-[14px] font-semibold text-chalk">お気に入り機種</span>
                       {pendingCatalogUpdateCount > 0 && (
                         <span className="rounded-[4px] bg-jade/14 px-1.5 py-0.5 font-num text-[10px] font-bold text-jade">
                           更新 {pendingCatalogUpdateCount}
@@ -146,7 +146,7 @@ export function MyListMenuView({
                       )}
                     </div>
                     <div className="mt-0.5 truncate font-num text-[11px] text-pewter">
-                      マイ機種 {machineCount}件（★お気に入り {favoriteMachineCount}件）
+                      登録 {machineCount}件（★お気に入り {favoriteMachineCount}件）
                     </div>
                   </div>
                 </div>
@@ -164,7 +164,7 @@ export function MyListMenuView({
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[14px] font-semibold text-chalk">メンバー</span>
+                      <span className="text-[14px] font-semibold text-chalk">ノリ打ちメンバー</span>
                       {memberCount > 0 && (
                         <UserCheck className="h-3.5 w-3.5 text-pewter/70" aria-hidden="true" />
                       )}
