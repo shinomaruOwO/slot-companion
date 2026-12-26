@@ -8,6 +8,7 @@ import {
   collectScheduledEventsForMonth,
   detectStrongMediaKind,
   findMatchingSpecialDayScheduledEvent,
+  findNextHallHighlight,
   formatSpecialDayEventTitle,
   matchesSpecialDayRule,
   togglePerformerInEventTitle,
@@ -205,5 +206,41 @@ describe('hallEvents', () => {
       findMatchingSpecialDayScheduledEvent(undefined, '2026-12-25', ['5の付く日']),
       null
     );
+  });
+
+  it('findNextHallHighlight は本日・近日・該当なしを正しく判定する', () => {
+    const hall: HallPreset = {
+      id: 'h1',
+      name: 'テスト店',
+      exchangeRateType: 'equal',
+      replayMemo: '',
+      specialDayRules: [{ type: 'digit', digit: 5 }],
+      scheduledEvents: [{ id: 'ev1', dateKey: '2026-12-25', title: '周年イベント' }],
+      createdAt: 1,
+      updatedAt: 1,
+    };
+
+    const todayHit = findNextHallHighlight(hall, '2026-12-25', 7);
+    assert.deepEqual(todayHit, {
+      dateKey: '2026-12-25',
+      shortDateLabel: '12/25',
+      daysUntil: 0,
+      primaryLabel: '周年イベント',
+      extraCount: 1,
+      hasScheduledEvent: true,
+    });
+
+    const futureHit = findNextHallHighlight(hall, '2026-12-23', 7);
+    assert.deepEqual(futureHit, {
+      dateKey: '2026-12-25',
+      shortDateLabel: '12/25',
+      daysUntil: 2,
+      primaryLabel: '周年イベント',
+      extraCount: 1,
+      hasScheduledEvent: true,
+    });
+
+    const noHit = findNextHallHighlight(hall, '2026-12-26', 7);
+    assert.equal(noHit, null);
   });
 });

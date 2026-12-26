@@ -297,3 +297,50 @@ export function findMatchingSpecialDayScheduledEvent(
   }
   return null;
 }
+
+export interface NextHallHighlight {
+  dateKey: string;
+  shortDateLabel: string;
+  daysUntil: number;
+  primaryLabel: string;
+  extraCount: number;
+  hasScheduledEvent: boolean;
+}
+
+function addDaysToDateKey(dateKey: string, days: number): string | null {
+  const m = dateKey.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + days);
+  const y = d.getFullYear();
+  const mon = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${mon}-${day}`;
+}
+
+export function findNextHallHighlight(
+  hall: HallPreset,
+  todayDateKey: string,
+  lookaheadDays = 7
+): NextHallHighlight | null {
+  const hasRules = (hall.specialDayRules?.length ?? 0) > 0;
+  const hasEvents = (hall.scheduledEvents?.length ?? 0) > 0;
+  if (!hasRules && !hasEvents) return null;
+
+  for (let offset = 0; offset <= lookaheadDays; offset += 1) {
+    const dateKey = addDaysToDateKey(todayDateKey, offset);
+    if (!dateKey) return null;
+    const hits = collectHallEventsForDate(dateKey, [hall]);
+    const hit = hits[0];
+    if (!hit || hit.tags.length === 0) continue;
+    const [, monStr, dayStr] = dateKey.split('-');
+    return {
+      dateKey,
+      shortDateLabel: `${Number(monStr)}/${Number(dayStr)}`,
+      daysUntil: offset,
+      primaryLabel: hit.tags[0] ?? '',
+      extraCount: Math.max(0, hit.tags.length - 1),
+      hasScheduledEvent: hit.hasScheduledEvent,
+    };
+  }
+  return null;
+}

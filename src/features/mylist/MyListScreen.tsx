@@ -201,6 +201,22 @@ export function MyListScreen({
     }
     return map;
   }, [allSessionsForUnlinked]);
+  const lastVisitDateByHallKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const s of allSessionsForUnlinked) {
+      if (s.status !== 'completed' || !s.dateKey) continue;
+      if (s.hallId) {
+        const prev = map.get(s.hallId);
+        if (!prev || s.dateKey > prev) map.set(s.hallId, s.dateKey);
+      }
+      const nameKey = normalizeCompareKey(s.hallSnapshot?.name);
+      if (nameKey) {
+        const prev = map.get(nameKey);
+        if (!prev || s.dateKey > prev) map.set(nameKey, s.dateKey);
+      }
+    }
+    return map;
+  }, [allSessionsForUnlinked]);
   const {
     hallCatalogEntries,
     setHallCatalogEntries,
@@ -590,6 +606,7 @@ export function MyListScreen({
                   reorderMode={reorderMode}
                   unlinkedCount={unlinkedHallGroups.length}
                   unlinkedHallKeys={unlinkedHallKeys}
+                  lastVisitDateByHallKey={lastVisitDateByHallKey}
                   onEnterReorderMode={enterReorderMode}
                   onOpenCatalog={() => openSubPage('hall-catalog')}
                   onOpenUnlinked={() => openSubPage('unlinked-halls')}
