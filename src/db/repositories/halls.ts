@@ -32,7 +32,6 @@ export async function createHallPreset(input: {
   replayMemo: string;
   storedMedals?: number | null;
   specialDayRules?: HallSpecialDayRule[];
-  tendencyMemo?: string;
   scheduledEvents?: HallScheduledEvent[];
 }): Promise<HallPreset> {
   const now = Date.now();
@@ -47,7 +46,6 @@ export async function createHallPreset(input: {
     exchangeMedals: input.exchangeMedals,
   });
   const storedMedals = normalizeStoredMedalsValue(input.storedMedals);
-  const tendencyMemo = input.tendencyMemo?.trim();
   const specialDayRules =
     input.specialDayRules && input.specialDayRules.length > 0 ? input.specialDayRules : undefined;
   const scheduledEvents =
@@ -84,11 +82,6 @@ export async function createHallPreset(input: {
           ? { specialDayRules }
           : matched.specialDayRules
             ? { specialDayRules: matched.specialDayRules }
-            : {}),
-        ...(tendencyMemo
-          ? { tendencyMemo }
-          : matched.tendencyMemo
-            ? { tendencyMemo: matched.tendencyMemo }
             : {}),
         ...(scheduledEvents
           ? { scheduledEvents }
@@ -130,7 +123,6 @@ export async function createHallPreset(input: {
       replayMemo: input.replayMemo.trim(),
       ...(storedMedals !== undefined ? { storedMedals } : {}),
       ...(specialDayRules ? { specialDayRules } : {}),
-      ...(tendencyMemo ? { tendencyMemo } : {}),
       ...(scheduledEvents ? { scheduledEvents } : {}),
       createdAt: now,
       updatedAt: now,
@@ -172,7 +164,6 @@ export async function updateHallPreset(
     replayMemo: string;
     storedMedals?: number | null;
     specialDayRules?: HallSpecialDayRule[];
-    tendencyMemo?: string;
     scheduledEvents?: HallScheduledEvent[];
   }
 ): Promise<void> {
@@ -189,8 +180,6 @@ export async function updateHallPreset(
   const hasRulesInput = input.specialDayRules !== undefined;
   const nextRules =
     input.specialDayRules && input.specialDayRules.length > 0 ? input.specialDayRules : undefined;
-  const hasTendencyInput = input.tendencyMemo !== undefined;
-  const nextTendency = input.tendencyMemo?.trim() || undefined;
   const hasEventsInput = input.scheduledEvents !== undefined;
   const nextEvents =
     input.scheduledEvents && input.scheduledEvents.length > 0 ? input.scheduledEvents : undefined;
@@ -234,13 +223,6 @@ export async function updateHallPreset(
           : otherSameName.specialDayRules
             ? { specialDayRules: otherSameName.specialDayRules }
             : {}),
-        ...(hasTendencyInput
-          ? nextTendency
-            ? { tendencyMemo: nextTendency }
-            : {}
-          : otherSameName.tendencyMemo
-            ? { tendencyMemo: otherSameName.tendencyMemo }
-            : {}),
         ...(hasEventsInput
           ? nextEvents
             ? { scheduledEvents: nextEvents }
@@ -254,7 +236,6 @@ export async function updateHallPreset(
         delete targetHall.storedMedals;
       }
       if (hasRulesInput && !nextRules) delete targetHall.specialDayRules;
-      if (hasTendencyInput && !nextTendency) delete targetHall.tendencyMemo;
       if (hasEventsInput && !nextEvents) delete targetHall.scheduledEvents;
       await db.halls.put(targetHall);
       await db.halls.delete(id);
@@ -287,13 +268,6 @@ export async function updateHallPreset(
             : {}
           : prev?.specialDayRules
             ? { specialDayRules: prev.specialDayRules }
-            : {}),
-        ...(hasTendencyInput
-          ? nextTendency
-            ? { tendencyMemo: nextTendency }
-            : {}
-          : prev?.tendencyMemo
-            ? { tendencyMemo: prev.tendencyMemo }
             : {}),
         ...(hasEventsInput
           ? nextEvents
@@ -508,7 +482,6 @@ function isAutoCreatedEmptyHall(hall: HallPreset, relatedSessionCount: number): 
     relatedSessionCount === 0 &&
     hall.exchangeRateType === 'none' &&
     !hall.replayMemo.trim() &&
-    !hall.tendencyMemo?.trim() &&
     (hall.specialDayRules?.length ?? 0) === 0 &&
     (hall.scheduledEvents?.length ?? 0) === 0 &&
     (hall.storedMedals ?? 0) === 0
@@ -720,10 +693,6 @@ export async function migrateUnlinkedHallToCatalog(input: {
         existingTarget.scheduledEvents,
         srcPreset.scheduledEvents
       );
-      const mergedTendency = [existingTarget.tendencyMemo, srcPreset.tendencyMemo]
-        .filter((s): s is string => Boolean(s?.trim()))
-        .join('\n')
-        .trim();
       const mergedReplay = existingTarget.replayMemo.trim() || srcPreset.replayMemo.trim();
       const useSrcRate =
         existingTarget.exchangeRateType === 'none' && srcPreset.exchangeRateType !== 'none';
@@ -741,7 +710,6 @@ export async function migrateUnlinkedHallToCatalog(input: {
         replayMemo: mergedReplay,
         ...(mergedStoredMedals !== undefined ? { storedMedals: mergedStoredMedals } : {}),
         ...(mergedRules ? { specialDayRules: mergedRules } : {}),
-        ...(mergedTendency ? { tendencyMemo: mergedTendency } : {}),
         ...(mergedEvents ? { scheduledEvents: mergedEvents } : {}),
         updatedAt: now,
       };

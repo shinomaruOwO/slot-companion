@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
+import type { CatalogHallEntry } from '../../db/hallCatalog';
 import { formatCatalogMigrationMessage } from '../../db/presetCatalog';
 import { migrateUnlinkedMachineToCatalog } from '../../db/repositories';
+import { migrateUnlinkedHallToCatalog } from '../../db/repositories/halls';
 import type { DayGroupSettlement, SessionRecord } from '../../db/types';
 import type { MachineSelectionResult } from '../session/MachinePickerSheet';
 import {
@@ -33,6 +35,9 @@ const ProfitShareModal = lazy(() =>
 const MachinePickerSheet = lazy(() =>
   import('../session/MachinePickerSheet').then((m) => ({ default: m.MachinePickerSheet }))
 );
+const HallCatalogPickerSheet = lazy(() =>
+  import('../mylist/HallCatalogPickerSheet').then((m) => ({ default: m.HallCatalogPickerSheet }))
+);
 
 export type PickerTarget = null | 'single_month' | 'range_start' | 'range_end';
 
@@ -55,6 +60,7 @@ interface AnalyticsSheetsProps {
   drilldownStat: BreakdownItem | null;
   drilldownSessions: SessionRecord[];
   drilldownIsUnlinked?: boolean;
+  drilldownIsUnlinkedHall?: boolean;
   onCloseDrilldown: () => void;
   onRenamedDrilldown: (nextLabel: string) => void;
   searchOpen: boolean;
@@ -88,6 +94,7 @@ export function AnalyticsSheets({
   drilldownStat,
   drilldownSessions,
   drilldownIsUnlinked = false,
+  drilldownIsUnlinkedHall = false,
   onCloseDrilldown,
   onRenamedDrilldown,
   searchOpen,
@@ -102,11 +109,18 @@ export function AnalyticsSheets({
   onNotify,
 }: AnalyticsSheetsProps) {
   const [migrateSourceName, setMigrateSourceName] = useState<string | null>(null);
+  const [migrateSourceHallName, setMigrateSourceHallName] = useState<string | null>(null);
 
   const handleRequestCatalogMigrate = (sourceMachineName: string) => {
     // 二重 BottomSheet 防止のためドリルダウンを閉じてから機種一覧ピッカーを開く
     onCloseDrilldown();
     setMigrateSourceName(sourceMachineName);
+  };
+
+  const handleRequestHallCatalogMigrate = (sourceHallName: string) => {
+    // 二重 BottomSheet 防止のためドリルダウンを閉じてから店舗一覧ピッカーを開く
+    onCloseDrilldown();
+    setMigrateSourceHallName(sourceHallName);
   };
 
   const handleConfirmMigrate = async (result: MachineSelectionResult) => {
@@ -123,6 +137,24 @@ export function AnalyticsSheets({
       onNotify('機種の変更処理に失敗しました', 'error');
     } finally {
       setMigrateSourceName(null);
+    }
+  };
+
+  const handleConfirmHallMigrate = async (entry: CatalogHallEntry) => {
+    const sourceName = migrateSourceHallName;
+    if (!sourceName) return;
+    try {
+      const res = await migrateUnlinkedHallToCatalog({
+        sourceHallNames: [sourceName],
+        targetEntry: entry,
+      });
+      onNotify(
+        `「${sourceName}」を「${entry.name}」に統一しました（実戦 ${res.updatedSessions}件更新）`
+      );
+    } catch {
+      onNotify('店舗の変更処理に失敗しました', 'error');
+    } finally {
+      setMigrateSourceHallName(null);
     }
   };
 
@@ -176,7 +208,9 @@ export function AnalyticsSheets({
             stat={drilldownStat}
             sessions={drilldownSessions}
             isUnlinkedMachine={drilldownIsUnlinked}
+            isUnlinkedHall={drilldownIsUnlinkedHall}
             onRequestCatalogMigrate={handleRequestCatalogMigrate}
+            onRequestHallCatalogMigrate={handleRequestHallCatalogMigrate}
             onClose={onCloseDrilldown}
             onRenamed={onRenamedDrilldown}
             onSelectSession={(s) => onSelectSessionId(s.id)}
@@ -197,6 +231,21 @@ export function AnalyticsSheets({
             confirmLabelPrefix="に変更する"
             onClose={() => setMigrateSourceName(null)}
             onSelect={(res) => void handleConfirmMigrate(res)}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
+
+      {migrateSourceHallName !== null && (
+        <Suspense fallback={null}>
+          <HallCatalogPickerSheet
+            open={migrateSourceHallName !== null}
+            title="変更先の店舗を選択"
+            currentHallName={migrateSourceHallName}
+            currentLabelPrefix="変更前"
+            confirmLabelPrefix="に変更する"
+            onClose={() => setMigrateSourceHallName(null)}
+            onSelect={(entry) => void handleConfirmHallMigrate(entry)}
             onNotify={onNotify}
           />
         </Suspense>

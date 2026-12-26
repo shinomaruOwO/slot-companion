@@ -94,6 +94,7 @@ export function MachineCatalogSubPage({
   } = useCatalogSync({
     machines: registeredMachines,
     catalogEntries: catalogItems,
+    autoSync: false,
     onCatalogFetched: ({ machines: next, updatedAt }) => {
       setCatalogItems(next);
       setCatalogUpdatedAt(updatedAt);

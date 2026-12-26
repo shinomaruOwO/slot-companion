@@ -29,7 +29,6 @@ export interface HallPreset {
   replayMemo: string;
   storedMedals?: number; // 現在の貯メダル残高（枚）
   specialDayRules?: HallSpecialDayRule[]; // 特定日ルール
-  tendencyMemo?: string; // 傾向・強い取材・狙い目機種メモ
   scheduledEvents?: HallScheduledEvent[]; // 単発イベント・取材予定
   sortOrder?: number;
   createdAt: number;

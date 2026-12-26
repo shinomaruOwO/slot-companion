@@ -29,7 +29,9 @@ interface BreakdownDrilldownSheetProps {
   stat: BreakdownItem | null;
   sessions: SessionRecord[];
   isUnlinkedMachine?: boolean;
+  isUnlinkedHall?: boolean;
   onRequestCatalogMigrate?: (sourceMachineName: string) => void;
+  onRequestHallCatalogMigrate?: (sourceHallName: string) => void;
   onClose: () => void;
   onRenamed: (nextLabel: string) => void;
   onSelectSession: (session: SessionRecord) => void;
@@ -43,7 +45,9 @@ export function BreakdownDrilldownSheet({
   stat,
   sessions,
   isUnlinkedMachine = false,
+  isUnlinkedHall = false,
   onRequestCatalogMigrate,
+  onRequestHallCatalogMigrate,
   onClose,
   onRenamed,
   onSelectSession,
@@ -110,7 +114,7 @@ export function BreakdownDrilldownSheet({
                     機種一覧に未連携の機種名です
                   </div>
                   <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
-                    全期間の同じ機種名を機種一覧の正式名へまとめて変更できます（マイリストへの自動登録は行いません）。
+                    全期間の同じ機種名を機種一覧の正式名へまとめて変更できます（お気に入りへの自動登録は行いません）。
                   </p>
                 </div>
               </div>
@@ -120,6 +124,38 @@ export function BreakdownDrilldownSheet({
                 className="mt-2.5 h-10 w-full rounded-[8px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
               >
                 この台に変更する（機種一覧から選択）
+              </button>
+            </div>
+          )}
+
+          {drilldown.kind === 'hall' && isUnlinkedHall && onRequestHallCatalogMigrate && (
+            <div
+              className="rounded-[10px] border p-3"
+              style={{
+                borderColor: 'var(--warn-border)',
+                backgroundColor: 'var(--warn-bg)',
+              }}
+            >
+              <div className="flex items-start gap-2">
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0"
+                  style={{ color: 'var(--warn-text)' }}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[12.5px] font-bold" style={{ color: 'var(--warn-text)' }}>
+                    店舗一覧に未連携の店舗名です
+                  </div>
+                  <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
+                    全期間の同じ店舗名を店舗一覧の正式名へまとめて変更できます（お気に入りへの自動登録は行いません）。
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onRequestHallCatalogMigrate(drilldown.label)}
+                className="mt-2.5 h-10 w-full rounded-[8px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
+              >
+                この店舗に変更する（店舗一覧から選択）
               </button>
             </div>
           )}

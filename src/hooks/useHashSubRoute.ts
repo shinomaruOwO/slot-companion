@@ -6,13 +6,15 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  */
 export function useHashSubRoute<T extends string>(
   prefix: string,
-  allowedSubPages: readonly T[]
+  allowedSubPages: readonly T[],
+  options?: { ignorePrefixes?: readonly string[] }
 ): {
   subPage: T | null;
   openSubPage: (page: T) => void;
   closeSubPage: () => void;
   resetSubPage: () => void;
 } {
+  const ignorePrefixes = options?.ignorePrefixes;
   const readFromHash = useCallback((): T | null => {
     if (typeof window === 'undefined') return null;
     const raw = window.location.hash;
@@ -32,6 +34,9 @@ export function useHashSubRoute<T extends string>(
     const sync = () => {
       const currentHash = window.location.hash;
       if (currentHash === lastProcessedHashRef.current) return;
+      if (ignorePrefixes?.some((p) => currentHash.startsWith(`#/${p}/`))) {
+        return;
+      }
       lastProcessedHashRef.current = currentHash;
 
       const next = readFromHash();
@@ -48,7 +53,7 @@ export function useHashSubRoute<T extends string>(
       window.removeEventListener('hashchange', sync);
       window.removeEventListener('popstate', sync);
     };
-  }, [readFromHash]);
+  }, [readFromHash, ignorePrefixes]);
 
   const openSubPage = useCallback(
     (page: T) => {

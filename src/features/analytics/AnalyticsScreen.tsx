@@ -50,7 +50,6 @@ const BREAKDOWN_VIEW_ORDER: readonly BreakdownViewStep[] = [
 interface AnalyticsScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-  jumpToMonthRequest?: { monthKey: string; nonce: number } | null;
   resetToYearNonce?: number;
   onJumpToDate?: (dateKey: string) => void;
 }
@@ -58,7 +57,6 @@ interface AnalyticsScreenProps {
 export function AnalyticsScreen({
   isActive = true,
   onNotify,
-  jumpToMonthRequest,
   resetToYearNonce = 0,
   onJumpToDate,
 }: AnalyticsScreenProps) {
@@ -142,6 +140,9 @@ export function AnalyticsScreen({
     unlinkedMachineKeys,
     visibleUnlinkedCount,
     drilldownIsUnlinked,
+    unlinkedHallKeys,
+    visibleUnlinkedHallCount,
+    drilldownIsUnlinkedHall,
   } = useAnalyticsData({
     isActive,
     currentYear,
@@ -194,12 +195,6 @@ export function AnalyticsScreen({
 
   const lastHandledResetRef = useRef(resetToYearNonce);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!jumpToMonthRequest) return;
-    setScope('month');
-    setSelectedMonthKey(jumpToMonthRequest.monthKey);
-  }, [jumpToMonthRequest]);
 
   useEffect(() => {
     if (resetToYearNonce === lastHandledResetRef.current) return;
@@ -692,12 +687,37 @@ export function AnalyticsScreen({
           </>
         )}
         {activeBreakdownView === 'hall' && (
-          <BreakdownList
-            items={hallBreakdown}
-            emptyLabel="この期間の店舗別データはありません"
-            unitLabel="台"
-            onSelectItem={(item) => handleOpenDrilldown('hall', item)}
-          />
+          <>
+            {visibleUnlinkedHallCount > 0 && (
+              <div
+                className="flex items-start gap-2 border-b px-4 py-2.5 text-[12px] lg:px-5"
+                style={{
+                  borderColor: 'var(--warn-border)',
+                  backgroundColor: 'var(--warn-bg)',
+                }}
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  style={{ color: 'var(--warn-text)' }}
+                />
+                <span className="leading-snug text-chalk">
+                  <strong style={{ color: 'var(--warn-text)' }}>
+                    店舗一覧に未連携の店舗が {visibleUnlinkedHallCount}件 あります。
+                  </strong>
+                  <span className="ml-1 text-pewter">
+                    店舗をタップして「この店舗に変更する」から統一できます。
+                  </span>
+                </span>
+              </div>
+            )}
+            <BreakdownList
+              items={hallBreakdown}
+              emptyLabel="この期間の店舗別データはありません"
+              unitLabel="台"
+              unlinkedKeys={unlinkedHallKeys}
+              onSelectItem={(item) => handleOpenDrilldown('hall', item)}
+            />
+          </>
         )}
         {activeBreakdownView === 'weekday' && (
           <BreakdownList
@@ -743,6 +763,7 @@ export function AnalyticsScreen({
         drilldownStat={drilldownStat}
         drilldownSessions={drilldownSessions}
         drilldownIsUnlinked={drilldownIsUnlinked}
+        drilldownIsUnlinkedHall={drilldownIsUnlinkedHall}
         onCloseDrilldown={() => setDrilldown(null)}
         onRenamedDrilldown={(nextLabel) =>
           setDrilldown((prev) => (prev ? { ...prev, label: nextLabel } : null))

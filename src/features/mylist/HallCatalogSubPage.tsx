@@ -11,7 +11,8 @@ import {
 import { normalizeCompareKey, normalizeSearchKey } from '../../db/normalize';
 import { createHallPreset } from '../../db/repositories';
 import type { HallPreset } from '../../db/types';
-import { formatActivityAreasSummary, getActivityAreas } from '../../db/uiPrefs';
+import { formatActivityAreasSummary } from '../../db/uiPrefs';
+import { useActivityAreas } from '../../hooks/useUserProfile';
 
 interface HallCatalogSubPageProps {
   registeredHalls: HallPreset[];
@@ -28,7 +29,7 @@ export function HallCatalogSubPage({
   onCatalogLoaded,
   onNotify,
 }: HallCatalogSubPageProps) {
-  const activityAreas = useMemo(() => getActivityAreas(), []);
+  const activityAreas = useActivityAreas();
   const hasKantoActivity = useMemo(
     () => activityAreas.some((a) => a === '東京都' || a === '神奈川県' || a === '埼玉県'),
     [activityAreas]

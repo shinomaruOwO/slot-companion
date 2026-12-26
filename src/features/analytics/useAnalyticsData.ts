@@ -3,6 +3,12 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import {
+  fetchHallCatalog,
+  getCachedHallCatalog,
+  isHallNameUnlinked,
+  type CatalogHallEntry,
+} from '../../db/hallCatalog';
+import {
   fetchMachineCatalog,
   getCachedMachineCatalog,
   isMachineNameUnlinked,
@@ -90,6 +96,9 @@ export function useAnalyticsData({
   const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
     () => getCachedMachineCatalog()?.machines ?? null
   );
+  const [hallCatalogEntries, setHallCatalogEntries] = useState<CatalogHallEntry[] | null>(
+    () => getCachedHallCatalog()?.halls ?? null
+  );
 
   const selectedSession =
     useLiveQuery(
@@ -98,21 +107,30 @@ export function useAnalyticsData({
     ) ?? null;
 
   useEffect(() => {
-    if (!isActive || catalogEntries !== null) {
-      return;
-    }
+    if (!isActive) return;
     let cancelled = false;
-    void fetchMachineCatalog(false)
-      .then((payload) => {
-        if (!cancelled) setCatalogEntries(payload.machines);
-      })
-      .catch(() => {
-        // カタログ未読込時は未連携判定を保留
-      });
+    if (catalogEntries === null) {
+      void fetchMachineCatalog(false)
+        .then((payload) => {
+          if (!cancelled) setCatalogEntries(payload.machines);
+        })
+        .catch(() => {
+          // カタログ未読込時は未連携判定を保留
+        });
+    }
+    if (hallCatalogEntries === null) {
+      void fetchHallCatalog(false)
+        .then((payload) => {
+          if (!cancelled) setHallCatalogEntries(payload.halls);
+        })
+        .catch(() => {
+          // 店舗カタログ未読込時は未連携判定を保留
+        });
+    }
     return () => {
       cancelled = true;
     };
-  }, [isActive, catalogEntries]);
+  }, [isActive, catalogEntries, hallCatalogEntries]);
 
   const availableYears = useMemo(
     () => getAvailableYears(allSessions, allSettlements, currentYear),
@@ -393,6 +411,27 @@ export function useAnalyticsData({
     return isMachineNameUnlinked(drilldown.label, catalogEntries);
   }, [drilldown, catalogEntries]);
 
+  const unlinkedHallKeys = useMemo(() => {
+    const set = new Set<string>();
+    if (!hallCatalogEntries || hallCatalogEntries.length === 0) return set;
+    for (const item of rawHallBreakdown) {
+      if (isHallNameUnlinked(item.label, hallCatalogEntries)) {
+        set.add(item.key);
+      }
+    }
+    return set;
+  }, [rawHallBreakdown, hallCatalogEntries]);
+
+  const visibleUnlinkedHallCount = useMemo(
+    () => hallBreakdown.filter((item) => unlinkedHallKeys.has(item.key)).length,
+    [hallBreakdown, unlinkedHallKeys]
+  );
+
+  const drilldownIsUnlinkedHall = useMemo(() => {
+    if (drilldown?.kind !== 'hall' || !hallCatalogEntries) return false;
+    return isHallNameUnlinked(drilldown.label, hallCatalogEntries);
+  }, [drilldown, hallCatalogEntries]);
+
   return {
     sessionsLoading,
     allSessions,
@@ -431,5 +470,8 @@ export function useAnalyticsData({
     unlinkedMachineKeys,
     visibleUnlinkedCount,
     drilldownIsUnlinked,
+    unlinkedHallKeys,
+    visibleUnlinkedHallCount,
+    drilldownIsUnlinkedHall,
   };
 }

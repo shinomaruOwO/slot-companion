@@ -270,6 +270,18 @@ export function matchCatalogHall(
 }
 
 /**
+ * 店舗名が共有カタログに未連携かどうかを判定する（未設定・空欄は対象外）
+ */
+export function isHallNameUnlinked(
+  hallName: string,
+  catalog: readonly CatalogHallEntry[]
+): boolean {
+  const canonical = canonicalizeHallName(hallName);
+  if (!isHallNameSet(canonical)) return false;
+  return matchCatalogHall(canonical, catalog) === null;
+}
+
+/**
  * 自由記載で残っている未連携店舗（マイリスト登録済み＋実戦履歴）を抽出する
  * - 空欄・店舗未設定・ノリ打ち精算ダミーは対象外
  */

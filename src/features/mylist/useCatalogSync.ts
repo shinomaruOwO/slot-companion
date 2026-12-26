@@ -12,6 +12,7 @@ import type { MachinePreset } from '../../db/types';
 interface UseCatalogSyncOptions {
   machines: MachinePreset[];
   catalogEntries: CatalogMachineEntry[] | null;
+  autoSync?: boolean;
   onCatalogFetched?: (payload: { machines: CatalogMachineEntry[]; updatedAt: string }) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
@@ -22,6 +23,7 @@ interface UseCatalogSyncOptions {
 export function useCatalogSync({
   machines,
   catalogEntries,
+  autoSync = true,
   onCatalogFetched,
   onNotify,
 }: UseCatalogSyncOptions) {
@@ -39,6 +41,7 @@ export function useCatalogSync({
   );
 
   useEffect(() => {
+    if (!autoSync) return;
     const autoUpdates = previewSyncPlan?.autoUpdate ?? [];
     if (autoUpdates.length === 0) return;
     const signature = autoUpdates
@@ -53,7 +56,7 @@ export function useCatalogSync({
         lastAutoSyncSignatureRef.current = '';
       }
     });
-  }, [previewSyncPlan]);
+  }, [autoSync, previewSyncPlan]);
 
   const pendingUpdateCount = previewSyncPlan ? previewSyncPlan.needsConfirm.length : 0;
 

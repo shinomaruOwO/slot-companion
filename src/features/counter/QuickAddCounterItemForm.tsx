@@ -204,7 +204,7 @@ export function QuickAddCounterItemForm({
             onChange={(e) => setSaveToPreset(e.target.checked)}
             className="h-4 w-4 accent-[var(--color-brass)]"
           />
-          <span>「{matchedMachineName}」のマイリストにも保存する</span>
+          <span>「{matchedMachineName}」のお気に入り機種にも保存する</span>
         </label>
       )}
 

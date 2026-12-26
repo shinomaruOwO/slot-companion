@@ -10,11 +10,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  fetchHallCatalog,
   fetchHallEvents,
   findMatchingHallScheduledEvent,
   formatHallEventTitle,
+  getCachedHallCatalog,
   getCachedHallEvents,
   getHallEventKindLabel,
+  matchCatalogHall,
+  type CatalogHallEntry,
   type HallEventItem,
 } from '../../db/hallCatalog';
 import { normalizeCompareKey } from '../../db/normalize';
@@ -70,6 +74,9 @@ export function HallGuideCalendarSection({
   const [visitItems, setVisitItems] = useState<VisitScheduleItem[]>(
     () => getCachedVisitSchedule()?.items ?? []
   );
+  const [catalogHalls, setCatalogHalls] = useState<CatalogHallEntry[]>(
+    () => getCachedHallCatalog()?.halls ?? []
+  );
   const [busyKey, setBusyKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -84,6 +91,11 @@ export function HallGuideCalendarSection({
         if (active) setVisitItems(payload.items);
       })
       .catch(() => {});
+    void fetchHallCatalog(false)
+      .then((payload) => {
+        if (active) setCatalogHalls(payload.halls);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
@@ -91,6 +103,21 @@ export function HallGuideCalendarSection({
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
   const hallNameKey = normalizeCompareKey(hall.name);
+
+  const hallMatchKeys = useMemo(() => {
+    const keys = new Set<string>();
+    if (hallNameKey) keys.add(hallNameKey);
+    const catalogEntry = matchCatalogHall(hall.name, catalogHalls, hall.catalogId);
+    if (catalogEntry) {
+      const entryKey = normalizeCompareKey(catalogEntry.name);
+      if (entryKey) keys.add(entryKey);
+      for (const alias of catalogEntry.aliases ?? []) {
+        const aliasKey = normalizeCompareKey(alias);
+        if (aliasKey) keys.add(aliasKey);
+      }
+    }
+    return keys;
+  }, [hall.name, hall.catalogId, hallNameKey, catalogHalls]);
 
   // 1. 特定日ルール（月別）
   const specialDaysMap = useMemo(() => {
@@ -120,30 +147,32 @@ export function HallGuideCalendarSection({
     const map = new Map<string, HallEventItem[]>();
     for (const ev of hallEvents) {
       if (!ev.dateKey.startsWith(monthPrefix)) continue;
+      const evKey = normalizeCompareKey(ev.hallName);
       const matched =
         (hall.catalogId && ev.hallCatalogId && hall.catalogId === ev.hallCatalogId) ||
-        (hallNameKey && normalizeCompareKey(ev.hallName) === hallNameKey);
+        (evKey !== '' && hallMatchKeys.has(evKey));
       if (!matched) continue;
       const list = map.get(ev.dateKey) ?? [];
       list.push(ev);
       map.set(ev.dateKey, list);
     }
     return map;
-  }, [hallEvents, monthPrefix, hall.catalogId, hallNameKey]);
+  }, [hallEvents, monthPrefix, hall.catalogId, hallMatchKeys]);
 
-  // 4. この店舗に一致する来店スケジュール（月別）
+  // 4. この店舗に一致する来店スケジュール（月別・別名一致対応）
   const matchedVisitsMap = useMemo(() => {
     const map = new Map<string, VisitScheduleItem[]>();
-    if (!hallNameKey) return map;
+    if (hallMatchKeys.size === 0) return map;
     for (const v of visitItems) {
       if (!v.dateKey.startsWith(monthPrefix)) continue;
-      if (!v.hallName || normalizeCompareKey(v.hallName) !== hallNameKey) continue;
+      const visitKey = v.hallName ? normalizeCompareKey(v.hallName) : '';
+      if (!visitKey || !hallMatchKeys.has(visitKey)) continue;
       const list = map.get(v.dateKey) ?? [];
       list.push(v);
       map.set(v.dateKey, list);
     }
     return map;
-  }, [visitItems, monthPrefix, hallNameKey]);
+  }, [visitItems, monthPrefix, hallMatchKeys]);
 
   // カレンダーセル配列
   const calendarCells = useMemo(() => {

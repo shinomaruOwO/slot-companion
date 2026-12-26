@@ -207,6 +207,13 @@ export function setVisitPrefectureFilter(prefecture: string): void {
 }
 
 export const DEFAULT_ACTIVITY_AREAS = ['東京都', '神奈川県', '埼玉県'] as const;
+export const USER_PROFILE_CHANGED_EVENT = 'slotlog:user-profile-changed';
+
+function notifyUserProfileChanged(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(USER_PROFILE_CHANGED_EVENT));
+  }
+}
 
 export function getActivityAreas(): string[] {
   const raw = readStorageItem(STORAGE_KEYS.MY_ACTIVITY_AREAS);
@@ -240,6 +247,7 @@ export function setActivityAreas(areas: string[]): void {
     new Set(areas.map((s) => s.trim()).filter(Boolean))
   );
   writeStorageItem(STORAGE_KEYS.MY_ACTIVITY_AREAS, JSON.stringify(cleaned));
+  notifyUserProfileChanged();
 }
 
 export function formatActivityAreasSummary(areas: readonly string[]): string {
@@ -257,4 +265,5 @@ export function getMyNickname(): string {
 export function setMyNickname(name: string): void {
   const trimmed = name.trim().slice(0, 24);
   writeStorageItem(STORAGE_KEYS.MY_NICKNAME, trimmed);
+  notifyUserProfileChanged();
 }

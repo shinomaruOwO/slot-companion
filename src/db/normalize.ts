@@ -223,9 +223,6 @@ export function normalizeBackupPayload(
     const mergedSpecialDayRules = sorted.find(
       (item) => Array.isArray(item.specialDayRules) && item.specialDayRules.length > 0
     )?.specialDayRules;
-    const mergedTendencyMemo =
-      sorted.find((item) => typeof item.tendencyMemo === 'string' && item.tendencyMemo.trim())
-        ?.tendencyMemo?.trim() ?? undefined;
     const eventMap = new Map<string, NonNullable<HallPreset['scheduledEvents']>[number]>();
     for (const item of sorted) {
       for (const ev of item.scheduledEvents ?? []) {
@@ -249,7 +246,6 @@ export function normalizeBackupPayload(
       replayMemo: mergedMemo,
       ...(mergedStoredMedals !== undefined ? { storedMedals: mergedStoredMedals } : {}),
       ...(mergedSpecialDayRules ? { specialDayRules: mergedSpecialDayRules } : {}),
-      ...(mergedTendencyMemo ? { tendencyMemo: mergedTendencyMemo } : {}),
       ...(mergedScheduledEvents ? { scheduledEvents: mergedScheduledEvents } : {}),
       ...(mergedHallSortOrder !== undefined ? { sortOrder: mergedHallSortOrder } : {}),
       createdAt: earliestCreatedAt,
@@ -266,7 +262,6 @@ export function normalizeBackupPayload(
       existingTargetRecord.exchangeRateLabel === candidateHall.exchangeRateLabel &&
       existingTargetRecord.replayMemo === candidateHall.replayMemo &&
       existingTargetRecord.storedMedals === candidateHall.storedMedals &&
-      existingTargetRecord.tendencyMemo === candidateHall.tendencyMemo &&
       (existingTargetRecord.specialDayRules?.length ?? 0) ===
         (candidateHall.specialDayRules?.length ?? 0) &&
       (existingTargetRecord.scheduledEvents?.length ?? 0) ===

@@ -29,6 +29,7 @@ import { useHashSubRoute } from '../hooks/useHashSubRoute';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type { FinishNextAction } from '../features/session/FinishSessionSheet';
+import type { MyPageNavigationRequest, MyPageNavigationSubPage } from '../features/mylist/MyListScreen';
 import { AppNoticeBanner } from './AppNoticeBanner';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { SideNav } from './SideNav';
@@ -157,10 +158,8 @@ export function App() {
   const [newsletters, setNewsletters] = useState<NewsletterIssue[]>([]);
   const [newsletterBannerVisible, setNewsletterBannerVisible] = useState(false);
   const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
-  const [catalogMachineRequest, setCatalogMachineRequest] = useState<{
-    catalogId: string;
-    nonce: number;
-  } | null>(null);
+  const [myPageNavigationRequest, setMyPageNavigationRequest] =
+    useState<MyPageNavigationRequest | null>(null);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
 
   const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
@@ -321,14 +320,21 @@ export function App() {
     openOverlayPage('news');
   };
 
-  const handleOpenCatalogMachine = useCallback(
-    (catalogId: string) => {
+  const openMyPage = useCallback(
+    (subPage: MyPageNavigationSubPage, catalogId?: string) => {
       resetOverlayPage();
-      setCatalogMachineRequest({ catalogId, nonce: Date.now() });
+      setMyPageNavigationRequest({ subPage, catalogId, nonce: Date.now() });
       setVisitedRoutes((prev) => (prev.halls ? prev : { ...prev, halls: true }));
       setRoute('halls');
     },
     [resetOverlayPage]
+  );
+
+  const handleOpenCatalogMachine = useCallback(
+    (catalogId: string) => {
+      openMyPage('catalog', catalogId);
+    },
+    [openMyPage]
   );
 
   const handleDismissNewsletter = () => {
@@ -513,7 +519,7 @@ export function App() {
                 latestNewsDate={latestNewsletter?.date ?? null}
                 onOpenPhotoAlbum={() => openOverlayPage('album')}
                 onOpenNews={handleOpenNewsletter}
-                onOpenMyList={() => activateRoute('halls')}
+                onOpenMyList={() => openMyPage('halls')}
                 onNotify={notify}
               />
             </div>
@@ -544,7 +550,7 @@ export function App() {
                 <Suspense fallback={<ScreenLoadingFallback />}>
                   <MyListScreen
                     isActive={route === 'halls' && !showActiveFullscreen}
-                    openCatalogMachineRequest={catalogMachineRequest}
+                    navigationRequest={myPageNavigationRequest}
                     resetNonce={myListResetNonce}
                     onNotify={notify}
                   />
@@ -651,7 +657,7 @@ export function App() {
                 newsletters={newsletters}
                 initialTab={announcementInitialTab}
                 onBack={closeOverlayPage}
-                onOpenMyList={() => activateRoute('halls')}
+                onOpenMyList={() => openMyPage('catalog')}
                 onOpenCatalogMachine={handleOpenCatalogMachine}
               />
             </Suspense>

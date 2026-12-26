@@ -49,6 +49,8 @@ interface SettingsScreenProps {
   onSyncErrorChange?: (hasError: boolean) => void;
 }
 
+const SETTINGS_HASH_OPTIONS = { ignorePrefixes: ['overlay'] } as const;
+
 export function SettingsScreen({
   isActive = true,
   onNotify,
@@ -59,7 +61,8 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const { subPage, openSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
     'settings',
-    SETTINGS_SUB_PAGES
+    SETTINGS_SUB_PAGES,
+    SETTINGS_HASH_OPTIONS
   );
   const lastHandledResetRef = useRef<number>(resetNonce);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);

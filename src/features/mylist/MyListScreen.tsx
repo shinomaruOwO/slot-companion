@@ -23,13 +23,10 @@ import {
   type CatalogMachineCategory,
   type CatalogMachineEntry,
 } from '../../db/presetCatalog';
-import {
-  formatActivityAreasSummary,
-  getActivityAreas,
-  getMyNickname,
-} from '../../db/uiPrefs';
+import { formatActivityAreasSummary } from '../../db/uiPrefs';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
+import { useActivityAreas, useMyNickname } from '../../hooks/useUserProfile';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import type { MachineEditorDraft } from './MachineEditorSubPage';
@@ -77,24 +74,36 @@ const MYLIST_SUB_PAGES = [
   'unlinked',
   'hall-catalog',
   'unlinked-halls',
+  'hall-guide',
 ] as const;
+
+const MYLIST_HASH_OPTIONS = { ignorePrefixes: ['overlay'] } as const;
+
+export type MyPageNavigationSubPage = 'halls' | 'machines' | 'catalog' | 'profile';
+
+export interface MyPageNavigationRequest {
+  subPage: MyPageNavigationSubPage;
+  catalogId?: string;
+  nonce: number;
+}
 
 interface MyListScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
-  openCatalogMachineRequest?: { catalogId: string; nonce: number } | null;
+  navigationRequest?: MyPageNavigationRequest | null;
   resetNonce?: number;
 }
 
 export function MyListScreen({
   isActive = true,
   onNotify,
-  openCatalogMachineRequest,
+  navigationRequest,
   resetNonce = 0,
 }: MyListScreenProps) {
   const { subPage, openSubPage: rawOpenSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
     'mylist',
-    MYLIST_SUB_PAGES
+    MYLIST_SUB_PAGES,
+    MYLIST_HASH_OPTIONS
   );
   const [reorderMode, setReorderMode] = useState(false);
   const openSubPage = useCallback(
@@ -104,16 +113,13 @@ export function MyListScreen({
     },
     [rawOpenSubPage]
   );
-  const lastHandledCatalogReqRef = useRef<number>(0);
+  const lastHandledNavReqRef = useRef<number>(0);
   const lastHandledResetRef = useRef<number>(resetNonce);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!openCatalogMachineRequest) return;
-    if (openCatalogMachineRequest.nonce === lastHandledCatalogReqRef.current) return;
-    lastHandledCatalogReqRef.current = openCatalogMachineRequest.nonce;
-    openSubPage('catalog');
-  }, [openCatalogMachineRequest, openSubPage]);
+  const [catalogMachineRequest, setCatalogMachineRequest] = useState<{
+    catalogId: string;
+    nonce: number;
+  } | null>(null);
 
   const rawHalls = useActiveLiveQuery(() => db.halls.toArray(), [], isActive) ?? [];
   const rawMachines = useActiveLiveQuery(() => db.machines.toArray(), [], isActive) ?? [];
@@ -123,7 +129,8 @@ export function MyListScreen({
   const machines = sortPresetsByOrder(rawMachines);
   const members = sortPresetsByOrder(rawMembers);
 
-  const [profileTick, setProfileTick] = useState(0);
+  const activityAreas = useActivityAreas();
+  const myNickname = useMyNickname();
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
   const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -243,7 +250,34 @@ export function MyListScreen({
     onNotify,
   });
 
-  // 下部「マイリスト」タブ再タップでメニュー一覧（トップ）へリセット
+  // 外部画面からの遷移リクエストを処理（店舗カレンダー・シート類を閉じて対象サブ画面へ移動）
+  useEffect(() => {
+    if (!navigationRequest) return;
+    if (navigationRequest.nonce === lastHandledNavReqRef.current) return;
+    lastHandledNavReqRef.current = navigationRequest.nonce;
+    setHallSheetOpen(false);
+    setEditingHall(null);
+    setGuideHallId(null);
+    setMemberSheetOpen(false);
+    setEditingMember(null);
+    setMachineEditorDraft(null);
+    setSyncConfirmPlan(null);
+    setCatalogMachineRequest(
+      navigationRequest.catalogId
+        ? { catalogId: navigationRequest.catalogId, nonce: navigationRequest.nonce }
+        : null
+    );
+    openSubPage(navigationRequest.subPage);
+  }, [navigationRequest, openSubPage, setSyncConfirmPlan]);
+
+  // 対象店舗が失われたまま hall-guide が開いている場合は親画面へ戻す
+  useEffect(() => {
+    if (subPage === 'hall-guide' && guideHallId === null) {
+      resetSubPage();
+    }
+  }, [subPage, guideHallId, resetSubPage]);
+
+  // 下部「マイページ」タブ再タップでメニュー一覧（トップ）へリセット
   useEffect(() => {
     if (resetNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetNonce;
@@ -392,9 +426,7 @@ export function MyListScreen({
     await reorderPresets(entity, merged);
   };
 
-  void profileTick;
-  const activityAreasSummary = formatActivityAreasSummary(getActivityAreas());
-  const myNickname = getMyNickname();
+  const activityAreasSummary = formatActivityAreasSummary(activityAreas);
 
   const renderContent = () => {
     if (subPage === 'profile') {
@@ -403,7 +435,6 @@ export function MyListScreen({
           <MyProfileSubPage
             onBack={closeSubPage}
             onNotify={onNotify}
-            onProfileUpdated={() => setProfileTick((n) => n + 1)}
           />
         </Suspense>
       );
@@ -417,7 +448,7 @@ export function MyListScreen({
             onBack={closeSubPage}
             onEditFromCatalog={handleEditFromCatalog}
             onCatalogLoaded={setCatalogEntries}
-            openMachineRequest={openCatalogMachineRequest}
+            openMachineRequest={catalogMachineRequest}
             onNotify={onNotify}
           />
         </Suspense>
@@ -556,7 +587,10 @@ export function MyListScreen({
                   onOpenCatalog={() => openSubPage('hall-catalog')}
                   onOpenUnlinked={() => openSubPage('unlinked-halls')}
                   onOpenCreateHall={openCreateHall}
-                  onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
+                  onOpenGuideHall={(hall) => {
+                    setGuideHallId(hall.id);
+                    openSubPage('hall-guide');
+                  }}
                   onOpenEditHall={openEditHall}
                   onCommitHallOrder={(nextIds) =>
                     void handleCommitVisibleOrder(
@@ -649,11 +683,11 @@ export function MyListScreen({
         onNotify={onNotify}
       />
 
-      {guideHall && (
+      {subPage === 'hall-guide' && guideHall && (
         <Suspense fallback={null}>
           <HallGuideSubPage
             hall={guideHall}
-            onBack={() => setGuideHallId(null)}
+            onBack={closeSubPage}
             onNotify={onNotify}
           />
         </Suspense>

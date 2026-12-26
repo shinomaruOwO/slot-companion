@@ -5,6 +5,7 @@ import {
   findUnlinkedHalls,
   formatHallEventTitle,
   formatHallMigrationMessage,
+  isHallNameUnlinked,
   matchCatalogHall,
   parseSpecialDayHintsToRules,
   planHallCatalogAutoSync,
@@ -304,4 +305,12 @@ test('planHallCatalogAutoSync は自由入力店舗の catalogId・都道府県�
       area: '川崎市中原区',
     },
   ]);
+});
+
+test('isHallNameUnlinked は未設定・カタログ一致（別名含む）を除外し未連携店舗のみ true を返す', () => {
+  assert.equal(isHallNameUnlinked('', SAMPLE_HALL_CATALOG), false);
+  assert.equal(isHallNameUnlinked('店舗未設定', SAMPLE_HALL_CATALOG), false);
+  assert.equal(isHallNameUnlinked('アイランド秋葉原店', SAMPLE_HALL_CATALOG), false);
+  assert.equal(isHallNameUnlinked('秋葉原アイランド', SAMPLE_HALL_CATALOG), false);
+  assert.equal(isHallNameUnlinked('未連携のローカル店舗', SAMPLE_HALL_CATALOG), true);
 });

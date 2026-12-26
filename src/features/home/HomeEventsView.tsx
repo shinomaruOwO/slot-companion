@@ -11,10 +11,10 @@ import {
 import { normalizeSearchKey } from '../../db/normalize';
 import {
   formatActivityAreasSummary,
-  getActivityAreas,
   getVisitPrefectureFilter,
   setVisitPrefectureFilter,
 } from '../../db/uiPrefs';
+import { useActivityAreas } from '../../hooks/useUserProfile';
 import type { HallPreset } from '../../db/types';
 import {
   extractVisitPrefectures,
@@ -75,7 +75,7 @@ export function HomeEventsView({
   onJumpToDateCalendar,
   onOpenMyList,
 }: HomeEventsViewProps) {
-  const activityAreas = useMemo(() => getActivityAreas(), []);
+  const activityAreas = useActivityAreas();
   const [mainTab, setMainTab] = useState<EventsMainTab>(() =>
     scheduledMonthHighlights.size > 0 ? 'registered' : 'candidates'
   );
