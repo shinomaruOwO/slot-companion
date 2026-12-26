@@ -215,31 +215,7 @@ export function MyListMenuView({
               </div>
             </button>
 
-            {/* 4. ギャラリー */}
-            {onOpenPhotoAlbum && (
-              <button
-                type="button"
-                onClick={onOpenPhotoAlbum}
-                className={TILE_CARD_CLASS}
-              >
-                <div className="flex items-center justify-between gap-1.5">
-                  <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-pewter">
-                    <Images className="h-3.5 w-3.5 shrink-0 text-brass" />
-                    <span>ギャラリー</span>
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-pewter" />
-                </div>
-                <div className="mt-2 flex items-baseline gap-1">
-                  <span className="font-num text-[24px] font-bold leading-none text-chalk">
-                    {photoCount}
-                  </span>
-                  <span className="text-[11px] text-pewter">枚</span>
-                </div>
-                <div className="mt-1 text-[11px] text-pewter">確定画面・思い出</div>
-              </button>
-            )}
-
-            {/* 5. マイランキング */}
+            {/* 4. マイランキング */}
             <button
               type="button"
               onClick={() => onOpenSubPage('ranking')}
@@ -266,6 +242,30 @@ export function MyListMenuView({
               </div>
               <div className="mt-1 text-[11px] text-pewter">推し機種＆シェア</div>
             </button>
+
+            {/* 5. ギャラリー */}
+            {onOpenPhotoAlbum && (
+              <button
+                type="button"
+                onClick={onOpenPhotoAlbum}
+                className={TILE_CARD_CLASS}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-pewter">
+                    <Images className="h-3.5 w-3.5 shrink-0 text-brass" />
+                    <span>ギャラリー</span>
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-pewter" />
+                </div>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <span className="font-num text-[24px] font-bold leading-none text-chalk">
+                    {photoCount}
+                  </span>
+                  <span className="text-[11px] text-pewter">枚</span>
+                </div>
+                <div className="mt-1 text-[11px] text-pewter">確定画面・思い出</div>
+              </button>
+            )}
 
             {/* 6. ノリ打ち */}
             <button

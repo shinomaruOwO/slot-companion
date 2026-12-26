@@ -160,6 +160,8 @@ export interface MachineQuickSpec {
   updatedAt?: string;
 }
 
+export type MachineTierRank = 'S' | 'A' | 'B';
+
 export interface MachinePreset {
   id: string;
   catalogId?: string;
@@ -169,6 +171,7 @@ export interface MachinePreset {
   counterDefs?: MachineCounterDef[];
   sortOrder?: number;
   isFavorite?: boolean;
+  tier?: MachineTierRank;
   /**
    * 共有カタログから取り込んだ後にユーザーが手動編集したか
    * - false: 未編集（ワンボタン同期でそのまま自動反映）
@@ -333,9 +336,7 @@ export interface DayGroupSettlement {
 
 export type RankingMediaKind = 'slot' | 'pachinko';
 
-export type RankingEraKey = 'all' | '2027' | '2026' | '2025' | '2024' | '2023-old' | 'tier';
-
-export type MachineTierRank = 'S' | 'A' | 'B' | 'C';
+export type RankingEraKey = 'all' | '2027' | '2026' | '2025' | '2024' | '2023-old';
 
 export interface MachineRankingItem {
   id: string;
@@ -346,7 +347,6 @@ export interface MachineRankingItem {
   maker?: string;
   releaseMonth?: string;
   comment: string;
-  tier?: MachineTierRank;
 }
 
 export interface MachineRankingList {

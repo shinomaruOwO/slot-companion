@@ -7,7 +7,12 @@ import {
 import { clearTombstone, recordTombstone } from '../syncMerge';
 import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import type { CatalogMachineEntry } from '../presetCatalog';
-import type { MachineCategory, MachineCounterDef, MachinePreset } from '../types';
+import type {
+  MachineCategory,
+  MachineCounterDef,
+  MachinePreset,
+  MachineTierRank,
+} from '../types';
 
 export async function createMachinePreset(input: {
   catalogId?: string;
@@ -278,6 +283,35 @@ export async function setMachineFavorite(id: string, isFavorite: boolean): Promi
     changed = true;
   });
   if (changed) {
+    scheduleAutoRepoSync();
+  }
+  return changed;
+}
+
+export async function setMachineTier(
+  id: string,
+  tier: MachineTierRank | null
+): Promise<boolean> {
+  const now = Date.now();
+  let changed = false;
+  await db.transaction('rw', db.machines, async () => {
+    const prev = await db.machines.get(id);
+    if (!prev) return;
+    if ((prev.tier ?? null) === tier) return;
+    const next: MachinePreset = {
+      ...prev,
+      updatedAt: now,
+    };
+    if (tier) {
+      next.tier = tier;
+    } else {
+      delete next.tier;
+    }
+    await db.machines.put(next);
+    changed = true;
+  });
+  if (changed) {
+    clearTombstone('machines', id);
     scheduleAutoRepoSync();
   }
   return changed;

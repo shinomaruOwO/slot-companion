@@ -7,6 +7,7 @@ import type {
   MachineCounterDef,
   MachinePreset,
   MachineRankingList,
+  MachineTierRank,
   MediaAssetMeta,
   SessionRecord,
   SyncEntityType,
@@ -341,6 +342,12 @@ export function normalizeBackupPayload(
       ? true
       : sorted.find((item) => item.catalogCustomized !== undefined)?.catalogCustomized;
     const mergedIsFavorite = sorted.some((item) => item.isFavorite === true) ? true : undefined;
+    const rawTier = sorted.find((item) => item.tier !== undefined)?.tier;
+    const mergedTier: MachineTierRank | undefined = isMachineTierRank(rawTier)
+      ? rawTier
+      : (rawTier as string | undefined) === 'C'
+        ? 'B'
+        : undefined;
     const candidateMachine: MachinePreset = {
       id: targetId,
       ...(mergedCatalogId ? { catalogId: mergedCatalogId } : {}),
@@ -350,6 +357,7 @@ export function normalizeBackupPayload(
       counterDefs: mergedDefs,
       ...(mergedMachineSortOrder !== undefined ? { sortOrder: mergedMachineSortOrder } : {}),
       ...(mergedIsFavorite ? { isFavorite: true } : {}),
+      ...(mergedTier ? { tier: mergedTier } : {}),
       ...(mergedCatalogCustomized !== undefined
         ? { catalogCustomized: mergedCatalogCustomized }
         : {}),
@@ -366,6 +374,7 @@ export function normalizeBackupPayload(
       existingTargetRecord.memo === candidateMachine.memo &&
       existingTargetRecord.sortOrder === candidateMachine.sortOrder &&
       Boolean(existingTargetRecord.isFavorite) === Boolean(candidateMachine.isFavorite) &&
+      existingTargetRecord.tier === candidateMachine.tier &&
       existingTargetRecord.catalogCustomized === candidateMachine.catalogCustomized &&
       shallowStableEqual(existingTargetRecord.counterDefs ?? [], candidateMachine.counterDefs ?? []);
 
@@ -545,19 +554,16 @@ export function normalizeBackupPayload(
         Boolean(r) &&
         typeof r.id === 'string' &&
         (r.mediaKind === 'slot' || r.mediaKind === 'pachinko') &&
+        (r.era as string) !== 'tier' &&
         Array.isArray(r.items)
     )
     .map((r) => ({
       ...r,
-      items: r.items.slice(0, getRankingMaxItems(r.era)).map((item) => {
-        const { tier, ...rest } = item;
-        return {
-          ...rest,
-          machineName: item.machineName.trim(),
-          comment: (item.comment ?? '').trim(),
-          ...(isMachineTierRank(tier) ? { tier } : {}),
-        };
-      }),
+      items: r.items.slice(0, getRankingMaxItems(r.era)).map((item) => ({
+        ...item,
+        machineName: item.machineName.trim(),
+        comment: (item.comment ?? '').trim(),
+      })),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
   const activeOrValidSessionIds = new Set(normalizedSessions.map((s) => s.id));

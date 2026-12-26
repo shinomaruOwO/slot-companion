@@ -10,7 +10,7 @@ import { SessionPhotoBadge } from '../../components/SessionPhotoBadge';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import { detectStrongMediaKind, type DayHallHighlight } from '../mylist/hallEvents';
 import {
-  buildMachineTierMap,
+  buildMachineTierMapFromMachines,
   resolveMachineTier,
   TIER_META_BY_RANK,
 } from '../mylist/tierMeta';
@@ -66,10 +66,9 @@ export function DaySessionList({
   onDeleteScheduledEvent,
 }: DaySessionListProps) {
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
-  const machineRankings = useLiveQuery(() => db.machineRankings.toArray(), []) ?? [];
   const tierByKey = useMemo(
-    () => buildMachineTierMap(machineRankings, normalizeCompareKey),
-    [machineRankings]
+    () => buildMachineTierMapFromMachines(machines, normalizeCompareKey),
+    [machines]
   );
   const favoriteLookup = useMemo(() => {
     const ids = new Set<string>();

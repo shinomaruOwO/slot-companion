@@ -35,10 +35,8 @@ import type { RankingShareEntry } from './rankingShare';
 import { RankingSlotCard, type MachineStatSummary } from './RankingSlotCard';
 import { RankingMachinePickerSheet, type PickerCandidate } from './RankingMachinePickerSheet';
 import { RankingCommentSheet } from './RankingCommentSheet';
-import { MachineTierView } from './MachineTierView';
 
 interface MachineRankingViewProps {
-  mode?: 'ranking' | 'tier';
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   onSwipePrevTab?: () => void;
 }
@@ -71,11 +69,7 @@ function isMediaMatch(category: MachineCategory | undefined, mediaKind: RankingM
   return mediaKind === 'pachinko' ? group === 'pachinko' : group !== 'pachinko';
 }
 
-export function MachineRankingView({
-  mode = 'ranking',
-  onNotify,
-  onSwipePrevTab,
-}: MachineRankingViewProps) {
+export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingViewProps) {
   const rankings = useLiveQuery(() => db.machineRankings.toArray(), []) ?? [];
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
@@ -303,7 +297,12 @@ export function MachineRankingView({
     return map;
   }, [currentItems]);
 
-  const refreshCatalogIfEmpty = () => {
+  const openPickerForSlot = (replaceIndex: number | null) => {
+    setPickerTargetIndex(replaceIndex);
+    setPickerQuery('');
+    setPickerAllEras(era === 'all');
+    setPickerPlayedOnly(false);
+    setPickerOpen(true);
     if (catalogItems.length === 0 && !catalogLoading) {
       setCatalogLoading(true);
       fetchMachineCatalog(true)
@@ -316,15 +315,6 @@ export function MachineRankingView({
         })
         .finally(() => setCatalogLoading(false));
     }
-  };
-
-  const openPickerForSlot = (replaceIndex: number | null) => {
-    setPickerTargetIndex(replaceIndex);
-    setPickerQuery('');
-    setPickerAllEras(era === 'all');
-    setPickerPlayedOnly(false);
-    setPickerOpen(true);
-    refreshCatalogIfEmpty();
   };
 
   const handleSelectCandidate = async (candidate: {
@@ -466,7 +456,6 @@ export function MachineRankingView({
     let slot = 0;
     let pachinko = 0;
     for (const r of rankings) {
-      if (r.era === 'tier') continue;
       if (r.mediaKind === 'slot') slot += r.items.length;
       if (r.mediaKind === 'pachinko') pachinko += r.items.length;
     }
@@ -537,25 +526,6 @@ export function MachineRankingView({
     }
     return years;
   }, [era, mediaKind, rankingMap]);
-
-  if (mode === 'tier') {
-    const tierItems = rankingMap.get(makeMachineRankingListId(mediaKind, 'tier')) ?? [];
-    return (
-      <MachineTierView
-        mediaKind={mediaKind}
-        onChangeMediaKind={setMediaKind}
-        items={tierItems}
-        allCandidates={allMediaCandidates}
-        catalogLoading={catalogLoading}
-        catalogItemsCount={catalogItems.length}
-        catalogError={catalogError}
-        onRequestRefreshCatalog={refreshCatalogIfEmpty}
-        statsByKey={statsByKey}
-        onNotify={onNotify}
-        onSwipePrevTab={onSwipePrevTab}
-      />
-    );
-  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

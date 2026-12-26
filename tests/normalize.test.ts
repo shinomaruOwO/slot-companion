@@ -246,44 +246,40 @@ describe('normalize helpers', () => {
     assert.equal(yearList?.items.length, 5);
   });
 
-  it('normalizeBackupPayload はティア表（era: tier）を10件超でも保持し、不正なtier値を除外する', () => {
-    const items = Array.from({ length: 12 }, (_, idx) => ({
-      id: `tier-${idx + 1}`,
-      machineName: `ティア機種${idx + 1}`,
-      comment: '',
-      tier: idx === 0 ? 'INVALID' : (['S', 'A', 'B', 'C'][idx % 4] as 'S' | 'A' | 'B' | 'C'),
-    }));
-
+  it('normalizeBackupPayload は MachinePreset.tier を3段階(S/A/B)で保持し、旧CはBへ移行、不正値は除外する', () => {
     const payload: BackupPayload = {
       app: 'slot-companion',
       schemaVersion: 6,
       exportedAt: '2026-12-26T00:00:00.000Z',
       data: {
         halls: [],
+        machines: [
+          makeMachine({ id: 'm-s', name: '機種S', tier: 'S' }),
+          makeMachine({ id: 'm-a', name: '機種A', tier: 'A' }),
+          makeMachine({ id: 'm-b', name: '機種B', tier: 'B' }),
+          makeMachine({
+            id: 'm-c',
+            name: '機種C',
+            tier: 'C' as unknown as MachinePreset['tier'],
+          }),
+          makeMachine({
+            id: 'm-bad',
+            name: '機種不正',
+            tier: 'INVALID' as unknown as MachinePreset['tier'],
+          }),
+        ],
         sessions: [],
         counterRecords: [],
-        machineRankings: [
-          {
-            id: 'slot:tier',
-            mediaKind: 'slot',
-            era: 'tier',
-            items: items as unknown as BackupPayload['data']['machineRankings'] extends Array<infer T>
-              ? T extends { items: infer I }
-                ? I
-                : never
-              : never,
-            updatedAt: 1000,
-          },
-        ],
       },
     };
 
     const res = normalizeBackupPayload(payload);
-    const tierList = res.payload.data.machineRankings?.find((r) => r.id === 'slot:tier');
-    assert.equal(tierList?.items.length, 12);
-    assert.equal(tierList?.items[0]?.tier, undefined);
-    assert.equal(tierList?.items[1]?.tier, 'A');
-    assert.equal(tierList?.items[4]?.tier, 'S');
+    const byId = new Map((res.payload.data.machines ?? []).map((m) => [m.id, m]));
+    assert.equal(byId.get('m-s')?.tier, 'S');
+    assert.equal(byId.get('m-a')?.tier, 'A');
+    assert.equal(byId.get('m-b')?.tier, 'B');
+    assert.equal(byId.get('m-c')?.tier, 'B');
+    assert.equal(byId.get('m-bad')?.tier, undefined);
   });
 
   it('sanitizeExternalHttpUrl が http/https のみ許可し不正スキームを拒否する', () => {

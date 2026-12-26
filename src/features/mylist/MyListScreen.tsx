@@ -13,7 +13,7 @@ import { SubPageHeader } from '../../components/SubPageHeader';
 import { createId, db } from '../../db/database';
 import { reorderPresets } from '../../db/repositories';
 import { normalizeCompareKey, sortPresetsByOrder } from '../../db/normalize';
-import type { HallPreset, MachinePreset, MachineTierRank, MemberPreset } from '../../db/types';
+import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
   fetchMachineCatalog,
   findUnlinkedMachines,
@@ -165,7 +165,6 @@ export function MyListScreen({
   }, [onNotify]);
 
   const [machineMediaKind, setMachineMediaKind] = useState<'slot' | 'pachinko'>('slot');
-  const [rankingMode, setRankingMode] = useState<'ranking' | 'tier'>('ranking');
   const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | 'smart' | 'medal'>('all');
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
     'all'
@@ -232,20 +231,6 @@ export function MyListScreen({
   });
   const allRankingsForUnlinked =
     useActiveLiveQuery(() => db.machineRankings.toArray(), [], isActive) ?? [];
-  const tierByMachineKey = useMemo(() => {
-    const map = new Map<string, MachineTierRank>();
-    for (const r of allRankingsForUnlinked) {
-      if (r.era !== 'tier') continue;
-      for (const item of r.items) {
-        if (!item.tier) continue;
-        if (item.catalogId) map.set(item.catalogId, item.tier);
-        if (item.machineId) map.set(item.machineId, item.tier);
-        const nameKey = normalizeCompareKey(item.machineName);
-        if (nameKey) map.set(nameKey, item.tier);
-      }
-    }
-    return map;
-  }, [allRankingsForUnlinked]);
   const unlinkedGroups = useMemo(() => {
     if (!catalogEntries || catalogEntries.length === 0) return [];
     return findUnlinkedMachines({
@@ -544,38 +529,12 @@ export function MyListScreen({
       return (
         <div className="flex min-h-0 flex-1 flex-col">
           <SubPageHeader
-            title="マイランキング"
-            subtitle={rankingMode === 'tier' ? 'ティア表（S/A/B/C）' : '総合TOP10・年代別TOP5'}
+            title="マイ機種ランキング"
+            subtitle="総合TOP10・年代別TOP5"
             onBack={closeSubPage}
-            rightSlot={
-              <div className="inline-flex shrink-0 rounded-[9px] border border-hairline bg-obsidian p-0.5 text-[11.5px] font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setRankingMode('ranking')}
-                  className={`rounded-[7px] px-2.5 py-1.5 transition-colors ${
-                    rankingMode === 'ranking'
-                      ? 'bg-brass text-on-brass shadow-xs'
-                      : 'text-pewter hover:text-chalk'
-                  }`}
-                >
-                  ランキング
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRankingMode('tier')}
-                  className={`rounded-[7px] px-2.5 py-1.5 transition-colors ${
-                    rankingMode === 'tier'
-                      ? 'bg-brass text-on-brass shadow-xs'
-                      : 'text-pewter hover:text-chalk'
-                  }`}
-                >
-                  ティア表
-                </button>
-              </div>
-            }
           />
           <Suspense fallback={null}>
-            <MachineRankingView mode={rankingMode} onNotify={onNotify} />
+            <MachineRankingView onNotify={onNotify} />
           </Suspense>
         </div>
       );
@@ -687,8 +646,8 @@ export function MyListScreen({
                   onOpenCatalog={() => openSubPage('catalog')}
                   onOpenEditMachine={openEditMachine}
                   sessionCountByMachineKey={sessionCountByMachineKey}
-                  tierByMachineKey={tierByMachineKey}
                   onOpenMachineHistory={onOpenMachineHistory}
+                  onNotify={onNotify}
                   reorderMode={reorderMode}
                   onEnterReorderMode={enterReorderMode}
                   onCommitMachineOrder={(nextIds) =>

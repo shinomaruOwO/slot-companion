@@ -1,4 +1,4 @@
-import type { MachineRankingList, MachineTierRank } from '../../db/types';
+import type { MachinePreset, MachineTierRank } from '../../db/types';
 
 export interface TierMeta {
   id: MachineTierRank;
@@ -17,8 +17,8 @@ export interface TierMeta {
 export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
   S: {
     id: 'S',
-    label: 'S',
-    desc: '神台・最推し',
+    label: '神台',
+    desc: '最推し・別格',
     badgeStyle: {
       background:
         'linear-gradient(135deg, #fb7185 0%, #fbbf24 28%, #34d399 55%, #38bdf8 78%, #a78bfa 100%)',
@@ -32,8 +32,8 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
   },
   A: {
     id: 'A',
-    label: 'A',
-    desc: '主力・好き',
+    label: '良台',
+    desc: '主力・お気に入り',
     badgeStyle: {
       background: 'linear-gradient(135deg, #dc2626 0%, #f87171 100%)',
       color: '#ffffff',
@@ -44,8 +44,8 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
   },
   B: {
     id: 'B',
-    label: 'B',
-    desc: 'よく打つ',
+    label: '定番',
+    desc: 'よく打つ台',
     badgeStyle: {
       background: 'linear-gradient(135deg, #059669 0%, #34d399 100%)',
       color: '#ffffff',
@@ -54,41 +54,25 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
       background: '#10b981',
     },
   },
-  C: {
-    id: 'C',
-    label: 'C',
-    desc: '気分で打つ',
-    badgeStyle: {
-      background: 'linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)',
-      color: '#ffffff',
-    },
-    stripeStyle: {
-      background: '#0ea5e9',
-    },
-  },
 };
 
 export const TIER_META_LIST: readonly TierMeta[] = [
   TIER_META_BY_RANK.S,
   TIER_META_BY_RANK.A,
   TIER_META_BY_RANK.B,
-  TIER_META_BY_RANK.C,
 ];
 
-export function buildMachineTierMap(
-  rankings: readonly MachineRankingList[],
+export function buildMachineTierMapFromMachines(
+  machines: readonly MachinePreset[],
   normalizeKey: (value: string) => string
 ): Map<string, MachineTierRank> {
   const map = new Map<string, MachineTierRank>();
-  for (const r of rankings) {
-    if (r.era !== 'tier') continue;
-    for (const item of r.items) {
-      if (!item.tier) continue;
-      if (item.catalogId) map.set(item.catalogId, item.tier);
-      if (item.machineId) map.set(item.machineId, item.tier);
-      const nameKey = normalizeKey(item.machineName);
-      if (nameKey) map.set(nameKey, item.tier);
-    }
+  for (const m of machines) {
+    if (!m.tier) continue;
+    if (m.catalogId) map.set(m.catalogId, m.tier);
+    map.set(m.id, m.tier);
+    const nameKey = normalizeKey(m.name);
+    if (nameKey) map.set(nameKey, m.tier);
   }
   return map;
 }

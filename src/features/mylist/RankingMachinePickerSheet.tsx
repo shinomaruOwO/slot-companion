@@ -105,7 +105,7 @@ export function RankingMachinePickerSheet({
 
         {/* 絞り込みトグル */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {era !== 'all' && era !== 'tier' && (
+          {era !== 'all' && (
             <button
               type="button"
               onClick={onToggleAllEras}

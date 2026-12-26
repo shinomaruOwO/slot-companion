@@ -1,11 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
+  ChevronDown,
   ChevronRight,
   Loader2,
   RefreshCw,
 } from 'lucide-react';
+import { BottomSheet } from '../../components/BottomSheet';
 import { UnlinkedBadge } from '../../components/UnlinkedBadge';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
@@ -17,8 +19,9 @@ import {
   normalizeMachineCategory,
   type CatalogMachineCategory,
 } from '../../db/presetCatalog';
+import { setMachineTier } from '../../db/repositories';
 import type { MachinePreset, MachineTierRank } from '../../db/types';
-import { TIER_META_BY_RANK } from './tierMeta';
+import { TIER_META_BY_RANK, TIER_META_LIST } from './tierMeta';
 
 interface MachinesTabViewProps {
   machines: MachinePreset[];
@@ -43,8 +46,8 @@ interface MachinesTabViewProps {
   onOpenCatalog: () => void;
   onOpenEditMachine: (machine: MachinePreset) => void;
   sessionCountByMachineKey?: ReadonlyMap<string, number>;
-  tierByMachineKey?: ReadonlyMap<string, MachineTierRank>;
   onOpenMachineHistory?: (machineName: string) => void;
+  onNotify?: (text: string, tone?: 'neutral' | 'error') => void;
   reorderMode: boolean;
   onEnterReorderMode: () => void;
   onCommitMachineOrder: (nextIds: string[]) => void;
@@ -73,23 +76,61 @@ export function MachinesTabView({
   onOpenCatalog,
   onOpenEditMachine,
   sessionCountByMachineKey,
-  tierByMachineKey,
   onOpenMachineHistory,
+  onNotify,
   reorderMode,
   onEnterReorderMode,
   onCommitMachineOrder,
 }: MachinesTabViewProps) {
-  const machineIds = useMemo(() => filteredMachines.map((m) => m.id), [filteredMachines]);
+  const [viewMode, setViewMode] = useState<'list' | 'tier'>('list');
+  const [filterTier, setFilterTier] = useState<'all' | MachineTierRank>('all');
+  const [tierEditingMachine, setTierEditingMachine] = useState<MachinePreset | null>(null);
+
+  const effectiveViewMode = reorderMode ? 'list' : viewMode;
+
+  const currentMediaMachines = useMemo(
+    () =>
+      myListMachines.filter((m) => {
+        const group = m.category ? getCatalogCategoryGroup(m.category) : 'smart';
+        return machineMediaKind === 'pachinko' ? group === 'pachinko' : group !== 'pachinko';
+      }),
+    [myListMachines, machineMediaKind]
+  );
+
+  const tierCountByRank = useMemo(() => {
+    const counts: Record<MachineTierRank, number> = { S: 0, A: 0, B: 0 };
+    for (const m of currentMediaMachines) {
+      if (m.tier) counts[m.tier] += 1;
+    }
+    return counts;
+  }, [currentMediaMachines]);
+
+  const tierFilteredMachines = useMemo(() => {
+    if (filterTier === 'all') return filteredMachines;
+    return filteredMachines.filter((m) => m.tier === filterTier);
+  }, [filteredMachines, filterTier]);
+
+  const machineIds = useMemo(() => tierFilteredMachines.map((m) => m.id), [tierFilteredMachines]);
   const { listRef, orderedIds, draggingId, getLongPressDragProps, getDragItemStyle } =
     useDragReorder({
       ids: machineIds,
-      enabled: filteredMachines.length > 1,
+      enabled: tierFilteredMachines.length > 1 && effectiveViewMode === 'list',
       onCommitOrder: onCommitMachineOrder,
     });
   const displayMachines = useMemo(() => {
-    const byId = new Map(filteredMachines.map((m) => [m.id, m]));
+    const byId = new Map(tierFilteredMachines.map((m) => [m.id, m]));
     return orderedIds.map((id) => byId.get(id)).filter((m): m is MachinePreset => Boolean(m));
-  }, [filteredMachines, orderedIds]);
+  }, [tierFilteredMachines, orderedIds]);
+
+  const handleAssignTier = async (machine: MachinePreset, nextTier: MachineTierRank | null) => {
+    await setMachineTier(machine.id, nextTier);
+    setTierEditingMachine(null);
+    if (nextTier) {
+      onNotify?.(`「${machine.name}」を ${TIER_META_BY_RANK[nextTier].label} に設定しました`);
+    } else {
+      onNotify?.(`「${machine.name}」の色分けを解除しました`);
+    }
+  };
 
   const mediaSwipe = useHorizontalSwipe({
     enabled: !reorderMode && draggingId === null && myListMachines.length > 0,
@@ -174,37 +215,109 @@ export function MachinesTabView({
 
         {myListMachines.length > 0 && (
           <div className="space-y-2">
-            {/* スロット / パチンコ 2分割切替（ランキングと統一） */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1 lg:max-w-[340px]">
-              {(
-                [
-                  { id: 'slot', label: 'スロット', count: mySlotMachineCount },
-                  { id: 'pachinko', label: 'パチンコ', count: myPachinkoMachineCount },
-                ] as const
-              ).map((opt) => {
-                const active = machineMediaKind === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => {
-                      onChangeMediaKind(opt.id);
-                      onChangeFilterGroup('all');
-                      onChangeFilterCategory('all');
-                    }}
-                    className={`flex h-9 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition-colors ${
-                      active
-                        ? 'bg-brass text-on-brass shadow-xs'
-                        : 'text-pewter hover:text-chalk active:text-chalk'
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 font-num text-[10.5px] font-bold ${
-                        active ? 'bg-on-brass/15 text-on-brass' : 'bg-panel text-pewter'
+            {/* スロット / パチンコ 2分割切替 ＋ リスト/ティア切替 */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="grid flex-1 grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1 sm:max-w-[320px]">
+                {(
+                  [
+                    { id: 'slot', label: 'スロット', count: mySlotMachineCount },
+                    { id: 'pachinko', label: 'パチンコ', count: myPachinkoMachineCount },
+                  ] as const
+                ).map((opt) => {
+                  const active = machineMediaKind === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        onChangeMediaKind(opt.id);
+                        onChangeFilterGroup('all');
+                        onChangeFilterCategory('all');
+                      }}
+                      className={`flex h-9 items-center justify-center gap-1.5 rounded-[7px] text-[13px] font-semibold transition-colors ${
+                        active
+                          ? 'bg-brass text-on-brass shadow-xs'
+                          : 'text-pewter hover:text-chalk active:text-chalk'
                       }`}
                     >
-                      {opt.count}
+                      <span>{opt.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 font-num text-[10.5px] font-bold ${
+                          active ? 'bg-on-brass/15 text-on-brass' : 'bg-panel text-pewter'
+                        }`}
+                      >
+                        {opt.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {!reorderMode && (
+                <div className="inline-flex shrink-0 rounded-[9px] border border-hairline bg-obsidian p-0.5 text-[11.5px] font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('list')}
+                    className={`rounded-[7px] px-2.5 py-1.5 transition-colors ${
+                      effectiveViewMode === 'list'
+                        ? 'bg-brass text-on-brass shadow-xs'
+                        : 'text-pewter hover:text-chalk'
+                    }`}
+                  >
+                    リスト
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('tier')}
+                    className={`rounded-[7px] px-2.5 py-1.5 transition-colors ${
+                      effectiveViewMode === 'tier'
+                        ? 'bg-brass text-on-brass shadow-xs'
+                        : 'text-pewter hover:text-chalk'
+                    }`}
+                  >
+                    ティア
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* ティア絞り込みチップ */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setFilterTier('all')}
+                className={`inline-flex h-8 items-center gap-1 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  filterTier === 'all'
+                    ? 'border-brass bg-brass/15 text-brass'
+                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                }`}
+              >
+                <span>すべて</span>
+                <span className="font-num text-[10px] opacity-80">
+                  {currentMediaMachines.length}
+                </span>
+              </button>
+              {TIER_META_LIST.map((t) => {
+                const active = filterTier === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setFilterTier(t.id)}
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                      active
+                        ? 'border-brass bg-brass/15 text-chalk'
+                        : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-3 w-3 shrink-0 rounded-full"
+                      style={t.badgeStyle}
+                    />
+                    <span>{t.label}</span>
+                    <span className="font-num text-[10px] opacity-80">
+                      {tierCountByRank[t.id]}
                     </span>
                   </button>
                 );
@@ -341,7 +454,131 @@ export function MachinesTabView({
         >
           {displayMachines.length === 0 ? (
             <div className="px-4 py-10 text-center text-[13px] text-pewter">
-              このカテゴリーにマイ機種はありません
+              この条件に該当するマイ機種はありません
+            </div>
+          ) : effectiveViewMode === 'tier' ? (
+            <div className="space-y-4 px-3 py-3 lg:p-0">
+              {(filterTier === 'all'
+                ? TIER_META_LIST
+                : TIER_META_LIST.filter((t) => t.id === filterTier)
+              ).map((tierMeta) => {
+                const groupItems = displayMachines.filter((m) => m.tier === tierMeta.id);
+                return (
+                  <section key={tierMeta.id} className="space-y-2">
+                    <div className="flex items-center justify-between px-0.5">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="inline-flex h-6 items-center justify-center rounded-[6px] px-2 text-[11.5px] font-black shadow-xs"
+                          style={tierMeta.badgeStyle}
+                        >
+                          {tierMeta.label}
+                        </span>
+                        <span className="text-[12px] text-pewter">{tierMeta.desc}</span>
+                      </div>
+                      <span className="font-num text-[11px] text-pewter">
+                        {groupItems.length}機種
+                      </span>
+                    </div>
+
+                    {groupItems.length > 0 ? (
+                      <ul className="space-y-1.5 lg:grid lg:grid-cols-2 lg:gap-2.5 lg:space-y-0">
+                        {groupItems.map((machine) => {
+                          const machineKey = normalizeCompareKey(machine.name);
+                          const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
+                          return (
+                            <li
+                              key={machine.id}
+                              className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="w-[3.5px] shrink-0 self-stretch"
+                                style={tierMeta.stripeStyle}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setTierEditingMachine(machine)}
+                                className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
+                              >
+                                <div className="min-w-0 flex-1">
+                                  <div className="truncate text-[14px] font-semibold text-chalk">
+                                    {machine.name}
+                                  </div>
+                                  <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-pewter">
+                                    {machine.category && (
+                                      <span>{getCatalogCategoryLabel(machine.category)}</span>
+                                    )}
+                                    {sessionCount > 0 && (
+                                      <span className="font-num text-chalk/80">
+                                        {sessionCount}戦
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+                                <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-chalk">
+                                  <span>変更</span>
+                                  <ChevronDown className="h-3.5 w-3.5 text-pewter" />
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : (
+                      <div className="rounded-[10px] border border-dashed border-hairline/70 py-2.5 text-center text-[11.5px] text-pewter/75">
+                        まだ登録されていません
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+
+              {filterTier === 'all' && (
+                <section className="space-y-2">
+                  <div className="flex items-center justify-between px-0.5">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex h-6 items-center justify-center rounded-[6px] border border-hairline bg-obsidian px-2 text-[11.5px] font-bold text-pewter">
+                        未設定
+                      </span>
+                      <span className="text-[12px] text-pewter">タップして色分け</span>
+                    </div>
+                    <span className="font-num text-[11px] text-pewter">
+                      {displayMachines.filter((m) => !m.tier).length}機種
+                    </span>
+                  </div>
+                  <ul className="space-y-1.5 lg:grid lg:grid-cols-2 lg:gap-2.5 lg:space-y-0">
+                    {displayMachines
+                      .filter((m) => !m.tier)
+                      .map((machine) => (
+                        <li
+                          key={machine.id}
+                          className="flex items-center overflow-hidden rounded-[10px] border border-hairline bg-panel"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setTierEditingMachine(machine)}
+                            className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3 py-2.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-[14px] font-semibold text-chalk">
+                                {machine.name}
+                              </div>
+                              {machine.category && (
+                                <div className="mt-0.5 text-[11px] text-pewter">
+                                  {getCatalogCategoryLabel(machine.category)}
+                                </div>
+                              )}
+                            </div>
+                            <span className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[7px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass">
+                              <span>設定</span>
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                </section>
+              )}
             </div>
           ) : (
             <ul
@@ -353,11 +590,9 @@ export function MachinesTabView({
             const machineKey = normalizeCompareKey(machine.name);
             const isUnlinked = unlinkedMachineKeys.has(machineKey);
             const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
-            const tierRank =
-              (machine.catalogId ? tierByMachineKey?.get(machine.catalogId) : undefined) ??
-              tierByMachineKey?.get(machine.id) ??
-              tierByMachineKey?.get(machineKey);
-            const tierStripeStyle = tierRank ? TIER_META_BY_RANK[tierRank].stripeStyle : undefined;
+            const tierStripeStyle = machine.tier
+              ? TIER_META_BY_RANK[machine.tier].stripeStyle
+              : undefined;
             const isDragging = draggingId === machine.id;
             return (
               <li
@@ -438,6 +673,55 @@ export function MachinesTabView({
           )}
         </div>
       )}
+
+      <BottomSheet
+        open={Boolean(tierEditingMachine)}
+        onClose={() => setTierEditingMachine(null)}
+        title={tierEditingMachine?.name ?? '評価を設定'}
+        subtitle="ティア（色分け）を選択"
+      >
+        {tierEditingMachine && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2">
+              {TIER_META_LIST.map((t) => {
+                const active = tierEditingMachine.tier === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => void handleAssignTier(tierEditingMachine, t.id)}
+                    className={`flex flex-col items-center justify-center rounded-[12px] border py-3 transition-transform active:scale-95 ${
+                      active
+                        ? 'border-brass bg-brass/15 ring-1 ring-brass/40'
+                        : 'border-hairline bg-obsidian hover:border-brass/40'
+                    }`}
+                  >
+                    <span
+                      className="inline-flex h-8 items-center justify-center rounded-[8px] px-3 text-[13px] font-black shadow-xs"
+                      style={t.badgeStyle}
+                    >
+                      {t.label}
+                    </span>
+                    <span className="mt-1.5 text-[10.5px] font-semibold text-pewter">
+                      {t.desc}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {tierEditingMachine.tier && (
+              <button
+                type="button"
+                onClick={() => void handleAssignTier(tierEditingMachine, null)}
+                className="flex h-11 w-full items-center justify-center rounded-[10px] border border-hairline bg-obsidian text-[13px] font-semibold text-pewter active:bg-panel-raised"
+              >
+                未設定に戻す（色を外す）
+              </button>
+            )}
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 }
