@@ -256,39 +256,45 @@ function ellipsisToFit(
   return ellipsis;
 }
 
-function drawMedalRibbon(
+function drawCrownIcon(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
-  radius: number,
-  leftColor: string,
-  rightColor: string
+  width: number,
+  height: number,
+  color: string
 ) {
   ctx.save();
-  const topY = cy - radius * 1.18;
-  const botY = cy - radius * 0.42;
-  const outerW = radius * 0.62;
-  const innerW = radius * 0.14;
+  const halfW = width / 2;
+  const topY = cy - height / 2;
+  const botY = cy + height / 2;
+  const midY = cy + height * 0.05;
 
-  // 左リボン
   ctx.beginPath();
-  ctx.moveTo(cx - outerW, topY);
-  ctx.lineTo(cx - innerW, topY);
-  ctx.lineTo(cx + innerW * 0.5, botY);
-  ctx.lineTo(cx - outerW * 0.58, botY);
+  ctx.moveTo(cx - halfW * 0.85, botY - height * 0.22);
+  ctx.lineTo(cx - halfW, topY + height * 0.22);
+  ctx.lineTo(cx - halfW * 0.42, midY);
+  ctx.lineTo(cx, topY);
+  ctx.lineTo(cx + halfW * 0.42, midY);
+  ctx.lineTo(cx + halfW, topY + height * 0.22);
+  ctx.lineTo(cx + halfW * 0.85, botY - height * 0.22);
   ctx.closePath();
-  ctx.fillStyle = leftColor;
-  ctx.fill();
 
-  // 右リボン
-  ctx.beginPath();
-  ctx.moveTo(cx + innerW, topY);
-  ctx.lineTo(cx + outerW, topY);
-  ctx.lineTo(cx + outerW * 0.58, botY);
-  ctx.lineTo(cx - innerW * 0.5, botY);
-  ctx.closePath();
-  ctx.fillStyle = rightColor;
+  ctx.fillStyle = color;
+  ctx.globalAlpha = 0.22;
   ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 2.6;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color;
+  ctx.stroke();
+
+  // 王冠の台座ライン
+  ctx.beginPath();
+  ctx.moveTo(cx - halfW * 0.82, botY);
+  ctx.lineTo(cx + halfW * 0.82, botY);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -302,98 +308,69 @@ function drawRankMedallion(
   numFont: string
 ) {
   ctx.save();
+  const size = radius * 2;
+  const left = cx - radius;
+  const top = cy - radius;
+  const cornerRadius = Math.round(size * 0.27);
 
   if (rank === 1 || rank === 2 || rank === 3) {
-    // リボン（メダルの上部）
-    const ribbonColors =
-      rank === 1
-        ? (['#C93B3B', '#9E2222'] as const)
-        : rank === 2
-          ? (['#3A5B8C', '#243D63'] as const)
-          : (['#8F4F24', '#633213'] as const);
-    drawMedalRibbon(ctx, cx, cy, radius, ribbonColors[0], ribbonColors[1]);
-
-    // メダル本体（立体メタリックグラデーション）
-    const metalGrad = ctx.createRadialGradient(
-      cx - radius * 0.32,
-      cy - radius * 0.35,
-      radius * 0.1,
-      cx,
-      cy,
-      radius
-    );
+    const badgeGrad = ctx.createLinearGradient(left, top, left, top + size);
     if (rank === 1) {
-      metalGrad.addColorStop(0, '#FFF4B8');
-      metalGrad.addColorStop(0.38, '#F6C945');
-      metalGrad.addColorStop(0.8, '#CE8E17');
-      metalGrad.addColorStop(1, '#8D5B07');
+      badgeGrad.addColorStop(0, '#FFEFA8');
+      badgeGrad.addColorStop(0.5, '#E8B635');
+      badgeGrad.addColorStop(1, '#A6700D');
     } else if (rank === 2) {
-      metalGrad.addColorStop(0, '#FFFFFF');
-      metalGrad.addColorStop(0.38, '#DCE3EC');
-      metalGrad.addColorStop(0.8, '#9BA6B6');
-      metalGrad.addColorStop(1, '#646F7E');
+      badgeGrad.addColorStop(0, '#F8FAFC');
+      badgeGrad.addColorStop(0.5, '#CBD5E1');
+      badgeGrad.addColorStop(1, '#7D8B9D');
     } else {
-      metalGrad.addColorStop(0, '#FCD5B5');
-      metalGrad.addColorStop(0.38, '#D98A54');
-      metalGrad.addColorStop(0.8, '#A15524');
-      metalGrad.addColorStop(1, '#683010');
+      badgeGrad.addColorStop(0, '#FAD6B8');
+      badgeGrad.addColorStop(0.5, '#CE7F4A');
+      badgeGrad.addColorStop(1, '#874319');
     }
 
     ctx.shadowColor =
       rank === 1
-        ? 'rgba(246, 201, 69, 0.38)'
+        ? 'rgba(246, 201, 69, 0.34)'
         : rank === 2
-          ? 'rgba(203, 213, 225, 0.25)'
-          : 'rgba(217, 138, 84, 0.25)';
+          ? 'rgba(203, 213, 225, 0.24)'
+          : 'rgba(217, 138, 84, 0.24)';
     ctx.shadowBlur = 12;
     ctx.shadowOffsetY = 3;
 
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.fillStyle = metalGrad;
+    drawRoundedRect(ctx, left, top, size, size, cornerRadius);
+    ctx.fillStyle = badgeGrad;
     ctx.fill();
 
-    // 影リセット＆外周ハイライト
     ctx.shadowColor = 'transparent';
     ctx.lineWidth = 2;
     ctx.strokeStyle =
       rank === 1
         ? 'rgba(255, 244, 184, 0.85)'
         : rank === 2
-          ? 'rgba(255, 255, 255, 0.8)'
-          : 'rgba(252, 213, 181, 0.75)';
+          ? 'rgba(255, 255, 255, 0.85)'
+          : 'rgba(252, 213, 181, 0.78)';
     ctx.stroke();
 
-    // 内側の刻印リング
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.78, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle =
-      rank === 1
-        ? 'rgba(120, 74, 4, 0.45)'
-        : rank === 2
-          ? 'rgba(55, 65, 81, 0.35)'
-          : 'rgba(84, 36, 10, 0.42)';
-    ctx.stroke();
+    const fgColor = rank === 1 ? '#452702' : rank === 2 ? '#1E293B' : '#3B1704';
+    drawCrownIcon(ctx, cx, cy - radius * 0.34, radius * 0.74, radius * 0.44, fgColor);
 
-    ctx.fillStyle = rank === 1 ? '#5E3803' : rank === 2 ? '#1F2937' : '#431C06';
-    ctx.font = `800 ${Math.round(radius * 0.96)}px ${numFont}`;
+    ctx.fillStyle = fgColor;
+    ctx.font = `800 ${Math.round(radius * 0.78)}px ${numFont}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(rank), cx, cy + 2);
+    ctx.fillText(String(rank), cx, cy + radius * 0.36);
   } else {
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius * 0.9, 0, Math.PI * 2);
-    ctx.closePath();
+    const otherSize = size * 0.9;
+    const otherRadius = otherSize / 2;
+    drawRoundedRect(ctx, cx - otherRadius, cy - otherRadius, otherSize, otherSize, cornerRadius);
     ctx.fillStyle = palette.rankOtherBg;
     ctx.fill();
     ctx.lineWidth = 2;
     ctx.strokeStyle = palette.rankOtherBorder;
     ctx.stroke();
     ctx.fillStyle = palette.rankOtherText;
-    ctx.font = `700 ${Math.round(radius * 0.86)}px ${numFont}`;
+    ctx.font = `700 ${Math.round(radius * 0.82)}px ${numFont}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(String(rank), cx, cy + 1);
@@ -644,9 +621,9 @@ export async function renderRankingShareCanvas(
     }
     ctx.restore();
 
-    // メダリオン（リボン分だけ少し下に配置して見栄え良く）
+    // 順位バッジ
     const medallionCx = padX + cardPadX + medallionRadius + (isTop1 || isTop2 || isTop3 ? 4 : 0);
-    const medallionCy = cursorY + cardPadY + medallionRadius + (isTop1 || isTop2 || isTop3 ? 6 : 0);
+    const medallionCy = cursorY + cardPadY + medallionRadius;
     drawRankMedallion(ctx, medallionCx, medallionCy, medallionRadius, entry.rank, palette, numFont);
 
     const textX = padX + contentLeftOffset;

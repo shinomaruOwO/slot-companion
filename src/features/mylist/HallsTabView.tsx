@@ -24,6 +24,7 @@ export type LongPressButtonHandlers = {
 
 interface HallsTabViewProps {
   halls: HallPreset[];
+  hallCatalogCount: number;
   reorderMode: boolean;
   unlinkedCount: number;
   unlinkedHallKeys: ReadonlySet<string>;
@@ -38,6 +39,7 @@ interface HallsTabViewProps {
 
 export function HallsTabView({
   halls,
+  hallCatalogCount,
   reorderMode,
   unlinkedCount,
   unlinkedHallKeys,
@@ -71,20 +73,32 @@ export function HallsTabView({
             <MapPin className="h-5 w-5" />
           </span>
           <div className="min-w-0">
-            <div className="text-[14px] font-bold text-chalk">店舗一覧から追加</div>
-            <div className="mt-0.5 truncate text-[11.5px] text-pewter">
-              東京・神奈川・埼玉の主要ホールを検索
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[14.5px] font-bold tracking-tight text-chalk">
+                店舗一覧から探す
+              </span>
+              {hallCatalogCount > 0 && (
+                <span className="rounded-full bg-obsidian/80 px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
+                  {hallCatalogCount}店舗
+                </span>
+              )}
             </div>
+            <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
+              東京・神奈川・埼玉の主要ホールを検索
+            </p>
           </div>
         </div>
-        <ChevronRight className="h-4.5 w-4.5 shrink-0 text-brass" />
+        <span className="inline-flex h-10 shrink-0 items-center gap-0.5 rounded-[9px] bg-brass px-3.5 text-[13px] font-bold text-on-brass">
+          <span>開く</span>
+          <ChevronRight className="h-4 w-4 shrink-0" />
+        </span>
       </button>
 
       {unlinkedCount > 0 && (
         <button
           type="button"
           onClick={onOpenUnlinked}
-          className="flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left transition-colors active:opacity-85"
+          className="flex min-h-10 w-full items-center justify-between gap-2 rounded-[10px] border px-3 py-2 text-left transition-colors active:opacity-85"
           style={{
             borderColor: 'var(--warn-border)',
             backgroundColor: 'var(--warn-bg)',
@@ -95,19 +109,20 @@ export function HallsTabView({
               className="h-4 w-4 shrink-0"
               style={{ color: 'var(--warn-text)' }}
             />
-            <div className="min-w-0">
-              <div className="text-[12.5px] font-bold" style={{ color: 'var(--warn-text)' }}>
-                店舗一覧に未連携の店舗が {unlinkedCount}件 あります
-              </div>
-              <div className="truncate text-[11px] text-pewter">
-                貯メダルやメモを保ったまま正式名へ変更できます
-              </div>
-            </div>
+            <span className="truncate text-[12.5px] font-semibold text-chalk">
+              店舗一覧に未連携の店舗が {unlinkedCount}件 あります
+            </span>
           </div>
-          <ChevronRight
-            className="h-4 w-4 shrink-0"
-            style={{ color: 'var(--warn-text)' }}
-          />
+          <span
+            className="inline-flex h-8 shrink-0 items-center rounded-[6px] border px-2.5 text-[11.5px] font-bold"
+            style={{
+              color: 'var(--warn-text)',
+              borderColor: 'var(--warn-border)',
+              backgroundColor: 'var(--color-obsidian)',
+            }}
+          >
+            確認・変更
+          </span>
         </button>
       )}
     </div>

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Check, ExternalLink, Loader2, MapPin, Plus, Search } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Check, ExternalLink, Loader2, MapPin, Plus, Search, X } from 'lucide-react';
+import { CompactSelect } from '../../components/CompactSelect';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import {
   buildHallExternalLinks,
@@ -36,6 +37,8 @@ export function HallCatalogSubPage({
   const [prefFilter, setPrefFilter] = useState<PrefFilter>(() =>
     hasKantoActivity ? 'activity' : 'all'
   );
+  const [areaFilter, setAreaFilter] = useState<string>('all');
+  const [showRegistered, setShowRegistered] = useState(false);
   const [query, setQuery] = useState('');
   const [entries, setEntries] = useState<CatalogHallEntry[]>(
     () => getCachedHallCatalog()?.halls ?? []
@@ -84,20 +87,49 @@ export function HallCatalogSubPage({
     return set;
   }, [registeredHalls]);
 
-  const isRegistered = (entry: CatalogHallEntry): boolean => {
-    if (registeredByCatalogId.has(entry.catalogId)) return true;
-    if (registeredByNameKey.has(normalizeCompareKey(entry.name))) return true;
-    return Boolean(entry.aliases?.some((a) => registeredByNameKey.has(normalizeCompareKey(a))));
-  };
+  const isRegistered = useCallback(
+    (entry: CatalogHallEntry): boolean => {
+      if (registeredByCatalogId.has(entry.catalogId)) return true;
+      if (registeredByNameKey.has(normalizeCompareKey(entry.name))) return true;
+      return Boolean(entry.aliases?.some((a) => registeredByNameKey.has(normalizeCompareKey(a))));
+    },
+    [registeredByCatalogId, registeredByNameKey]
+  );
 
-  const filtered = useMemo(() => {
-    const q = normalizeSearchKey(query);
+  const registeredCount = useMemo(
+    () => entries.filter((entry) => isRegistered(entry)).length,
+    [entries, isRegistered]
+  );
+
+  const prefScopedEntries = useMemo(() => {
     return entries.filter((h) => {
       if (prefFilter === 'activity') {
         if (activityAreas.length > 0 && !activityAreas.includes(h.prefecture)) return false;
       } else if (prefFilter !== 'all' && h.prefecture !== prefFilter) {
         return false;
       }
+      return true;
+    });
+  }, [entries, prefFilter, activityAreas]);
+
+  const areaOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const h of prefScopedEntries) {
+      if (!h.area) continue;
+      counts.set(h.area, (counts.get(h.area) ?? 0) + 1);
+    }
+    const sorted = Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0], 'ja'));
+    return [
+      { value: 'all', label: `市区町村：すべて (${prefScopedEntries.length})` },
+      ...sorted.map(([area, count]) => ({ value: area, label: `${area} (${count})` })),
+    ];
+  }, [prefScopedEntries]);
+
+  const filtered = useMemo(() => {
+    const q = normalizeSearchKey(query);
+    return prefScopedEntries.filter((h) => {
+      if (!showRegistered && !q && isRegistered(h)) return false;
+      if (areaFilter !== 'all' && h.area !== areaFilter) return false;
       if (!q) return true;
       const haystack = [
         h.name,
@@ -110,7 +142,7 @@ export function HallCatalogSubPage({
         .join(' ');
       return haystack.includes(q);
     });
-  }, [entries, prefFilter, activityAreas, query]);
+  }, [prefScopedEntries, areaFilter, showRegistered, query, isRegistered]);
 
   const handleAddHall = async (entry: CatalogHallEntry) => {
     if (addingId) return;
@@ -158,7 +190,10 @@ export function HallCatalogSubPage({
               <button
                 key={key}
                 type="button"
-                onClick={() => setPrefFilter(key)}
+                onClick={() => {
+                  setPrefFilter(key);
+                  setAreaFilter('all');
+                }}
                 className={`h-9 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
                   prefFilter === key
                     ? 'border-brass bg-brass text-on-brass'
@@ -168,16 +203,48 @@ export function HallCatalogSubPage({
                 {label}
               </button>
             ))}
+            {registeredCount > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowRegistered((v) => !v)}
+                className={`h-9 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors ${
+                  showRegistered
+                    ? 'border-jade/55 bg-jade/15 text-jade'
+                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                }`}
+              >
+                登録済み ({registeredCount})
+              </button>
+            )}
           </div>
 
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pewter" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="店名・エリア・駅名で検索"
-              className="h-10 w-full rounded-[8px] border border-control-border bg-obsidian pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pewter" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="店名・エリア・駅名で検索"
+                className="h-10 w-full rounded-[8px] border border-control-border bg-obsidian pr-9 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="検索をクリア"
+                  className="hit-44 absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-pewter active:bg-panel-raised"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <CompactSelect
+              value={areaFilter}
+              onChange={setAreaFilter}
+              options={areaOptions}
+              ariaLabel="市区町村で絞り込み"
             />
           </div>
         </div>

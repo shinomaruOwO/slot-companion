@@ -3,6 +3,7 @@ import type { PlayStyle } from '../../../db/types';
 export type AnalyticsScope = 'month' | 'range' | 'year' | 'all';
 export type PlayStyleFilter = 'all' | PlayStyle;
 export type ProfitBasis = 'personal' | 'settled';
+export type BreakdownMediaFilter = 'all' | 'slot' | 'pachinko';
 
 export interface AnalyticsScopeParams {
   scope: AnalyticsScope;

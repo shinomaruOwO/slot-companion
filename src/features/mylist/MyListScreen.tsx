@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { ArrowUpDown, Plus } from 'lucide-react';
+import { SubPageHeader } from '../../components/SubPageHeader';
 import { createId, db } from '../../db/database';
 import { reorderPresets } from '../../db/repositories';
 import { sortPresetsByOrder } from '../../db/normalize';
@@ -22,9 +23,13 @@ import {
   type CatalogMachineCategory,
   type CatalogMachineEntry,
 } from '../../db/presetCatalog';
+import {
+  formatActivityAreasSummary,
+  getActivityAreas,
+  getMyNickname,
+} from '../../db/uiPrefs';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
-import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import type { MachineEditorDraft } from './MachineEditorSubPage';
@@ -32,9 +37,13 @@ import { CatalogSyncConfirmSheet } from './CatalogSyncConfirmSheet';
 import { HallsTabView } from './HallsTabView';
 import { MachinesTabView } from './MachinesTabView';
 import { MembersTabView } from './MembersTabView';
+import { MyListMenuView } from './MyListMenuView';
 import { useCatalogSync } from './useCatalogSync';
 import { useHallCatalogData } from './useHallCatalogData';
 
+const MyProfileSubPage = lazy(() =>
+  import('../settings/MyProfileSubPage').then((m) => ({ default: m.MyProfileSubPage }))
+);
 const MachineRankingView = lazy(() =>
   import('./MachineRankingView').then((m) => ({ default: m.MachineRankingView }))
 );
@@ -57,9 +66,18 @@ const UnlinkedMachinesSubPage = lazy(() =>
   import('./UnlinkedMachinesSubPage').then((m) => ({ default: m.UnlinkedMachinesSubPage }))
 );
 
-type MyListTab = 'halls' | 'machines' | 'members' | 'ranking';
-const MYLIST_TAB_ORDER: readonly MyListTab[] = ['halls', 'machines', 'members', 'ranking'];
-const MYLIST_SUB_PAGES = ['catalog', 'machine-edit', 'unlinked', 'hall-catalog', 'unlinked-halls'] as const;
+const MYLIST_SUB_PAGES = [
+  'profile',
+  'halls',
+  'machines',
+  'members',
+  'ranking',
+  'catalog',
+  'machine-edit',
+  'unlinked',
+  'hall-catalog',
+  'unlinked-halls',
+] as const;
 
 interface MyListScreenProps {
   isActive?: boolean;
@@ -74,9 +92,17 @@ export function MyListScreen({
   openCatalogMachineRequest,
   resetNonce = 0,
 }: MyListScreenProps) {
-  const { subPage, openSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
+  const { subPage, openSubPage: rawOpenSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
     'mylist',
     MYLIST_SUB_PAGES
+  );
+  const [reorderMode, setReorderMode] = useState(false);
+  const openSubPage = useCallback(
+    (page: (typeof MYLIST_SUB_PAGES)[number]) => {
+      setReorderMode(false);
+      rawOpenSubPage(page);
+    },
+    [rawOpenSubPage]
   );
   const lastHandledCatalogReqRef = useRef<number>(0);
   const lastHandledResetRef = useRef<number>(resetNonce);
@@ -97,8 +123,7 @@ export function MyListScreen({
   const machines = sortPresetsByOrder(rawMachines);
   const members = sortPresetsByOrder(rawMembers);
 
-  const [tab, setTab] = useState<MyListTab>('halls');
-  const [reorderMode, setReorderMode] = useState(false);
+  const [profileTick, setProfileTick] = useState(0);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressTriggeredRef = useRef(false);
   const longPressOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -150,6 +175,7 @@ export function MyListScreen({
       onTap();
     },
   });
+
   const [machineMediaKind, setMachineMediaKind] = useState<'slot' | 'pachinko'>('slot');
   const [machineFilterGroup, setMachineFilterGroup] = useState<'all' | 'smart' | 'medal'>('all');
   const [machineFilterCategory, setMachineFilterCategory] = useState<'all' | CatalogMachineCategory>(
@@ -175,25 +201,20 @@ export function MyListScreen({
   const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
     () => getCachedMachineCatalog()?.machines ?? null
   );
-  const needsUnlinkedCheck =
-    isActive &&
-    (tab === 'machines' ||
-      tab === 'halls' ||
-      subPage === 'unlinked' ||
-      subPage === 'unlinked-halls');
   const allSessionsForUnlinked =
-    useActiveLiveQuery(() => db.sessions.toArray(), [], needsUnlinkedCheck) ?? [];
+    useActiveLiveQuery(() => db.sessions.toArray(), [], isActive) ?? [];
   const {
+    hallCatalogEntries,
     setHallCatalogEntries,
     unlinkedHallGroups,
     unlinkedHallKeys,
   } = useHallCatalogData({
-    enabled: isActive && (tab === 'halls' || subPage === 'unlinked-halls' || subPage === 'hall-catalog'),
+    enabled: isActive,
     halls,
     sessions: allSessionsForUnlinked,
   });
   const allRankingsForUnlinked =
-    useActiveLiveQuery(() => db.machineRankings.toArray(), [], needsUnlinkedCheck) ?? [];
+    useActiveLiveQuery(() => db.machineRankings.toArray(), [], isActive) ?? [];
   const unlinkedGroups = useMemo(() => {
     if (!catalogEntries || catalogEntries.length === 0) return [];
     return findUnlinkedMachines({
@@ -222,12 +243,11 @@ export function MyListScreen({
     onNotify,
   });
 
-  // 下部「マイリスト」タブ再タップで初期画面（店舗タブ・トップ位置・サブ画面閉じ）へリセット
+  // 下部「マイリスト」タブ再タップでメニュー一覧（トップ）へリセット
   useEffect(() => {
     if (resetNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetNonce;
     resetSubPage();
-    setTab('halls');
     setReorderMode(false);
     setHallSheetOpen(false);
     setEditingHall(null);
@@ -239,39 +259,10 @@ export function MyListScreen({
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [resetNonce, resetSubPage, setSyncConfirmPlan]);
 
-  const tabSwipe = useHorizontalSwipe({
-    enabled:
-      !subPage &&
-      tab !== 'ranking' &&
-      !reorderMode &&
-      !hallSheetOpen &&
-      !guideHallId &&
-      !memberSheetOpen &&
-      syncConfirmPlan === null,
-    onSwipeLeft: () => {
-      const idx = MYLIST_TAB_ORDER.indexOf(tab);
-      if (idx >= 0 && idx < MYLIST_TAB_ORDER.length - 1) {
-        const next = MYLIST_TAB_ORDER[idx + 1];
-        if (next) {
-          setTab(next);
-          setReorderMode(false);
-        }
-      }
-    },
-    onSwipeRight: () => {
-      const idx = MYLIST_TAB_ORDER.indexOf(tab);
-      if (idx > 0) {
-        const prev = MYLIST_TAB_ORDER[idx - 1];
-        if (prev) {
-          setTab(prev);
-          setReorderMode(false);
-        }
-      }
-    },
-  });
+  // サブページ遷移時の並び替えモード解除は openSubPage で実施
 
   useEffect(() => {
-    if ((tab !== 'machines' && subPage !== 'unlinked') || catalogEntries !== null) return;
+    if (!isActive || catalogEntries !== null) return;
     let cancelled = false;
     void fetchMachineCatalog(false)
       .then((payload) => {
@@ -283,7 +274,7 @@ export function MyListScreen({
     return () => {
       cancelled = true;
     };
-  }, [tab, subPage, catalogEntries]);
+  }, [isActive, catalogEntries]);
 
   const openCreateHall = () => {
     setEditingHall(null);
@@ -345,6 +336,11 @@ export function MyListScreen({
     [machines]
   );
 
+  const favoriteMachineCount = useMemo(
+    () => machines.filter((m) => Boolean(m.isFavorite)).length,
+    [machines]
+  );
+
   const mySmartMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'smart'
   ).length;
@@ -396,239 +392,251 @@ export function MyListScreen({
     await reorderPresets(entity, merged);
   };
 
-  // サブ画面1：機種一覧（旧：共有機種カタログ）
-  if (subPage === 'catalog') {
-    return (
-      <Suspense fallback={null}>
-        <MachineCatalogSubPage
-          registeredMachines={machines}
-          onBack={closeSubPage}
-          onEditFromCatalog={handleEditFromCatalog}
-          onCatalogLoaded={setCatalogEntries}
-          openMachineRequest={openCatalogMachineRequest}
-          onNotify={onNotify}
-        />
-      </Suspense>
-    );
-  }
+  void profileTick;
+  const activityAreasSummary = formatActivityAreasSummary(getActivityAreas());
+  const myNickname = getMyNickname();
 
-  // サブ画面2：機種一覧に未連携（自由記載）の機種整理
-  if (subPage === 'unlinked') {
-    return (
-      <Suspense fallback={null}>
-        <UnlinkedMachinesSubPage
-          groups={unlinkedGroups}
-          onBack={closeSubPage}
-          onNotify={onNotify}
-        />
-      </Suspense>
-    );
-  }
+  const renderContent = () => {
+    if (subPage === 'profile') {
+      return (
+        <Suspense fallback={null}>
+          <MyProfileSubPage
+            onBack={closeSubPage}
+            onNotify={onNotify}
+            onProfileUpdated={() => setProfileTick((n) => n + 1)}
+          />
+        </Suspense>
+      );
+    }
 
-  // サブ画面2-B：店舗一覧
-  if (subPage === 'hall-catalog') {
-    return (
-      <Suspense fallback={null}>
-        <HallCatalogSubPage
-          registeredHalls={halls}
-          onBack={closeSubPage}
-          onCatalogLoaded={setHallCatalogEntries}
-          onNotify={onNotify}
-        />
-      </Suspense>
-    );
-  }
+    if (subPage === 'catalog') {
+      return (
+        <Suspense fallback={null}>
+          <MachineCatalogSubPage
+            registeredMachines={machines}
+            onBack={closeSubPage}
+            onEditFromCatalog={handleEditFromCatalog}
+            onCatalogLoaded={setCatalogEntries}
+            openMachineRequest={openCatalogMachineRequest}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      );
+    }
 
-  // サブ画面2-C：店舗一覧に未連携の店舗整理
-  if (subPage === 'unlinked-halls') {
-    return (
-      <Suspense fallback={null}>
-        <UnlinkedHallsSubPage
-          groups={unlinkedHallGroups}
-          onBack={closeSubPage}
-          onNotify={onNotify}
-        />
-      </Suspense>
-    );
-  }
+    if (subPage === 'unlinked') {
+      return (
+        <Suspense fallback={null}>
+          <UnlinkedMachinesSubPage
+            groups={unlinkedGroups}
+            onBack={closeSubPage}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      );
+    }
 
-  // サブ画面3：機種編集・小役カウンター設定
-  if (subPage === 'machine-edit' && machineEditorDraft) {
-    return (
-      <Suspense fallback={null}>
-        <MachineEditorSubPage
-          draft={machineEditorDraft}
-          existingMachines={machines}
-          onBack={closeSubPage}
-          onSaved={closeSubPage}
-          onNotify={onNotify}
-        />
-      </Suspense>
-    );
-  }
+    if (subPage === 'hall-catalog') {
+      return (
+        <Suspense fallback={null}>
+          <HallCatalogSubPage
+            registeredHalls={halls}
+            onBack={closeSubPage}
+            onCatalogLoaded={setHallCatalogEntries}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      );
+    }
 
-  return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-[18px] font-bold tracking-tight text-chalk">マイリスト</h1>
-            <div className="flex items-center gap-1.5">
-              {(tab === 'halls' || tab === 'members') && !reorderMode && (
+    if (subPage === 'unlinked-halls') {
+      return (
+        <Suspense fallback={null}>
+          <UnlinkedHallsSubPage
+            groups={unlinkedHallGroups}
+            onBack={closeSubPage}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      );
+    }
+
+    if (subPage === 'machine-edit' && machineEditorDraft) {
+      return (
+        <Suspense fallback={null}>
+          <MachineEditorSubPage
+            draft={machineEditorDraft}
+            existingMachines={machines}
+            onBack={closeSubPage}
+            onSaved={closeSubPage}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      );
+    }
+
+    if (subPage === 'ranking') {
+      return (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <SubPageHeader
+            title="マイ機種ランキング"
+            subtitle="スロット・パチンコ 年代別TOP5"
+            onBack={closeSubPage}
+          />
+          <Suspense fallback={null}>
+            <MachineRankingView onNotify={onNotify} />
+          </Suspense>
+        </div>
+      );
+    }
+
+    if (subPage === 'halls' || subPage === 'machines' || subPage === 'members') {
+      const headerTitle =
+        subPage === 'halls' ? '店舗' : subPage === 'machines' ? '機種' : 'メンバー';
+      const headerSubtitle =
+        subPage === 'halls'
+          ? `登録 ${halls.length}店舗`
+          : subPage === 'machines'
+            ? `マイ機種 ${myListMachines.length}件`
+            : `登録 ${members.length}名`;
+
+      return (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <SubPageHeader
+            title={headerTitle}
+            subtitle={headerSubtitle}
+            onBack={closeSubPage}
+            rightSlot={
+              (subPage === 'halls' || subPage === 'members') && !reorderMode ? (
                 <button
                   type="button"
-                  onClick={tab === 'halls' ? openCreateHall : openCreateMember}
-                  aria-label={tab === 'halls' ? '店舗を追加' : 'メンバーを追加'}
+                  onClick={subPage === 'halls' ? openCreateHall : openCreateMember}
+                  aria-label={subPage === 'halls' ? '店舗を追加' : 'メンバーを追加'}
                   className="hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brass text-on-brass active:opacity-80"
                 >
                   <Plus className="h-5 w-5" />
                 </button>
+              ) : undefined
+            }
+          />
+
+          <div
+            ref={scrollContainerRef}
+            className="flex-1 overflow-x-clip overflow-y-auto pb-28 lg:pb-8"
+          >
+            <div className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-4">
+              {reorderMode && (
+                <div className="mx-3 mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2 lg:mx-0 lg:mt-0 lg:mb-3">
+                  <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
+                    <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
+                    <span>並び替え中（≡ をドラッグして移動）</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReorderMode(false)}
+                    className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
+                  >
+                    完了
+                  </button>
+                </div>
+              )}
+
+              {subPage === 'halls' ? (
+                <HallsTabView
+                  halls={halls}
+                  hallCatalogCount={hallCatalogEntries?.length ?? 0}
+                  reorderMode={reorderMode}
+                  unlinkedCount={unlinkedHallGroups.length}
+                  unlinkedHallKeys={unlinkedHallKeys}
+                  makeLongPressHandlers={makeLongPressHandlers}
+                  onOpenCatalog={() => openSubPage('hall-catalog')}
+                  onOpenUnlinked={() => openSubPage('unlinked-halls')}
+                  onOpenCreateHall={openCreateHall}
+                  onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
+                  onOpenEditHall={openEditHall}
+                  onCommitHallOrder={(nextIds) =>
+                    void handleCommitVisibleOrder(
+                      'halls',
+                      nextIds,
+                      halls.map((h) => h.id)
+                    )
+                  }
+                />
+              ) : subPage === 'machines' ? (
+                <MachinesTabView
+                  machines={machines}
+                  myListMachines={myListMachines}
+                  filteredMachines={filteredMachines}
+                  mySlotMachineCount={mySlotMachineCount}
+                  mySmartMachineCount={mySmartMachineCount}
+                  myMedalMachineCount={myMedalMachineCount}
+                  myPachinkoMachineCount={myPachinkoMachineCount}
+                  machineMediaKind={machineMediaKind}
+                  machineFilterGroup={machineFilterGroup}
+                  machineFilterCategory={machineFilterCategory}
+                  onChangeMediaKind={setMachineMediaKind}
+                  onChangeFilterGroup={setMachineFilterGroup}
+                  onChangeFilterCategory={setMachineFilterCategory}
+                  catalogEntries={catalogEntries}
+                  pendingCatalogUpdateCount={pendingCatalogUpdateCount}
+                  catalogSyncing={catalogSyncing}
+                  onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
+                  unlinkedCount={unlinkedGroups.length}
+                  unlinkedMachineKeys={unlinkedMachineKeys}
+                  onOpenUnlinked={() => openSubPage('unlinked')}
+                  onOpenCatalog={() => openSubPage('catalog')}
+                  onOpenEditMachine={openEditMachine}
+                  reorderMode={reorderMode}
+                  makeLongPressHandlers={makeLongPressHandlers}
+                  onCommitMachineOrder={(nextIds) =>
+                    void handleCommitVisibleOrder(
+                      'machines',
+                      nextIds,
+                      machines.map((m) => m.id)
+                    )
+                  }
+                />
+              ) : (
+                <MembersTabView
+                  members={members}
+                  reorderMode={reorderMode}
+                  makeLongPressHandlers={makeLongPressHandlers}
+                  onOpenCreateMember={openCreateMember}
+                  onOpenEditMember={openEditMember}
+                  onCommitMemberOrder={(nextIds) =>
+                    void handleCommitVisibleOrder(
+                      'members',
+                      nextIds,
+                      members.map((m) => m.id)
+                    )
+                  }
+                />
               )}
             </div>
           </div>
-          <div
-            role="tablist"
-            aria-label="マイリスト表示切替"
-            className="ui-segment-track mt-2.5 grid w-full grid-cols-4"
-          >
-            {(
-              [
-                ['halls', '店舗'],
-                ['machines', '機種'],
-                ['members', 'メンバー'],
-                ['ranking', 'ランキング'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={tab === key}
-                onClick={() => {
-                  setTab(key);
-                  setReorderMode(false);
-                }}
-                className={`h-9 text-[12.5px] font-semibold ${
-                  tab === key ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </header>
-
-      {tab === 'ranking' ? (
-        <Suspense fallback={null}>
-          <MachineRankingView
-            onNotify={onNotify}
-            onSwipePrevTab={() => {
-              setTab('members');
-              setReorderMode(false);
-            }}
-          />
-        </Suspense>
-      ) : (
-      <div
-        ref={scrollContainerRef}
-        {...tabSwipe.handlers}
-        className="flex-1 overflow-x-clip overflow-y-auto pb-28 lg:pb-8"
-      >
-        <div
-          style={{
-            transform: tabSwipe.dragOffset ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
-            transition: tabSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
-          }}
-          className="lg:mx-auto lg:w-full lg:max-w-[1040px] lg:px-6 lg:py-4"
-        >
-          {/* 並び替えモード中のみ完了バーを表示（通常時は長押しで起動） */}
-          {reorderMode && (
-            <div className="mx-3 mt-2.5 flex items-center justify-between gap-2 rounded-[8px] border border-brass/45 bg-brass/12 px-3 py-2 lg:mx-0 lg:mt-0 lg:mb-3">
-              <div className="flex items-center gap-1.5 text-[12px] font-semibold text-brass">
-                <ArrowUpDown className="h-3.5 w-3.5 shrink-0" />
-                <span>並び替え中（≡ をドラッグして移動）</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setReorderMode(false)}
-                className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
-              >
-                完了
-              </button>
-            </div>
-          )}
-          {tab === 'halls' ? (
-            <HallsTabView
-              halls={halls}
-              reorderMode={reorderMode}
-              unlinkedCount={unlinkedHallGroups.length}
-              unlinkedHallKeys={unlinkedHallKeys}
-              makeLongPressHandlers={makeLongPressHandlers}
-              onOpenCatalog={() => openSubPage('hall-catalog')}
-              onOpenUnlinked={() => openSubPage('unlinked-halls')}
-              onOpenCreateHall={openCreateHall}
-              onOpenGuideHall={(hall) => setGuideHallId(hall.id)}
-              onOpenEditHall={openEditHall}
-              onCommitHallOrder={(nextIds) =>
-                void handleCommitVisibleOrder(
-                  'halls',
-                  nextIds,
-                  halls.map((h) => h.id)
-                )
-              }
-            />
-          ) : tab === 'machines' ? (
-            <MachinesTabView
-              machines={machines}
-              myListMachines={myListMachines}
-              filteredMachines={filteredMachines}
-              mySlotMachineCount={mySlotMachineCount}
-              mySmartMachineCount={mySmartMachineCount}
-              myMedalMachineCount={myMedalMachineCount}
-              myPachinkoMachineCount={myPachinkoMachineCount}
-              machineMediaKind={machineMediaKind}
-              machineFilterGroup={machineFilterGroup}
-              machineFilterCategory={machineFilterCategory}
-              onChangeMediaKind={setMachineMediaKind}
-              onChangeFilterGroup={setMachineFilterGroup}
-              onChangeFilterCategory={setMachineFilterCategory}
-              catalogEntries={catalogEntries}
-              pendingCatalogUpdateCount={pendingCatalogUpdateCount}
-              catalogSyncing={catalogSyncing}
-              onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
-              unlinkedCount={unlinkedGroups.length}
-              unlinkedMachineKeys={unlinkedMachineKeys}
-              onOpenUnlinked={() => openSubPage('unlinked')}
-              onOpenCatalog={() => openSubPage('catalog')}
-              onOpenEditMachine={openEditMachine}
-              reorderMode={reorderMode}
-              makeLongPressHandlers={makeLongPressHandlers}
-              onCommitMachineOrder={(nextIds) =>
-                void handleCommitVisibleOrder(
-                  'machines',
-                  nextIds,
-                  machines.map((m) => m.id)
-                )
-              }
-            />
-          ) : (
-            <MembersTabView
-              members={members}
-              reorderMode={reorderMode}
-              makeLongPressHandlers={makeLongPressHandlers}
-              onOpenCreateMember={openCreateMember}
-              onOpenEditMember={openEditMember}
-              onCommitMemberOrder={(nextIds) =>
-                void handleCommitVisibleOrder(
-                  'members',
-                  nextIds,
-                  members.map((m) => m.id)
-                )
-              }
-            />
-          )}
         </div>
-      </div>
-      )}
+      );
+    }
+
+    return (
+      <MyListMenuView
+        activityAreasSummary={activityAreasSummary}
+        myNickname={myNickname}
+        hallCount={halls.length}
+        unlinkedHallCount={unlinkedHallGroups.length}
+        machineCount={myListMachines.length}
+        favoriteMachineCount={favoriteMachineCount}
+        pendingCatalogUpdateCount={pendingCatalogUpdateCount}
+        unlinkedMachineCount={unlinkedGroups.length}
+        memberCount={members.length}
+        onOpenSubPage={(target) => openSubPage(target)}
+      />
+    );
+  };
+
+  return (
+    <>
+      {renderContent()}
 
       <HallFormSheet
         open={hallSheetOpen}
@@ -662,6 +670,6 @@ export function MyListScreen({
         onClose={() => setSyncConfirmPlan(null)}
         onApply={handleApplySyncConfirm}
       />
-    </div>
+    </>
   );
 }

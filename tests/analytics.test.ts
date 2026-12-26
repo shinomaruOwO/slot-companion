@@ -13,6 +13,7 @@ import {
   buildProfitDistribution,
   buildSessionProfitRankings,
   calcAnalyticsSummaryFromDays,
+  filterSessionsByMediaKind,
   isMachineNameSet,
   calcBestWorstRecords,
   calcSessionBestWorst,
@@ -20,6 +21,7 @@ import {
   filterEffectiveDays,
   formatScopeTitle,
   getMonthlyStatusByYear,
+  resolveSessionMediaKind,
   type AnalyticsScopeParams,
 } from '../src/features/analytics/analytics';
 import { buildChartYScale } from '../src/features/analytics/chartUtils';
@@ -397,5 +399,40 @@ describe('analytics', () => {
     });
     assert.ok(machineRanks.wins.every((r) => isMachineNameSet(r.item.label)));
     assert.ok(machineRanks.losses.every((r) => isMachineNameSet(r.item.label)));
+  });
+
+  it('resolveSessionMediaKind と filterSessionsByMediaKind がスロット・パチンコを正しく分類する', () => {
+    const slotSession = makeSession({
+      id: 'slot-1',
+      machineName: 'モンキーターンV',
+      machineCategory: 'smart-at',
+    });
+    const pachinkoSession = makeSession({
+      id: 'pachi-1',
+      machineName: 'エヴァ15',
+      machineCategory: 'pachinko-middle',
+    });
+    const fallbackByNameSession = makeSession({
+      id: 'pachi-2',
+      machineName: 'Pフィーバー機動戦士ガンダムSEED',
+    });
+    const categoryByName = new Map([
+      ['pフィーバー機動戦士ガンダムseed', 'pachinko-middle' as const],
+    ]);
+
+    assert.equal(resolveSessionMediaKind(slotSession, categoryByName), 'slot');
+    assert.equal(resolveSessionMediaKind(pachinkoSession, categoryByName), 'pachinko');
+    assert.equal(resolveSessionMediaKind(fallbackByNameSession, categoryByName), 'pachinko');
+
+    const all = [slotSession, pachinkoSession, fallbackByNameSession];
+    assert.equal(filterSessionsByMediaKind(all, 'all', categoryByName).length, 3);
+    assert.deepEqual(
+      filterSessionsByMediaKind(all, 'slot', categoryByName).map((s) => s.id),
+      ['slot-1']
+    );
+    assert.deepEqual(
+      filterSessionsByMediaKind(all, 'pachinko', categoryByName).map((s) => s.id),
+      ['pachi-1', 'pachi-2']
+    );
   });
 });

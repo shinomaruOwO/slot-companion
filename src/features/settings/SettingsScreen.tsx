@@ -5,7 +5,6 @@ import {
   FileText,
   GitBranch,
   HardDrive,
-  MapPin,
   RefreshCw,
   Smartphone,
 } from 'lucide-react';
@@ -15,9 +14,6 @@ import { getLastBackupAt } from '../../db/backup';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { loadRepoSyncConfig } from '../../db/cloudSyncState';
 import {
-  formatActivityAreasSummary,
-  getActivityAreas,
-  getMyNickname,
   getThemePref,
   isStandalonePwa,
   setThemePref,
@@ -26,9 +22,6 @@ import {
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
 import { updateAndReloadApp } from '../../pwa/updater';
 
-const MyProfileSubPage = lazy(() =>
-  import('./MyProfileSubPage').then((m) => ({ default: m.MyProfileSubPage }))
-);
 const CloudSyncSubPage = lazy(() =>
   import('./CloudSyncSubPage').then((m) => ({ default: m.CloudSyncSubPage }))
 );
@@ -45,7 +38,7 @@ const ChangelogSubPage = lazy(() =>
   import('./ChangelogSubPage').then((m) => ({ default: m.ChangelogSubPage }))
 );
 
-const SETTINGS_SUB_PAGES = ['profile', 'sync', 'backup', 'storage', 'display', 'changelog'] as const;
+const SETTINGS_SUB_PAGES = ['sync', 'backup', 'storage', 'display', 'changelog'] as const;
 
 interface SettingsScreenProps {
   isActive?: boolean;
@@ -90,13 +83,9 @@ export function SettingsScreen({
   const [syncing, setSyncing] = useState(false);
   const [updatingApp, setUpdatingApp] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
-  const [profileTick, setProfileTick] = useState(0);
 
   const isStandalone = isStandalonePwa();
   const lastBackupAt = getLastBackupAt();
-  const activityAreasSummary = formatActivityAreasSummary(getActivityAreas());
-  const myNickname = getMyNickname();
-  void profileTick;
 
   const handleQuickSync = async () => {
     setSyncing(true);
@@ -140,18 +129,6 @@ export function SettingsScreen({
           : '外観テーマを「ライト」にしました'
     );
   };
-
-  if (subPage === 'profile') {
-    return (
-      <Suspense fallback={null}>
-        <MyProfileSubPage
-          onBack={closeSubPage}
-          onNotify={onNotify}
-          onProfileUpdated={() => setProfileTick((n) => n + 1)}
-        />
-      </Suspense>
-    );
-  }
 
   if (subPage === 'sync') {
     return (
@@ -254,34 +231,6 @@ export function SettingsScreen({
                   </button>
                 ))}
               </div>
-            </div>
-          </section>
-
-          {/* マイ設定（活動エリア・ニックネーム） */}
-          <section className="space-y-2">
-            <h2 className="px-3 text-[12px] font-medium text-pewter">マイ設定</h2>
-            <div className="overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
-              <button
-                type="button"
-                onClick={() => openSubPage('profile')}
-                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
-                    <MapPin className="h-4.5 w-4.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[14px] font-semibold text-chalk">
-                      活動エリア・ニックネーム
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      エリア：{activityAreasSummary}
-                      {myNickname ? ` ／ ${myNickname}` : ''}
-                    </div>
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
-              </button>
             </div>
           </section>
 

@@ -8,7 +8,9 @@ import {
   isMachineNameUnlinked,
   type CatalogMachineEntry,
 } from '../../db/presetCatalog';
+import type { MachineCategory } from '../../db/types';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
+import { groupSessionsByEffectiveDay } from '../session/calculations';
 import {
   buildBreakdownRankings,
   buildCumulativeSeriesFromDays,
@@ -26,6 +28,7 @@ import {
   calcBestWorstRecords,
   calcStreakAndDrawdown,
   filterEffectiveDays,
+  filterSessionsByMediaKind,
   flattenPlaySessions,
   formatScopeTitle,
   getAvailableYears,
@@ -33,6 +36,7 @@ import {
   normalizeMonthRange,
   type AnalyticsScope,
   type AnalyticsScopeParams,
+  type BreakdownMediaFilter,
   type PlayStyleFilter,
   type ProfitBasis,
 } from './analytics';
@@ -53,7 +57,7 @@ interface UseAnalyticsDataParams {
   compareOverlay: boolean;
   sortKey: SortKey;
   favoriteMachinesOnly: boolean;
-  activeBreakdownView: string;
+  breakdownMediaFilter: BreakdownMediaFilter;
   drilldown: DrilldownTarget | null;
   selectedSessionId: string | null;
 }
@@ -71,7 +75,7 @@ export function useAnalyticsData({
   compareOverlay,
   sortKey,
   favoriteMachinesOnly,
-  activeBreakdownView,
+  breakdownMediaFilter,
   drilldown,
   selectedSessionId,
 }: UseAnalyticsDataParams) {
@@ -94,11 +98,7 @@ export function useAnalyticsData({
     ) ?? null;
 
   useEffect(() => {
-    if (
-      !isActive ||
-      catalogEntries !== null ||
-      (activeBreakdownView !== 'machine' && drilldown?.kind !== 'machine')
-    ) {
+    if (!isActive || catalogEntries !== null) {
       return;
     }
     let cancelled = false;
@@ -112,7 +112,7 @@ export function useAnalyticsData({
     return () => {
       cancelled = true;
     };
-  }, [isActive, activeBreakdownView, drilldown?.kind, catalogEntries]);
+  }, [isActive, catalogEntries]);
 
   const availableYears = useMemo(
     () => getAvailableYears(allSessions, allSettlements, currentYear),
@@ -150,6 +150,38 @@ export function useAnalyticsData({
     [filteredDays]
   );
 
+  const machineCategoryByName = useMemo(() => {
+    const map = new Map<string, MachineCategory>();
+    for (const entry of catalogEntries ?? []) {
+      const key = normalizeCompareKey(entry.name);
+      if (key && !map.has(key)) map.set(key, entry.category);
+    }
+    for (const m of allMachines) {
+      if (!m.category) continue;
+      const key = normalizeCompareKey(m.name);
+      if (key) map.set(key, m.category);
+    }
+    return map;
+  }, [catalogEntries, allMachines]);
+
+  const breakdownPlaySessions = useMemo(
+    () =>
+      filterSessionsByMediaKind(
+        filteredPlaySessions,
+        breakdownMediaFilter,
+        machineCategoryByName
+      ),
+    [filteredPlaySessions, breakdownMediaFilter, machineCategoryByName]
+  );
+
+  const breakdownDays = useMemo(() => {
+    if (breakdownMediaFilter === 'all') return filteredDays;
+    return groupSessionsByEffectiveDay(breakdownPlaySessions, []);
+  }, [breakdownMediaFilter, filteredDays, breakdownPlaySessions]);
+
+  const breakdownBasis: ProfitBasis =
+    breakdownMediaFilter === 'all' ? profitBasis : 'personal';
+
   const summary = useMemo(
     () => calcAnalyticsSummaryFromDays(filteredDays, profitBasis),
     [filteredDays, profitBasis]
@@ -176,14 +208,30 @@ export function useAnalyticsData({
     [filteredDays, profitBasis]
   );
 
+  const breakdownMonthlyBuckets = useMemo(
+    () =>
+      breakdownMediaFilter === 'all'
+        ? monthlyBuckets
+        : buildMonthlyBucketsFromDays(breakdownDays, scopeParams, breakdownBasis),
+    [breakdownMediaFilter, monthlyBuckets, breakdownDays, scopeParams, breakdownBasis]
+  );
+
+  const breakdownDailyBuckets = useMemo(
+    () =>
+      breakdownMediaFilter === 'all'
+        ? dailyBuckets
+        : buildDailyBucketsFromDays(breakdownDays, breakdownBasis),
+    [breakdownMediaFilter, dailyBuckets, breakdownDays, breakdownBasis]
+  );
+
   const rawMachineBreakdown = useMemo(
-    () => buildMachineBreakdown(filteredPlaySessions, profitBasis),
-    [filteredPlaySessions, profitBasis]
+    () => buildMachineBreakdown(breakdownPlaySessions, breakdownBasis),
+    [breakdownPlaySessions, breakdownBasis]
   );
 
   const rawHallBreakdown = useMemo(
-    () => buildHallBreakdown(filteredPlaySessions, profitBasis),
-    [filteredPlaySessions, profitBasis]
+    () => buildHallBreakdown(breakdownPlaySessions, breakdownBasis),
+    [breakdownPlaySessions, breakdownBasis]
   );
 
   const favoriteMachineNameKeys = useMemo(() => {
@@ -246,18 +294,18 @@ export function useAnalyticsData({
   }, [rawHallBreakdown, sortKey]);
 
   const rankingPlaySessions = useMemo(
-    () => filteredPlaySessions.filter((s) => isMachineNameSet(s.machineName)),
-    [filteredPlaySessions]
+    () => breakdownPlaySessions.filter((s) => isMachineNameSet(s.machineName)),
+    [breakdownPlaySessions]
   );
 
   const sessionRankings = useMemo(
-    () => buildSessionProfitRankings(rankingPlaySessions, profitBasis),
-    [rankingPlaySessions, profitBasis]
+    () => buildSessionProfitRankings(rankingPlaySessions, breakdownBasis),
+    [rankingPlaySessions, breakdownBasis]
   );
 
   const dayRankings = useMemo(
-    () => buildDayProfitRankings(filteredDays, profitBasis),
-    [filteredDays, profitBasis]
+    () => buildDayProfitRankings(breakdownDays, breakdownBasis),
+    [breakdownDays, breakdownBasis]
   );
 
   const machineRankings = useMemo(
@@ -271,28 +319,28 @@ export function useAnalyticsData({
   );
 
   const weekdayBreakdown = useMemo(
-    () => buildWeekdayBreakdownFromDays(filteredDays, profitBasis),
-    [filteredDays, profitBasis]
+    () => buildWeekdayBreakdownFromDays(breakdownDays, breakdownBasis),
+    [breakdownDays, breakdownBasis]
   );
 
   const bestWorst = useMemo(
-    () => calcBestWorstRecords(filteredDays, filteredPlaySessions, profitBasis),
-    [filteredDays, filteredPlaySessions, profitBasis]
+    () => calcBestWorstRecords(breakdownDays, breakdownPlaySessions, breakdownBasis),
+    [breakdownDays, breakdownPlaySessions, breakdownBasis]
   );
 
   const streaks = useMemo(
-    () => calcStreakAndDrawdown(filteredDays, filteredPlaySessions, profitBasis),
-    [filteredDays, filteredPlaySessions, profitBasis]
+    () => calcStreakAndDrawdown(breakdownDays, breakdownPlaySessions, breakdownBasis),
+    [breakdownDays, breakdownPlaySessions, breakdownBasis]
   );
 
   const profitDist = useMemo(
-    () => buildProfitDistribution(filteredPlaySessions, profitBasis),
-    [filteredPlaySessions, profitBasis]
+    () => buildProfitDistribution(breakdownPlaySessions, breakdownBasis),
+    [breakdownPlaySessions, breakdownBasis]
   );
 
   const investmentBands = useMemo(
-    () => buildInvestmentBandStats(filteredPlaySessions, profitBasis),
-    [filteredPlaySessions, profitBasis]
+    () => buildInvestmentBandStats(breakdownPlaySessions, breakdownBasis),
+    [breakdownPlaySessions, breakdownBasis]
   );
 
   // ノリ相性は精算のみ日も含めて集計するため、期間スコープ内の全ノリ日を対象にする
@@ -309,14 +357,14 @@ export function useAnalyticsData({
 
   const drilldownSessions = useMemo(() => {
     if (!drilldown) return [];
-    return filteredPlaySessions
+    return breakdownPlaySessions
       .filter((s) =>
         drilldown.kind === 'machine'
           ? (s.machineName.trim() || '未設定') === drilldown.label
           : (s.hallSnapshot.name.trim() || '店舗未設定') === drilldown.label
       )
       .sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.startedAt - a.startedAt);
-  }, [drilldown, filteredPlaySessions]);
+  }, [drilldown, breakdownPlaySessions]);
 
   const drilldownStat = useMemo(() => {
     if (!drilldown) return null;
@@ -356,10 +404,13 @@ export function useAnalyticsData({
     normalizedEndKey,
     scopeTitle,
     filteredPlaySessions,
+    breakdownPlaySessions,
     summary,
     cumulativePoints,
     monthlyBuckets,
     dailyBuckets,
+    breakdownMonthlyBuckets,
+    breakdownDailyBuckets,
     rawMachineBreakdown,
     favoriteBreakdownKeys,
     machineBreakdown,

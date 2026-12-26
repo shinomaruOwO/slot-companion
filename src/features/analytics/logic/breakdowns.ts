@@ -1,7 +1,9 @@
-import type { SessionRecord } from '../../../db/types';
+import { getCatalogCategoryGroup } from '../../../db/catalogCategories';
+import { normalizeCompareKey } from '../../../db/normalize';
+import type { MachineCategory, SessionRecord } from '../../../db/types';
 import type { EffectiveDayResult } from '../../session/calculations';
 import { getDayMetricsForBasis, getSessionPersonalProfit } from './summary';
-import type { BreakdownItem, ProfitBasis } from './types';
+import type { BreakdownItem, BreakdownMediaFilter, ProfitBasis } from './types';
 
 const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'] as const;
 
@@ -114,4 +116,26 @@ export function buildWeekdayBreakdownFromDays(
       item.investment > 0 ? Math.round((item.recovery / item.investment) * 1000) / 10 : null;
     return [item];
   });
+}
+
+export function resolveSessionMediaKind(
+  session: Pick<SessionRecord, 'machineCategory' | 'machineName'>,
+  machineCategoryByName?: ReadonlyMap<string, MachineCategory>
+): 'slot' | 'pachinko' {
+  const category =
+    session.machineCategory ??
+    machineCategoryByName?.get(normalizeCompareKey(session.machineName));
+  if (!category) return 'slot';
+  return getCatalogCategoryGroup(category) === 'pachinko' ? 'pachinko' : 'slot';
+}
+
+export function filterSessionsByMediaKind(
+  sessions: readonly SessionRecord[],
+  mediaFilter: BreakdownMediaFilter,
+  machineCategoryByName?: ReadonlyMap<string, MachineCategory>
+): SessionRecord[] {
+  if (mediaFilter === 'all') return [...sessions];
+  return sessions.filter(
+    (s) => resolveSessionMediaKind(s, machineCategoryByName) === mediaFilter
+  );
 }

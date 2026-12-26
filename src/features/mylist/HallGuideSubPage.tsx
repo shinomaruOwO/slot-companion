@@ -15,6 +15,7 @@ import {
 } from './hallEvents';
 import { EventMediaQuickPicker } from './EventMediaQuickPicker';
 import { HallFormSheet } from './HallFormSheet';
+import { HallGuideCalendarSection } from './HallGuideCalendarSection';
 
 interface HallGuideSubPageProps {
   hall: HallPreset;
@@ -160,6 +161,13 @@ export function HallGuideSubPage({
               </span>
             ))}
           </div>
+
+          {/* この店舗の熱い日カレンダー */}
+          <HallGuideCalendarSection
+            hall={hall}
+            defaultDateKey={defaultDateKey}
+            onNotify={onNotify}
+          />
 
           {/* 傾向・強い取材メモ */}
           <section className="rounded-[18px] bg-panel p-4 shadow-[var(--ios-card-shadow)]">

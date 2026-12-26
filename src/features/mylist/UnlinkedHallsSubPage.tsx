@@ -82,7 +82,7 @@ export function UnlinkedHallsSubPage({
               onClick={onBack}
               className="mt-5 h-10 rounded-[9px] bg-brass px-5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
             >
-              マイリストへ戻る
+              店舗一覧へ戻る
             </button>
           </div>
         ) : (

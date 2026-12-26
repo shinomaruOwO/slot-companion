@@ -11,6 +11,7 @@ import {
   shiftMonthKey,
   type AnalyticsScope,
   type BreakdownItem,
+  type BreakdownMediaFilter,
   type PlayStyleFilter,
   type ProfitBasis,
 } from './analytics';
@@ -85,6 +86,7 @@ export function AnalyticsScreen({
   const [insightsSubTab, setInsightsSubTab] = useState<InsightsSubTab>('ranking');
   const [sortKey, setSortKey] = useState<SortKey>('profit_desc');
   const [favoriteMachinesOnly, setFavoriteMachinesOnly] = useState(false);
+  const [breakdownMediaFilter, setBreakdownMediaFilter] = useState<BreakdownMediaFilter>('all');
 
   const activeBreakdownView =
     breakdownGroup === 'timeline'
@@ -113,11 +115,13 @@ export function AnalyticsScreen({
     normalizedStartKey,
     normalizedEndKey,
     scopeTitle,
-    filteredPlaySessions,
+    breakdownPlaySessions,
     summary,
     cumulativePoints,
     monthlyBuckets,
     dailyBuckets,
+    breakdownMonthlyBuckets,
+    breakdownDailyBuckets,
     rawMachineBreakdown,
     favoriteBreakdownKeys,
     machineBreakdown,
@@ -151,7 +155,7 @@ export function AnalyticsScreen({
     compareOverlay,
     sortKey,
     favoriteMachinesOnly,
-    activeBreakdownView,
+    breakdownMediaFilter,
     drilldown,
     selectedSessionId,
   });
@@ -206,6 +210,7 @@ export function AnalyticsScreen({
     setChartMode('slump');
     setBreakdownGroup('timeline');
     setTimelineSubTab('period');
+    setBreakdownMediaFilter('all');
     setPickerTarget(null);
     setDrilldown(null);
     setSearchOpen(false);
@@ -470,6 +475,31 @@ export function AnalyticsScreen({
           ))}
         </div>
 
+        {breakdownGroup !== 'group' && (
+          <div className="ui-segment-track mb-2.5 grid grid-cols-3">
+            {(
+              [
+                ['all', 'すべて'],
+                ['slot', 'スロット'],
+                ['pachinko', 'パチンコ'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => setBreakdownMediaFilter(key)}
+                className={`h-9 text-[12.5px] font-semibold ${
+                  breakdownMediaFilter === key
+                    ? 'bg-panel text-brass'
+                    : 'text-pewter active:text-chalk'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">
 
         {/* サブ切替バー（グループ内の切替） */}
@@ -580,13 +610,16 @@ export function AnalyticsScreen({
 
         {activeBreakdownView === 'period' &&
           (scope === 'month' ? (
-            <DailyTable buckets={[...dailyBuckets].reverse()} onSelectDate={onJumpToDate} />
+            <DailyTable
+              buckets={[...breakdownDailyBuckets].reverse()}
+              onSelectDate={onJumpToDate}
+            />
           ) : (
             <MonthlyTable
               buckets={
                 scope === 'year' || scope === 'range'
-                  ? monthlyBuckets
-                  : [...monthlyBuckets].reverse()
+                  ? breakdownMonthlyBuckets
+                  : [...breakdownMonthlyBuckets].reverse()
               }
               onSelectMonth={handleJumpToMonth}
             />
@@ -680,7 +713,7 @@ export function AnalyticsScreen({
             streaks={streaks}
             profitDist={profitDist}
             investmentBands={investmentBands}
-            sessionCount={filteredPlaySessions.length}
+            sessionCount={breakdownPlaySessions.length}
             onSelectDate={onJumpToDate}
             onSelectSession={(s) => setSelectedSessionId(s.id)}
           />
