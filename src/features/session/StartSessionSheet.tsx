@@ -169,7 +169,7 @@ export function StartSessionSheet({
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    onNotify(`「${created.name}」をマイリストに追加しました`);
+    onNotify(`「${created.name}」をマイページに追加しました`);
   };
 
   const handleStart = async () => {

@@ -101,7 +101,7 @@ export function RankingCommentSheet({
           <div className="rounded-[10px] border border-hairline bg-obsidian/70 p-3">
             <div className="flex items-center justify-between gap-2">
               <div className="text-[12px] text-pewter">
-                この機種はまだマイリストに未登録です
+                この機種はまだマイページに未登録です
               </div>
               <button
                 type="button"
@@ -110,7 +110,7 @@ export function RankingCommentSheet({
                 className="flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-brass/50 bg-brass/15 px-3 text-[12px] font-semibold text-brass disabled:opacity-50"
               >
                 <BookmarkPlus className="h-3.5 w-3.5" />
-                <span>マイリストに追加</span>
+                <span>マイページに追加</span>
               </button>
             </div>
           </div>

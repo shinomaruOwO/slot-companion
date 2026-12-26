@@ -361,7 +361,7 @@ export function formatHallMigrationMessage(
 ): string {
   const details: string[] = [];
   if (res.presetAction === 'merged') details.push('既存店舗へ統合');
-  else if (res.presetAction === 'updated') details.push('マイリスト更新');
+  else if (res.presetAction === 'updated') details.push('マイページ更新');
   if (res.updatedSessions > 0) details.push(`実戦 ${res.updatedSessions}件`);
   const suffix = details.length > 0 ? `（${details.join('・')}）` : '';
   return `「${fromName}」を「${toName}」へ変更しました${suffix}`;

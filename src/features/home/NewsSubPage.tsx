@@ -549,7 +549,7 @@ export function NewsSubPage({
                     }}
                     className="flex h-11 w-full items-center justify-center rounded-[14px] bg-panel text-[13px] font-bold text-brass shadow-[var(--ios-card-shadow)] active:opacity-75"
                   >
-                    マイリストの機種一覧を開く
+                    マイページの機種一覧を開く
                   </button>
                 </div>
               )}

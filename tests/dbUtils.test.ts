@@ -155,7 +155,7 @@ test('catalogSync: formatCatalogMigrationMessage が変更内訳を正しく整�
       updatedPreset: true,
       mergedPreset: false,
     }),
-    '「自由台」を「スマスロ モンキーターンV」に変更しました（実戦3件・ランキング1件・マイリスト更新）'
+    '「自由台」を「スマスロ モンキーターンV」に変更しました（実戦3件・ランキング1件・マイページ更新）'
   );
   assert.equal(
     formatCatalogMigrationMessage('自由台', 'マイジャグラーV', {
@@ -164,7 +164,7 @@ test('catalogSync: formatCatalogMigrationMessage が変更内訳を正しく整�
       updatedPreset: false,
       mergedPreset: true,
     }),
-    '「自由台」を「マイジャグラーV」に変更しました（実戦2件・マイリスト統合）'
+    '「自由台」を「マイジャグラーV」に変更しました（実戦2件・マイページ統合）'
   );
   assert.equal(
     formatCatalogMigrationMessage('自由台', '北斗の拳', {

@@ -438,7 +438,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
         counterDefs: cat?.counterDefs?.map((d) => ({ ...d, id: d.id || createId() })),
         isFavorite: true,
       });
-      onNotify(`「${item.machineName}」をマイリストの機種に追加しました`);
+      onNotify(`「${item.machineName}」をマイページの機種に追加しました`);
     } finally {
       setAddingPreset(false);
     }

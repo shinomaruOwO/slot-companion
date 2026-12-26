@@ -65,7 +65,7 @@ export function UnlinkedMachinesSubPage({
             自由記載で残っている機種を、機種一覧の正式名へまとめて変更できます。
           </p>
           <p className="mt-1 text-pewter">
-            「機種名未登録」や空欄は対象外です。変更先の機種がマイリストに未登録でも、自動的にマイリストへ追加はされません。
+            「機種名未登録」や空欄は対象外です。変更先の機種がマイページに未登録でも、自動的にマイページへ追加はされません。
           </p>
         </div>
 
@@ -90,7 +90,7 @@ export function UnlinkedMachinesSubPage({
           <ul className="mt-3 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {groups.map((group) => {
               const metaParts: string[] = [];
-              if (group.preset) metaParts.push('マイリスト登録あり');
+              if (group.preset) metaParts.push('マイページ登録あり');
               if (group.sessionCount > 0) metaParts.push(`実戦 ${group.sessionCount}件`);
               if (group.latestDateKey) metaParts.push(`最終 ${group.latestDateKey}`);
               if (group.rankingItemCount > 0) {

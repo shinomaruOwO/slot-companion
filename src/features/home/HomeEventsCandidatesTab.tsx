@@ -144,7 +144,7 @@ export function HomeEventsCandidatesTab({
                   className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brass px-4 text-[13px] font-semibold text-on-brass active:bg-brass-pressed"
                 >
                   <Store className="h-3.5 w-3.5" />
-                  <span>マイリストで店舗を登録</span>
+                  <span>マイページで店舗を登録</span>
                 </button>
               )
             )}

@@ -464,7 +464,7 @@ export function SessionEditScreen({
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    onNotify(`「${created.name}」をマイリストに追加しました`);
+    onNotify(`「${created.name}」をマイページに追加しました`);
   };
 
   const handleSelectMachine = (result: MachineSelectionResult) => {

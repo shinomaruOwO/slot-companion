@@ -64,7 +64,7 @@ export function UnlinkedHallsSubPage({
             自由記載で残っている店舗を、店舗一覧の正式名へまとめて変更できます。
           </p>
           <p className="mt-1 text-pewter">
-            貯メダル・メモ・予定・特定日ルールは引き継がれます。「店舗未設定」や空欄は対象外で、過去実戦のみの店舗を変換してもマイリストへ自動追加はされません。
+            貯メダル・メモ・予定・特定日ルールは引き継がれます。「店舗未設定」や空欄は対象外で、過去実戦のみの店舗を変換してもマイページへ自動追加はされません。
           </p>
         </div>
 
@@ -89,7 +89,7 @@ export function UnlinkedHallsSubPage({
           <ul className="mt-3 space-y-2.5 lg:grid lg:grid-cols-2 lg:gap-3 lg:space-y-0">
             {groups.map((group) => {
               const metaParts: string[] = [];
-              if (group.preset) metaParts.push('マイリスト登録あり');
+              if (group.preset) metaParts.push('マイページ登録あり');
               if (group.sessionCount > 0) metaParts.push(`実戦 ${group.sessionCount}件`);
               if (group.latestDateKey) metaParts.push(`最終 ${group.latestDateKey}`);
 

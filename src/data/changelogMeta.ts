@@ -6,7 +6,7 @@ import { STORAGE_KEYS } from '../db/storageKeys';
  */
 export const LATEST_CHANGELOG_VERSION = 'v5.0.0';
 export const LATEST_CHANGELOG_TITLE =
-  '関東3都県133店舗カタログ・活動エリア設定・取材/周年イベント＆未連携店舗一括変換を追加';
+  'マイページ刷新・店舗カレンダー・関東1,148店舗＆パチスロ分析切替・王冠バッジに対応';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

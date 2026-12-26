@@ -89,7 +89,7 @@ export function BottomNav({
           }`}
         >
           <Bookmark className="h-[22px] w-[22px]" />
-          <span className="mt-0.5 truncate">マイリスト</span>
+          <span className="mt-0.5 truncate">マイページ</span>
         </button>
 
         <button

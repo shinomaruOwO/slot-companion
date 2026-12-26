@@ -149,7 +149,7 @@ export function HallFormSheet({ open, editingHall, onClose, onNotify }: HallForm
           storedMedals,
           specialDayRules,
         });
-        onNotify('マイリストに店舗を追加しました');
+        onNotify('マイページに店舗を追加しました');
       }
       onClose();
     } finally {

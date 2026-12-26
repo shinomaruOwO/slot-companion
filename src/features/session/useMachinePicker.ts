@@ -392,7 +392,7 @@ export function useMachinePicker({
     async (item: SelectedMachineItem) => {
       if (togglingFavKey === item.key) return;
       if (item.preset?.isFavorite) {
-        onNotify?.('お気に入りの解除はマイリストから機種を開いて行えます');
+        onNotify?.('お気に入りの解除はマイページから機種を開いて行えます');
         return;
       }
       setTogglingFavKey(item.key);

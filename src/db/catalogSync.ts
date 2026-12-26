@@ -358,8 +358,8 @@ export function formatCatalogMigrationMessage(
   const details: string[] = [];
   if (res.updatedSessions > 0) details.push(`実戦${res.updatedSessions}件`);
   if (res.updatedRankings > 0) details.push(`ランキング${res.updatedRankings}件`);
-  if (res.mergedPreset) details.push('マイリスト統合');
-  else if (res.updatedPreset) details.push('マイリスト更新');
+  if (res.mergedPreset) details.push('マイページ統合');
+  else if (res.updatedPreset) details.push('マイページ更新');
   const suffix = details.length > 0 ? `（${details.join('・')}）` : '';
   return `「${sourceName}」を「${targetName}」に変更しました${suffix}`;
 }

@@ -156,7 +156,7 @@ export function HallCatalogSubPage({
         exchangeRateType: 'none',
         replayMemo: '',
       });
-      onNotify(`「${entry.name}」をマイリストに追加しました`);
+      onNotify(`「${entry.name}」をマイページに追加しました`);
     } catch {
       onNotify('店舗の追加に失敗しました', 'error');
     } finally {
@@ -321,7 +321,7 @@ export function HallCatalogSubPage({
                     {registered ? (
                       <div className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] border border-jade/40 bg-jade/12 text-[12.5px] font-semibold text-jade">
                         <Check className="h-4 w-4" />
-                        マイリスト登録済み
+                        マイページ登録済み
                       </div>
                     ) : (
                       <button
@@ -331,7 +331,7 @@ export function HallCatalogSubPage({
                         className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] bg-brass px-3 text-[13px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-60"
                       >
                         <Plus className="h-4 w-4" />
-                        <span>{addingId === entry.catalogId ? '追加中…' : 'マイリストに追加'}</span>
+                        <span>{addingId === entry.catalogId ? '追加中…' : 'マイページに追加'}</span>
                       </button>
                     )}
                   </div>

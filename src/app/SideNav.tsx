@@ -20,7 +20,7 @@ interface SideNavProps {
 const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: typeof CalendarDays }[] = [
   { key: 'home', label: 'カレンダー', description: '収支・イベント日・日別履歴', icon: CalendarDays },
   { key: 'analytics', label: 'データ', description: 'グラフ・機種/店舗分析', icon: BarChart3 },
-  { key: 'halls', label: 'マイリスト', description: '店舗・機種・メンバー・TOP5', icon: Bookmark },
+  { key: 'halls', label: 'マイページ', description: 'マイ設定・店舗・機種・メンバー・TOP5', icon: Bookmark },
   { key: 'settings', label: '設定', description: '同期・バックアップ・外観', icon: Settings },
 ];
 

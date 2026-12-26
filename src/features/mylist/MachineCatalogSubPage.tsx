@@ -261,7 +261,7 @@ export function MachineCatalogSubPage({
     const existing = findRegisteredForEntry(entry);
     // 誤タップ防止：すでにお気に入り登録済みの場合は一覧からは解除させない
     if (existing?.isFavorite) {
-      onNotify('お気に入りの解除はマイリストから機種を開いて行えます');
+      onNotify('お気に入りの解除はマイページから機種を開いて行えます');
       return;
     }
     setCatalogTogglingFavId(entry.catalogId);

@@ -17,13 +17,14 @@
   - 旧データ更新ワークフロー（`update-catalog.yml` / `update-visits.yml`）は廃止済み。
   - `.github/workflows/deploy.yml`：`main` への push（および手動実行）をトリガーに検証・ビルドし、GitHub Pages へ自動デプロイする。
   - `.github/workflows/security.yml`：PR / `main` push / 毎週水曜 9:00（JST）に依存脆弱性監査（`npm audit`）・`npm run verify`・シークレット検査（Gitleaks）を実行する。
+  - `.github/workflows/prune-events.yml`：毎週月曜・木曜 6:00（JST）に `npm run events:prune` を実行し、開催から90日以上経過した過去イベントを自動整理する（差分がある時のみコミット＆push）。
 
 ---
 
 ## 2. Git 運用・競合防止ルール
 
 - クラウド定期更新が金曜・日曜に `main` を更新するため、**ローカル作業開始時および `git push` 前には必ず `git pull --rebase origin main`** で最新を取り込む。
-- 変更作業後は必ず **`npm run verify`**（`lint` / `fitness:check` / `test` / `build` / `budget:check`）を実行し、全チェックがパスすることを確認する。
+- 変更作業後は必ず **`npm run verify`**（`lint` / `fitness:check` / `data:audit` / `test` / `build` / `budget:check`）を実行し、全チェックがパスすることを確認する。
 - コミット前に `git status --short` を確認し、関係ないファイルやバックアップ JSON が混入していないことを確かめる（`public/presets/` は `.gitignore` 対象のためステージしない）。
 - 検証通過後は原則エージェント側で `git commit` および `git push` まで実行する（環境制約で実行不可の場合は、ユーザーへ実行コマンドを提示する）。
 

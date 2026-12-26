@@ -145,10 +145,10 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
   - ホームの「イベント日 → 特定日・取材・来店」タブから1タップでカレンダー登録／解除される前提で、正確性を重視する。
   - 未確認の日程・店舗名・演者名は絶対に捏造しない。
   - 店舗名が公式未公開の場合は `hallName: ""` とし、`prefecture` と `area` のみ記録する。
-  - 前月以前の過去エントリは削除し、当月〜翌月の予定を維持する。
+  - 前月以前ではなく、**開催日から直近90日（約3ヶ月）は保持**し、90日を超えた過去エントリのみ整理する（`npm run events:prune` 利用可）。
 - **反映手順**：
   1. `data/visits.json` を更新する。
-  2. セクション7の店舗イベント更新・`npm run halls:audit` とあわせて `npm run verify` を実行し、全チェックがパスすることを確認する。
+  2. セクション7の店舗イベント更新・`npm run halls:audit` とあわせて `npm run verify`（異常検知ゲート `data:audit` 込み）を実行し、全チェックがパスすることを確認する。
   3. すべてパスした場合のみ、`data/visits.json` 等をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。
 
 ## 7. 関東3都県店舗カタログ（`data/halls/*.json`）＆店舗イベント（`data/hall-events.json`）の保守基準（毎週金曜 9:00 JST）
@@ -160,10 +160,10 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
   - `data/hall-events.json`：`updatedAt`, `items[]`（`id`, `dateKey`, `prefecture`, `area`, `hallCatalogId`, `hallName`, `kind: 'coverage' | 'anniversary' | 'open'`, `title`, `media`, `note`, `sourceUrl`）
 - **調査・収集方針（個別巡回禁止）**：
   - `data/halls/*.json` に掲載された店舗を1店舗ずつ巡回調査しない。
-  - DMMぱちタウン（関東取材一覧）・みんパチ・でちゃう・P-WORLD等の「エリア・媒体一覧」から当月分の取材・周年・グランド/リニューアルオープンを一括抽出して `data/hall-events.json` を更新する（前月以前の過去エントリは整理し、未確認情報は捏造しない）。
+  - DMMぱちタウン（関東取材一覧）・みんパチ・でちゃう・P-WORLD等の「エリア・媒体一覧」から当月分の取材・周年・グランド/リニューアルオープンを一括抽出して `data/hall-events.json` を更新する（**開催日から直近90日（約3ヶ月）は保持**し、90日超えの過去エントリのみ整理する。`npm run events:prune` 利用可。未確認情報は捏造しない）。
 - **店舗台帳の自動補完＆月次棚卸しルール**：
   - 毎週金曜の更新時、`data/visits.json` または `data/hall-events.json` に登場した関東3都県の未掲載店舗（グランドオープン等含む）が `npm run halls:audit` で検出された場合は、そのまま `data/halls/*.json` へ自動登録する。
-  - **毎月第1金曜の月次棚卸し**：関東3都県のグランドオープン店舗の追加および閉店・休業店舗の除外を行い、店舗台帳を最新状態に保つ（`meta.json` の `updatedAt` も更新）。
+  - **毎月第1金曜の月次棚卸し**：`npm run halls:sync`（確認）および `npm run halls:sync -- --apply`（反映）を用いて関東3都県のグランドオープン店舗の追加および閉店・休業候補の確認を行い、店舗台帳を最新状態に保つ（`meta.json` の `updatedAt` も更新）。
 - **監査＆反映手順**：
   1. `npm run halls:audit` を実行し、都道府県別の店舗数、重複、必須項目欠落、90日以上未更新店舗、`data/visits.json`・`data/hall-events.json` 内の関東未掲載店舗を確認する。
-  2. `npm run verify` パス後、`public/presets/` を含めずにコミット＆プッシュする。
+  2. `npm run verify`（異常検知ゲート `data:audit` 込み）パス後、`public/presets/` を含めずにコミット＆プッシュする。

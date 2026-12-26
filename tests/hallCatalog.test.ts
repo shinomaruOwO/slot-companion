@@ -206,7 +206,7 @@ test('parseSpecialDayHintsToRules と formatHallEventTitle / sanitize 系ヘル�
 
   assert.equal(
     formatHallMigrationMessage('旧店名', '新店名', { updatedSessions: 3, presetAction: 'updated' }),
-    '「旧店名」を「新店名」へ変更しました（マイリスト更新・実戦 3件）'
+    '「旧店名」を「新店名」へ変更しました（マイページ更新・実戦 3件）'
   );
 });
 
