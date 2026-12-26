@@ -25,6 +25,10 @@
 
 - クラウド定期更新が金曜・日曜に `main` を更新するため、**ローカル作業開始時および `git push` 前には必ず `git pull --rebase origin main`** で最新を取り込む。
 - 変更作業後は必ず **`npm run verify`**（`lint` / `fitness:check` / `data:audit` / `test` / `build` / `budget:check`）を実行し、全チェックがパスすることを確認する。
+- **変更時の横断テスト・E2E 検証ルール**：
+  - 機能・上限値・データ構造を変更した際は、UI だけでなく保存・正規化・バックアップ・同期（`src/db/normalize.ts` / `backup.ts` / `syncMerge.ts` 等）まで横断確認し、該当する単体テストを必ず追加する。
+  - UI・レイアウト・画面操作を変更した際は、`npm run verify` に加えて **`npm run test:e2e`**（Playwright 390px 実ブラウザ検証）も必ず実行する。
+  - 大きな画面レイアウト変更や複数案がある場合は、先にプレビューで方向性をすり合わせてから実装する。
 - コミット前に `git status --short` を確認し、関係ないファイルやバックアップ JSON が混入していないことを確かめる（`public/presets/` は `.gitignore` 対象のためステージしない）。
 - 検証通過後は原則エージェント側で `git commit` および `git push` まで実行する（環境制約で実行不可の場合は、ユーザーへ実行コマンドを提示する）。
 

@@ -19,3 +19,4 @@
 ## アーキテクチャ・品質ゲート
 - 依存方向は `features/` → `db/` → `domain/` の一方向（逆依存禁止）。`localStorage` は `src/db/storage.ts`、静的 JSON 取得は `src/db/fetchStaticJson.ts` を経由する。
 - 変更後は必ず `npm run verify`（`lint && fitness:check && test && build && budget:check`）で循環依存 0・`Ce <= 20`・全テスト PASS を確認する。
+- UI・操作性に関わる変更後は `npm run test:e2e`（Playwright 390px 実ブラウザ検証）も実行する。データ上限・保存形式の変更時は `normalize.ts` / `backup.ts` / `syncMerge.ts` を横断点検し、対応する単体テストを追加する。
