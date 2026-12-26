@@ -129,80 +129,82 @@ export function RankingMachinePickerSheet({
           </span>
         </div>
 
-        {/* 候補リスト */}
-        {catalogLoading && catalogItemsCount === 0 ? (
-          <div className="flex items-center justify-center gap-2 py-10 text-[12px] text-pewter">
-            <Loader2 className="h-4 w-4 animate-spin" />
-            <span>カタログを読み込み中…</span>
-          </div>
-        ) : catalogError && pickerCandidates.length === 0 ? (
-          <div className="rounded-[10px] border border-crimson/40 bg-crimson/10 p-3 text-[12px] text-chalk">
-            {catalogError}
-          </div>
-        ) : pickerCandidates.length === 0 ? (
-          <div className="py-8 text-center text-[12.5px] text-pewter">
-            該当する機種が見つかりませんでした
-          </div>
-        ) : (
-          <div className="max-h-[52vh] space-y-1.5 overflow-y-auto pr-0.5">
-            {pickerCandidates.map((c) => {
-              const alreadyIdx = currentRankIndexByKey.get(c.key);
-              const isAlreadyRanked =
-                alreadyIdx !== undefined && alreadyIdx !== pickerTargetIndex;
-              const stat = statsByKey.get(c.key);
+        {/* 候補リスト（検索ヒット数でシート高さが縮まないよう固定高コンテナに収める） */}
+        <div className="h-[52dvh] min-h-[260px] overflow-y-auto pr-0.5">
+          {catalogLoading && catalogItemsCount === 0 ? (
+            <div className="flex items-center justify-center gap-2 py-10 text-[12px] text-pewter">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>カタログを読み込み中…</span>
+            </div>
+          ) : catalogError && pickerCandidates.length === 0 ? (
+            <div className="rounded-[10px] border border-crimson/40 bg-crimson/10 p-3 text-[12px] text-chalk">
+              {catalogError}
+            </div>
+          ) : pickerCandidates.length === 0 ? (
+            <div className="py-8 text-center text-[12.5px] text-pewter">
+              該当する機種が見つかりませんでした
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {pickerCandidates.map((c) => {
+                const alreadyIdx = currentRankIndexByKey.get(c.key);
+                const isAlreadyRanked =
+                  alreadyIdx !== undefined && alreadyIdx !== pickerTargetIndex;
+                const stat = statsByKey.get(c.key);
 
-              return (
-                <button
-                  key={c.key}
-                  type="button"
-                  disabled={isAlreadyRanked}
-                  onClick={() => onSelectCandidate(c)}
-                  className={`flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
-                    isAlreadyRanked
-                      ? 'border-hairline/60 bg-obsidian/40 opacity-55'
-                      : 'border-hairline bg-obsidian hover:border-brass/50 active:bg-panel-raised'
-                  }`}
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="truncate text-[13px] font-semibold text-chalk">
-                        {c.name}
+                return (
+                  <button
+                    key={c.key}
+                    type="button"
+                    disabled={isAlreadyRanked}
+                    onClick={() => onSelectCandidate(c)}
+                    className={`flex w-full items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5 text-left transition-colors ${
+                      isAlreadyRanked
+                        ? 'border-hairline/60 bg-obsidian/40 opacity-55'
+                        : 'border-hairline bg-obsidian hover:border-brass/50 active:bg-panel-raised'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="truncate text-[13px] font-semibold text-chalk">
+                          {c.name}
+                        </span>
+                        {c.fromPreset && (
+                          <span className="shrink-0 rounded-[4px] bg-brass/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-brass">
+                            マイ機種
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-pewter">
+                        {c.category && (
+                          <span>{getCatalogCategoryLabel(normalizeMachineCategory(c.category))}</span>
+                        )}
+                        {c.maker && <span>{c.maker}</span>}
+                        {c.releaseMonth && <span className="font-num">{c.releaseMonth}</span>}
+                        {stat && stat.count > 0 && (
+                          <span className="font-num text-chalk/80">
+                            実戦{stat.count}回
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {isAlreadyRanked ? (
+                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-panel-raised px-2 py-0.5 font-num text-[10.5px] font-semibold text-pewter">
+                        <Check className="h-3 w-3" />
+                        {alreadyIdx + 1}位
                       </span>
-                      {c.fromPreset && (
-                        <span className="shrink-0 rounded-[4px] bg-brass/15 px-1.5 py-0.5 text-[9.5px] font-semibold text-brass">
-                          マイ機種
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-pewter">
-                      {c.category && (
-                        <span>{getCatalogCategoryLabel(normalizeMachineCategory(c.category))}</span>
-                      )}
-                      {c.maker && <span>{c.maker}</span>}
-                      {c.releaseMonth && <span className="font-num">{c.releaseMonth}</span>}
-                      {stat && stat.count > 0 && (
-                        <span className="font-num text-chalk/80">
-                          実戦{stat.count}回
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {isAlreadyRanked ? (
-                    <span className="flex shrink-0 items-center gap-1 rounded-full bg-panel-raised px-2 py-0.5 font-num text-[10.5px] font-semibold text-pewter">
-                      <Check className="h-3 w-3" />
-                      {alreadyIdx + 1}位
-                    </span>
-                  ) : (
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-brass/15 text-brass">
-                      <Plus className="h-3.5 w-3.5" />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        )}
+                    ) : (
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-brass/15 text-brass">
+                        <Plus className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </BottomSheet>
   );
