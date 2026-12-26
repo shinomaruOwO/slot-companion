@@ -837,6 +837,155 @@
     ]
   },
   {
+    "catalogId": "garupan-mata-aetane",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2027-01",
+    "name": "Lガールズ＆パンツァー",
+    "aliases": [
+      "ガルパン2026",
+      "また会えたね",
+      "ガルパン新作",
+      "ガルパン また会えたね"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/272641/",
+      "dmm": "https://p-town.dmm.com/machines/5150"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "最大760G＋αでAT当選、最大6周期でCZ当選（AT駆け抜け時は最大4周期に短縮）",
+          "value": "最大 760G＋α / 最大 6周期"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "設定変更時はゲーム数天井が短縮",
+          "value": "最大 470G＋αに短縮"
+        },
+        {
+          "label": "狙い目（目安）",
+          "note": "期待値・ゾーン詳細は導入前につき調査中",
+          "value": "調査中（天井760G＋α / リセ470G＋α）"
+        },
+        {
+          "label": "やめどき",
+          "note": "AT終了後の状態・引き戻し示唆等は導入前につき調査中",
+          "value": "調査中"
+        }
+      ],
+      "ceilingAndQuit": "通常時最大760G＋α消化でAT「戦車道」に当選（設定変更時は最大470G＋αに短縮）。周期天井は最大6周期（AT駆け抜け時は最大4周期）。やめどきは調査中。",
+      "coinPrice": "3.1円（設定1）",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "直AT仕様",
+              "text": "疑似ボーナスを介さず初当り＝AT「戦車道」へ直行する初代継承スペック。設定1の初当り割合はCZ経由約52%・AT直撃約36%"
+            },
+            {
+              "label": "3種類のCZ",
+              "text": "メインCZ「ガルパンチャレンジ」（平均期待度約45%、ウサギさんチーム等複数タイプ）、「ガルパンアタック」、大チャンスの「あんこう祭り」を搭載し、周期到達やリールロック・レア役から抽選"
+            }
+          ],
+          "title": "初代継承の直AT・通常時CZ"
+        },
+        {
+          "items": [
+            {
+              "label": "戦車道（通常AT）",
+              "text": "純増約2.6枚/G・平均継続率約80%のVストック×完全自力バトルAT。勝利時のランクに応じて報酬やVストックを獲得"
+            },
+            {
+              "label": "真・戦車道（上位AT）",
+              "text": "5戦突破後のエクストラバトル勝利・30勝到達・エンディングなどを契機に上位CZを経て突入。純増約4.5枚/G・平均継続率約89%へ上昇"
+            }
+          ],
+          "title": "AT「戦車道」＆上位AT「真・戦車道」"
+        }
+      ],
+      "firstHit": "AT初当り 1/309.6(設1) 〜 1/229.9(設6)",
+      "keyMetrics": [
+        "AT「戦車道」は純増約2.6枚/G・Vストック×自力バトル継続タイプ（継続率約80%）",
+        "上位AT「真・戦車道」は純増約4.5枚/G・平均継続率約89%",
+        "初当り割合（設定1）：CZ経由約52%・直撃約36%",
+        "通常時は周期到達やリールロック・レア役からCZおよびAT直撃を抽選",
+        "CZ当選率・AT直撃・スタンプ・終了画面が設定判別の軸（詳細数値は調査中）"
+      ],
+      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "settingTable": [
+        {
+          "firstHit": "1/309.6",
+          "payout": "97.9%",
+          "setting": 1
+        },
+        {
+          "firstHit": "1/302.2",
+          "payout": "98.9%",
+          "setting": 2
+        },
+        {
+          "firstHit": "1/291.6",
+          "payout": "100.6%",
+          "setting": 3
+        },
+        {
+          "firstHit": "1/259.7",
+          "payout": "106.1%",
+          "setting": 4
+        },
+        {
+          "firstHit": "1/243.7",
+          "payout": "111.7%",
+          "setting": 5
+        },
+        {
+          "firstHit": "1/229.9",
+          "payout": "114.9%",
+          "setting": 6
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "AT初当り",
+        "payout": "機械割"
+      },
+      "specType": "AT / 純増約2.6枚（上位約4.5枚） / 50枚あたり約30.2G",
+      "tags": [
+        "スマスロAT",
+        "直AT",
+        "純増約2.6〜4.5枚",
+        "戦車道"
+      ],
+      "updatedAt": "2026-12-25"
+    },
+    "memo": "ガルパンシリーズ2026年新作。CZ当選率・AT直撃・スタンプ・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "garupan26-rare-cz",
+        "label": "レア役 → CZ・ボナ当選",
+        "kind": "rate",
+        "icon": "cz",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ・ボナ",
+        "referenceText": "AT 1/309.6(設1)〜1/229.9(設6)。CZ経由約52%(設1)。高設定ほどCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
+      },
+      {
+        "id": "garupan26-direct",
+        "label": "AT直撃（戦車道）",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "AT割合(設1)は直撃約36%。高設定ほどAT直撃が優遇される傾向。【数え方】CZを経由せずAT「戦車道」に直撃した時に+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "akamata",
     "category": "smart-at",
     "name": "Lアカマター",
@@ -3514,6 +3663,263 @@
     ]
   },
   {
+    "catalogId": "godzilla-eva-2",
+    "category": "smart-at",
+    "name": "Lパチスロ ゴジラ対エヴァンゲリオン 2",
+    "aliases": [
+      "ゴジエヴァ2",
+      "ゴジラ対エヴァ2"
+    ],
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2026-11",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/bisty-slot/267113/",
+      "dmm": "https://p-town.dmm.com/machines/5119"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "AT間天井到達時は次回ボーナスでAT濃厚。AT間G数はメニュー画面で確認可能",
+          "value": "ボナ間850G＋α / AT間1,500G＋α"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "設定変更時はボナ間・AT間ともに天井が大幅短縮（AT間750G＋α到達後のボーナスでAT濃厚）",
+          "value": "ボナ間400G＋α / AT間750G＋αに短縮"
+        },
+        {
+          "label": "狙い目（等価目安）",
+          "note": "AT間ゲーム数やメニュー画面・終了時PUSHボイスの天井示唆に応じて調整",
+          "value": "ボーナス間 520G〜"
+        },
+        {
+          "label": "やめどき",
+          "note": "AT・上位AT後は液晶50G＋αの引き戻し抽選あり。終了時PUSHボイス・メニュー画面・Gアイコン履歴を確認",
+          "value": "引き戻し（50G＋α）＆示唆・履歴確認後ヤメ"
+        }
+      ],
+      "ceilingAndQuit": "ボーナス間最大850G＋α・AT間最大1,500G＋α（設定変更時は400G・750Gに短縮）。AT後は引き戻し（50G＋α）やボイス・メニュー画面を確認してヤメ。",
+      "coinPrice": "3.7円（設定1）",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "小役変異システム",
+              "text": "「G侵食役」成立等で小役履歴にGアイコンが出現し、5G以内の小役成立時に小役変異が発生してCZやボーナスを抽選。履歴にGアイコンが残存している間は抽選対象。"
+            },
+            {
+              "label": "月蝕変異の設定差",
+              "text": "特殊ルート「月蝕変異」からのステージはボーナス期待度約64%かつ当選時はAT濃厚。発生率は設定1で1/5333.3、設定6で1/2399.1と2倍以上の差が存在。"
+            }
+          ],
+          "title": "小役変異＆月蝕変異システム"
+        },
+        {
+          "items": [
+            {
+              "label": "初当りボーナス＆AT確率",
+              "text": "エヴァンゲリオンボーナス（紫7）・ゴジラボーナス（赤7）は平均約73枚。AT確率は1/460.5(設1) / 1/446.5(設2) / 1/425.5(設3) / 1/390.4(設4) / 1/374.2(設5) / 1/355.5(設6)。"
+            },
+            {
+              "label": "上位AT「G覚醒ラッシュ」",
+              "text": "「決戦カイザーギドラ」勝利などから突入する純増約5.2枚の上乗せ特化上位AT（期待枚数約3,600枚）。終了後も50G＋αの引き戻し区間が機能。"
+            }
+          ],
+          "title": "ボーナス・AT＆上位AT「G覚醒ラッシュ」"
+        },
+        {
+          "items": [
+            {
+              "label": "判別の主軸",
+              "text": "ボーナス・AT初当り確率、スイカ成立時のCZ当選率（21.9%〜31.3%）、月蝕変異発生率、終了画面・獲得枚数表示（222/456/666枚OVER）を中心に判別。"
+            },
+            {
+              "label": "天井・モード示唆の確認法",
+              "text": "ボーナス・AT終了時のPUSHボイスおよび非遊技時PUSHで確認できるメニュー画面のキャラ・背景でボナ間/AT間天井や次回ボーナス種別を示唆。"
+            }
+          ],
+          "title": "設定判別の軸＆天井・ボイス示唆"
+        }
+      ],
+      "firstHit": "初当り 1/234.2(設1) 〜 1/195.0(設6) / AT確率 1/460.5(設1) 〜 1/355.5(設6)",
+      "keyMetrics": [
+        "AT確率：1/460.5(設1) / 1/446.5(設2) / 1/425.5(設3) / 1/390.4(設4) / 1/374.2(設5) / 1/355.5(設6)",
+        "スイカ成立時のCZ当選率：21.9%(設1)〜31.3%(設6)",
+        "月蝕変異発生率に設定差：1/5333.3(設1)〜1/2399.1(設6) ※当選時AT濃厚",
+        "上位AT「G覚醒ラッシュ」は純増約5.2枚・期待枚数約3,600枚",
+        "初当り擬似ボーナスは平均約73枚 / 上位AT後も50G＋αの引き戻し抽選あり"
+      ],
+      "payoutOrBorder": "97.7%(設1) 〜 114.9%(設6)",
+      "settingHints": [
+        {
+          "category": "ボーナス・AT終了画面 / 獲得枚数表示",
+          "items": [
+            {
+              "meaning": "奇数設定示唆",
+              "tier": "high",
+              "trigger": "シンジ"
+            },
+            {
+              "meaning": "偶数設定示唆",
+              "tier": "high",
+              "trigger": "レイ"
+            },
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "マリ"
+            },
+            {
+              "meaning": "高設定示唆（強）",
+              "tier": "high",
+              "trigger": "アスカ"
+            },
+            {
+              "meaning": "設定1・3 否定",
+              "tier": "high",
+              "trigger": "モスラ"
+            },
+            {
+              "meaning": "設定2・4 否定",
+              "tier": "high",
+              "trigger": "Xレイ"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "レイ背景 / 222枚OVER"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "ゴジラ＆初号機 / 456枚OVER"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "全員集合"
+            },
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "カヲル / 666枚OVER"
+            }
+          ]
+        },
+        {
+          "category": "終了時PUSHボイス・メニュー画面（天井示唆）",
+          "items": [
+            {
+              "meaning": "基本パターン",
+              "tier": "default",
+              "trigger": "シンジ（ボイス）"
+            },
+            {
+              "meaning": "ボーナス間天井250G以内期待度約66%",
+              "tier": "mode",
+              "trigger": "マリ（ボイス）"
+            },
+            {
+              "meaning": "ボーナス間天井最深部否定＋400G以内期待度50%",
+              "tier": "mode",
+              "trigger": "アスカ（ボイス）"
+            },
+            {
+              "meaning": "AT間天井750G以内 濃厚",
+              "tier": "mode",
+              "trigger": "レイ（ボイス） / マヤ（青背景メニュー）"
+            },
+            {
+              "meaning": "次回ゴジラボーナス期待度50%",
+              "tier": "mode",
+              "trigger": "リツコ（ボイス）"
+            },
+            {
+              "meaning": "次回ゴジラボーナス 濃厚",
+              "tier": "mode",
+              "trigger": "ミサト（ボイス）"
+            },
+            {
+              "meaning": "AT間天井250G以内 濃厚",
+              "tier": "mode",
+              "trigger": "ゲンドウ（ボイス）"
+            },
+            {
+              "meaning": "ボーナス間天井最深部否定",
+              "tier": "mode",
+              "trigger": "リツコ（青背景メニュー）"
+            }
+          ]
+        }
+      ],
+      "settingTable": [
+        {
+          "firstHit": "1/234.2",
+          "payout": "97.7%",
+          "setting": 1,
+          "subProb": "21.9%"
+        },
+        {
+          "firstHit": "1/229.0",
+          "payout": "98.9%",
+          "setting": 2,
+          "subProb": "23.4%"
+        },
+        {
+          "firstHit": "1/221.8",
+          "payout": "101.2%",
+          "setting": 3,
+          "subProb": "25.0%"
+        },
+        {
+          "firstHit": "1/207.0",
+          "payout": "105.8%",
+          "setting": 4,
+          "subProb": "28.1%"
+        },
+        {
+          "firstHit": "1/201.5",
+          "payout": "110.6%",
+          "setting": 5,
+          "subProb": "29.7%"
+        },
+        {
+          "firstHit": "1/195.0",
+          "payout": "114.9%",
+          "setting": 6,
+          "subProb": "31.3%"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "初当り合算",
+        "payout": "機械割",
+        "subProb": "スイカCZ率"
+      },
+      "specType": "AT / 純増約5.2枚 / 50枚あたり約30G",
+      "tags": [
+        "スマスロAT",
+        "純増約5.2枚",
+        "小役履歴",
+        "リセ天井短縮"
+      ],
+      "updatedAt": "2026-12-20"
+    },
+    "memo": "ボーナス初当り・AT初当り確率と小役からのCZ/ボーナス当選率、終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "gojieva2-rare-hit",
+        "label": "スイカ → CZ・月蝕変異",
+        "kind": "rate",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "denomLabel": "スイカ",
+        "numerLabel": "CZ・変異",
+        "referenceText": "初当り1/234.2(設1)〜1/195.0(設6)・AT1/460.5(設1)〜1/355.5(設6)。スイカ成立時のCZ当選率・月蝕変異発生率に設定差あり。【数え方】通常時のスイカ成立で分母、CZ当選または月蝕変異発生時に分子を+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "mh-sunbreak",
     "category": "smart-at",
     "name": "スマスロ モンスターハンターライズ：サンブレイク",
@@ -4344,6 +4750,255 @@
     ]
   },
   {
+    "catalogId": "mahoako",
+    "category": "smart-at",
+    "name": "L 魔法少女にあこがれて",
+    "aliases": [
+      "まほあこ",
+      "魔法少女にあこがれて"
+    ],
+    "maker": "ニューギン",
+    "releaseMonth": "2026-10",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/newgin-slot/264698/",
+      "dmm": "https://p-town.dmm.com/machines/5113"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "ボーナスを挟んでもAT間天井G数はリセットされず引き継ぎ（液晶左側で内部G数を確認）",
+          "value": "AT間 999G＋α"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "設定変更時は初回百合メーターMAX時のCZ当選率も優遇",
+          "value": "AT間 799G＋αに短縮"
+        },
+        {
+          "label": "狙い目（目安）",
+          "note": "100G・300G・500G付近のゾーンでもCZ・ボーナス当選率の上昇あり",
+          "value": "通常 570G〜590G〜 / リセット 370G〜"
+        },
+        {
+          "label": "やめどき",
+          "note": "夜の街ステージ（高確濃厚）、百合メーター残り、100G付近の抽選を確認",
+          "value": "AT・ボーナス後、状態・百合メーター確認後"
+        }
+      ],
+      "ceilingAndQuit": "AT間999G＋α（設定変更時は799G＋αに短縮）。通常AT後・ボーナス後は内部状態や百合メーターを確認してやめ。",
+      "coinPrice": "約3.2円（設定1）",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "ボーナス契機抜きAT初当り確率",
+              "text": "疑似ボーナス確率（1/249.6）は全設定共通。ボーナス契機を除いた純粋なAT初当り確率は、設定1:1/680.7、設定2:1/649.9、設定3:1/603.5、設定4:1/501.7、設定5:1/434.0、設定6:1/414.9。"
+            },
+            {
+              "label": "CZ種別振り分けとAT終了画面",
+              "text": "CZ（AT期待度約42%）はトランスマジア・パネルアタック・ヴェナリータの3種類があり、高設定ほどトランスマジア以外の比率が高い。AT終了画面は次回百合メーターMAX時の報酬等を示唆。"
+            }
+          ],
+          "title": "設定判別の軸とボーナス抜きAT確率"
+        },
+        {
+          "items": [
+            {
+              "label": "上位AT「超あこがれver.」",
+              "text": "突入時は純増が約2.5枚/Gから約5.0枚/Gへ倍増する上位AT「まほあこラッシュ 超あこがれver.」へ移行。"
+            },
+            {
+              "label": "超あこがれループ",
+              "text": "上位AT終了後は引き戻しゾーン「あの星を堕とせ」等へ移行し、約60%で上位ATがループする仕様。"
+            }
+          ],
+          "title": "上位ATと超あこがれループ仕様"
+        }
+      ],
+      "firstHit": "CZ 1/357.0(設1)〜1/235.4(設6) / AT合算 1/436.3(設1)〜1/305.7(設6)",
+      "keyMetrics": [
+        "疑似ボーナス確率は全設定共通で1/249.6",
+        "ボーナス契機抜きのAT初当り確率は1/680.7(設1)〜1/414.9(設6)",
+        "弱スイカは取りこぼし0枚のため目押し必須",
+        "上位AT「超あこがれver.」突入で純増が約2.5枚/G→約5.0枚/Gに倍増",
+        "高設定ほどトランスマジア以外のCZ（パネルアタック・ヴェナリータ）比率が優遇"
+      ],
+      "payoutOrBorder": "97.6%(設1)〜112.0%(設6)",
+      "settingHints": [
+        {
+          "category": "ボーナス終了画面・ギンちゃんトロフィー",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "虹枠（トレスマジア）"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "金枠（マジアベーゼ）"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "金枠（トレスマジア）"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "銅枠（エノルミータ）"
+            },
+            {
+              "meaning": "高設定示唆（強）",
+              "tier": "high",
+              "trigger": "赤枠（エノルミータ）"
+            },
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "赤枠（トレスマジア）"
+            },
+            {
+              "meaning": "偶数設定示唆",
+              "tier": "high",
+              "trigger": "青枠（トレスマジア）"
+            },
+            {
+              "meaning": "奇数設定示唆",
+              "tier": "high",
+              "trigger": "青枠（エノルミータ）"
+            },
+            {
+              "meaning": "デフォルト",
+              "tier": "default",
+              "trigger": "枠なし"
+            },
+            {
+              "meaning": "設定2/3/4/5以上/6 濃厚",
+              "tier": "confirm",
+              "trigger": "ギンちゃんトロフィー（銅/銀/金/虎/虹）"
+            }
+          ]
+        },
+        {
+          "category": "REG中キャラ紹介（シナリオ・単体示唆）",
+          "items": [
+            {
+              "meaning": "設定5以上 濃厚（ベース側で奇偶示唆）",
+              "tier": "confirm",
+              "trigger": "3人目にマジアベーゼ第二形態"
+            },
+            {
+              "meaning": "設定3以上 濃厚（ベース側で奇偶示唆）",
+              "tier": "confirm",
+              "trigger": "3人目にロードエノルメ"
+            },
+            {
+              "meaning": "設定2以上 濃厚（ベース側で奇偶示唆）",
+              "tier": "confirm",
+              "trigger": "3人目にシスタギガント"
+            },
+            {
+              "meaning": "設定2 否定",
+              "tier": "high",
+              "trigger": "ヴァーツ出現（位置不問）"
+            },
+            {
+              "meaning": "高設定示唆（強）＋奇偶示唆",
+              "tier": "high",
+              "trigger": "エノルミータ2人＋トレスマジア / トレスマジア2人＋エノルミータ"
+            },
+            {
+              "meaning": "高設定示唆（弱）＋奇偶示唆",
+              "tier": "high",
+              "trigger": "3人目にロコムジカ or ルベルブルーメ"
+            },
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "ヴェナリータ出現（位置不問）"
+            },
+            {
+              "meaning": "偶数設定示唆",
+              "tier": "high",
+              "trigger": "トレスマジア3人"
+            },
+            {
+              "meaning": "奇数設定示唆",
+              "tier": "high",
+              "trigger": "エノルミータ3人"
+            }
+          ]
+        }
+      ],
+      "settingTable": [
+        {
+          "firstHit": "1/436.3",
+          "payout": "97.6%",
+          "setting": 1,
+          "subProb": "1/357.0"
+        },
+        {
+          "firstHit": "1/422.7",
+          "payout": "98.8%",
+          "setting": 2,
+          "subProb": "1/333.8"
+        },
+        {
+          "firstHit": "1/401.4",
+          "payout": "100.5%",
+          "setting": 3,
+          "subProb": "1/310.7"
+        },
+        {
+          "firstHit": "1/352.4",
+          "payout": "105.0%",
+          "setting": 4,
+          "subProb": "1/273.3"
+        },
+        {
+          "firstHit": "1/316.1",
+          "payout": "110.2%",
+          "setting": 5,
+          "subProb": "1/243.0"
+        },
+        {
+          "firstHit": "1/305.7",
+          "payout": "112.0%",
+          "setting": 6,
+          "subProb": "1/235.4"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "AT初当り(合算)",
+        "payout": "機械割",
+        "subProb": "CZ確率"
+      },
+      "specType": "AT / 純増約2.5枚 or 約5.0枚 / 50枚あたり約31.4G（設定1）",
+      "tags": [
+        "スマスロAT",
+        "疑似A+AT",
+        "純増約2.5〜5.0枚",
+        "リセ天井短縮"
+      ],
+      "updatedAt": "2026-12-20"
+    },
+    "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面・示唆ボイスを軸に判別。",
+    "counterDefs": [
+      {
+        "id": "mahoako-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "cz",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "CZ初当り：1/357.0(設1)〜1/235.4(設6)と大きな設定差あり。【数え方】通常時のレア役成立ごとに分母+1、CZ当選で分子+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "lycoris-recoil",
     "category": "smart-at",
     "name": "スマスロ リコリス・リコイル",
@@ -4601,6 +5256,194 @@
         "rarity": "strong",
         "showPerGame": true,
         "referenceText": "CZ1/198.7(設1)〜1/169.4(設6)。幼少期CZ「ファーストリコリス」は高設定ほど出現率が優遇される傾向。【数え方】ファーストリコリス（幼少期CZ）突入時に+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "aobuta",
+    "category": "smart-at",
+    "name": "L青春ブタ野郎はバニーガール先輩の夢を見ない",
+    "aliases": [
+      "青ブタ",
+      "青春ブタ野郎",
+      "バニーガール先輩"
+    ],
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-09",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/orinpia-slot/261018/",
+      "dmm": "https://p-town.dmm.com/machines/5064"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "思春期ポイント1000pt到達でもCZ当選。CZ 6回連続失敗後の7回目は成功濃厚",
+          "value": "AT間 899G＋α / CZ間 560G＋α"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "ST駆け抜け後も同様にAT間天井が699G＋αに短縮",
+          "value": "AT間 699G＋αに短縮"
+        },
+        {
+          "label": "狙い目（目安）",
+          "note": "ST駆け抜け後は300G〜、ST連チャン後は350G〜、リセット後は200G〜300G付近が目安",
+          "value": "通常 500G〜 / 短縮後 300G〜"
+        },
+        {
+          "label": "やめどき",
+          "note": "思春期ポイントが300pt・500pt等のゾーン手前や前兆発生時は消化後やめ",
+          "value": "ST・CZ終了後、状態・ポイント確認後"
+        }
+      ],
+      "ceilingAndQuit": "CZ間560G＋α（または思春期ポイント1000pt）・AT間899G＋α（設定変更時・ST駆け抜け後は699G＋αに短縮）。ST終了後は状態と思春期ポイントを確認してやめ。",
+      "coinPrice": "4.1円（設定2）",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "思春期ポイント",
+              "text": "通常時は毎ゲーム1pt以上を獲得し、100pt刻みでCZ「エピソードチャンス」を抽選（特に300pt・500ptがチャンス、最大1000pt到達でCZ濃厚）。300pt・500ptでのCZ当選率は高設定ほど優遇。"
+            },
+            {
+              "label": "アオハルチャンス",
+              "text": "レア役・かえでスタンプ7個到達・咲太クエスト達成から突入する報酬獲得ゾーン。通常滞在時のチェリー・チャンス目からの突入率に設定差が存在。"
+            }
+          ],
+          "title": "思春期ポイントとアオハルチャンス"
+        },
+        {
+          "items": [
+            {
+              "label": "通常ST「青ブタジャッジ」",
+              "text": "初当り「青春ボーナス」後に突入する8G＋αの完走型ST（純増約8.0枚/G）。ST終了画面ではキャラクターとスタンプの種類で設定を示唆。"
+            },
+            {
+              "label": "上位ST昇格ルート",
+              "text": "ST3連目以降などの牧之原翔子ボーナス等を契機に上位CZ「夢現ジャッジメント」（成功期待度約53%）へ突入。成功で継続率約80%・期待枚数約3,100枚の上位ST「青春ブタ野郎は∞の夢を見る」へ移行。"
+            }
+          ],
+          "title": "ST・上位STのゲーム性"
+        }
+      ],
+      "firstHit": "初当り 1/350.8(設2)〜1/207.8(設6) / アオハルチャンス 1/63.7(設2)〜1/57.2(設6)",
+      "keyMetrics": [
+        "設定1非搭載（設定L搭載・下パネル消灯）。小役確率は全設定共通",
+        "初当りは設定6のみ1/207.8と突出し、設定2(1/350.8)〜5(1/274.6)と差が大きい",
+        "アオハルチャンス出現率：1/63.7(設2)〜1/57.2(設6)",
+        "STは8G＋αの完走型、上位STは継続率約80%・期待枚数約3,100枚",
+        "思春期ポイント300pt・500pt到達時のCZ当選率に高設定優遇の設定差あり"
+      ],
+      "payoutOrBorder": "98.1%(設2)〜110.3%(設6)",
+      "settingHints": [
+        {
+          "category": "ST終了画面・スタンプ示唆",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "ヒロイン全員集合（極スタンプ）"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "バニー麻衣 / 桜島麻衣（優スタンプ）"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "牧之原翔子（良スタンプ）"
+            },
+            {
+              "meaning": "設定3以上 濃厚",
+              "tier": "confirm",
+              "trigger": "梓川かえで（吉スタンプ）"
+            },
+            {
+              "meaning": "高設定示唆（強）",
+              "tier": "high",
+              "trigger": "桜島麻衣"
+            },
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "双葉理央"
+            },
+            {
+              "meaning": "偶数設定示唆",
+              "tier": "high",
+              "trigger": "古賀朋絵"
+            },
+            {
+              "meaning": "奇数設定示唆",
+              "tier": "high",
+              "trigger": "豊浜のどか"
+            },
+            {
+              "meaning": "デフォルト",
+              "tier": "default",
+              "trigger": "梓川咲太"
+            }
+          ]
+        }
+      ],
+      "settingTable": [
+        {
+          "firstHit": "1/350.8",
+          "payout": "98.1%",
+          "setting": 2,
+          "subProb": "1/63.7"
+        },
+        {
+          "firstHit": "1/336.5",
+          "payout": "99.3%",
+          "setting": 3,
+          "subProb": "1/62.4"
+        },
+        {
+          "firstHit": "1/295.1",
+          "payout": "105.3%",
+          "setting": 4,
+          "subProb": "1/59.4"
+        },
+        {
+          "firstHit": "1/274.6",
+          "payout": "108.4%",
+          "setting": 5,
+          "subProb": "1/58.6"
+        },
+        {
+          "firstHit": "1/207.8",
+          "payout": "110.3%",
+          "setting": 6,
+          "subProb": "1/57.2"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "初当り",
+        "payout": "機械割",
+        "subProb": "アオハルチャンス"
+      },
+      "specType": "AT / 純増約8.0枚 / 50枚あたり約31.5G",
+      "tags": [
+        "スマスロAT",
+        "純増約8.0枚",
+        "設定1非搭載",
+        "STタイプ"
+      ],
+      "updatedAt": "2026-12-20"
+    },
+    "memo": "小役確率は全設定共通。設定6はボーナス初当り1/207.8と突出（設定1は下パネル消灯）。アオハルチャンス出現率とST終了画面スタンプが軸。",
+    "counterDefs": [
+      {
+        "id": "aobuta-aoharu",
+        "label": "アオハルチャンス出現",
+        "kind": "count",
+        "icon": "star",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "設定2: 1/63.7 〜 設定6: 1/57.2（高設定ほど優遇）。設定6は初当り1/207.8と突出（設定1非搭載・設定Lあり）。【数え方】通常時にアオハルチャンスが発生した時に+1。"
       }
     ]
   },
@@ -5047,223 +5890,6 @@
         "denomLabel": "周期到達",
         "numerLabel": "関所当選",
         "referenceText": "関所チャレンジ1/231.1(設1)〜1/157.5(設6)・AT1/473.9(設1)〜1/318.3(設6)と大きな設定差。高設定ほど周期到達時の当選率優遇傾向。【数え方】周期到達で分母+1、関所チャレンジ当選時に分子+1。"
-      }
-    ]
-  },
-  {
-    "catalogId": "takt-op-destiny",
-    "category": "smart-at",
-    "maker": "平和・オリンピア",
-    "releaseMonth": "2026-05",
-    "name": "Lタクトオーパスデスティニー",
-    "aliases": [
-      "タクトオーパス",
-      "タクト"
-    ],
-    "tags": [
-      "AT"
-    ],
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/amute/254099/",
-      "dmm": "https://p-town.dmm.com/machines/5000"
-    },
-    "quickSpec": {
-      "aimPoints": [
-        {
-          "label": "通常天井",
-          "note": "CZ天井はモードA:500G / モードB:300G / モードC:100G（＋α）",
-          "value": "AT間 999G＋α / CZ間 最大500G＋α"
-        },
-        {
-          "label": "リセット恩恵",
-          "note": "モードAが選択されず、モードB（約69.9%）またはモードC（約30.1%）からスタート",
-          "value": "AT間 699G＋α / CZ間 300G＋αに短縮"
-        },
-        {
-          "label": "狙い目（目安）",
-          "note": "リセット時はCZ天井300G＋α以内のため浅いG数から狙える",
-          "value": "AT間 650G〜700G / CZ間 410G〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "AT後約40%でモードC（100G＋α）移行。上位AT後・紫モヤ滞在中は約30Gの引き戻し区間消化後ヤメ",
-          "value": "通常AT後は100G＋α確認後ヤメ"
-        }
-      ],
-      "ceilingAndQuit": "AT天井999G＋α、CZ天井500G＋α（リセット時はAT間699G＋α・モードB以上300G以内CZ）。通常AT後は100G＋α確認後ヤメ、上位AT（オルフェループ）後・紫モヤ出現中は約30Gの引き戻し区間消化後ヤメ。",
-      "coinPrice": "3.2円",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "3種類のモード",
-              "text": "モードA（CZ天井500G＋α）・モードB（300G＋α）・モードC（100G＋α）の3種類でCZ天井を管理。設定変更時はモードB約69.9%・モードC約30.1%の振り分け"
-            },
-            {
-              "label": "2種類のCZ",
-              "text": "ゲーム数やレア役で抽選される「ムジカートチャンス」と、規定ポイント（999ptスタート）の0pt到達で突入する「報酬チャンス（SPCZ）」を搭載。CZ種別・AT昇格・直撃に設定差あり"
-            }
-          ],
-          "title": "モード・CZシステム"
-        },
-        {
-          "items": [
-            {
-              "label": "オルフェループ仕様",
-              "text": "ED後などの引き戻し区間（約30G・平均期待度約70%）成功で突入し、バトル相手が勝利期待度の高い「オルフェ」に固定。引き戻し率に設定1（69.9%）〜設定6（94.1%）の特大差が存在"
-            },
-            {
-              "label": "設定判別の軸",
-              "text": "AT初当り確率およびオルフェループの引き戻し率に加え、AT終了画面PUSHスタンプ（打-WIN LITEでも確認可）とBIG終了画面・獲得枚数表示で判別"
-            }
-          ],
-          "title": "上位AT「オルフェループ」＆判別軸"
-        }
-      ],
-      "firstHit": "AT初当り 1/358.5(設1)〜1/297.4(設6) / デスティニー 1/770(設1)",
-      "keyMetrics": [
-        "AT「バトルオーケストラ」：初期150枚＋α・純増約2.6枚（差枚数管理）",
-        "リアルボーナス「デスティニーボーナス（赤7揃い）」確率：約1/770（全設定共通）",
-        "ED後は約30Gの引き戻し区間（紫モヤ）へ移行（平均期待度約70%）",
-        "上位AT「オルフェループ」引き戻し率：69.9%(設1)〜94.1%(設6)",
-        "通常AT終了後は約40%でモードC（100G＋α以内CZ）へ移行"
-      ],
-      "payoutOrBorder": "97.6%(設1)〜113.5%(設6)",
-      "settingHints": [
-        {
-          "category": "AT終了画面スタンプ（PUSH時）",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "極スタンプ"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "優スタンプ"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "良スタンプ"
-            },
-            {
-              "meaning": "設定3以上 濃厚",
-              "tier": "confirm",
-              "trigger": "吉スタンプ"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "可スタンプ"
-            }
-          ]
-        },
-        {
-          "category": "ボーナス（BIG）終了画面・獲得枚数",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "タクト＆運命（ピアノ）"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "タクト＆運命"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "タクト＆コゼット"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "運命＆巨人"
-            },
-            {
-              "meaning": "高設定示唆",
-              "tier": "high",
-              "trigger": "レニー＆巨人"
-            },
-            {
-              "meaning": "デフォルト",
-              "tier": "default",
-              "trigger": "5人集合"
-            },
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "666枚OVER"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/358.5",
-          "payout": "97.6%",
-          "setting": 1,
-          "subProb": "69.9%"
-        },
-        {
-          "firstHit": "1/350.3",
-          "payout": "98.2%",
-          "setting": 2,
-          "subProb": "72.3%"
-        },
-        {
-          "firstHit": "1/330.5",
-          "payout": "100.3%",
-          "setting": 3,
-          "subProb": "74.2%"
-        },
-        {
-          "firstHit": "1/299.3",
-          "payout": "104.7%",
-          "setting": 4,
-          "subProb": "80.1%"
-        },
-        {
-          "firstHit": "1/297.8",
-          "payout": "108.7%",
-          "setting": 5,
-          "subProb": "92.2%"
-        },
-        {
-          "firstHit": "1/297.4",
-          "payout": "113.5%",
-          "setting": 6,
-          "subProb": "94.1%"
-        }
-      ],
-      "settingTableLabels": {
-        "firstHit": "AT初当り",
-        "payout": "機械割",
-        "subProb": "上位引戻率"
-      },
-      "specType": "AT / 純増約2.6枚/G / 50枚あたり約35G",
-      "tags": [
-        "スマスロAT",
-        "A+AT",
-        "純増約2.6枚",
-        "上位ループ"
-      ],
-      "updatedAt": "2026-12-20"
-    },
-    "memo": "2026年導入オリンピアAT機。レア役からのCZ当選率とスタンプ・終了画面示唆が軸。",
-    "counterDefs": [
-      {
-        "id": "taktop-rare-cz",
-        "label": "レア役 → CZ・ボナ当選",
-        "kind": "rate",
-        "icon": "cz",
-        "rarity": "normal",
-        "denomLabel": "レア役",
-        "numerLabel": "CZ・ボナ",
-        "referenceText": "AT 1/358.5(設1)〜1/297.4(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZまたはボーナス当選時に分子+1。"
       }
     ]
   },
@@ -5792,151 +6418,525 @@
     ]
   },
   {
-    "catalogId": "garupan-mata-aetane",
+    "catalogId": "toaru-index-2",
     "category": "smart-at",
-    "maker": "平和・オリンピア",
-    "releaseMonth": "2027-01",
-    "name": "Lガールズ＆パンツァー",
+    "name": "スマスロ とある魔術の禁書目録2",
     "aliases": [
-      "ガルパン2026",
-      "また会えたね",
-      "ガルパン新作",
-      "ガルパン また会えたね"
+      "とある2",
+      "禁書目録2",
+      "インデックス2"
     ],
-    "tags": [
-      "AT"
-    ],
+    "maker": "藤商事",
+    "releaseMonth": "2026-08",
     "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/orinpia-slot/272641/",
-      "dmm": "https://p-town.dmm.com/machines/5150"
+      "chonborista": "https://chonborista.com/slot/fuji-slot/260325/",
+      "dmm": "https://p-town.dmm.com/machines/5053"
     },
     "quickSpec": {
       "aimPoints": [
         {
           "label": "通常天井",
-          "note": "最大760G＋αでAT当選、最大6周期でCZ当選（AT駆け抜け時は最大4周期に短縮）",
-          "value": "最大 760G＋α / 最大 6周期"
+          "note": "液晶左上（実G数）と右下（液晶CZ間G数）の2種類の天井を搭載",
+          "value": "AT間 1200G / CZ間 800G＋α"
         },
         {
           "label": "リセット恩恵",
-          "note": "設定変更時はゲーム数天井が短縮",
-          "value": "最大 470G＋αに短縮"
+          "note": "設定変更時は約30%以上で天国準備・天国へ移行",
+          "value": "AT間 777G / CZ間 200G＋αに短縮"
         },
         {
           "label": "狙い目（目安）",
-          "note": "期待値・ゾーン詳細は導入前につき調査中",
-          "value": "調査中（天井760G＋α / リセ470G＋α）"
+          "note": "設定変更時は0G〜。AT終了画面「スクール（残り300G以内）」「グループ（残り150G以内）」出現時は規定G数到達が近い状態",
+          "value": "CZ間 500G〜 / AT間 400G〜"
         },
         {
           "label": "やめどき",
-          "note": "AT終了後の状態・引き戻し示唆等は導入前につき調査中",
-          "value": "調査中"
+          "note": "エンディング後（フィアンマBATTLE後）は次回天国モード（100G＋α以内CZ以上）濃厚",
+          "value": "100Gゾーン（天国）・状態確認後"
         }
       ],
-      "ceilingAndQuit": "通常時最大760G＋α消化でAT「戦車道」に当選（設定変更時は最大470G＋αに短縮）。周期天井は最大6周期（AT駆け抜け時は最大4周期）。やめどきは調査中。",
-      "coinPrice": "3.1円（設定1）",
+      "ceilingAndQuit": "AT間1200G（実G数）or CZ間800G＋α（液晶）。リセット時はAT間777G・CZ間200G＋αに短縮。AT後は状態・100Gの天国ゾーン確認後やめ。",
+      "coinPrice": "4.1円（設定1）",
       "detailSections": [
         {
           "items": [
             {
-              "label": "直AT仕様",
-              "text": "疑似ボーナスを介さず初当り＝AT「戦車道」へ直行する初代継承スペック。設定1の初当り割合はCZ経由約52%・AT直撃約36%"
+              "label": "幻想リプと異能目",
+              "text": "約1/99で成立する幻想リプにより3G以内の小役（ベル・リプレイ）がレア役扱いへ書き換わり、通常時のCZ抽選やAT中の特化ゾーン・上位契機に関与する。"
             },
             {
-              "label": "3種類のCZ",
-              "text": "メインCZ「ガルパンチャレンジ」（平均期待度約45%、ウサギさんチーム等複数タイプ）、「ガルパンアタック」、大チャンスの「あんこう祭り」を搭載し、周期到達やリールロック・レア役から抽選"
+              "label": "天国モード",
+              "text": "天国モード滞在時は100G＋αまでに必ずCZ以上に当選し、約25%で天国がループ。フィアンマBATTLE敗北後などのエンディング後は次回天国モードが濃厚。"
             }
           ],
-          "title": "初代継承の直AT・通常時CZ"
+          "title": "幻想リプ・モードと2種類の天井"
         },
         {
           "items": [
             {
-              "label": "戦車道（通常AT）",
-              "text": "純増約2.6枚/G・平均継続率約80%のVストック×完全自力バトルAT。勝利時のランクに応じて報酬やVストックを獲得"
+              "label": "AT直撃当選率の設定差",
+              "text": "通常時からのAT直撃確率は設定1(約1/7926.8)・設定2(約1/7074.9)・設定3(約1/6354.9)に対し、設定4(約1/4453.0)・設定5(約1/4012.8)・設定6(約1/3736.2)と設定4以上で優遇。"
             },
             {
-              "label": "真・戦車道（上位AT）",
-              "text": "5戦突破後のエクストラバトル勝利・30勝到達・エンディングなどを契機に上位CZを経て突入。純増約4.5枚/G・平均継続率約89%へ上昇"
+              "label": "フィアンマBATTLEと復活示唆",
+              "text": "上位契機となるフィアンマBATTLEは勝率約50%・期待枚数約2,200枚のループ性能を持つ。AT終了画面「カエル顔の医者」はAT復活濃厚。"
             }
           ],
-          "title": "AT「戦車道」＆上位AT「真・戦車道」"
+          "title": "AT直撃・特化ゾーンとフィアンマBATTLE"
         }
       ],
-      "firstHit": "AT初当り 1/309.6(設1) 〜 1/229.9(設6)",
+      "firstHit": "CZ 1/235.6(設1)〜1/207.2(設6) / AT 1/398.8(設1)〜1/338.4(設6)",
       "keyMetrics": [
-        "AT「戦車道」は純増約2.6枚/G・Vストック×自力バトル継続タイプ（継続率約80%）",
-        "上位AT「真・戦車道」は純増約4.5枚/G・平均継続率約89%",
-        "初当り割合（設定1）：CZ経由約52%・直撃約36%",
-        "通常時は周期到達やリールロック・レア役からCZおよびAT直撃を抽選",
-        "CZ当選率・AT直撃・スタンプ・終了画面が設定判別の軸（詳細数値は調査中）"
+        "約1/99の幻想リプで3G以内の小役をレア役扱いに書き換え",
+        "メインATは初期40G＋α・純増約4.0枚/G",
+        "AT直撃確率：約1/7926.8(設1)〜約1/3736.2(設6)（設定4以上で優遇）",
+        "特化ゾーン「とある運命の上乗遊技」は平均50G〜750G上乗せ",
+        "フィアンマBATTLE勝率約50%（期待枚数約2,200枚ループ）",
+        "通常時のスイカ契機の高確・美琴高確移行率に微小な設定差あり"
       ],
-      "payoutOrBorder": "97.9%(設1) 〜 114.9%(設6)",
+      "payoutOrBorder": "97.9%(設1)〜113.3%(設6)",
+      "settingHints": [
+        {
+          "category": "AT終了画面・藤丸コイン（設定示唆）",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "当麻ハーレム"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "初春＆美琴（ステージ衣装）"
+            },
+            {
+              "meaning": "偶数設定 濃厚（設定2・4・6）",
+              "tier": "confirm",
+              "trigger": "アリサ＆シャットアウラ"
+            },
+            {
+              "meaning": "高設定示唆（中）",
+              "tier": "high",
+              "trigger": "一方通行＆番外個体"
+            },
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "一方通行＆打ち止め"
+            },
+            {
+              "meaning": "偶数設定示唆",
+              "tier": "high",
+              "trigger": "美琴＆黒子"
+            },
+            {
+              "meaning": "奇数設定示唆",
+              "tier": "high",
+              "trigger": "当麻＆インデックス"
+            },
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "藤丸コイン（虹）"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "藤丸コイン（デンジャー柄）"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "藤丸コイン（金）"
+            },
+            {
+              "meaning": "設定3以上 濃厚",
+              "tier": "confirm",
+              "trigger": "藤丸コイン（銀）"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "藤丸コイン（銅）"
+            }
+          ]
+        },
+        {
+          "category": "AT終了画面（残り規定ゲーム数示唆）",
+          "items": [
+            {
+              "meaning": "残り規定G数 150G以内 濃厚",
+              "tier": "mode",
+              "trigger": "グループ"
+            },
+            {
+              "meaning": "残り規定G数 300G以内 濃厚",
+              "tier": "mode",
+              "trigger": "スクール"
+            },
+            {
+              "meaning": "残り規定G数 500G以内 濃厚",
+              "tier": "mode",
+              "trigger": "アイテム"
+            }
+          ]
+        }
+      ],
       "settingTable": [
         {
-          "firstHit": "1/309.6",
+          "firstHit": "1/398.8",
           "payout": "97.9%",
-          "setting": 1
+          "setting": 1,
+          "subProb": "1/235.6"
         },
         {
-          "firstHit": "1/302.2",
-          "payout": "98.9%",
-          "setting": 2
+          "firstHit": "1/394.5",
+          "payout": "98.7%",
+          "setting": 2,
+          "subProb": "1/233.4"
         },
         {
-          "firstHit": "1/291.6",
-          "payout": "100.6%",
-          "setting": 3
+          "firstHit": "1/389.6",
+          "payout": "100.0%",
+          "setting": 3,
+          "subProb": "1/230.8"
         },
         {
-          "firstHit": "1/259.7",
-          "payout": "106.1%",
-          "setting": 4
+          "firstHit": "1/369.5",
+          "payout": "104.5%",
+          "setting": 4,
+          "subProb": "1/222.3"
         },
         {
-          "firstHit": "1/243.7",
-          "payout": "111.7%",
-          "setting": 5
+          "firstHit": "1/358.0",
+          "payout": "108.2%",
+          "setting": 5,
+          "subProb": "1/215.8"
         },
         {
-          "firstHit": "1/229.9",
-          "payout": "114.9%",
-          "setting": 6
+          "firstHit": "1/338.4",
+          "payout": "113.3%",
+          "setting": 6,
+          "subProb": "1/207.2"
         }
       ],
       "settingTableLabels": {
         "firstHit": "AT初当り",
-        "payout": "機械割"
+        "payout": "機械割",
+        "subProb": "CZ確率"
       },
-      "specType": "AT / 純増約2.6枚（上位約4.5枚） / 50枚あたり約30.2G",
+      "specType": "AT / 純増約4.0枚/G / 50枚あたり30.8G",
       "tags": [
         "スマスロAT",
-        "直AT",
-        "純増約2.6〜4.5枚",
-        "戦車道"
+        "純増約4.0枚",
+        "2種天井",
+        "リセ天国・短縮"
       ],
-      "updatedAt": "2026-12-25"
+      "updatedAt": "2026-12-20"
     },
-    "memo": "ガルパンシリーズ2026年新作。CZ当選率・AT直撃・スタンプ・終了画面示唆が軸。",
+    "memo": "AT初当り確率とCZ当選率、異能目からの展開・終了画面示唆を軸に判別。",
     "counterDefs": [
       {
-        "id": "garupan26-rare-cz",
-        "label": "レア役 → CZ・ボナ当選",
+        "id": "index2-rare-cz",
+        "label": "レア役 → CZ当選",
         "kind": "rate",
         "icon": "cz",
         "rarity": "normal",
         "denomLabel": "レア役",
-        "numerLabel": "CZ・ボナ",
-        "referenceText": "AT 1/309.6(設1)〜1/229.9(設6)。CZ経由約52%(設1)。高設定ほどCZ当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZ当選時に分子+1。"
+        "numerLabel": "CZ当選",
+        "referenceText": "CZ初当り：1/235.6(設1)〜1/207.2(設6)。高設定ほどレア役からのCZ当選が優遇傾向。【数え方】通常時にレア役成立で分母+1、前兆を経てCZ当選で分子+1。"
       },
       {
-        "id": "garupan26-direct",
-        "label": "AT直撃（戦車道）",
+        "id": "index2-direct",
+        "label": "AT直撃",
         "kind": "count",
-        "icon": "star",
+        "icon": "trophy",
         "rarity": "strong",
-        "showPerGame": true,
-        "referenceText": "AT割合(設1)は直撃約36%。高設定ほどAT直撃が優遇される傾向。【数え方】CZを経由せずAT「戦車道」に直撃した時に+1。"
+        "showPerGame": false,
+        "referenceText": "AT初当り：1/398.8(設1)〜1/338.4(設6)。AT直撃は高設定ほど優遇傾向。【数え方】CZを経由せずにATへ直撃当選した回数を+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "jashin-chan",
+    "category": "smart-at",
+    "name": "L邪神ちゃんドロップキック",
+    "aliases": [
+      "邪神ちゃん",
+      "邪神ちゃんドロップキック"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2026-08",
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sanyo-slot/260992/",
+      "dmm": "https://p-town.dmm.com/machines/5020"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "799G到達時はボーナス当選、10スルー後の次回ボーナスでAT当選濃厚",
+          "value": "799G＋α / 10スルー / 5周期"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "設定変更時は通常Cまたは天国スタート濃厚＆いずれか1ラインが1周期目",
+          "value": "最大599G＋αに短縮 / モード優遇"
+        },
+        {
+          "label": "狙い目（目安）",
+          "note": "等価目安。スルー狙いは6スルー（220G〜）または7スルー以降",
+          "value": "通常370G〜 / リセ170G〜"
+        },
+        {
+          "label": "やめどき",
+          "note": "AT後もボーナス間G数を引き継ぐ場合があるため現在G数を確認",
+          "value": "ボーナス・AT後99G（天国）確認後ヤメ"
+        }
+      ],
+      "ceilingAndQuit": "799G＋α（前兆込み）またはボーナス10スルー、CZ最大5周期。設定変更時は最大599G＋α＆通常Cまたは天国スタート濃厚、いずれか1ラインが1周期目。ボーナス・AT後は99G（天国）確認後ヤメ。",
+      "coinPrice": "約3.4円（設定1）",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "ちゃんすライン",
+              "text": "スイカ成立で5本のラインのうち該当ラインが15G間のちゃんすラインへ変化し、ライン上の小役揃いでポイント獲得やCZ・ボーナスを抽選。"
+            },
+            {
+              "label": "5周期・CZ抽選",
+              "text": "ラインポイント50pt到達で1周期となり、最大5周期到達でCZ「ちゃんすだヨ！全員集合」へ当選。"
+            },
+            {
+              "label": "邪神ちゃん揃い",
+              "text": "通常時約1/226.0（高確中約1/3.3）で成立し、1G完結の報酬獲得ゾーン「とつぜんうれしいちゃんす」へ突入。"
+            }
+          ],
+          "title": "ちゃんすライン・周期システム"
+        },
+        {
+          "items": [
+            {
+              "label": "小悪魔ボーナス",
+              "text": "20G継続・純増約5.0枚/G。通常時は「3戦突破ゆりねバトル」やATを抽選し、裏小悪魔ボーナス昇格時はAT濃厚＋全ラインちゃんすライン化。"
+            },
+            {
+              "label": "AT「人生シアター」",
+              "text": "初期50G・純増約2.5枚/Gのゲーム数上乗せ型AT。消化中もちゃんすライン上の小役揃いで上乗せや特化ゾーンを抽選。"
+            },
+            {
+              "label": "上位AT「極上人生シアター」",
+              "text": "純増約5.0枚/Gへ上昇するゲーム数管理型の上位AT。ロングフリーズや上位CZなどから突入。"
+            }
+          ],
+          "title": "ボーナス・AT・上位AT仕様"
+        }
+      ],
+      "firstHit": "ボーナス 1/253.1(設1)〜1/210.0(設6) / AT 1/758.2(設1)〜1/606.2(設6)",
+      "keyMetrics": [
+        "メインAT「人生シアター」は初期50G・純増約2.5枚/G",
+        "ボーナス・上位AT中は純増約5.0枚/G",
+        "通常時小役確率は全設定共通（リプレイ 約1/7.3 / ベル 約1/7.0 / スイカ 約1/40.2 / 邪神ちゃん揃い 約1/226.0）",
+        "スイカ成立で該当ラインが15G間のちゃんすラインへ変化",
+        "有利区間リセットは差枚＋1600枚以上で確認",
+        "設定4以上で機械割106.1%〜114.1%へ上昇"
+      ],
+      "payoutOrBorder": "97.8%(設1)〜114.1%(設6)",
+      "settingHints": [
+        {
+          "category": "AT終了画面",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "全員集合"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "パジャマ"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "水着"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "悪だくみ（邪神ちゃん＆ゆりね）"
+            },
+            {
+              "meaning": "高設定示唆（強）",
+              "tier": "high",
+              "trigger": "ゆりねB"
+            },
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "ゆりねA"
+            },
+            {
+              "meaning": "偶数設定示唆（強）",
+              "tier": "high",
+              "trigger": "ぽぽろん"
+            },
+            {
+              "meaning": "偶数設定示唆（弱）",
+              "tier": "high",
+              "trigger": "ぺこら"
+            },
+            {
+              "meaning": "奇数設定示唆（強）",
+              "tier": "high",
+              "trigger": "メデューサ"
+            },
+            {
+              "meaning": "奇数設定示唆（弱）",
+              "tier": "high",
+              "trigger": "ミノス"
+            },
+            {
+              "meaning": "デフォルト",
+              "tier": "default",
+              "trigger": "邪神ちゃん"
+            }
+          ]
+        },
+        {
+          "category": "クジラッキートロフィー（ボーナス終了画面等）",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "虹トロフィー"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "クマノミ柄トロフィー"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "金トロフィー"
+            },
+            {
+              "meaning": "設定3以上 濃厚",
+              "tier": "confirm",
+              "trigger": "銀トロフィー"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "銅トロフィー"
+            }
+          ]
+        },
+        {
+          "category": "設定示唆シール（TUC・エンディング中）",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "エキュート＆アトレ"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "リエール＆ペルセポネ1世"
+            },
+            {
+              "meaning": "高設定示唆",
+              "tier": "high",
+              "trigger": "ペルセポネ2世"
+            },
+            {
+              "meaning": "偶数設定示唆（強）",
+              "tier": "high",
+              "trigger": "ぴの＆ぽぽろん"
+            },
+            {
+              "meaning": "偶数設定示唆",
+              "tier": "high",
+              "trigger": "遊佐＆氷ちゃん"
+            },
+            {
+              "meaning": "奇数設定示唆（強）",
+              "tier": "high",
+              "trigger": "キョンキョン＆ランラン"
+            },
+            {
+              "meaning": "奇数設定示唆",
+              "tier": "high",
+              "trigger": "芽依"
+            }
+          ]
+        }
+      ],
+      "settingTable": [
+        {
+          "firstHit": "1/253.1",
+          "payout": "97.8%",
+          "setting": 1,
+          "subProb": "1/758.2"
+        },
+        {
+          "firstHit": "1/248.1",
+          "payout": "98.6%",
+          "setting": 2,
+          "subProb": "1/746.3"
+        },
+        {
+          "firstHit": "1/241.6",
+          "payout": "100.4%",
+          "setting": 3,
+          "subProb": "1/722.8"
+        },
+        {
+          "firstHit": "1/222.5",
+          "payout": "106.1%",
+          "setting": 4,
+          "subProb": "1/655.9"
+        },
+        {
+          "firstHit": "1/211.8",
+          "payout": "110.4%",
+          "setting": 5,
+          "subProb": "1/615.9"
+        },
+        {
+          "firstHit": "1/210.0",
+          "payout": "114.1%",
+          "setting": 6,
+          "subProb": "1/606.2"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス初当り",
+        "payout": "機械割",
+        "subProb": "AT初当り"
+      },
+      "specType": "AT / 純増約2.5枚 or 約5.0枚/G / 50枚あたり約30.7G",
+      "tags": [
+        "スマスロAT",
+        "純増約2.5〜5.0枚",
+        "ちゃんすライン",
+        "リセ天井短縮"
+      ],
+      "updatedAt": "2026-12-20"
+    },
+    "memo": "CZ・AT初当り確率と弱レア役からの当選率、終了画面示唆を軸に判別。",
+    "counterDefs": [
+      {
+        "id": "jashin-rare-cz",
+        "label": "レア役 → CZ当選",
+        "kind": "rate",
+        "icon": "cz",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZ当選",
+        "referenceText": "ボーナス初当り：1/253.1(設1)〜1/210.0(設6)。弱レア役からのCZ当選は高設定優遇傾向。【数え方】通常時の弱レア役成立ごとに分母+1、CZ当選で分子+1。"
       }
     ]
   },
@@ -6194,6 +7194,327 @@
         "denomLabel": "レア役",
         "numerLabel": "CZ・AT",
         "referenceText": "AT初当り1/363.6(設1)〜1/252.2(設6)。高設定ほど規定コレ数やレア役からの当選が優遇される傾向。【数え方】通常時のレア役成立で分母、CZまたはAT当選時に分子を+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "nangoku-sodachi-sp",
+    "category": "smart-at",
+    "maker": "平和・オリンピア",
+    "releaseMonth": "2026-07",
+    "name": "L南国育ち SPECIAL",
+    "aliases": [
+      "南国育ちSP",
+      "南国育ちSPECIAL",
+      "南国"
+    ],
+    "tags": [
+      "AT",
+      "沖スロ"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/amute/259472/",
+      "dmm": "https://p-town.dmm.com/machines/5031"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "飛翔準備Aは500G＋α。スイカ3・5・7回目は期待度約33%、9回目はボーナス濃厚",
+          "value": "通常A・B 799G＋α / チャンス系 200G＋α / スイカ9回"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "通常A(30%)/B(40%)/チャンス(15%)/飛翔準備A・B(各7.5%)を選択。（超）飛翔後も500G短縮＆55%でチャンス以上",
+          "value": "最大500G＋αに短縮 / 70%でチャンス以上"
+        },
+        {
+          "label": "狙い目（等価目安）",
+          "note": "スイカ規定回数やリールバックライト示唆（赤で通常B以上濃厚）に応じて調整",
+          "value": "通常時 500G〜 / リセ・飛翔後 200G〜"
+        },
+        {
+          "label": "やめどき",
+          "note": "超飛翔モード終了後は約10%で超飛翔準備（天井200G＋α）へ移行",
+          "value": "バタフライゾーン(8G)＋ときめきゾーン(32G)抜けヤメ"
+        }
+      ],
+      "ceilingAndQuit": "通常A・Bは最大799G＋α、スイカ規定9回でボーナス濃厚。リセット・飛翔後は500G＋αに短縮。ボーナス後バタフライゾーン（8G）＋ときめきゾーン（32G）抜けでヤメ。",
+      "coinPrice": "約3.6円",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "通常モードの種類と天井",
+              "text": "通常A（799G＋α）・通常B（799G＋α、飛翔まで転落なし）・チャンス（200G＋α）・飛翔準備A（500G＋α）・飛翔準備B（200G＋α）・超飛翔準備（200G＋α）の6種類。"
+            },
+            {
+              "label": "スイカ規定回数＆小役確率",
+              "text": "チェリー約1/44.9（当選率約0.4%・当選時50%以上で飛翔以上）、スイカ約1/99.9（右下がりリプレイ・上段3枚の2種あり）。スイカ3・5・7回目はチャンス、9回目でボーナス濃厚。"
+            }
+          ],
+          "title": "モード・天井＆スイカ規定回数システム"
+        },
+        {
+          "items": [
+            {
+              "label": "飛翔・超飛翔モード",
+              "text": "ボーナス後8Gのバタフライゾーン等で蝶が飛べば突入。飛翔モードはループ率約84%（純増約3.0枚/G）、スペシャルドキドキチャンス成功等からの超飛翔モードはループ率約93%（純増約6.0枚/G・期待枚数約2400枚）。"
+            },
+            {
+              "label": "ボーナス仕様",
+              "text": "青7 BIG・赤7 BIGは約210枚以上（青7揃いは1G連濃厚）、REGは約80枚以上。飛翔天井は非搭載。"
+            }
+          ],
+          "title": "飛翔モード・超飛翔モード＆ボーナス仕様"
+        },
+        {
+          "items": [
+            {
+              "label": "設定構成・判別の軸",
+              "text": "設定3が存在しない5段階設定（1・2・4・5・6 ※設定L除く）。小役確率は全設定共通のため、ボーナス終了時（バタフライゾーン終了時）PUSHボイスと通常A・B滞在時の偶数回目スイカ当選率を軸に判別。"
+            },
+            {
+              "label": "偶数スイカ当選率の設定差",
+              "text": "通常A・B滞在時のスイカ1・2・4・6・8回目の当選率は設定1・2が1.2%、設定4・5・6が5.1%。奇数回目（3・5・7回目）は全設定共通約33.2%。"
+            }
+          ],
+          "title": "設定判別の軸（PUSHボイス・偶数スイカ）"
+        }
+      ],
+      "firstHit": "ボーナス初当り 1/299.7(設1)〜1/262.4(設6)",
+      "keyMetrics": [
+        "設定3非搭載の5段階設定（1・2・4・5・6 ※設定Lは下パネル消灯）",
+        "飛翔モードはループ率約84%（純増約3.0枚） / 超飛翔モードはループ率約93%（純増約6.0枚）",
+        "リセット時は70%でチャンス以上選択（飛翔転落後も55%でチャンス以上＋天井500G短縮）",
+        "BIG約210枚以上・REG約80枚以上 / 飛翔天井は非搭載",
+        "小役確率は全設定共通（チェリー約1/44.9・スイカ約1/99.9・合算約1/31.0）",
+        "通常A・B時の偶数回目（1・2・4・6・8回）スイカ当選率：設定1・2 1.2% / 設定4以上 5.1%"
+      ],
+      "payoutOrBorder": "97.5%(設1) 〜 110.4%(設6)",
+      "settingHints": [
+        {
+          "category": "ボーナス終了時PUSHボイス（MAXBET右ボタン）",
+          "items": [
+            {
+              "meaning": "高設定示唆（弱）",
+              "tier": "high",
+              "trigger": "張り切っていこー"
+            },
+            {
+              "meaning": "高設定示唆（中）",
+              "tier": "high",
+              "trigger": "自分を信じて"
+            },
+            {
+              "meaning": "高設定示唆（強）",
+              "tier": "high",
+              "trigger": "良い感じよ♪ うんうん"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "今日の運勢は…可!!"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "今日の運勢は…良!!"
+            },
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "今日の運勢は…極み!!"
+            }
+          ]
+        },
+        {
+          "category": "バタフライゾーン終了時リールバックライト（蝶非点灯時）",
+          "items": [
+            {
+              "meaning": "デフォルト",
+              "tier": "default",
+              "trigger": "白（消灯）"
+            },
+            {
+              "meaning": "次回高モード示唆（弱）",
+              "tier": "mode",
+              "trigger": "青発光"
+            },
+            {
+              "meaning": "次回高モード示唆（強）",
+              "tier": "mode",
+              "trigger": "緑発光"
+            },
+            {
+              "meaning": "次回通常B以上 濃厚",
+              "tier": "mode",
+              "trigger": "赤発光"
+            },
+            {
+              "meaning": "（超）飛翔モード・次ゲーム告知 濃厚",
+              "tier": "confirm",
+              "trigger": "虹発光"
+            }
+          ]
+        }
+      ],
+      "settingTable": [
+        {
+          "firstHit": "1/299.7",
+          "payout": "97.5%",
+          "setting": 1,
+          "subProb": "1.2%"
+        },
+        {
+          "firstHit": "1/296.2",
+          "payout": "98.6%",
+          "setting": 2,
+          "subProb": "1.2%"
+        },
+        {
+          "firstHit": "1/276.3",
+          "payout": "102.6%",
+          "setting": 4,
+          "subProb": "5.1%"
+        },
+        {
+          "firstHit": "1/269.1",
+          "payout": "105.0%",
+          "setting": 5,
+          "subProb": "5.1%"
+        },
+        {
+          "firstHit": "1/262.4",
+          "payout": "110.4%",
+          "setting": 6,
+          "subProb": "5.1%"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボナ初当り",
+        "payout": "機械割",
+        "subProb": "偶数スイカ率"
+      },
+      "specType": "AT / 純増約3.0枚 or 約6.0枚/G / 50枚あたり約33.0G",
+      "tags": [
+        "スマスロAT",
+        "沖スロ",
+        "純増3.0〜6.0枚",
+        "5段階設定"
+      ],
+      "updatedAt": "2026-12-20"
+    },
+    "memo": "2026年6月導入のスマート沖スロAT機。飛翔モード移行率・モード挙動を中心に判別。",
+    "counterDefs": [
+      {
+        "id": "nangokusp-fly",
+        "label": "ボーナス後 飛翔（蝶飛び）",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "normal",
+        "denomLabel": "ボナ終了",
+        "numerLabel": "蝶飛び",
+        "referenceText": "ボーナス初当り1/299.7(設1)〜1/262.4(設6)。飛翔モードはループ率約84%。高設定ほど飛翔移行率が優遇される傾向。【数え方】ボーナス終了（ときめきゾーン突入）で分母、蝶飛び（飛翔移行）時に分子を+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-karakuri-circus-2",
+    "category": "smart-at",
+    "name": "Lパチスロ からくりサーカス2",
+    "aliases": [
+      "からくり2",
+      "からくりサーカス2",
+      "スマスロからくり2",
+      "Lからくり2"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2026-07",
+    "tags": [
+      "AT",
+      "純増約2.8〜8.0枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約2.8〜8.0枚",
+        "上位AT"
+      ],
+      "specType": "AT / 純増約2.8枚（上位AT約8.0枚） / 50枚あたり約31.8G",
+      "firstHit": "AT 1/519(設1)〜1/410(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "CZ間：実G数890G（液晶1,200G）でCZ or AT（リセット時500G短縮あり）。AT間：実G数2,500GでAT＋成功確定の激情ジャッジ1個。",
+      "aimPoints": [
+        {
+          "label": "CZ間天井",
+          "value": "実890G / 液晶1,200G",
+          "note": "CZ「機械仕掛けの女神」またはAT当選"
+        },
+        {
+          "label": "AT間天井",
+          "value": "実2,500G",
+          "note": "AT当選＋成功確定の激情ジャッジ1個獲得"
+        },
+        {
+          "label": "リセット短縮",
+          "value": "500G短縮あり",
+          "note": "設定変更時のCZ間短縮"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "AT初当り",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/519",
+          "payout": "97.7%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/504",
+          "payout": "98.8%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/474",
+          "payout": "101.2%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/458",
+          "payout": "104.3%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/430",
+          "payout": "110.5%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/410",
+          "payout": "114.9%"
+        }
+      ],
+      "keyMetrics": [
+        "通常AT純増約2.8枚・上位AT純増約8.0枚",
+        "AT間2,500G天井は激情ジャッジ成功確定付き"
+      ]
+    },
+    "memo": "からくりサーカス正統後継スマスロ。上位AT純増約8.0枚。",
+    "counterDefs": [
+      {
+        "id": "lkarakuri2-cz",
+        "label": "CZ突破",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "high",
+        "denomLabel": "CZ回数",
+        "numerLabel": "AT当選",
+        "referenceText": "AT確率1/519(設1)〜1/410(設6)。【数え方】CZ突入時に分母+1、AT当選時に分子+1。"
       }
     ]
   },
@@ -6969,481 +8290,219 @@
     ]
   },
   {
-    "catalogId": "nangoku-sodachi-sp",
+    "catalogId": "takt-op-destiny",
     "category": "smart-at",
     "maker": "平和・オリンピア",
-    "releaseMonth": "2026-07",
-    "name": "L南国育ち SPECIAL",
+    "releaseMonth": "2026-05",
+    "name": "Lタクトオーパスデスティニー",
     "aliases": [
-      "南国育ちSP",
-      "南国育ちSPECIAL",
-      "南国"
+      "タクトオーパス",
+      "タクト"
     ],
     "tags": [
-      "AT",
-      "沖スロ"
+      "AT"
     ],
     "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/amute/259472/",
-      "dmm": "https://p-town.dmm.com/machines/5031"
+      "chonborista": "https://chonborista.com/slot/amute/254099/",
+      "dmm": "https://p-town.dmm.com/machines/5000"
     },
     "quickSpec": {
       "aimPoints": [
         {
           "label": "通常天井",
-          "note": "飛翔準備Aは500G＋α。スイカ3・5・7回目は期待度約33%、9回目はボーナス濃厚",
-          "value": "通常A・B 799G＋α / チャンス系 200G＋α / スイカ9回"
+          "note": "CZ天井はモードA:500G / モードB:300G / モードC:100G（＋α）",
+          "value": "AT間 999G＋α / CZ間 最大500G＋α"
         },
         {
           "label": "リセット恩恵",
-          "note": "通常A(30%)/B(40%)/チャンス(15%)/飛翔準備A・B(各7.5%)を選択。（超）飛翔後も500G短縮＆55%でチャンス以上",
-          "value": "最大500G＋αに短縮 / 70%でチャンス以上"
+          "note": "モードAが選択されず、モードB（約69.9%）またはモードC（約30.1%）からスタート",
+          "value": "AT間 699G＋α / CZ間 300G＋αに短縮"
         },
         {
-          "label": "狙い目（等価目安）",
-          "note": "スイカ規定回数やリールバックライト示唆（赤で通常B以上濃厚）に応じて調整",
-          "value": "通常時 500G〜 / リセ・飛翔後 200G〜"
+          "label": "狙い目（目安）",
+          "note": "リセット時はCZ天井300G＋α以内のため浅いG数から狙える",
+          "value": "AT間 650G〜700G / CZ間 410G〜"
         },
         {
           "label": "やめどき",
-          "note": "超飛翔モード終了後は約10%で超飛翔準備（天井200G＋α）へ移行",
-          "value": "バタフライゾーン(8G)＋ときめきゾーン(32G)抜けヤメ"
+          "note": "AT後約40%でモードC（100G＋α）移行。上位AT後・紫モヤ滞在中は約30Gの引き戻し区間消化後ヤメ",
+          "value": "通常AT後は100G＋α確認後ヤメ"
         }
       ],
-      "ceilingAndQuit": "通常A・Bは最大799G＋α、スイカ規定9回でボーナス濃厚。リセット・飛翔後は500G＋αに短縮。ボーナス後バタフライゾーン（8G）＋ときめきゾーン（32G）抜けでヤメ。",
-      "coinPrice": "約3.6円",
+      "ceilingAndQuit": "AT天井999G＋α、CZ天井500G＋α（リセット時はAT間699G＋α・モードB以上300G以内CZ）。通常AT後は100G＋α確認後ヤメ、上位AT（オルフェループ）後・紫モヤ出現中は約30Gの引き戻し区間消化後ヤメ。",
+      "coinPrice": "3.2円",
       "detailSections": [
         {
           "items": [
             {
-              "label": "通常モードの種類と天井",
-              "text": "通常A（799G＋α）・通常B（799G＋α、飛翔まで転落なし）・チャンス（200G＋α）・飛翔準備A（500G＋α）・飛翔準備B（200G＋α）・超飛翔準備（200G＋α）の6種類。"
+              "label": "3種類のモード",
+              "text": "モードA（CZ天井500G＋α）・モードB（300G＋α）・モードC（100G＋α）の3種類でCZ天井を管理。設定変更時はモードB約69.9%・モードC約30.1%の振り分け"
             },
             {
-              "label": "スイカ規定回数＆小役確率",
-              "text": "チェリー約1/44.9（当選率約0.4%・当選時50%以上で飛翔以上）、スイカ約1/99.9（右下がりリプレイ・上段3枚の2種あり）。スイカ3・5・7回目はチャンス、9回目でボーナス濃厚。"
+              "label": "2種類のCZ",
+              "text": "ゲーム数やレア役で抽選される「ムジカートチャンス」と、規定ポイント（999ptスタート）の0pt到達で突入する「報酬チャンス（SPCZ）」を搭載。CZ種別・AT昇格・直撃に設定差あり"
             }
           ],
-          "title": "モード・天井＆スイカ規定回数システム"
+          "title": "モード・CZシステム"
         },
         {
           "items": [
             {
-              "label": "飛翔・超飛翔モード",
-              "text": "ボーナス後8Gのバタフライゾーン等で蝶が飛べば突入。飛翔モードはループ率約84%（純増約3.0枚/G）、スペシャルドキドキチャンス成功等からの超飛翔モードはループ率約93%（純増約6.0枚/G・期待枚数約2400枚）。"
+              "label": "オルフェループ仕様",
+              "text": "ED後などの引き戻し区間（約30G・平均期待度約70%）成功で突入し、バトル相手が勝利期待度の高い「オルフェ」に固定。引き戻し率に設定1（69.9%）〜設定6（94.1%）の特大差が存在"
             },
             {
-              "label": "ボーナス仕様",
-              "text": "青7 BIG・赤7 BIGは約210枚以上（青7揃いは1G連濃厚）、REGは約80枚以上。飛翔天井は非搭載。"
+              "label": "設定判別の軸",
+              "text": "AT初当り確率およびオルフェループの引き戻し率に加え、AT終了画面PUSHスタンプ（打-WIN LITEでも確認可）とBIG終了画面・獲得枚数表示で判別"
             }
           ],
-          "title": "飛翔モード・超飛翔モード＆ボーナス仕様"
-        },
-        {
-          "items": [
-            {
-              "label": "設定構成・判別の軸",
-              "text": "設定3が存在しない5段階設定（1・2・4・5・6 ※設定L除く）。小役確率は全設定共通のため、ボーナス終了時（バタフライゾーン終了時）PUSHボイスと通常A・B滞在時の偶数回目スイカ当選率を軸に判別。"
-            },
-            {
-              "label": "偶数スイカ当選率の設定差",
-              "text": "通常A・B滞在時のスイカ1・2・4・6・8回目の当選率は設定1・2が1.2%、設定4・5・6が5.1%。奇数回目（3・5・7回目）は全設定共通約33.2%。"
-            }
-          ],
-          "title": "設定判別の軸（PUSHボイス・偶数スイカ）"
+          "title": "上位AT「オルフェループ」＆判別軸"
         }
       ],
-      "firstHit": "ボーナス初当り 1/299.7(設1)〜1/262.4(設6)",
+      "firstHit": "AT初当り 1/358.5(設1)〜1/297.4(設6) / デスティニー 1/770(設1)",
       "keyMetrics": [
-        "設定3非搭載の5段階設定（1・2・4・5・6 ※設定Lは下パネル消灯）",
-        "飛翔モードはループ率約84%（純増約3.0枚） / 超飛翔モードはループ率約93%（純増約6.0枚）",
-        "リセット時は70%でチャンス以上選択（飛翔転落後も55%でチャンス以上＋天井500G短縮）",
-        "BIG約210枚以上・REG約80枚以上 / 飛翔天井は非搭載",
-        "小役確率は全設定共通（チェリー約1/44.9・スイカ約1/99.9・合算約1/31.0）",
-        "通常A・B時の偶数回目（1・2・4・6・8回）スイカ当選率：設定1・2 1.2% / 設定4以上 5.1%"
+        "AT「バトルオーケストラ」：初期150枚＋α・純増約2.6枚（差枚数管理）",
+        "リアルボーナス「デスティニーボーナス（赤7揃い）」確率：約1/770（全設定共通）",
+        "ED後は約30Gの引き戻し区間（紫モヤ）へ移行（平均期待度約70%）",
+        "上位AT「オルフェループ」引き戻し率：69.9%(設1)〜94.1%(設6)",
+        "通常AT終了後は約40%でモードC（100G＋α以内CZ）へ移行"
       ],
-      "payoutOrBorder": "97.5%(設1) 〜 110.4%(設6)",
+      "payoutOrBorder": "97.6%(設1)〜113.5%(設6)",
       "settingHints": [
         {
-          "category": "ボーナス終了時PUSHボイス（MAXBET右ボタン）",
+          "category": "AT終了画面スタンプ（PUSH時）",
           "items": [
-            {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "張り切っていこー"
-            },
-            {
-              "meaning": "高設定示唆（中）",
-              "tier": "high",
-              "trigger": "自分を信じて"
-            },
-            {
-              "meaning": "高設定示唆（強）",
-              "tier": "high",
-              "trigger": "良い感じよ♪ うんうん"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "今日の運勢は…可!!"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "今日の運勢は…良!!"
-            },
             {
               "meaning": "設定6 濃厚",
               "tier": "confirm",
-              "trigger": "今日の運勢は…極み!!"
-            }
-          ]
-        },
-        {
-          "category": "バタフライゾーン終了時リールバックライト（蝶非点灯時）",
-          "items": [
-            {
-              "meaning": "デフォルト",
-              "tier": "default",
-              "trigger": "白（消灯）"
-            },
-            {
-              "meaning": "次回高モード示唆（弱）",
-              "tier": "mode",
-              "trigger": "青発光"
-            },
-            {
-              "meaning": "次回高モード示唆（強）",
-              "tier": "mode",
-              "trigger": "緑発光"
-            },
-            {
-              "meaning": "次回通常B以上 濃厚",
-              "tier": "mode",
-              "trigger": "赤発光"
-            },
-            {
-              "meaning": "（超）飛翔モード・次ゲーム告知 濃厚",
-              "tier": "confirm",
-              "trigger": "虹発光"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/299.7",
-          "payout": "97.5%",
-          "setting": 1,
-          "subProb": "1.2%"
-        },
-        {
-          "firstHit": "1/296.2",
-          "payout": "98.6%",
-          "setting": 2,
-          "subProb": "1.2%"
-        },
-        {
-          "firstHit": "1/276.3",
-          "payout": "102.6%",
-          "setting": 4,
-          "subProb": "5.1%"
-        },
-        {
-          "firstHit": "1/269.1",
-          "payout": "105.0%",
-          "setting": 5,
-          "subProb": "5.1%"
-        },
-        {
-          "firstHit": "1/262.4",
-          "payout": "110.4%",
-          "setting": 6,
-          "subProb": "5.1%"
-        }
-      ],
-      "settingTableLabels": {
-        "firstHit": "ボナ初当り",
-        "payout": "機械割",
-        "subProb": "偶数スイカ率"
-      },
-      "specType": "AT / 純増約3.0枚 or 約6.0枚/G / 50枚あたり約33.0G",
-      "tags": [
-        "スマスロAT",
-        "沖スロ",
-        "純増3.0〜6.0枚",
-        "5段階設定"
-      ],
-      "updatedAt": "2026-12-20"
-    },
-    "memo": "2026年6月導入のスマート沖スロAT機。飛翔モード移行率・モード挙動を中心に判別。",
-    "counterDefs": [
-      {
-        "id": "nangokusp-fly",
-        "label": "ボーナス後 飛翔（蝶飛び）",
-        "kind": "rate",
-        "icon": "star",
-        "rarity": "normal",
-        "denomLabel": "ボナ終了",
-        "numerLabel": "蝶飛び",
-        "referenceText": "ボーナス初当り1/299.7(設1)〜1/262.4(設6)。飛翔モードはループ率約84%。高設定ほど飛翔移行率が優遇される傾向。【数え方】ボーナス終了（ときめきゾーン突入）で分母、蝶飛び（飛翔移行）時に分子を+1。"
-      }
-    ]
-  },
-  {
-    "catalogId": "godzilla-eva-2",
-    "category": "smart-at",
-    "name": "Lパチスロ ゴジラ対エヴァンゲリオン 2",
-    "aliases": [
-      "ゴジエヴァ2",
-      "ゴジラ対エヴァ2"
-    ],
-    "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2026-11",
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/bisty-slot/267113/",
-      "dmm": "https://p-town.dmm.com/machines/5119"
-    },
-    "quickSpec": {
-      "aimPoints": [
-        {
-          "label": "通常天井",
-          "note": "AT間天井到達時は次回ボーナスでAT濃厚。AT間G数はメニュー画面で確認可能",
-          "value": "ボナ間850G＋α / AT間1,500G＋α"
-        },
-        {
-          "label": "リセット恩恵",
-          "note": "設定変更時はボナ間・AT間ともに天井が大幅短縮（AT間750G＋α到達後のボーナスでAT濃厚）",
-          "value": "ボナ間400G＋α / AT間750G＋αに短縮"
-        },
-        {
-          "label": "狙い目（等価目安）",
-          "note": "AT間ゲーム数やメニュー画面・終了時PUSHボイスの天井示唆に応じて調整",
-          "value": "ボーナス間 520G〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "AT・上位AT後は液晶50G＋αの引き戻し抽選あり。終了時PUSHボイス・メニュー画面・Gアイコン履歴を確認",
-          "value": "引き戻し（50G＋α）＆示唆・履歴確認後ヤメ"
-        }
-      ],
-      "ceilingAndQuit": "ボーナス間最大850G＋α・AT間最大1,500G＋α（設定変更時は400G・750Gに短縮）。AT後は引き戻し（50G＋α）やボイス・メニュー画面を確認してヤメ。",
-      "coinPrice": "3.7円（設定1）",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "小役変異システム",
-              "text": "「G侵食役」成立等で小役履歴にGアイコンが出現し、5G以内の小役成立時に小役変異が発生してCZやボーナスを抽選。履歴にGアイコンが残存している間は抽選対象。"
-            },
-            {
-              "label": "月蝕変異の設定差",
-              "text": "特殊ルート「月蝕変異」からのステージはボーナス期待度約64%かつ当選時はAT濃厚。発生率は設定1で1/5333.3、設定6で1/2399.1と2倍以上の差が存在。"
-            }
-          ],
-          "title": "小役変異＆月蝕変異システム"
-        },
-        {
-          "items": [
-            {
-              "label": "初当りボーナス＆AT確率",
-              "text": "エヴァンゲリオンボーナス（紫7）・ゴジラボーナス（赤7）は平均約73枚。AT確率は1/460.5(設1) / 1/446.5(設2) / 1/425.5(設3) / 1/390.4(設4) / 1/374.2(設5) / 1/355.5(設6)。"
-            },
-            {
-              "label": "上位AT「G覚醒ラッシュ」",
-              "text": "「決戦カイザーギドラ」勝利などから突入する純増約5.2枚の上乗せ特化上位AT（期待枚数約3,600枚）。終了後も50G＋αの引き戻し区間が機能。"
-            }
-          ],
-          "title": "ボーナス・AT＆上位AT「G覚醒ラッシュ」"
-        },
-        {
-          "items": [
-            {
-              "label": "判別の主軸",
-              "text": "ボーナス・AT初当り確率、スイカ成立時のCZ当選率（21.9%〜31.3%）、月蝕変異発生率、終了画面・獲得枚数表示（222/456/666枚OVER）を中心に判別。"
-            },
-            {
-              "label": "天井・モード示唆の確認法",
-              "text": "ボーナス・AT終了時のPUSHボイスおよび非遊技時PUSHで確認できるメニュー画面のキャラ・背景でボナ間/AT間天井や次回ボーナス種別を示唆。"
-            }
-          ],
-          "title": "設定判別の軸＆天井・ボイス示唆"
-        }
-      ],
-      "firstHit": "初当り 1/234.2(設1) 〜 1/195.0(設6) / AT確率 1/460.5(設1) 〜 1/355.5(設6)",
-      "keyMetrics": [
-        "AT確率：1/460.5(設1) / 1/446.5(設2) / 1/425.5(設3) / 1/390.4(設4) / 1/374.2(設5) / 1/355.5(設6)",
-        "スイカ成立時のCZ当選率：21.9%(設1)〜31.3%(設6)",
-        "月蝕変異発生率に設定差：1/5333.3(設1)〜1/2399.1(設6) ※当選時AT濃厚",
-        "上位AT「G覚醒ラッシュ」は純増約5.2枚・期待枚数約3,600枚",
-        "初当り擬似ボーナスは平均約73枚 / 上位AT後も50G＋αの引き戻し抽選あり"
-      ],
-      "payoutOrBorder": "97.7%(設1) 〜 114.9%(設6)",
-      "settingHints": [
-        {
-          "category": "ボーナス・AT終了画面 / 獲得枚数表示",
-          "items": [
-            {
-              "meaning": "奇数設定示唆",
-              "tier": "high",
-              "trigger": "シンジ"
-            },
-            {
-              "meaning": "偶数設定示唆",
-              "tier": "high",
-              "trigger": "レイ"
-            },
-            {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "マリ"
-            },
-            {
-              "meaning": "高設定示唆（強）",
-              "tier": "high",
-              "trigger": "アスカ"
-            },
-            {
-              "meaning": "設定1・3 否定",
-              "tier": "high",
-              "trigger": "モスラ"
-            },
-            {
-              "meaning": "設定2・4 否定",
-              "tier": "high",
-              "trigger": "Xレイ"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "レイ背景 / 222枚OVER"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "ゴジラ＆初号機 / 456枚OVER"
+              "trigger": "極スタンプ"
             },
             {
               "meaning": "設定5以上 濃厚",
               "tier": "confirm",
-              "trigger": "全員集合"
+              "trigger": "優スタンプ"
             },
             {
-              "meaning": "設定6 濃厚",
+              "meaning": "設定4以上 濃厚",
               "tier": "confirm",
-              "trigger": "カヲル / 666枚OVER"
+              "trigger": "良スタンプ"
+            },
+            {
+              "meaning": "設定3以上 濃厚",
+              "tier": "confirm",
+              "trigger": "吉スタンプ"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "可スタンプ"
             }
           ]
         },
         {
-          "category": "終了時PUSHボイス・メニュー画面（天井示唆）",
+          "category": "ボーナス（BIG）終了画面・獲得枚数",
           "items": [
             {
-              "meaning": "基本パターン",
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "タクト＆運命（ピアノ）"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "タクト＆運命"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "タクト＆コゼット"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "運命＆巨人"
+            },
+            {
+              "meaning": "高設定示唆",
+              "tier": "high",
+              "trigger": "レニー＆巨人"
+            },
+            {
+              "meaning": "デフォルト",
               "tier": "default",
-              "trigger": "シンジ（ボイス）"
+              "trigger": "5人集合"
             },
             {
-              "meaning": "ボーナス間天井250G以内期待度約66%",
-              "tier": "mode",
-              "trigger": "マリ（ボイス）"
-            },
-            {
-              "meaning": "ボーナス間天井最深部否定＋400G以内期待度50%",
-              "tier": "mode",
-              "trigger": "アスカ（ボイス）"
-            },
-            {
-              "meaning": "AT間天井750G以内 濃厚",
-              "tier": "mode",
-              "trigger": "レイ（ボイス） / マヤ（青背景メニュー）"
-            },
-            {
-              "meaning": "次回ゴジラボーナス期待度50%",
-              "tier": "mode",
-              "trigger": "リツコ（ボイス）"
-            },
-            {
-              "meaning": "次回ゴジラボーナス 濃厚",
-              "tier": "mode",
-              "trigger": "ミサト（ボイス）"
-            },
-            {
-              "meaning": "AT間天井250G以内 濃厚",
-              "tier": "mode",
-              "trigger": "ゲンドウ（ボイス）"
-            },
-            {
-              "meaning": "ボーナス間天井最深部否定",
-              "tier": "mode",
-              "trigger": "リツコ（青背景メニュー）"
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "666枚OVER"
             }
           ]
         }
       ],
       "settingTable": [
         {
-          "firstHit": "1/234.2",
-          "payout": "97.7%",
+          "firstHit": "1/358.5",
+          "payout": "97.6%",
           "setting": 1,
-          "subProb": "21.9%"
+          "subProb": "69.9%"
         },
         {
-          "firstHit": "1/229.0",
-          "payout": "98.9%",
+          "firstHit": "1/350.3",
+          "payout": "98.2%",
           "setting": 2,
-          "subProb": "23.4%"
+          "subProb": "72.3%"
         },
         {
-          "firstHit": "1/221.8",
-          "payout": "101.2%",
+          "firstHit": "1/330.5",
+          "payout": "100.3%",
           "setting": 3,
-          "subProb": "25.0%"
+          "subProb": "74.2%"
         },
         {
-          "firstHit": "1/207.0",
-          "payout": "105.8%",
+          "firstHit": "1/299.3",
+          "payout": "104.7%",
           "setting": 4,
-          "subProb": "28.1%"
+          "subProb": "80.1%"
         },
         {
-          "firstHit": "1/201.5",
-          "payout": "110.6%",
+          "firstHit": "1/297.8",
+          "payout": "108.7%",
           "setting": 5,
-          "subProb": "29.7%"
+          "subProb": "92.2%"
         },
         {
-          "firstHit": "1/195.0",
-          "payout": "114.9%",
+          "firstHit": "1/297.4",
+          "payout": "113.5%",
           "setting": 6,
-          "subProb": "31.3%"
+          "subProb": "94.1%"
         }
       ],
       "settingTableLabels": {
-        "firstHit": "初当り合算",
+        "firstHit": "AT初当り",
         "payout": "機械割",
-        "subProb": "スイカCZ率"
+        "subProb": "上位引戻率"
       },
-      "specType": "AT / 純増約5.2枚 / 50枚あたり約30G",
+      "specType": "AT / 純増約2.6枚/G / 50枚あたり約35G",
       "tags": [
         "スマスロAT",
-        "純増約5.2枚",
-        "小役履歴",
-        "リセ天井短縮"
+        "A+AT",
+        "純増約2.6枚",
+        "上位ループ"
       ],
       "updatedAt": "2026-12-20"
     },
-    "memo": "ボーナス初当り・AT初当り確率と小役からのCZ/ボーナス当選率、終了画面示唆が軸。",
+    "memo": "2026年導入オリンピアAT機。レア役からのCZ当選率とスタンプ・終了画面示唆が軸。",
     "counterDefs": [
       {
-        "id": "gojieva2-rare-hit",
-        "label": "スイカ → CZ・月蝕変異",
+        "id": "taktop-rare-cz",
+        "label": "レア役 → CZ・ボナ当選",
         "kind": "rate",
-        "icon": "watermelon",
+        "icon": "cz",
         "rarity": "normal",
-        "denomLabel": "スイカ",
-        "numerLabel": "CZ・変異",
-        "referenceText": "初当り1/234.2(設1)〜1/195.0(設6)・AT1/460.5(設1)〜1/355.5(設6)。スイカ成立時のCZ当選率・月蝕変異発生率に設定差あり。【数え方】通常時のスイカ成立で分母、CZ当選または月蝕変異発生時に分子を+1。"
+        "denomLabel": "レア役",
+        "numerLabel": "CZ・ボナ",
+        "referenceText": "AT 1/358.5(設1)〜1/297.4(設6)。高設定ほどレア役からのCZ・ボーナス当選が優遇される傾向。【数え方】通常時のレア役成立で分母+1、CZまたはボーナス当選時に分子+1。"
       }
     ]
   },
@@ -8176,194 +9235,6 @@
     ]
   },
   {
-    "catalogId": "aobuta",
-    "category": "smart-at",
-    "name": "L青春ブタ野郎はバニーガール先輩の夢を見ない",
-    "aliases": [
-      "青ブタ",
-      "青春ブタ野郎",
-      "バニーガール先輩"
-    ],
-    "maker": "平和・オリンピア",
-    "releaseMonth": "2026-09",
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/orinpia-slot/261018/",
-      "dmm": "https://p-town.dmm.com/machines/5064"
-    },
-    "quickSpec": {
-      "aimPoints": [
-        {
-          "label": "通常天井",
-          "note": "思春期ポイント1000pt到達でもCZ当選。CZ 6回連続失敗後の7回目は成功濃厚",
-          "value": "AT間 899G＋α / CZ間 560G＋α"
-        },
-        {
-          "label": "リセット恩恵",
-          "note": "ST駆け抜け後も同様にAT間天井が699G＋αに短縮",
-          "value": "AT間 699G＋αに短縮"
-        },
-        {
-          "label": "狙い目（目安）",
-          "note": "ST駆け抜け後は300G〜、ST連チャン後は350G〜、リセット後は200G〜300G付近が目安",
-          "value": "通常 500G〜 / 短縮後 300G〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "思春期ポイントが300pt・500pt等のゾーン手前や前兆発生時は消化後やめ",
-          "value": "ST・CZ終了後、状態・ポイント確認後"
-        }
-      ],
-      "ceilingAndQuit": "CZ間560G＋α（または思春期ポイント1000pt）・AT間899G＋α（設定変更時・ST駆け抜け後は699G＋αに短縮）。ST終了後は状態と思春期ポイントを確認してやめ。",
-      "coinPrice": "4.1円（設定2）",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "思春期ポイント",
-              "text": "通常時は毎ゲーム1pt以上を獲得し、100pt刻みでCZ「エピソードチャンス」を抽選（特に300pt・500ptがチャンス、最大1000pt到達でCZ濃厚）。300pt・500ptでのCZ当選率は高設定ほど優遇。"
-            },
-            {
-              "label": "アオハルチャンス",
-              "text": "レア役・かえでスタンプ7個到達・咲太クエスト達成から突入する報酬獲得ゾーン。通常滞在時のチェリー・チャンス目からの突入率に設定差が存在。"
-            }
-          ],
-          "title": "思春期ポイントとアオハルチャンス"
-        },
-        {
-          "items": [
-            {
-              "label": "通常ST「青ブタジャッジ」",
-              "text": "初当り「青春ボーナス」後に突入する8G＋αの完走型ST（純増約8.0枚/G）。ST終了画面ではキャラクターとスタンプの種類で設定を示唆。"
-            },
-            {
-              "label": "上位ST昇格ルート",
-              "text": "ST3連目以降などの牧之原翔子ボーナス等を契機に上位CZ「夢現ジャッジメント」（成功期待度約53%）へ突入。成功で継続率約80%・期待枚数約3,100枚の上位ST「青春ブタ野郎は∞の夢を見る」へ移行。"
-            }
-          ],
-          "title": "ST・上位STのゲーム性"
-        }
-      ],
-      "firstHit": "初当り 1/350.8(設2)〜1/207.8(設6) / アオハルチャンス 1/63.7(設2)〜1/57.2(設6)",
-      "keyMetrics": [
-        "設定1非搭載（設定L搭載・下パネル消灯）。小役確率は全設定共通",
-        "初当りは設定6のみ1/207.8と突出し、設定2(1/350.8)〜5(1/274.6)と差が大きい",
-        "アオハルチャンス出現率：1/63.7(設2)〜1/57.2(設6)",
-        "STは8G＋αの完走型、上位STは継続率約80%・期待枚数約3,100枚",
-        "思春期ポイント300pt・500pt到達時のCZ当選率に高設定優遇の設定差あり"
-      ],
-      "payoutOrBorder": "98.1%(設2)〜110.3%(設6)",
-      "settingHints": [
-        {
-          "category": "ST終了画面・スタンプ示唆",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "ヒロイン全員集合（極スタンプ）"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "バニー麻衣 / 桜島麻衣（優スタンプ）"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "牧之原翔子（良スタンプ）"
-            },
-            {
-              "meaning": "設定3以上 濃厚",
-              "tier": "confirm",
-              "trigger": "梓川かえで（吉スタンプ）"
-            },
-            {
-              "meaning": "高設定示唆（強）",
-              "tier": "high",
-              "trigger": "桜島麻衣"
-            },
-            {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "双葉理央"
-            },
-            {
-              "meaning": "偶数設定示唆",
-              "tier": "high",
-              "trigger": "古賀朋絵"
-            },
-            {
-              "meaning": "奇数設定示唆",
-              "tier": "high",
-              "trigger": "豊浜のどか"
-            },
-            {
-              "meaning": "デフォルト",
-              "tier": "default",
-              "trigger": "梓川咲太"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/350.8",
-          "payout": "98.1%",
-          "setting": 2,
-          "subProb": "1/63.7"
-        },
-        {
-          "firstHit": "1/336.5",
-          "payout": "99.3%",
-          "setting": 3,
-          "subProb": "1/62.4"
-        },
-        {
-          "firstHit": "1/295.1",
-          "payout": "105.3%",
-          "setting": 4,
-          "subProb": "1/59.4"
-        },
-        {
-          "firstHit": "1/274.6",
-          "payout": "108.4%",
-          "setting": 5,
-          "subProb": "1/58.6"
-        },
-        {
-          "firstHit": "1/207.8",
-          "payout": "110.3%",
-          "setting": 6,
-          "subProb": "1/57.2"
-        }
-      ],
-      "settingTableLabels": {
-        "firstHit": "初当り",
-        "payout": "機械割",
-        "subProb": "アオハルチャンス"
-      },
-      "specType": "AT / 純増約8.0枚 / 50枚あたり約31.5G",
-      "tags": [
-        "スマスロAT",
-        "純増約8.0枚",
-        "設定1非搭載",
-        "STタイプ"
-      ],
-      "updatedAt": "2026-12-20"
-    },
-    "memo": "小役確率は全設定共通。設定6はボーナス初当り1/207.8と突出（設定1は下パネル消灯）。アオハルチャンス出現率とST終了画面スタンプが軸。",
-    "counterDefs": [
-      {
-        "id": "aobuta-aoharu",
-        "label": "アオハルチャンス出現",
-        "kind": "count",
-        "icon": "star",
-        "rarity": "strong",
-        "showPerGame": true,
-        "referenceText": "設定2: 1/63.7 〜 設定6: 1/57.2（高設定ほど優遇）。設定6は初当り1/207.8と突出（設定1非搭載・設定Lあり）。【数え方】通常時にアオハルチャンスが発生した時に+1。"
-      }
-    ]
-  },
-  {
     "catalogId": "shinuchi-yoshimune",
     "category": "smart-at",
     "maker": "大都技研",
@@ -8603,6 +9474,196 @@
         "denomLabel": "ゾーン到達",
         "numerLabel": "ゾーン当選",
         "referenceText": "CZ1/313.0(設1)〜1/250.6(設6)・AT1/488.9(設1)〜1/354.9(設6)。高設定ほど規定G数ゾーン当選率・鷹狩り移行率が優遇される傾向。【数え方】規定G数ゾーン到達で分母、CZまたはAT当選時に分子を+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-million-god-kiseki",
+    "category": "smart-at",
+    "name": "スマスロ ミリオンゴッド-神々の軌跡-",
+    "aliases": [
+      "スマスロGOD",
+      "ミリオンゴッド",
+      "神々の軌跡",
+      "Lミリオンゴッド"
+    ],
+    "maker": "ミズホ",
+    "releaseMonth": "2026-04",
+    "tags": [
+      "AT",
+      "純増約7.0枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約7.0枚",
+        "差枚数管理"
+      ],
+      "specType": "差枚数管理型AT / 純増約7.0枚 / 50枚あたり約30.8G",
+      "firstHit": "AT 1/532.8(設1)〜1/294.8(設6)",
+      "payoutOrBorder": "97.2%(設1) 〜 114.6%(設6)",
+      "ceilingAndQuit": "AT間最大1,480G＋α（設定変更時は510G・1,000G・1,480Gへ振り分け）。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "1,480G＋α",
+          "note": "AT間最大天井"
+        },
+        {
+          "label": "リセット恩恵",
+          "value": "510G / 1,000G / 1,480G",
+          "note": "設定変更時は天井ゲーム数振り分け"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "AT初当り",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/532.8",
+          "payout": "97.2%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/420.4",
+          "payout": "99.1%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/495.9",
+          "payout": "102.1%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/338.4",
+          "payout": "106.9%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/455.4",
+          "payout": "111.7%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/294.8",
+          "payout": "114.6%"
+        }
+      ],
+      "keyMetrics": [
+        "偶数設定ほどAT初当りが軽い設計（設4: 1/338.4、設6: 1/294.8）",
+        "純増約7.0枚の差枚数管理型AT"
+      ]
+    },
+    "memo": "GODシリーズのスマスロ。純増約7.0枚・偶数優遇のAT初当り設計。",
+    "counterDefs": [
+      {
+        "id": "lgodkiseki-at",
+        "label": "AT当選（GOD GAME）",
+        "kind": "prob",
+        "icon": "crown",
+        "rarity": "confirm",
+        "referenceText": "AT確率：設1 1/532.8 / 設2 1/420.4 / 設3 1/495.9 / 設4 1/338.4 / 設5 1/455.4 / 設6 1/294.8。"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-jormungand",
+    "category": "smart-at",
+    "name": "スマスロ ヨルムンガンド",
+    "aliases": [
+      "ヨルムンガンド",
+      "Lヨルムンガンド",
+      "ヨルムン"
+    ],
+    "maker": "山佐ネクスト",
+    "releaseMonth": "2026-04",
+    "tags": [
+      "AT",
+      "純増約2.4〜5.0枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約2.4〜5.0枚",
+        "G数上乗せ"
+      ],
+      "specType": "G数上乗せ型AT / 純増約2.4枚（上位AT約5.0枚）",
+      "firstHit": "CZ 約1/194.2(設1)〜1/167.2(設6) / AT 約1/333.8(設1)〜1/290.1(設6)",
+      "payoutOrBorder": "97.8%(設1) 〜 113.9%(設6)",
+      "ceilingAndQuit": "AT間999G＋α（仮天井450G＋αあり）。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "AT間999G＋α",
+          "note": "AT当選"
+        },
+        {
+          "label": "仮天井",
+          "value": "450G＋α",
+          "note": "到達時抽選あり"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "AT初当り",
+        "subProb": "CZ確率",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/333.8",
+          "subProb": "1/194.2",
+          "payout": "97.8%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "98.8%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "100.9%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "104.7%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "109.6%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/290.1",
+          "subProb": "1/167.2",
+          "payout": "113.9%"
+        }
+      ],
+      "keyMetrics": [
+        "メインAT純増約2.4枚（G数上乗せ型）・上位AT「パーフェクトオーダー」純増約5.0枚",
+        "仮天井450G＋α搭載"
+      ]
+    },
+    "memo": "山佐ネクストのスマスロ ヨルムンガンド。AT間999G天井（仮天井450G）。",
+    "counterDefs": [
+      {
+        "id": "ljormungand-cz",
+        "label": "CZ当選",
+        "kind": "prob",
+        "icon": "star",
+        "rarity": "normal",
+        "referenceText": "CZ確率：約1/194.2(設1)〜約1/167.2(設6)。"
       }
     ]
   },
@@ -8862,246 +9923,6 @@
     ]
   },
   {
-    "catalogId": "toaru-index-2",
-    "category": "smart-at",
-    "name": "スマスロ とある魔術の禁書目録2",
-    "aliases": [
-      "とある2",
-      "禁書目録2",
-      "インデックス2"
-    ],
-    "maker": "藤商事",
-    "releaseMonth": "2026-08",
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/fuji-slot/260325/",
-      "dmm": "https://p-town.dmm.com/machines/5053"
-    },
-    "quickSpec": {
-      "aimPoints": [
-        {
-          "label": "通常天井",
-          "note": "液晶左上（実G数）と右下（液晶CZ間G数）の2種類の天井を搭載",
-          "value": "AT間 1200G / CZ間 800G＋α"
-        },
-        {
-          "label": "リセット恩恵",
-          "note": "設定変更時は約30%以上で天国準備・天国へ移行",
-          "value": "AT間 777G / CZ間 200G＋αに短縮"
-        },
-        {
-          "label": "狙い目（目安）",
-          "note": "設定変更時は0G〜。AT終了画面「スクール（残り300G以内）」「グループ（残り150G以内）」出現時は規定G数到達が近い状態",
-          "value": "CZ間 500G〜 / AT間 400G〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "エンディング後（フィアンマBATTLE後）は次回天国モード（100G＋α以内CZ以上）濃厚",
-          "value": "100Gゾーン（天国）・状態確認後"
-        }
-      ],
-      "ceilingAndQuit": "AT間1200G（実G数）or CZ間800G＋α（液晶）。リセット時はAT間777G・CZ間200G＋αに短縮。AT後は状態・100Gの天国ゾーン確認後やめ。",
-      "coinPrice": "4.1円（設定1）",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "幻想リプと異能目",
-              "text": "約1/99で成立する幻想リプにより3G以内の小役（ベル・リプレイ）がレア役扱いへ書き換わり、通常時のCZ抽選やAT中の特化ゾーン・上位契機に関与する。"
-            },
-            {
-              "label": "天国モード",
-              "text": "天国モード滞在時は100G＋αまでに必ずCZ以上に当選し、約25%で天国がループ。フィアンマBATTLE敗北後などのエンディング後は次回天国モードが濃厚。"
-            }
-          ],
-          "title": "幻想リプ・モードと2種類の天井"
-        },
-        {
-          "items": [
-            {
-              "label": "AT直撃当選率の設定差",
-              "text": "通常時からのAT直撃確率は設定1(約1/7926.8)・設定2(約1/7074.9)・設定3(約1/6354.9)に対し、設定4(約1/4453.0)・設定5(約1/4012.8)・設定6(約1/3736.2)と設定4以上で優遇。"
-            },
-            {
-              "label": "フィアンマBATTLEと復活示唆",
-              "text": "上位契機となるフィアンマBATTLEは勝率約50%・期待枚数約2,200枚のループ性能を持つ。AT終了画面「カエル顔の医者」はAT復活濃厚。"
-            }
-          ],
-          "title": "AT直撃・特化ゾーンとフィアンマBATTLE"
-        }
-      ],
-      "firstHit": "CZ 1/235.6(設1)〜1/207.2(設6) / AT 1/398.8(設1)〜1/338.4(設6)",
-      "keyMetrics": [
-        "約1/99の幻想リプで3G以内の小役をレア役扱いに書き換え",
-        "メインATは初期40G＋α・純増約4.0枚/G",
-        "AT直撃確率：約1/7926.8(設1)〜約1/3736.2(設6)（設定4以上で優遇）",
-        "特化ゾーン「とある運命の上乗遊技」は平均50G〜750G上乗せ",
-        "フィアンマBATTLE勝率約50%（期待枚数約2,200枚ループ）",
-        "通常時のスイカ契機の高確・美琴高確移行率に微小な設定差あり"
-      ],
-      "payoutOrBorder": "97.9%(設1)〜113.3%(設6)",
-      "settingHints": [
-        {
-          "category": "AT終了画面・藤丸コイン（設定示唆）",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "当麻ハーレム"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "初春＆美琴（ステージ衣装）"
-            },
-            {
-              "meaning": "偶数設定 濃厚（設定2・4・6）",
-              "tier": "confirm",
-              "trigger": "アリサ＆シャットアウラ"
-            },
-            {
-              "meaning": "高設定示唆（中）",
-              "tier": "high",
-              "trigger": "一方通行＆番外個体"
-            },
-            {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "一方通行＆打ち止め"
-            },
-            {
-              "meaning": "偶数設定示唆",
-              "tier": "high",
-              "trigger": "美琴＆黒子"
-            },
-            {
-              "meaning": "奇数設定示唆",
-              "tier": "high",
-              "trigger": "当麻＆インデックス"
-            },
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "藤丸コイン（虹）"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "藤丸コイン（デンジャー柄）"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "藤丸コイン（金）"
-            },
-            {
-              "meaning": "設定3以上 濃厚",
-              "tier": "confirm",
-              "trigger": "藤丸コイン（銀）"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "藤丸コイン（銅）"
-            }
-          ]
-        },
-        {
-          "category": "AT終了画面（残り規定ゲーム数示唆）",
-          "items": [
-            {
-              "meaning": "残り規定G数 150G以内 濃厚",
-              "tier": "mode",
-              "trigger": "グループ"
-            },
-            {
-              "meaning": "残り規定G数 300G以内 濃厚",
-              "tier": "mode",
-              "trigger": "スクール"
-            },
-            {
-              "meaning": "残り規定G数 500G以内 濃厚",
-              "tier": "mode",
-              "trigger": "アイテム"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/398.8",
-          "payout": "97.9%",
-          "setting": 1,
-          "subProb": "1/235.6"
-        },
-        {
-          "firstHit": "1/394.5",
-          "payout": "98.7%",
-          "setting": 2,
-          "subProb": "1/233.4"
-        },
-        {
-          "firstHit": "1/389.6",
-          "payout": "100.0%",
-          "setting": 3,
-          "subProb": "1/230.8"
-        },
-        {
-          "firstHit": "1/369.5",
-          "payout": "104.5%",
-          "setting": 4,
-          "subProb": "1/222.3"
-        },
-        {
-          "firstHit": "1/358.0",
-          "payout": "108.2%",
-          "setting": 5,
-          "subProb": "1/215.8"
-        },
-        {
-          "firstHit": "1/338.4",
-          "payout": "113.3%",
-          "setting": 6,
-          "subProb": "1/207.2"
-        }
-      ],
-      "settingTableLabels": {
-        "firstHit": "AT初当り",
-        "payout": "機械割",
-        "subProb": "CZ確率"
-      },
-      "specType": "AT / 純増約4.0枚/G / 50枚あたり30.8G",
-      "tags": [
-        "スマスロAT",
-        "純増約4.0枚",
-        "2種天井",
-        "リセ天国・短縮"
-      ],
-      "updatedAt": "2026-12-20"
-    },
-    "memo": "AT初当り確率とCZ当選率、異能目からの展開・終了画面示唆を軸に判別。",
-    "counterDefs": [
-      {
-        "id": "index2-rare-cz",
-        "label": "レア役 → CZ当選",
-        "kind": "rate",
-        "icon": "cz",
-        "rarity": "normal",
-        "denomLabel": "レア役",
-        "numerLabel": "CZ当選",
-        "referenceText": "CZ初当り：1/235.6(設1)〜1/207.2(設6)。高設定ほどレア役からのCZ当選が優遇傾向。【数え方】通常時にレア役成立で分母+1、前兆を経てCZ当選で分子+1。"
-      },
-      {
-        "id": "index2-direct",
-        "label": "AT直撃",
-        "kind": "count",
-        "icon": "trophy",
-        "rarity": "strong",
-        "showPerGame": false,
-        "referenceText": "AT初当り：1/398.8(設1)〜1/338.4(設6)。AT直撃は高設定ほど優遇傾向。【数え方】CZを経由せずにATへ直撃当選した回数を+1。"
-      }
-    ]
-  },
-  {
     "catalogId": "ghost-in-the-shell",
     "category": "smart-at",
     "name": "スマスロ 攻殻機動隊",
@@ -9357,534 +10178,236 @@
     ]
   },
   {
-    "catalogId": "mahoako",
+    "catalogId": "enen2",
     "category": "smart-at",
-    "name": "L 魔法少女にあこがれて",
+    "name": "Lパチスロ 炎炎ノ消防隊2",
     "aliases": [
-      "まほあこ",
-      "魔法少女にあこがれて"
+      "炎炎2",
+      "炎炎ノ消防隊2"
     ],
-    "maker": "ニューギン",
-    "releaseMonth": "2026-10",
+    "maker": "SANKYO・ビスティ",
+    "releaseMonth": "2026-02",
     "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/newgin-slot/264698/",
-      "dmm": "https://p-town.dmm.com/machines/5113"
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/247643/",
+      "dmm": "https://p-town.dmm.com/machines/4926"
     },
     "quickSpec": {
       "aimPoints": [
         {
           "label": "通常天井",
-          "note": "ボーナスを挟んでもAT間天井G数はリセットされず引き継ぎ（液晶左側で内部G数を確認）",
-          "value": "AT間 999G＋α"
+          "note": "伝導者の罠5連続スルー時は次回ボーナスでSPエピソード当選",
+          "value": "ボナ間850G＋α / AT間2000G＋α"
         },
         {
           "label": "リセット恩恵",
-          "note": "設定変更時は初回百合メーターMAX時のCZ当選率も優遇",
-          "value": "AT間 799G＋αに短縮"
+          "note": "リセット時は45〜88G＋前兆および155〜250G＋前兆に狙い目ゾーンあり",
+          "value": "ボナ間650G＋α / AT間1500G＋αに短縮"
         },
         {
           "label": "狙い目（目安）",
-          "note": "100G・300G・500G付近のゾーンでもCZ・ボーナス当選率の上昇あり",
-          "value": "通常 570G〜590G〜 / リセット 370G〜"
+          "note": "等価目安。AT間1500G〜（リセ1100G〜）、伝導者の罠4スルー〜も対象",
+          "value": "ボナ間550〜600G〜 / リセ350G〜"
         },
         {
           "label": "やめどき",
-          "note": "夜の街ステージ（高確濃厚）、百合メーター残り、100G付近の抽選を確認",
-          "value": "AT・ボーナス後、状態・百合メーター確認後"
+          "note": "終了画面「119」出現時は通常E（天国・88G＋前兆）示唆のため88G＋前兆確認まで継続対象",
+          "value": "伝導者の罠・潜伏（最大28G）および88G＋α確認後ヤメ"
         }
       ],
-      "ceilingAndQuit": "AT間999G＋α（設定変更時は799G＋αに短縮）。通常AT後・ボーナス後は内部状態や百合メーターを確認してやめ。",
+      "ceilingAndQuit": "ボーナス間最大850G＋α（設定変更時650G＋α）、炎炎ループ間2000G＋α（設定変更時1500G＋α）、伝導者の罠5連続スルー天井。RB後は伝導者の罠抜け後88G＋α確認ヤメ、炎炎激闘後は潜伏（最大28G）確認後ヤメ。",
       "coinPrice": "約3.2円（設定1）",
       "detailSections": [
         {
           "items": [
             {
-              "label": "ボーナス契機抜きAT初当り確率",
-              "text": "疑似ボーナス確率（1/249.6）は全設定共通。ボーナス契機を除いた純粋なAT初当り確率は、設定1:1/680.7、設定2:1/649.9、設定3:1/603.5、設定4:1/501.7、設定5:1/434.0、設定6:1/414.9。"
+              "label": "通常時モード（A〜E）",
+              "text": "規定ゲーム数による前兆を管理（通常Dは250G＋α、通常Eは88G＋前兆が天井）。アイキャッチやボーナス終了画面「119」で滞在モードを示唆。"
             },
             {
-              "label": "CZ種別振り分けとAT終了画面",
-              "text": "CZ（AT期待度約42%）はトランスマジア・パネルアタック・ヴェナリータの3種類があり、高設定ほどトランスマジア以外の比率が高い。AT終了画面は次回百合メーターMAX時の報酬等を示唆。"
+              "label": "伝導者の罠＆スルー天井",
+              "text": "REG後などに移行する高確率状態。エピソードボーナス非当選のまま5連続スルーすると、次回（6回目）のボーナスでスペシャルエピソードボーナスへ当選。"
             }
           ],
-          "title": "設定判別の軸とボーナス抜きAT確率"
+          "title": "モード・伝導者の罠システム"
         },
         {
           "items": [
             {
-              "label": "上位AT「超あこがれver.」",
-              "text": "突入時は純増が約2.5枚/Gから約5.0枚/Gへ倍増する上位AT「まほあこラッシュ 超あこがれver.」へ移行。"
+              "label": "上位ST・アドラバースト",
+              "text": "新要素「炎炎大戦」（AT状態のボーナス高確・期待度約80%）や、8GのCZ「森羅万象」（成功率約28%）成功から突入する期待値約2760枚の特化ゾーン「アドラバースト」を搭載。"
             },
             {
-              "label": "超あこがれループ",
-              "text": "上位AT終了後は引き戻しゾーン「あの星を堕とせ」等へ移行し、約60%で上位ATがループする仕様。"
+              "label": "設定判別の軸",
+              "text": "ボーナス初当り（1/272.0〜1/227.5）・炎炎ループ初当り（1/684.2〜1/486.1）、十字目変換時のボーナス当選率、REG中のキャラ紹介シナリオ、獲得枚数表示・終了画面の帯色を軸に判別。"
             }
           ],
-          "title": "上位ATと超あこがれループ仕様"
+          "title": "炎炎大戦・アドラバースト・設定判別"
         }
       ],
-      "firstHit": "CZ 1/357.0(設1)〜1/235.4(設6) / AT合算 1/436.3(設1)〜1/305.7(設6)",
+      "firstHit": "ボーナス 1/272.0(設1)〜1/227.5(設6) / 炎炎ループ 1/684.2(設1)〜1/486.1(設6)",
       "keyMetrics": [
-        "疑似ボーナス確率は全設定共通で1/249.6",
-        "ボーナス契機抜きのAT初当り確率は1/680.7(設1)〜1/414.9(設6)",
-        "弱スイカは取りこぼし0枚のため目押し必須",
-        "上位AT「超あこがれver.」突入で純増が約2.5枚/G→約5.0枚/Gに倍増",
-        "高設定ほどトランスマジア以外のCZ（パネルアタック・ヴェナリータ）比率が優遇"
+        "炎炎ループ初当り確率（1/684.2〜1/486.1）に大きめの設定差",
+        "上位ST「（超）炎炎大戦」：ループ率約80〜90% / ボーナス期待度約80%",
+        "特化ゾーン「アドラバースト」期待値約2760枚（森羅万象成功率約28%）",
+        "十字目変換時のボーナス当選率に設定差あり",
+        "伝導者の罠5連続スルー天井あり"
       ],
-      "payoutOrBorder": "97.6%(設1)〜112.0%(設6)",
+      "payoutOrBorder": "97.7%(設1)〜114.9%(設6)",
       "settingHints": [
         {
-          "category": "ボーナス終了画面・ギンちゃんトロフィー",
+          "category": "ボーナス終了画面・獲得枚数表示",
           "items": [
             {
               "meaning": "設定6 濃厚",
               "tier": "confirm",
-              "trigger": "虹枠（トレスマジア）"
+              "trigger": "全員集合（金帯/金枠） / 666枚OVER"
             },
             {
               "meaning": "設定5以上 濃厚",
               "tier": "confirm",
-              "trigger": "金枠（マジアベーゼ）"
+              "trigger": "全員集合（赤帯/赤枠）"
             },
             {
               "meaning": "設定4以上 濃厚",
               "tier": "confirm",
-              "trigger": "金枠（トレスマジア）"
+              "trigger": "全員集合（黒帯/黒枠） / 456枚OVER"
+            },
+            {
+              "meaning": "偶数設定（設定2・4・6）濃厚",
+              "tier": "high",
+              "trigger": "246枚OVER"
             },
             {
               "meaning": "設定2以上 濃厚",
               "tier": "confirm",
-              "trigger": "銅枠（エノルミータ）"
+              "trigger": "119枚OVER"
             },
             {
-              "meaning": "高設定示唆（強）",
+              "meaning": "通常E（天国・88G＋前兆）示唆",
+              "tier": "mode",
+              "trigger": "終了画面「119」"
+            },
+            {
+              "meaning": "高設定示唆（強・弱）",
               "tier": "high",
-              "trigger": "赤枠（エノルミータ）"
-            },
-            {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "赤枠（トレスマジア）"
-            },
-            {
-              "meaning": "偶数設定示唆",
-              "tier": "high",
-              "trigger": "青枠（トレスマジア）"
-            },
-            {
-              "meaning": "奇数設定示唆",
-              "tier": "high",
-              "trigger": "青枠（エノルミータ）"
-            },
-            {
-              "meaning": "デフォルト",
-              "tier": "default",
-              "trigger": "枠なし"
-            },
-            {
-              "meaning": "設定2/3/4/5以上/6 濃厚",
-              "tier": "confirm",
-              "trigger": "ギンちゃんトロフィー（銅/銀/金/虎/虹）"
+              "trigger": "終了画面 高設定示唆パターン"
             }
           ]
         },
         {
-          "category": "REG中キャラ紹介（シナリオ・単体示唆）",
+          "category": "REG中キャラクター紹介シナリオ",
           "items": [
             {
-              "meaning": "設定5以上 濃厚（ベース側で奇偶示唆）",
+              "meaning": "設定6 濃厚",
               "tier": "confirm",
-              "trigger": "3人目にマジアベーゼ第二形態"
+              "trigger": "第8④（5人目 金シンラ） / アイリス⑥（赤キャラ5人）"
             },
             {
-              "meaning": "設定3以上 濃厚（ベース側で奇偶示唆）",
+              "meaning": "設定5以上 濃厚",
               "tier": "confirm",
-              "trigger": "3人目にロードエノルメ"
+              "trigger": "伝導者④（ジョーカー金） / 象日下部（金）含むシナリオ"
             },
             {
-              "meaning": "設定2以上 濃厚（ベース側で奇偶示唆）",
+              "meaning": "設定4以上 濃厚",
               "tier": "confirm",
-              "trigger": "3人目にシスタギガント"
+              "trigger": "第8③・大隊長（紅丸金）"
             },
             {
-              "meaning": "設定2 否定",
+              "meaning": "該当設定（1〜5）否定",
               "tier": "high",
-              "trigger": "ヴァーツ出現（位置不問）"
+              "trigger": "アイリス①〜⑤（まもるくん出現位置）"
+            }
+          ]
+        },
+        {
+          "category": "アイキャッチ（モード示唆）",
+          "items": [
+            {
+              "meaning": "ボーナス超高確示唆",
+              "tier": "mode",
+              "trigger": "アイリス"
             },
             {
-              "meaning": "高設定示唆（強）＋奇偶示唆",
-              "tier": "high",
-              "trigger": "エノルミータ2人＋トレスマジア / トレスマジア2人＋エノルミータ"
+              "meaning": "通常D以上 示唆",
+              "tier": "mode",
+              "trigger": "マキ＆タマキ"
             },
             {
-              "meaning": "高設定示唆（弱）＋奇偶示唆",
-              "tier": "high",
-              "trigger": "3人目にロコムジカ or ルベルブルーメ"
+              "meaning": "通常C以上 示唆",
+              "tier": "mode",
+              "trigger": "アーサー"
             },
             {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "ヴェナリータ出現（位置不問）"
-            },
-            {
-              "meaning": "偶数設定示唆",
-              "tier": "high",
-              "trigger": "トレスマジア3人"
-            },
-            {
-              "meaning": "奇数設定示唆",
-              "tier": "high",
-              "trigger": "エノルミータ3人"
+              "meaning": "通常B以上 示唆",
+              "tier": "mode",
+              "trigger": "シンラ"
             }
           ]
         }
       ],
       "settingTable": [
         {
-          "firstHit": "1/436.3",
-          "payout": "97.6%",
+          "firstHit": "1/272.0",
+          "payout": "97.7%",
           "setting": 1,
-          "subProb": "1/357.0"
+          "subProb": "1/684.2"
         },
         {
-          "firstHit": "1/422.7",
+          "firstHit": "1/269.7",
           "payout": "98.8%",
           "setting": 2,
-          "subProb": "1/333.8"
+          "subProb": "1/662.0"
         },
         {
-          "firstHit": "1/401.4",
-          "payout": "100.5%",
+          "firstHit": "1/257.0",
+          "payout": "101.2%",
           "setting": 3,
-          "subProb": "1/310.7"
+          "subProb": "1/617.4"
         },
         {
-          "firstHit": "1/352.4",
-          "payout": "105.0%",
+          "firstHit": "1/242.3",
+          "payout": "105.6%",
           "setting": 4,
-          "subProb": "1/273.3"
+          "subProb": "1/546.1"
         },
         {
-          "firstHit": "1/316.1",
+          "firstHit": "1/236.0",
           "payout": "110.2%",
           "setting": 5,
-          "subProb": "1/243.0"
+          "subProb": "1/518.1"
         },
         {
-          "firstHit": "1/305.7",
-          "payout": "112.0%",
+          "firstHit": "1/227.5",
+          "payout": "114.9%",
           "setting": 6,
-          "subProb": "1/235.4"
-        }
-      ],
-      "settingTableLabels": {
-        "firstHit": "AT初当り(合算)",
-        "payout": "機械割",
-        "subProb": "CZ確率"
-      },
-      "specType": "AT / 純増約2.5枚 or 約5.0枚 / 50枚あたり約31.4G（設定1）",
-      "tags": [
-        "スマスロAT",
-        "疑似A+AT",
-        "純増約2.5〜5.0枚",
-        "リセ天井短縮"
-      ],
-      "updatedAt": "2026-12-20"
-    },
-    "memo": "CZ・AT初当り確率とレア役からのCZ当選率、終了画面・示唆ボイスを軸に判別。",
-    "counterDefs": [
-      {
-        "id": "mahoako-rare-cz",
-        "label": "レア役 → CZ当選",
-        "kind": "rate",
-        "icon": "cz",
-        "rarity": "normal",
-        "denomLabel": "レア役",
-        "numerLabel": "CZ当選",
-        "referenceText": "CZ初当り：1/357.0(設1)〜1/235.4(設6)と大きな設定差あり。【数え方】通常時のレア役成立ごとに分母+1、CZ当選で分子+1。"
-      }
-    ]
-  },
-  {
-    "catalogId": "jashin-chan",
-    "category": "smart-at",
-    "name": "L邪神ちゃんドロップキック",
-    "aliases": [
-      "邪神ちゃん",
-      "邪神ちゃんドロップキック"
-    ],
-    "maker": "三洋",
-    "releaseMonth": "2026-08",
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/sanyo-slot/260992/",
-      "dmm": "https://p-town.dmm.com/machines/5020"
-    },
-    "quickSpec": {
-      "aimPoints": [
-        {
-          "label": "通常天井",
-          "note": "799G到達時はボーナス当選、10スルー後の次回ボーナスでAT当選濃厚",
-          "value": "799G＋α / 10スルー / 5周期"
-        },
-        {
-          "label": "リセット恩恵",
-          "note": "設定変更時は通常Cまたは天国スタート濃厚＆いずれか1ラインが1周期目",
-          "value": "最大599G＋αに短縮 / モード優遇"
-        },
-        {
-          "label": "狙い目（目安）",
-          "note": "等価目安。スルー狙いは6スルー（220G〜）または7スルー以降",
-          "value": "通常370G〜 / リセ170G〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "AT後もボーナス間G数を引き継ぐ場合があるため現在G数を確認",
-          "value": "ボーナス・AT後99G（天国）確認後ヤメ"
-        }
-      ],
-      "ceilingAndQuit": "799G＋α（前兆込み）またはボーナス10スルー、CZ最大5周期。設定変更時は最大599G＋α＆通常Cまたは天国スタート濃厚、いずれか1ラインが1周期目。ボーナス・AT後は99G（天国）確認後ヤメ。",
-      "coinPrice": "約3.4円（設定1）",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "ちゃんすライン",
-              "text": "スイカ成立で5本のラインのうち該当ラインが15G間のちゃんすラインへ変化し、ライン上の小役揃いでポイント獲得やCZ・ボーナスを抽選。"
-            },
-            {
-              "label": "5周期・CZ抽選",
-              "text": "ラインポイント50pt到達で1周期となり、最大5周期到達でCZ「ちゃんすだヨ！全員集合」へ当選。"
-            },
-            {
-              "label": "邪神ちゃん揃い",
-              "text": "通常時約1/226.0（高確中約1/3.3）で成立し、1G完結の報酬獲得ゾーン「とつぜんうれしいちゃんす」へ突入。"
-            }
-          ],
-          "title": "ちゃんすライン・周期システム"
-        },
-        {
-          "items": [
-            {
-              "label": "小悪魔ボーナス",
-              "text": "20G継続・純増約5.0枚/G。通常時は「3戦突破ゆりねバトル」やATを抽選し、裏小悪魔ボーナス昇格時はAT濃厚＋全ラインちゃんすライン化。"
-            },
-            {
-              "label": "AT「人生シアター」",
-              "text": "初期50G・純増約2.5枚/Gのゲーム数上乗せ型AT。消化中もちゃんすライン上の小役揃いで上乗せや特化ゾーンを抽選。"
-            },
-            {
-              "label": "上位AT「極上人生シアター」",
-              "text": "純増約5.0枚/Gへ上昇するゲーム数管理型の上位AT。ロングフリーズや上位CZなどから突入。"
-            }
-          ],
-          "title": "ボーナス・AT・上位AT仕様"
-        }
-      ],
-      "firstHit": "ボーナス 1/253.1(設1)〜1/210.0(設6) / AT 1/758.2(設1)〜1/606.2(設6)",
-      "keyMetrics": [
-        "メインAT「人生シアター」は初期50G・純増約2.5枚/G",
-        "ボーナス・上位AT中は純増約5.0枚/G",
-        "通常時小役確率は全設定共通（リプレイ 約1/7.3 / ベル 約1/7.0 / スイカ 約1/40.2 / 邪神ちゃん揃い 約1/226.0）",
-        "スイカ成立で該当ラインが15G間のちゃんすラインへ変化",
-        "有利区間リセットは差枚＋1600枚以上で確認",
-        "設定4以上で機械割106.1%〜114.1%へ上昇"
-      ],
-      "payoutOrBorder": "97.8%(設1)〜114.1%(設6)",
-      "settingHints": [
-        {
-          "category": "AT終了画面",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "全員集合"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "パジャマ"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "水着"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "悪だくみ（邪神ちゃん＆ゆりね）"
-            },
-            {
-              "meaning": "高設定示唆（強）",
-              "tier": "high",
-              "trigger": "ゆりねB"
-            },
-            {
-              "meaning": "高設定示唆（弱）",
-              "tier": "high",
-              "trigger": "ゆりねA"
-            },
-            {
-              "meaning": "偶数設定示唆（強）",
-              "tier": "high",
-              "trigger": "ぽぽろん"
-            },
-            {
-              "meaning": "偶数設定示唆（弱）",
-              "tier": "high",
-              "trigger": "ぺこら"
-            },
-            {
-              "meaning": "奇数設定示唆（強）",
-              "tier": "high",
-              "trigger": "メデューサ"
-            },
-            {
-              "meaning": "奇数設定示唆（弱）",
-              "tier": "high",
-              "trigger": "ミノス"
-            },
-            {
-              "meaning": "デフォルト",
-              "tier": "default",
-              "trigger": "邪神ちゃん"
-            }
-          ]
-        },
-        {
-          "category": "クジラッキートロフィー（ボーナス終了画面等）",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "虹トロフィー"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "クマノミ柄トロフィー"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "金トロフィー"
-            },
-            {
-              "meaning": "設定3以上 濃厚",
-              "tier": "confirm",
-              "trigger": "銀トロフィー"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "銅トロフィー"
-            }
-          ]
-        },
-        {
-          "category": "設定示唆シール（TUC・エンディング中）",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "エキュート＆アトレ"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "リエール＆ペルセポネ1世"
-            },
-            {
-              "meaning": "高設定示唆",
-              "tier": "high",
-              "trigger": "ペルセポネ2世"
-            },
-            {
-              "meaning": "偶数設定示唆（強）",
-              "tier": "high",
-              "trigger": "ぴの＆ぽぽろん"
-            },
-            {
-              "meaning": "偶数設定示唆",
-              "tier": "high",
-              "trigger": "遊佐＆氷ちゃん"
-            },
-            {
-              "meaning": "奇数設定示唆（強）",
-              "tier": "high",
-              "trigger": "キョンキョン＆ランラン"
-            },
-            {
-              "meaning": "奇数設定示唆",
-              "tier": "high",
-              "trigger": "芽依"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/253.1",
-          "payout": "97.8%",
-          "setting": 1,
-          "subProb": "1/758.2"
-        },
-        {
-          "firstHit": "1/248.1",
-          "payout": "98.6%",
-          "setting": 2,
-          "subProb": "1/746.3"
-        },
-        {
-          "firstHit": "1/241.6",
-          "payout": "100.4%",
-          "setting": 3,
-          "subProb": "1/722.8"
-        },
-        {
-          "firstHit": "1/222.5",
-          "payout": "106.1%",
-          "setting": 4,
-          "subProb": "1/655.9"
-        },
-        {
-          "firstHit": "1/211.8",
-          "payout": "110.4%",
-          "setting": 5,
-          "subProb": "1/615.9"
-        },
-        {
-          "firstHit": "1/210.0",
-          "payout": "114.1%",
-          "setting": 6,
-          "subProb": "1/606.2"
+          "subProb": "1/486.1"
         }
       ],
       "settingTableLabels": {
         "firstHit": "ボーナス初当り",
         "payout": "機械割",
-        "subProb": "AT初当り"
+        "subProb": "炎炎ループ初当り"
       },
-      "specType": "AT / 純増約2.5枚 or 約5.0枚/G / 50枚あたり約30.7G",
+      "specType": "AT / 純増約5.8枚/G / 50枚あたり約33G",
       "tags": [
         "スマスロAT",
-        "純増約2.5〜5.0枚",
-        "ちゃんすライン",
-        "リセ天井短縮"
+        "純増約5.8枚",
+        "炎炎ループ",
+        "REGキャラ紹介"
       ],
       "updatedAt": "2026-12-20"
     },
-    "memo": "CZ・AT初当り確率と弱レア役からの当選率、終了画面示唆を軸に判別。",
+    "memo": "ボーナス初当り（1/272〜1/227）・炎炎ループ初当り（1/684〜1/486）、十字目変換時のボーナス当選率、REG中キャラ紹介が軸。",
     "counterDefs": [
       {
-        "id": "jashin-rare-cz",
-        "label": "レア役 → CZ当選",
+        "id": "enen2-cross-conv",
+        "label": "十字目変換 → ボーナス当選",
         "kind": "rate",
-        "icon": "cz",
+        "icon": "bonus",
         "rarity": "normal",
-        "denomLabel": "レア役",
-        "numerLabel": "CZ当選",
-        "referenceText": "ボーナス初当り：1/253.1(設1)〜1/210.0(設6)。弱レア役からのCZ当選は高設定優遇傾向。【数え方】通常時の弱レア役成立ごとに分母+1、CZ当選で分子+1。"
+        "denomLabel": "十字目変換",
+        "numerLabel": "ボナ当選",
+        "referenceText": "ボーナス：1/272(設1)〜1/227(設6)。高設定ほど十字目変換からのボーナス当選率が優遇。【数え方】通常時に十字目変換が発生するたび分母+1、ボーナス当選で分子+1。"
       }
     ]
   },
@@ -10152,6 +10675,247 @@
         "denomLabel": "レア役",
         "numerLabel": "天破当選",
         "referenceText": "AT初当り：1/366.0(設1)〜1/273.1(設6)。高設定ほど天破の刻突入率が優遇傾向。【数え方】弱チェリー・スイカ等のレア役成立ごとに分母+1、天破の刻当選で分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "tekken-6-smart",
+    "category": "smart-at",
+    "maker": "山佐",
+    "releaseMonth": "2026-01",
+    "name": "スマスロ鉄拳6",
+    "aliases": [
+      "鉄拳6",
+      "L鉄拳6"
+    ],
+    "tags": [
+      "AT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/yamasa-slot/247112/",
+      "dmm": "https://p-town.dmm.com/machines/4913"
+    },
+    "quickSpec": {
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "note": "AT非当選青7BIG 3連続後の次回初当りで赤7BIG（AT濃厚）。G数天井はボーナスorAT間747G＋α",
+          "value": "900pt＋α / 3スルー / 747G＋α"
+        },
+        {
+          "label": "リセット恩恵",
+          "note": "設定変更後・デビルロード後・デビルRUSH後はスルー天井も2スルー（3回目でAT）へ短縮",
+          "value": "500pt＋α / 2スルーに短縮"
+        },
+        {
+          "label": "狙い目（目安）",
+          "note": "等価目安。3スルー時は0ptから、短縮状態（リセ/上位後）は1スルーからプラス見込み",
+          "value": "650pt〜 / 450G〜 / 2スルー〜"
+        },
+        {
+          "label": "やめどき",
+          "note": "終了画面や木人文字色で通常B以上・天国・引き戻し示唆発生時は次回当選まで継続対象",
+          "value": "前兆・100pt（引き戻し）確認後ヤメ"
+        }
+      ],
+      "ceilingAndQuit": "ボーナス間最大900pt＋α（平均747G＋α、設定変更時500pt＋α）。青7ボーナス3スルー天井（設定変更・デビルロード/デビルRUSH後は2スルー）。AT後は1G回して示唆確認または100pt（引き戻し）確認後ヤメ。",
+      "coinPrice": "約3.7円（設定1）",
+      "detailSections": [
+        {
+          "items": [
+            {
+              "label": "モード別天井ポイント",
+              "text": "通常A（900pt）、通常B（700pt）、通常C（300pt）、天国（100pt）。引き戻しモードは1〜99ptでAT引き戻し濃厚。"
+            },
+            {
+              "label": "デビルモード",
+              "text": "滞在時のボーナス当選で「デビルゾーン」へ突入し、上位AT「デビルRUSH」突入の契機となる特殊モード。"
+            },
+            {
+              "label": "木人・終了画面のモード示唆",
+              "text": "鉄拳ゾーン終了時のサブ液晶タッチで出現する木人の文字色（白/青/緑/赤）や段位、初当りBIG終了画面のキャラで滞在モード・規定ptを示唆。"
+            }
+          ],
+          "title": "鉄拳ポイント・モードシステム"
+        },
+        {
+          "items": [
+            {
+              "label": "デビルロード＆デビルRUSH",
+              "text": "有利区間リセット時などに突入する「デビルロード」から上位AT「デビルRUSH」（純増約5.0枚/G・敗北時も50%以上で引き戻すダブルループ仕様）へ突入。終了後はスルー天井が2スルーに短縮。"
+            },
+            {
+              "label": "設定判別の軸",
+              "text": "ボーナス初当り（1/264.7〜1/218.5）・AT初当り（1/497.0〜1/358.5）、通常時AT直撃当選率、引き戻しモード移行率（約10%〜17%）、ケロットトロフィーで判別。"
+            }
+          ],
+          "title": "上位AT・設定判別の軸"
+        }
+      ],
+      "firstHit": "CZ 1/488.6(設1)〜1/452.8(設6) / ボーナス 1/264.7(設1)〜1/218.5(設6) / AT 1/497.0(設1)〜1/358.5(設6)",
+      "keyMetrics": [
+        "上位AT「デビルRUSH」は純増約5.0枚/G・敗北時50%以上で引き戻すダブルループ仕様",
+        "引き戻しモード移行率（AT後）：約10%〜17%（設定1〜6）",
+        "通常時AT直撃当選率と引き戻しモード移行率に設定差あり",
+        "100pt＋α（天国）や300pt＋α（通常C天井）ゾーンあり",
+        "有利区間リセット時は「デビルロード」突入"
+      ],
+      "payoutOrBorder": "97.9%(設1)〜114.9%(設6)",
+      "settingHints": [
+        {
+          "category": "ケロットトロフィー（初当りBIG・CZ・ED終了時等）",
+          "items": [
+            {
+              "meaning": "設定6 濃厚",
+              "tier": "confirm",
+              "trigger": "虹トロフィー"
+            },
+            {
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm",
+              "trigger": "ケロット柄トロフィー"
+            },
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "金トロフィー"
+            },
+            {
+              "meaning": "設定3以上 濃厚",
+              "tier": "confirm",
+              "trigger": "銀トロフィー"
+            },
+            {
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm",
+              "trigger": "銅トロフィー"
+            }
+          ]
+        },
+        {
+          "category": "鉄拳チャンス中BIG終了画面・AT直撃",
+          "items": [
+            {
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm",
+              "trigger": "一八・平八・一美（鉄拳チャンス中BIG終了画面）"
+            },
+            {
+              "meaning": "高設定ほど出現率優遇",
+              "tier": "high",
+              "trigger": "通常時からのAT直撃"
+            }
+          ]
+        },
+        {
+          "category": "初当りBIG/通常AT終了画面・木人文字色",
+          "items": [
+            {
+              "meaning": "デビルモード確定＋100pt＋α以内確定",
+              "tier": "mode",
+              "trigger": "デビル一美"
+            },
+            {
+              "meaning": "デビルモード確定＋500pt＋α以内確定",
+              "tier": "mode",
+              "trigger": "デビル仁"
+            },
+            {
+              "meaning": "天国以上濃厚（100pt＋α以内／非当選時はデビルモード確定）",
+              "tier": "mode",
+              "trigger": "平八（赤背景） / 木人文字 赤"
+            },
+            {
+              "meaning": "通常C以上確定（300pt＋α以内／非当選時はデビルモード確定）",
+              "tier": "mode",
+              "trigger": "一美 / 木人文字 緑"
+            },
+            {
+              "meaning": "通常B以上確定（700pt＋α以内／非当選時はデビルモード確定）",
+              "tier": "mode",
+              "trigger": "平八（緑背景） / 木人文字 青"
+            },
+            {
+              "meaning": "ボーナス中AT抽選当選 or 引き戻しモード確定",
+              "tier": "mode",
+              "trigger": "一八＆平八"
+            },
+            {
+              "meaning": "300pt＋α以内示唆（一八約75% / 仁約60%）",
+              "tier": "mode",
+              "trigger": "一八 / 仁（青背景）"
+            },
+            {
+              "meaning": "基本パターン",
+              "tier": "default",
+              "trigger": "ラース / シャオユウ / キング（青背景） / 木人文字 白"
+            }
+          ]
+        }
+      ],
+      "settingTable": [
+        {
+          "firstHit": "1/264.7",
+          "payout": "97.9%",
+          "setting": 1,
+          "subProb": "1/497.0 / 1/488.6"
+        },
+        {
+          "firstHit": "1/261.5",
+          "payout": "98.9%",
+          "setting": 2,
+          "subProb": "1/484.1 / 1/485.3"
+        },
+        {
+          "firstHit": "1/255.3",
+          "payout": "100.5%",
+          "setting": 3,
+          "subProb": "1/456.8 / 1/470.5"
+        },
+        {
+          "firstHit": "1/227.6",
+          "payout": "105.2%",
+          "setting": 4,
+          "subProb": "1/397.6 / 1/461.8"
+        },
+        {
+          "firstHit": "1/220.3",
+          "payout": "110.3%",
+          "setting": 5,
+          "subProb": "1/366.4 / 1/458.0"
+        },
+        {
+          "firstHit": "1/218.5",
+          "payout": "114.9%",
+          "setting": 6,
+          "subProb": "1/358.5 / 1/452.8"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス初当り",
+        "payout": "機械割",
+        "subProb": "AT初当り / CZ"
+      },
+      "specType": "AT / 純増約2.5枚 or 約5.0枚/G / 50枚あたり約31.0G",
+      "tags": [
+        "スマスロAT",
+        "純増約2.5〜5.0枚",
+        "鉄拳pt天井",
+        "スルー天井"
+      ],
+      "updatedAt": "2026-12-20"
+    },
+    "memo": "鉄拳シリーズ最新スマスロ。レア役からのCZ当選率、ケロットトロフィー・終了画面示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "tekken6-rare-cz",
+        "label": "レア役 → CZ・ボーナス当選",
+        "kind": "rate",
+        "icon": "cz",
+        "rarity": "normal",
+        "denomLabel": "レア役",
+        "numerLabel": "CZボナ当選",
+        "referenceText": "CZ：1/488.6(設1)〜1/452.8(設6) / 初当り：1/264.7(設1)〜1/218.5(設6)。高設定ほど当選率優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
       }
     ]
   },
@@ -10698,243 +11462,101 @@
     ]
   },
   {
-    "catalogId": "tekken-6-smart",
+    "catalogId": "l-mushoku-tensei",
     "category": "smart-at",
-    "maker": "山佐",
-    "releaseMonth": "2026-01",
-    "name": "スマスロ鉄拳6",
+    "name": "L 無職転生 ～異世界行ったら本気だす～",
     "aliases": [
-      "鉄拳6",
-      "L鉄拳6"
+      "スマスロ無職転生",
+      "無職転生",
+      "L無職転生"
     ],
+    "maker": "ニューギン",
+    "releaseMonth": "2025-12",
     "tags": [
-      "AT"
+      "AT",
+      "純増約2.8〜4.5枚"
     ],
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/yamasa-slot/247112/",
-      "dmm": "https://p-town.dmm.com/machines/4913"
-    },
     "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約2.8〜4.5枚",
+        "レバーレス筐体"
+      ],
+      "specType": "疑似ボーナス＋AT / 純増約2.8枚（上位AT約4.5枚）",
+      "firstHit": "CZ 約1/130(設1)〜1/125(設6) / AT 1/416(設1)〜1/292(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 113.7%(設6)",
+      "ceilingAndQuit": "ボーナス天井：ステージチェンジ最大19回。AT天井：ステージチェンジ最大40回。",
       "aimPoints": [
         {
-          "label": "通常天井",
-          "note": "AT非当選青7BIG 3連続後の次回初当りで赤7BIG（AT濃厚）。G数天井はボーナスorAT間747G＋α",
-          "value": "900pt＋α / 3スルー / 747G＋α"
+          "label": "ボーナス天井",
+          "value": "ステチェン最大19回",
+          "note": "ステージチェンジ回数で管理"
         },
         {
-          "label": "リセット恩恵",
-          "note": "設定変更後・デビルロード後・デビルRUSH後はスルー天井も2スルー（3回目でAT）へ短縮",
-          "value": "500pt＋α / 2スルーに短縮"
-        },
-        {
-          "label": "狙い目（目安）",
-          "note": "等価目安。3スルー時は0ptから、短縮状態（リセ/上位後）は1スルーからプラス見込み",
-          "value": "650pt〜 / 450G〜 / 2スルー〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "終了画面や木人文字色で通常B以上・天国・引き戻し示唆発生時は次回当選まで継続対象",
-          "value": "前兆・100pt（引き戻し）確認後ヤメ"
-        }
-      ],
-      "ceilingAndQuit": "ボーナス間最大900pt＋α（平均747G＋α、設定変更時500pt＋α）。青7ボーナス3スルー天井（設定変更・デビルロード/デビルRUSH後は2スルー）。AT後は1G回して示唆確認または100pt（引き戻し）確認後ヤメ。",
-      "coinPrice": "約3.7円（設定1）",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "モード別天井ポイント",
-              "text": "通常A（900pt）、通常B（700pt）、通常C（300pt）、天国（100pt）。引き戻しモードは1〜99ptでAT引き戻し濃厚。"
-            },
-            {
-              "label": "デビルモード",
-              "text": "滞在時のボーナス当選で「デビルゾーン」へ突入し、上位AT「デビルRUSH」突入の契機となる特殊モード。"
-            },
-            {
-              "label": "木人・終了画面のモード示唆",
-              "text": "鉄拳ゾーン終了時のサブ液晶タッチで出現する木人の文字色（白/青/緑/赤）や段位、初当りBIG終了画面のキャラで滞在モード・規定ptを示唆。"
-            }
-          ],
-          "title": "鉄拳ポイント・モードシステム"
-        },
-        {
-          "items": [
-            {
-              "label": "デビルロード＆デビルRUSH",
-              "text": "有利区間リセット時などに突入する「デビルロード」から上位AT「デビルRUSH」（純増約5.0枚/G・敗北時も50%以上で引き戻すダブルループ仕様）へ突入。終了後はスルー天井が2スルーに短縮。"
-            },
-            {
-              "label": "設定判別の軸",
-              "text": "ボーナス初当り（1/264.7〜1/218.5）・AT初当り（1/497.0〜1/358.5）、通常時AT直撃当選率、引き戻しモード移行率（約10%〜17%）、ケロットトロフィーで判別。"
-            }
-          ],
-          "title": "上位AT・設定判別の軸"
-        }
-      ],
-      "firstHit": "CZ 1/488.6(設1)〜1/452.8(設6) / ボーナス 1/264.7(設1)〜1/218.5(設6) / AT 1/497.0(設1)〜1/358.5(設6)",
-      "keyMetrics": [
-        "上位AT「デビルRUSH」は純増約5.0枚/G・敗北時50%以上で引き戻すダブルループ仕様",
-        "引き戻しモード移行率（AT後）：約10%〜17%（設定1〜6）",
-        "通常時AT直撃当選率と引き戻しモード移行率に設定差あり",
-        "100pt＋α（天国）や300pt＋α（通常C天井）ゾーンあり",
-        "有利区間リセット時は「デビルロード」突入"
-      ],
-      "payoutOrBorder": "97.9%(設1)〜114.9%(設6)",
-      "settingHints": [
-        {
-          "category": "ケロットトロフィー（初当りBIG・CZ・ED終了時等）",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "虹トロフィー"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "ケロット柄トロフィー"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "金トロフィー"
-            },
-            {
-              "meaning": "設定3以上 濃厚",
-              "tier": "confirm",
-              "trigger": "銀トロフィー"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "銅トロフィー"
-            }
-          ]
-        },
-        {
-          "category": "鉄拳チャンス中BIG終了画面・AT直撃",
-          "items": [
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "一八・平八・一美（鉄拳チャンス中BIG終了画面）"
-            },
-            {
-              "meaning": "高設定ほど出現率優遇",
-              "tier": "high",
-              "trigger": "通常時からのAT直撃"
-            }
-          ]
-        },
-        {
-          "category": "初当りBIG/通常AT終了画面・木人文字色",
-          "items": [
-            {
-              "meaning": "デビルモード確定＋100pt＋α以内確定",
-              "tier": "mode",
-              "trigger": "デビル一美"
-            },
-            {
-              "meaning": "デビルモード確定＋500pt＋α以内確定",
-              "tier": "mode",
-              "trigger": "デビル仁"
-            },
-            {
-              "meaning": "天国以上濃厚（100pt＋α以内／非当選時はデビルモード確定）",
-              "tier": "mode",
-              "trigger": "平八（赤背景） / 木人文字 赤"
-            },
-            {
-              "meaning": "通常C以上確定（300pt＋α以内／非当選時はデビルモード確定）",
-              "tier": "mode",
-              "trigger": "一美 / 木人文字 緑"
-            },
-            {
-              "meaning": "通常B以上確定（700pt＋α以内／非当選時はデビルモード確定）",
-              "tier": "mode",
-              "trigger": "平八（緑背景） / 木人文字 青"
-            },
-            {
-              "meaning": "ボーナス中AT抽選当選 or 引き戻しモード確定",
-              "tier": "mode",
-              "trigger": "一八＆平八"
-            },
-            {
-              "meaning": "300pt＋α以内示唆（一八約75% / 仁約60%）",
-              "tier": "mode",
-              "trigger": "一八 / 仁（青背景）"
-            },
-            {
-              "meaning": "基本パターン",
-              "tier": "default",
-              "trigger": "ラース / シャオユウ / キング（青背景） / 木人文字 白"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/264.7",
-          "payout": "97.9%",
-          "setting": 1,
-          "subProb": "1/497.0 / 1/488.6"
-        },
-        {
-          "firstHit": "1/261.5",
-          "payout": "98.9%",
-          "setting": 2,
-          "subProb": "1/484.1 / 1/485.3"
-        },
-        {
-          "firstHit": "1/255.3",
-          "payout": "100.5%",
-          "setting": 3,
-          "subProb": "1/456.8 / 1/470.5"
-        },
-        {
-          "firstHit": "1/227.6",
-          "payout": "105.2%",
-          "setting": 4,
-          "subProb": "1/397.6 / 1/461.8"
-        },
-        {
-          "firstHit": "1/220.3",
-          "payout": "110.3%",
-          "setting": 5,
-          "subProb": "1/366.4 / 1/458.0"
-        },
-        {
-          "firstHit": "1/218.5",
-          "payout": "114.9%",
-          "setting": 6,
-          "subProb": "1/358.5 / 1/452.8"
+          "label": "AT天井",
+          "value": "ステチェン最大40回",
+          "note": "エピソードボーナス等"
         }
       ],
       "settingTableLabels": {
-        "firstHit": "ボーナス初当り",
-        "payout": "機械割",
-        "subProb": "AT初当り / CZ"
+        "firstHit": "AT初当り",
+        "subProb": "ボーナス",
+        "payout": "機械割"
       },
-      "specType": "AT / 純増約2.5枚 or 約5.0枚/G / 50枚あたり約31.0G",
-      "tags": [
-        "スマスロAT",
-        "純増約2.5〜5.0枚",
-        "鉄拳pt天井",
-        "スルー天井"
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/416",
+          "subProb": "約1/170",
+          "payout": "97.7%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "99.1%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "100.9%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "105.4%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "-",
+          "subProb": "-",
+          "payout": "109.5%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/292",
+          "subProb": "約1/147",
+          "payout": "113.7%"
+        }
       ],
-      "updatedAt": "2026-12-20"
+      "keyMetrics": [
+        "レバーレス筐体「MIRAI-H」採用",
+        "通常AT純増約2.8枚・上位AT純増約4.5枚",
+        "ステージチェンジ回数天井を採用"
+      ]
     },
-    "memo": "鉄拳シリーズ最新スマスロ。レア役からのCZ当選率、ケロットトロフィー・終了画面示唆が軸。",
+    "memo": "レバーレス筐体採用のスマスロ無職転生。AT確率1/416〜1/292。",
     "counterDefs": [
       {
-        "id": "tekken6-rare-cz",
-        "label": "レア役 → CZ・ボーナス当選",
-        "kind": "rate",
-        "icon": "cz",
+        "id": "lmushoku-bonus",
+        "label": "ボーナス当選",
+        "kind": "prob",
+        "icon": "bell",
         "rarity": "normal",
-        "denomLabel": "レア役",
-        "numerLabel": "CZボナ当選",
-        "referenceText": "CZ：1/488.6(設1)〜1/452.8(設6) / 初当り：1/264.7(設1)〜1/218.5(設6)。高設定ほど当選率優遇傾向。【数え方】通常時レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
+        "referenceText": "ボーナス確率：約1/170(設1)〜約1/147(設6)。"
       }
     ]
   },
@@ -13421,240 +14043,6 @@
     ]
   },
   {
-    "catalogId": "enen2",
-    "category": "smart-at",
-    "name": "Lパチスロ 炎炎ノ消防隊2",
-    "aliases": [
-      "炎炎2",
-      "炎炎ノ消防隊2"
-    ],
-    "maker": "SANKYO・ビスティ",
-    "releaseMonth": "2026-02",
-    "infoUrls": {
-      "chonborista": "https://chonborista.com/slot/sankyo-slot/247643/",
-      "dmm": "https://p-town.dmm.com/machines/4926"
-    },
-    "quickSpec": {
-      "aimPoints": [
-        {
-          "label": "通常天井",
-          "note": "伝導者の罠5連続スルー時は次回ボーナスでSPエピソード当選",
-          "value": "ボナ間850G＋α / AT間2000G＋α"
-        },
-        {
-          "label": "リセット恩恵",
-          "note": "リセット時は45〜88G＋前兆および155〜250G＋前兆に狙い目ゾーンあり",
-          "value": "ボナ間650G＋α / AT間1500G＋αに短縮"
-        },
-        {
-          "label": "狙い目（目安）",
-          "note": "等価目安。AT間1500G〜（リセ1100G〜）、伝導者の罠4スルー〜も対象",
-          "value": "ボナ間550〜600G〜 / リセ350G〜"
-        },
-        {
-          "label": "やめどき",
-          "note": "終了画面「119」出現時は通常E（天国・88G＋前兆）示唆のため88G＋前兆確認まで継続対象",
-          "value": "伝導者の罠・潜伏（最大28G）および88G＋α確認後ヤメ"
-        }
-      ],
-      "ceilingAndQuit": "ボーナス間最大850G＋α（設定変更時650G＋α）、炎炎ループ間2000G＋α（設定変更時1500G＋α）、伝導者の罠5連続スルー天井。RB後は伝導者の罠抜け後88G＋α確認ヤメ、炎炎激闘後は潜伏（最大28G）確認後ヤメ。",
-      "coinPrice": "約3.2円（設定1）",
-      "detailSections": [
-        {
-          "items": [
-            {
-              "label": "通常時モード（A〜E）",
-              "text": "規定ゲーム数による前兆を管理（通常Dは250G＋α、通常Eは88G＋前兆が天井）。アイキャッチやボーナス終了画面「119」で滞在モードを示唆。"
-            },
-            {
-              "label": "伝導者の罠＆スルー天井",
-              "text": "REG後などに移行する高確率状態。エピソードボーナス非当選のまま5連続スルーすると、次回（6回目）のボーナスでスペシャルエピソードボーナスへ当選。"
-            }
-          ],
-          "title": "モード・伝導者の罠システム"
-        },
-        {
-          "items": [
-            {
-              "label": "上位ST・アドラバースト",
-              "text": "新要素「炎炎大戦」（AT状態のボーナス高確・期待度約80%）や、8GのCZ「森羅万象」（成功率約28%）成功から突入する期待値約2760枚の特化ゾーン「アドラバースト」を搭載。"
-            },
-            {
-              "label": "設定判別の軸",
-              "text": "ボーナス初当り（1/272.0〜1/227.5）・炎炎ループ初当り（1/684.2〜1/486.1）、十字目変換時のボーナス当選率、REG中のキャラ紹介シナリオ、獲得枚数表示・終了画面の帯色を軸に判別。"
-            }
-          ],
-          "title": "炎炎大戦・アドラバースト・設定判別"
-        }
-      ],
-      "firstHit": "ボーナス 1/272.0(設1)〜1/227.5(設6) / 炎炎ループ 1/684.2(設1)〜1/486.1(設6)",
-      "keyMetrics": [
-        "炎炎ループ初当り確率（1/684.2〜1/486.1）に大きめの設定差",
-        "上位ST「（超）炎炎大戦」：ループ率約80〜90% / ボーナス期待度約80%",
-        "特化ゾーン「アドラバースト」期待値約2760枚（森羅万象成功率約28%）",
-        "十字目変換時のボーナス当選率に設定差あり",
-        "伝導者の罠5連続スルー天井あり"
-      ],
-      "payoutOrBorder": "97.7%(設1)〜114.9%(設6)",
-      "settingHints": [
-        {
-          "category": "ボーナス終了画面・獲得枚数表示",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "全員集合（金帯/金枠） / 666枚OVER"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "全員集合（赤帯/赤枠）"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "全員集合（黒帯/黒枠） / 456枚OVER"
-            },
-            {
-              "meaning": "偶数設定（設定2・4・6）濃厚",
-              "tier": "high",
-              "trigger": "246枚OVER"
-            },
-            {
-              "meaning": "設定2以上 濃厚",
-              "tier": "confirm",
-              "trigger": "119枚OVER"
-            },
-            {
-              "meaning": "通常E（天国・88G＋前兆）示唆",
-              "tier": "mode",
-              "trigger": "終了画面「119」"
-            },
-            {
-              "meaning": "高設定示唆（強・弱）",
-              "tier": "high",
-              "trigger": "終了画面 高設定示唆パターン"
-            }
-          ]
-        },
-        {
-          "category": "REG中キャラクター紹介シナリオ",
-          "items": [
-            {
-              "meaning": "設定6 濃厚",
-              "tier": "confirm",
-              "trigger": "第8④（5人目 金シンラ） / アイリス⑥（赤キャラ5人）"
-            },
-            {
-              "meaning": "設定5以上 濃厚",
-              "tier": "confirm",
-              "trigger": "伝導者④（ジョーカー金） / 象日下部（金）含むシナリオ"
-            },
-            {
-              "meaning": "設定4以上 濃厚",
-              "tier": "confirm",
-              "trigger": "第8③・大隊長（紅丸金）"
-            },
-            {
-              "meaning": "該当設定（1〜5）否定",
-              "tier": "high",
-              "trigger": "アイリス①〜⑤（まもるくん出現位置）"
-            }
-          ]
-        },
-        {
-          "category": "アイキャッチ（モード示唆）",
-          "items": [
-            {
-              "meaning": "ボーナス超高確示唆",
-              "tier": "mode",
-              "trigger": "アイリス"
-            },
-            {
-              "meaning": "通常D以上 示唆",
-              "tier": "mode",
-              "trigger": "マキ＆タマキ"
-            },
-            {
-              "meaning": "通常C以上 示唆",
-              "tier": "mode",
-              "trigger": "アーサー"
-            },
-            {
-              "meaning": "通常B以上 示唆",
-              "tier": "mode",
-              "trigger": "シンラ"
-            }
-          ]
-        }
-      ],
-      "settingTable": [
-        {
-          "firstHit": "1/272.0",
-          "payout": "97.7%",
-          "setting": 1,
-          "subProb": "1/684.2"
-        },
-        {
-          "firstHit": "1/269.7",
-          "payout": "98.8%",
-          "setting": 2,
-          "subProb": "1/662.0"
-        },
-        {
-          "firstHit": "1/257.0",
-          "payout": "101.2%",
-          "setting": 3,
-          "subProb": "1/617.4"
-        },
-        {
-          "firstHit": "1/242.3",
-          "payout": "105.6%",
-          "setting": 4,
-          "subProb": "1/546.1"
-        },
-        {
-          "firstHit": "1/236.0",
-          "payout": "110.2%",
-          "setting": 5,
-          "subProb": "1/518.1"
-        },
-        {
-          "firstHit": "1/227.5",
-          "payout": "114.9%",
-          "setting": 6,
-          "subProb": "1/486.1"
-        }
-      ],
-      "settingTableLabels": {
-        "firstHit": "ボーナス初当り",
-        "payout": "機械割",
-        "subProb": "炎炎ループ初当り"
-      },
-      "specType": "AT / 純増約5.8枚/G / 50枚あたり約33G",
-      "tags": [
-        "スマスロAT",
-        "純増約5.8枚",
-        "炎炎ループ",
-        "REGキャラ紹介"
-      ],
-      "updatedAt": "2026-12-20"
-    },
-    "memo": "ボーナス初当り（1/272〜1/227）・炎炎ループ初当り（1/684〜1/486）、十字目変換時のボーナス当選率、REG中キャラ紹介が軸。",
-    "counterDefs": [
-      {
-        "id": "enen2-cross-conv",
-        "label": "十字目変換 → ボーナス当選",
-        "kind": "rate",
-        "icon": "bonus",
-        "rarity": "normal",
-        "denomLabel": "十字目変換",
-        "numerLabel": "ボナ当選",
-        "referenceText": "ボーナス：1/272(設1)〜1/227(設6)。高設定ほど十字目変換からのボーナス当選率が優遇。【数え方】通常時に十字目変換が発生するたび分母+1、ボーナス当選で分子+1。"
-      }
-    ]
-  },
-  {
     "catalogId": "iza-bancho",
     "category": "smart-at",
     "maker": "大都技研",
@@ -14413,6 +14801,106 @@
         "denomLabel": "弱レア役",
         "numerLabel": "CZボナ当選",
         "referenceText": "ボーナス：1/275.4(設1)〜1/223.4(設6) / AT：1/561.0(設1)〜1/400.8(設6)。弱レア役からの当選優遇傾向。【数え方】通常時弱レア役成立で分母+1、CZ・ボーナス当選で分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-gundam-seed",
+    "category": "smart-at",
+    "name": "Lパチスロ 機動戦士ガンダムSEED",
+    "aliases": [
+      "スマスロガンダムSEED",
+      "ガンダムSEED",
+      "LガンダムSEED",
+      "SEED"
+    ],
+    "maker": "ビスティ",
+    "releaseMonth": "2025-05",
+    "tags": [
+      "AT",
+      "純増約6.5枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約6.5枚",
+        "STループ"
+      ],
+      "specType": "疑似ボーナス＋ST / 純増約6.5枚（ボーナス・上位AT中）",
+      "firstHit": "CZ 1/362.2(設1)〜1/266.9(設6) / AT 1/460.1(設1)〜1/318.4(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "CZ間最大777G、ボーナス間最大1,280G（設定変更時・ST駆け抜け時は750Gに短縮）。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "CZ間777G / ボーナス間1,280G",
+          "note": "ボーナス間到達でBIG当選"
+        },
+        {
+          "label": "リセット・駆け抜け短縮",
+          "value": "750G",
+          "note": "設定変更時・ST駆け抜け時は750Gに短縮"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "AT初当り",
+        "subProb": "CZ確率",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/460.1",
+          "subProb": "1/362.2",
+          "payout": "97.7%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/446.9",
+          "subProb": "1/377.3",
+          "payout": "98.8%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/411.8",
+          "subProb": "1/349.1",
+          "payout": "101.2%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/364.5",
+          "subProb": "1/309.7",
+          "payout": "105.4%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/355.6",
+          "subProb": "1/301.6",
+          "payout": "110.7%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/318.4",
+          "subProb": "1/266.9",
+          "payout": "114.9%"
+        }
+      ],
+      "keyMetrics": [
+        "ST「ストライクライド」継続率約70%",
+        "ボーナス・上位AT純増約6.5枚",
+        "設定変更時・ST駆け抜け時はボーナス間天井が750Gに短縮"
+      ]
+    },
+    "memo": "スマスロ ガンダムSEED。疑似ボーナス×STループ（純増約6.5枚）。",
+    "counterDefs": [
+      {
+        "id": "lseed-cz",
+        "label": "CZ当選",
+        "kind": "prob",
+        "icon": "star",
+        "rarity": "high",
+        "referenceText": "CZ確率：1/362.2(設1)〜1/266.9(設6)。"
       }
     ]
   },
@@ -16435,6 +16923,93 @@
     ]
   },
   {
+    "catalogId": "l-arifureta",
+    "category": "smart-at",
+    "name": "Lパチスロ ありふれた職業で世界最強",
+    "aliases": [
+      "ありふれ",
+      "ありふれた",
+      "スマスロありふれ",
+      "Lありふれ"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2025-02",
+    "tags": [
+      "AT",
+      "純増約2.7〜5.0枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約2.7〜5.0枚",
+        "上位AT"
+      ],
+      "specType": "AT / 純増約2.7枚（上位AT約5.0枚）",
+      "firstHit": "合算 1/251(設1)〜1/196(設6) / AT 1/395(設1)〜1/268(設6)",
+      "payoutOrBorder": "97.7%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "通常時最大1,000G＋α消化で天井到達。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "1,000G＋α",
+          "note": "通常時最大天井"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "合算",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/251",
+          "payout": "97.7%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/245",
+          "payout": "99.0%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/235",
+          "payout": "101.3%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/220",
+          "payout": "105.8%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/212",
+          "payout": "110.6%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/196",
+          "payout": "114.9%"
+        }
+      ],
+      "keyMetrics": [
+        "大迷宮RUSH純増約2.7枚・神大迷宮RUSH（上位AT）純増約5.0枚",
+        "AT確率1/395〜1/268"
+      ]
+    },
+    "memo": "スマスロ ありふれた職業で世界最強。純増約2.7枚（上位約5.0枚）。",
+    "counterDefs": [
+      {
+        "id": "larifureta-at",
+        "label": "大迷宮RUSH当選",
+        "kind": "prob",
+        "icon": "star",
+        "rarity": "high",
+        "referenceText": "AT確率：1/395(設1)〜1/268(設6)。"
+      }
+    ]
+  },
+  {
     "catalogId": "nyanko-choushinsoku",
     "category": "smart-at",
     "maker": "京楽",
@@ -16621,6 +17196,192 @@
         "denomLabel": "レア・履歴",
         "numerLabel": "CZ・AT",
         "referenceText": "CZ 1/544(設1)〜1/461(設6)・AT 1/395(設1)〜1/303(設6)。通常モード滞在時のAT当選率に特大設定差。【数え方】通常時のレア役・履歴契機で分母+1、CZ・AT当選で分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-shin-evangelion",
+    "category": "smart-at",
+    "name": "Lパチスロ シン・エヴァンゲリオン",
+    "aliases": [
+      "シンエヴァ",
+      "スマスロシンエヴァ",
+      "Lシンエヴァ",
+      "シン・エヴァンゲリオン"
+    ],
+    "maker": "ビスティ",
+    "releaseMonth": "2025-01",
+    "tags": [
+      "AT",
+      "純増約5.0枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約5.0枚",
+        "STタイプ"
+      ],
+      "specType": "作戦ST＋疑似ボーナス / 純増約0.1枚（ST）・約5.0枚（ボーナス・上位AT）",
+      "firstHit": "合算（作戦ST＋ボーナス） 1/291.1(設1)〜1/212.5(設6)",
+      "payoutOrBorder": "98.2%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "ゲーム数天井：最大800G＋αで作戦ST当選。ボーナス間1,200G消化後の初当りでボーナス当選。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "800G＋α",
+          "note": "作戦ST当選"
+        },
+        {
+          "label": "ボーナス間天井",
+          "value": "1,200G",
+          "note": "到達後の初当りでボーナス当選"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "初当り合算",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/291.1",
+          "payout": "98.2%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/283.5",
+          "payout": "99.2%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/264.5",
+          "payout": "101.5%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/236.6",
+          "payout": "105.4%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/224.8",
+          "payout": "110.2%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/212.5",
+          "payout": "114.9%"
+        }
+      ],
+      "keyMetrics": [
+        "作戦STと純増約5.0枚の疑似ボーナスをループさせるゲーム性",
+        "合算確率1/291.1〜1/212.5"
+      ]
+    },
+    "memo": "スマスロ シン・エヴァンゲリオン。作戦ST＋純増約5.0枚ボーナス。",
+    "counterDefs": [
+      {
+        "id": "lshineva-st",
+        "label": "作戦ST突破",
+        "kind": "rate",
+        "icon": "star",
+        "rarity": "high",
+        "denomLabel": "作戦ST",
+        "numerLabel": "ボーナス",
+        "referenceText": "合算1/291.1(設1)〜1/212.5(設6)。【数え方】作戦ST突入時に分母+1、ボーナス当選時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-salaryman-kintaro",
+    "category": "smart-at",
+    "name": "L サラリーマン金太郎",
+    "aliases": [
+      "サラ金",
+      "サラリーマン金太郎",
+      "スマスロ金太郎",
+      "L金太郎"
+    ],
+    "maker": "EXCITE",
+    "releaseMonth": "2025-01",
+    "tags": [
+      "AT",
+      "純増約4.0〜6.0枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約4.0〜6.0枚",
+        "リセ天井短縮"
+      ],
+      "specType": "ボーナス＋AT（金太郎チャンス） / 純増約4.0枚（BIG中約6.0枚）",
+      "firstHit": "合算 1/279(設1)〜1/220(設6) / AT 1/844(設1)〜1/574(設6)",
+      "payoutOrBorder": "97.6%(設1) 〜 114.9%(設6)",
+      "ceilingAndQuit": "BIG・AT後：999G＋α、REG後：800G＋α、設定変更後：600G＋αでAT当選。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "BIG・AT後999G / REG後800G",
+          "note": "AT当選"
+        },
+        {
+          "label": "リセット恩恵",
+          "value": "600G＋α",
+          "note": "設定変更時は天井短縮"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "合算",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/279",
+          "payout": "97.6%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/272",
+          "payout": "99.0%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/265",
+          "payout": "100.2%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/251",
+          "payout": "104.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/236",
+          "payout": "108.1%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/220",
+          "payout": "114.9%"
+        }
+      ],
+      "keyMetrics": [
+        "金太郎チャンス純増約4.0枚・BIG純増約6.0枚",
+        "REG後800G・設定変更後600Gへ天井短縮"
+      ]
+    },
+    "memo": "スマスロ サラリーマン金太郎。リセ後600G天井短縮・設定6機械割114.9%。",
+    "counterDefs": [
+      {
+        "id": "lkintaro-kc",
+        "label": "金太郎チャンス当選",
+        "kind": "prob",
+        "icon": "crown",
+        "rarity": "confirm",
+        "referenceText": "AT確率：1/844(設1)〜1/574(設6)。"
       }
     ]
   },
@@ -19820,6 +20581,98 @@
         "denomLabel": "ゾーン到達",
         "numerLabel": "高確/ボナ",
         "referenceText": "初当り 1/319.0(設1)〜1/229.7(設6)・合算 1/122.4〜1/90.0。高設定ほど150G・300Gゾーン当選率が優遇。【数え方】150G・300G到達ごとに分母、当選で分子を押す"
+      }
+    ]
+  },
+  {
+    "catalogId": "l-bofuri",
+    "category": "smart-at",
+    "name": "スマスロ痛いのは嫌なので防御力に極振りしたいと思います。",
+    "aliases": [
+      "防振り",
+      "スマスロ防振り",
+      "L防振り",
+      "痛いのは嫌なので"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2024-06",
+    "tags": [
+      "AT",
+      "純増約5.5枚"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-26",
+      "tags": [
+        "スマスロAT",
+        "純増約5.5枚",
+        "リセ天井短縮"
+      ],
+      "specType": "疑似ボーナス＋高確率ZONEループ / 純増約5.5枚",
+      "firstHit": "ボーナス合算 約1/319.0(設1)〜約1/229.7(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 113.0%(設6)",
+      "ceilingAndQuit": "通常時950G＋αで無限高確率ZONE（ボーナス濃厚＋終了後も高確率ZONE）。設定変更時は650G＋αに短縮。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "950G＋α",
+          "note": "無限高確率ZONE突入"
+        },
+        {
+          "label": "リセット恩恵",
+          "value": "650G＋α",
+          "note": "設定変更時は天井短縮"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/319.0",
+          "payout": "97.9%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "-",
+          "payout": "98.8%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "-",
+          "payout": "100.5%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "-",
+          "payout": "105.9%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "-",
+          "payout": "109.5%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/229.7",
+          "payout": "113.0%"
+        }
+      ],
+      "keyMetrics": [
+        "純増約5.5枚の疑似ボーナスと高確率ZONEのループ型",
+        "設定変更時は650G＋αへ天井短縮"
+      ]
+    },
+    "memo": "サミーのスマスロ防振り。疑似ボーナス純増約5.5枚・リセ650G短縮。",
+    "counterDefs": [
+      {
+        "id": "lbofuri-bonus",
+        "label": "ボーナス当選",
+        "kind": "prob",
+        "icon": "star",
+        "rarity": "high",
+        "referenceText": "ボーナス合算：約1/319.0(設1)〜約1/229.7(設6)。"
       }
     ]
   },
