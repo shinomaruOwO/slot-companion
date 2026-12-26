@@ -9,7 +9,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市大宮区・大宮駅東口",
     "station": "JR大宮駅 東口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/rakuen-oomiyashinkan.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-rakuen-omiya-shinkan",
@@ -54,7 +57,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市中央区・与野本町",
     "station": "JR与野本町駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden02.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-shingarden-nishiurawa",
@@ -65,7 +71,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市桜区・西浦和",
     "station": "JR西浦和駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-nishiurawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-rakuen-minamiurawa",
@@ -88,7 +97,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市南区・北戸田",
     "station": "JR北戸田駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-kitatoda.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-kawaguchi",
@@ -99,7 +111,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "station": "JR川口駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-kawaguchi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-pia-kawaguchi",
@@ -133,7 +148,10 @@
     "prefecture": "埼玉県",
     "area": "蕨市・蕨駅",
     "station": "JR蕨駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/palazzo-warabi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-palazzo-hatogaya",
@@ -144,7 +162,10 @@
     "prefecture": "埼玉県",
     "area": "川口市・鳩ヶ谷",
     "station": "埼玉高速鉄道 鳩ヶ谷駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/palazzo-hatogaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-park-soka",
@@ -155,7 +176,10 @@
     "prefecture": "埼玉県",
     "area": "草加市・草加駅",
     "station": "東武草加駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/p-ark-soka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-park-yatsuka",
@@ -166,7 +190,10 @@
     "prefecture": "埼玉県",
     "area": "草加市・谷塚",
     "station": "東武谷塚駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/in-tanizuka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-shingarden-yashio",
@@ -199,7 +226,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市・南越谷",
     "station": "JR南越谷駅 / 東武新越谷駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/rakuen-mkg.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-shingarden-kasukabe",
@@ -211,7 +241,10 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "station": "東武春日部駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-kasukabe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-firstplaza-kasukabe",
@@ -255,7 +288,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "station": "西武所沢駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-tokorozawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-kawagoe",
@@ -266,7 +302,10 @@
     "prefecture": "埼玉県",
     "area": "川越市",
     "station": "国道254号沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-kawagoe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-pia-kawagoe",
@@ -310,7 +349,10 @@
     "prefecture": "埼玉県",
     "area": "朝霞市",
     "station": "東武朝霞駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lafesta.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-palazzo-wako",
@@ -387,7 +429,10 @@
     "prefecture": "埼玉県",
     "area": "坂戸市",
     "station": "東武坂戸駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-sakado1000.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-omiya-ekimae",
@@ -421,7 +466,10 @@
     "prefecture": "埼玉県",
     "area": "久喜市・西大輪",
     "station": "JR東鷲宮駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-washimiya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-iruma",
@@ -432,7 +480,10 @@
     "prefecture": "埼玉県",
     "area": "入間市・宮寺",
     "station": "国道16号沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-iruma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-higashimatsuyama",
@@ -454,7 +505,10 @@
     "prefecture": "埼玉県",
     "area": "深谷市・上柴町",
     "station": "JR深谷駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-fukaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-honjo",
@@ -476,7 +530,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市西区・清河寺",
     "station": "新大宮バイパス沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-seiganji.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-mgm-urawa",
@@ -487,7 +544,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市浦和区・高砂",
     "station": "JR浦和駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/mgm-urawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-firstplaza-nishiurawa",
@@ -498,7 +558,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市桜区・田島",
     "station": "JR西浦和駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-urawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-firstplaza-mizuhodai",
@@ -509,7 +572,10 @@
     "prefecture": "埼玉県",
     "area": "富士見市・東みずほ台",
     "station": "東武みずほ台駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-mizuhodai.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-firstplaza-yashio",
@@ -520,7 +586,10 @@
     "prefecture": "埼玉県",
     "area": "八潮市・大瀬",
     "station": "つくばエクスプレス八潮駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-yashio.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-firstplaza-minamikoshigaya",
@@ -542,7 +611,10 @@
     "prefecture": "埼玉県",
     "area": "川口市・並木",
     "station": "JR西川口駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gold-on-n-kawaguchi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-megagarden-tokorozawa-slot",
@@ -554,7 +626,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市・日吉町",
     "station": "西武所沢駅 西口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/tokorozawaslot.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-megagarden-tokorozawa",
@@ -598,7 +673,10 @@
     "prefecture": "埼玉県",
     "area": "川口市・安行領根岸",
     "station": "外環道川口東IC近く",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden18.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-shingarden-higashiurawa",
@@ -609,7 +687,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市緑区・東浦和",
     "station": "JR東浦和駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-higashiurawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-park-kasukabe",
@@ -620,7 +701,10 @@
     "prefecture": "埼玉県",
     "area": "春日部市・中央",
     "station": "東武春日部駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/p-ark-kasukabe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-park-koshigaya",
@@ -631,7 +715,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市・赤山町",
     "station": "東武越谷駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/p-ark-koshigaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-park-matsubara",
@@ -642,7 +729,10 @@
     "prefecture": "埼玉県",
     "area": "草加市・栄町",
     "station": "東武獨協大学前駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/park-matsubara.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yasuda-toda",
@@ -653,7 +743,10 @@
     "prefecture": "埼玉県",
     "area": "戸田市・新曽",
     "station": "JR戸田駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yasuda-toda.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yasuda-higashiomiya",
@@ -664,7 +757,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市見沼区・東大宮",
     "station": "JR東大宮駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yasuda-homiya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yasuda-misato",
@@ -675,7 +771,10 @@
     "prefecture": "埼玉県",
     "area": "三郷市・三郷",
     "station": "JR三郷駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yasuda-misato.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yasuda-yashio",
@@ -686,7 +785,10 @@
     "prefecture": "埼玉県",
     "area": "八潮市・大瀬",
     "station": "つくばエクスプレス八潮駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yasuda-yashio.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-tomoe-kawagoe",
@@ -697,7 +799,10 @@
     "prefecture": "埼玉県",
     "area": "川越市・南大塚",
     "station": "西武南大塚駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/tomoe-kawagoe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-newcrown-kawagoe2",
@@ -708,7 +813,10 @@
     "prefecture": "埼玉県",
     "area": "川越市・脇田本町",
     "station": "JR・東武川越駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/newcrown02.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-palazzo-misato-chuo",
@@ -719,7 +827,10 @@
     "prefecture": "埼玉県",
     "area": "三郷市・中央",
     "station": "つくばエクスプレス三郷中央駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/palazzo-misatochuo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-palazzo-kawagoe",
@@ -730,7 +841,10 @@
     "prefecture": "埼玉県",
     "area": "川越市・大字小仙波",
     "station": "国道16号沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/palazzo-kawagoe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sap-soka",
@@ -741,7 +855,10 @@
     "prefecture": "埼玉県",
     "area": "草加市・氷川町",
     "station": "東武草加駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sap-soka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-arena-tsuruse",
@@ -749,7 +866,10 @@
     "prefecture": "埼玉県",
     "area": "富士見市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/arena-tsuruse.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jaran-takesato",
@@ -757,7 +877,10 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jaran-takesato.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niraku-kitamoto",
@@ -765,7 +888,10 @@
     "prefecture": "埼玉県",
     "area": "北本市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niraku-kitamoto.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakata-oomiyaeki",
@@ -773,14 +899,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市大宮区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakata-oomiyaeki.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jaran-higa",
     "name": "ジャラン東川口店",
     "prefecture": "埼玉県",
     "area": "川口市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jaran-higa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-alpha",
@@ -788,7 +920,10 @@
     "prefecture": "埼玉県",
     "area": "桶川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/alpha.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sap-royal",
@@ -796,7 +931,10 @@
     "prefecture": "埼玉県",
     "area": "富士見市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sap-royal.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-park-shinden",
@@ -804,7 +942,10 @@
     "prefecture": "埼玉県",
     "area": "草加市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/park-shinden.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-r7",
@@ -812,7 +953,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市岩槻区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/r7.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-prego-tokorozawa",
@@ -820,7 +964,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/prego-tokorozawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-live-gyouda",
@@ -828,7 +975,10 @@
     "prefecture": "埼玉県",
     "area": "行田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/live-gyouda.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-pia-k",
@@ -836,7 +986,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/pia-k.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-new-hikari",
@@ -844,7 +997,10 @@
     "prefecture": "埼玉県",
     "area": "戸田市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/new-hikari.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakata-sayama",
@@ -852,7 +1008,10 @@
     "prefecture": "埼玉県",
     "area": "狭山市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakata-sayama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-iruma-2",
@@ -860,7 +1019,10 @@
     "prefecture": "埼玉県",
     "area": "入間市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-iruma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-aquage",
@@ -868,7 +1030,10 @@
     "prefecture": "埼玉県",
     "area": "川越市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/aquage.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-live-ageo-s",
@@ -876,7 +1041,10 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/live-ageo-s.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yasuda-tokorozawa",
@@ -884,7 +1052,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yasuda-tokorozawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-livegarden",
@@ -892,7 +1063,10 @@
     "prefecture": "埼玉県",
     "area": "幸手市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/livegarden.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-megagaia3399",
@@ -900,7 +1074,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市岩槻区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/megagaia3399.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-sakado",
@@ -908,7 +1085,10 @@
     "prefecture": "埼玉県",
     "area": "坂戸市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-sakado.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-d-station-joycity",
@@ -916,7 +1096,10 @@
     "prefecture": "埼玉県",
     "area": "児玉郡上里町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-station-joycity.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-kounosu",
@@ -924,7 +1107,10 @@
     "prefecture": "埼玉県",
     "area": "鴻巣市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-kounosu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-hanazono",
@@ -932,7 +1118,10 @@
     "prefecture": "埼玉県",
     "area": "深谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-hanazono.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-sugito",
@@ -940,21 +1129,30 @@
     "prefecture": "埼玉県",
     "area": "北葛飾郡杉戸町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-sugito.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ohta-niiza",
     "name": "グランドオータ新座駅前店",
     "prefecture": "埼玉県",
     "area": "新座市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ohta-niiza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ohta-shikiekimae",
     "name": "オータ志木駅前店",
     "prefecture": "埼玉県",
     "area": "志木市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ohta-shikiekimae.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-koshigayaoozato",
@@ -962,7 +1160,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/koshigayaoozato.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-garden15",
@@ -970,7 +1171,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden15.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gardenokegawa",
@@ -978,7 +1182,10 @@
     "prefecture": "埼玉県",
     "area": "桶川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gardenokegawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-concerthall-iwatsuki",
@@ -986,7 +1193,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市岩槻区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/concerthall-iwatsuki.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-daiei-wasimiya",
@@ -994,7 +1204,10 @@
     "prefecture": "埼玉県",
     "area": "久喜市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/daiei-wasimiya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-myu-kawaguchi",
@@ -1002,105 +1215,150 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/myu-kawaguchi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-shogun-yono",
     "name": "パーラー将軍　与野店",
     "prefecture": "埼玉県",
     "area": "さいたま市浦和区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/shogun-yono.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gp-satte",
     "name": "ゴープラ幸手店",
     "prefecture": "埼玉県",
     "area": "幸手市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gp-satte.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-go-pla-k",
     "name": "ゴープラ川越店",
     "prefecture": "埼玉県",
     "area": "川越市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/go-pla-k.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gp-kasukabe",
     "name": "ゴープラ５５５春日部店",
     "prefecture": "埼玉県",
     "area": "春日部市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gp-kasukabe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gp-shintokorozawa",
     "name": "ゴープラ新所沢店",
     "prefecture": "埼玉県",
     "area": "所沢市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gp-shintokorozawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gopla-fukaya",
     "name": "ゴープラ555深谷店",
     "prefecture": "埼玉県",
     "area": "深谷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gopla-fukaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gp-souka",
     "name": "ゴープラ草加店",
     "prefecture": "埼玉県",
     "area": "草加市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gp-souka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-goldenplaza-iruma",
     "name": "ゴープラ入間店",
     "prefecture": "埼玉県",
     "area": "入間市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/goldenplaza-iruma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-go-pla-kotesashi",
     "name": "ゴープラ小手指店",
     "prefecture": "埼玉県",
     "area": "所沢市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/go-pla-kotesashi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-goldenplaza",
     "name": "ゴープラ日高店",
     "prefecture": "埼玉県",
     "area": "日高市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/goldenplaza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gp-hannou",
     "name": "ゴープラ飯能店",
     "prefecture": "埼玉県",
     "area": "飯能市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gp-hannou.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-newyork-huny",
     "name": "ニューヨーク",
     "prefecture": "埼玉県",
     "area": "さいたま市緑区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/newyork-huny.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-myu-2",
     "name": "ミュー２",
     "prefecture": "埼玉県",
     "area": "川口市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/myu-2.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-myu-urawanishi",
     "name": "ミュー浦和西店",
     "prefecture": "埼玉県",
     "area": "さいたま市桜区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/myu-urawanishi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-garden-ageo",
@@ -1108,7 +1366,10 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-ageo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-garden-higashiomiya",
@@ -1116,21 +1377,30 @@
     "prefecture": "埼玉県",
     "area": "さいたま市見沼区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-higashiomiya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-concerthall-kitaurawa",
     "name": "コンサートホール北浦和",
     "prefecture": "埼玉県",
     "area": "さいたま市浦和区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/concerthall-kitaurawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-myu-souka",
     "name": "ミュー草加店",
     "prefecture": "埼玉県",
     "area": "草加市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/myu-souka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-garden-kitaharadai",
@@ -1138,7 +1408,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-kitaharadai.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yasuda-asaka",
@@ -1146,7 +1419,10 @@
     "prefecture": "埼玉県",
     "area": "朝霞市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yasuda-asaka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-d-plaza-nagase",
@@ -1154,7 +1430,10 @@
     "prefecture": "埼玉県",
     "area": "入間郡毛呂山町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-nagase.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gn-koshigaya",
@@ -1162,7 +1441,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gn-koshigaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-garden-kitaasaka",
@@ -1170,7 +1452,10 @@
     "prefecture": "埼玉県",
     "area": "朝霞市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-kitaasaka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gardenslotkamifuku",
@@ -1178,7 +1463,10 @@
     "prefecture": "埼玉県",
     "area": "ふじみ野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gardenslotkamifuku.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gplus-tokorozaw",
@@ -1186,7 +1474,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gplus-tokorozaw.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sg-musashiurawa",
@@ -1194,7 +1485,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市南区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sg-musashiurawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gardenkitayono",
@@ -1202,7 +1496,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市大宮区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gardenkitayono.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-garden-yashio",
@@ -1210,7 +1507,10 @@
     "prefecture": "埼玉県",
     "area": "八潮市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/garden-yashio.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-concerthall-hasuda",
@@ -1218,7 +1518,10 @@
     "prefecture": "埼玉県",
     "area": "蓮田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/concerthall-hasuda.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-tnet-mk12",
@@ -1226,7 +1529,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/tnet-mk12.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-tnet-sd",
@@ -1234,14 +1540,20 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/tnet-sd.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kicona-ogishima",
     "name": "キコーナ荻島店",
     "prefecture": "埼玉県",
     "area": "越谷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kicona-ogishima.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-derupara-kawaguchi",
@@ -1249,7 +1561,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/derupara-kawaguchi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-soka-kicona",
@@ -1257,7 +1572,10 @@
     "prefecture": "埼玉県",
     "area": "草加市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/soka-kicona.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-derupara-hanno",
@@ -1265,28 +1583,40 @@
     "prefecture": "埼玉県",
     "area": "飯能市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/derupara-hanno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-fan-soka",
     "name": "ピーアークピーくんファン",
     "prefecture": "埼玉県",
     "area": "草加市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/fan-soka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-iruma",
     "name": "トワーズ入間店",
     "prefecture": "埼玉県",
     "area": "入間市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-iruma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakata-hidaka",
     "name": "パチンコプラザ　ラ・カータ日高店",
     "prefecture": "埼玉県",
     "area": "日高市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakata-hidaka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-super-yumeland",
@@ -1294,7 +1624,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市岩槻区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/super-yumeland.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-kumagayaekimae",
@@ -1302,7 +1635,10 @@
     "prefecture": "埼玉県",
     "area": "熊谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-kumagayaekimae.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-daiei-hanazono",
@@ -1310,14 +1646,20 @@
     "prefecture": "埼玉県",
     "area": "深谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/daiei-hanazono.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-sayama",
     "name": "トワーズ狭山店",
     "prefecture": "埼玉県",
     "area": "狭山市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-sayama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-city-urawa",
@@ -1325,14 +1667,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市南区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/city-urawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-friend",
     "name": "フレンド",
     "prefecture": "埼玉県",
     "area": "久喜市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/friend.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-newgrand-shintoko",
@@ -1340,7 +1688,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/newgrand-shintoko.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan",
@@ -1348,14 +1699,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jump",
     "name": "ジャンプ",
     "prefecture": "埼玉県",
     "area": "所沢市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jump.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-derupara-y",
@@ -1363,21 +1720,30 @@
     "prefecture": "埼玉県",
     "area": "吉川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/derupara-y.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-navi-hanyu",
     "name": "ナビ羽生店",
     "prefecture": "埼玉県",
     "area": "羽生市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/navi-hanyu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-new-crown",
     "name": "ニュークラウン川越１号店",
     "prefecture": "埼玉県",
     "area": "川越市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/new-crown.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-new-daiei",
@@ -1385,7 +1751,10 @@
     "prefecture": "埼玉県",
     "area": "新座市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/new-daiei.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-hanyu",
@@ -1393,7 +1762,10 @@
     "prefecture": "埼玉県",
     "area": "羽生市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-hanyu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-sayama",
@@ -1401,7 +1773,10 @@
     "prefecture": "埼玉県",
     "area": "狭山市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-sayama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-kumagaya",
@@ -1409,7 +1784,10 @@
     "prefecture": "埼玉県",
     "area": "熊谷市",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-kumagaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-angel-234",
@@ -1417,7 +1795,10 @@
     "prefecture": "埼玉県",
     "area": "蕨市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/angel-234.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-seibuzone",
@@ -1425,21 +1806,30 @@
     "prefecture": "埼玉県",
     "area": "行田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/seibuzone.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-angel",
     "name": "エンジェル",
     "prefecture": "埼玉県",
     "area": "蕨市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/angel.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-k1",
     "name": "Ｋ－１",
     "prefecture": "埼玉県",
     "area": "川口市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/k1.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-estadio-higashi",
@@ -1447,21 +1837,30 @@
     "prefecture": "埼玉県",
     "area": "東松山市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/estadio-higashi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakata-kamisato",
     "name": "パチンコプラザ　ラ・カータ上里店",
     "prefecture": "埼玉県",
     "area": "児玉郡上里町",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakata-kamisato.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-kotesasi",
     "name": "一番舘　所沢小手指台店",
     "prefecture": "埼玉県",
     "area": "所沢市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-kotesasi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asahi-higasimatuyama",
@@ -1469,7 +1868,10 @@
     "prefecture": "埼玉県",
     "area": "比企郡滑川町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asahi-higasimatuyama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-sugito",
@@ -1477,14 +1879,20 @@
     "prefecture": "埼玉県",
     "area": "北葛飾郡杉戸町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-sugito.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sunrise",
     "name": "サンライズ",
     "prefecture": "埼玉県",
     "area": "さいたま市桜区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sunrise.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-city-fukaya8888",
@@ -1492,21 +1900,30 @@
     "prefecture": "埼玉県",
     "area": "深谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/city-fukaya8888.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-matsu",
     "name": "トワーズ松伏店",
     "prefecture": "埼玉県",
     "area": "北葛飾郡松伏町",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-matsu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-new-daiei3",
     "name": "ニューダイエイIII",
     "prefecture": "埼玉県",
     "area": "新座市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/new-daiei3.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-emerald",
@@ -1514,7 +1931,10 @@
     "prefecture": "埼玉県",
     "area": "入間郡毛呂山町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/emerald.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-wing-sankei",
@@ -1522,14 +1942,20 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/wing-sankei.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-sayamagaoka",
     "name": "トワーズ狭山ヶ丘店",
     "prefecture": "埼玉県",
     "area": "所沢市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-sayamagaoka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-inter-square",
@@ -1537,49 +1963,70 @@
     "prefecture": "埼玉県",
     "area": "さいたま市岩槻区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/inter-square.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-metro-p",
     "name": "メトロ・パチンコ館",
     "prefecture": "埼玉県",
     "area": "富士見市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/metro-p.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-the-city888",
     "name": "THE　CITY　南浦和888",
     "prefecture": "埼玉県",
     "area": "さいたま市南区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/the-city888.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-amusementpark",
     "name": "スカイプラザ川越店",
     "prefecture": "埼玉県",
     "area": "川越市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/amusementpark.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-skyplaza",
     "name": "スカイプラザ　大井店",
     "prefecture": "埼玉県",
     "area": "ふじみ野市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/skyplaza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakata-tsurugashima",
     "name": "ラ・カータ鶴ヶ島777",
     "prefecture": "埼玉県",
     "area": "鶴ヶ島市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakata-tsurugashima.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-y",
     "name": "トワーズ吉川店",
     "prefecture": "埼玉県",
     "area": "吉川市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-y.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-tiara",
@@ -1587,7 +2034,10 @@
     "prefecture": "埼玉県",
     "area": "蓮田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/tiara.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-mobius",
@@ -1595,7 +2045,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/mobius.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jam-asak",
@@ -1603,7 +2056,10 @@
     "prefecture": "埼玉県",
     "area": "朝霞市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jam-asak.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-wing-warabi600",
@@ -1611,7 +2067,10 @@
     "prefecture": "埼玉県",
     "area": "蕨市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/wing-warabi600.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-h",
@@ -1619,7 +2078,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市見沼区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-h.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakatasakado",
@@ -1627,14 +2089,20 @@
     "prefecture": "埼玉県",
     "area": "坂戸市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakatasakado.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niji-kitamoto",
     "name": "虹のある街北本店",
     "prefecture": "埼玉県",
     "area": "北本市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niji-kitamoto.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-aioniruma",
@@ -1642,14 +2110,20 @@
     "prefecture": "埼玉県",
     "area": "入間市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/aioniruma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-wing-a",
     "name": "ウイングエース西川口店",
     "prefecture": "埼玉県",
     "area": "川口市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/wing-a.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-lakata-urawa",
@@ -1657,14 +2131,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市浦和区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/lakata-urawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-niiza",
     "name": "一番舘　新座店",
     "prefecture": "埼玉県",
     "area": "新座市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-niiza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-arina",
@@ -1672,7 +2152,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市岩槻区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/arina.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-2060uno",
@@ -1680,7 +2163,10 @@
     "prefecture": "埼玉県",
     "area": "富士見市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/2060uno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1028uno",
@@ -1688,7 +2174,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1028uno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1092duo",
@@ -1696,7 +2185,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1092duo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-2030uno",
@@ -1704,7 +2196,10 @@
     "prefecture": "埼玉県",
     "area": "朝霞市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/2030uno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jaran-wakabaekimae",
@@ -1712,7 +2207,10 @@
     "prefecture": "埼玉県",
     "area": "鶴ヶ島市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jaran-wakabaekimae.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-d-plaza-sakado",
@@ -1720,7 +2218,10 @@
     "prefecture": "埼玉県",
     "area": "坂戸市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-sakado.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-newyork-p-1",
@@ -1728,7 +2229,10 @@
     "prefecture": "埼玉県",
     "area": "蓮田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/newyork-p-1.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1040uno",
@@ -1736,7 +2240,10 @@
     "prefecture": "埼玉県",
     "area": "ふじみ野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1040uno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-d-plaza-kasahata",
@@ -1744,7 +2251,10 @@
     "prefecture": "埼玉県",
     "area": "川越市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-kasahata.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jaran-mine",
@@ -1752,7 +2262,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jaran-mine.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-souka",
@@ -1760,7 +2273,10 @@
     "prefecture": "埼玉県",
     "area": "草加市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-souka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-320",
@@ -1768,14 +2284,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市西区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/320.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-niiza",
     "name": "トワーズ新座店",
     "prefecture": "埼玉県",
     "area": "新座市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-niiza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-omega",
@@ -1783,7 +2305,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市南区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/omega.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-tokorozawa",
@@ -1791,7 +2316,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-tokorozawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-st",
@@ -1799,14 +2327,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市大宮区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-st.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-st2",
     "name": "コトブキプラスαさいたま新都心店",
     "prefecture": "埼玉県",
     "area": "さいたま市大宮区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-st2.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-d-plaza-sayama",
@@ -1814,7 +2348,10 @@
     "prefecture": "埼玉県",
     "area": "狭山市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-sayama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dstation-k",
@@ -1822,14 +2359,20 @@
     "prefecture": "埼玉県",
     "area": "熊谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dstation-k.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-skyplaza-fujimi",
     "name": "スカイプラザ富士見店",
     "prefecture": "埼玉県",
     "area": "富士見市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/skyplaza-fujimi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-million1100",
@@ -1837,7 +2380,10 @@
     "prefecture": "埼玉県",
     "area": "朝霞市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/million1100.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-shiguma",
@@ -1845,7 +2391,10 @@
     "prefecture": "埼玉県",
     "area": "八潮市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-shiguma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-m10",
@@ -1853,7 +2402,10 @@
     "prefecture": "埼玉県",
     "area": "和光市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/m10.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1bankan-hasunuma",
@@ -1861,7 +2413,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市見沼区",
     "exchangeRateLabel": "48枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1bankan-hasunuma.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-arena-hiratuka",
@@ -1869,14 +2424,20 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/arena-hiratuka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ota-sayama-p",
     "name": "オータ狭山パチンコ館",
     "prefecture": "埼玉県",
     "area": "狭山市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ota-sayama-p.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-daiei-kasukabe",
@@ -1884,7 +2445,10 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/daiei-kasukabe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jaran-kawaguchiyahei",
@@ -1892,7 +2456,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jaran-kawaguchiyahei.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-h-toko",
@@ -1900,7 +2467,10 @@
     "prefecture": "埼玉県",
     "area": "所沢市",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-h-toko.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-hinotori",
@@ -1908,14 +2478,20 @@
     "prefecture": "埼玉県",
     "area": "比企郡川島町",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/hinotori.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-m15",
     "name": "ミリオン和光店パチンコ館",
     "prefecture": "埼玉県",
     "area": "和光市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/m15.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-d-plaza-kasumi",
@@ -1923,14 +2499,20 @@
     "prefecture": "埼玉県",
     "area": "川越市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/d-plaza-kasumi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sigma-plaza",
     "name": "コトブキプラス中尾店",
     "prefecture": "埼玉県",
     "area": "さいたま市緑区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sigma-plaza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-megabox",
@@ -1938,7 +2520,10 @@
     "prefecture": "埼玉県",
     "area": "東松山市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/megabox.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-maruhan-kamisato",
@@ -1946,7 +2531,10 @@
     "prefecture": "埼玉県",
     "area": "児玉郡上里町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/maruhan-kamisato.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-megabox-gyoda",
@@ -1954,14 +2542,20 @@
     "prefecture": "埼玉県",
     "area": "行田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/megabox-gyoda.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-uemine",
     "name": "コトブキプラス上峰店",
     "prefecture": "埼玉県",
     "area": "さいたま市中央区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-uemine.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-megabox-k",
@@ -1969,21 +2563,30 @@
     "prefecture": "埼玉県",
     "area": "北本市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/megabox-k.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-nakao",
     "name": "コトブキプラスα中尾店",
     "prefecture": "埼玉県",
     "area": "さいたま市緑区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-nakao.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-arena-bijyogi",
     "name": "アリーナ美女木店",
     "prefecture": "埼玉県",
     "area": "戸田市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/arena-bijyogi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-terao",
@@ -1991,14 +2594,20 @@
     "prefecture": "埼玉県",
     "area": "秩父市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-terao.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-scorpion-s",
     "name": "スコーピオン志木店",
     "prefecture": "埼玉県",
     "area": "志木市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/scorpion-s.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ohta-okegawaekimae",
@@ -2006,7 +2615,10 @@
     "prefecture": "埼玉県",
     "area": "桶川市",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ohta-okegawaekimae.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-okegawa",
@@ -2014,7 +2626,10 @@
     "prefecture": "埼玉県",
     "area": "桶川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-okegawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1112uno",
@@ -2022,14 +2637,20 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1112uno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-arena-fujimino",
     "name": "アリーナふじみ野店",
     "prefecture": "埼玉県",
     "area": "富士見市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/arena-fujimino.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sapgamo",
@@ -2037,7 +2658,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sapgamo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-peaks",
@@ -2045,7 +2669,10 @@
     "prefecture": "埼玉県",
     "area": "川口市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/peaks.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-chinjyara",
@@ -2053,14 +2680,20 @@
     "prefecture": "埼玉県",
     "area": "さいたま市見沼区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/chinjyara.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-meruhen",
     "name": "メルヘンワールド鷲宮店",
     "prefecture": "埼玉県",
     "area": "久喜市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/meruhen.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-win",
@@ -2068,21 +2701,30 @@
     "prefecture": "埼玉県",
     "area": "さいたま市西区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/win.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dynam-fukayahanazono",
     "name": "ダイナム埼玉深谷花園店",
     "prefecture": "埼玉県",
     "area": "深谷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dynam-fukayahanazono.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dynam-hanyu",
     "name": "ダイナム羽生店",
     "prefecture": "埼玉県",
     "area": "行田市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dynam-hanyu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ex-namekawa",
@@ -2090,7 +2732,10 @@
     "prefecture": "埼玉県",
     "area": "比企郡滑川町",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ex-namekawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-koshigaya",
@@ -2098,7 +2743,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-koshigaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-bonbonclubedogawaten",
@@ -2106,7 +2754,10 @@
     "prefecture": "埼玉県",
     "area": "三郷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/bonbonclubedogawaten.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-city08",
@@ -2114,28 +2765,40 @@
     "prefecture": "埼玉県",
     "area": "東松山市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/city08.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-niiza2",
     "name": "コトブキプラスα新座店",
     "prefecture": "埼玉県",
     "area": "新座市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-niiza2.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-niiza",
     "name": "コトブキプラス新座店",
     "prefecture": "埼玉県",
     "area": "新座市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-niiza.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kaname",
     "name": "パーラーかなめ",
     "prefecture": "埼玉県",
     "area": "川口市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kaname.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-concerthall-ageo",
@@ -2143,14 +2806,20 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/concerthall-ageo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-bonbonclubwasedaten",
     "name": "ボンボンクラブ早稲田店",
     "prefecture": "埼玉県",
     "area": "三郷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/bonbonclubwasedaten.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-ageo",
@@ -2158,7 +2827,10 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-ageo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-warabi",
@@ -2166,7 +2838,10 @@
     "prefecture": "埼玉県",
     "area": "蕨市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-warabi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-jdzkuki",
@@ -2174,7 +2849,10 @@
     "prefecture": "埼玉県",
     "area": "久喜市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/jdzkuki.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-marukitoda",
@@ -2182,7 +2860,10 @@
     "prefecture": "埼玉県",
     "area": "戸田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/marukitoda.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-oonohara",
@@ -2190,14 +2871,20 @@
     "prefecture": "埼玉県",
     "area": "秩父市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-oonohara.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niji-kawaguti",
     "name": "虹のある街川口店",
     "prefecture": "埼玉県",
     "area": "川口市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niji-kawaguti.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-uchiya",
@@ -2205,7 +2892,10 @@
     "prefecture": "埼玉県",
     "area": "さいたま市南区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-uchiya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-bonbonclub-takasu",
@@ -2213,7 +2903,10 @@
     "prefecture": "埼玉県",
     "area": "三郷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/bonbonclub-takasu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-uchimaki-yumeland",
@@ -2221,14 +2914,20 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/uchimaki-yumeland.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki-souka",
     "name": "コトブキプラスα草加店",
     "prefecture": "埼玉県",
     "area": "八潮市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki-souka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-fukaya",
@@ -2236,7 +2935,10 @@
     "prefecture": "埼玉県",
     "area": "深谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-fukaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1110uno",
@@ -2244,14 +2946,20 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1110uno.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-towars-chichibu",
     "name": "トワーズ秩父店",
     "prefecture": "埼玉県",
     "area": "秩父市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/towars-chichibu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sun-shine",
@@ -2259,21 +2967,30 @@
     "prefecture": "埼玉県",
     "area": "熊谷市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sun-shine.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kasukabe-yumeland",
     "name": "かすかべ夢らんど",
     "prefecture": "埼玉県",
     "area": "北葛飾郡杉戸町",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kasukabe-yumeland.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ohta-sayama",
     "name": "オータ狭山スロット館",
     "prefecture": "埼玉県",
     "area": "狭山市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ohta-sayama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-asuka-navi",
@@ -2281,7 +2998,10 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/asuka-navi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-daiei-kodama",
@@ -2289,7 +3009,10 @@
     "prefecture": "埼玉県",
     "area": "本庄市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/daiei-kodama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-gyoudamochida",
@@ -2297,7 +3020,10 @@
     "prefecture": "埼玉県",
     "area": "行田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/gyoudamochida.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niraku-irumashinkou",
@@ -2305,7 +3031,10 @@
     "prefecture": "埼玉県",
     "area": "入間市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niraku-irumashinkou.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niraku-hanyu",
@@ -2313,7 +3042,10 @@
     "prefecture": "埼玉県",
     "area": "羽生市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niraku-hanyu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niraku-kounosunakai",
@@ -2321,7 +3053,10 @@
     "prefecture": "埼玉県",
     "area": "鴻巣市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niraku-kounosunakai.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-niraku-kazoatago",
@@ -2329,7 +3064,10 @@
     "prefecture": "埼玉県",
     "area": "加須市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/niraku-kazoatago.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-hanyuu",
@@ -2337,14 +3075,20 @@
     "prefecture": "埼玉県",
     "area": "羽生市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/hanyuu.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ichibankan-kawagoe",
     "name": "一番舘　川越ふじみ野店",
     "prefecture": "埼玉県",
     "area": "川越市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ichibankan-kawagoe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-h-yumeland",
@@ -2352,14 +3096,20 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/h-yumeland.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-uhauha",
     "name": "ウハ・ウハ会館",
     "prefecture": "埼玉県",
     "area": "白岡市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/uhauha.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-toho-kawagoe",
@@ -2367,7 +3117,10 @@
     "prefecture": "埼玉県",
     "area": "川越市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/toho-kawagoe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dynam-kodama",
@@ -2375,7 +3128,10 @@
     "prefecture": "埼玉県",
     "area": "本庄市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dynam-kodama.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dynam-okabe",
@@ -2383,14 +3139,20 @@
     "prefecture": "埼玉県",
     "area": "深谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dynam-okabe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dynam-kamihikona",
     "name": "ダイナム上彦名店",
     "prefecture": "埼玉県",
     "area": "三郷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dynam-kamihikona.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-dynam-togasaki",
@@ -2398,21 +3160,30 @@
     "prefecture": "埼玉県",
     "area": "三郷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/dynam-togasaki.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kotobuki",
     "name": "コトブキプラス大宮店",
     "prefecture": "埼玉県",
     "area": "さいたま市大宮区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kotobuki.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-ps-box",
     "name": "Ｐ’ｓ－ＢＯＸ",
     "prefecture": "埼玉県",
     "area": "比企郡小川町",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/ps-box.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-1050asahi",
@@ -2420,21 +3191,30 @@
     "prefecture": "埼玉県",
     "area": "ふじみ野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/1050asahi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-kisai",
     "name": "パチンコキサイ",
     "prefecture": "埼玉県",
     "area": "加須市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/kisai.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-p-vegas",
     "name": "秩父パーラーベガス",
     "prefecture": "埼玉県",
     "area": "秩父市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/p-vegas.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-orange-kasukabe",
@@ -2442,7 +3222,10 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/orange-kasukabe.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-queenofcarib",
@@ -2450,7 +3233,10 @@
     "prefecture": "埼玉県",
     "area": "越谷市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/queenofcarib.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sakura-yoshikawa",
@@ -2458,14 +3244,20 @@
     "prefecture": "埼玉県",
     "area": "吉川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sakura-yoshikawa.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-happiness",
     "name": "HAPPINESS",
     "prefecture": "埼玉県",
     "area": "越谷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/happiness.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-sakura-bingohigashi",
@@ -2473,7 +3265,10 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/sakura-bingohigashi.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-rihga",
@@ -2481,14 +3276,20 @@
     "prefecture": "埼玉県",
     "area": "春日部市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/rihga.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-grade1-koshigaya",
     "name": "グレードワン",
     "prefecture": "埼玉県",
     "area": "越谷市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/grade1-koshigaya.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yamafuji-naka",
@@ -2496,7 +3297,10 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yamafuji-naka.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yamafuji-ageo",
@@ -2504,20 +3308,29 @@
     "prefecture": "埼玉県",
     "area": "上尾市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yamafuji-ageo.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yamafuji-kitamoto",
     "name": "ヤマフジ北本店",
     "prefecture": "埼玉県",
     "area": "北本市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yamafuji-kitamoto.htm"
+    }
   },
   {
     "catalogId": "hall-saitama-yamafuji-kuki",
     "name": "ヤマフジ久喜店",
     "prefecture": "埼玉県",
     "area": "久喜市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/saitama/yamafuji-kuki.htm"
+    }
   }
 ]

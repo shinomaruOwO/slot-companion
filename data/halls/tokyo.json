@@ -11,7 +11,10 @@
     "station": "JR秋葉原駅 電気街口",
     "exchangeRateLabel": "46枚貸/46枚交換（等価）",
     "anniversaryDate": "08-08",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/island.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-akihabara",
@@ -24,7 +27,10 @@
     "area": "千代田区・秋葉原",
     "station": "JR秋葉原駅 電気街口",
     "exchangeRateLabel": "46枚貸/46枚交換（等価）",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-akb.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bigapple-akihabara",
@@ -36,7 +42,10 @@
     "prefecture": "東京都",
     "area": "千代田区・秋葉原",
     "station": "JR秋葉原駅 電気街口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-apple.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-shinjuku-toho",
@@ -51,7 +60,10 @@
     "station": "JR新宿駅 東口",
     "exchangeRateLabel": "46枚貸/52枚交換",
     "anniversaryDate": "04-24",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-shinjukutoho.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-kabukicho",
@@ -65,7 +77,10 @@
     "area": "新宿区・歌舞伎町",
     "station": "西武新宿駅 / JR新宿駅",
     "exchangeRateLabel": "46枚貸/52枚交換",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-kabuki.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shinjuku-west",
@@ -110,7 +125,10 @@
     "prefecture": "東京都",
     "area": "新宿区・西新宿",
     "station": "JR新宿駅 西口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/aladdin.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rakuen-shinjuku",
@@ -132,7 +150,10 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-ikebukuro.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rakuen-ikebukuro-green",
@@ -143,7 +164,10 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-ikebukurogs.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-ikebukuro",
@@ -154,7 +178,10 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-ikebukuro.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-ikebukuro-slot",
@@ -166,7 +193,10 @@
     "prefecture": "東京都",
     "area": "豊島区・池袋",
     "station": "JR池袋駅 東口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-ikebukurosb.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-ikebukuro",
@@ -200,7 +230,10 @@
     "prefecture": "東京都",
     "area": "渋谷区・道玄坂",
     "station": "JR渋谷駅 ハチ公口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-shibuya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rakuen-shibuya-ekimae",
@@ -211,7 +244,10 @@
     "prefecture": "東京都",
     "area": "渋谷区・渋谷駅",
     "station": "JR渋谷駅 ハチ公口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-shibuyaekimae.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shibuya-honkan",
@@ -257,7 +293,10 @@
     "prefecture": "東京都",
     "area": "台東区・上野",
     "station": "JR上野駅 広小路口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-ueno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-ueno-shinkan",
@@ -268,7 +307,10 @@
     "prefecture": "東京都",
     "area": "台東区・上野",
     "station": "JR上野駅 広小路口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-ueno-ameyoko.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-ueno",
@@ -301,7 +343,10 @@
     "prefecture": "東京都",
     "area": "台東区・浅草",
     "station": "東京メトロ浅草駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/amuse-asakusa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-megacity-kamata",
@@ -325,7 +370,10 @@
     "prefecture": "東京都",
     "area": "大田区・蒲田",
     "station": "JR蒲田駅 東口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kicona-kamata.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rakuen-kamata",
@@ -336,7 +384,10 @@
     "prefecture": "東京都",
     "area": "大田区・蒲田",
     "station": "JR蒲田駅 西口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-kamata.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-omori",
@@ -402,7 +453,10 @@
     "prefecture": "東京都",
     "area": "足立区・扇",
     "station": "日暮里・舎人ライナー 扇大橋駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ougi-messe.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-park-kitaayase",
@@ -414,7 +468,10 @@
     "prefecture": "東京都",
     "area": "足立区・北綾瀬",
     "station": "東京メトロ北綾瀬駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-arkpkun-garden.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-park-takenotsuka",
@@ -425,7 +482,10 @@
     "prefecture": "東京都",
     "area": "足立区・竹ノ塚",
     "station": "東武竹ノ塚駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-ark-stadio1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-nishiarai",
@@ -447,7 +507,10 @@
     "prefecture": "東京都",
     "area": "荒川区・南千住",
     "station": "JR南千住駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-minamisenju.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-kitasenju",
@@ -481,7 +544,10 @@
     "prefecture": "東京都",
     "area": "江東区・亀戸",
     "station": "JR亀戸駅 北口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/garden-kameido.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-kameari",
@@ -492,7 +558,10 @@
     "prefecture": "東京都",
     "area": "葛飾区・亀有",
     "station": "JR亀有駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-kameari.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-shinkoiwa",
@@ -547,7 +616,10 @@
     "prefecture": "東京都",
     "area": "足立区・鹿浜",
     "station": "環七沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-shikahama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-akabane",
@@ -581,7 +653,10 @@
     "prefecture": "東京都",
     "area": "新宿区・高田馬場",
     "station": "JR高田馬場駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-a.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-koenji",
@@ -592,7 +667,10 @@
     "prefecture": "東京都",
     "area": "杉並区・高円寺",
     "station": "JR高円寺駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-kouenji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-ogikubo",
@@ -625,7 +703,10 @@
     "prefecture": "東京都",
     "area": "三鷹市・三鷹駅",
     "station": "JR三鷹駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-mitaka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-super-dstation-tachikawa",
@@ -659,7 +740,10 @@
     "prefecture": "東京都",
     "area": "立川市・曙町",
     "station": "JR立川駅 北口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-port-tachikawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-machida",
@@ -681,7 +765,10 @@
     "prefecture": "東京都",
     "area": "町田市・原町田",
     "station": "JR・小田急町田駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-machida.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-hachioji",
@@ -703,7 +790,10 @@
     "prefecture": "東京都",
     "area": "日野市・日野",
     "station": "甲州街道沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-hino.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kicona-fuchu",
@@ -714,7 +804,10 @@
     "prefecture": "東京都",
     "area": "府中市・府中町",
     "station": "京王線府中駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kicona-fuchu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sparkle-v-fuchu",
@@ -727,7 +820,10 @@
     "prefecture": "東京都",
     "area": "府中市・府中町",
     "station": "京王線府中駅 北口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sparkle5.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-aviva-fuchu",
@@ -749,7 +845,10 @@
     "prefecture": "東京都",
     "area": "調布市・布田",
     "station": "京王線調布駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/concert-chofu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-million-chofu",
@@ -771,7 +870,10 @@
     "prefecture": "東京都",
     "area": "立川市・曙町",
     "station": "JR立川駅 北口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-tachikawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-island-tachikawa",
@@ -793,7 +895,10 @@
     "prefecture": "東京都",
     "area": "立川市・曙町",
     "station": "JR立川駅 北口",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jias.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dstation-hachioji-kitano",
@@ -826,7 +931,10 @@
     "prefecture": "東京都",
     "area": "八王子市・四谷町",
     "station": "陣馬街道沿い",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-hachioji-y.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-akishima",
@@ -837,7 +945,10 @@
     "prefecture": "東京都",
     "area": "昭島市・田中町",
     "station": "JR昭島駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-akishima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-ome",
@@ -848,7 +959,10 @@
     "prefecture": "東京都",
     "area": "青梅市・今井",
     "station": "青梅IC近く",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-oume.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-ome-shinmachi",
@@ -859,7 +973,10 @@
     "prefecture": "東京都",
     "area": "青梅市・新町",
     "station": "JR小作駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-ohme-shin.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-higashiyamato",
@@ -892,7 +1009,10 @@
     "prefecture": "東京都",
     "area": "江戸川区・南小岩",
     "station": "JR小岩駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-koiwa-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-oyama",
@@ -903,7 +1023,10 @@
     "prefecture": "東京都",
     "area": "板橋区・大山町",
     "station": "東武大山駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-ooyama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-kamata-higashi",
@@ -936,7 +1059,10 @@
     "prefecture": "東京都",
     "area": "中野区・中野",
     "station": "JR中野駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/granpa-nakano.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-granpa-okubo",
@@ -959,7 +1085,10 @@
     "prefecture": "東京都",
     "area": "新宿区・百人町",
     "station": "JR新大久保駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/zent-shin-okubo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dstation-kinshicho",
@@ -1037,7 +1166,10 @@
     "prefecture": "東京都",
     "area": "荒川区・西日暮里",
     "station": "JR西日暮里駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/concerthall-ara.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-concert-f-narimasu",
@@ -1048,7 +1180,10 @@
     "prefecture": "東京都",
     "area": "板橋区・成増",
     "station": "東武成増駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/concert-f-narimasu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shinjuku-higashi",
@@ -1070,7 +1205,10 @@
     "prefecture": "東京都",
     "area": "新宿区・百人町",
     "station": "JR新大久保駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/shin-okuboekimae.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shinkoiwa",
@@ -1169,7 +1307,10 @@
     "prefecture": "東京都",
     "area": "板橋区・仲宿",
     "station": "都営板橋区役所前駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-nakajuku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda-higashiikebukuro",
@@ -1191,7 +1332,10 @@
     "prefecture": "東京都",
     "area": "西東京市・谷戸町",
     "station": "西武ひばりヶ丘駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-hibarigaoka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-musashisakai",
@@ -1202,7 +1346,10 @@
     "prefecture": "東京都",
     "area": "武蔵野市・境",
     "station": "JR武蔵境駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-musashisakai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-takenotsuka",
@@ -1213,7 +1360,10 @@
     "prefecture": "東京都",
     "area": "足立区・竹の塚",
     "station": "東武竹ノ塚駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-take.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-sasazuka",
@@ -1224,7 +1374,10 @@
     "prefecture": "東京都",
     "area": "渋谷区・笹塚",
     "station": "京王笹塚駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-sasazuka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-md-meguro",
@@ -1235,7 +1388,10 @@
     "prefecture": "東京都",
     "area": "品川区・上大崎",
     "station": "JR目黒駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/md-meguro.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gordon-soshigaya",
@@ -1246,7 +1402,10 @@
     "prefecture": "東京都",
     "area": "世田谷区・祖師谷",
     "station": "小田急祖師ヶ谷大蔵駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gold-on-soshigaya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gordon-nagayama",
@@ -1257,7 +1416,10 @@
     "prefecture": "東京都",
     "area": "多摩市・永山",
     "station": "京王・小田急永山駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/godon-nagayama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gordon-shinagawa",
@@ -1312,7 +1474,10 @@
     "prefecture": "東京都",
     "area": "港区・芝",
     "station": "JR田町駅 / 都営三田駅",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-ark-mita.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-park-shinkoiwa",
@@ -1331,7 +1496,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/exafirst.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ziath-minami",
@@ -1339,7 +1507,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ziath-minami.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-vega-tateishi",
@@ -1347,7 +1518,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/vega-tateishi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-derupara9-h",
@@ -1355,7 +1529,10 @@
     "prefecture": "東京都",
     "area": "東村",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/derupara9-h.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mikado-tanashi",
@@ -1363,7 +1540,10 @@
     "prefecture": "東京都",
     "area": "西東京市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mikado-tanashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-gotanno",
@@ -1371,7 +1551,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pia-gotanno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-h",
@@ -1379,7 +1562,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pia-h.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-zousiki2",
@@ -1387,7 +1573,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pia-zousiki2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia1",
@@ -1395,7 +1584,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pia1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-parkkitasenju",
@@ -1403,7 +1595,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/parkkitasenju.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-u",
@@ -1411,7 +1606,10 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pia-u.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-op-jiyugaoka",
@@ -1419,7 +1617,10 @@
     "prefecture": "東京都",
     "area": "目黒区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/op-jiyugaoka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pia-machida2",
@@ -1427,14 +1628,20 @@
     "prefecture": "東京都",
     "area": "町田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pia-machida2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hiroki-higashi",
     "name": "ヒロキ東口店",
     "prefecture": "東京都",
     "area": "大田区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hiroki-higashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kaneman-hibarigaoka",
@@ -1442,7 +1649,10 @@
     "prefecture": "東京都",
     "area": "西東京市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kaneman-hibarigaoka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-p-jiyugaoka",
@@ -1450,7 +1660,10 @@
     "prefecture": "東京都",
     "area": "目黒区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-jiyugaoka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-palazzo-shimura",
@@ -1458,7 +1671,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/palazzo-shimura.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shinjuku",
@@ -1466,7 +1682,10 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-shinjuku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-prego-ex",
@@ -1474,7 +1693,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/prego-ex.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hiroki-3",
@@ -1482,7 +1704,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hiroki-3.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dstation-kinshicho-2",
@@ -1490,7 +1715,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dstation-kinshicho.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ch-kitasenjyu",
@@ -1498,7 +1726,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ch-kitasenjyu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gardenitabashi",
@@ -1506,7 +1737,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gardenitabashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-123plusshinonome",
@@ -1514,7 +1748,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/123plusshinonome.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rakuen-ohyama",
@@ -1522,7 +1759,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-ohyama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-crown-s",
@@ -1530,7 +1770,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/crown-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rakuen-ameyoko",
@@ -1538,7 +1781,10 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rakuen-ameyoko.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mikado-gotannno",
@@ -1546,7 +1792,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mikado-gotannno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-vegas-shinjuku",
@@ -1554,14 +1803,20 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/vegas-shinjuku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-tomoe-machida",
     "name": "パールショップともえ町田609",
     "prefecture": "東京都",
     "area": "町田市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/tomoe-machida.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-smart-prego",
@@ -1569,7 +1824,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/smart-prego.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dmg-diamondgames",
@@ -1577,7 +1835,10 @@
     "prefecture": "東京都",
     "area": "小金井市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dmg-diamondgames.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-diamond",
@@ -1585,14 +1846,20 @@
     "prefecture": "東京都",
     "area": "小金井市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/diamond.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-asahihatagaya2",
     "name": "アサヒ幡ヶ谷2号店",
     "prefecture": "東京都",
     "area": "渋谷区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/asahihatagaya2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-imazuya",
@@ -1600,7 +1867,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-imazuya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dstation-shinkoiwa",
@@ -1608,7 +1878,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dstation-shinkoiwa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-hyamato",
@@ -1616,7 +1889,10 @@
     "prefecture": "東京都",
     "area": "東大和市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-hyamato.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-opa",
@@ -1624,7 +1900,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/opa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hiroki-seiwa",
@@ -1632,7 +1911,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hiroki-seiwa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shibuya-n",
@@ -1640,7 +1922,10 @@
     "prefecture": "東京都",
     "area": "渋谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-shibuya-n.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-prego-nagayama",
@@ -1648,7 +1933,10 @@
     "prefecture": "東京都",
     "area": "多摩市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/prego-nagayama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-shinkoiwa39",
@@ -1656,7 +1944,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-shinkoiwa39.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-espace-aka-shin",
@@ -1664,7 +1955,10 @@
     "prefecture": "東京都",
     "area": "港区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/espace-aka-shin.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-parco",
@@ -1672,7 +1966,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/parco.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-newgrand",
@@ -1680,7 +1977,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/newgrand.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-western-ka",
@@ -1688,7 +1988,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/western-ka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-western-part1",
@@ -1696,7 +1999,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/western-part1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sandra",
@@ -1704,7 +2010,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sandra.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-grandship",
@@ -1712,7 +2021,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/grandship.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-grandhall-n",
@@ -1720,7 +2032,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/grandhall-n.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pandora-m",
@@ -1728,7 +2043,10 @@
     "prefecture": "東京都",
     "area": "町田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pandora-m.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-western-kan7",
@@ -1736,7 +2054,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/western-kan7.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-ooizumigakuen",
@@ -1744,7 +2065,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-ooizumigakuen.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda-shimizu",
@@ -1752,7 +2076,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-shimizu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-shogunkasai",
@@ -1760,7 +2087,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/shogunkasai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-shogun",
@@ -1768,7 +2098,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/shogun.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-garden-chitose",
@@ -1776,7 +2109,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/garden-chitose.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-arrow-ikegami",
@@ -1784,7 +2120,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/arrow-ikegami.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-big-dipper-kouen",
@@ -1792,7 +2131,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-dipper-kouen.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda-7",
@@ -1800,7 +2142,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-7.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda-6",
@@ -1808,7 +2153,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-6.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda-oyama-2",
@@ -1816,14 +2164,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-oyama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda4",
     "name": "やすだ大山４号店",
     "prefecture": "東京都",
     "area": "板橋区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda4.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yasuda-9",
@@ -1831,7 +2185,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yasuda-9.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-big-dipper",
@@ -1839,14 +2196,20 @@
     "prefecture": "東京都",
     "area": "港区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-dipper.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-narimasukaikan",
     "name": "成増会館",
     "prefecture": "東京都",
     "area": "板橋区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/narimasukaikan.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mg-chofu",
@@ -1854,7 +2217,10 @@
     "prefecture": "東京都",
     "area": "調布市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mg-chofu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-shogun-tabata",
@@ -1862,7 +2228,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/shogun-tabata.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ozec-kokubunji",
@@ -1870,7 +2239,10 @@
     "prefecture": "東京都",
     "area": "国分寺市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ozec-kokubunji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-western-ichinoe",
@@ -1878,7 +2250,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/western-ichinoe.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-monzen",
@@ -1886,7 +2261,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/monzen.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-big-dipper-kiba",
@@ -1894,14 +2272,20 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-dipper-kiba.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-k1-akabane",
     "name": "Ｋ－１赤羽店",
     "prefecture": "東京都",
     "area": "北区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/k1-akabane.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ais-akishima",
@@ -1909,7 +2293,10 @@
     "prefecture": "東京都",
     "area": "昭島市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ais-akishima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bigdipper-higanaka",
@@ -1917,7 +2304,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bigdipper-higanaka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-seven-shinkoenji",
@@ -1925,7 +2315,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/seven-shinkoenji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-derupara7horinouti",
@@ -1933,7 +2326,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/derupara7horinouti.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-derupara6-akiruno",
@@ -1941,7 +2337,10 @@
     "prefecture": "東京都",
     "area": "あきる野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/derupara6-akiruno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-derupara10",
@@ -1949,7 +2348,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/derupara10.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-derupara9-asakawa",
@@ -1957,7 +2359,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/derupara9-asakawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-toyohall",
@@ -1965,7 +2370,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/toyohall.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jaran-gotanda",
@@ -1973,7 +2381,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jaran-gotanda.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-koshien-ikebukuro",
@@ -1981,7 +2392,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/koshien-ikebukuro.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-creer-fuchu",
@@ -1989,7 +2403,10 @@
     "prefecture": "東京都",
     "area": "府中市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/creer-fuchu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gap",
@@ -1997,7 +2414,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gap.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-nishikoyama",
@@ -2005,7 +2425,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-nishikoyama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-kinshicho2",
@@ -2013,7 +2436,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-kinshicho2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-megagaia-meidaimae",
@@ -2021,7 +2447,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/megagaia-meidaimae.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-2010uno",
@@ -2029,7 +2458,10 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/2010uno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-janjan-asagaya",
@@ -2037,7 +2469,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/janjan-asagaya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoya-p1",
@@ -2045,28 +2480,40 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoya-p1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-challenger-tama",
     "name": "チャレンジャー多摩大塚店",
     "prefecture": "東京都",
     "area": "八王子市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/challenger-tama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-papple",
     "name": "ピーアップル小台店",
     "prefecture": "東京都",
     "area": "荒川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/papple.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-fiore-hamadayama",
     "name": "パーラーフィオーレ浜田山",
     "prefecture": "東京都",
     "area": "杉並区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/fiore-hamadayama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-zap-oomori",
@@ -2074,7 +2521,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/zap-oomori.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gogo7",
@@ -2082,7 +2532,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gogo7.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-uchu-ayase",
@@ -2090,7 +2543,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/uchu-ayase.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-matsuya",
@@ -2098,7 +2554,10 @@
     "prefecture": "東京都",
     "area": "目黒区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/matsuya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sparkle-f",
@@ -2106,7 +2565,10 @@
     "prefecture": "東京都",
     "area": "府中市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sparkle-f.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kokubunji-monaco",
@@ -2114,7 +2576,10 @@
     "prefecture": "東京都",
     "area": "国分寺市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kokubunji-monaco.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kameido-stardust",
@@ -2122,7 +2587,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kameido-stardust.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bambii",
@@ -2130,7 +2598,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bambii.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaianext-hkoganei",
@@ -2138,7 +2609,10 @@
     "prefecture": "東京都",
     "area": "小金井市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaianext-hkoganei.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-yoga",
@@ -2146,21 +2620,30 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-yoga.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sparkle1",
     "name": "スパークルI",
     "prefecture": "東京都",
     "area": "府中市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sparkle1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-concert-nogata",
     "name": "コンサートホール野方",
     "prefecture": "東京都",
     "area": "中野区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/concert-nogata.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-papple-oku",
@@ -2168,7 +2651,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/papple-oku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-m20",
@@ -2176,7 +2662,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/m20.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-seven-nishihachioji",
@@ -2184,7 +2673,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/seven-nishihachioji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-atkodaira",
@@ -2192,14 +2684,20 @@
     "prefecture": "東京都",
     "area": "小平市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/atkodaira.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-m1",
     "name": "ミリオン石神井公園店　パチンコ館",
     "prefecture": "東京都",
     "area": "練馬区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/m1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoya-oomorimachi",
@@ -2207,7 +2705,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoya-oomorimachi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kintoki-k-kamata",
@@ -2215,7 +2716,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kintoki-k-kamata.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bigdipper",
@@ -2223,7 +2727,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bigdipper.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-kamata-h",
@@ -2231,7 +2738,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-kamata-h.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ch-simura",
@@ -2239,14 +2749,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ch-simura.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-fiore",
     "name": "フィオーレ荻窪",
     "prefecture": "東京都",
     "area": "杉並区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/fiore.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-palazzo-katsu",
@@ -2254,7 +2770,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/palazzo-katsu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kicona-shin",
@@ -2262,7 +2781,10 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kicona-shin.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sparkle2",
@@ -2270,7 +2792,10 @@
     "prefecture": "東京都",
     "area": "府中市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sparkle2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-suidou-mitoya",
@@ -2278,7 +2803,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/suidou-mitoya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gran-haneda",
@@ -2286,14 +2814,20 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gran-haneda.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-fiore-eifuku",
     "name": "パーラーフィオーレ永福町",
     "prefecture": "東京都",
     "area": "杉並区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/fiore-eifuku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pdr-maruhon",
@@ -2301,7 +2835,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pdr-maruhon.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoya-m2",
@@ -2309,7 +2846,10 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoya-m2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-academy",
@@ -2317,7 +2857,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/academy.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoya-m1",
@@ -2325,14 +2868,20 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoya-m1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bambie",
     "name": "バンビー大島店",
     "prefecture": "東京都",
     "area": "江東区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bambie.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sanei",
@@ -2340,14 +2889,20 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sanei.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobuki-kouenji",
     "name": "コトブキプラス東高円寺店",
     "prefecture": "東京都",
     "area": "杉並区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobuki-kouenji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kokusai-center",
@@ -2355,7 +2910,10 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kokusai-center.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-monzen-stardust",
@@ -2363,7 +2921,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/monzen-stardust.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-fortune",
@@ -2371,7 +2932,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/fortune.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pdk",
@@ -2379,7 +2943,10 @@
     "prefecture": "東京都",
     "area": "東村",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pdk.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dstation-hachiouji",
@@ -2387,7 +2954,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dstation-hachiouji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-imazuya-iriya",
@@ -2395,7 +2965,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/imazuya-iriya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-das",
@@ -2403,7 +2976,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/das.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-opusoneebisu",
@@ -2411,7 +2987,10 @@
     "prefecture": "東京都",
     "area": "渋谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/opusoneebisu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-daio",
@@ -2419,14 +2998,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/daio.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pony",
     "name": "ポニー",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pony.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-otsuka",
@@ -2434,7 +3019,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-otsuka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-city-shinozakisouth1",
@@ -2442,7 +3030,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/city-shinozakisouth1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-core21",
@@ -2450,14 +3041,20 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/core21.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-p-apple-h",
     "name": "ピーアップル東尾久店",
     "prefecture": "東京都",
     "area": "荒川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-apple-h.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-grand",
@@ -2465,7 +3062,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-grand.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-park",
@@ -2473,7 +3073,10 @@
     "prefecture": "東京都",
     "area": "あきる野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/park.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-grandohta-s",
@@ -2481,21 +3084,30 @@
     "prefecture": "東京都",
     "area": "多摩市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/grandohta-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-winbell-east",
     "name": "ウインベルイースト3rd",
     "prefecture": "東京都",
     "area": "荒川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/winbell-east.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sunpalace-o",
     "name": "サンパレス環七大杉店",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sunpalace-o.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-granport",
@@ -2503,14 +3115,20 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/granport.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-welcome-h",
     "name": "オータ東久留米店",
     "prefecture": "東京都",
     "area": "東久留米市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/welcome-h.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kitasenjusss",
@@ -2518,7 +3136,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kitasenjusss.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-fullhouse",
@@ -2526,7 +3147,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/fullhouse.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-wing",
@@ -2534,7 +3158,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/wing.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-to",
@@ -2542,7 +3169,10 @@
     "prefecture": "東京都",
     "area": "目黒区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-to.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kaleido-kyodo",
@@ -2550,14 +3180,20 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kaleido-kyodo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-hamura",
     "name": "トワーズ羽村店",
     "prefecture": "東京都",
     "area": "羽村",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-hamura.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-palazzo-senkawa",
@@ -2565,14 +3201,20 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/palazzo-senkawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-million22",
     "name": "ミリオン高円寺２２号店",
     "prefecture": "東京都",
     "area": "杉並区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/million22.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-komazawa",
@@ -2580,14 +3222,20 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-komazawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kings",
     "name": "キングス",
     "prefecture": "東京都",
     "area": "北区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kings.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-komae",
@@ -2595,7 +3243,10 @@
     "prefecture": "東京都",
     "area": "狛江市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-komae.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-venus",
@@ -2603,7 +3254,10 @@
     "prefecture": "東京都",
     "area": "昭島市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/venus.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gold-on-tama",
@@ -2611,7 +3265,10 @@
     "prefecture": "東京都",
     "area": "多摩市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gold-on-tama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sparkle",
@@ -2619,7 +3276,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sparkle.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-marche-a",
@@ -2627,7 +3287,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/marche-a.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-kanda",
@@ -2635,7 +3298,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-kanda.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-world",
@@ -2643,7 +3309,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/world.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kaleido-shimokita",
@@ -2651,14 +3320,20 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kaleido-shimokita.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-musashi",
     "name": "トワーズ武蔵村山店",
     "prefecture": "東京都",
     "area": "武蔵村",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-musashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-juraku-ouji",
@@ -2666,7 +3341,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/juraku-ouji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-shimoigusa",
@@ -2674,14 +3352,20 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-shimoigusa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-yotsuya",
     "name": "トワーズ四谷店",
     "prefecture": "東京都",
     "area": "八王子市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-yotsuya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jaran-takashimadaira",
@@ -2689,7 +3373,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jaran-takashimadaira.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-delfeel",
@@ -2697,7 +3384,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/delfeel.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-kameari",
@@ -2705,7 +3395,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-kameari.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jaranmizumoto",
@@ -2713,14 +3406,20 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jaranmizumoto.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-kanouya",
     "name": "トワーズ叶谷店",
     "prefecture": "東京都",
     "area": "八王子市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-kanouya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-challenger-nozuta",
@@ -2728,14 +3427,20 @@
     "prefecture": "東京都",
     "area": "町田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/challenger-nozuta.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-m5",
     "name": "ミリオン上石神井５号店",
     "prefecture": "東京都",
     "area": "練馬区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/m5.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-arena-t",
@@ -2743,7 +3448,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/arena-t.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sap-hino",
@@ -2751,7 +3459,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sap-hino.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-newgrand-takai",
@@ -2759,7 +3470,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/newgrand-takai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-2000uno",
@@ -2767,14 +3481,20 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/2000uno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jumbo-machida",
     "name": "チャレンジャー町田",
     "prefecture": "東京都",
     "area": "町田市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jumbo-machida.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-lakata-mizuho",
@@ -2782,14 +3502,20 @@
     "prefecture": "東京都",
     "area": "西多摩郡瑞穂町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/lakata-mizuho.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-higashi",
     "name": "トワーズ東久留米店",
     "prefecture": "東京都",
     "area": "東久留米市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-higashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-2090uno",
@@ -2797,7 +3523,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/2090uno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-d-fly",
@@ -2805,7 +3534,10 @@
     "prefecture": "東京都",
     "area": "東村",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/d-fly.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-newtokyo-higashi",
@@ -2813,7 +3545,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/newtokyo-higashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-aion-toyoda",
@@ -2821,14 +3556,20 @@
     "prefecture": "東京都",
     "area": "日野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/aion-toyoda.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ox-honisshiki",
     "name": "オックス本一色",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ox-honisshiki.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sap-tachikawa",
@@ -2836,14 +3577,20 @@
     "prefecture": "東京都",
     "area": "立川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sap-tachikawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-nishihachi",
     "name": "トワーズ西八店",
     "prefecture": "東京都",
     "area": "八王子市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-nishihachi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ramo",
@@ -2851,7 +3598,10 @@
     "prefecture": "東京都",
     "area": "日野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ramo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-miyako",
@@ -2859,7 +3609,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/miyako.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-loonloon",
@@ -2867,7 +3620,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/loonloon.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jaran-asakusa",
@@ -2875,7 +3631,10 @@
     "prefecture": "東京都",
     "area": "台東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jaran-asakusa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-million16th",
@@ -2883,7 +3642,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/million16th.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jaran-yazaike",
@@ -2891,7 +3653,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jaran-yazaike.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sh-shinagawa",
@@ -2899,14 +3664,20 @@
     "prefecture": "東京都",
     "area": "港区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sh-shinagawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-seed-kamiitabashi",
     "name": "シード上板橋店",
     "prefecture": "東京都",
     "area": "板橋区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/seed-kamiitabashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-monaco",
@@ -2914,7 +3685,10 @@
     "prefecture": "東京都",
     "area": "西東京市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/monaco.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-2050uno",
@@ -2922,7 +3696,10 @@
     "prefecture": "東京都",
     "area": "港区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/2050uno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-toho-ikebukuro",
@@ -2930,7 +3707,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/toho-ikebukuro.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-redorock-g",
@@ -2938,7 +3718,10 @@
     "prefecture": "東京都",
     "area": "目黒区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/redorock-g.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-face1100",
@@ -2946,7 +3729,10 @@
     "prefecture": "東京都",
     "area": "西多摩郡瑞穂町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/face1100.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-123sasazukaten",
@@ -2954,7 +3740,10 @@
     "prefecture": "東京都",
     "area": "渋谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/123sasazukaten.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-cosmic-hachioji2",
@@ -2962,7 +3751,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/cosmic-hachioji2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sunshine-naka",
@@ -2970,14 +3762,20 @@
     "prefecture": "東京都",
     "area": "府中市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sunshine-naka.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-7",
     "name": "パーラースーパーセブン学芸大学店",
     "prefecture": "東京都",
     "area": "目黒区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/7.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-crown",
@@ -2985,7 +3783,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-crown.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-challenger",
@@ -2993,14 +3794,20 @@
     "prefecture": "東京都",
     "area": "福生市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/challenger.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kuronosu",
     "name": "クロノス",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kuronosu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-challenger7",
@@ -3008,7 +3815,10 @@
     "prefecture": "東京都",
     "area": "福生市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/challenger7.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-crown-n",
@@ -3016,14 +3826,20 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/crown-n.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sunflower",
     "name": "サンフラワー千ヶ瀬店",
     "prefecture": "東京都",
     "area": "青梅市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sunflower.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-newmatuya",
@@ -3031,14 +3847,20 @@
     "prefecture": "東京都",
     "area": "港区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/newmatuya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-m12",
     "name": "ミリオン東武練馬店パチンコ館",
     "prefecture": "東京都",
     "area": "練馬区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/m12.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-asahi-morishita",
@@ -3046,7 +3868,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/asahi-morishita.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kicona-hirai",
@@ -3054,7 +3879,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kicona-hirai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-vegas-kokubunji",
@@ -3062,7 +3890,10 @@
     "prefecture": "東京都",
     "area": "国分寺市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/vegas-kokubunji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-amijaamigo-akishima",
@@ -3070,7 +3901,10 @@
     "prefecture": "東京都",
     "area": "昭島市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/amijaamigo-akishima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-angel",
@@ -3078,7 +3912,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/angel.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-oojima",
@@ -3086,7 +3923,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-oojima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jipang",
@@ -3094,7 +3934,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jipang.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-angel-v",
@@ -3102,7 +3945,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/angel-v.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-janjan-part2",
@@ -3110,14 +3956,20 @@
     "prefecture": "東京都",
     "area": "町田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/janjan-part2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bellagio-higashijujo",
     "name": "ベラジオ東十条店",
     "prefecture": "東京都",
     "area": "北区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bellagio-higashijujo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-cosmo-hikari",
@@ -3125,7 +3977,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/cosmo-hikari.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-omori-kintoki",
@@ -3133,7 +3988,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/omori-kintoki.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-city-z",
@@ -3141,7 +3999,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/city-z.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-galileo",
@@ -3149,7 +4010,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/galileo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gold-se",
@@ -3157,7 +4021,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gold-se.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ais",
@@ -3165,7 +4032,10 @@
     "prefecture": "東京都",
     "area": "小平市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ais.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-king-setagaya",
@@ -3173,14 +4043,20 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/king-setagaya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-janjan-ko",
     "name": "ジャンジャンマールゴット調布国領駅前",
     "prefecture": "東京都",
     "area": "調布市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/janjan-ko.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-janjan-marlgod",
@@ -3188,14 +4064,20 @@
     "prefecture": "東京都",
     "area": "日野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/janjan-marlgod.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-hiroo",
     "name": "ヒノマル広尾店",
     "prefecture": "東京都",
     "area": "渋谷区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-hiroo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-janjan-takashima",
@@ -3203,14 +4085,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/janjan-takashima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-oumeic",
     "name": "トワーズ青梅ＩＣ店",
     "prefecture": "東京都",
     "area": "青梅市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-oumeic.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-mizue2",
@@ -3218,7 +4106,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-mizue2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kamataseven",
@@ -3226,21 +4117,30 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kamataseven.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kyuden-higashiguchi",
     "name": "キューデン東口店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kyuden-higashiguchi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-city-southzero",
     "name": "ベルシティザシティ篠崎南口０",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/city-southzero.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-city-shinozaki",
@@ -3248,7 +4148,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/city-shinozaki.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-kinshicho",
@@ -3256,14 +4159,20 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-kinshicho.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-maruhan-koiwa-p",
     "name": "マルハン小岩パチンコ館",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/maruhan-koiwa-p.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pacino-s",
@@ -3271,7 +4180,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pacino-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-ekoda",
@@ -3279,7 +4191,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-ekoda.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hinomaru-nerima",
@@ -3287,7 +4202,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hinomaru-nerima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-aion-n",
@@ -3295,7 +4213,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/aion-n.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-marmade2",
@@ -3303,14 +4224,20 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/marmade2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-juraku3",
     "name": "ジュラク３",
     "prefecture": "東京都",
     "area": "北区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/juraku3.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-slot-ocean",
@@ -3318,14 +4245,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/slot-ocean.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-oyama-ocean",
     "name": "大山オーシャンパチンコ専門館",
     "prefecture": "東京都",
     "area": "板橋区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/oyama-ocean.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kokusai-nakamura",
@@ -3333,7 +4266,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kokusai-nakamura.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dstation-tachikawa",
@@ -3341,7 +4277,10 @@
     "prefecture": "東京都",
     "area": "立川市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dstation-tachikawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jumbo",
@@ -3349,7 +4288,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jumbo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-okudo-messe",
@@ -3357,14 +4299,20 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/okudo-messe.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ke",
     "name": "京浜ホール",
     "prefecture": "東京都",
     "area": "大田区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ke.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoya-kandanishi",
@@ -3372,7 +4320,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoya-kandanishi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-wbeast-s",
@@ -3380,14 +4331,20 @@
     "prefecture": "東京都",
     "area": "荒川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/wbeast-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-apple",
     "name": "パーラーアップル砂町店",
     "prefecture": "東京都",
     "area": "江東区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/apple.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-orient-akigawa",
@@ -3395,7 +4352,10 @@
     "prefecture": "東京都",
     "area": "あきる野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/orient-akigawa.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-presas",
@@ -3403,14 +4363,20 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/presas.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sanko-sekimachi",
     "name": "サンコー関町店",
     "prefecture": "東京都",
     "area": "練馬区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sanko-sekimachi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-pacino-nakameguro",
@@ -3418,7 +4384,10 @@
     "prefecture": "東京都",
     "area": "目黒区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/pacino-nakameguro.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sap-kitano",
@@ -3426,7 +4395,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sap-kitano.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dedamaou",
@@ -3434,14 +4406,20 @@
     "prefecture": "東京都",
     "area": "西東京市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dedamaou.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kyuden-annex",
     "name": "キューデン・アネックス",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kyuden-annex.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-aquamtg",
@@ -3449,7 +4427,10 @@
     "prefecture": "東京都",
     "area": "中央区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/aquamtg.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-minowa-sunlucky",
@@ -3457,7 +4438,10 @@
     "prefecture": "東京都",
     "area": "荒川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/minowa-sunlucky.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sanco-umejima",
@@ -3465,14 +4449,20 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sanco-umejima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sigma-kotobuki",
     "name": "コトブキプラス谷在家店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sigma-kotobuki.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-eleven-umeyashiki",
@@ -3480,7 +4470,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/eleven-umeyashiki.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-palazzo-akitu",
@@ -3488,7 +4481,10 @@
     "prefecture": "東京都",
     "area": "清瀬市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/palazzo-akitu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-orient-shinmachi",
@@ -3496,7 +4492,10 @@
     "prefecture": "東京都",
     "area": "青梅市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/orient-shinmachi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ozec-littleangel",
@@ -3504,14 +4503,20 @@
     "prefecture": "東京都",
     "area": "羽村",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ozec-littleangel.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobukidaisiten",
     "name": "コトブキプラス大師店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobukidaisiten.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sancha2",
@@ -3519,14 +4524,20 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sancha2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-golden-bell",
     "name": "ゴールデンベル　新高島平駅前店",
     "prefecture": "東京都",
     "area": "板橋区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/golden-bell.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ruminasu-n",
@@ -3534,7 +4545,10 @@
     "prefecture": "東京都",
     "area": "荒川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ruminasu-n.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sancha1",
@@ -3542,7 +4556,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sancha1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-beam-takakura",
@@ -3550,7 +4567,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/beam-takakura.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-taihei",
@@ -3558,7 +4578,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-taihei.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-g-hikifune",
@@ -3566,7 +4589,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/g-hikifune.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoyakinsityominami",
@@ -3574,7 +4600,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoyakinsityominami.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mitoya-jackpot",
@@ -3582,7 +4611,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mitoya-jackpot.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kinshi-mitoya",
@@ -3590,7 +4622,10 @@
     "prefecture": "東京都",
     "area": "墨田区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kinshi-mitoya.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-toho-kaname",
@@ -3598,14 +4633,20 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/toho-kaname.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kainosneos",
     "name": "カイノスネオス",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kainosneos.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dia",
@@ -3613,7 +4654,10 @@
     "prefecture": "東京都",
     "area": "町田市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dia.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-kanamachi-s",
@@ -3621,7 +4665,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-kanamachi-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-h-murayama",
@@ -3629,7 +4676,10 @@
     "prefecture": "東京都",
     "area": "東村",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-h-murayama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-nishinippori-s",
@@ -3637,7 +4687,10 @@
     "prefecture": "東京都",
     "area": "荒川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-nishinippori-s.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-kyodo",
@@ -3645,7 +4698,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-kyodo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-orient-kabe",
@@ -3653,7 +4709,10 @@
     "prefecture": "東京都",
     "area": "青梅市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/orient-kabe.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-juraku2",
@@ -3661,7 +4720,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/juraku2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yugekijou3",
@@ -3669,7 +4731,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yugekijou3.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-fujimidai",
@@ -3677,7 +4742,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-fujimidai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-m13",
@@ -3685,14 +4753,20 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/m13.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kokusai-nakano",
     "name": "国際センター中野店",
     "prefecture": "東京都",
     "area": "中野区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kokusai-nakano.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-sugamokaikan",
@@ -3700,21 +4774,30 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/sugamokaikan.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobuki-shikahama",
     "name": "コトブキプラス鹿浜店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobuki-shikahama.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobuki-shikahama2",
     "name": "コトブキプラスα鹿浜店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobuki-shikahama2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-o-kurashinnakano",
@@ -3722,14 +4805,20 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/o-kurashinnakano.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobuki-yazaike",
     "name": "コトブキプラスα谷在家店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobuki-yazaike.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-prime-hirai",
@@ -3737,7 +4826,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/prime-hirai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-big-dipper2",
@@ -3745,14 +4837,20 @@
     "prefecture": "東京都",
     "area": "港区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-dipper2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-akishima",
     "name": "メッセ昭島店",
     "prefecture": "東京都",
     "area": "昭島市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-akishima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-1011duo",
@@ -3760,7 +4858,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/1011duo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yuugijyou",
@@ -3768,7 +4869,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yuugijyou.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bb-nippori",
@@ -3776,14 +4880,20 @@
     "prefecture": "東京都",
     "area": "荒川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bb-nippori.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-forte",
     "name": "フォルテ",
     "prefecture": "東京都",
     "area": "西東京市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/forte.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-bigone",
@@ -3791,7 +4901,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/bigone.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-spospo",
@@ -3799,7 +4912,10 @@
     "prefecture": "東京都",
     "area": "豊島区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/spospo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-asia-center",
@@ -3807,7 +4923,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/asia-center.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hanakoganei",
@@ -3815,7 +4934,10 @@
     "prefecture": "東京都",
     "area": "小平市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hanakoganei.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-la-ver",
@@ -3823,14 +4945,20 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/la-ver.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobuki-hirano",
     "name": "コトブキプラス平野店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobuki-hirano.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-sunamachiginza",
@@ -3838,7 +4966,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-sunamachiginza.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-1ban-higashikurume",
@@ -3846,21 +4977,30 @@
     "prefecture": "東京都",
     "area": "東久留米市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/1ban-higashikurume.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-nishikasai",
     "name": "メッセ西葛西店",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-nishikasai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-p-apple",
     "name": "パーラーアップル住吉店",
     "prefecture": "東京都",
     "area": "江東区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-apple.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-seven-shinnakano",
@@ -3868,7 +5008,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/seven-shinnakano.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mainichi",
@@ -3876,21 +5019,30 @@
     "prefecture": "東京都",
     "area": "多摩市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mainichi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hippo",
     "name": "ひっぽ",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hippo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-million",
     "name": "ミリオン平和台店パチンコ館",
     "prefecture": "東京都",
     "area": "練馬区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/million.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-taihei",
@@ -3898,7 +5050,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/taihei.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-beam-araiyakushi",
@@ -3906,7 +5061,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/beam-araiyakushi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-p-stacion",
@@ -3914,14 +5072,20 @@
     "prefecture": "東京都",
     "area": "中央区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/p-stacion.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-plazanisidai",
     "name": "プラザ西台",
     "prefecture": "東京都",
     "area": "板橋区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/plazanisidai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-joy-hounancho",
@@ -3929,7 +5093,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/joy-hounancho.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-newsports",
@@ -3937,14 +5104,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/newsports.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-meese-kitijoji2",
     "name": "メッセ吉祥寺店新館",
     "prefecture": "東京都",
     "area": "武蔵野市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/meese-kitijoji2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-1030uno",
@@ -3952,7 +5125,10 @@
     "prefecture": "東京都",
     "area": "調布市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/1030uno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-big-dipper-togin",
@@ -3960,7 +5136,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/big-dipper-togin.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-niraku-inadaira",
@@ -3968,7 +5147,10 @@
     "prefecture": "東京都",
     "area": "武蔵村",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/niraku-inadaira.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-tomoe",
@@ -3976,7 +5158,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/tomoe.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kamikitadai",
@@ -3984,7 +5169,10 @@
     "prefecture": "東京都",
     "area": "東大和市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kamikitadai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-asagaya-ocean",
@@ -3992,7 +5180,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/asagaya-ocean.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-white-tiger",
@@ -4000,7 +5191,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/white-tiger.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-niraku-n-2",
@@ -4008,7 +5202,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/niraku-n-2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-nirakuootanagahara",
@@ -4016,7 +5213,10 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/nirakuootanagahara.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-higashiyamato",
@@ -4024,7 +5224,10 @@
     "prefecture": "東京都",
     "area": "東大和市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/higashiyamato.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-rihgasun",
@@ -4032,7 +5235,10 @@
     "prefecture": "東京都",
     "area": "西東京市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/rihgasun.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-challenger-hikari",
@@ -4040,14 +5246,20 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/challenger-hikari.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-shinsekai",
     "name": "新世界",
     "prefecture": "東京都",
     "area": "中野区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/shinsekai.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-1070uno",
@@ -4055,7 +5267,10 @@
     "prefecture": "東京都",
     "area": "清瀬市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/1070uno.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-primax",
@@ -4063,7 +5278,10 @@
     "prefecture": "東京都",
     "area": "江東区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/primax.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-napoleon",
@@ -4071,7 +5289,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "50枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/napoleon.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-cy-akihabara",
@@ -4079,7 +5300,10 @@
     "prefecture": "東京都",
     "area": "千代田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/cy-akihabara.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-newstar-h",
@@ -4087,35 +5311,50 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/newstar-h.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-star",
     "name": "ニュースター",
     "prefecture": "東京都",
     "area": "江戸川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-star.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-max-1",
     "name": "ＭＡＸ１",
     "prefecture": "東京都",
     "area": "葛飾区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/max-1.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobukia-hirano2",
     "name": "コトブキプラスα平野店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobukia-hirano2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-plaza515",
     "name": "プラザ５１５",
     "prefecture": "東京都",
     "area": "大田区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/plaza515.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-hyakuoku",
@@ -4123,7 +5362,10 @@
     "prefecture": "東京都",
     "area": "国立市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/hyakuoku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-gaia-mizue",
@@ -4131,7 +5373,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/gaia-mizue.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-togoshi-minato",
@@ -4139,7 +5384,10 @@
     "prefecture": "東京都",
     "area": "品川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/togoshi-minato.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-ayasehigasi",
@@ -4147,14 +5395,20 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-ayasehigasi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dynam-kanamachi-n",
     "name": "ダイナム金町北口店",
     "prefecture": "東京都",
     "area": "葛飾区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dynam-kanamachi-n.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-lion",
@@ -4162,7 +5416,10 @@
     "prefecture": "東京都",
     "area": "清瀬市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/lion.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-elandor-tanashi",
@@ -4170,7 +5427,10 @@
     "prefecture": "東京都",
     "area": "西東京市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/elandor-tanashi.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-das-higashijuujou",
@@ -4178,7 +5438,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/das-higashijuujou.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-crown",
@@ -4186,14 +5449,20 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/crown.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kotobuki-daishi2",
     "name": "コトブキプラスα大師店",
     "prefecture": "東京都",
     "area": "足立区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kotobuki-daishi2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ocean-slot-tower",
@@ -4201,7 +5470,10 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ocean-slot-tower.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-janjan-bubaigawara",
@@ -4209,7 +5481,10 @@
     "prefecture": "東京都",
     "area": "府中市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/janjan-bubaigawara.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-avanzer",
@@ -4217,7 +5492,10 @@
     "prefecture": "東京都",
     "area": "北区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/avanzer.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mgm",
@@ -4225,7 +5503,10 @@
     "prefecture": "東京都",
     "area": "足立区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mgm.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-excelle",
@@ -4233,14 +5514,20 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/excelle.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-wbeast",
     "name": "ウインベル・イースト・パチンコ",
     "prefecture": "東京都",
     "area": "荒川区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/wbeast.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ippuku",
@@ -4248,14 +5535,20 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ippuku.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-nerima-ocean",
     "name": "練馬オーシャンパチンコ専門館",
     "prefecture": "東京都",
     "area": "練馬区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/nerima-ocean.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-dios",
@@ -4263,7 +5556,10 @@
     "prefecture": "東京都",
     "area": "板橋区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/dios.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-aqua-h2o",
@@ -4271,7 +5567,10 @@
     "prefecture": "東京都",
     "area": "世田谷区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/aqua-h2o.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-kaleido",
@@ -4279,7 +5578,10 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/kaleido.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-ogikubo2",
@@ -4287,7 +5589,10 @@
     "prefecture": "東京都",
     "area": "杉並区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-ogikubo2.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-ozec-kodaira",
@@ -4295,7 +5600,10 @@
     "prefecture": "東京都",
     "area": "小平市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/ozec-kodaira.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-nogata-jls",
@@ -4303,7 +5611,10 @@
     "prefecture": "東京都",
     "area": "中野区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/nogata-jls.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-superslotsunflower",
@@ -4311,7 +5622,10 @@
     "prefecture": "東京都",
     "area": "西多摩郡瑞穂町",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/superslotsunflower.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-meese-kitijoji",
@@ -4319,21 +5633,30 @@
     "prefecture": "東京都",
     "area": "武蔵野市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/meese-kitijoji.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-asuka-r",
     "name": "あすか両国駅前店",
     "prefecture": "東京都",
     "area": "墨田区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/asuka-r.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-messe-nishiogikubo",
     "name": "メッセ西荻窪店",
     "prefecture": "東京都",
     "area": "杉並区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/messe-nishiogikubo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-atlas",
@@ -4341,7 +5664,10 @@
     "prefecture": "東京都",
     "area": "江戸川区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/atlas.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yugekijou4",
@@ -4349,7 +5675,10 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yugekijou4.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-plaza5",
@@ -4357,7 +5686,10 @@
     "prefecture": "東京都",
     "area": "昭島市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/plaza5.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-plaza-nerima",
@@ -4365,28 +5697,40 @@
     "prefecture": "東京都",
     "area": "練馬区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/plaza-nerima.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-daiitiholl",
     "name": "第一ホール",
     "prefecture": "東京都",
     "area": "稲城市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/daiitiholl.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-new-parco",
     "name": "ニューパルコ",
     "prefecture": "東京都",
     "area": "葛飾区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/new-parco.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-jaran634",
     "name": "じゃらん六三四",
     "prefecture": "東京都",
     "area": "大島町",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/jaran634.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-victory",
@@ -4394,21 +5738,30 @@
     "prefecture": "東京都",
     "area": "葛飾区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/victory.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-chigase",
     "name": "トワーズ千ヶ瀬店",
     "prefecture": "東京都",
     "area": "青梅市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-chigase.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-towars-nogami",
     "name": "トワーズ野上店",
     "prefecture": "東京都",
     "area": "青梅市",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/towars-nogami.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-a3",
@@ -4416,7 +5769,10 @@
     "prefecture": "東京都",
     "area": "八王子市",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/a3.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-mgm-kokuryo",
@@ -4424,7 +5780,10 @@
     "prefecture": "東京都",
     "area": "調布市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/mgm-kokuryo.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-world-chofu",
@@ -4432,7 +5791,10 @@
     "prefecture": "東京都",
     "area": "調布市",
     "exchangeRateLabel": "47枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/world-chofu.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-yotuyatiger",
@@ -4440,14 +5802,20 @@
     "prefecture": "東京都",
     "area": "新宿区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/yotuyatiger.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-niraku-hall",
     "name": "二楽ホール",
     "prefecture": "東京都",
     "area": "葛飾区",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/niraku-hall.htm"
+    }
   },
   {
     "catalogId": "hall-tokyo-vegabiq-kamata",
@@ -4455,6 +5823,9 @@
     "prefecture": "東京都",
     "area": "大田区",
     "exchangeRateLabel": "46枚貸",
-    "verifiedAt": "2026-12-26"
+    "verifiedAt": "2026-12-26",
+    "infoUrls": {
+      "pworld": "https://www.p-world.co.jp/tokyo/vegabiq-kamata.htm"
+    }
   }
 ]

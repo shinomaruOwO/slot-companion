@@ -81,7 +81,7 @@ function countMachinesFromGit(ref) {
   return count;
 }
 
-function countHallsFromWorktree() {
+function countHallsFromWorktree(errors) {
   const meta = readJson(join(HALLS_DIR, 'meta.json'), 'data/halls/meta.json');
   if (!Array.isArray(meta.files) || meta.files.length === 0) {
     throw new Error('data/halls/meta.json に files 配列がありません');
@@ -91,6 +91,12 @@ function countHallsFromWorktree() {
     const items = readJson(join(HALLS_DIR, filename), `data/halls/${filename}`);
     if (!Array.isArray(items)) {
       throw new Error(`data/halls/${filename} が配列ではありません`);
+    }
+    for (const [idx, item] of items.entries()) {
+      const pworldUrl = item?.infoUrls?.pworld;
+      if (pworldUrl !== undefined && !HTTP_URL_RE.test(String(pworldUrl))) {
+        errors.push(`data/halls/${filename}[${idx}]: infoUrls.pworld が http(s):// 形式ではありません`);
+      }
     }
     count += items.length;
   }
@@ -257,7 +263,7 @@ function validateHallEvents(errors) {
 function main() {
   const errors = [];
   const machineCount = countMachinesFromWorktree();
-  const hallCount = countHallsFromWorktree();
+  const hallCount = countHallsFromWorktree(errors);
 
   if (machineCount < MIN_MACHINE_COUNT) {
     errors.push(`機種カタログ総数 (${machineCount}件) が最低基準 (${MIN_MACHINE_COUNT}件) を下回っています`);

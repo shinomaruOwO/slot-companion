@@ -82,6 +82,9 @@ function parsePageHalls(html, prefLabel, prefSlug, todayKey) {
     const slugMatch = href.match(/\/([^/]+)\.htm/i);
     const hallSlug = slugMatch ? slugMatch[1].toLowerCase().replace(/[^a-z0-9_-]/g, '-') : '';
     if (!hallSlug) continue;
+    const pworldUrl = /^https?:\/\//i.test(href)
+      ? href
+      : `https://www.p-world.co.jp${href.startsWith('/') ? '' : '/'}${href}`;
 
     const addrMatch = block.match(
       /<p class="hallList-item-address[^"]*">([\s\S]*?)<a class="hallList-item-nearhall"/i
@@ -98,6 +101,7 @@ function parsePageHalls(html, prefLabel, prefSlug, todayKey) {
       prefecture: prefLabel,
       area,
       ...(rateLabel ? { exchangeRateLabel: rateLabel } : {}),
+      infoUrls: { pworld: pworldUrl },
       verifiedAt: todayKey,
     });
   }
@@ -168,6 +172,7 @@ async function main() {
       const matched = existingByKey.get(key);
       if (matched) {
         matched.verifiedAt = todayKey;
+        matched.infoUrls = { pworld: item.infoUrls.pworld };
         updatedCount += 1;
         continue;
       }

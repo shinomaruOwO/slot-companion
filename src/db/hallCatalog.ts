@@ -8,10 +8,7 @@ import {
 import type { HallPreset, HallSpecialDayRule, SessionRecord } from './types';
 
 export interface HallInfoUrls {
-  dmm?: string;
-  minpachi?: string;
   pworld?: string;
-  officialX?: string;
 }
 
 export interface CatalogHallEntry {
@@ -129,17 +126,8 @@ export function sanitizeHallCatalogPayload(raw: unknown): HallCatalogPayload {
         : null;
     const infoUrls: HallInfoUrls | undefined = infoUrlsRaw
       ? {
-          ...(typeof infoUrlsRaw.dmm === 'string' && infoUrlsRaw.dmm.trim()
-            ? { dmm: infoUrlsRaw.dmm.trim() }
-            : {}),
-          ...(typeof infoUrlsRaw.minpachi === 'string' && infoUrlsRaw.minpachi.trim()
-            ? { minpachi: infoUrlsRaw.minpachi.trim() }
-            : {}),
           ...(typeof infoUrlsRaw.pworld === 'string' && infoUrlsRaw.pworld.trim()
             ? { pworld: infoUrlsRaw.pworld.trim() }
-            : {}),
-          ...(typeof infoUrlsRaw.officialX === 'string' && infoUrlsRaw.officialX.trim()
-            ? { officialX: infoUrlsRaw.officialX.trim() }
             : {}),
         }
       : undefined;
@@ -454,31 +442,12 @@ export function parseSpecialDayHintsToRules(hints?: readonly string[]): HallSpec
 }
 
 /**
- * 店舗の外部情報リンク（DMM・P-WORLD・みんパチ・公式X）を生成する
- * 個別URLが未設定の項目は店名ベースの検索URLへフォールバックする
+ * 店舗の外部情報リンク（P-WORLD 直URL単体）を生成する
+ * 未設定・不正URLの場合は空配列を返す
  */
 export function buildHallExternalLinks(
-  entry: Pick<CatalogHallEntry, 'name' | 'infoUrls'>
+  entry: Pick<CatalogHallEntry, 'infoUrls'>
 ): Array<{ label: string; url: string }> {
-  const encodedName = encodeURIComponent(entry.name.trim());
-  const dmmUrl =
-    sanitizeExternalHttpUrl(entry.infoUrls?.dmm) ??
-    `https://p-town.dmm.com/shops?keyword=${encodedName}`;
-  const pworldUrl =
-    sanitizeExternalHttpUrl(entry.infoUrls?.pworld) ??
-    `https://www.google.com/search?q=${encodeURIComponent(`site:p-world.co.jp ${entry.name.trim()}`)}`;
-  const minpachiUrl =
-    sanitizeExternalHttpUrl(entry.infoUrls?.minpachi) ??
-    `https://minpachi.com/?s=${encodedName}`;
-  const officialXUrl = sanitizeExternalHttpUrl(entry.infoUrls?.officialX);
-
-  const links: Array<{ label: string; url: string }> = [
-    { label: 'DMM', url: dmmUrl },
-    { label: 'P-WORLD', url: pworldUrl },
-    { label: 'みんパチ', url: minpachiUrl },
-  ];
-  if (officialXUrl) {
-    links.push({ label: '公式X', url: officialXUrl });
-  }
-  return links;
+  const pworldUrl = sanitizeExternalHttpUrl(entry.infoUrls?.pworld);
+  return pworldUrl ? [{ label: 'P-WORLD', url: pworldUrl }] : [];
 }
