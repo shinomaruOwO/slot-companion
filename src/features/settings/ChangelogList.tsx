@@ -52,11 +52,7 @@ export function ChangelogList({
     return list;
   }, [pastEntries]);
 
-  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => {
-    if (!latestEntry || !pastGroups[0]) return new Set();
-    const latestGroupKey = getMajorGroupKey(latestEntry.version);
-    return pastGroups[0].key === latestGroupKey ? new Set([latestGroupKey]) : new Set();
-  });
+  const [expandedGroups, setExpandedGroups] = useState<Set<string>>(() => new Set());
 
   const [expandedVersions, setExpandedVersions] = useState<Set<string>>(() =>
     defaultExpandLatest && latestEntry ? new Set([latestEntry.version]) : new Set()
