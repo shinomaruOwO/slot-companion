@@ -30,7 +30,7 @@
   - UI・レイアウト・画面操作を変更した際は、`npm run verify` に加えて **`npm run test:e2e`**（Playwright 390px 実ブラウザ検証）も必ず実行する。
   - 大きな画面レイアウト変更や複数案がある場合は、先にプレビューで方向性をすり合わせてから実装する。
 - コミット前に `git status --short` を確認し、関係ないファイルやバックアップ JSON が混入していないことを確かめる（`public/presets/` は `.gitignore` 対象のためステージしない）。
-- **パッチノート・バージョン更新の徹底**：ユーザーに見える機能追加・UI改善・不具合修正・機種追加を行った際は、**コミット前に必ず [バージョニング・パッチノート運用ルール](.agents/rules/versioning.md) に従い `package.json` / `package-lock.json` / `src/data/changelog.ts` / `src/data/changelogMeta.ts` の4点セットを更新する**こと。
+- **パッチノート・バージョン更新の徹底**：ユーザーに見える機能追加・UI改善・不具合修正・機種追加を行った際は、**コミット前に必ず [バージョニング・パッチノート運用ルール](.agents/rules/versioning.md) に従い `package.json` / `package-lock.json` / `src/data/changelog.ts` / `src/data/changelogMeta.ts` の4点セットを更新する**こと（同日内の直前変更への微調整は最新パッチノートへ統合し、独立した変更セットや別日リリースは新規バージョンを追加するなど、ルールに従い判断する）。
 - 検証通過後は原則エージェント側で `git commit` および `git push` まで実行する（環境制約で実行不可の場合は、ユーザーへ実行コマンドを提示する）。
 
 ---
