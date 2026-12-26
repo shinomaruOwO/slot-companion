@@ -16,6 +16,7 @@ import {
 } from '../../db/presetCatalog';
 import type { MachineCategory } from '../../db/types';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
+import { buildMachineTierMap } from '../mylist/tierMeta';
 import { groupSessionsByEffectiveDay } from '../session/calculations';
 import {
   buildBreakdownRankings,
@@ -92,6 +93,12 @@ export function useAnalyticsData({
     useActiveLiveQuery(() => db.dayGroupSettlements.toArray(), [], isActive) ?? [];
   const allMembers = useActiveLiveQuery(() => db.members.toArray(), [], isActive) ?? [];
   const allMachines = useActiveLiveQuery(() => db.machines.toArray(), [], isActive) ?? [];
+  const allMachineRankings =
+    useActiveLiveQuery(() => db.machineRankings.toArray(), [], isActive) ?? [];
+  const machineTierByKey = useMemo(
+    () => buildMachineTierMap(allMachineRankings, normalizeCompareKey),
+    [allMachineRankings]
+  );
 
   const [catalogEntries, setCatalogEntries] = useState<CatalogMachineEntry[] | null>(
     () => getCachedMachineCatalog()?.machines ?? null
@@ -473,5 +480,6 @@ export function useAnalyticsData({
     unlinkedHallKeys,
     visibleUnlinkedHallCount,
     drilldownIsUnlinkedHall,
+    machineTierByKey,
   };
 }

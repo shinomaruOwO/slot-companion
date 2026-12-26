@@ -10,6 +10,11 @@ import { SessionPhotoBadge } from '../../components/SessionPhotoBadge';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import { detectStrongMediaKind, type DayHallHighlight } from '../mylist/hallEvents';
 import {
+  buildMachineTierMap,
+  resolveMachineTier,
+  TIER_META_BY_RANK,
+} from '../mylist/tierMeta';
+import {
   calcDayCashflowSummary,
   formatMedals,
   formatTimeHM,
@@ -61,6 +66,11 @@ export function DaySessionList({
   onDeleteScheduledEvent,
 }: DaySessionListProps) {
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
+  const machineRankings = useLiveQuery(() => db.machineRankings.toArray(), []) ?? [];
+  const tierByKey = useMemo(
+    () => buildMachineTierMap(machineRankings, normalizeCompareKey),
+    [machineRankings]
+  );
   const favoriteLookup = useMemo(() => {
     const ids = new Set<string>();
     const names = new Set<string>();
@@ -296,9 +306,21 @@ export function DaySessionList({
               (session.machineId ? favoriteLookup.ids.has(session.machineId) : false) ||
               favoriteLookup.names.has(normalizeCompareKey(session.machineName));
             const photoCount = photoCountsBySession?.get(session.id) ?? 0;
+            const tier = resolveMachineTier(
+              tierByKey,
+              { machineId: session.machineId, machineName: session.machineName },
+              normalizeCompareKey
+            );
 
             return (
-              <li key={session.id}>
+              <li key={session.id} className="relative">
+                {tier && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 w-[3.5px]"
+                    style={TIER_META_BY_RANK[tier].stripeStyle}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => onSelectSession(session)}

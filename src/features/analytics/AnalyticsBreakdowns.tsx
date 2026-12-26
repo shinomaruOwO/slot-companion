@@ -1,5 +1,7 @@
 import { ChevronRight } from 'lucide-react';
-import type { SessionRecord } from '../../db/types';
+import type { MachineTierRank, SessionRecord } from '../../db/types';
+import { normalizeCompareKey } from '../../db/normalize';
+import { resolveMachineTier, TIER_META_BY_RANK } from '../mylist/tierMeta';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
@@ -22,10 +24,12 @@ function getInlineBarBg(profit: number): string {
 export function SessionCompactList({
   sessions,
   basis = 'personal',
+  tierByKey,
   onSelect,
 }: {
   sessions: SessionRecord[];
   basis?: ProfitBasis;
+  tierByKey?: ReadonlyMap<string, MachineTierRank>;
   onSelect: (session: SessionRecord) => void;
 }) {
   if (sessions.length === 0) {
@@ -44,6 +48,11 @@ export function SessionCompactList({
       {sessions.map((s) => {
         const displayProfit = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
         const barPct = Math.min(100, Math.max(4, (Math.abs(displayProfit) / maxAbs) * 100));
+        const tier = resolveMachineTier(
+          tierByKey,
+          { machineId: s.machineId, machineName: s.machineName },
+          normalizeCompareKey
+        );
         return (
           <li key={s.id} className="relative overflow-hidden">
             {displayProfit !== 0 && (
@@ -51,6 +60,13 @@ export function SessionCompactList({
                 aria-hidden="true"
                 className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${getInlineBarBg(displayProfit)}`}
                 style={{ width: `${barPct}%` }}
+              />
+            )}
+            {tier && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3.5px]"
+                style={TIER_META_BY_RANK[tier].stripeStyle}
               />
             )}
             <button
@@ -309,6 +325,7 @@ export function BreakdownList({
   showZeroRows = false,
   favoriteKeys,
   unlinkedKeys,
+  tierByKey,
   onSelectItem,
 }: {
   items: BreakdownItem[];
@@ -317,6 +334,7 @@ export function BreakdownList({
   showZeroRows?: boolean;
   favoriteKeys?: ReadonlySet<string>;
   unlinkedKeys?: ReadonlySet<string>;
+  tierByKey?: ReadonlyMap<string, MachineTierRank>;
   onSelectItem?: (item: BreakdownItem) => void;
 }) {
   const visible = showZeroRows ? items : items.filter((i) => i.count > 0);
@@ -350,6 +368,7 @@ export function BreakdownList({
           const inlineBarBg = getInlineBarBg(item.profit);
           const isFavorite = favoriteKeys ? favoriteKeys.has(item.key) : false;
           const isUnlinked = unlinkedKeys ? unlinkedKeys.has(item.key) : false;
+          const tier = tierByKey ? tierByKey.get(item.key) : undefined;
 
           const mobileInner = (
             <div className="relative lg:hidden">
@@ -430,6 +449,13 @@ export function BreakdownList({
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
                   style={{ width: `${Math.max(4, barPct)}%` }}
+                />
+              )}
+              {tier && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3.5px]"
+                  style={TIER_META_BY_RANK[tier].stripeStyle}
                 />
               )}
               {onSelectItem && item.count > 0 ? (

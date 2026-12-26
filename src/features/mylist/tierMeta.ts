@@ -1,4 +1,4 @@
-import type { MachineTierRank } from '../../db/types';
+import type { MachineRankingList, MachineTierRank } from '../../db/types';
 
 export interface TierMeta {
   id: MachineTierRank;
@@ -74,3 +74,51 @@ export const TIER_META_LIST: readonly TierMeta[] = [
   TIER_META_BY_RANK.B,
   TIER_META_BY_RANK.C,
 ];
+
+export function buildMachineTierMap(
+  rankings: readonly MachineRankingList[],
+  normalizeKey: (value: string) => string
+): Map<string, MachineTierRank> {
+  const map = new Map<string, MachineTierRank>();
+  for (const r of rankings) {
+    if (r.era !== 'tier') continue;
+    for (const item of r.items) {
+      if (!item.tier) continue;
+      if (item.catalogId) map.set(item.catalogId, item.tier);
+      if (item.machineId) map.set(item.machineId, item.tier);
+      const nameKey = normalizeKey(item.machineName);
+      if (nameKey) map.set(nameKey, item.tier);
+    }
+  }
+  return map;
+}
+
+export function resolveMachineTier(
+  tierMap: ReadonlyMap<string, MachineTierRank> | undefined,
+  params: {
+    catalogId?: string | null;
+    machineId?: string | null;
+    machineName?: string | null;
+    key?: string | null;
+  },
+  normalizeKey: (value: string) => string
+): MachineTierRank | undefined {
+  if (!tierMap || tierMap.size === 0) return undefined;
+  if (params.catalogId) {
+    const byCat = tierMap.get(params.catalogId);
+    if (byCat) return byCat;
+  }
+  if (params.machineId) {
+    const byId = tierMap.get(params.machineId);
+    if (byId) return byId;
+  }
+  if (params.key) {
+    const byKey = tierMap.get(params.key);
+    if (byKey) return byKey;
+  }
+  if (params.machineName) {
+    const nameKey = normalizeKey(params.machineName);
+    if (nameKey) return tierMap.get(nameKey);
+  }
+  return undefined;
+}

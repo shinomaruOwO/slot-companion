@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ChevronRight, TrendingDown, TrendingUp } from 'lucide-react';
-import type { SessionRecord } from '../../db/types';
+import type { MachineTierRank, SessionRecord } from '../../db/types';
+import { normalizeCompareKey } from '../../db/normalize';
+import { resolveMachineTier, TIER_META_BY_RANK } from '../mylist/tierMeta';
 import { AmountText } from '../../components/AmountText';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import { formatYen } from '../session/calculations';
@@ -19,6 +21,7 @@ interface AnalyticsRankingPanelProps {
   dayRankings: { wins: RankedDayEntry[]; losses: RankedDayEntry[] };
   machineRankings: { wins: RankedBreakdownEntry[]; losses: RankedBreakdownEntry[] };
   hallRankings: { wins: RankedBreakdownEntry[]; losses: RankedBreakdownEntry[] };
+  tierByKey?: ReadonlyMap<string, MachineTierRank>;
   onSelectSession: (session: SessionRecord) => void;
   onSelectDate?: (dateKey: string) => void;
   onSelectBreakdown: (kind: 'machine' | 'hall', item: BreakdownItem) => void;
@@ -66,6 +69,7 @@ export function AnalyticsRankingPanel({
   dayRankings,
   machineRankings,
   hallRankings,
+  tierByKey,
   onSelectSession,
   onSelectDate,
   onSelectBreakdown,
@@ -124,6 +128,11 @@ export function AnalyticsRankingPanel({
           <ul className="divide-y divide-hairline">
             {visible.map((entry) => {
               const pct = Math.min(100, Math.max(4, (Math.abs(entry.profit) / maxAbs) * 100));
+              const tier = resolveMachineTier(
+                tierByKey,
+                { machineId: entry.session.machineId, machineName: entry.machineName },
+                normalizeCompareKey
+              );
               return (
                 <li key={entry.session.id} className="relative overflow-hidden">
                   <span
@@ -131,6 +140,13 @@ export function AnalyticsRankingPanel({
                     className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
                     style={{ width: `${pct}%` }}
                   />
+                  {tier && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3.5px]"
+                      style={TIER_META_BY_RANK[tier].stripeStyle}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => onSelectSession(entry.session)}
@@ -303,6 +319,7 @@ export function AnalyticsRankingPanel({
         <ul className="divide-y divide-hairline">
           {visible.map(({ rank, item }) => {
             const pct = Math.min(100, Math.max(4, (Math.abs(item.profit) / maxAbs) * 100));
+            const tier = unit === 'machine' && tierByKey ? tierByKey.get(item.key) : undefined;
             return (
               <li key={item.key} className="relative overflow-hidden">
                 <span
@@ -310,6 +327,13 @@ export function AnalyticsRankingPanel({
                   className={`pointer-events-none absolute inset-y-1 left-0 rounded-r-[3px] ${inlineBarBg}`}
                   style={{ width: `${pct}%` }}
                 />
+                {tier && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[3.5px]"
+                    style={TIER_META_BY_RANK[tier].stripeStyle}
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => onSelectBreakdown(unit, item)}

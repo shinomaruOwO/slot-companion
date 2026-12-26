@@ -161,6 +161,7 @@ export function AnalyticsScreen({
     unlinkedHallKeys,
     visibleUnlinkedHallCount,
     drilldownIsUnlinkedHall,
+    machineTierByKey,
   } = useAnalyticsData({
     isActive,
     currentYear,
@@ -555,6 +556,7 @@ export function AnalyticsScreen({
             dayRankings={dayRankings}
             machineRankings={machineRankings}
             hallRankings={hallRankings}
+            tierByKey={machineTierByKey}
             onSelectSession={(s) => setSelectedSessionId(s.id)}
             onSelectDate={onJumpToDate}
             onSelectBreakdown={handleOpenDrilldown}
@@ -612,6 +614,7 @@ export function AnalyticsScreen({
               unitLabel="台"
               favoriteKeys={favoriteBreakdownKeys}
               unlinkedKeys={unlinkedMachineKeys}
+              tierByKey={machineTierByKey}
               onSelectItem={(item) => handleOpenDrilldown('machine', item)}
             />
           </>
