@@ -7,6 +7,7 @@ export interface TierMeta {
   badgeStyle: {
     background: string;
     color: string;
+    textShadow?: string;
   };
   stripeStyle: {
     background: string;
@@ -19,11 +20,14 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
     label: 'S',
     desc: '神台・最推し',
     badgeStyle: {
-      background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fde68a 100%)',
-      color: '#1f1600',
+      background:
+        'linear-gradient(135deg, #fb7185 0%, #fbbf24 28%, #34d399 55%, #38bdf8 78%, #a78bfa 100%)',
+      color: '#ffffff',
+      textShadow: '0 1px 2px rgba(0, 0, 0, 0.48)',
     },
     stripeStyle: {
-      background: 'linear-gradient(180deg, #f59e0b, #fbbf24)',
+      background:
+        'linear-gradient(180deg, #fb7185 0%, #fbbf24 28%, #34d399 56%, #38bdf8 80%, #a78bfa 100%)',
     },
   },
   A: {
@@ -31,11 +35,11 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
     label: 'A',
     desc: '主力・好き',
     badgeStyle: {
-      background: 'linear-gradient(135deg, #e11d48 0%, #fb7185 100%)',
+      background: 'linear-gradient(135deg, #dc2626 0%, #f87171 100%)',
       color: '#ffffff',
     },
     stripeStyle: {
-      background: '#e11d48',
+      background: '#ef4444',
     },
   },
   B: {
@@ -43,11 +47,11 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
     label: 'B',
     desc: 'よく打つ',
     badgeStyle: {
-      background: 'linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)',
+      background: 'linear-gradient(135deg, #059669 0%, #34d399 100%)',
       color: '#ffffff',
     },
     stripeStyle: {
-      background: '#7c3aed',
+      background: '#10b981',
     },
   },
   C: {
@@ -59,7 +63,7 @@ export const TIER_META_BY_RANK: Readonly<Record<MachineTierRank, TierMeta>> = {
       color: '#ffffff',
     },
     stripeStyle: {
-      background: '#0284c7',
+      background: '#0ea5e9',
     },
   },
 };
