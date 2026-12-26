@@ -146,7 +146,6 @@ export function NewsSubPage({
   });
 
   const handleJumpToMachine = (catalogId: string) => {
-    onBack();
     onOpenCatalogMachine?.(catalogId);
   };
 
@@ -544,7 +543,6 @@ export function NewsSubPage({
                   <button
                     type="button"
                     onClick={() => {
-                      onBack();
                       onOpenMyList();
                     }}
                     className="flex h-11 w-full items-center justify-center rounded-[14px] bg-panel text-[13px] font-bold text-brass shadow-[var(--ios-card-shadow)] active:opacity-75"
