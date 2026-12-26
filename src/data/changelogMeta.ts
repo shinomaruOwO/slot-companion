@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.2.0';
+export const LATEST_CHANGELOG_VERSION = 'v5.2.1';
 export const LATEST_CHANGELOG_TITLE =
-  'マイ機種ティア色分け（神台・良台・定番）追加、マイページ・マイ店舗刷新、総合TOP10＆長押し並び替え対応';
+  '検索アイコン・並び替え挙動の安定化、マイ店舗カード幅の統一、主要パチンコ・スロット17機種を追加';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得
