@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.1.0';
+export const LATEST_CHANGELOG_VERSION = 'v5.2.0';
 export const LATEST_CHANGELOG_TITLE =
-  'カレンダー・マイページの導線整理、設定画面の最適化、思い出ギャラリーを写真アプリ風に刷新';
+  'マイ機種ティア表（虹・赤・緑・青）追加、マイページ・マイ店舗刷新、総合TOP10＆長押し並び替え対応';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得
