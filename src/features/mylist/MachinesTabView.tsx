@@ -17,7 +17,8 @@ import {
   normalizeMachineCategory,
   type CatalogMachineCategory,
 } from '../../db/presetCatalog';
-import type { MachinePreset } from '../../db/types';
+import type { MachinePreset, MachineTierRank } from '../../db/types';
+import { TIER_META_BY_RANK } from './tierMeta';
 
 interface MachinesTabViewProps {
   machines: MachinePreset[];
@@ -42,6 +43,7 @@ interface MachinesTabViewProps {
   onOpenCatalog: () => void;
   onOpenEditMachine: (machine: MachinePreset) => void;
   sessionCountByMachineKey?: ReadonlyMap<string, number>;
+  tierByMachineKey?: ReadonlyMap<string, MachineTierRank>;
   onOpenMachineHistory?: (machineName: string) => void;
   reorderMode: boolean;
   onEnterReorderMode: () => void;
@@ -71,6 +73,7 @@ export function MachinesTabView({
   onOpenCatalog,
   onOpenEditMachine,
   sessionCountByMachineKey,
+  tierByMachineKey,
   onOpenMachineHistory,
   reorderMode,
   onEnterReorderMode,
@@ -350,6 +353,11 @@ export function MachinesTabView({
             const machineKey = normalizeCompareKey(machine.name);
             const isUnlinked = unlinkedMachineKeys.has(machineKey);
             const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
+            const tierRank =
+              (machine.catalogId ? tierByMachineKey?.get(machine.catalogId) : undefined) ??
+              tierByMachineKey?.get(machine.id) ??
+              tierByMachineKey?.get(machineKey);
+            const tierStripeStyle = tierRank ? TIER_META_BY_RANK[tierRank].stripeStyle : undefined;
             const isDragging = draggingId === machine.id;
             return (
               <li
@@ -364,6 +372,13 @@ export function MachinesTabView({
                     : 'border-hairline bg-panel'
                 }`}
               >
+                {tierStripeStyle && (
+                  <span
+                    aria-hidden="true"
+                    className="w-[3.5px] shrink-0 self-stretch"
+                    style={tierStripeStyle}
+                  />
+                )}
                 <button
                   type="button"
                   {...getLongPressDragProps(machine.id, {

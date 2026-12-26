@@ -1,4 +1,4 @@
-import { getRankingMaxItems } from '../domain/rankingLimits';
+import { getRankingMaxItems, isMachineTierRank } from '../domain/rankingLimits';
 import type {
   BackupPayload,
   DayGroupSettlement,
@@ -549,11 +549,15 @@ export function normalizeBackupPayload(
     )
     .map((r) => ({
       ...r,
-      items: r.items.slice(0, getRankingMaxItems(r.era)).map((item) => ({
-        ...item,
-        machineName: item.machineName.trim(),
-        comment: (item.comment ?? '').trim(),
-      })),
+      items: r.items.slice(0, getRankingMaxItems(r.era)).map((item) => {
+        const { tier, ...rest } = item;
+        return {
+          ...rest,
+          machineName: item.machineName.trim(),
+          comment: (item.comment ?? '').trim(),
+          ...(isMachineTierRank(tier) ? { tier } : {}),
+        };
+      }),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
   const activeOrValidSessionIds = new Set(normalizedSessions.map((s) => s.id));

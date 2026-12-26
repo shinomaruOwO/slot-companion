@@ -333,7 +333,9 @@ export interface DayGroupSettlement {
 
 export type RankingMediaKind = 'slot' | 'pachinko';
 
-export type RankingEraKey = 'all' | '2027' | '2026' | '2025' | '2024' | '2023-old';
+export type RankingEraKey = 'all' | '2027' | '2026' | '2025' | '2024' | '2023-old' | 'tier';
+
+export type MachineTierRank = 'S' | 'A' | 'B' | 'C';
 
 export interface MachineRankingItem {
   id: string;
@@ -344,6 +346,7 @@ export interface MachineRankingItem {
   maker?: string;
   releaseMonth?: string;
   comment: string;
+  tier?: MachineTierRank;
 }
 
 export interface MachineRankingList {

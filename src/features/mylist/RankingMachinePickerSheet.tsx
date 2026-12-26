@@ -41,6 +41,8 @@ interface RankingMachinePickerSheetProps {
   catalogError: string | null;
   currentRankIndexByKey: Map<string, number>;
   statsByKey: Map<string, MachineStatSummary>;
+  titleOverride?: string;
+  existingLabelByKey?: ReadonlyMap<string, string>;
   onClose: () => void;
   onSelectCandidate: (candidate: {
     name: string;
@@ -71,6 +73,8 @@ export function RankingMachinePickerSheet({
   catalogError,
   currentRankIndexByKey,
   statsByKey,
+  titleOverride,
+  existingLabelByKey,
   onClose,
   onSelectCandidate,
 }: RankingMachinePickerSheetProps) {
@@ -79,9 +83,10 @@ export function RankingMachinePickerSheet({
       open={open}
       onClose={onClose}
       title={
-        pickerTargetIndex !== null
+        titleOverride ??
+        (pickerTargetIndex !== null
           ? `${pickerTargetIndex + 1}位の機種を差し替え`
-          : `${currentItemsCount + 1}位の機種を選ぶ`
+          : `${currentItemsCount + 1}位の機種を選ぶ`)
       }
       subtitle={`${mediaKind === 'slot' ? 'スロット' : 'パチンコ'}・${eraLabel}`}
     >
@@ -100,7 +105,7 @@ export function RankingMachinePickerSheet({
 
         {/* 絞り込みトグル */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {era !== 'all' && (
+          {era !== 'all' && era !== 'tier' && (
             <button
               type="button"
               onClick={onToggleAllEras}
@@ -148,8 +153,10 @@ export function RankingMachinePickerSheet({
             <div className="space-y-1.5">
               {pickerCandidates.map((c) => {
                 const alreadyIdx = currentRankIndexByKey.get(c.key);
+                const existingLabel = existingLabelByKey?.get(c.key);
                 const isAlreadyRanked =
-                  alreadyIdx !== undefined && alreadyIdx !== pickerTargetIndex;
+                  (alreadyIdx !== undefined && alreadyIdx !== pickerTargetIndex) ||
+                  Boolean(existingLabel);
                 const stat = statsByKey.get(c.key);
 
                 return (
@@ -192,7 +199,11 @@ export function RankingMachinePickerSheet({
                     {isAlreadyRanked ? (
                       <span className="flex shrink-0 items-center gap-1 rounded-full bg-panel-raised px-2 py-0.5 font-num text-[10.5px] font-semibold text-pewter">
                         <Check className="h-3 w-3" />
-                        {alreadyIdx + 1}位
+                        {existingLabel
+                          ? `${existingLabel}登録済`
+                          : alreadyIdx !== undefined
+                            ? `${alreadyIdx + 1}位`
+                            : '登録済'}
                       </span>
                     ) : (
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-brass/15 text-brass">

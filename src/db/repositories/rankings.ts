@@ -1,5 +1,6 @@
 import {
   getRankingMaxItems,
+  isMachineTierRank,
   MACHINE_RANKING_ALL_MAX_ITEMS,
   MACHINE_RANKING_MAX_ITEMS,
 } from '../../domain/rankingLimits';
@@ -40,6 +41,7 @@ export async function saveMachineRankingList(
       ...(item.maker ? { maker: item.maker.trim() } : {}),
       ...(item.releaseMonth ? { releaseMonth: item.releaseMonth } : {}),
       comment: item.comment.trim(),
+      ...(isMachineTierRank(item.tier) ? { tier: item.tier } : {}),
     }))
     .filter((item) => item.machineName.length > 0);
 

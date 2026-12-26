@@ -35,8 +35,10 @@ import type { RankingShareEntry } from './rankingShare';
 import { RankingSlotCard, type MachineStatSummary } from './RankingSlotCard';
 import { RankingMachinePickerSheet, type PickerCandidate } from './RankingMachinePickerSheet';
 import { RankingCommentSheet } from './RankingCommentSheet';
+import { MachineTierView } from './MachineTierView';
 
 interface MachineRankingViewProps {
+  mode?: 'ranking' | 'tier';
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   onSwipePrevTab?: () => void;
 }
@@ -69,7 +71,11 @@ function isMediaMatch(category: MachineCategory | undefined, mediaKind: RankingM
   return mediaKind === 'pachinko' ? group === 'pachinko' : group !== 'pachinko';
 }
 
-export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingViewProps) {
+export function MachineRankingView({
+  mode = 'ranking',
+  onNotify,
+  onSwipePrevTab,
+}: MachineRankingViewProps) {
   const rankings = useLiveQuery(() => db.machineRankings.toArray(), []) ?? [];
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const sessions = useLiveQuery(() => db.sessions.toArray(), []) ?? [];
@@ -198,7 +204,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
   }, [catalogItems]);
 
   // 候補リスト（マイ機種 + 共有カタログを重複なく統合）
-  const pickerCandidates = useMemo(() => {
+  const allMediaCandidates = useMemo(() => {
     const map = new Map<string, PickerCandidate>();
 
     for (const c of catalogItems) {
@@ -241,8 +247,27 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
       });
     }
 
+    const list = Array.from(map.values());
+    // 実戦あり＆マイ機種を優先しつつ、新しい導入月順にソート
+    list.sort((a, b) => {
+      const aPlayed = statsByKey.get(a.key)?.count ?? 0;
+      const bPlayed = statsByKey.get(b.key)?.count ?? 0;
+      if (aPlayed !== bPlayed && (aPlayed > 0 || bPlayed > 0)) {
+        if ((aPlayed > 0) !== (bPlayed > 0)) return aPlayed > 0 ? -1 : 1;
+      }
+      if (a.fromPreset !== b.fromPreset) return a.fromPreset ? -1 : 1;
+      const aMonth = a.releaseMonth ?? '';
+      const bMonth = b.releaseMonth ?? '';
+      if (aMonth !== bMonth) return bMonth.localeCompare(aMonth);
+      return a.name.localeCompare(b.name, 'ja');
+    });
+
+    return list;
+  }, [catalogItems, machines, mediaKind, presetByCatalogId, presetByKey, catalogById, statsByKey]);
+
+  const pickerCandidates = useMemo(() => {
     const qKey = normalizeSearchKey(pickerQuery.trim());
-    const list = Array.from(map.values()).filter((item) => {
+    const list = allMediaCandidates.filter((item) => {
       if (era !== 'all' && !pickerAllEras) {
         // マイ機種で導入月不明のものは、検索語があれば表示、なければ年代一致のみ
         if (item.releaseMonth) {
@@ -262,32 +287,13 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
       return item.tags.some((t) => normalizeSearchKey(t).includes(qKey));
     });
 
-    // 実戦あり＆マイ機種を優先しつつ、新しい導入月順にソート
-    list.sort((a, b) => {
-      const aPlayed = statsByKey.get(a.key)?.count ?? 0;
-      const bPlayed = statsByKey.get(b.key)?.count ?? 0;
-      if (pickerPlayedOnly && aPlayed !== bPlayed) return bPlayed - aPlayed;
-      if (a.fromPreset !== b.fromPreset) return a.fromPreset ? -1 : 1;
-      const aMonth = a.releaseMonth ?? '';
-      const bMonth = b.releaseMonth ?? '';
-      if (aMonth !== bMonth) return bMonth.localeCompare(aMonth);
-      return a.name.localeCompare(b.name, 'ja');
-    });
-
+    if (pickerPlayedOnly) {
+      return [...list].sort(
+        (a, b) => (statsByKey.get(b.key)?.count ?? 0) - (statsByKey.get(a.key)?.count ?? 0)
+      );
+    }
     return list;
-  }, [
-    catalogItems,
-    machines,
-    mediaKind,
-    era,
-    pickerAllEras,
-    pickerPlayedOnly,
-    pickerQuery,
-    presetByCatalogId,
-    presetByKey,
-    catalogById,
-    statsByKey,
-  ]);
+  }, [allMediaCandidates, era, pickerAllEras, pickerPlayedOnly, pickerQuery, statsByKey]);
 
   const currentRankIndexByKey = useMemo(() => {
     const map = new Map<string, number>();
@@ -297,12 +303,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     return map;
   }, [currentItems]);
 
-  const openPickerForSlot = (replaceIndex: number | null) => {
-    setPickerTargetIndex(replaceIndex);
-    setPickerQuery('');
-    setPickerAllEras(era === 'all');
-    setPickerPlayedOnly(false);
-    setPickerOpen(true);
+  const refreshCatalogIfEmpty = () => {
     if (catalogItems.length === 0 && !catalogLoading) {
       setCatalogLoading(true);
       fetchMachineCatalog(true)
@@ -315,6 +316,15 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
         })
         .finally(() => setCatalogLoading(false));
     }
+  };
+
+  const openPickerForSlot = (replaceIndex: number | null) => {
+    setPickerTargetIndex(replaceIndex);
+    setPickerQuery('');
+    setPickerAllEras(era === 'all');
+    setPickerPlayedOnly(false);
+    setPickerOpen(true);
+    refreshCatalogIfEmpty();
   };
 
   const handleSelectCandidate = async (candidate: {
@@ -456,6 +466,7 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     let slot = 0;
     let pachinko = 0;
     for (const r of rankings) {
+      if (r.era === 'tier') continue;
       if (r.mediaKind === 'slot') slot += r.items.length;
       if (r.mediaKind === 'pachinko') pachinko += r.items.length;
     }
@@ -526,6 +537,25 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
     }
     return years;
   }, [era, mediaKind, rankingMap]);
+
+  if (mode === 'tier') {
+    const tierItems = rankingMap.get(makeMachineRankingListId(mediaKind, 'tier')) ?? [];
+    return (
+      <MachineTierView
+        mediaKind={mediaKind}
+        onChangeMediaKind={setMediaKind}
+        items={tierItems}
+        allCandidates={allMediaCandidates}
+        catalogLoading={catalogLoading}
+        catalogItemsCount={catalogItems.length}
+        catalogError={catalogError}
+        onRequestRefreshCatalog={refreshCatalogIfEmpty}
+        statsByKey={statsByKey}
+        onNotify={onNotify}
+        onSwipePrevTab={onSwipePrevTab}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

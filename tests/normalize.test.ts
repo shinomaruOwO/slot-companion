@@ -246,6 +246,46 @@ describe('normalize helpers', () => {
     assert.equal(yearList?.items.length, 5);
   });
 
+  it('normalizeBackupPayload はティア表（era: tier）を10件超でも保持し、不正なtier値を除外する', () => {
+    const items = Array.from({ length: 12 }, (_, idx) => ({
+      id: `tier-${idx + 1}`,
+      machineName: `ティア機種${idx + 1}`,
+      comment: '',
+      tier: idx === 0 ? 'INVALID' : (['S', 'A', 'B', 'C'][idx % 4] as 'S' | 'A' | 'B' | 'C'),
+    }));
+
+    const payload: BackupPayload = {
+      app: 'slot-companion',
+      schemaVersion: 6,
+      exportedAt: '2026-12-26T00:00:00.000Z',
+      data: {
+        halls: [],
+        sessions: [],
+        counterRecords: [],
+        machineRankings: [
+          {
+            id: 'slot:tier',
+            mediaKind: 'slot',
+            era: 'tier',
+            items: items as unknown as BackupPayload['data']['machineRankings'] extends Array<infer T>
+              ? T extends { items: infer I }
+                ? I
+                : never
+              : never,
+            updatedAt: 1000,
+          },
+        ],
+      },
+    };
+
+    const res = normalizeBackupPayload(payload);
+    const tierList = res.payload.data.machineRankings?.find((r) => r.id === 'slot:tier');
+    assert.equal(tierList?.items.length, 12);
+    assert.equal(tierList?.items[0]?.tier, undefined);
+    assert.equal(tierList?.items[1]?.tier, 'A');
+    assert.equal(tierList?.items[4]?.tier, 'S');
+  });
+
   it('sanitizeExternalHttpUrl が http/https のみ許可し不正スキームを拒否する', () => {
     assert.equal(
       sanitizeExternalHttpUrl('  https://p-town.dmm.com/shops/tokyo/123  '),
