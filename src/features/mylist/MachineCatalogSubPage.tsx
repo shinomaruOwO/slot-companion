@@ -348,7 +348,7 @@ export function MachineCatalogSubPage({
             type="button"
             disabled={catalogSyncing}
             onClick={() => void handleBulkCatalogSync()}
-            title="最新の機種一覧を確認・お気に入り機種へ反映"
+            title="最新の機種一覧を確認・マイ機種へ反映"
             className={`flex h-9 items-center gap-1 rounded-[8px] border px-3 text-[12px] font-semibold transition-colors disabled:opacity-60 ${
               pendingUpdateCount > 0
                 ? 'border-jade/50 bg-jade/15 text-jade active:bg-jade/25'

@@ -24,7 +24,6 @@ interface MyListMenuViewProps {
   hallCount: number;
   unlinkedHallCount: number;
   machineCount: number;
-  favoriteMachineCount: number;
   pendingCatalogUpdateCount: number;
   unlinkedMachineCount: number;
   memberCount: number;
@@ -45,7 +44,6 @@ export function MyListMenuView({
   hallCount,
   unlinkedHallCount,
   machineCount,
-  favoriteMachineCount,
   pendingCatalogUpdateCount,
   unlinkedMachineCount,
   memberCount,
@@ -205,9 +203,9 @@ export function MyListMenuView({
               </div>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="font-num text-[24px] font-bold leading-none text-chalk">
-                  ★{favoriteMachineCount}
+                  {machineCount}
                 </span>
-                <span className="font-num text-[11px] text-pewter">/ {machineCount}台</span>
+                <span className="text-[11px] text-pewter">機種</span>
               </div>
               <div className="mt-1 text-[11px] text-pewter">
                 {pendingCatalogUpdateCount > 0 && unlinkedMachineCount > 0

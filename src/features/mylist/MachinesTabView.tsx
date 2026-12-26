@@ -8,7 +8,6 @@ import {
   Loader2,
   RefreshCw,
 } from 'lucide-react';
-import { FavoriteStar } from '../../components/FavoriteStar';
 import { UnlinkedBadge } from '../../components/UnlinkedBadge';
 import { useDragReorder } from '../../hooks/useDragReorder';
 import { normalizeCompareKey } from '../../db/normalize';
@@ -117,7 +116,7 @@ export function MachinesTabView({
                 )}
               </div>
               <p className="mt-0.5 text-[11.5px] leading-snug text-pewter">
-                新台・スペック検索や★お気に入り登録
+                新台・スペック検索・マイ機種に追加
               </p>
             </div>
           </div>
@@ -322,9 +321,9 @@ export function MachinesTabView({
 
       {myListMachines.length === 0 ? (
         <div className="px-4 py-12 text-center">
-          <p className="text-[14px] text-chalk">お気に入り機種はまだありません</p>
+          <p className="text-[14px] text-chalk">マイ機種はまだありません</p>
           <p className="mt-1.5 text-[12px] text-pewter">
-            上の「機種一覧から探す」で ★ を押してお気に入り登録できます。
+            上の「機種一覧から探す」からマイ機種に追加できます。
           </p>
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <button
@@ -338,7 +337,7 @@ export function MachinesTabView({
         </div>
       ) : displayMachines.length === 0 ? (
         <div className="px-4 py-10 text-center text-[13px] text-pewter">
-          このカテゴリーにお気に入り登録済みの機種はありません
+          このカテゴリーにマイ機種はありません
         </div>
       ) : (
         <ul
@@ -347,7 +346,6 @@ export function MachinesTabView({
         >
           {displayMachines.map((machine) => {
             const defCount = machine.counterDefs?.length ?? 0;
-            const isFavorite = Boolean(machine.isFavorite);
             const machineKey = normalizeCompareKey(machine.name);
             const isUnlinked = unlinkedMachineKeys.has(machineKey);
             const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
@@ -359,23 +357,15 @@ export function MachinesTabView({
                 className={`flex items-center overflow-hidden rounded-[10px] border transition-colors ${
                   isDragging
                     ? 'relative z-10 border-brass bg-panel-raised shadow-lg'
-                    : isFavorite
-                      ? 'favorite-machine-card'
-                      : 'border-hairline bg-panel'
+                    : 'border-hairline bg-panel'
                 }`}
               >
-                <div
-                  aria-hidden="true"
-                  className="flex h-12 w-10 shrink-0 items-center justify-center pl-1.5"
-                >
-                  <FavoriteStar active={isFavorite} size="lg" glow />
-                </div>
                 <button
                   type="button"
                   {...makeLongPressHandlers(displayMachines.length > 1, () =>
                     onOpenEditMachine(machine)
                   )}
-                  className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
+                  className="flex min-w-0 flex-1 select-none items-center justify-between gap-2.5 py-2.5 pr-3.5 pl-3.5 text-left hover:bg-panel-raised/40 active:bg-panel-raised/70"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[14.5px] font-semibold text-chalk">

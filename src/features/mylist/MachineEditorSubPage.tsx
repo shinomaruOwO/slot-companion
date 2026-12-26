@@ -276,7 +276,7 @@ export function MachineEditorSubPage({
           catalogCustomized: true,
           isFavorite: true,
         });
-        onNotify('お気に入り機種に追加しました');
+        onNotify('マイ機種に追加しました');
       }
       onSaved();
     } finally {

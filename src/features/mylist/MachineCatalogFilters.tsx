@@ -229,7 +229,7 @@ export function MachineCatalogFilters({
             {/* お気に入り表示 */}
             <div className="flex items-center justify-between gap-2">
               <span className="shrink-0 text-[11px] font-semibold text-pewter">
-                お気に入り機種
+                マイ機種
               </span>
               <button
                 type="button"

@@ -75,7 +75,7 @@ export function useCatalogSync({
       const plan = planCatalogSync(machines, payload.machines);
       const totalUpdates = plan.autoUpdate.length + plan.needsConfirm.length;
       if (totalUpdates === 0) {
-        onNotify('お気に入り機種はすべて最新の機種一覧と一致しています');
+        onNotify('マイ機種はすべて最新の機種一覧と一致しています');
         return;
       }
 

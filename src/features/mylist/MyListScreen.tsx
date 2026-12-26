@@ -409,11 +409,6 @@ export function MyListScreen({
     [machines]
   );
 
-  const favoriteMachineCount = useMemo(
-    () => machines.filter((m) => Boolean(m.isFavorite)).length,
-    [machines]
-  );
-
   const mySmartMachineCount = myListMachines.filter(
     (m) => m.category && getCatalogCategoryGroup(m.category) === 'smart'
   ).length;
@@ -584,9 +579,9 @@ export function MyListScreen({
     if (subPage === 'halls' || subPage === 'machines' || subPage === 'members') {
       const headerTitle =
         subPage === 'halls'
-          ? 'お気に入り店舗'
+          ? 'マイ店舗'
           : subPage === 'machines'
-            ? 'お気に入り機種'
+            ? 'マイ機種'
             : 'ノリ打ちメンバー';
       const headerSubtitle =
         subPage === 'halls'
@@ -724,7 +719,6 @@ export function MyListScreen({
         hallCount={halls.length}
         unlinkedHallCount={unlinkedHallGroups.length}
         machineCount={myListMachines.length}
-        favoriteMachineCount={favoriteMachineCount}
         pendingCatalogUpdateCount={pendingCatalogUpdateCount}
         unlinkedMachineCount={unlinkedGroups.length}
         memberCount={members.length}
