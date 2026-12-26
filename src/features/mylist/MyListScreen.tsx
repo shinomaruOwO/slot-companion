@@ -12,7 +12,7 @@ import { ArrowUpDown, Plus } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { createId, db } from '../../db/database';
 import { reorderPresets } from '../../db/repositories';
-import { sortPresetsByOrder } from '../../db/normalize';
+import { normalizeCompareKey, sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, MachinePreset, MemberPreset } from '../../db/types';
 import {
   fetchMachineCatalog,
@@ -112,6 +112,7 @@ interface MyListScreenProps {
   onOpenPhotoAlbum?: () => void;
   onOpenNews?: () => void;
   onJumpToDate?: (dateKey: string) => void;
+  onOpenMachineHistory?: (machineName: string) => void;
 }
 
 export function MyListScreen({
@@ -125,6 +126,7 @@ export function MyListScreen({
   onOpenPhotoAlbum,
   onOpenNews,
   onJumpToDate,
+  onOpenMachineHistory,
 }: MyListScreenProps) {
   const { subPage, openSubPage: rawOpenSubPage, closeSubPage, resetSubPage } = useHashSubRoute(
     'mylist',
@@ -236,6 +238,16 @@ export function MyListScreen({
   );
   const allSessionsForUnlinked =
     useActiveLiveQuery(() => db.sessions.toArray(), [], isActive) ?? [];
+  const sessionCountByMachineKey = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const s of allSessionsForUnlinked) {
+      if (s.status !== 'completed') continue;
+      const key = normalizeCompareKey(s.machineName);
+      if (!key) continue;
+      map.set(key, (map.get(key) ?? 0) + 1);
+    }
+    return map;
+  }, [allSessionsForUnlinked]);
   const {
     hallCatalogEntries,
     setHallCatalogEntries,
@@ -534,11 +546,17 @@ export function MyListScreen({
     }
 
     if (subPage === 'machine-edit' && machineEditorDraft) {
+      const targetMachineName =
+        machineEditorDraft.editingMachine?.name ?? machineEditorDraft.name;
+      const targetSessionCount =
+        sessionCountByMachineKey.get(normalizeCompareKey(targetMachineName)) ?? 0;
       return (
         <Suspense fallback={null}>
           <MachineEditorSubPage
             draft={machineEditorDraft}
             existingMachines={machines}
+            sessionCount={targetSessionCount}
+            onOpenMachineHistory={onOpenMachineHistory}
             onBack={closeSubPage}
             onSaved={closeSubPage}
             onNotify={onNotify}
@@ -665,6 +683,8 @@ export function MyListScreen({
                   onOpenUnlinked={() => openSubPage('unlinked')}
                   onOpenCatalog={() => openSubPage('catalog')}
                   onOpenEditMachine={openEditMachine}
+                  sessionCountByMachineKey={sessionCountByMachineKey}
+                  onOpenMachineHistory={onOpenMachineHistory}
                   reorderMode={reorderMode}
                   makeLongPressHandlers={makeLongPressHandlers}
                   onCommitMachineOrder={(nextIds) =>

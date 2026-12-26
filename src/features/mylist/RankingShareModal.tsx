@@ -237,8 +237,8 @@ export function RankingShareModal({
     [items]
   );
 
-  const [showStats, setShowStats] = useState(true);
-  const [showComments, setShowComments] = useState(true);
+  const [showStats, setShowStats] = useState(false);
+  const [showComments, setShowComments] = useState(false);
   const [theme, setTheme] = useState<RankingShareTheme>(() => resolveTheme());
   const [busyAction, setBusyAction] = useState<ShareCardBusyAction>(null);
   const [copiedText, setCopiedText] = useState(false);

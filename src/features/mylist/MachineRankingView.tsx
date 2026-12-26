@@ -645,7 +645,6 @@ export function MachineRankingView({ onNotify, onSwipePrevTab }: MachineRankingV
                   index={idx}
                   item={item}
                   totalItems={displayItems.length}
-                  stat={item ? statsByKey.get(normalizeCompareKey(item.machineName)) : undefined}
                   favoriteLookup={favoriteLookup}
                   confirmingRemove={confirmRemoveIdx === idx}
                   isDragging={Boolean(item && draggingId === item.id)}

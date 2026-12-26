@@ -59,6 +59,8 @@ export interface MachineEditorDraft {
 interface MachineEditorSubPageProps {
   draft: MachineEditorDraft;
   existingMachines: MachinePreset[];
+  sessionCount?: number;
+  onOpenMachineHistory?: (machineName: string) => void;
   onBack: () => void;
   onSaved: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -67,6 +69,8 @@ interface MachineEditorSubPageProps {
 export function MachineEditorSubPage({
   draft,
   existingMachines,
+  sessionCount = 0,
+  onOpenMachineHistory,
   onBack,
   onSaved,
   onNotify,
@@ -367,6 +371,10 @@ export function MachineEditorSubPage({
             machineMemo={machineMemo}
             catalogEntry={catalogEntry}
             isPachinko={isPachinko}
+            sessionCount={sessionCount}
+            onOpenMachineHistory={
+              onOpenMachineHistory ? () => onOpenMachineHistory(machineName) : undefined
+            }
             onSwitchToEdit={() => setActiveTab('edit')}
           />
         ) : (

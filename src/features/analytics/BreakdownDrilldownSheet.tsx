@@ -94,6 +94,11 @@ export function BreakdownDrilldownSheet({
       title={drilldown?.label ?? ''}
       subtitle={`${scopeTitle}・${drilldown?.kind === 'machine' ? '機種別詳細' : '店舗別詳細'}（${profitBasis === 'personal' ? '個人実収支' : '台収支'}）`}
     >
+      {drilldown && !stat && (
+        <div className="rounded-[10px] border border-dashed border-hairline bg-obsidian/60 px-4 py-8 text-center text-[13px] text-pewter">
+          この期間の実戦履歴はまだありません
+        </div>
+      )}
       {drilldown && stat && (
         <div className="space-y-4">
           {drilldown.kind === 'machine' && isUnlinkedMachine && onRequestCatalogMigrate && (

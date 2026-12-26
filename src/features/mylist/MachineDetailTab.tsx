@@ -1,4 +1,4 @@
-import { BookOpen, Pencil } from 'lucide-react';
+import { BarChart3, BookOpen, ChevronRight, Pencil } from 'lucide-react';
 import { MachineExternalLinks } from '../../components/MachineExternalLinks';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import type { CatalogMachineEntry } from '../../db/presetCatalog';
@@ -9,6 +9,8 @@ interface MachineDetailTabProps {
   machineMemo: string;
   catalogEntry?: CatalogMachineEntry;
   isPachinko: boolean;
+  sessionCount?: number;
+  onOpenMachineHistory?: () => void;
   onSwitchToEdit: () => void;
 }
 
@@ -20,6 +22,8 @@ export function MachineDetailTab({
   machineMemo,
   catalogEntry,
   isPachinko,
+  sessionCount = 0,
+  onOpenMachineHistory,
   onSwitchToEdit,
 }: MachineDetailTabProps) {
   const openMode = getMachineInfoOpenMode();
@@ -45,6 +49,28 @@ export function MachineDetailTab({
           buttonHeightClass="h-12"
         />
       </section>
+
+      {/* この機種の実戦履歴・収支へジャンプ */}
+      {onOpenMachineHistory && (
+        <button
+          type="button"
+          onClick={onOpenMachineHistory}
+          className="flex h-12 w-full items-center justify-between gap-3 rounded-[10px] border border-hairline bg-panel px-3.5 text-left transition-colors hover:border-brass/50 active:bg-panel-raised"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <BarChart3 className="h-4 w-4 shrink-0 text-brass" />
+            <span className="truncate text-[13px] font-semibold text-chalk">
+              この機種の実戦履歴を見る
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span className="rounded-full bg-obsidian px-2 py-0.5 font-num text-[11px] font-semibold text-brass">
+              {sessionCount}戦
+            </span>
+            <ChevronRight className="h-4 w-4 text-pewter" />
+          </div>
+        </button>
+      )}
 
       {/* 簡易スペック（コイン単価・初当り・機械割/ボーダー・天井・主な小役確率） */}
       {catalogEntry?.quickSpec && (

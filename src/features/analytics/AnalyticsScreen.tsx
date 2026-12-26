@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, GitCompareArrows, TrendingUp } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
+import { normalizeCompareKey } from '../../db/normalize';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { ANALYTICS_INITIAL_POLICY } from '../../domain/policies';
@@ -50,10 +51,16 @@ const BREAKDOWN_VIEW_ORDER: readonly BreakdownViewStep[] = [
   { group: 'group' },
 ];
 
+export interface AnalyticsMachineHistoryRequest {
+  machineName: string;
+  nonce: number;
+}
+
 interface AnalyticsScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   resetToYearNonce?: number;
+  machineHistoryRequest?: AnalyticsMachineHistoryRequest | null;
   onJumpToDate?: (dateKey: string) => void;
 }
 
@@ -61,6 +68,7 @@ export function AnalyticsScreen({
   isActive = true,
   onNotify,
   resetToYearNonce = 0,
+  machineHistoryRequest = null,
   onJumpToDate,
 }: AnalyticsScreenProps) {
   const { today: now } = useTodayDate();
@@ -197,7 +205,36 @@ export function AnalyticsScreen({
   });
 
   const lastHandledResetRef = useRef(resetToYearNonce);
+  const lastHandledMachineReqRef = useRef(0);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!machineHistoryRequest) return;
+    if (machineHistoryRequest.nonce === lastHandledMachineReqRef.current) return;
+    lastHandledMachineReqRef.current = machineHistoryRequest.nonce;
+
+    const targetName = machineHistoryRequest.machineName.trim();
+    if (!targetName) return;
+
+    const targetKey = normalizeCompareKey(targetName);
+    const matchedSession = allSessions.find(
+      (s) => s.status === 'completed' && normalizeCompareKey(s.machineName) === targetKey
+    );
+    const resolvedLabel = matchedSession?.machineName.trim() || targetName;
+
+    setScope('all');
+    setStyleFilter('all');
+    setBreakdownMediaFilter('all');
+    setFavoriteMachinesOnly(false);
+    setBreakdownGroup('entity');
+    setEntitySubTab('machine');
+    setPickerTarget(null);
+    setSearchOpen(false);
+    setShareOpen(false);
+    setSelectedSessionId(null);
+    setDrilldown({ kind: 'machine', label: resolvedLabel });
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+  }, [machineHistoryRequest, allSessions]);
 
   useEffect(() => {
     if (resetToYearNonce === lastHandledResetRef.current) return;

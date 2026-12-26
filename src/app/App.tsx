@@ -160,6 +160,10 @@ export function App() {
   const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
   const [myPageNavigationRequest, setMyPageNavigationRequest] =
     useState<MyPageNavigationRequest | null>(null);
+  const [analyticsMachineRequest, setAnalyticsMachineRequest] = useState<{
+    machineName: string;
+    nonce: number;
+  } | null>(null);
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
   const [bgSyncing, setBgSyncing] = useState(false);
 
@@ -444,6 +448,14 @@ export function App() {
     activateRoute('home');
   };
 
+  const handleJumpAnalyticsToMachine = useCallback(
+    (machineName: string) => {
+      setAnalyticsMachineRequest({ machineName, nonce: Date.now() });
+      activateRoute('analytics');
+    },
+    [activateRoute]
+  );
+
   const topSafeBgClass = 'bg-obsidian';
 
   return (
@@ -549,6 +561,7 @@ export function App() {
                     isActive={route === 'analytics' && !showActiveFullscreen}
                     onNotify={notify}
                     resetToYearNonce={analyticsResetToYearNonce}
+                    machineHistoryRequest={analyticsMachineRequest}
                     onJumpToDate={handleJumpHomeToDate}
                   />
                 </Suspense>
@@ -572,6 +585,7 @@ export function App() {
                     onOpenPhotoAlbum={() => openOverlayPage('album')}
                     onOpenNews={handleOpenNewsletter}
                     onJumpToDate={handleJumpHomeToDate}
+                    onOpenMachineHistory={handleJumpAnalyticsToMachine}
                     onNotify={notify}
                   />
                 </Suspense>

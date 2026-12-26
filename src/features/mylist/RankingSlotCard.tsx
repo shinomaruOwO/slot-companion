@@ -1,12 +1,10 @@
 import type { HTMLAttributes } from 'react';
 import {
   GripVertical,
-  MessageSquareText,
   Plus,
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { RankMedallion } from '../../components/RankMedallion';
 import { normalizeCompareKey } from '../../db/normalize';
@@ -30,7 +28,6 @@ interface RankingSlotCardProps {
   index: number;
   item: MachineRankingItem | undefined;
   totalItems: number;
-  stat?: MachineStatSummary;
   favoriteLookup: RankingFavoriteLookup;
   confirmingRemove: boolean;
   isDragging?: boolean;
@@ -48,7 +45,6 @@ export function RankingSlotCard({
   index,
   item,
   totalItems,
-  stat,
   favoriteLookup,
   confirmingRemove,
   isDragging = false,
@@ -128,7 +124,11 @@ export function RankingSlotCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
+            <button
+              type="button"
+              onClick={onEditComment}
+              className="min-w-0 flex-1 text-left"
+            >
               <div className="flex items-center gap-1.5">
                 {isFavorite && <FavoriteStar aria-label="お気に入り台" size="md" />}
                 <span className="truncate text-[14.5px] font-bold text-chalk">
@@ -146,7 +146,7 @@ export function RankingSlotCard({
                   <span className="font-num text-pewter/80">{item.releaseMonth}</span>
                 )}
               </div>
-            </div>
+            </button>
 
             {/* 順位ドラッグハンドル */}
             {totalItems > 1 && dragHandleProps && (
@@ -161,27 +161,6 @@ export function RankingSlotCard({
             )}
           </div>
 
-          {/* 実戦成績バッジ（自動連携） */}
-          {stat && stat.count > 0 && (
-            <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-[7px] border border-hairline/80 bg-obsidian/70 px-2.5 py-1 text-[11px]">
-              <span className="text-pewter">
-                実戦 <span className="font-num font-semibold text-chalk">{stat.count}</span>回
-              </span>
-              <span className="text-hairline">|</span>
-              <span className="text-pewter">
-                勝率{' '}
-                <span className="font-num font-semibold text-chalk">
-                  {Math.round((stat.wins / stat.count) * 100)}%
-                </span>
-              </span>
-              <span className="text-hairline">|</span>
-              <AmountText
-                amount={stat.totalProfit}
-                className="font-num text-[11.5px] font-bold"
-              />
-            </div>
-          )}
-
           {/* 推しポイント・ひとことコメント */}
           {item.comment ? (
             <button
@@ -195,14 +174,6 @@ export function RankingSlotCard({
 
           {/* アクション行 */}
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={onEditComment}
-              className="flex h-9 items-center gap-1.5 rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] font-medium text-pewter hover:text-chalk active:bg-panel-raised"
-            >
-              <MessageSquareText className="h-3.5 w-3.5" />
-              <span>{item.comment ? 'コメント編集' : '推しポイントを書く'}</span>
-            </button>
             <button
               type="button"
               onClick={onReplace}

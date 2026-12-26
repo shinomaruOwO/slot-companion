@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import {
   AlertTriangle,
+  BarChart3,
   BookOpen,
   ChevronRight,
   GripVertical,
@@ -45,6 +46,8 @@ interface MachinesTabViewProps {
   onOpenUnlinked: () => void;
   onOpenCatalog: () => void;
   onOpenEditMachine: (machine: MachinePreset) => void;
+  sessionCountByMachineKey?: ReadonlyMap<string, number>;
+  onOpenMachineHistory?: (machineName: string) => void;
   reorderMode: boolean;
   makeLongPressHandlers: (canReorder: boolean, onTap: () => void) => LongPressButtonHandlers;
   onCommitMachineOrder: (nextIds: string[]) => void;
@@ -73,6 +76,8 @@ export function MachinesTabView({
   onOpenUnlinked,
   onOpenCatalog,
   onOpenEditMachine,
+  sessionCountByMachineKey,
+  onOpenMachineHistory,
   reorderMode,
   makeLongPressHandlers,
   onCommitMachineOrder,
@@ -343,7 +348,9 @@ export function MachinesTabView({
           {displayMachines.map((machine) => {
             const defCount = machine.counterDefs?.length ?? 0;
             const isFavorite = Boolean(machine.isFavorite);
-            const isUnlinked = unlinkedMachineKeys.has(normalizeCompareKey(machine.name));
+            const machineKey = normalizeCompareKey(machine.name);
+            const isUnlinked = unlinkedMachineKeys.has(machineKey);
+            const sessionCount = sessionCountByMachineKey?.get(machineKey) ?? 0;
             const isDragging = draggingId === machine.id;
             return (
               <li
@@ -398,6 +405,19 @@ export function MachinesTabView({
                   </div>
                   {!reorderMode && <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />}
                 </button>
+                {!reorderMode && onOpenMachineHistory && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenMachineHistory(machine.name)}
+                    aria-label={`${machine.name}の実戦履歴を見る`}
+                    className="mr-2.5 flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-hairline bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass transition-colors hover:border-brass/50 active:bg-panel-raised"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+                    <span className="font-num">
+                      {sessionCount > 0 ? `${sessionCount}戦` : '履歴'}
+                    </span>
+                  </button>
+                )}
                 {reorderMode && (
                   <div className="flex shrink-0 items-center pr-2.5">
                     <button
