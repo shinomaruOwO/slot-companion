@@ -105,11 +105,10 @@ interface MyListScreenProps {
   navigationRequest?: MyPageNavigationRequest | null;
   resetNonce?: number;
   photoCount?: number;
-  hasUnreadNews?: boolean;
-  latestNewsDate?: string | null;
-  latestNewsTitle?: string | null;
+  settingsHasError?: boolean;
+  hasUnreadChangelog?: boolean;
   onOpenPhotoAlbum?: () => void;
-  onOpenNews?: () => void;
+  onOpenSettings?: () => void;
   onJumpToDate?: (dateKey: string) => void;
   onOpenMachineHistory?: (machineName: string) => void;
   onOpenHallHistory?: (hallName: string) => void;
@@ -121,11 +120,10 @@ export function MyListScreen({
   navigationRequest,
   resetNonce = 0,
   photoCount = 0,
-  hasUnreadNews = false,
-  latestNewsDate = null,
-  latestNewsTitle = null,
+  settingsHasError = false,
+  hasUnreadChangelog = false,
   onOpenPhotoAlbum,
-  onOpenNews,
+  onOpenSettings,
   onJumpToDate,
   onOpenMachineHistory,
   onOpenHallHistory,
@@ -696,12 +694,11 @@ export function MyListScreen({
         unlinkedMachineCount={unlinkedGroups.length}
         memberCount={members.length}
         photoCount={photoCount}
-        hasUnreadNews={hasUnreadNews}
-        latestNewsDate={latestNewsDate}
-        latestNewsTitle={latestNewsTitle}
+        settingsHasError={settingsHasError}
+        hasUnreadChangelog={hasUnreadChangelog}
         onOpenSubPage={(target) => openSubPage(target)}
         onOpenPhotoAlbum={onOpenPhotoAlbum}
-        onOpenNews={onOpenNews}
+        onOpenSettings={onOpenSettings}
       />
     );
   };

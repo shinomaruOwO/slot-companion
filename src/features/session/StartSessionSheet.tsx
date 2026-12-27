@@ -367,72 +367,76 @@ export function StartSessionSheet({
           onSelectItemKey={picker.selectItemKey}
         />
 
-        {/* 下部固定フッター：持ち込みメダル（折りたたみ）＋ 開始ボタン */}
+        {/* 下部固定フッター：持ち込みメダル（条件付き折りたたみ）＋ 開始ボタン */}
         <footer className="safe-bottom shrink-0 space-y-2 border-t border-hairline bg-panel px-4 py-3">
-          {carryInExpanded ? (
-            <div className="space-y-1.5 rounded-[8px] border border-brass/35 bg-obsidian px-3 py-2">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="start-carry-in-medals"
-                  className="flex items-center gap-1.5 text-[11.5px] font-semibold text-chalk"
-                >
-                  <Coins className="h-3.5 w-3.5 text-brass" />
-                  持ち込みメダル（枚）
-                </label>
-                <div className="flex items-center gap-2">
-                  {carryInMedalsText && (
+          {(sameDayPlay.otherMachineCount > 0 ||
+            isMovingMachine ||
+            Boolean(carryInMedalsText) ||
+            (selectedHall?.storedMedals ?? 0) > 0) &&
+            (carryInExpanded ? (
+              <div className="space-y-1.5 rounded-[8px] border border-brass/35 bg-obsidian px-3 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="start-carry-in-medals"
+                    className="flex items-center gap-1.5 text-[11.5px] font-semibold text-chalk"
+                  >
+                    <Coins className="h-3.5 w-3.5 text-brass" />
+                    持ち込みメダル（枚）
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {carryInMedalsText && (
+                      <button
+                        type="button"
+                        onClick={() => setCarryInMedalsText('')}
+                        className="hit-44 inline-flex h-8 items-center px-1.5 text-[12px] text-pewter active:text-chalk"
+                      >
+                        クリア
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => setCarryInMedalsText('')}
-                      className="hit-44 inline-flex h-8 items-center px-1.5 text-[12px] text-pewter active:text-chalk"
+                      onClick={() => setCarryInExpanded(false)}
+                      className="hit-44 inline-flex h-8 items-center px-1.5 text-[12px] font-medium text-pewter active:text-chalk"
                     >
-                      クリア
+                      閉じる
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setCarryInExpanded(false)}
-                    className="hit-44 inline-flex h-8 items-center px-1.5 text-[12px] font-medium text-pewter active:text-chalk"
-                  >
-                    閉じる
-                  </button>
+                  </div>
                 </div>
+                <input
+                  id="start-carry-in-medals"
+                  type="text"
+                  inputMode="numeric"
+                  value={carryInMedalsText}
+                  onChange={(e) => setCarryInMedalsText(e.target.value.replace(/[^\d]/g, ''))}
+                  placeholder="例：1200"
+                  className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-3 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+                {((initialCarryInMedals && initialCarryInMedals > 0) || autoCarriedFromPending) &&
+                  carryInMedalsText && (
+                    <p className="text-[10.5px] text-brass">
+                      {autoCarriedFromPending
+                        ? 'キープ中の持ち玉を自動で引き継いでいます（別店舗・新規ならクリア可）'
+                        : '前の台の持ち玉を引き継いでいます'}
+                    </p>
+                  )}
               </div>
-              <input
-                id="start-carry-in-medals"
-                type="text"
-                inputMode="numeric"
-                value={carryInMedalsText}
-                onChange={(e) => setCarryInMedalsText(e.target.value.replace(/[^\d]/g, ''))}
-                placeholder="例：1200"
-                className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-3 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-              />
-              {((initialCarryInMedals && initialCarryInMedals > 0) || autoCarriedFromPending) &&
-                carryInMedalsText && (
-                  <p className="text-[10.5px] text-brass">
-                    {autoCarriedFromPending
-                      ? 'キープ中の持ち玉を自動で引き継いでいます（別店舗・新規ならクリア可）'
-                      : '前の台の持ち玉を引き継いでいます'}
-                  </p>
-                )}
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setCarryInExpanded(true)}
-              className="flex h-9 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter active:text-chalk"
-            >
-              <span className="flex items-center gap-1.5">
-                <Coins className="h-3.5 w-3.5 text-brass" />
-                <span>
-                  {carryInMedalsText
-                    ? `持ち込みメダル：${Number(carryInMedalsText).toLocaleString('ja-JP')}枚`
-                    : '持ち込みメダルを追加（任意）'}
+            ) : (
+              <button
+                type="button"
+                onClick={() => setCarryInExpanded(true)}
+                className="flex h-9 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian px-3 text-[12px] text-pewter active:text-chalk"
+              >
+                <span className="flex items-center gap-1.5">
+                  <Coins className="h-3.5 w-3.5 text-brass" />
+                  <span>
+                    {carryInMedalsText
+                      ? `持ち込みメダル：${Number(carryInMedalsText).toLocaleString('ja-JP')}枚`
+                      : '持ち込みメダルを追加（任意）'}
+                  </span>
                 </span>
-              </span>
-              <ChevronDown className="h-3.5 w-3.5" />
-            </button>
-          )}
+                <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+            ))}
 
           <button
             type="button"

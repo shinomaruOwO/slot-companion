@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   ArrowRight,
@@ -45,10 +45,13 @@ interface DaySessionListProps {
   dayHighlights?: DayHallHighlight[];
   photoCountsBySession?: Map<string, number>;
   hasHalls?: boolean;
+  isFirstTimeUser?: boolean;
+  showGroupSettlementAction?: boolean;
   loading?: boolean;
   onPrevDay?: () => void;
   onNextDay?: () => void;
   onSelectSession: (session: SessionRecord) => void;
+  onStartLiveSession?: () => void;
   onResumeActiveSession?: () => void;
   onContinueFromCarryOut?: (session: SessionRecord) => void;
   onSettleCarryOut?: (session: SessionRecord) => void;
@@ -75,10 +78,14 @@ export function DaySessionList({
   effectiveDay,
   dayHighlights = [],
   photoCountsBySession,
+  hasHalls = false,
+  isFirstTimeUser = false,
+  showGroupSettlementAction = true,
   loading = false,
   onPrevDay,
   onNextDay,
   onSelectSession,
+  onStartLiveSession,
   onResumeActiveSession,
   onContinueFromCarryOut,
   onSettleCarryOut,
@@ -88,6 +95,13 @@ export function DaySessionList({
   onAddDayEvent,
   onDeleteScheduledEvent,
 }: DaySessionListProps) {
+  const [confirmDeleteEventKey, setConfirmDeleteEventKey] = useState<string | null>(null);
+  const [prevDateKey, setPrevDateKey] = useState(dateKey);
+  if (dateKey !== prevDateKey) {
+    setPrevDateKey(dateKey);
+    setConfirmDeleteEventKey(null);
+  }
+
   const machines = useLiveQuery(() => db.machines.toArray(), []) ?? [];
   const tierByKey = useMemo(
     () => buildMachineTierMapFromMachines(machines, normalizeCompareKey),
@@ -152,18 +166,20 @@ export function DaySessionList({
         )}
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
-        <button
-          type="button"
-          onClick={onOpenGroupSettlement}
-          className={`hit-44 inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-semibold ${
-            hasDaySettlement
-              ? 'bg-brass/15 text-brass'
-              : 'bg-panel text-pewter shadow-xs active:text-brass'
-          }`}
-        >
-          <Users className="h-3.5 w-3.5" />
-          <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
-        </button>
+        {showGroupSettlementAction && (
+          <button
+            type="button"
+            onClick={onOpenGroupSettlement}
+            className={`hit-44 inline-flex h-9 items-center gap-1.5 rounded-[8px] px-3 text-[12px] font-semibold ${
+              hasDaySettlement
+                ? 'bg-brass/15 text-brass'
+                : 'bg-panel text-pewter shadow-xs active:text-brass'
+            }`}
+          >
+            <Users className="h-3.5 w-3.5" />
+            <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={onAddPastSession}
@@ -220,17 +236,43 @@ export function DaySessionList({
                       </div>
                       <div className="truncate text-[11px] text-pewter">{h.hallName}</div>
                     </button>
-                    {onDeleteScheduledEvent && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteScheduledEvent(h.hallId, ev.id, ev.title)}
-                        aria-label={`「${ev.title}」を削除`}
-                        className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[12px] font-semibold text-crimson active:bg-crimson/20"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>削除</span>
-                      </button>
-                    )}
+                    {onDeleteScheduledEvent && (() => {
+                      const evKey = `${h.hallId}:${ev.id}`;
+                      if (confirmDeleteEventKey === evKey) {
+                        return (
+                          <div className="flex shrink-0 items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteEventKey(null)}
+                              className="hit-44 h-9 rounded-[8px] border border-hairline bg-panel px-2.5 text-[11.5px] font-semibold text-pewter active:text-chalk"
+                            >
+                              戻す
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setConfirmDeleteEventKey(null);
+                                onDeleteScheduledEvent(h.hallId, ev.id, ev.title);
+                              }}
+                              className="hit-44 h-9 rounded-[8px] bg-crimson px-2.5 text-[11.5px] font-bold text-on-brass"
+                            >
+                              削除確定
+                            </button>
+                          </div>
+                        );
+                      }
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteEventKey(evKey)}
+                          aria-label={`「${ev.title}」を削除`}
+                          className="hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] border border-crimson/35 bg-crimson/10 px-2.5 text-[12px] font-semibold text-crimson active:bg-crimson/20"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>削除</span>
+                        </button>
+                      );
+                    })()}
                   </div>
                 );
               })
@@ -401,17 +443,58 @@ export function DaySessionList({
       {loading ? (
         <div className="px-4 py-7" aria-hidden="true" />
       ) : sessions.length === 0 && !activeSession ? (
-        <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center">
-          <p className="text-[13px] text-pewter">この日はまだ稼働記録がありません</p>
-          <button
-            type="button"
-            onClick={onAddPastSession}
-            className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brass/14 px-4 text-[13px] font-semibold text-brass active:bg-brass/20"
-          >
-            <Plus className="h-4 w-4" />
-            この日に実戦を追加
-          </button>
-        </div>
+        isFirstTimeUser ? (
+          <div className="space-y-3 px-4 py-5">
+            <div className="text-center">
+              <p className="text-[14px] font-bold text-chalk">最初の実戦を記録しましょう</p>
+              <p className="mt-0.5 text-[11.5px] text-pewter">
+                打ち始めのリアルタイム記録と、過去結果の登録を使い分けられます
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {onStartLiveSession && (
+                <button
+                  type="button"
+                  onClick={onStartLiveSession}
+                  className="flex flex-col items-start gap-1 rounded-[12px] border border-brass/35 bg-brass/12 p-3 text-left active:bg-brass/18"
+                >
+                  <span className="inline-flex items-center gap-1 text-[13px] font-bold text-brass">
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>実戦を開始</span>
+                  </span>
+                  <span className="text-[11px] leading-snug text-pewter">
+                    今から打つ台を投資・小役つきで記録
+                  </span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onAddPastSession}
+                className="flex flex-col items-start gap-1 rounded-[12px] border border-hairline bg-obsidian/65 p-3 text-left active:bg-panel-raised/60"
+              >
+                <span className="inline-flex items-center gap-1 text-[13px] font-bold text-chalk">
+                  <Plus className="h-3.5 w-3.5 text-brass" />
+                  <span>この日に実戦を追加</span>
+                </span>
+                <span className="text-[11px] leading-snug text-pewter">
+                  過去の結果を金額だけサッと登録
+                </span>
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center">
+            <p className="text-[13px] text-pewter">この日はまだ稼働記録がありません</p>
+            <button
+              type="button"
+              onClick={onAddPastSession}
+              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brass/14 px-4 text-[13px] font-semibold text-brass active:bg-brass/20"
+            >
+              <Plus className="h-4 w-4" />
+              この日に実戦を追加
+            </button>
+          </div>
+        )
       ) : sessions.length === 0 ? null : (
         <ul className="divide-y divide-hairline">
           {sessions.map((session) => {
@@ -554,7 +637,7 @@ export function DaySessionList({
         </ul>
       )}
 
-      {dayHighlights.length === 0 && onAddDayEvent && (
+      {dayHighlights.length === 0 && onAddDayEvent && !(isFirstTimeUser && !hasHalls) && (
         <div className="border-t border-hairline/60 px-4 py-2 text-center">
           <button
             type="button"

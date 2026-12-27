@@ -437,10 +437,26 @@ export function useAnalyticsData({
     return isHallNameUnlinked(drilldown.label, hallCatalogEntries);
   }, [drilldown, hallCatalogEntries]);
 
+  const hasPachinkoSessions = useMemo(() => {
+    const completed = allSessions.filter((s) => s.status === 'completed');
+    return filterSessionsByMediaKind(completed, 'pachinko', machineCategoryByName).length > 0;
+  }, [allSessions, machineCategoryByName]);
+
+  const hasGroupData = useMemo(
+    () =>
+      allSessions.some((s) => s.playStyle === 'group') ||
+      allSettlements.length > 0 ||
+      allMembers.length > 0,
+    [allSessions, allSettlements, allMembers]
+  );
+
   return {
     sessionsLoading,
     allSessions,
     allSettlements,
+    memberCount: allMembers.length,
+    hasPachinkoSessions,
+    hasGroupData,
     selectedSession,
     minYear,
     maxYear,

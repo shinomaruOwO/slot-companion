@@ -267,3 +267,11 @@ export function setMyNickname(name: string): void {
   writeStorageItem(STORAGE_KEYS.MY_NICKNAME, trimmed);
   notifyUserProfileChanged();
 }
+
+export function getFinishDetailsUsedPref(): boolean {
+  return readStorageItem(STORAGE_KEYS.FINISH_DETAILS_USED) === '1';
+}
+
+export function markFinishDetailsUsedPref(): void {
+  writeStorageItem(STORAGE_KEYS.FINISH_DETAILS_USED, '1');
+}

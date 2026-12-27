@@ -182,7 +182,13 @@ async function main() {
     await startDialog.getByRole('button', { name: /マイジャグラーVI/ }).first().click();
     await startDialog.getByRole('button', { name: '「マイジャグラーVI」で実戦を開始' }).click();
 
-    // 実戦中画面で現金 +5,000円を追加
+    // 実戦中画面でヘッダー統合設定シートが開閉でき、現金 +5,000円を追加できること
+    await page.getByRole('button', { name: '稼働設定・機種や店舗を変更' }).click();
+    const configDialog = page.getByRole('dialog', { name: '稼働設定・変更' });
+    await configDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await configDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
     const add5kBtn = page.getByRole('button', { name: '現金 5,000円追加' });
     await add5kBtn.waitFor({ state: 'visible', timeout: 5000 });
     await add5kBtn.click();
@@ -297,12 +303,24 @@ async function main() {
     await detailDialog.getByRole('button', { name: '閉じる' }).click();
     await detailDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // 4. データ画面へ遷移して表示エラーがないこと
+    // 4. データ画面へ遷移して表示エラーがなく、スロット専業時はパチンコ媒体切替が隠れ、詳細アコーディオンが開くこと
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'データ' }).click();
     await page.getByText('内訳データ').first().waitFor({ state: 'visible', timeout: 5000 });
+    const pachinkoFilterCount = await page.getByRole('button', { name: 'パチンコ', exact: true }).count();
+    if (pachinkoFilterCount !== 0) {
+      throw new Error('スロット専業状態で「パチンコ」切替ボタンが表示されています');
+    }
+    await page.getByRole('button', { name: /平均・稼働日数・最高\/最低を見る/ }).click();
+    await page.getByText('1台最高').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    // 5. 設定 → 更新履歴（最新以外初期折りたたみ）＆ ストレージ・実戦写真で「ローカル診断ログ」が表示されること
-    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: /設定/ }).click();
+    // 4.5. 情報タブへ遷移してニュース・新台とイベント・来店を切り替えられること
+    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: '情報' }).click();
+    await page.getByRole('button', { name: 'イベント・来店' }).first().click();
+    await page.getByText('特定日・取材・来店からカレンダー登録').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 5. マイページ右上「設定」から設定画面へ遷移 → 更新履歴・ストレージ確認 → 戻る
+    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
+    await page.getByRole('button', { name: /設定を開く/ }).first().click();
     await page.getByText('更新履歴（パッチノート）').first().click();
     await page.getByText('バージョンをタップすると詳細を開きます').waitFor({ state: 'visible', timeout: 5000 });
     const v4Toggle = page.getByRole('button', { name: /v4\.x/ }).first();
@@ -314,11 +332,13 @@ async function main() {
 
     await page.getByText('ストレージ・実戦写真').first().click();
     await page.getByText('ローカル診断ログ').waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: '戻る' }).first().click();
+    await page.getByRole('button', { name: 'マイページへ戻る' }).click();
 
     // 6. マイページ → 思い出ギャラリー（写真描画＆ライトボックス） & マイ店舗 & マイランキング確認
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
-    await page.getByText('マイ店舗').first().waitFor({ state: 'visible', timeout: 5000 });
-    await page.getByText('マイ機種').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('マイ店舗').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('マイ機種').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
     await page.getByRole('button', { name: /ギャラリー/ }).locator('visible=true').first().click();
     await page.getByText('全 2 枚').first().waitFor({ state: 'visible', timeout: 5000 });
@@ -346,7 +366,7 @@ async function main() {
     await lightbox.waitFor({ state: 'hidden', timeout: 5000 });
     await page.getByRole('button', { name: '戻る' }).first().click();
 
-    await page.getByText('マイ店舗').first().click();
+    await page.getByText('マイ店舗').locator('visible=true').first().click();
     await page.getByRole('button', { name: '店舗一覧から追加' }).waitFor({ state: 'visible', timeout: 5000 });
     const hallCardMetrics = await page.evaluate(() => {
       const items = Array.from(document.querySelectorAll('li[data-reorder-item-id]'));

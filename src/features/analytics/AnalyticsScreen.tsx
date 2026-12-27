@@ -6,6 +6,10 @@ import { normalizeCompareKey } from '../../db/normalize';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { ANALYTICS_INITIAL_POLICY } from '../../domain/policies';
+import {
+  shouldShowAnalyticsGroupControls,
+  shouldShowAnalyticsMediaFilter,
+} from '../../domain/uxVisibility';
 import { getMonthPrefix } from '../session/calculations';
 import {
   formatMonthKey,
@@ -125,6 +129,9 @@ export function AnalyticsScreen({
     sessionsLoading,
     allSessions,
     allSettlements,
+    memberCount,
+    hasPachinkoSessions,
+    hasGroupData,
     selectedSession,
     minYear,
     maxYear,
@@ -187,7 +194,19 @@ export function AnalyticsScreen({
     else if (step.group === 'insights') setInsightsSubTab(step.subTab);
   };
 
-  const currentBreakdownStepIndex = BREAKDOWN_VIEW_ORDER.findIndex((step) => {
+  const showMediaFilter = shouldShowAnalyticsMediaFilter(hasPachinkoSessions, breakdownMediaFilter);
+  const showGroupControls = shouldShowAnalyticsGroupControls({
+    hasGroupData,
+    memberCount,
+    profitBasis,
+    styleFilter,
+  });
+  const showGroupTab = showGroupControls || breakdownGroup === 'group';
+  const visibleSteps = showGroupTab
+    ? BREAKDOWN_VIEW_ORDER
+    : BREAKDOWN_VIEW_ORDER.filter((s) => s.group !== 'group');
+
+  const currentBreakdownStepIndex = visibleSteps.findIndex((step) => {
     if (step.group !== breakdownGroup) return false;
     if (step.group === 'group') return true;
     return step.subTab === activeBreakdownView;
@@ -198,15 +217,15 @@ export function AnalyticsScreen({
     onSwipeLeft: () => {
       if (
         currentBreakdownStepIndex >= 0 &&
-        currentBreakdownStepIndex < BREAKDOWN_VIEW_ORDER.length - 1
+        currentBreakdownStepIndex < visibleSteps.length - 1
       ) {
-        const next = BREAKDOWN_VIEW_ORDER[currentBreakdownStepIndex + 1];
+        const next = visibleSteps[currentBreakdownStepIndex + 1];
         if (next) applyBreakdownStep(next);
       }
     },
     onSwipeRight: () => {
       if (currentBreakdownStepIndex > 0) {
-        const prev = BREAKDOWN_VIEW_ORDER[currentBreakdownStepIndex - 1];
+        const prev = visibleSteps[currentBreakdownStepIndex - 1];
         if (prev) applyBreakdownStep(prev);
       }
     },
@@ -383,6 +402,7 @@ export function AnalyticsScreen({
         rangePresets={rangePresets}
         profitBasis={profitBasis}
         styleFilter={styleFilter}
+        showGroupFilter={showGroupControls}
         onChangeScope={setScope}
         onShiftMonth={shiftSelectedMonth}
         onShiftYear={shiftSelectedYear}
@@ -515,6 +535,8 @@ export function AnalyticsScreen({
           onChangeBreakdownGroup={setBreakdownGroup}
           breakdownMediaFilter={breakdownMediaFilter}
           onChangeBreakdownMediaFilter={setBreakdownMediaFilter}
+          showMediaFilter={showMediaFilter}
+          showGroupTab={showGroupTab}
         />
 
         <div className="overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)]">

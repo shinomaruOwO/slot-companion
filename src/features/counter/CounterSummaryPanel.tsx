@@ -1,4 +1,5 @@
 import { ChevronRight, LayoutGrid, List, Plus, RotateCcw, Users } from 'lucide-react';
+import { BottomSheet } from '../../components/BottomSheet';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import type { SessionCounterPayload, SessionRecord } from '../../db/types';
 import {
@@ -296,176 +297,172 @@ export function CounterSummaryPanel({
         onNotify={onNotify}
       />
 
-      {/* 消化G・持ち玉タップ時の軽量オーバーレイシート */}
-      {(activeSheet === 'games' || activeSheet === 'medals') && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={sheetTitle}
-          onClick={() => onChangeActiveSheet(null)}
-          className="sheet-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/55"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="sheet-panel safe-bottom w-full max-w-[480px] space-y-3 rounded-t-[24px] bg-panel p-4 shadow-2xl"
+      {/* 消化G・持ち玉タップ時の統一 BottomSheet */}
+      <BottomSheet
+        open={activeSheet === 'games' || activeSheet === 'medals'}
+        onClose={() => onChangeActiveSheet(null)}
+        title={sheetTitle}
+        footer={
+          <button
+            type="button"
+            onClick={() => {
+              if (activeSheet === 'games') {
+                onBlurStartGames();
+                onBlurCurrentGames();
+              } else if (activeSheet === 'medals') {
+                onCommitMedalsText(medalsText);
+              }
+              onChangeActiveSheet(null);
+            }}
+            className="h-11 w-full rounded-[10px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
           >
-            <div className="mx-auto h-1 w-9 rounded-full bg-pewter/30" aria-hidden="true" />
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[15px] font-bold text-chalk">{sheetTitle}</h3>
-              <button
-                type="button"
-                onClick={() => onChangeActiveSheet(null)}
-                className="hit-44 h-9 rounded-[8px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
-              >
-                閉じる
-              </button>
+            完了
+          </button>
+        }
+      >
+        {activeSheet === 'games' && (
+          <div className="space-y-3">
+            <div className="grid grid-cols-11 items-end gap-1.5">
+              <div className="col-span-5">
+                <label htmlFor="counter-start-games" className="block text-[11px] text-pewter">
+                  開始G
+                </label>
+                <input
+                  id="counter-start-games"
+                  type="text"
+                  inputMode="numeric"
+                  value={startGamesText}
+                  onFocus={onFocusStartGames}
+                  onChange={(e) => onChangeStartGamesText(e.target.value.replace(/[^\d]/g, ''))}
+                  onBlur={onBlurStartGames}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  }}
+                  className="mt-1 h-10 w-full rounded-[10px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                />
+              </div>
+              <div className="col-span-1 pb-2.5 text-center text-[12px] text-pewter">→</div>
+              <div className="col-span-5">
+                <label htmlFor="counter-current-games" className="block text-[11px] text-pewter">
+                  現在G
+                </label>
+                <input
+                  id="counter-current-games"
+                  type="text"
+                  inputMode="numeric"
+                  value={currentGamesText}
+                  onFocus={onFocusCurrentGames}
+                  onChange={(e) =>
+                    onChangeCurrentGamesText(e.target.value.replace(/[^\d]/g, ''))
+                  }
+                  onBlur={onBlurCurrentGames}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  }}
+                  placeholder="現在G"
+                  className="mt-1 h-10 w-full rounded-[10px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+              </div>
             </div>
 
-            {activeSheet === 'games' && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-11 items-end gap-1.5">
-                  <div className="col-span-5">
-                    <label htmlFor="counter-start-games" className="block text-[11px] text-pewter">
-                      開始G
-                    </label>
-                    <input
-                      id="counter-start-games"
-                      type="text"
-                      inputMode="numeric"
-                      value={startGamesText}
-                      onFocus={onFocusStartGames}
-                      onChange={(e) => onChangeStartGamesText(e.target.value.replace(/[^\d]/g, ''))}
-                      onBlur={onBlurStartGames}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                      }}
-                      className="mt-1 h-10 w-full rounded-[10px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                    />
-                  </div>
-                  <div className="col-span-1 pb-2.5 text-center text-[12px] text-pewter">→</div>
-                  <div className="col-span-5">
-                    <label htmlFor="counter-current-games" className="block text-[11px] text-pewter">
-                      現在G
-                    </label>
-                    <input
-                      id="counter-current-games"
-                      type="text"
-                      inputMode="numeric"
-                      value={currentGamesText}
-                      onFocus={onFocusCurrentGames}
-                      onChange={(e) =>
-                        onChangeCurrentGamesText(e.target.value.replace(/[^\d]/g, ''))
-                      }
-                      onBlur={onBlurCurrentGames}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                      }}
-                      placeholder="現在G"
-                      className="mt-1 h-10 w-full rounded-[10px] border border-hairline bg-obsidian px-2.5 text-right font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-4 gap-1.5">
-                  <HapticTapControl
-                    vibrateMs={10}
-                    ariaLabel="現在Gを100減算"
-                    onTap={() => onIncrementGames(-100)}
-                    className="flex h-10 items-center justify-center rounded-[12px] bg-panel-raised/60 font-num text-[12px] font-semibold text-pewter active:scale-95 active:text-chalk"
-                  >
-                    -100G
-                  </HapticTapControl>
-                  <HapticTapControl
-                    vibrateMs={10}
-                    ariaLabel="現在Gに50加算"
-                    onTap={() => onIncrementGames(50)}
-                    className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
-                  >
-                    +50G
-                  </HapticTapControl>
-                  <HapticTapControl
-                    vibrateMs={10}
-                    ariaLabel="現在Gに100加算"
-                    onTap={() => onIncrementGames(100)}
-                    className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
-                  >
-                    +100G
-                  </HapticTapControl>
-                  <HapticTapControl
-                    vibrateMs={10}
-                    ariaLabel="現在Gに500加算"
-                    onTap={() => onIncrementGames(500)}
-                    className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
-                  >
-                    +500G
-                  </HapticTapControl>
-                </div>
-              </div>
-            )}
-
-            {activeSheet === 'medals' && (
-              <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                  {carryInMedals !== null && (
-                    <span className="rounded-full bg-brass/12 px-2.5 py-0.5 font-num font-semibold text-brass">
-                      持込 {formatMedals(carryInMedals)}
-                    </span>
-                  )}
-                  {estimatedMedalYen !== null && (
-                    <span className="ml-auto font-num text-pewter">
-                      換算 ≒ {formatYen(estimatedMedalYen)}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="relative flex-1">
-                    <input
-                      id="counter-current-medals"
-                      type="text"
-                      inputMode="numeric"
-                      value={medalsText}
-                      onChange={(e) => onChangeMedalsText(e.target.value.replace(/[^\d]/g, ''))}
-                      onBlur={() => onCommitMedalsText(medalsText)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                      }}
-                      placeholder="現在の持ちメダル（枚）"
-                      className="h-10 w-full rounded-[10px] border border-hairline bg-obsidian pr-8 pl-3 text-right font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                    />
-                    <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-pewter">
-                      枚
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onSetZeroMedals}
-                    className="h-10 shrink-0 rounded-[10px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
-                  >
-                    0枚
-                  </button>
-                </div>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {([-500, -100, 100, 500, 1000] as const).map((delta) => (
-                    <HapticTapControl
-                      key={delta}
-                      vibrateMs={10}
-                      ariaLabel={`持ちメダルを${delta > 0 ? `+${delta}` : delta}枚`}
-                      onTap={() => onAdjustMedals(delta)}
-                      className={`flex h-9 items-center justify-center rounded-[10px] font-num text-[11.5px] font-semibold active:scale-95 ${
-                        delta < 0
-                          ? 'bg-panel-raised/60 text-pewter active:text-chalk'
-                          : 'bg-brass/14 text-brass'
-                      }`}
-                    >
-                      {delta > 0 ? `+${delta}` : delta}
-                    </HapticTapControl>
-                  ))}
-                </div>
-              </div>
-            )}
+            <div className="grid grid-cols-4 gap-1.5">
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gを100減算"
+                onTap={() => onIncrementGames(-100)}
+                className="flex h-10 items-center justify-center rounded-[12px] bg-panel-raised/60 font-num text-[12px] font-semibold text-pewter active:scale-95 active:text-chalk"
+              >
+                -100G
+              </HapticTapControl>
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gに50加算"
+                onTap={() => onIncrementGames(50)}
+                className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
+              >
+                +50G
+              </HapticTapControl>
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gに100加算"
+                onTap={() => onIncrementGames(100)}
+                className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
+              >
+                +100G
+              </HapticTapControl>
+              <HapticTapControl
+                vibrateMs={10}
+                ariaLabel="現在Gに500加算"
+                onTap={() => onIncrementGames(500)}
+                className="flex h-10 items-center justify-center rounded-[12px] bg-brass/14 font-num text-[12px] font-semibold text-brass active:scale-95"
+              >
+                +500G
+              </HapticTapControl>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+
+        {activeSheet === 'medals' && (
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+              {carryInMedals !== null && (
+                <span className="rounded-full bg-brass/12 px-2.5 py-0.5 font-num font-semibold text-brass">
+                  持込 {formatMedals(carryInMedals)}
+                </span>
+              )}
+              {estimatedMedalYen !== null && (
+                <span className="ml-auto font-num text-pewter">
+                  換算 ≒ {formatYen(estimatedMedalYen)}
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1">
+                <input
+                  id="counter-current-medals"
+                  type="text"
+                  inputMode="numeric"
+                  value={medalsText}
+                  onChange={(e) => onChangeMedalsText(e.target.value.replace(/[^\d]/g, ''))}
+                  onBlur={() => onCommitMedalsText(medalsText)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                  }}
+                  placeholder="現在の持ちメダル（枚）"
+                  className="h-10 w-full rounded-[10px] border border-hairline bg-obsidian pr-8 pl-3 text-right font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-pewter">
+                  枚
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={onSetZeroMedals}
+                className="h-10 shrink-0 rounded-[10px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+              >
+                0枚
+              </button>
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {([-500, -100, 100, 500, 1000] as const).map((delta) => (
+                <HapticTapControl
+                  key={delta}
+                  vibrateMs={10}
+                  ariaLabel={`持ちメダルを${delta > 0 ? `+${delta}` : delta}枚`}
+                  onTap={() => onAdjustMedals(delta)}
+                  className={`flex h-9 items-center justify-center rounded-[10px] font-num text-[11.5px] font-semibold active:scale-95 ${
+                    delta < 0
+                      ? 'bg-panel-raised/60 text-pewter active:text-chalk'
+                      : 'bg-brass/14 text-brass'
+                  }`}
+                >
+                  {delta > 0 ? `+${delta}` : delta}
+                </HapticTapControl>
+              ))}
+            </div>
+          </div>
+        )}
+      </BottomSheet>
     </>
   );
 }

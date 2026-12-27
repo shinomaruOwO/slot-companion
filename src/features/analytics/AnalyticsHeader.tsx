@@ -35,6 +35,7 @@ interface AnalyticsHeaderProps {
   rangePresets: RangePreset[];
   profitBasis: ProfitBasis;
   styleFilter: PlayStyleFilter;
+  showGroupFilter?: boolean;
   onChangeScope: (scope: AnalyticsScope) => void;
   onShiftMonth: (delta: number) => void;
   onShiftYear: (delta: number) => void;
@@ -69,6 +70,7 @@ export function AnalyticsHeader({
   rangePresets,
   profitBasis,
   styleFilter,
+  showGroupFilter = true,
   onChangeScope,
   onShiftMonth,
   onShiftYear,
@@ -298,26 +300,32 @@ export function AnalyticsHeader({
           </div>
         </div>
 
-        {/* モバイル時：わかりやすいラベル付き 3 アクション（絞込・検索・シェア） */}
-        <div className="grid grid-cols-3 gap-2 px-3 pb-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setFilterOpen((v) => !v)}
-            aria-expanded={filterOpen}
-            className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[12px] font-semibold transition-colors ${
-              filterOpen || hasCustomFilter
-                ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
-                : 'bg-panel text-chalk shadow-xs active:bg-panel-raised'
-            }`}
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{hasCustomFilter ? `${basisShort}/${styleShort}` : '絞込'}</span>
-            {filterOpen ? (
-              <ChevronUp className="h-3 w-3 shrink-0" />
-            ) : (
-              <ChevronDown className="h-3 w-3 shrink-0" />
-            )}
-          </button>
+        {/* モバイル時：わかりやすいラベル付きアクション（絞込・検索・シェア） */}
+        <div
+          className={`grid gap-2 px-3 pb-2 lg:hidden ${
+            showGroupFilter ? 'grid-cols-3' : 'grid-cols-2'
+          }`}
+        >
+          {showGroupFilter && (
+            <button
+              type="button"
+              onClick={() => setFilterOpen((v) => !v)}
+              aria-expanded={filterOpen}
+              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[12px] font-semibold transition-colors ${
+                filterOpen || hasCustomFilter
+                  ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
+                  : 'bg-panel text-chalk shadow-xs active:bg-panel-raised'
+              }`}
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{hasCustomFilter ? `${basisShort}/${styleShort}` : '絞込'}</span>
+              {filterOpen ? (
+                <ChevronUp className="h-3 w-3 shrink-0" />
+              ) : (
+                <ChevronDown className="h-3 w-3 shrink-0" />
+              )}
+            </button>
+          )}
 
           <button
             type="button"

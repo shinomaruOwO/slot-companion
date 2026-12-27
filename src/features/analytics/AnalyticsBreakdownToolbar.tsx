@@ -16,6 +16,8 @@ interface AnalyticsBreakdownToolbarProps {
   onChangeBreakdownGroup: (group: BreakdownGroup) => void;
   breakdownMediaFilter: BreakdownMediaFilter;
   onChangeBreakdownMediaFilter: (filter: BreakdownMediaFilter) => void;
+  showMediaFilter?: boolean;
+  showGroupTab?: boolean;
 }
 
 export function AnalyticsBreakdownToolbar({
@@ -26,7 +28,21 @@ export function AnalyticsBreakdownToolbar({
   onChangeBreakdownGroup,
   breakdownMediaFilter,
   onChangeBreakdownMediaFilter,
+  showMediaFilter = true,
+  showGroupTab = true,
 }: AnalyticsBreakdownToolbarProps) {
+  const groupItems: readonly [BreakdownGroup, string][] = showGroupTab
+    ? [
+        ['timeline', '推移'],
+        ['entity', '機種・店舗'],
+        ['insights', 'ランク・傾向'],
+        ['group', 'ノリ打ち'],
+      ]
+    : [
+        ['timeline', '推移'],
+        ['entity', '機種・店舗'],
+        ['insights', 'ランク・傾向'],
+      ];
   return (
     <>
       <div className="flex items-center justify-between px-1 pb-2">
@@ -46,16 +62,13 @@ export function AnalyticsBreakdownToolbar({
         </h2>
       </div>
 
-      {/* 4大タブ（推移 / 機種・店舗 / ランキング・傾向 / ノリ打ち） */}
-      <div className="ui-segment-track mb-2.5 grid grid-cols-4">
-        {(
-          [
-            ['timeline', '推移'],
-            ['entity', '機種・店舗'],
-            ['insights', 'ランク・傾向'],
-            ['group', 'ノリ打ち'],
-          ] as const
-        ).map(([key, label]) => (
+      {/* 大分類タブ（推移 / 機種・店舗 / ランキング・傾向 / ノリ打ち） */}
+      <div
+        className={`ui-segment-track mb-2.5 grid ${
+          showGroupTab ? 'grid-cols-4' : 'grid-cols-3'
+        }`}
+      >
+        {groupItems.map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -69,7 +82,7 @@ export function AnalyticsBreakdownToolbar({
         ))}
       </div>
 
-      {breakdownGroup !== 'group' && (
+      {showMediaFilter && breakdownGroup !== 'group' && (
         <div className="ui-segment-track mb-2.5 grid grid-cols-3">
           {(
             [

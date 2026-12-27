@@ -1,15 +1,13 @@
 import {
-  CalendarSearch,
   ChevronRight,
   Cpu,
   Images,
   MapPin,
-  Newspaper,
+  Settings,
   Store,
   Trophy,
   Users,
 } from 'lucide-react';
-import { formatNewsShortDate } from '../../db/catalogNews';
 import { formatActivityAreasSummary } from '../../db/uiPrefs';
 import { useActivityAreas } from '../../hooks/useUserProfile';
 
@@ -29,12 +27,11 @@ interface MyListMenuViewProps {
   unlinkedMachineCount: number;
   memberCount: number;
   photoCount?: number;
-  hasUnreadNews?: boolean;
-  latestNewsDate?: string | null;
-  latestNewsTitle?: string | null;
+  settingsHasError?: boolean;
+  hasUnreadChangelog?: boolean;
   onOpenSubPage: (target: MyListMenuTarget) => void;
   onOpenPhotoAlbum?: () => void;
-  onOpenNews?: () => void;
+  onOpenSettings?: () => void;
 }
 
 const TILE_CARD_CLASS =
@@ -48,96 +45,49 @@ export function MyListMenuView({
   unlinkedMachineCount,
   memberCount,
   photoCount = 0,
-  hasUnreadNews = false,
-  latestNewsDate = null,
-  latestNewsTitle = null,
+  settingsHasError = false,
+  hasUnreadChangelog = false,
   onOpenSubPage,
   onOpenPhotoAlbum,
-  onOpenNews,
+  onOpenSettings,
 }: MyListMenuViewProps) {
   const activityAreasSummary = formatActivityAreasSummary(useActivityAreas());
-  const headline = latestNewsTitle?.trim() || '週刊パチスロニュース・カタログ更新';
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:px-6 lg:pt-4">
         <div className="mx-auto flex w-full max-w-[860px] items-center justify-between gap-2">
           <h1 className="text-[18px] font-bold tracking-tight text-chalk">マイページ</h1>
-          <button
-            type="button"
-            onClick={() => onOpenSubPage('profile')}
-            aria-label={`活動エリア設定（現在：${activityAreasSummary}）`}
-            className="hit-44 inline-flex h-9 max-w-[200px] items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-medium text-pewter transition-colors active:bg-panel-raised lg:hover:bg-panel-raised lg:hover:text-chalk"
-          >
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-brass" />
-            <span className="truncate">{activityAreasSummary}</span>
-            <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
-          </button>
+          {onOpenSettings && (
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label={settingsHasError ? '設定を開く（同期エラーあり）' : '設定を開く'}
+              className="hit-44 relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-hairline bg-panel px-3 text-[12.5px] font-semibold text-chalk shadow-xs transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
+            >
+              <Settings className="h-4 w-4 text-pewter" />
+              <span>設定</span>
+              {settingsHasError ? (
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-crimson"
+                />
+              ) : hasUnreadChangelog ? (
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 rounded-full bg-brass"
+                />
+              ) : null}
+            </button>
+          )}
         </div>
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 py-3.5 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[860px] space-y-3.5">
-          {/* 最上部ワイドカード：ニュース・お知らせ */}
-          {onOpenNews && (
-            <button
-              type="button"
-              onClick={onOpenNews}
-              className="w-full rounded-[18px] border border-jade/35 bg-gradient-to-br from-jade/12 via-panel to-panel p-4 text-left shadow-[var(--ios-card-shadow)] transition-opacity active:opacity-90"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-[5px] bg-jade/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-jade">
-                    <Newspaper className="h-3 w-3" />
-                    <span>NEWS</span>
-                  </span>
-                  {hasUnreadNews && (
-                    <span className="rounded-[4px] bg-crimson/15 px-1.5 py-0.5 text-[10px] font-bold text-crimson">
-                      未読
-                    </span>
-                  )}
-                </div>
-                <span className="font-num text-[11px] text-pewter">
-                  {formatNewsShortDate(latestNewsDate)}
-                </span>
-              </div>
-
-              <div className="mt-2 line-clamp-2 text-[14.5px] font-bold leading-snug text-chalk">
-                {headline}
-              </div>
-
-              <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-pewter">週刊パチスロニュース</span>
-                <span className="inline-flex items-center gap-0.5 font-semibold text-jade">
-                  <span>読む</span>
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </button>
-          )}
-
-          {/* 2×3 フルグリッド（PCでは3×2） */}
+          {/* 自分の資産管理に特化した 2×3 グリッド（PCでは3×2） */}
           <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3">
-            {/* 1. イベント・来店 */}
-            <button
-              type="button"
-              onClick={() => onOpenSubPage('events')}
-              className={TILE_CARD_CLASS}
-            >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-pewter">
-                  <CalendarSearch className="h-3.5 w-3.5 shrink-0 text-brass" />
-                  <span>イベント・来店</span>
-                </span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-pewter" />
-              </div>
-              <div className="mt-2.5 text-[15px] font-bold leading-tight text-brass">
-                特定日・取材
-              </div>
-              <div className="mt-1 text-[11px] text-pewter">カレンダーへ登録</div>
-            </button>
-
-            {/* 2. マイ店舗 */}
+            {/* 1. マイ店舗 */}
             <button
               type="button"
               onClick={() => onOpenSubPage('halls')}
@@ -172,7 +122,7 @@ export function MyListMenuView({
               <div className="mt-1 text-[11px] text-pewter">特定日・攻略メモ</div>
             </button>
 
-            {/* 3. マイ機種 */}
+            {/* 2. マイ機種 */}
             <button
               type="button"
               onClick={() => onOpenSubPage('machines')}
@@ -215,6 +165,30 @@ export function MyListMenuView({
               </div>
             </button>
 
+            {/* 3. ギャラリー */}
+            {onOpenPhotoAlbum && (
+              <button
+                type="button"
+                onClick={onOpenPhotoAlbum}
+                className={TILE_CARD_CLASS}
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-pewter">
+                    <Images className="h-3.5 w-3.5 shrink-0 text-brass" />
+                    <span>ギャラリー</span>
+                  </span>
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-pewter" />
+                </div>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <span className="font-num text-[24px] font-bold leading-none text-chalk">
+                    {photoCount}
+                  </span>
+                  <span className="text-[11px] text-pewter">枚</span>
+                </div>
+                <div className="mt-1 text-[11px] text-pewter">確定画面・思い出</div>
+              </button>
+            )}
+
             {/* 4. マイランキング */}
             <button
               type="button"
@@ -243,31 +217,7 @@ export function MyListMenuView({
               <div className="mt-1 text-[11px] text-pewter">推し機種＆シェア</div>
             </button>
 
-            {/* 5. ギャラリー */}
-            {onOpenPhotoAlbum && (
-              <button
-                type="button"
-                onClick={onOpenPhotoAlbum}
-                className={TILE_CARD_CLASS}
-              >
-                <div className="flex items-center justify-between gap-1.5">
-                  <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-pewter">
-                    <Images className="h-3.5 w-3.5 shrink-0 text-brass" />
-                    <span>ギャラリー</span>
-                  </span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-pewter" />
-                </div>
-                <div className="mt-2 flex items-baseline gap-1">
-                  <span className="font-num text-[24px] font-bold leading-none text-chalk">
-                    {photoCount}
-                  </span>
-                  <span className="text-[11px] text-pewter">枚</span>
-                </div>
-                <div className="mt-1 text-[11px] text-pewter">確定画面・思い出</div>
-              </button>
-            )}
-
-            {/* 6. ノリ打ち */}
+            {/* 5. ノリ打ち */}
             <button
               type="button"
               onClick={() => onOpenSubPage('members')}
@@ -287,6 +237,25 @@ export function MyListMenuView({
                 <span className="text-[11px] text-pewter">名</span>
               </div>
               <div className="mt-1 text-[11px] text-pewter">メンバー管理</div>
+            </button>
+
+            {/* 6. 活動エリア・プロフィール */}
+            <button
+              type="button"
+              onClick={() => onOpenSubPage('profile')}
+              className={TILE_CARD_CLASS}
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="flex items-center gap-1.5 text-[11.5px] font-semibold text-pewter">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-brass" />
+                  <span>活動エリア</span>
+                </span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-pewter" />
+              </div>
+              <div className="mt-2.5 truncate text-[14.5px] font-bold leading-tight text-chalk">
+                {activityAreasSummary}
+              </div>
+              <div className="mt-1 text-[11px] text-pewter">ニックネーム・地域</div>
             </button>
           </div>
         </div>

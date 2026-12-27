@@ -7,6 +7,7 @@ import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
+import { shouldShowGroupSettlementButton } from '../../domain/uxVisibility';
 import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settingTags';
 import {
   calcEffectiveDayResult,
@@ -56,9 +57,11 @@ interface HomeScreenProps {
   isActive?: boolean;
   selectedDateKey: string;
   onSelectDateKey: (dateKey: string) => void;
+  isFirstTimeUser?: boolean;
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
   jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
+  onStartLiveSession?: () => void;
   onResumeActiveSession?: () => void;
   onStartFromCarryOut?: (meta: {
     hallId: string | null;
@@ -72,9 +75,11 @@ export function HomeScreen({
   isActive = true,
   selectedDateKey,
   onSelectDateKey,
+  isFirstTimeUser = false,
   openGroupSettlementRequest,
   jumpToDateRequest,
   resetToTodayNonce = 0,
+  onStartLiveSession,
   onResumeActiveSession,
   onStartFromCarryOut,
   onNotify,
@@ -172,6 +177,13 @@ export function HomeScreen({
     ) ?? [];
 
   const allHalls = useActiveLiveQuery(() => db.halls.toArray(), [], isActive) ?? [];
+  const memberCount = useActiveLiveQuery(() => db.members.count(), [], isActive) ?? 0;
+  const anyGroupSessionCount =
+    useActiveLiveQuery(
+      () => db.sessions.filter((s) => s.playStyle === 'group').count(),
+      [],
+      isActive
+    ) ?? 0;
   const calendarMonthScheduled = useMemo(
     () => collectScheduledEventsForMonth(viewYear, viewMonthIndex, allHalls),
     [viewYear, viewMonthIndex, allHalls]
@@ -283,6 +295,15 @@ export function HomeScreen({
     if (selectedDaySessions.length === 0 && !selectedDaySettlement) return null;
     return calcEffectiveDayResult(selectedDateKey, selectedDaySessions, selectedDaySettlement);
   }, [selectedDateKey, selectedDaySessions, selectedDaySettlement]);
+
+  const showGroupSettlementAction = shouldShowGroupSettlementButton({
+    hasDaySettlement: Boolean(selectedDaySettlement),
+    hasDayGroupSession:
+      selectedDaySessions.some((s) => s.playStyle === 'group') ||
+      selectedDayActiveSession?.playStyle === 'group',
+    hasAnyGroupSession: anyGroupSessionCount > 0,
+    memberCount,
+  });
 
   const selectedSession =
     useLiveQuery(
@@ -457,10 +478,13 @@ export function HomeScreen({
                 dayHighlights={calendarSelectedDayScheduled}
                 photoCountsBySession={photoCountBySessionId}
                 hasHalls={allHalls.length > 0}
+                isFirstTimeUser={isFirstTimeUser}
+                showGroupSettlementAction={showGroupSettlementAction}
                 loading={monthSessionsLoading}
                 onPrevDay={() => shiftSelectedDay(-1)}
                 onNextDay={() => shiftSelectedDay(1)}
                 onSelectSession={handleSelectSession}
+                onStartLiveSession={onStartLiveSession}
                 onResumeActiveSession={onResumeActiveSession}
                 onContinueFromCarryOut={(s) =>
                   onStartFromCarryOut?.({
@@ -505,10 +529,13 @@ export function HomeScreen({
               dayHighlights={calendarSelectedDayScheduled}
               photoCountsBySession={photoCountBySessionId}
               hasHalls={allHalls.length > 0}
+              isFirstTimeUser={isFirstTimeUser}
+              showGroupSettlementAction={showGroupSettlementAction}
               loading={monthSessionsLoading}
               onPrevDay={() => shiftSelectedDay(-1)}
               onNextDay={() => shiftSelectedDay(1)}
               onSelectSession={handleSelectSession}
+              onStartLiveSession={onStartLiveSession}
               onResumeActiveSession={onResumeActiveSession}
               onContinueFromCarryOut={(s) =>
                 onStartFromCarryOut?.({

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   Camera,
+  ChevronLeft,
   ChevronRight,
   FileText,
   GitBranch,
@@ -45,6 +46,7 @@ interface SettingsScreenProps {
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   resetNonce?: number;
   hasUnreadChangelog?: boolean;
+  onBack?: () => void;
   onChangelogSeen?: () => void;
   onSyncErrorChange?: (hasError: boolean) => void;
 }
@@ -66,6 +68,7 @@ export function SettingsScreen({
   onNotify,
   resetNonce = 0,
   hasUnreadChangelog = false,
+  onBack,
   onChangelogSeen,
   onSyncErrorChange,
 }: SettingsScreenProps) {
@@ -193,7 +196,18 @@ export function SettingsScreen({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:px-6 lg:pt-4">
-        <div className="mx-auto w-full max-w-[860px]">
+        <div className="mx-auto flex w-full max-w-[860px] items-center gap-2">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="マイページへ戻る"
+              className="hit-44 inline-flex h-9 shrink-0 items-center gap-0.5 rounded-[8px] pr-2 text-[13px] font-semibold text-brass active:opacity-75 lg:hidden"
+            >
+              <ChevronLeft className="h-5 w-5" />
+              <span>マイページ</span>
+            </button>
+          )}
           <h1 className="text-[18px] font-bold tracking-tight text-chalk">設定</h1>
         </div>
       </header>

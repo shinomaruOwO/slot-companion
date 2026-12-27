@@ -41,7 +41,8 @@ const DayEventAddSheet = lazy(() =>
 );
 
 interface MyPageEventsSubPageProps {
-  onBack: () => void;
+  embedded?: boolean;
+  onBack?: () => void;
   onJumpToDate: (dateKey: string) => void;
   onOpenHalls: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -53,6 +54,7 @@ function formatShortDate(dateKey: string): string {
 }
 
 export function MyPageEventsSubPage({
+  embedded = false,
   onBack,
   onJumpToDate,
   onOpenHalls,
@@ -221,48 +223,89 @@ export function MyPageEventsSubPage({
   }
 
   return (
-    <div className="subpage-enter flex min-h-0 flex-1 flex-col">
-      <SubPageHeader
-        title="イベント・来店を探す"
-        subtitle="特定日・取材・来店からカレンダー登録"
-        onBack={onBack}
-        maxWidthClass="max-w-[1360px]"
-        rightSlot={
-          <div className="flex items-center gap-1">
-            {!isCurrentMonth && (
+    <div className={embedded ? 'flex min-h-0 flex-1 flex-col' : 'subpage-enter flex min-h-0 flex-1 flex-col'}>
+      {embedded ? (
+        <div className="shrink-0 bg-obsidian px-4 pb-2">
+          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2">
+            <span className="text-[12px] text-pewter">特定日・取材・来店からカレンダー登録</span>
+            <div className="flex items-center gap-1">
+              {!isCurrentMonth && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewYear(today.getFullYear());
+                    setViewMonthIndex(today.getMonth());
+                  }}
+                  className="hit-44 h-9 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-brass active:bg-panel-raised"
+                >
+                  今月
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  setViewYear(today.getFullYear());
-                  setViewMonthIndex(today.getMonth());
-                }}
-                className="hit-44 h-9 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-brass active:bg-panel-raised"
+                onClick={() => shiftMonth(-1)}
+                aria-label="前の月"
+                className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
               >
-                今月
+                <ChevronLeft className="h-4.5 w-4.5" />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => shiftMonth(-1)}
-              aria-label="前の月"
-              className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-            >
-              <ChevronLeft className="h-4.5 w-4.5" />
-            </button>
-            <span className="min-w-[74px] text-center font-num text-[13px] font-bold text-chalk">
-              {viewYear}年{viewMonthIndex + 1}月
-            </span>
-            <button
-              type="button"
-              onClick={() => shiftMonth(1)}
-              aria-label="次の月"
-              className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-            >
-              <ChevronRight className="h-4.5 w-4.5" />
-            </button>
+              <span className="min-w-[74px] text-center font-num text-[13px] font-bold text-chalk">
+                {viewYear}年{viewMonthIndex + 1}月
+              </span>
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                aria-label="次の月"
+                className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
+              >
+                <ChevronRight className="h-4.5 w-4.5" />
+              </button>
+            </div>
           </div>
-        }
-      />
+        </div>
+      ) : (
+        <SubPageHeader
+          title="イベント・来店を探す"
+          subtitle="特定日・取材・来店からカレンダー登録"
+          onBack={onBack ?? (() => {})}
+          maxWidthClass="max-w-[1360px]"
+          rightSlot={
+            <div className="flex items-center gap-1">
+              {!isCurrentMonth && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setViewYear(today.getFullYear());
+                    setViewMonthIndex(today.getMonth());
+                  }}
+                  className="hit-44 h-9 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-brass active:bg-panel-raised"
+                >
+                  今月
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                aria-label="前の月"
+                className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
+              >
+                <ChevronLeft className="h-4.5 w-4.5" />
+              </button>
+              <span className="min-w-[74px] text-center font-num text-[13px] font-bold text-chalk">
+                {viewYear}年{viewMonthIndex + 1}月
+              </span>
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                aria-label="次の月"
+                className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
+              >
+                <ChevronRight className="h-4.5 w-4.5" />
+              </button>
+            </div>
+          }
+        />
+      )}
 
       <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8">
         <HomeEventsView

@@ -5,6 +5,7 @@ import { HapticTapControl } from '../counter/haptics';
 interface InvestmentKeypadProps {
   source: InvestmentSource;
   onChangeSource: (source: InvestmentSource) => void;
+  showSourceToggle?: boolean;
   loanMedals: number;
   hallStoredMedals?: number | null;
   canUndo: boolean;
@@ -16,6 +17,7 @@ interface InvestmentKeypadProps {
 export function InvestmentKeypad({
   source,
   onChangeSource,
+  showSourceToggle = true,
   loanMedals,
   hallStoredMedals,
   canUndo,
@@ -30,31 +32,33 @@ export function InvestmentKeypad({
 
   return (
     <div className="safe-bottom ios-glass shrink-0 border-t px-2.5 py-2">
-      <div className="grid grid-cols-5 gap-1.5">
-        <button
-          type="button"
-          onClick={() => onChangeSource(isStored ? 'cash' : 'stored')}
-          aria-label={`投資原資を${isStored ? '現金' : '貯メダル'}へ切替`}
-          className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] px-1 transition-transform active:scale-95 ${
-            isStored
-              ? 'bg-jade/16 text-jade'
-              : 'bg-crimson/14 text-crimson'
-          }`}
-        >
-          <span className="inline-flex items-center gap-0.5 text-[11px] font-bold leading-none">
-            {isStored ? (
-              <Coins className="h-3 w-3 shrink-0" />
-            ) : (
-              <Banknote className="h-3 w-3 shrink-0" />
-            )}
-            <span>{isStored ? '貯メダル' : '現金'}</span>
-          </span>
-          <span className="mt-1 truncate font-num text-[9.5px] opacity-85">
-            {typeof hallStoredMedals === 'number' && hallStoredMedals > 0
-              ? `残${hallStoredMedals.toLocaleString('ja-JP')}`
-              : '切替 ⇄'}
-          </span>
-        </button>
+      <div className={`grid gap-1.5 ${showSourceToggle ? 'grid-cols-5' : 'grid-cols-4'}`}>
+        {showSourceToggle && (
+          <button
+            type="button"
+            onClick={() => onChangeSource(isStored ? 'cash' : 'stored')}
+            aria-label={`投資原資を${isStored ? '現金' : '貯メダル'}へ切替`}
+            className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] px-1 transition-transform active:scale-95 ${
+              isStored
+                ? 'bg-jade/16 text-jade'
+                : 'bg-crimson/14 text-crimson'
+            }`}
+          >
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-bold leading-none">
+              {isStored ? (
+                <Coins className="h-3 w-3 shrink-0" />
+              ) : (
+                <Banknote className="h-3 w-3 shrink-0" />
+              )}
+              <span>{isStored ? '貯メダル' : '現金'}</span>
+            </span>
+            <span className="mt-1 truncate font-num text-[9.5px] opacity-85">
+              {typeof hallStoredMedals === 'number' && hallStoredMedals > 0
+                ? `残${hallStoredMedals.toLocaleString('ja-JP')}`
+                : '切替 ⇄'}
+            </span>
+          </button>
+        )}
 
         <HapticTapControl
           vibrateMs={12}

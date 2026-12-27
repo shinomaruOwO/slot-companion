@@ -43,11 +43,18 @@ describe('app/router', () => {
       subPage: 'news',
       query: {},
     });
+    assert.deepEqual(parseHashRoute('#/info/events'), {
+      tab: 'info',
+      prefix: 'info',
+      subPage: 'events',
+      query: {},
+    });
   });
 
-  it('resolveInitialTabFromHash は設定・マイリスト・その他（home）を正しく解決する', () => {
+  it('resolveInitialTabFromHash は設定・マイリスト・情報・その他（home）を正しく解決する', () => {
     assert.equal(resolveInitialTabFromHash('#/settings/backup'), 'settings');
     assert.equal(resolveInitialTabFromHash('#/mylist/halls'), 'halls');
+    assert.equal(resolveInitialTabFromHash('#/info/news'), 'info');
     assert.equal(resolveInitialTabFromHash('#/overlay/news'), 'home');
     assert.equal(resolveInitialTabFromHash(''), 'home');
   });
@@ -64,9 +71,11 @@ describe('app/router', () => {
   it('clearForeignTabHash は他タブのハッシュ残留のみを true にする', () => {
     assert.equal(clearForeignTabHash('home', '#/settings/sync'), true);
     assert.equal(clearForeignTabHash('home', '#/mylist/halls'), true);
+    assert.equal(clearForeignTabHash('home', '#/info/news'), true);
     assert.equal(clearForeignTabHash('analytics', '#/overlay/news'), true);
     assert.equal(clearForeignTabHash('settings', '#/settings/sync'), false);
     assert.equal(clearForeignTabHash('halls', '#/mylist/halls'), false);
+    assert.equal(clearForeignTabHash('info', '#/info/news'), false);
     assert.equal(clearForeignTabHash('home', ''), false);
   });
 });

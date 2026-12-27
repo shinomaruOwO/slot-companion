@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRightLeft, Check, ChevronDown, ChevronLeft, Clock, Flag, MapPin, Users } from 'lucide-react';
+import { ArrowRightLeft, Banknote, Check, ChevronDown, ChevronLeft, Clock, Coins, Cpu, Flag, MapPin, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, InvestmentSource, SessionRecord } from '../../db/types';
@@ -10,7 +10,8 @@ import {
   undoLastSessionInvestment,
   updateActiveSessionMeta,
 } from '../../db/repositories';
-import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
+import { BottomSheet } from '../../components/BottomSheet';
+import { shouldShowStoredMedalKeypadToggle } from '../../domain/uxVisibility';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   formatElapsed,
@@ -47,9 +48,8 @@ export function ActiveSessionScreen({
 }: ActiveSessionScreenProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('play');
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [hallPickerOpen, setHallPickerOpen] = useState(false);
+  const [configSheetView, setConfigSheetView] = useState<null | 'menu' | 'hall'>(null);
   const [machinePickerOpen, setMachinePickerOpen] = useState(false);
-  const hallPickerTokenRef = useRef<symbol>(Symbol('active-hall-picker'));
   const [investSource, setInvestSource] = useState<InvestmentSource>(() => {
     const last = session.investmentLogs[session.investmentLogs.length - 1];
     return last?.source ?? 'cash';
@@ -79,23 +79,11 @@ export function ActiveSessionScreen({
     return () => window.clearInterval(timer);
   }, []);
 
-  useEffect(() => {
-    if (!hallPickerOpen) return;
-    const token = hallPickerTokenRef.current;
-    pushOverlay(token);
-    const handleKey = (e: KeyboardEvent) => {
-      if (!isTopOverlay(token)) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        setHallPickerOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => {
-      removeOverlay(token);
-      window.removeEventListener('keydown', handleKey);
-    };
-  }, [hallPickerOpen]);
+  const showSourceToggle = shouldShowStoredMedalKeypadToggle({
+    source: investSource,
+    hallStoredMedals: matchedHall?.storedMedals ?? null,
+    sessionStoredInvestment: session.storedMedalInvestment ?? 0,
+  });
 
   const lastLog = session.investmentLogs[session.investmentLogs.length - 1];
   const undoLabel = (() => {
@@ -107,7 +95,7 @@ export function ActiveSessionScreen({
   })();
 
   const handleSelectHall = async (hall: HallPreset | null) => {
-    setHallPickerOpen(false);
+    setConfigSheetView(null);
     if (!hall) {
       await updateActiveSessionMeta(session.id, {
         hallId: null,
@@ -189,49 +177,33 @@ export function ActiveSessionScreen({
           <div className="min-w-0 flex-1">
             <button
               type="button"
-              onClick={() => setMachinePickerOpen(true)}
-              aria-label="機種を選択・変更"
-              className="hit-44 flex max-w-full min-w-0 items-center gap-1 rounded-[6px] text-left active:opacity-75"
+              onClick={() => setConfigSheetView('menu')}
+              aria-label="稼働設定・機種や店舗を変更"
+              className="hit-44 flex w-full min-w-0 flex-col items-start rounded-[8px] px-1.5 py-0.5 text-left active:bg-panel-raised/60"
             >
-              <h1 className="truncate text-[14.5px] font-bold leading-tight text-chalk">
-                {session.machineName}
-              </h1>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
-            </button>
-            <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10.5px] text-pewter">
-              <button
-                type="button"
-                onClick={() => setHallPickerOpen(true)}
-                aria-label="店舗を選択・変更"
-                className="hit-44 inline-flex min-w-0 items-center gap-0.5 rounded-[6px] bg-panel-raised/55 px-2 py-0.5 text-left active:opacity-75"
-              >
-                <span className="truncate font-medium text-chalk/90">
-                  {session.hallSnapshot.name || '店舗を選択'}
+              <div className="flex max-w-full min-w-0 items-center gap-1">
+                <h1 className="truncate text-[14.5px] font-bold leading-tight text-chalk">
+                  {session.machineName}
+                </h1>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-brass" />
+              </div>
+              <div className="mt-0.5 flex max-w-full min-w-0 items-center gap-1.5 text-[10.5px] text-pewter">
+                <span className="truncate">
+                  {session.hallSnapshot.name || '店舗未設定'}
                 </span>
-                <ChevronDown className="h-3 w-3 shrink-0 text-brass" />
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleTogglePlayStyle()}
-                aria-label={
-                  session.playStyle === 'group'
-                    ? 'ノリ打ちモード中（タップでピンに切替）'
-                    : 'ピンモード中（タップでノリ打ちに切替）'
-                }
-                className={`hit-44 inline-flex shrink-0 items-center gap-0.5 rounded-[6px] px-1.5 py-0.5 font-semibold transition-colors ${
-                  session.playStyle === 'group'
-                    ? 'bg-brass/18 text-brass'
-                    : 'bg-panel-raised/50 text-pewter active:text-chalk'
-                }`}
-              >
-                <Users className="h-2.5 w-2.5 shrink-0" />
-                <span>{session.playStyle === 'group' ? 'ノリ' : 'ピン'}</span>
-              </button>
-              <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 font-num">
-                <Clock className="h-2.5 w-2.5" />
-                {formatElapsed(session.startedAt, nowMs)}
-              </span>
-            </div>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex shrink-0 items-center gap-0.5 font-num">
+                  <Clock className="h-2.5 w-2.5" />
+                  {formatElapsed(session.startedAt, nowMs)}
+                </span>
+                {session.playStyle === 'group' && (
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] bg-brass/18 px-1.5 py-0.2 text-[9.5px] font-bold text-brass">
+                    <Users className="h-2.5 w-2.5 shrink-0" />
+                    ノリ
+                  </span>
+                )}
+              </div>
+            </button>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -307,6 +279,7 @@ export function ActiveSessionScreen({
             <InvestmentKeypad
               source={investSource}
               onChangeSource={setInvestSource}
+              showSourceToggle={showSourceToggle}
               loanMedals={loanMedals}
               hallStoredMedals={matchedHall?.storedMedals ?? null}
               canUndo={session.myInvestment > 0 || (session.storedMedalInvestment ?? 0) > 0}
@@ -322,92 +295,197 @@ export function ActiveSessionScreen({
         )}
       </div>
 
-      {/* 店舗選択・変更シート */}
-      {hallPickerOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="店舗を選択"
-          onClick={() => setHallPickerOpen(false)}
-          className="sheet-backdrop fixed inset-0 z-40 flex items-end justify-center bg-black/55"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="sheet-panel safe-bottom flex max-h-[75dvh] w-full max-w-[480px] flex-col rounded-t-[24px] bg-panel p-4 shadow-2xl"
-          >
-            <div className="mx-auto mb-2 h-1 w-9 shrink-0 rounded-full bg-pewter/30" aria-hidden="true" />
-            <div className="flex shrink-0 items-center justify-between pb-3">
-              <div className="flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-brass" />
-                <h3 className="text-[15px] font-bold text-chalk">店舗を選択・変更</h3>
-              </div>
+      {/* 稼働設定・変更統合シート */}
+      <BottomSheet
+        open={configSheetView !== null}
+        onClose={() => setConfigSheetView(null)}
+        title={configSheetView === 'hall' ? '店舗を選択・変更' : '稼働設定・変更'}
+        subtitle={
+          configSheetView === 'hall'
+            ? session.machineName
+            : `${session.machineName}（${session.hallSnapshot.name || '店舗未設定'}）`
+        }
+        headerAction={
+          configSheetView === 'hall' ? (
+            <button
+              type="button"
+              onClick={() => setConfigSheetView('menu')}
+              className="hit-44 h-8 rounded-[8px] bg-panel-raised px-2.5 text-[12px] font-semibold text-brass active:opacity-75"
+            >
+              メニューへ
+            </button>
+          ) : undefined
+        }
+      >
+        {configSheetView === 'menu' ? (
+          <div className="space-y-3">
+            <div className="divide-y divide-hairline overflow-hidden rounded-[14px] border border-hairline bg-obsidian/65">
               <button
                 type="button"
-                onClick={() => setHallPickerOpen(false)}
-                className="hit-44 h-9 rounded-[8px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                onClick={() => {
+                  setConfigSheetView(null);
+                  setMachinePickerOpen(true);
+                }}
+                className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
               >
-                閉じる
+                <span className="flex items-center gap-2 text-[13.5px] font-semibold text-chalk">
+                  <Cpu className="h-4 w-4 text-brass" />
+                  <span>機種を変更する</span>
+                </span>
+                <span className="max-w-[180px] truncate text-[12px] text-pewter">
+                  {session.machineName}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setConfigSheetView('hall')}
+                className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
+              >
+                <span className="flex items-center gap-2 text-[13.5px] font-semibold text-chalk">
+                  <MapPin className="h-4 w-4 text-brass" />
+                  <span>店舗を変更する</span>
+                </span>
+                <span className="max-w-[180px] truncate text-[12px] text-pewter">
+                  {session.hallSnapshot.name || '店舗未設定'}
+                </span>
               </button>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto">
-              <div className="divide-y divide-hairline overflow-hidden rounded-[16px] bg-obsidian/65">
-                <button
-                  type="button"
-                  onClick={() => void handleSelectHall(null)}
-                  className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
-                >
-                  <span
-                    className={`text-[13.5px] font-semibold ${
-                      !session.hallId && !session.hallSnapshot.name ? 'text-brass' : 'text-pewter'
+            <div className="space-y-2 rounded-[14px] border border-hairline bg-obsidian/65 p-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
+                  <Users className="h-4 w-4 text-brass" />
+                  <span>稼働スタイル</span>
+                </span>
+                <div className="ui-segment-track grid grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (session.playStyle !== 'solo') void handleTogglePlayStyle();
+                    }}
+                    className={`h-9 rounded-[7px] px-3 text-[12px] font-semibold ${
+                      session.playStyle === 'solo'
+                        ? 'bg-panel text-chalk'
+                        : 'text-pewter active:text-chalk'
                     }`}
                   >
-                    店舗未設定
-                  </span>
-                  {!session.hallId && !session.hallSnapshot.name && (
-                    <Check className="h-4 w-4 shrink-0 text-brass" />
-                  )}
-                </button>
+                    ピン
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (session.playStyle !== 'group') void handleTogglePlayStyle();
+                    }}
+                    className={`h-9 rounded-[7px] px-3 text-[12px] font-semibold ${
+                      session.playStyle === 'group'
+                        ? 'bg-panel text-brass'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    ノリ打ち
+                  </button>
+                </div>
+              </div>
 
-                {halls.map((hall) => {
-                  const selected = session.hallId === hall.id;
-                  return (
-                    <button
-                      key={hall.id}
-                      type="button"
-                      onClick={() => void handleSelectHall(hall)}
-                      className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className={`truncate text-[14px] font-semibold ${
-                            selected ? 'text-brass' : 'text-chalk'
-                          }`}
-                        >
-                          {hall.name}
-                        </div>
-                        {(hall.exchangeRateLabel || (hall.storedMedals ?? 0) > 0) && (
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-pewter">
-                            {hall.exchangeRateLabel && (
-                              <span className="text-brass">{hall.exchangeRateLabel}</span>
-                            )}
-                            {(hall.storedMedals ?? 0) > 0 && (
-                              <span className="font-num text-jade">
-                                貯 {(hall.storedMedals ?? 0).toLocaleString('ja-JP')}枚
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                      {selected && <Check className="h-4 w-4 shrink-0 text-brass" />}
-                    </button>
-                  );
-                })}
+              <div className="flex items-center justify-between gap-3 border-t border-hairline pt-2.5">
+                <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
+                  {investSource === 'stored' ? (
+                    <Coins className="h-4 w-4 text-jade" />
+                  ) : (
+                    <Banknote className="h-4 w-4 text-crimson" />
+                  )}
+                  <span>投資原資</span>
+                </span>
+                <div className="ui-segment-track grid grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInvestSource('cash');
+                      onNotify('投資原資を「現金」に切り替えました');
+                    }}
+                    className={`h-9 rounded-[7px] px-3 text-[12px] font-semibold ${
+                      investSource === 'cash'
+                        ? 'bg-panel text-chalk'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    現金
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInvestSource('stored');
+                      onNotify('投資原資を「貯メダル」に切り替えました');
+                    }}
+                    className={`h-9 rounded-[7px] px-3 text-[12px] font-semibold ${
+                      investSource === 'stored'
+                        ? 'bg-panel text-jade'
+                        : 'text-pewter active:text-chalk'
+                    }`}
+                  >
+                    貯メダル
+                  </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        ) : (
+          <div className="divide-y divide-hairline overflow-hidden rounded-[16px] bg-obsidian/65">
+            <button
+              type="button"
+              onClick={() => void handleSelectHall(null)}
+              className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
+            >
+              <span
+                className={`text-[13.5px] font-semibold ${
+                  !session.hallId && !session.hallSnapshot.name ? 'text-brass' : 'text-pewter'
+                }`}
+              >
+                店舗未設定
+              </span>
+              {!session.hallId && !session.hallSnapshot.name && (
+                <Check className="h-4 w-4 shrink-0 text-brass" />
+              )}
+            </button>
+
+            {halls.map((hall) => {
+              const selected = session.hallId === hall.id;
+              return (
+                <button
+                  key={hall.id}
+                  type="button"
+                  onClick={() => void handleSelectHall(hall)}
+                  className="flex w-full items-center justify-between gap-2 px-3.5 py-3 text-left active:bg-panel-raised/50"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div
+                      className={`truncate text-[14px] font-semibold ${
+                        selected ? 'text-brass' : 'text-chalk'
+                      }`}
+                    >
+                      {hall.name}
+                    </div>
+                    {(hall.exchangeRateLabel || (hall.storedMedals ?? 0) > 0) && (
+                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-pewter">
+                        {hall.exchangeRateLabel && (
+                          <span className="text-brass">{hall.exchangeRateLabel}</span>
+                        )}
+                        {(hall.storedMedals ?? 0) > 0 && (
+                          <span className="font-num text-jade">
+                            貯 {(hall.storedMedals ?? 0).toLocaleString('ja-JP')}枚
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  {selected && <Check className="h-4 w-4 shrink-0 text-brass" />}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </BottomSheet>
 
       {/* 機種選択・変更シート */}
       <MachinePickerSheet

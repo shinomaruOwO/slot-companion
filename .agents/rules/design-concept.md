@@ -6,7 +6,7 @@
 - **基準端末・iOS 配慮**: iPhone 論理幅 **390px** 片手操作を基準（`lg:` 以上は拡張対応）。`src/styles/index.css` の `@media (pointer: coarse)` における `input / select / textarea { font-size: 16px; }` は削除・弱体化厳禁。モバイル全画面オーバーレイ（`fixed inset-0 z-[45]`）先頭に `<div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />` を配置する。
 - **UI コントロール最小基準**: 主要アクション `h-10+`、タブ・切替・プルダウン `h-9`〜`h-10`、省スペースアイコンには `hit-44`。`h-7`/`h-6`・小さな丸ピル操作チップ並列・390px 横スクロール頼みフィルタは禁止。複数フィルタは均等グリッド / `CompactSelect` / 折りたたみ「絞り込み」パネルで整理する。
 - **共通コンポーネント優先・排他制御**: シェアモーダルは `ShareCardModal`、メダルは `RankMedallion`、外部リンクは `MachineExternalLinks`、トグルは `ToggleSwitch`、プルダウンは `CompactSelect`、ヘッダーは `SubPageHeader` を優先利用。独自モーダルは `src/components/overlayStack.ts` に参加させて `Escape` 閉じを排他制御する。
-- **画面遷移**: メイン 4 タブ（`home` / `analytics` / `halls` / `settings`）は切替時に他タブのハッシュ残留をクリア。情報量の多い画面は SubPage（`useHashSubRoute` 連動、`ChangelogSubPage` / `HallGuideSubPage` 含む）。`BottomSheet` は軽量用途のみとし、**二重 `BottomSheet` 禁止**。
+- **画面遷移**: メインナビ 4 タブ（`home` / `analytics` / `info` / `halls`、およびマイページ右上・サイドナビからの `settings`）は切替時に他タブのハッシュ残留をクリア。情報量の多い画面は SubPage（`useHashSubRoute` 連動、`ChangelogSubPage` / `HallGuideSubPage` 含む）。`BottomSheet` は軽量用途のみとし、**二重 `BottomSheet` 禁止**。
 
 ## 意図的なデフォルト仕様（変更・巻き戻し禁止）
 1. **機種一覧（カタログ）**: `MachineCatalogSubPage.tsx` の `showFavorites` 初期値 `false` とカタログ側からの解除禁止を維持。

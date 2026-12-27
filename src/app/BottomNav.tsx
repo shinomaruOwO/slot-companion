@@ -1,14 +1,15 @@
-import { BarChart3, CalendarDays, Play, Settings, UserRound } from 'lucide-react';
+import { BarChart3, CalendarDays, Compass, Play, UserRound } from 'lucide-react';
 import type { SessionRecord } from '../db/types';
 import { formatYen } from '../features/session/calculations';
 
-export type NavRoute = 'home' | 'analytics' | 'halls' | 'settings';
+export type NavRoute = 'home' | 'analytics' | 'info' | 'halls' | 'settings';
 
 interface BottomNavProps {
   route: NavRoute;
   activeSession: SessionRecord | null;
   activeSameDayInvestment?: number;
   settingsHasError?: boolean;
+  hasUnreadInfo?: boolean;
   onNavigate: (route: NavRoute) => void;
   onStartOrResume: () => void;
 }
@@ -18,6 +19,7 @@ export function BottomNav({
   activeSession,
   activeSameDayInvestment,
   settingsHasError = false,
+  hasUnreadInfo = false,
   onNavigate,
   onStartOrResume,
 }: BottomNavProps) {
@@ -28,6 +30,7 @@ export function BottomNav({
     activeSameDayInvestment !== undefined
       ? activeSameDayInvestment
       : (activeSession?.myInvestment ?? 0);
+  const myPageActive = route === 'halls' || route === 'settings';
 
   return (
     <nav
@@ -88,27 +91,36 @@ export function BottomNav({
 
         <button
           type="button"
-          onClick={() => onNavigate('halls')}
-          aria-current={route === 'halls' ? 'page' : undefined}
-          className={`flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
-            route === 'halls' ? activeTabClass : inactiveTabClass
+          onClick={() => onNavigate('info')}
+          aria-current={route === 'info' ? 'page' : undefined}
+          aria-label={hasUnreadInfo ? '情報（未読あり）' : '情報'}
+          className={`relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
+            route === 'info' ? activeTabClass : inactiveTabClass
           }`}
         >
-          <UserRound className="h-[22px] w-[22px]" />
-          <span className="mt-0.5 truncate">マイページ</span>
+          <span className="relative">
+            <Compass className="h-[22px] w-[22px]" />
+            {hasUnreadInfo && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-brass ring-2 ring-panel"
+              />
+            )}
+          </span>
+          <span className="mt-0.5 truncate">情報</span>
         </button>
 
         <button
           type="button"
-          onClick={() => onNavigate('settings')}
-          aria-current={route === 'settings' ? 'page' : undefined}
-          aria-label={settingsHasError ? '設定（同期エラーあり）' : '設定'}
+          onClick={() => onNavigate('halls')}
+          aria-current={myPageActive ? 'page' : undefined}
+          aria-label={settingsHasError ? 'マイページ（設定に同期エラーあり）' : 'マイページ'}
           className={`relative flex h-12 min-w-0 flex-1 flex-col items-center justify-center ${tabItemRadiusClass} text-[11px] font-medium ${
-            route === 'settings' ? activeTabClass : inactiveTabClass
+            myPageActive ? activeTabClass : inactiveTabClass
           }`}
         >
           <span className="relative">
-            <Settings className="h-[22px] w-[22px]" />
+            <UserRound className="h-[22px] w-[22px]" />
             {settingsHasError && (
               <span
                 aria-hidden="true"
@@ -116,7 +128,7 @@ export function BottomNav({
               />
             )}
           </span>
-          <span className="mt-0.5 truncate">設定</span>
+          <span className="mt-0.5 truncate">マイページ</span>
         </button>
       </div>
     </nav>

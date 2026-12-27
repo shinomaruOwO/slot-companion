@@ -54,6 +54,9 @@ const FinishSessionSheet = lazy(() =>
 const AnalyticsScreen = lazy(() =>
   import('../features/analytics/AnalyticsScreen').then((m) => ({ default: m.AnalyticsScreen }))
 );
+const InfoScreen = lazy(() =>
+  import('../features/info/InfoScreen').then((m) => ({ default: m.InfoScreen }))
+);
 const MyListScreen = lazy(() =>
   import('../features/mylist/MyListScreen').then((m) => ({ default: m.MyListScreen }))
 );
@@ -121,6 +124,7 @@ export function App() {
     return {
       home: true,
       analytics: initial === 'analytics',
+      info: initial === 'info',
       halls: initial === 'halls',
       settings: initial === 'settings',
     };
@@ -150,8 +154,14 @@ export function App() {
   } | null>(null);
   const [homeResetNonce, setHomeResetNonce] = useState(0);
   const [analyticsResetToYearNonce, setAnalyticsResetToYearNonce] = useState(0);
+  const [infoResetNonce, setInfoResetNonce] = useState(0);
   const [myListResetNonce, setMyListResetNonce] = useState(0);
   const [settingsResetNonce, setSettingsResetNonce] = useState(0);
+  const [infoSectionRequest, setInfoSectionRequest] = useState<{
+    section: 'news' | 'events';
+    newsSubTab?: 'news' | 'catalog';
+    nonce: number;
+  } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [reminderDismissed, setReminderDismissed] = useState(false);
   const [appUpdateAvailable, setAppUpdateAvailable] = useState(false);
@@ -164,7 +174,6 @@ export function App() {
   const [catalogAnnouncementBannerVisible, setCatalogAnnouncementBannerVisible] = useState(false);
   const [newsletters, setNewsletters] = useState<NewsletterIssue[]>([]);
   const [newsletterBannerVisible, setNewsletterBannerVisible] = useState(false);
-  const [announcementInitialTab, setAnnouncementInitialTab] = useState<'news' | 'catalog'>('news');
   const [myPageNavigationRequest, setMyPageNavigationRequest] =
     useState<MyPageNavigationRequest | null>(null);
   const [analyticsMachineRequest, setAnalyticsMachineRequest] = useState<{
@@ -321,8 +330,8 @@ export function App() {
       markCatalogAnnouncementSeen(latestCatalogAnnouncement.id);
     }
     setCatalogAnnouncementBannerVisible(false);
-    setAnnouncementInitialTab('catalog');
-    openOverlayPage('news');
+    setInfoSectionRequest({ section: 'news', newsSubTab: 'catalog', nonce: Date.now() });
+    activateRoute('info');
   };
 
   const handleDismissCatalogAnnouncement = () => {
@@ -333,16 +342,12 @@ export function App() {
   };
 
   const handleOpenNewsletter = () => {
-    if (newsletters.length === 0 && catalogAnnouncements.length === 0) {
-      notify('現在表示できるニュースはありません');
-      return;
-    }
     if (latestNewsletter) {
       markNewsletterSeen(latestNewsletter.id);
     }
     setNewsletterBannerVisible(false);
-    setAnnouncementInitialTab('news');
-    openOverlayPage('news');
+    setInfoSectionRequest({ section: 'news', newsSubTab: 'news', nonce: Date.now() });
+    activateRoute('info');
   };
 
   const openMyPage = useCallback(
@@ -369,15 +374,16 @@ export function App() {
     setNewsletterBannerVisible(false);
   };
 
+  const canShowAnnouncementBanner = sessionCount > 0;
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
   const cloudSyncEnabled = loadRepoSyncConfig().enabled;
   const showBackupReminder =
     !cloudSyncEnabled &&
     !appUpdateAvailable &&
-    !whatsNewBannerVisible &&
-    !newsletterBannerVisible &&
-    !catalogAnnouncementBannerVisible &&
+    !(canShowAnnouncementBanner && whatsNewBannerVisible) &&
+    !(canShowAnnouncementBanner && newsletterBannerVisible) &&
+    !(canShowAnnouncementBanner && catalogAnnouncementBannerVisible) &&
     !reminderDismissed &&
     route === 'home' &&
     reminderDays > 0 &&
@@ -475,6 +481,8 @@ export function App() {
         setHomeResetNonce((n) => n + 1);
       } else if (nextRoute === 'analytics') {
         setAnalyticsResetToYearNonce((n) => n + 1);
+      } else if (nextRoute === 'info') {
+        setInfoResetNonce((n) => n + 1);
       } else if (nextRoute === 'halls') {
         setMyListResetNonce((n) => n + 1);
       } else if (nextRoute === 'settings') {
@@ -541,12 +549,11 @@ export function App() {
             activeSameDayInvestment={activeSameDayInvestment}
             settingsHasError={syncHasError}
             photoCount={totalPhotoCount}
-            hasUnreadNews={newsletterBannerVisible}
+            hasUnreadNews={newsletterBannerVisible || catalogAnnouncementBannerVisible}
             latestNewsDate={latestNewsletter?.date ?? null}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
             onOpenPhotoAlbum={() => openOverlayPage('album')}
-            onOpenNews={handleOpenNewsletter}
           />
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             {/* iOS PWA ステータスバー直下の不透明セーフエリア帯（上部ぼかし被り防止） */}
@@ -570,14 +577,14 @@ export function App() {
             updatingApp={updatingApp}
             onApplyAppUpdate={() => void handleApplyAppUpdate()}
             onDismissAppUpdate={() => setAppUpdateDismissed(true)}
-            showWhatsNew={whatsNewBannerVisible}
+            showWhatsNew={canShowAnnouncementBanner && whatsNewBannerVisible}
             onOpenWhatsNew={handleOpenWhatsNew}
             onDismissWhatsNew={handleDismissWhatsNew}
-            showNewsletter={newsletterBannerVisible}
+            showNewsletter={canShowAnnouncementBanner && newsletterBannerVisible}
             latestNewsletter={latestNewsletter}
             onOpenNewsletter={handleOpenNewsletter}
             onDismissNewsletter={handleDismissNewsletter}
-            showCatalogAnnouncement={catalogAnnouncementBannerVisible}
+            showCatalogAnnouncement={canShowAnnouncementBanner && catalogAnnouncementBannerVisible}
             latestCatalogAnnouncement={latestCatalogAnnouncement}
             onOpenCatalogAnnouncement={handleOpenCatalogAnnouncement}
             onDismissCatalogAnnouncement={handleDismissCatalogAnnouncement}
@@ -597,9 +604,11 @@ export function App() {
                 isActive={route === 'home' && !showActiveFullscreen}
                 selectedDateKey={selectedDateKey}
                 onSelectDateKey={setSelectedDateKey}
+                isFirstTimeUser={sessionCount === 0}
                 openGroupSettlementRequest={groupSettleRequest}
                 jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
+                onStartLiveSession={handleStartOrResume}
                 onResumeActiveSession={() => setActiveMinimized(false)}
                 onStartFromCarryOut={handleStartFromCarryOut}
                 onNotify={notify}
@@ -625,6 +634,29 @@ export function App() {
               </div>
             )}
 
+            {visitedRoutes.info && (
+              <div
+                className={
+                  route === 'info' ? 'flex min-h-0 flex-1 flex-col overflow-hidden' : 'hidden'
+                }
+              >
+                <Suspense fallback={<ScreenLoadingFallback />}>
+                  <InfoScreen
+                    isActive={route === 'info' && !showActiveFullscreen}
+                    announcements={catalogAnnouncements}
+                    newsletters={newsletters}
+                    initialSectionRequest={infoSectionRequest}
+                    resetNonce={infoResetNonce}
+                    onJumpToDate={handleJumpHomeToDate}
+                    onOpenHalls={() => openMyPage('halls')}
+                    onOpenCatalog={() => openMyPage('catalog')}
+                    onOpenCatalogMachine={handleOpenCatalogMachine}
+                    onNotify={notify}
+                  />
+                </Suspense>
+              </div>
+            )}
+
             {visitedRoutes.halls && (
               <div
                 className={
@@ -637,11 +669,10 @@ export function App() {
                     navigationRequest={myPageNavigationRequest}
                     resetNonce={myListResetNonce}
                     photoCount={totalPhotoCount}
-                    hasUnreadNews={newsletterBannerVisible}
-                    latestNewsDate={latestNewsletter?.date ?? null}
-                    latestNewsTitle={latestNewsletter?.title ?? null}
+                    settingsHasError={syncHasError}
+                    hasUnreadChangelog={whatsNewBannerVisible}
                     onOpenPhotoAlbum={() => openOverlayPage('album')}
-                    onOpenNews={handleOpenNewsletter}
+                    onOpenSettings={() => activateRoute('settings')}
                     onJumpToDate={handleJumpHomeToDate}
                     onOpenMachineHistory={handleJumpAnalyticsToMachine}
                     onOpenHallHistory={handleJumpAnalyticsToHall}
@@ -663,6 +694,7 @@ export function App() {
                     onNotify={notify}
                     resetNonce={settingsResetNonce}
                     hasUnreadChangelog={whatsNewBannerVisible}
+                    onBack={() => activateRoute('halls')}
                     onChangelogSeen={() => setWhatsNewBannerVisible(false)}
                     onSyncErrorChange={setSyncHasError}
                   />
@@ -676,6 +708,7 @@ export function App() {
             activeSession={activeSession}
             activeSameDayInvestment={activeSameDayInvestment}
             settingsHasError={syncHasError}
+            hasUnreadInfo={newsletterBannerVisible || catalogAnnouncementBannerVisible}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
           />
@@ -756,7 +789,7 @@ export function App() {
               <NewsSubPage
                 announcements={catalogAnnouncements}
                 newsletters={newsletters}
-                initialTab={announcementInitialTab}
+                initialTab="news"
                 onBack={closeOverlayPage}
                 onOpenMyList={() => openMyPage('catalog')}
                 onOpenCatalogMachine={handleOpenCatalogMachine}

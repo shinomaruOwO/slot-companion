@@ -5,11 +5,11 @@
  * 純粋関数で解釈・構築し、タブ切替時のハッシュ残留クリア判定を一元管理する。
  */
 
-export type MainTab = 'home' | 'analytics' | 'halls' | 'settings';
+export type MainTab = 'home' | 'analytics' | 'info' | 'halls' | 'settings';
 
 export type OverlayPage = 'news' | 'album' | 'changelog';
 
-export type HashPrefix = 'mylist' | 'settings' | 'overlay';
+export type HashPrefix = 'mylist' | 'info' | 'settings' | 'overlay';
 
 export interface ParsedHashRoute {
   tab: MainTab | null;
@@ -18,12 +18,14 @@ export interface ParsedHashRoute {
   query: Record<string, string>;
 }
 
-const VALID_PREFIXES = new Set<string>(['mylist', 'settings', 'overlay']);
+const VALID_PREFIXES = new Set<string>(['mylist', 'info', 'settings', 'overlay']);
 
 function mapPrefixToTab(prefix: HashPrefix): MainTab | null {
   switch (prefix) {
     case 'mylist':
       return 'halls';
+    case 'info':
+      return 'info';
     case 'settings':
       return 'settings';
     case 'overlay':
@@ -104,6 +106,7 @@ export function clearForeignTabHash(targetTab: MainTab, currentHash: string): bo
   const parsed = parseHashRoute(currentHash);
   if (!parsed.prefix) return false;
   if (parsed.prefix === 'overlay') return true;
+  if (parsed.prefix === 'info') return targetTab !== 'info';
   if (parsed.prefix === 'settings') return targetTab !== 'settings';
   if (parsed.prefix === 'mylist') return targetTab !== 'halls';
   return false;

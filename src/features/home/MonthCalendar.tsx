@@ -103,7 +103,11 @@ export function MonthCalendar({
               aria-label={`${cell.dateKey}${isToday ? ' 今日' : ''}${
                 stat ? ` 収支 ${formatCompactCalendarYen(stat.profit)}` : ' 稼働なし'
               }${photoCount > 0 ? ` 写真 ${photoCount}枚` : ''}`}
-              className="relative flex h-[58px] flex-col items-center justify-between rounded-[12px] bg-transparent px-0.5 py-1 transition-colors hover:bg-panel-raised/40 active:bg-panel-raised/60 lg:h-[88px] lg:px-2 lg:py-2.5"
+              className={`relative flex h-[58px] flex-col items-center justify-between rounded-[12px] px-0.5 py-1 transition-colors lg:h-[88px] lg:px-2 lg:py-2.5 ${
+                isSelected
+                  ? 'bg-brass/12 ring-1 ring-brass/65'
+                  : 'bg-transparent hover:bg-panel-raised/40 active:bg-panel-raised/60'
+              }`}
             >
               {photoCount > 0 && (
                 <span

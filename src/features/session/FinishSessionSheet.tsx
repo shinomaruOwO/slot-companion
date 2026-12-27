@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
@@ -14,6 +14,8 @@ import {
 import { db } from '../../db/database';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import { completeSession, deleteSession } from '../../db/repositories';
+import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
+import { getFinishDetailsUsedPref, markFinishDetailsUsedPref } from '../../db/uiPrefs';
 import type {
   ConfirmedSettingTag,
   EstimatedSetting,
@@ -26,6 +28,11 @@ import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import { SESSION_FORM_POLICY } from '../../domain/policies';
 import { computeFinishSessionPreview, type RoundingUnit } from '../../domain/sessionDraft';
+import {
+  shouldAutoOpenFinishDetailsSection,
+  shouldAutoOpenFinishStoredSection,
+  shouldShowFinishGroupSettleCta,
+} from '../../domain/uxVisibility';
 import {
   calcMedalsExactYen,
   calcSameDayPlaySummary,
@@ -69,6 +76,21 @@ export function FinishSessionSheet({
       () => (session ? db.sessions.where('dateKey').equals(session.dateKey).toArray() : []),
       [session?.dateKey]
     ) ?? [];
+  const matchedHall = useLiveQuery(
+    () => (session?.hallId ? db.halls.get(session.hallId) : undefined),
+    [session?.hallId]
+  );
+  const photoCount =
+    useLiveQuery(
+      () =>
+        session
+          ? db.mediaAssets
+              .where('[ownerKey+kind]')
+              .equals([resolveSessionMediaKey(session.id), 'session_photo'])
+              .count()
+          : 0,
+      [session?.id]
+    ) ?? 0;
 
   const sameDayPlay = useMemo(
     () => (session ? calcSameDayPlaySummary(session.dateKey, sameDaySessions, session) : null),
@@ -102,6 +124,8 @@ export function FinishSessionSheet({
     SESSION_FORM_POLICY.defaultRoundingUnitYen
   );
   const [moveDetailsOpen, setMoveDetailsOpen] = useState(false);
+  const [storedSectionOpen, setStoredSectionOpen] = useState(false);
+  const [detailsSectionOpen, setDetailsSectionOpen] = useState(false);
 
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -139,9 +163,42 @@ export function FinishSessionSheet({
     setRatePer1000Text(String(parsedRate ?? SESSION_FORM_POLICY.defaultExchangeMedalsPer1000Yen));
     setRoundUnit(SESSION_FORM_POLICY.defaultRoundingUnitYen);
     setConfirmDiscard(false);
+    setStoredSectionOpen(
+      shouldAutoOpenFinishStoredSection({
+        storedMedalInvestment: initStoredIn,
+        parsedMedals: session.recoveryMedals ?? null,
+        carryInMedals: session.carryInMedals ?? null,
+        hallStoredMedals: matchedHall?.storedMedals ?? null,
+      })
+    );
+    setDetailsSectionOpen(
+      shouldAutoOpenFinishDetailsSection({
+        hasExistingDetail: Boolean(
+          session.confirmedSetting ||
+            session.estimatedSetting ||
+            session.memo.trim() ||
+            photoCount > 0
+        ),
+        rememberedUsed: getFinishDetailsUsedPref(),
+      })
+    );
   } else if (!open && syncedSessionKey !== '') {
     setSyncedSessionKey('');
   }
+
+  useEffect(() => {
+    if (!open) return;
+    if ((matchedHall?.storedMedals ?? 0) > 0) {
+      setStoredSectionOpen(true);
+    }
+  }, [open, matchedHall?.storedMedals]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (photoCount > 0) {
+      setDetailsSectionOpen(true);
+    }
+  }, [open, photoCount]);
 
   const carryInMedals =
     session?.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
@@ -275,6 +332,10 @@ export function FinishSessionSheet({
         memo,
       });
 
+      if (confirmedSetting || estimatedSetting || memo.trim().length > 0 || photoCount > 0) {
+        markFinishDetailsUsedPref();
+      }
+
       onNotify(
         action === 'keep_medals' && moveCarryMedals > 0
           ? `持ち玉 ${formatMedals(moveCarryMedals)} をキープして待機します`
@@ -383,19 +444,17 @@ export function FinishSessionSheet({
               {saving ? '保存中…' : '実戦を記録'}
             </button>
 
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void handleSave('group_settle')}
-              className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] border text-[13px] font-semibold ${
-                isGroupDay
-                  ? 'border-brass bg-brass/16 text-brass active:bg-brass/24'
-                  : 'border-brass/40 bg-brass/10 text-brass active:bg-brass/20'
-              }`}
-            >
-              <Users className="h-4 w-4 shrink-0" />
-              <span>記録してノリ打ち精算へ進む</span>
-            </button>
+            {shouldShowFinishGroupSettleCta(isGroupDay) && (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => void handleSave('group_settle')}
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] border border-brass bg-brass/16 text-[13px] font-semibold text-brass active:bg-brass/24"
+              >
+                <Users className="h-4 w-4 shrink-0" />
+                <span>記録してノリ打ち精算へ進む</span>
+              </button>
+            )}
           </div>
         )
       }
@@ -615,174 +674,223 @@ export function FinishSessionSheet({
         ) : (
           /* ================= モード2：換金・貯メダル終了 ================= */
           <div className="space-y-3.5">
-            {/* 回収枚数 / 持ちメダル */}
-            <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/70 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="finish-medals"
-                  className="inline-flex items-center gap-1.5 text-[12px] font-medium text-chalk"
-                >
-                  <Coins className="h-3.5 w-3.5 text-brass" />
-                  持ちメダル / 回収枚数（枚）
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setShowMedalCalc((v) => !v)}
-                  className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-medium ${
-                    showMedalCalc ? 'bg-brass/20 text-brass' : 'text-pewter active:text-brass'
-                  }`}
-                >
-                  <Calculator className="h-3 w-3" />
-                  レート設定 ({ratePer1000Text}枚/1k)
-                </button>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  id="finish-medals"
-                  type="number"
-                  inputMode="numeric"
-                  value={medalsText}
-                  onChange={(e) => setMedalsText(e.target.value)}
-                  placeholder="例：1850（任意）"
-                  className="h-10 min-w-[110px] flex-1 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[18px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
-                />
-                {parsedMedals !== null && parsedMedals > 0 && (
-                  <div className="flex shrink-0 gap-1.5">
+            {storedSectionOpen ? (
+              <>
+                {/* 回収枚数 / 持ちメダル */}
+                <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/70 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <label
+                      htmlFor="finish-medals"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-medium text-chalk"
+                    >
+                      <Coins className="h-3.5 w-3.5 text-brass" />
+                      持ちメダル / 回収枚数（枚）
+                    </label>
                     <button
                       type="button"
-                      onClick={handleApplyMedalYen}
-                      className="h-10 rounded-[7px] bg-brass px-2.5 text-[11.5px] font-bold text-on-brass active:bg-brass-pressed"
+                      onClick={() => setShowMedalCalc((v) => !v)}
+                      className={`hit-44 inline-flex h-8 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-medium ${
+                        showMedalCalc ? 'bg-brass/20 text-brass' : 'text-pewter active:text-brass'
+                      }`}
                     >
-                      換金 {formatYen(convertedMedalYen)}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleApplyStoredOut}
-                      className="h-10 rounded-[7px] border border-jade/50 bg-jade/15 px-2.5 text-[11.5px] font-bold text-jade active:bg-jade/25"
-                    >
-                      貯メダル預入
+                      <Calculator className="h-3 w-3" />
+                      レート設定 ({ratePer1000Text}枚/1k)
                     </button>
                   </div>
-                )}
-              </div>
-
-              {hasUnappliedMedalsInCashout && parsedMedals !== null && (
-                <div
-                  className="flex flex-col gap-1.5 rounded-[8px] border px-2.5 py-2 text-[11.5px]"
-                  style={{
-                    borderColor: 'var(--warn-border)',
-                    backgroundColor: 'var(--warn-bg)',
-                  }}
-                >
-                  <div className="flex items-start gap-1.5 text-chalk">
-                    <AlertTriangle
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                      style={{ color: 'var(--warn-text)' }}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      id="finish-medals"
+                      type="number"
+                      inputMode="numeric"
+                      value={medalsText}
+                      onChange={(e) => setMedalsText(e.target.value)}
+                      placeholder="例：1850（任意）"
+                      className="h-10 min-w-[110px] flex-1 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[18px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
                     />
-                    <span className="leading-snug">
-                      持ち玉 {formatMedals(parsedMedals)} がまだ換金／貯メダルに反映されていません（このまま記録すると回収 ¥0 扱いになります）。
-                    </span>
+                    {parsedMedals !== null && parsedMedals > 0 && (
+                      <div className="flex shrink-0 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleApplyMedalYen}
+                          className="h-10 rounded-[7px] bg-brass px-2.5 text-[11.5px] font-bold text-on-brass active:bg-brass-pressed"
+                        >
+                          換金 {formatYen(convertedMedalYen)}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleApplyStoredOut}
+                          className="h-10 rounded-[7px] border border-jade/50 bg-jade/15 px-2.5 text-[11.5px] font-bold text-jade active:bg-jade/25"
+                        >
+                          貯メダル預入
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex flex-wrap gap-1.5 pl-5">
-                    <button
-                      type="button"
-                      onClick={handleApplyMedalYen}
-                      className="h-9 rounded-[7px] bg-brass px-2.5 text-[11.5px] font-bold text-on-brass"
+
+                  {hasUnappliedMedalsInCashout && parsedMedals !== null && (
+                    <div
+                      className="flex flex-col gap-1.5 rounded-[8px] border px-2.5 py-2 text-[11.5px]"
+                      style={{
+                        borderColor: 'var(--warn-border)',
+                        backgroundColor: 'var(--warn-bg)',
+                      }}
                     >
-                      換金 {formatYen(convertedMedalYen)} を反映
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setMode('move')}
-                      className="h-9 rounded-[7px] border border-brass/50 bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass"
-                    >
-                      持ち玉で台移動へ切替
-                    </button>
+                      <div className="flex items-start gap-1.5 text-chalk">
+                        <AlertTriangle
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                          style={{ color: 'var(--warn-text)' }}
+                        />
+                        <span className="leading-snug">
+                          持ち玉 {formatMedals(parsedMedals)} がまだ換金／貯メダルに反映されていません（このまま記録すると回収 ¥0 扱いになります）。
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 pl-5">
+                        <button
+                          type="button"
+                          onClick={handleApplyMedalYen}
+                          className="h-9 rounded-[7px] bg-brass px-2.5 text-[11.5px] font-bold text-on-brass"
+                        >
+                          換金 {formatYen(convertedMedalYen)} を反映
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMode('move')}
+                          className="h-9 rounded-[7px] border border-brass/50 bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass"
+                        >
+                          持ち玉で台移動へ切替
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {showMedalCalc && (
+                    <MedalRateConverterPanel
+                      mode="rate-only"
+                      ratePer1000Text={ratePer1000Text}
+                      onChangeRatePer1000Text={setRatePer1000Text}
+                      roundUnit={roundUnit}
+                      onChangeRoundUnit={setRoundUnit}
+                    />
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="finish-cash-invest" className="block text-[12px] text-pewter">
+                      現金投資（円）
+                    </label>
+                    <input
+                      id="finish-cash-invest"
+                      type="number"
+                      inputMode="numeric"
+                      value={cashInvestText}
+                      onChange={(e) => setCashInvestText(e.target.value)}
+                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="finish-stored-invest" className="block text-[12px] text-pewter">
+                      貯メダル投資（枚）
+                    </label>
+                    <input
+                      id="finish-stored-invest"
+                      type="number"
+                      inputMode="numeric"
+                      value={storedInvestMedalsText}
+                      onChange={(e) => setStoredInvestMedalsText(e.target.value)}
+                      placeholder="0"
+                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                    />
+                    {storedMedalInvestment > 0 && (
+                      <div className="mt-0.5 font-num text-[10.5px] text-jade">
+                        換算 {formatYen(calcMedalsExactYen(storedMedalInvestment, exchangeRate))}
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
 
-              {showMedalCalc && (
-                <MedalRateConverterPanel
-                  mode="rate-only"
-                  ratePer1000Text={ratePer1000Text}
-                  onChangeRatePer1000Text={setRatePer1000Text}
-                  roundUnit={roundUnit}
-                  onChangeRoundUnit={setRoundUnit}
-                />
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="finish-cash-invest" className="block text-[12px] text-pewter">
-                  現金投資（円）
-                </label>
-                <input
-                  id="finish-cash-invest"
-                  type="number"
-                  inputMode="numeric"
-                  value={cashInvestText}
-                  onChange={(e) => setCashInvestText(e.target.value)}
-                  className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="finish-stored-invest" className="block text-[12px] text-pewter">
-                  貯メダル投資（枚）
-                </label>
-                <input
-                  id="finish-stored-invest"
-                  type="number"
-                  inputMode="numeric"
-                  value={storedInvestMedalsText}
-                  onChange={(e) => setStoredInvestMedalsText(e.target.value)}
-                  placeholder="0"
-                  className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
-                />
-                {storedMedalInvestment > 0 && (
-                  <div className="mt-0.5 font-num text-[10.5px] text-jade">
-                    換算 {formatYen(calcMedalsExactYen(storedMedalInvestment, exchangeRate))}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
+                      換金回収（円）
+                    </label>
+                    <input
+                      id="finish-recovery"
+                      type="number"
+                      inputMode="numeric"
+                      value={recoveryText}
+                      onChange={(e) => setRecoveryText(e.target.value)}
+                      placeholder="0"
+                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                    />
                   </div>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
-                  換金回収（円）
-                </label>
-                <input
-                  id="finish-recovery"
-                  type="number"
-                  inputMode="numeric"
-                  value={recoveryText}
-                  onChange={(e) => setRecoveryText(e.target.value)}
-                  placeholder="0"
-                  className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
-                />
-              </div>
-              <div>
-                <label htmlFor="finish-stored-out" className="block text-[12px] text-pewter">
-                  貯メダル預入（枚）
-                </label>
-                <input
-                  id="finish-stored-out"
-                  type="number"
-                  inputMode="numeric"
-                  value={storedOutMedalsText}
-                  onChange={(e) => setStoredOutMedalsText(e.target.value)}
-                  placeholder="0"
-                  className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
-                />
-                {storedOutMedals > 0 && (
-                  <div className="mt-0.5 font-num text-[10.5px] text-jade">
-                    換算 {formatYen(calcMedalsExactYen(storedOutMedals, exchangeRate))}
+                  <div>
+                    <label htmlFor="finish-stored-out" className="block text-[12px] text-pewter">
+                      貯メダル預入（枚）
+                    </label>
+                    <input
+                      id="finish-stored-out"
+                      type="number"
+                      inputMode="numeric"
+                      value={storedOutMedalsText}
+                      onChange={(e) => setStoredOutMedalsText(e.target.value)}
+                      placeholder="0"
+                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                    />
+                    {storedOutMedals > 0 && (
+                      <div className="mt-0.5 font-num text-[10.5px] text-jade">
+                        換算 {formatYen(calcMedalsExactYen(storedOutMedals, exchangeRate))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label htmlFor="finish-cash-invest" className="block text-[12px] text-pewter">
+                      現金投資（円）
+                    </label>
+                    <input
+                      id="finish-cash-invest"
+                      type="number"
+                      inputMode="numeric"
+                      value={cashInvestText}
+                      onChange={(e) => setCashInvestText(e.target.value)}
+                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
+                      換金回収（円）
+                    </label>
+                    <input
+                      id="finish-recovery"
+                      type="number"
+                      inputMode="numeric"
+                      value={recoveryText}
+                      onChange={(e) => setRecoveryText(e.target.value)}
+                      placeholder="0"
+                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  aria-expanded={false}
+                  onClick={() => setStoredSectionOpen(true)}
+                  className="flex h-10 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Coins className="h-3.5 w-3.5 text-brass" />
+                    <span>貯メダル・獲得枚数から入力（任意）</span>
+                  </span>
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </>
+            )}
 
             {/* 回収額クイック加算ボタン */}
             <div className="grid grid-cols-4 gap-1.5">
@@ -818,36 +926,48 @@ export function FinishSessionSheet({
           </div>
         )}
 
-        {/* 設定（確定・推定） */}
-        <div className="rounded-[8px] border border-hairline bg-obsidian/55 p-3">
-          <SettingTagSelector
-            compact
-            confirmedSetting={confirmedSetting}
-            estimatedSetting={estimatedSetting}
-            onChange={(next) => {
-              setConfirmedSetting(next.confirmedSetting);
-              setEstimatedSetting(next.estimatedSetting);
-            }}
-          />
-        </div>
+        {/* 設定・メモ・写真の段階的開示 */}
+        {detailsSectionOpen ? (
+          <div className="space-y-4">
+            <div className="rounded-[8px] border border-hairline bg-obsidian/55 p-3">
+              <SettingTagSelector
+                compact
+                confirmedSetting={confirmedSetting}
+                estimatedSetting={estimatedSetting}
+                onChange={(next) => {
+                  setConfirmedSetting(next.confirmedSetting);
+                  setEstimatedSetting(next.estimatedSetting);
+                }}
+              />
+            </div>
 
-        {/* メモ */}
-        <div>
-          <label htmlFor="finish-memo" className="block text-[12px] text-pewter">
-            実戦メモ（任意）
-          </label>
-          <textarea
-            id="finish-memo"
-            rows={2}
-            value={memo}
-            onChange={(e) => setMemo(e.target.value)}
-            placeholder="設定示唆やヤメ時のメモなど"
-            className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-          />
-        </div>
+            <div>
+              <label htmlFor="finish-memo" className="block text-[12px] text-pewter">
+                実戦メモ（任意）
+              </label>
+              <textarea
+                id="finish-memo"
+                rows={2}
+                value={memo}
+                onChange={(e) => setMemo(e.target.value)}
+                placeholder="設定示唆やヤメ時のメモなど"
+                className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              />
+            </div>
 
-        {/* 実戦写真・メモ画像 */}
-        <SessionPhotoGallery sessionId={session.id} compact onNotify={onNotify} />
+            <SessionPhotoGallery sessionId={session.id} compact onNotify={onNotify} />
+          </div>
+        ) : (
+          <button
+            type="button"
+            aria-expanded={false}
+            onClick={() => setDetailsSectionOpen(true)}
+            className="flex h-10 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+          >
+            <span>設定タグ・メモ・写真を追加（任意）</span>
+            <ChevronDown className="h-4 w-4" />
+          </button>
+        )}
 
         {/* 誤開始の取り消し */}
         <div className="border-t border-hairline pt-3">

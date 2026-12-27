@@ -25,7 +25,8 @@ interface NewsSubPageProps {
   announcements: readonly CatalogAnnouncement[];
   newsletters?: readonly NewsletterIssue[];
   initialTab?: 'news' | 'catalog';
-  onBack: () => void;
+  embedded?: boolean;
+  onBack?: () => void;
   onOpenMyList?: () => void;
   onOpenCatalogMachine?: (catalogId: string) => void;
 }
@@ -73,6 +74,7 @@ export function NewsSubPage({
   announcements,
   newsletters = [],
   initialTab,
+  embedded = false,
   onBack,
   onOpenMyList,
   onOpenCatalogMachine,
@@ -82,6 +84,12 @@ export function NewsSubPage({
   const [activeTab, setActiveTab] = useState<'news' | 'catalog'>(
     initialTab ?? (hasNews ? 'news' : 'catalog')
   );
+
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
   const [issueIndex, setIssueIndex] = useState(0);
   const [slideAnim, setSlideAnim] = useState<{ dir: 'left' | 'right'; key: number } | null>(
     null
@@ -174,14 +182,51 @@ export function NewsSubPage({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-obsidian">
-      <div className="safe-top shrink-0 bg-obsidian lg:hidden" aria-hidden="true" />
-      <SubPageHeader
-        title={pageTitle}
-        subtitle={pageSubtitle}
-        onBack={onBack}
-        maxWidthClass="max-w-[760px]"
-        rightSlot={
-          activeTab === 'news' && newsletters.length > 1 && activeIssue ? (
+      {!embedded && (
+        <>
+          <div className="safe-top shrink-0 bg-obsidian lg:hidden" aria-hidden="true" />
+          <SubPageHeader
+            title={pageTitle}
+            subtitle={pageSubtitle}
+            onBack={onBack ?? (() => {})}
+            maxWidthClass="max-w-[760px]"
+            rightSlot={
+              activeTab === 'news' && newsletters.length > 1 && activeIssue ? (
+                <div className="flex items-center gap-0.5 rounded-full bg-panel p-0.5 shadow-xs">
+                  <button
+                    type="button"
+                    disabled={safeIssueIndex === 0}
+                    onClick={() => goToIssueIndex(safeIssueIndex - 1)}
+                    aria-label="新しい号へ"
+                    className="hit-44 flex h-8 w-8 items-center justify-center rounded-full text-brass active:bg-panel-raised disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="px-1.5 font-num text-[11.5px] font-bold text-chalk">
+                    {formatIssueShortDate(activeIssue.date)}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={safeIssueIndex >= newsletters.length - 1}
+                    onClick={() => goToIssueIndex(safeIssueIndex + 1)}
+                    aria-label="過去の号へ"
+                    className="hit-44 flex h-8 w-8 items-center justify-center rounded-full text-brass active:bg-panel-raised disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : undefined
+            }
+          />
+        </>
+      )}
+
+      {embedded && activeTab === 'news' && newsletters.length > 1 && activeIssue && (
+        <div className="shrink-0 bg-obsidian px-4 pb-2">
+          <div className="mx-auto flex max-w-[760px] items-center justify-between gap-2">
+            <span className="font-num text-[12px] text-pewter">
+              {activeIssue.date} 号（{safeIssueIndex + 1} / {newsletters.length}）
+            </span>
             <div className="flex items-center gap-0.5 rounded-full bg-panel p-0.5 shadow-xs">
               <button
                 type="button"
@@ -205,9 +250,9 @@ export function NewsSubPage({
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
-          ) : undefined
-        }
-      />
+          </div>
+        </div>
+      )}
 
       {hasNews && hasCatalog && (
         <div className="shrink-0 bg-obsidian px-4 pb-2.5">
@@ -241,7 +286,9 @@ export function NewsSubPage({
       <div
         ref={scrollRef}
         {...issueSwipe.handlers}
-        className="min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 py-3 pb-12"
+        className={`min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 py-3 ${
+          embedded ? 'pb-28 lg:pb-8' : 'pb-12'
+        }`}
       >
         <div
           key={slideAnim?.key ?? 'news-init'}

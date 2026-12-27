@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.3.0';
+export const LATEST_CHANGELOG_VERSION = 'v6.0.0';
 export const LATEST_CHANGELOG_TITLE =
-  '複数台移動を「投資はお金・移動は持ち玉枚数」管理に刷新し、本日総投資の常時表示とノリ打ち一括換金精算に対応';
+  '「情報」タブ新設と設定の集約で全体配置を整理し、初見でも迷わない段階的開示（引き算UX）へ刷新';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

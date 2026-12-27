@@ -22,4 +22,5 @@ export const STORAGE_KEYS = {
   MY_NICKNAME: 'slot-companion:my-nickname',
   MIGRATED_MYLIST_FAVORITES_V1: 'slot-companion:migrated-mylist-favorites-v1',
   DIAGNOSTIC_LOGS: 'slot-companion:diagnostic-logs',
+  FINISH_DETAILS_USED: 'slot-companion:finish-details-used',
 } as const;
