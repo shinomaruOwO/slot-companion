@@ -38,11 +38,13 @@ import {
 
 interface DaySessionListProps {
   dateKey: string;
+  todayDateKey?: string;
   sessions: SessionRecord[];
   activeSession?: SessionRecord | null;
   pendingCarryOutSession?: SessionRecord | null;
   effectiveDay: EffectiveDayResult | null;
   dayHighlights?: DayHallHighlight[];
+  specialDayHalls?: DayHallHighlight[];
   photoCountsBySession?: Map<string, number>;
   hasHalls?: boolean;
   isFirstTimeUser?: boolean;
@@ -72,11 +74,13 @@ function formatDateHeading(dateKey: string): string {
 
 export function DaySessionList({
   dateKey,
+  todayDateKey,
   sessions,
   activeSession = null,
   pendingCarryOutSession = null,
   effectiveDay,
   dayHighlights = [],
+  specialDayHalls = [],
   photoCountsBySession,
   hasHalls = false,
   isFirstTimeUser = false,
@@ -277,6 +281,33 @@ export function DaySessionList({
                 );
               })
             )}
+          </div>
+        </div>
+      )}
+
+      {/* 特定日のマイ店舗（予定未登録の日の気づき表示） */}
+      {specialDayHalls.length > 0 && (
+        <div className="space-y-1.5 border-b border-hairline bg-brass/8 px-3.5 py-2">
+          <div className="flex items-center gap-1 text-[11px] font-semibold text-brass">
+            <Sparkles className="h-3 w-3 shrink-0" />
+            <span>
+              {dateKey === todayDateKey ? '本日の特定日（マイ店舗）' : 'この日の特定日（マイ店舗）'}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {specialDayHalls.map((h) => (
+              <button
+                key={h.hallId}
+                type="button"
+                onClick={() => onSelectHallHighlight?.(h.hallId)}
+                className="hit-44 inline-flex h-9 max-w-full items-center gap-1.5 rounded-[8px] border border-brass/30 bg-panel px-2.5 text-[12px] active:bg-panel-raised"
+              >
+                <span className="truncate font-semibold text-chalk">{h.hallName}</span>
+                <span className="shrink-0 text-[10.5px] font-bold text-brass">
+                  {h.specialDayLabels[0]}
+                </span>
+              </button>
+            ))}
           </div>
         </div>
       )}
@@ -486,14 +517,36 @@ export function DaySessionList({
         ) : (
           <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center">
             <p className="text-[13px] text-pewter">この日はまだ稼働記録がありません</p>
-            <button
-              type="button"
-              onClick={onAddPastSession}
-              className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brass/14 px-4 text-[13px] font-semibold text-brass active:bg-brass/20"
-            >
-              <Plus className="h-4 w-4" />
-              この日に実戦を追加
-            </button>
+            {dateKey === todayDateKey && onStartLiveSession ? (
+              <div className="grid w-full max-w-[320px] grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={onStartLiveSession}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-brass px-3 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  <span>実戦を開始</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="この日に実戦を追加"
+                  onClick={onAddPastSession}
+                  className="inline-flex h-10 items-center justify-center gap-1 rounded-[10px] bg-brass/14 px-3 text-[13px] font-semibold text-brass active:bg-brass/20"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>記録を追加</span>
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={onAddPastSession}
+                className="inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-brass/14 px-4 text-[13px] font-semibold text-brass active:bg-brass/20"
+              >
+                <Plus className="h-4 w-4" />
+                この日に実戦を追加
+              </button>
+            )}
           </div>
         )
       ) : sessions.length === 0 ? null : (

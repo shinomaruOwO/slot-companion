@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, Coins, User, Users, X } from 'lucide-react';
+import { ChevronDown, Coins, History, User, Users, X } from 'lucide-react';
 import { db } from '../../db/database';
-import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
+import {
+  buildHallSnapshotFromPreset,
+  normalizeCompareKey,
+  sortPresetsByOrder,
+} from '../../db/normalize';
 import { createHallPreset, startNewSession } from '../../db/repositories';
 import type { PlayStyle, SessionRecord } from '../../db/types';
+import { extractRecentMachinePicks, type RecentMachinePick } from '../../domain/recentMachines';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   parseMedalInputText,
@@ -26,6 +31,8 @@ interface StartSessionSheetProps {
   onClose: () => void;
   defaultDateKey?: string;
   initialHallId?: string | null;
+  initialMachineId?: string | null;
+  initialMachineName?: string | null;
   initialCarryInMedals?: number | null;
   initialPlayStyle?: PlayStyle | null;
   isMovingMachine?: boolean;
@@ -44,6 +51,8 @@ export function StartSessionSheet({
   onClose,
   defaultDateKey,
   initialHallId,
+  initialMachineId,
+  initialMachineName,
   initialCarryInMedals,
   initialPlayStyle,
   isMovingMachine = false,
@@ -55,6 +64,7 @@ export function StartSessionSheet({
   const halls = useMemo(() => sortPresetsByOrder(rawHalls), [rawHalls]);
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
+  const [hallManuallyChanged, setHallManuallyChanged] = useState(false);
   const [playStyle, setPlayStyle] = useState<PlayStyle>('solo');
   const [creatingHall, setCreatingHall] = useState(false);
   const [newHallName, setNewHallName] = useState('');
@@ -72,8 +82,15 @@ export function StartSessionSheet({
 
   const picker = useMachinePicker({
     active: open,
+    initialMachineId,
+    initialMachineName: initialMachineName ?? undefined,
     onNotify,
   });
+
+  const recentPicks = useMemo(
+    () => extractRecentMachinePicks(allSessions, 3),
+    [allSessions]
+  );
 
   const [wasOpen, setWasOpen] = useState(false);
   const targetDateKey = defaultDateKey ?? toDateKey(new Date());
@@ -125,6 +142,7 @@ export function StartSessionSheet({
   if (open && !wasOpen) {
     setWasOpen(true);
     setSelectedHallId(defaultHallId);
+    setHallManuallyChanged(false);
     setPlayStyle(defaultPlayStyle);
     setCreatingHall(false);
     setNewHallName('');
@@ -185,6 +203,29 @@ export function StartSessionSheet({
     ],
     [halls]
   );
+
+  const handlePickRecent = (pick: RecentMachinePick) => {
+    const key = normalizeCompareKey(pick.machineName);
+    const matchedPreset = picker.machines.find(
+      (m) => (pick.machineId && m.id === pick.machineId) || normalizeCompareKey(m.name) === key
+    );
+    if (matchedPreset) {
+      picker.selectItemKey(`preset:${matchedPreset.id}`);
+    } else {
+      const matchedCatalog = picker.catalogItems.find(
+        (c) => normalizeCompareKey(c.name) === key
+      );
+      if (matchedCatalog) {
+        picker.selectItemKey(`catalog:${matchedCatalog.catalogId}`);
+      } else {
+        picker.selectCustomName(pick.machineName);
+      }
+    }
+
+    if (!hallManuallyChanged && pick.hallId && halls.some((h) => h.id === pick.hallId)) {
+      setSelectedHallId(pick.hallId);
+    }
+  };
 
   const handleQuickCreateHall = async () => {
     if (!newHallName.trim()) {
@@ -332,6 +373,7 @@ export function StartSessionSheet({
             newHallReplayMemo={newHallReplayMemo}
             onSelectHall={(val) => {
               setSelectedHallId(val);
+              setHallManuallyChanged(true);
               setCreatingHall(false);
             }}
             onToggleCreatingHall={() => setCreatingHall((v) => !v)}
@@ -341,6 +383,47 @@ export function StartSessionSheet({
             onQuickCreateHall={handleQuickCreateHall}
           />
         </header>
+
+        {/* 最近打った台クイック選択（2タップ開始） */}
+        {!isMovingMachine &&
+          !creatingHall &&
+          !picker.machineQuery.trim() &&
+          recentPicks.length > 0 && (
+            <div className="shrink-0 border-b border-hairline/70 bg-obsidian/55 px-4 py-2">
+              <div className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-pewter">
+                <History className="h-3 w-3 shrink-0 text-brass" />
+                <span>最近打った台（タップで即選択）</span>
+              </div>
+              <div
+                className={`grid gap-1.5 ${
+                  recentPicks.length === 1
+                    ? 'grid-cols-1'
+                    : recentPicks.length === 2
+                      ? 'grid-cols-2'
+                      : 'grid-cols-2 sm:grid-cols-3'
+                }`}
+              >
+                {recentPicks.map((pick) => {
+                  const isPicked =
+                    normalizeCompareKey(picker.resolvedMachineName) === pick.key;
+                  return (
+                    <button
+                      key={pick.key}
+                      type="button"
+                      onClick={() => handlePickRecent(pick)}
+                      className={`flex h-9 min-w-0 items-center justify-between gap-1 rounded-[8px] border px-2.5 text-left text-[12px] font-semibold transition-colors ${
+                        isPicked
+                          ? 'border-brass bg-brass/16 text-brass'
+                          : 'border-hairline bg-panel text-chalk active:border-brass/60'
+                      }`}
+                    >
+                      <span className="truncate">{pick.machineName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
         {/* メイン領域：機種選択（残りスペースを100%活用） */}
         <MachinePickerList

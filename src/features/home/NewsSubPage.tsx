@@ -26,6 +26,7 @@ interface NewsSubPageProps {
   announcements: readonly CatalogAnnouncement[];
   newsletters?: readonly NewsletterIssue[];
   initialTab?: 'news' | 'catalog';
+  lockedTab?: 'news' | 'catalog';
   embedded?: boolean;
   resetActionRef?: MutableRefObject<(() => 'popped' | 'scrolled' | 'at_top') | null>;
   onBack?: () => void;
@@ -76,6 +77,7 @@ export function NewsSubPage({
   announcements,
   newsletters = [],
   initialTab,
+  lockedTab,
   embedded = false,
   resetActionRef,
   onBack,
@@ -84,15 +86,16 @@ export function NewsSubPage({
 }: NewsSubPageProps) {
   const hasNews = newsletters.length > 0;
   const hasCatalog = announcements.length > 0;
-  const [activeTab, setActiveTab] = useState<'news' | 'catalog'>(
+  const [internalTab, setInternalTab] = useState<'news' | 'catalog'>(
     initialTab ?? (hasNews ? 'news' : 'catalog')
   );
+  const activeTab = lockedTab ?? internalTab;
 
   useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
+    if (initialTab && !lockedTab) {
+      setInternalTab(initialTab);
     }
-  }, [initialTab]);
+  }, [initialTab, lockedTab]);
   const [issueIndex, setIssueIndex] = useState(0);
   const [slideAnim, setSlideAnim] = useState<{ dir: 'left' | 'right'; key: number } | null>(
     null
@@ -167,8 +170,16 @@ export function NewsSubPage({
       if (scrollElementToTop(scrollRef.current)) {
         return 'scrolled';
       }
+      if (lockedTab) {
+        if (lockedTab === 'news' && (safeIssueIndex !== 0 || expandedItems.size > 0)) {
+          setIssueIndex(0);
+          setExpandedItems(new Set());
+          return 'popped';
+        }
+        return 'at_top';
+      }
       if (activeTab !== 'news' || safeIssueIndex !== 0 || expandedItems.size > 0) {
-        setActiveTab(hasNews ? 'news' : 'catalog');
+        setInternalTab(hasNews ? 'news' : 'catalog');
         setIssueIndex(0);
         setExpandedItems(new Set());
         return 'popped';
@@ -178,7 +189,7 @@ export function NewsSubPage({
     return () => {
       resetActionRef.current = null;
     };
-  }, [resetActionRef, activeTab, safeIssueIndex, expandedItems.size, hasNews]);
+  }, [resetActionRef, lockedTab, activeTab, safeIssueIndex, expandedItems.size, hasNews]);
 
   const handleJumpToMachine = (catalogId: string) => {
     onOpenCatalogMachine?.(catalogId);
@@ -281,13 +292,13 @@ export function NewsSubPage({
         </div>
       )}
 
-      {hasNews && hasCatalog && (
+      {!lockedTab && hasNews && hasCatalog && (
         <div className="shrink-0 bg-obsidian px-4 pb-2.5">
           <div className="mx-auto max-w-[760px]">
             <div className="ui-segment-track grid grid-cols-2">
               <button
                 type="button"
-                onClick={() => setActiveTab('news')}
+                onClick={() => setInternalTab('news')}
                 className={`flex h-9 items-center justify-center gap-1.5 text-[12.5px] font-bold ${
                   activeTab === 'news' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
                 }`}
@@ -297,7 +308,7 @@ export function NewsSubPage({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('catalog')}
+                onClick={() => setInternalTab('catalog')}
                 className={`flex h-9 items-center justify-center gap-1.5 text-[12.5px] font-bold ${
                   activeTab === 'catalog' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
                 }`}

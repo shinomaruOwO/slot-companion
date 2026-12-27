@@ -1,8 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRightLeft, Banknote, Check, ChevronDown, Clock, Coins, Cpu, Flag, MapPin, Users } from 'lucide-react';
+import {
+  ArrowRightLeft,
+  Banknote,
+  Check,
+  ChevronDown,
+  Clock,
+  Coins,
+  Cpu,
+  Flag,
+  MapPin,
+  Sun,
+  Users,
+} from 'lucide-react';
 import { db } from '../../db/database';
 import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
+import { getKeepScreenAwakePref, setKeepScreenAwakePref } from '../../db/uiPrefs';
 import type { HallPreset, InvestmentSource, SessionRecord } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
@@ -11,8 +24,10 @@ import {
   updateActiveSessionMeta,
 } from '../../db/repositories';
 import { BottomSheet } from '../../components/BottomSheet';
+import { ToggleSwitch } from '../../components/ToggleSwitch';
 import { shouldShowStoredMedalKeypadToggle } from '../../domain/uxVisibility';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { useWakeLock } from '../../hooks/useWakeLock';
 import {
   formatElapsed,
   formatMedals,
@@ -54,6 +69,8 @@ export function ActiveSessionScreen({
     const last = session.investmentLogs[session.investmentLogs.length - 1];
     return last?.source ?? 'cash';
   });
+  const [keepScreenAwake, setKeepScreenAwake] = useState(() => getKeepScreenAwakePref());
+  const wakeLock = useWakeLock(keepScreenAwake);
   const [investReceipt, setInvestReceipt] = useState<{
     id: number;
     text: string;
@@ -238,6 +255,12 @@ export function ActiveSessionScreen({
                   <Clock className="h-2.5 w-2.5" />
                   {formatElapsed(session.startedAt, nowMs)}
                 </span>
+                {wakeLock.active && (
+                  <Sun
+                    aria-label="画面常時点灯中"
+                    className="h-2.5 w-2.5 shrink-0 text-brass"
+                  />
+                )}
                 {session.playStyle === 'group' && (
                   <span className="inline-flex shrink-0 items-center gap-0.5 rounded-[4px] bg-brass/18 px-1.5 py-0.2 text-[9.5px] font-bold text-brass">
                     <Users className="h-2.5 w-2.5 shrink-0" />
@@ -477,6 +500,33 @@ export function ActiveSessionScreen({
                     貯メダル
                   </button>
                 </div>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 border-t border-hairline pt-2.5">
+                <div className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
+                    <Sun className="h-4 w-4 shrink-0 text-brass" />
+                    <span>画面の常時点灯（実戦中）</span>
+                  </span>
+                  {!wakeLock.supported && (
+                    <p className="mt-0.5 text-[10.5px] text-pewter">
+                      このブラウザでは端末設定に従います
+                    </p>
+                  )}
+                </div>
+                <ToggleSwitch
+                  checked={keepScreenAwake}
+                  ariaLabel="実戦中に画面を常時点灯する"
+                  onChange={(next) => {
+                    setKeepScreenAwake(next);
+                    setKeepScreenAwakePref(next);
+                    onNotify(
+                      next
+                        ? '実戦中の画面常時点灯をONにしました'
+                        : '実戦中の画面常時点灯をOFFにしました'
+                    );
+                  }}
+                />
               </div>
             </div>
           </div>

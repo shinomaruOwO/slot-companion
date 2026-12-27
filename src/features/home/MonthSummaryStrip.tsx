@@ -6,22 +6,28 @@ interface MonthSummaryStripProps {
   year: number;
   monthIndex: number;
   isCurrentMonth: boolean;
+  isSelectedToday?: boolean;
+  syncHasError?: boolean;
   summary: MonthSummary;
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onJumpToday: () => void;
   onOpenMonthPicker: () => void;
+  onOpenSyncSettings?: () => void;
 }
 
 export function MonthSummaryStrip({
   year,
   monthIndex,
   isCurrentMonth,
+  isSelectedToday = true,
+  syncHasError = false,
   summary,
   onPrevMonth,
   onNextMonth,
   onJumpToday,
   onOpenMonthPicker,
+  onOpenSyncSettings,
 }: MonthSummaryStripProps) {
   const summaryHeading = isCurrentMonth
     ? '今月の合計収支'
@@ -61,15 +67,26 @@ export function MonthSummaryStrip({
           </button>
         </div>
 
-        {!isCurrentMonth && (
-          <button
-            type="button"
-            onClick={onJumpToday}
-            className="hit-44 h-9 shrink-0 whitespace-nowrap rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised"
-          >
-            今月
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {syncHasError && onOpenSyncSettings && (
+            <button
+              type="button"
+              onClick={onOpenSyncSettings}
+              className="hit-44 h-9 shrink-0 whitespace-nowrap rounded-[8px] border border-crimson/40 bg-crimson/12 px-2.5 text-[11.5px] font-bold text-crimson active:opacity-80"
+            >
+              同期エラー
+            </button>
+          )}
+          {(!isCurrentMonth || !isSelectedToday) && (
+            <button
+              type="button"
+              onClick={onJumpToday}
+              className="hit-44 h-9 shrink-0 whitespace-nowrap rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised"
+            >
+              {isCurrentMonth ? '今日' : '今月'}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Inset Grouped Hero Card */}

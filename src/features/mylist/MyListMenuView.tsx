@@ -1,16 +1,27 @@
 import type { RefObject } from 'react';
 import {
+  Camera,
   ChevronRight,
   Cpu,
+  FileText,
+  GitBranch,
+  HardDrive,
   Images,
-  MapPin,
-  Settings,
+  Smartphone,
   Store,
   Trophy,
   Users,
 } from 'lucide-react';
-import { formatActivityAreasSummary } from '../../db/uiPrefs';
-import { useActivityAreas } from '../../hooks/useUserProfile';
+import { LATEST_CHANGELOG_TITLE, LATEST_CHANGELOG_VERSION } from '../../data/changelogMeta';
+import { getLastBackupAt } from '../../db/backup';
+import { isStandalonePwa } from '../../db/uiPrefs';
+import {
+  MyPageHeader,
+  MyPageQuickCard,
+  resolveSyncStatusSummary,
+  useMyPageControlActions,
+  type DirectSettingSubPage,
+} from './MyPageControlHub';
 
 export type MyListMenuTarget =
   | 'events'
@@ -26,14 +37,26 @@ interface MyListMenuViewProps {
   unlinkedHallCount: number;
   machineCount: number;
   pendingCatalogUpdateCount: number;
+  catalogSyncing?: boolean;
+  onOneTapCatalogSync?: () => void;
   unlinkedMachineCount: number;
   memberCount: number;
   photoCount?: number;
+  sessionCount?: number;
+  appUpdateAvailable?: boolean;
+  bgSyncing?: boolean;
   settingsHasError?: boolean;
   hasUnreadChangelog?: boolean;
   onOpenSubPage: (target: MyListMenuTarget) => void;
   onOpenPhotoAlbum?: () => void;
+  onOpenSettingSubPage?: (subPage: DirectSettingSubPage) => void;
   onOpenSettings?: () => void;
+  onSyncErrorChange?: (hasError: boolean) => void;
+  onNotify: (
+    text: string,
+    tone?: 'neutral' | 'error',
+    action?: { label: string; onClick: () => void }
+  ) => void;
 }
 
 const ROW_BUTTON_CLASS =
@@ -45,46 +68,78 @@ export function MyListMenuView({
   unlinkedHallCount,
   machineCount,
   pendingCatalogUpdateCount,
+  catalogSyncing = false,
+  onOneTapCatalogSync,
   unlinkedMachineCount,
   memberCount,
   photoCount = 0,
+  sessionCount = 0,
+  appUpdateAvailable = false,
+  bgSyncing = false,
   settingsHasError = false,
   hasUnreadChangelog = false,
   onOpenSubPage,
   onOpenPhotoAlbum,
+  onOpenSettingSubPage,
   onOpenSettings,
+  onSyncErrorChange,
+  onNotify,
 }: MyListMenuViewProps) {
-  const activityAreasSummary = formatActivityAreasSummary(useActivityAreas());
+  const openSetting = (subPage: DirectSettingSubPage) => {
+    if (onOpenSettingSubPage) {
+      onOpenSettingSubPage(subPage);
+      return;
+    }
+    onOpenSettings?.();
+  };
+
+  const control = useMyPageControlActions({
+    appUpdateAvailable,
+    onOpenSettingSubPage: openSetting,
+    onSyncErrorChange,
+    onNotify,
+  });
+
+  const isSyncingNow = control.manualSyncing || bgSyncing;
+  const effectiveSyncError = settingsHasError || Boolean(control.syncConfig.lastError);
+  const syncSummary = resolveSyncStatusSummary(control.syncConfig, {
+    syncing: isSyncingNow,
+    online: control.isOnline,
+  });
+  const isStandalone = isStandalonePwa();
+  const lastBackupAt = getLastBackupAt();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:px-6 lg:pt-4">
-        <div className="mx-auto flex w-full max-w-[860px] items-center justify-between gap-2">
-          <h1 className="text-[18px] font-bold tracking-tight text-chalk">マイページ</h1>
-          {onOpenSettings && (
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              aria-label={settingsHasError ? '設定を開く（同期エラーあり）' : '設定を開く'}
-              className="hit-44 relative inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-hairline bg-panel px-3 text-[12.5px] font-semibold text-chalk shadow-xs transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-            >
-              <Settings className="h-4 w-4 text-pewter" />
-              <span>設定</span>
-              {settingsHasError ? (
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-crimson" />
-              ) : hasUnreadChangelog ? (
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brass" />
-              ) : null}
-            </button>
-          )}
-        </div>
-      </header>
+      <MyPageHeader
+        appUpdateAvailable={appUpdateAvailable}
+        hasUnreadChangelog={hasUnreadChangelog}
+        syncHasError={effectiveSyncError}
+        syncing={isSyncingNow}
+        checkingUpdate={control.checkingUpdate}
+        onQuickSync={() => void control.handleQuickSync()}
+        onQuickUpdate={() => void control.handleQuickUpdate()}
+        onOpenChangelog={() => openSetting('changelog')}
+      />
 
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8"
+        className="flex-1 overflow-y-auto px-4 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8"
       >
         <div className="mx-auto w-full max-w-[860px] space-y-5">
+          {/* プロフィール・同期安心ステータス・外観テーマ切替 */}
+          <MyPageQuickCard
+            syncConfig={control.syncConfig}
+            syncing={isSyncingNow}
+            isOnline={control.isOnline}
+            pendingCatalogUpdateCount={pendingCatalogUpdateCount}
+            catalogSyncing={catalogSyncing}
+            onOneTapCatalogSync={onOneTapCatalogSync}
+            onOpenProfile={() => onOpenSubPage('profile')}
+            onOpenSync={() => openSetting('sync')}
+            onNotify={onNotify}
+          />
+
           {/* セクション1：マイデータ管理 */}
           <section className="space-y-2">
             <h2 className="px-3 text-[12px] font-medium text-pewter">マイデータ管理</h2>
@@ -191,9 +246,9 @@ export function MyListMenuView({
             </div>
           </section>
 
-          {/* セクション2：コレクション・プロフィール */}
+          {/* セクション2：コレクション */}
           <section className="space-y-2">
-            <h2 className="px-3 text-[12px] font-medium text-pewter">コレクション・プロフィール</h2>
+            <h2 className="px-3 text-[12px] font-medium text-pewter">コレクション</h2>
             <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
               {onOpenPhotoAlbum && (
                 <button
@@ -250,34 +305,144 @@ export function MyListMenuView({
                   <ChevronRight className="h-4 w-4 text-pewter" />
                 </div>
               </button>
+            </div>
+          </section>
 
+          {/* セクション3：データ保全・アプリ設定（1階層フラット直通） */}
+          <section className="space-y-2">
+            <h2 className="px-3 text-[12px] font-medium text-pewter">データ保全・アプリ設定</h2>
+            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
               <button
                 type="button"
-                onClick={() => onOpenSubPage('profile')}
+                onClick={() => openSetting('sync')}
                 className={ROW_BUTTON_CLASS}
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
-                    <MapPin className="h-4.5 w-4.5" />
+                    <GitBranch className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0">
-                    <div className="truncate text-[14px] font-semibold text-chalk">
-                      活動エリア
-                    </div>
-                    <div className="mt-0.5 truncate text-[11px] text-pewter">
-                      活動地域・ニックネーム設定
+                    <div className="text-[14px] font-semibold text-chalk">GitHub クラウド同期</div>
+                    <div
+                      className={`mt-0.5 truncate text-[11px] ${
+                        syncSummary.tone === 'error' ? 'font-semibold text-crimson' : 'text-pewter'
+                      }`}
+                    >
+                      {syncSummary.label}
                     </div>
                   </div>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <span className="max-w-[120px] truncate text-[12px] font-medium text-pewter">
-                    {activityAreasSummary}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-pewter" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSetting('backup')}
+                className={ROW_BUTTON_CLASS}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-jade/12 text-jade">
+                    <HardDrive className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      バックアップ・書き出し
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      実戦 {sessionCount}件・
+                      {lastBackupAt
+                        ? `最終保存 ${new Date(lastBackupAt).toLocaleDateString('ja-JP')}`
+                        : 'JSON / CSV / 復元'}
+                    </div>
+                  </div>
                 </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSetting('display')}
+                className={ROW_BUTTON_CLASS}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-brass">
+                    <Smartphone className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[14px] font-semibold text-chalk">表示・動作設定</span>
+                      {isStandalone && (
+                        <span className="rounded-[4px] bg-jade/12 px-1.5 py-0.5 text-[10px] font-semibold text-jade">
+                          PWA
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      解析リンク・お知らせ・上部余白・更新
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSetting('storage')}
+                className={ROW_BUTTON_CLASS}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
+                    <Camera className="h-4.5 w-4.5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-chalk">
+                      ストレージ・実戦写真
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      実戦写真 {photoCount}枚・端末容量と診断ログ
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openSetting('changelog')}
+                className={ROW_BUTTON_CLASS}
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] border border-hairline bg-obsidian text-brass">
+                    <FileText className="h-4.5 w-4.5" />
+                    {hasUnreadChangelog && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-brass ring-2 ring-panel"
+                      />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[14px] font-semibold text-chalk">
+                        更新履歴（パッチノート）
+                      </span>
+                      <span className="rounded-[4px] bg-brass/12 px-1.5 py-0.5 font-num text-[10px] font-semibold text-brass">
+                        {LATEST_CHANGELOG_VERSION}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 truncate text-[11px] text-pewter">
+                      {LATEST_CHANGELOG_TITLE}
+                    </div>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
               </button>
             </div>
           </section>
+
+          <div className="pt-1 text-center font-num text-[11px] text-pewter/65">
+            スロログ {__APP_VERSION__}（更新 {__APP_BUILD_TIME__}）
+          </div>
         </div>
       </div>
     </div>

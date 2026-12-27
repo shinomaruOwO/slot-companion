@@ -275,3 +275,13 @@ export function getFinishDetailsUsedPref(): boolean {
 export function markFinishDetailsUsedPref(): void {
   writeStorageItem(STORAGE_KEYS.FINISH_DETAILS_USED, '1');
 }
+
+export function getKeepScreenAwakePref(): boolean {
+  const raw = readStorageItem(STORAGE_KEYS.KEEP_SCREEN_AWAKE);
+  if (raw === '0' || raw === 'false') return false;
+  return true;
+}
+
+export function setKeepScreenAwakePref(enabled: boolean): void {
+  writeStorageItem(STORAGE_KEYS.KEEP_SCREEN_AWAKE, enabled ? '1' : '0');
+}

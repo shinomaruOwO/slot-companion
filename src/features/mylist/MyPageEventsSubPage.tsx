@@ -251,46 +251,7 @@ export function MyPageEventsSubPage({
 
   return (
     <div className={embedded ? 'flex min-h-0 flex-1 flex-col' : 'subpage-enter flex min-h-0 flex-1 flex-col'}>
-      {embedded ? (
-        <div className="shrink-0 bg-obsidian px-4 pb-2">
-          <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2">
-            <span className="truncate text-[12px] font-medium text-pewter">表示月</span>
-            <div className="flex shrink-0 items-center gap-1">
-              {!isCurrentMonth && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setViewYear(today.getFullYear());
-                    setViewMonthIndex(today.getMonth());
-                  }}
-                  className="hit-44 h-9 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-brass active:bg-panel-raised"
-                >
-                  今月
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => shiftMonth(-1)}
-                aria-label="前の月"
-                className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-              >
-                <ChevronLeft className="h-4.5 w-4.5" />
-              </button>
-              <span className="min-w-[74px] text-center font-num text-[13px] font-bold text-chalk">
-                {viewYear}年{viewMonthIndex + 1}月
-              </span>
-              <button
-                type="button"
-                onClick={() => shiftMonth(1)}
-                aria-label="次の月"
-                className="hit-44 flex h-9 w-8 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-              >
-                <ChevronRight className="h-4.5 w-4.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
+      {!embedded && (
         <SubPageHeader
           title="イベント・来店を探す"
           subtitle="特定日・取材・来店からカレンダー登録"
@@ -347,6 +308,15 @@ export function MyPageEventsSubPage({
           monthHighlights={monthHighlights}
           scheduledMonthHighlights={scheduledMonthHighlights}
           dailyTotals={dailyTotals}
+          onShiftMonth={embedded ? shiftMonth : undefined}
+          onJumpCurrentMonth={
+            embedded
+              ? () => {
+                  setViewYear(today.getFullYear());
+                  setViewMonthIndex(today.getMonth());
+                }
+              : undefined
+          }
           onSelectHall={(hallId) => setGuideHallId(hallId)}
           onAddEventForDate={(targetDateKey) => {
             const resolved =

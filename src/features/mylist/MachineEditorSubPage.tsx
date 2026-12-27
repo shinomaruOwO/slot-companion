@@ -62,6 +62,10 @@ interface MachineEditorSubPageProps {
   existingMachines: MachinePreset[];
   sessionCount?: number;
   onOpenMachineHistory?: (machineName: string) => void;
+  onStartSessionWithMachine?: (target: {
+    machineId: string | null;
+    machineName: string;
+  }) => void;
   onBack: () => void;
   onSaved: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -72,6 +76,7 @@ export function MachineEditorSubPage({
   existingMachines,
   sessionCount = 0,
   onOpenMachineHistory,
+  onStartSessionWithMachine,
   onBack,
   onSaved,
   onNotify,
@@ -435,6 +440,15 @@ export function MachineEditorSubPage({
             sessionCount={sessionCount}
             onOpenMachineHistory={
               onOpenMachineHistory ? () => onOpenMachineHistory(machineName) : undefined
+            }
+            onStartSessionWithMachine={
+              onStartSessionWithMachine
+                ? () =>
+                    onStartSessionWithMachine({
+                      machineId: editingMachine.id,
+                      machineName,
+                    })
+                : undefined
             }
             onSwitchToEdit={() => setActiveTab('edit')}
           />

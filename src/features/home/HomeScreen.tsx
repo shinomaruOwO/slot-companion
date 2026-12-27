@@ -27,6 +27,7 @@ import { MonthSummaryStrip } from './MonthSummaryStrip';
 import { MonthCalendar } from './MonthCalendar';
 import { DaySessionList } from './DaySessionList';
 import {
+  collectHallEventsForMonth,
   collectScheduledEventsForDate,
   collectScheduledEventsForMonth,
 } from '../mylist/hallEvents';
@@ -63,10 +64,18 @@ interface HomeScreenProps {
   selectedDateKey: string;
   onSelectDateKey: (dateKey: string) => void;
   isFirstTimeUser?: boolean;
+  syncHasError?: boolean;
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
   jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
   onStartLiveSession?: () => void;
+  onStartWithPreset?: (preset: {
+    hallId?: string | null;
+    machineId?: string | null;
+    machineName?: string | null;
+  }) => void;
+  onOpenMachineHistory?: (machineName: string) => void;
+  onOpenSyncSettings?: () => void;
   onResumeActiveSession?: () => void;
   onStartFromCarryOut?: (meta: {
     hallId: string | null;
@@ -81,10 +90,14 @@ export function HomeScreen({
   selectedDateKey,
   onSelectDateKey,
   isFirstTimeUser = false,
+  syncHasError = false,
   openGroupSettlementRequest,
   jumpToDateRequest,
   resetToTodayNonce = 0,
   onStartLiveSession,
+  onStartWithPreset,
+  onOpenMachineHistory,
+  onOpenSyncSettings,
   onResumeActiveSession,
   onStartFromCarryOut,
   onNotify,
@@ -226,6 +239,16 @@ export function HomeScreen({
     () => collectScheduledEventsForDate(selectedDateKey, allHalls),
     [selectedDateKey, allHalls]
   );
+  const calendarMonthHallEvents = useMemo(
+    () => collectHallEventsForMonth(viewYear, viewMonthIndex, allHalls),
+    [viewYear, viewMonthIndex, allHalls]
+  );
+  const selectedDaySpecialHalls = useMemo(() => {
+    const items = calendarMonthHallEvents.get(selectedDateKey) ?? [];
+    return items.filter(
+      (h) => h.specialDayLabels.length > 0 && h.scheduledEvents.length === 0
+    );
+  }, [calendarMonthHallEvents, selectedDateKey]);
   const guideHall = useMemo(
     () => (guideHallId ? allHalls.find((h) => h.id === guideHallId) ?? null : null),
     [guideHallId, allHalls]
@@ -502,11 +525,14 @@ export function HomeScreen({
             year={viewYear}
             monthIndex={viewMonthIndex}
             isCurrentMonth={isCurrentMonth}
+            isSelectedToday={selectedDateKey === todayDateKey}
+            syncHasError={syncHasError}
             summary={summary}
             onPrevMonth={() => shiftMonth(-1)}
             onNextMonth={() => shiftMonth(1)}
             onJumpToday={handleJumpToday}
             onOpenMonthPicker={() => setMonthPickerOpen(true)}
+            onOpenSyncSettings={onOpenSyncSettings}
           />
 
           <div className="lg:mx-auto lg:grid lg:max-w-[1360px] lg:grid-cols-[minmax(0,1.4fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-6 lg:px-6 lg:py-5">
@@ -525,11 +551,13 @@ export function HomeScreen({
             <div className="hidden lg:sticky lg:top-5 lg:block">
               <DaySessionList
                 dateKey={selectedDateKey}
+                todayDateKey={todayDateKey}
                 sessions={selectedDaySessions}
                 activeSession={selectedDayActiveSession}
                 pendingCarryOutSession={selectedDayPendingCarryOut}
                 effectiveDay={selectedEffectiveDay}
                 dayHighlights={calendarSelectedDayScheduled}
+                specialDayHalls={selectedDaySpecialHalls}
                 photoCountsBySession={photoCountBySessionId}
                 hasHalls={allHalls.length > 0}
                 isFirstTimeUser={isFirstTimeUser}
@@ -576,11 +604,13 @@ export function HomeScreen({
           >
             <DaySessionList
               dateKey={selectedDateKey}
+              todayDateKey={todayDateKey}
               sessions={selectedDaySessions}
               activeSession={selectedDayActiveSession}
               pendingCarryOutSession={selectedDayPendingCarryOut}
               effectiveDay={selectedEffectiveDay}
               dayHighlights={calendarSelectedDayScheduled}
+              specialDayHalls={selectedDaySpecialHalls}
               photoCountsBySession={photoCountBySessionId}
               hasHalls={allHalls.length > 0}
               isFirstTimeUser={isFirstTimeUser}
@@ -631,6 +661,21 @@ export function HomeScreen({
           <SessionDetailModal
             session={selectedSession}
             onClose={() => setSelectedSessionId(null)}
+            onRepeatSession={
+              onStartWithPreset
+                ? (s) =>
+                    onStartWithPreset({
+                      hallId: s.hallId,
+                      machineId: s.machineId,
+                      machineName: s.machineName,
+                    })
+                : undefined
+            }
+            onOpenMachineHistory={onOpenMachineHistory}
+            onOpenHallGuide={(hallId) => {
+              setSelectedSessionId(null);
+              setGuideHallId(hallId);
+            }}
             onNotify={onNotify}
           />
         </Suspense>

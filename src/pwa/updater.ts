@@ -117,6 +117,86 @@ export function initPwaUpdateWatcher(onUpdateAvailable: () => void): () => void 
   };
 }
 
+export type AppUpdateCheckResult = {
+  status: 'update_ready' | 'up_to_date' | 'offline' | 'unsupported';
+  error?: string;
+};
+
+/**
+ * 手動で新しいアプリバージョンの配信有無を確認する（即リロードせず結果だけ返す）。
+ */
+export async function checkForAppUpdate(): Promise<AppUpdateCheckResult> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { status: 'offline', error: 'オフラインのため更新を確認できません' };
+  }
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return { status: 'unsupported' };
+  }
+
+  try {
+    const regs = await navigator.serviceWorker.getRegistrations();
+    if (regs.length === 0) {
+      return { status: 'up_to_date' };
+    }
+    if (regs.some((reg) => reg.waiting && navigator.serviceWorker.controller)) {
+      return { status: 'update_ready' };
+    }
+
+    const cleanups: (() => void)[] = [];
+    let settled = false;
+    const foundPromise = new Promise<boolean>((resolve) => {
+      const done = (found: boolean) => {
+        if (settled) return;
+        settled = true;
+        resolve(found);
+      };
+
+      for (const reg of regs) {
+        const onUpdateFound = () => {
+          const installing = reg.installing;
+          if (!installing) return;
+          const onStateChange = () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              done(true);
+            }
+          };
+          installing.addEventListener('statechange', onStateChange);
+          cleanups.push(() => installing.removeEventListener('statechange', onStateChange));
+        };
+        reg.addEventListener('updatefound', onUpdateFound);
+        cleanups.push(() => reg.removeEventListener('updatefound', onUpdateFound));
+      }
+
+      const timer = window.setTimeout(() => done(false), 1800);
+      cleanups.push(() => window.clearTimeout(timer));
+    });
+
+    await Promise.all(
+      regs.map(async (reg) => {
+        try {
+          await reg.update();
+        } catch {
+          // 個別レジストレーション更新失敗は無視
+        }
+      })
+    );
+
+    if (regs.some((reg) => reg.waiting && navigator.serviceWorker.controller)) {
+      for (const fn of cleanups) fn();
+      return { status: 'update_ready' };
+    }
+
+    const found = await foundPromise;
+    for (const fn of cleanups) fn();
+    if (found || regs.some((reg) => reg.waiting && navigator.serviceWorker.controller)) {
+      return { status: 'update_ready' };
+    }
+    return { status: 'up_to_date' };
+  } catch {
+    return { status: 'up_to_date' };
+  }
+}
+
 /**
  * アプリを最新バージョンへ強制更新して再読み込みする。
  * Service Worker と Cache Storage（HTML/JS/CSSキャッシュ）のみをクリアするため、

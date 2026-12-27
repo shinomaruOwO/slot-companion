@@ -102,14 +102,30 @@ function SubPageLoadingFallback() {
 
 interface MyListScreenProps {
   isActive?: boolean;
-  onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  onNotify: (
+    text: string,
+    tone?: 'neutral' | 'error',
+    action?: { label: string; onClick: () => void }
+  ) => void;
   navigationRequest?: MyPageNavigationRequest | null;
   resetNonce?: number;
   photoCount?: number;
+  sessionCount?: number;
+  appUpdateAvailable?: boolean;
+  bgSyncing?: boolean;
   settingsHasError?: boolean;
   hasUnreadChangelog?: boolean;
   onOpenPhotoAlbum?: () => void;
+  onOpenSettingSubPage?: (
+    subPage: 'sync' | 'backup' | 'display' | 'storage' | 'changelog'
+  ) => void;
   onOpenSettings?: () => void;
+  onSyncErrorChange?: (hasError: boolean) => void;
+  onStartSessionWithPreset?: (preset: {
+    hallId?: string | null;
+    machineId?: string | null;
+    machineName?: string | null;
+  }) => void;
   onJumpToDate?: (dateKey: string) => void;
   onOpenMachineHistory?: (machineName: string) => void;
   onOpenHallHistory?: (hallName: string) => void;
@@ -121,10 +137,16 @@ export function MyListScreen({
   navigationRequest,
   resetNonce = 0,
   photoCount = 0,
+  sessionCount,
+  appUpdateAvailable = false,
+  bgSyncing = false,
   settingsHasError = false,
   hasUnreadChangelog = false,
   onOpenPhotoAlbum,
+  onOpenSettingSubPage,
   onOpenSettings,
+  onSyncErrorChange,
+  onStartSessionWithPreset,
   onJumpToDate,
   onOpenMachineHistory,
   onOpenHallHistory,
@@ -539,6 +561,15 @@ export function MyListScreen({
             existingMachines={machines}
             sessionCount={targetSessionCount}
             onOpenMachineHistory={onOpenMachineHistory}
+            onStartSessionWithMachine={
+              onStartSessionWithPreset
+                ? (target) =>
+                    onStartSessionWithPreset({
+                      machineId: target.machineId,
+                      machineName: target.machineName,
+                    })
+                : undefined
+            }
             onBack={closeSubPage}
             onSaved={closeSubPage}
             onNotify={onNotify}
@@ -716,14 +747,22 @@ export function MyListScreen({
         unlinkedHallCount={unlinkedHallGroups.length}
         machineCount={myListMachines.length}
         pendingCatalogUpdateCount={pendingCatalogUpdateCount}
+        catalogSyncing={catalogSyncing}
+        onOneTapCatalogSync={() => void handleOneTapCatalogSync()}
         unlinkedMachineCount={unlinkedGroups.length}
         memberCount={members.length}
         photoCount={photoCount}
+        sessionCount={sessionCount ?? allSessionsForUnlinked.length}
+        appUpdateAvailable={appUpdateAvailable}
+        bgSyncing={bgSyncing}
         settingsHasError={settingsHasError}
         hasUnreadChangelog={hasUnreadChangelog}
         onOpenSubPage={(target) => openSubPage(target)}
         onOpenPhotoAlbum={onOpenPhotoAlbum}
+        onOpenSettingSubPage={onOpenSettingSubPage}
         onOpenSettings={onOpenSettings}
+        onSyncErrorChange={onSyncErrorChange}
+        onNotify={onNotify}
       />
     );
   };
@@ -744,6 +783,11 @@ export function MyListScreen({
           <HallGuideSubPage
             hall={guideHall}
             onBack={closeSubPage}
+            onStartSessionAtHall={
+              onStartSessionWithPreset
+                ? (hallId) => onStartSessionWithPreset({ hallId })
+                : undefined
+            }
             onNotify={onNotify}
           />
         </Suspense>

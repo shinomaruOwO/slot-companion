@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarDays, Coins, Flame, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { CalendarDays, Coins, Flame, Pencil, Play, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
 import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack';
 import { addHallScheduledEvent, deleteHallScheduledEvent } from '../../db/repositories/halls';
@@ -16,6 +16,7 @@ interface HallGuideSubPageProps {
   hall: HallPreset;
   defaultDateKey?: string;
   onBack: () => void;
+  onStartSessionAtHall?: (hallId: string) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -26,6 +27,7 @@ export function HallGuideSubPage({
   hall,
   defaultDateKey,
   onBack,
+  onStartSessionAtHall,
   onNotify,
 }: HallGuideSubPageProps) {
   const [eventDateKey, setEventDateKey] = useState(
@@ -112,18 +114,29 @@ export function HallGuideSubPage({
 
       <div className="flex-1 overflow-y-auto px-4 py-4 pb-28 lg:px-6 lg:py-5 lg:pb-8">
         <div className="mx-auto w-full max-w-[860px] space-y-4">
-          {/* 基本スペック・貯メダル・特定日バッジ */}
+          {/* 基本スペック・貯メダル・特定日バッジ（交換率・貯メダルはタップで即編集） */}
           <div className="flex flex-wrap items-center gap-1.5">
             {hall.exchangeRateLabel && (
-              <span className="rounded-[5px] border border-hairline bg-panel px-2.5 py-1 text-[11.5px] font-semibold text-brass">
-                {hall.exchangeRateLabel}
-              </span>
+              <button
+                type="button"
+                onClick={() => setEditSheetOpen(true)}
+                aria-label="交換率・店舗情報を編集"
+                className="hit-44 inline-flex h-9 items-center gap-1 rounded-[7px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-brass active:bg-panel-raised"
+              >
+                <span>{hall.exchangeRateLabel}</span>
+                <Pencil className="h-3 w-3 opacity-70" />
+              </button>
             )}
             {(hall.storedMedals ?? 0) > 0 && (
-              <span className="inline-flex items-center gap-1 rounded-[5px] border border-jade/35 bg-jade/10 px-2.5 py-1 font-num text-[11.5px] font-semibold text-jade">
+              <button
+                type="button"
+                onClick={() => setEditSheetOpen(true)}
+                aria-label="貯メダル残高を編集"
+                className="hit-44 inline-flex h-9 items-center gap-1 rounded-[7px] border border-jade/35 bg-jade/10 px-2.5 font-num text-[12px] font-semibold text-jade active:bg-jade/20"
+              >
                 <Coins className="h-3.5 w-3.5" />
-                貯 {(hall.storedMedals ?? 0).toLocaleString('ja-JP')}枚
-              </span>
+                <span>貯 {(hall.storedMedals ?? 0).toLocaleString('ja-JP')}枚</span>
+              </button>
             )}
             {rules.map((rule) => (
               <span
@@ -135,6 +148,17 @@ export function HallGuideSubPage({
               </span>
             ))}
           </div>
+
+          {onStartSessionAtHall && (
+            <button
+              type="button"
+              onClick={() => onStartSessionAtHall(hall.id)}
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-brass/14 text-[13px] font-bold text-brass active:bg-brass/22"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              <span>この店舗で実戦を開始</span>
+            </button>
+          )}
 
           {hall.replayMemo.trim() && (
             <div className="rounded-[14px] bg-panel px-4 py-3 text-[12.5px] text-pewter shadow-[var(--ios-card-shadow)]">

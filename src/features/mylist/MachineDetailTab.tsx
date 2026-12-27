@@ -1,4 +1,4 @@
-import { BarChart3, BookOpen, ChevronRight, Pencil } from 'lucide-react';
+import { BarChart3, BookOpen, ChevronRight, Pencil, Play } from 'lucide-react';
 import { MachineExternalLinks } from '../../components/MachineExternalLinks';
 import { MachineQuickSpecCard } from '../../components/MachineQuickSpecCard';
 import type { CatalogMachineEntry } from '../../db/presetCatalog';
@@ -11,6 +11,7 @@ interface MachineDetailTabProps {
   isPachinko: boolean;
   sessionCount?: number;
   onOpenMachineHistory?: () => void;
+  onStartSessionWithMachine?: () => void;
   onSwitchToEdit: () => void;
 }
 
@@ -24,12 +25,24 @@ export function MachineDetailTab({
   isPachinko,
   sessionCount = 0,
   onOpenMachineHistory,
+  onStartSessionWithMachine,
   onSwitchToEdit,
 }: MachineDetailTabProps) {
   const openMode = getMachineInfoOpenMode();
 
   return (
     <div className="mx-auto w-full max-w-[860px] space-y-4">
+      {onStartSessionWithMachine && (
+        <button
+          type="button"
+          onClick={onStartSessionWithMachine}
+          className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-brass text-[13.5px] font-bold text-on-brass active:bg-brass-pressed"
+        >
+          <Play className="h-3.5 w-3.5 fill-current" />
+          <span>この機種で実戦を開始</span>
+        </button>
+      )}
+
       {/* 外部解析サイトボタン（押しやすい大型2ボタン＋Google検索） */}
       <section className="space-y-2.5 rounded-[10px] border border-hairline bg-panel p-3.5">
         <div className="flex items-center justify-between gap-2">

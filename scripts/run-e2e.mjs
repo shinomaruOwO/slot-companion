@@ -238,10 +238,12 @@ async function main() {
     await page.getByText('+¥7,000').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
     await assertNoHorizontalOverflow(page, 'ホーム記録後');
 
-    // [SAF-02] 実戦詳細 → 編集 → 未保存変更時に確認バーが出て誤離脱しないこと
+    // [SAF-02 / OOUX-01] 実戦詳細 → 関連アクション確認 → 編集 → 未保存変更時に確認バーが出て誤離脱しないこと
     await page.getByText('マイジャグラーVI').locator('visible=true').first().click();
     const editCheckDetail = page.getByRole('dialog', { name: 'マイジャグラーVI' });
     await editCheckDetail.waitFor({ state: 'visible', timeout: 5000 });
+    await editCheckDetail.getByRole('button', { name: 'この台で実戦' }).waitFor({ state: 'visible', timeout: 5000 });
+    await editCheckDetail.getByRole('button', { name: '機種成績' }).waitFor({ state: 'visible', timeout: 5000 });
     await editCheckDetail.getByRole('button', { name: '編集する' }).click();
     const editDialog = page.getByRole('dialog', { name: '実戦記録を編集' });
     await editDialog.waitFor({ state: 'visible', timeout: 5000 });
@@ -259,6 +261,8 @@ async function main() {
       .locator('button', { hasText: '実戦' })
       .click();
     await startDialog.waitFor({ state: 'visible', timeout: 5000 });
+    // [CTX-01] 1件記録後は「最近打った台」クイック選択が表示されること
+    await startDialog.getByText('最近打った台（タップで即選択）').waitFor({ state: 'visible', timeout: 5000 });
     await startDialog.getByRole('button', { name: 'ノリ', exact: true }).click();
     await startDialog.getByRole('button', { name: '機種名で検索' }).click();
     await startDialog.locator('input[type="text"]').first().fill('モンキーターンV');
@@ -361,10 +365,32 @@ async function main() {
     await page.getByRole('button', { name: /平均・稼働日数・最高\/最低を見る/ }).click();
     await page.getByText('1台最高').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    // 4.5. [NAV-02] 情報タブへ遷移 → スクロール後に「情報」再タップで最上部へ戻ること＆イベント・来店切替確認
+    // 4.5. [INF-01 / NAV-02] 情報タブが1段3タブ（イベント/ニュース/新台）であり二重タブがないこと・絞込折りたたみ・再タップ復帰
     const infoNavBtn = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: '情報' });
     await infoNavBtn.click();
     await assertNoHorizontalOverflow(page, '情報');
+    const infoTabList = page.getByRole('tablist', { name: '情報カテゴリ' });
+    await infoTabList.waitFor({ state: 'visible', timeout: 5000 });
+    await infoTabList.getByRole('tab', { name: 'イベント' }).waitFor({ state: 'visible', timeout: 5000 });
+    await infoTabList.getByRole('tab', { name: 'ニュース' }).waitFor({ state: 'visible', timeout: 5000 });
+    await infoTabList.getByRole('tab', { name: '新台' }).waitFor({ state: 'visible', timeout: 5000 });
+
+    // イベント候補の絞り込みパネルが開閉できること
+    const filterToggle = page.locator('button[aria-expanded]').filter({ hasText: /エリア全体|登録店舗/ }).first();
+    await filterToggle.waitFor({ state: 'visible', timeout: 5000 });
+    if ((await filterToggle.getAttribute('aria-expanded')) !== 'false') {
+      throw new Error('[INF-01] イベントの絞り込みパネルが初期状態で折りたたまれていません');
+    }
+    await filterToggle.click();
+    await page.getByPlaceholder('店名・エリア・取材名・演者名で検索').waitFor({ state: 'visible', timeout: 5000 });
+    await filterToggle.click();
+
+    // ニュースタブへ切替 → 二重タブ（パチスロニュース/新台追加履歴セグメント）が存在しないこと＆再タップ先頭戻り
+    await infoTabList.getByRole('tab', { name: 'ニュース' }).click();
+    const dupNewsTabCount = await page.getByRole('button', { name: '新台追加履歴', exact: true }).count();
+    if (dupNewsTabCount !== 0) {
+      throw new Error('[INF-01] 情報タブ内に二重の「新台追加履歴」切替が残っています');
+    }
     const infoScrolled = await page.evaluate(() => {
       const scrollers = Array.from(document.querySelectorAll('.overflow-y-auto')).filter((el) => {
         const rect = el.getBoundingClientRect();
@@ -389,13 +415,23 @@ async function main() {
         { timeout: 5000 }
       );
     }
-    await page.getByRole('button', { name: 'イベント・来店' }).first().click();
-    await page.getByText('今月のイベント日').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    // 5. マイページ右上「設定」から設定画面へ遷移 → 更新履歴・ストレージ確認 → 戻る
-    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
-    await page.getByRole('button', { name: /設定を開く/ }).first().click();
-    await page.getByText('更新履歴（パッチノート）').first().click();
+    // 5. [MYP-01 / LAY-02] マイページ統合ハブ（上部同期・更新ボタン・外観切替・3セクション1階層直通）を検証
+    const myPageNavBtn = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' });
+    await myPageNavBtn.click();
+    await page.getByText('マイデータ管理').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('コレクション').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('データ保全・アプリ設定').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await assertNoHorizontalOverflow(page, 'マイページ');
+
+    // 上部の「更新」ボタンがすぐ押せること＆タップで最新確認通知が出ること
+    const quickUpdateBtn = page.getByRole('button', { name: /アプリと最新データを確認・更新|新しいバージョンへ今すぐ更新/ }).first();
+    await quickUpdateBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await quickUpdateBtn.click();
+    await page.getByRole('status').filter({ hasText: /最新版|オフライン|新しいバージョン/ }).first().waitFor({ state: 'visible', timeout: 6000 });
+
+    // 1階層直通で「更新履歴（パッチノート）」へ入り、戻るで直接マイページへ復帰すること
+    await page.getByText('更新履歴（パッチノート）').locator('visible=true').first().click();
     await page.getByText('バージョンをタップすると詳細を開きます').waitFor({ state: 'visible', timeout: 5000 });
     const v4Toggle = page.getByRole('button', { name: /v4\.x/ }).first();
     await v4Toggle.waitFor({ state: 'visible', timeout: 5000 });
@@ -403,18 +439,15 @@ async function main() {
       throw new Error('更新履歴の過去シリーズ（v4.x）が初期状態で折りたたまれていません');
     }
     await page.getByRole('button', { name: '戻る' }).first().click();
+    await page.getByText('データ保全・アプリ設定').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    await page.getByText('ストレージ・実戦写真').first().click();
+    // 1階層直通で「ストレージ・実戦写真」へ入り、戻るで直接マイページへ復帰すること
+    await page.getByText('ストレージ・実戦写真').locator('visible=true').first().click();
     await page.getByText('ローカル診断ログ').waitFor({ state: 'visible', timeout: 5000 });
     await page.getByRole('button', { name: '戻る' }).first().click();
-    await page.getByRole('button', { name: 'マイページへ戻る' }).click();
+    await page.getByText('データ保全・アプリ設定').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    // 6. [LAY-02 / NAV-02] マイページ 1列 Inset Grouped リスト検証 → 思い出ギャラリー & マイ店舗（再タップ復帰） & マイランキング確認
-    const myPageNavBtn = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' });
-    await myPageNavBtn.click();
-    await page.getByText('マイデータ管理').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
-    await page.getByText('コレクション・プロフィール').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
-    await assertNoHorizontalOverflow(page, 'マイページ');
+    // 6. [LAY-02 / NAV-02] マイページ1列リスト行幅 → 思い出ギャラリー & マイ店舗（再タップ復帰） & マイランキング確認
     const myHallRowBox = await page
       .getByRole('button', { name: /マイ店舗/ })
       .locator('visible=true')

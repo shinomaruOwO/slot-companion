@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { AlertTriangle, ChevronDown, Pencil, Trash2 } from 'lucide-react';
+import { AlertTriangle, BarChart3, ChevronDown, Pencil, Play, Store, Trash2 } from 'lucide-react';
 import { db } from '../../db/database';
 import {
   fetchMachineCatalog,
@@ -34,12 +34,18 @@ import { SessionEditScreen } from './SessionEditScreen';
 interface SessionDetailModalProps {
   session: SessionRecord | null;
   onClose: () => void;
+  onRepeatSession?: (session: SessionRecord) => void;
+  onOpenMachineHistory?: (machineName: string) => void;
+  onOpenHallGuide?: (hallId: string) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
 export function SessionDetailModal({
   session: initialSession,
   onClose,
+  onRepeatSession,
+  onOpenMachineHistory,
+  onOpenHallGuide,
   onNotify,
 }: SessionDetailModalProps) {
   const liveSession = useLiveQuery(
@@ -527,6 +533,56 @@ export function SessionDetailModal({
 
         {/* 実戦写真・メモ画像 */}
         <SessionPhotoGallery sessionId={session.id} onNotify={onNotify} />
+
+        {/* OOUX オブジェクト横断リンク */}
+        {!isViewGroupAdjustment &&
+          (onRepeatSession || onOpenMachineHistory || (session.hallId && onOpenHallGuide)) && (
+            <div className="space-y-2 rounded-[10px] border border-hairline bg-obsidian p-3">
+              <div className="text-[11px] font-medium text-pewter">関連アクション</div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {onRepeatSession && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onRepeatSession(session);
+                    }}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] bg-brass/14 px-2.5 text-[12px] font-bold text-brass active:bg-brass/22"
+                  >
+                    <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
+                    <span className="truncate">この台で実戦</span>
+                  </button>
+                )}
+                {onOpenMachineHistory && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenMachineHistory(session.machineName);
+                    }}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+                  >
+                    <BarChart3 className="h-3.5 w-3.5 shrink-0 text-brass" />
+                    <span className="truncate">機種成績</span>
+                  </button>
+                )}
+                {session.hallId && onOpenHallGuide && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const hallId = session.hallId as string;
+                      onClose();
+                      onOpenHallGuide(hallId);
+                    }}
+                    className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised sm:col-span-1"
+                  >
+                    <Store className="h-3.5 w-3.5 shrink-0 text-brass" />
+                    <span className="truncate">店舗攻略</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
       </div>
     </BottomSheet>
   );

@@ -42,11 +42,19 @@ const ChangelogSubPage = lazy(() =>
 );
 
 const SETTINGS_SUB_PAGES = ['sync', 'backup', 'storage', 'display', 'changelog'] as const;
+export type SettingsSubPageKey = (typeof SETTINGS_SUB_PAGES)[number];
+
+export interface SettingsDirectRequest {
+  subPage: SettingsSubPageKey;
+  directReturnToMyPage?: boolean;
+  nonce: number;
+}
 
 interface SettingsScreenProps {
   isActive?: boolean;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   resetNonce?: number;
+  initialSubPageRequest?: SettingsDirectRequest | null;
   hasUnreadChangelog?: boolean;
   onBack?: () => void;
   onChangelogSeen?: () => void;
@@ -69,6 +77,7 @@ export function SettingsScreen({
   isActive = true,
   onNotify,
   resetNonce = 0,
+  initialSubPageRequest = null,
   hasUnreadChangelog = false,
   onBack,
   onChangelogSeen,
@@ -80,7 +89,27 @@ export function SettingsScreen({
     SETTINGS_HASH_OPTIONS
   );
   const lastHandledResetRef = useRef<number>(resetNonce);
+  const lastHandledDirectReqRef = useRef<number>(0);
+  const directReturnRef = useRef<boolean>(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!initialSubPageRequest) return;
+    if (initialSubPageRequest.nonce === lastHandledDirectReqRef.current) return;
+    lastHandledDirectReqRef.current = initialSubPageRequest.nonce;
+    directReturnRef.current = Boolean(initialSubPageRequest.directReturnToMyPage);
+    openSubPage(initialSubPageRequest.subPage);
+  }, [initialSubPageRequest, openSubPage]);
+
+  const handleSubPageBack = () => {
+    if (directReturnRef.current && onBack) {
+      directReturnRef.current = false;
+      resetSubPage();
+      onBack();
+      return;
+    }
+    closeSubPage();
+  };
 
   const resetContextRef = useRef({ subPage, resetSubPage });
   resetContextRef.current = { subPage, resetSubPage };
@@ -89,6 +118,7 @@ export function SettingsScreen({
   useEffect(() => {
     if (resetNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetNonce;
+    directReturnRef.current = false;
     const ctx = resetContextRef.current;
     if (ctx.subPage !== null) {
       ctx.resetSubPage();
@@ -111,10 +141,36 @@ export function SettingsScreen({
     ) ?? 0;
   const [syncConfig, setSyncConfig] = useState(() => loadRepoSyncConfig());
   const [updatingApp, setUpdatingApp] = useState(false);
+  const [quickSyncing, setQuickSyncing] = useState(false);
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
 
   const isStandalone = isStandalonePwa();
   const lastBackupAt = getLastBackupAt();
+
+  const handleQuickSyncNow = async () => {
+    if (quickSyncing) return;
+    setQuickSyncing(true);
+    try {
+      const { syncWithGitHubRepo } = await import('../../db/cloudSync');
+      const res = await syncWithGitHubRepo('manual', syncConfig);
+      if (res.ok && (res.direction === 'down' || res.direction === 'both')) {
+        const { dedupePresetsAndNormalize } = await import('../../db/seed');
+        await dedupePresetsAndNormalize();
+      }
+      const nextCfg = loadRepoSyncConfig();
+      setSyncConfig(nextCfg);
+      onSyncErrorChange?.(Boolean(nextCfg.lastError));
+      if (res.ok) {
+        onNotify(res.summary ?? '最新データを同期しました');
+      } else {
+        onNotify(res.error ?? '同期に失敗しました', 'error');
+      }
+    } catch {
+      onNotify('同期処理中にエラーが発生しました', 'error');
+    } finally {
+      setQuickSyncing(false);
+    }
+  };
 
   const handleQuickUpdateApp = async () => {
     setUpdatingApp(true);
@@ -142,7 +198,7 @@ export function SettingsScreen({
       <div className="subpage-enter flex min-h-0 flex-1 flex-col">
         <Suspense fallback={<SettingsSubPageFallback />}>
           <CloudSyncSubPage
-            onBack={closeSubPage}
+            onBack={handleSubPageBack}
             onNotify={onNotify}
             onSyncUpdated={() => {
               const nextCfg = loadRepoSyncConfig();
@@ -159,7 +215,7 @@ export function SettingsScreen({
     return (
       <div className="subpage-enter flex min-h-0 flex-1 flex-col">
         <Suspense fallback={<SettingsSubPageFallback />}>
-          <BackupSubPage onBack={closeSubPage} onNotify={onNotify} />
+          <BackupSubPage onBack={handleSubPageBack} onNotify={onNotify} />
         </Suspense>
       </div>
     );
@@ -169,7 +225,7 @@ export function SettingsScreen({
     return (
       <div className="subpage-enter flex min-h-0 flex-1 flex-col">
         <Suspense fallback={<SettingsSubPageFallback />}>
-          <StorageSubPage onBack={closeSubPage} onNotify={onNotify} />
+          <StorageSubPage onBack={handleSubPageBack} onNotify={onNotify} />
         </Suspense>
       </div>
     );
@@ -179,7 +235,7 @@ export function SettingsScreen({
     return (
       <div className="subpage-enter flex min-h-0 flex-1 flex-col">
         <Suspense fallback={<SettingsSubPageFallback />}>
-          <DisplayPwaSubPage onBack={closeSubPage} onNotify={onNotify} />
+          <DisplayPwaSubPage onBack={handleSubPageBack} onNotify={onNotify} />
         </Suspense>
       </div>
     );
@@ -189,7 +245,7 @@ export function SettingsScreen({
     return (
       <div className="subpage-enter flex min-h-0 flex-1 flex-col">
         <Suspense fallback={<SettingsSubPageFallback />}>
-          <ChangelogSubPage onBack={closeSubPage} onSeen={onChangelogSeen} />
+          <ChangelogSubPage onBack={handleSubPageBack} onSeen={onChangelogSeen} />
         </Suspense>
       </div>
     );
@@ -354,16 +410,16 @@ export function SettingsScreen({
             </h2>
 
             <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
-              <button
-                type="button"
-                onClick={() => openSubPage('sync')}
-                className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-              >
-                <div className="flex min-w-0 items-center gap-3">
+              <div className="flex items-center justify-between gap-2 px-3.5 py-3">
+                <button
+                  type="button"
+                  onClick={() => openSubPage('sync')}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left transition-colors active:opacity-80"
+                >
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
                     <GitBranch className="h-4.5 w-4.5" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="text-[14px] font-semibold text-chalk">
                       GitHub クラウド同期
                     </div>
@@ -375,9 +431,23 @@ export function SettingsScreen({
                       {syncStatusText}
                     </div>
                   </div>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
-              </button>
+                </button>
+                {syncConfigured ? (
+                  <button
+                    type="button"
+                    disabled={quickSyncing}
+                    onClick={() => void handleQuickSyncNow()}
+                    className="hit-44 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[8px] bg-brass/12 px-3 text-[12px] font-semibold text-brass active:opacity-75 disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 text-brass ${quickSyncing ? 'animate-spin' : ''}`}
+                    />
+                    <span>{quickSyncing ? '同期中' : '今すぐ同期'}</span>
+                  </button>
+                ) : (
+                  <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
+                )}
+              </div>
 
               <button
                 type="button"

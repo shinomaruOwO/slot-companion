@@ -248,6 +248,16 @@ export function CounterSummaryPanel({
                 size="sm"
               />
             </button>
+          ) : onOpenRecords ? (
+            <button
+              type="button"
+              onClick={onOpenRecords}
+              aria-label="設定推測・履歴メモを開く"
+              className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-semibold text-brass active:bg-panel"
+            >
+              <span>設定・メモ</span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
           ) : (
             <span className="truncate text-[11.5px] font-medium text-pewter">
               小役・判別

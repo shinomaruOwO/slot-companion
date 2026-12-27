@@ -143,6 +143,8 @@ export function App() {
   } | null>(null);
   const [startSheetOpen, setStartSheetOpen] = useState(false);
   const [startInitialHallId, setStartInitialHallId] = useState<string | null>(null);
+  const [startInitialMachineId, setStartInitialMachineId] = useState<string | null>(null);
+  const [startInitialMachineName, setStartInitialMachineName] = useState<string | null>(null);
   const [startInitialCarryInMedals, setStartInitialCarryInMedals] = useState<number | null>(null);
   const [startInitialPlayStyle, setStartInitialPlayStyle] = useState<'solo' | 'group' | null>(null);
   const [startIsMovingMachine, setStartIsMovingMachine] = useState(false);
@@ -159,8 +161,12 @@ export function App() {
   const [myListResetNonce, setMyListResetNonce] = useState(0);
   const [settingsResetNonce, setSettingsResetNonce] = useState(0);
   const [infoSectionRequest, setInfoSectionRequest] = useState<{
-    section: 'news' | 'events';
-    newsSubTab?: 'news' | 'catalog';
+    section: 'events' | 'news' | 'catalog';
+    nonce: number;
+  } | null>(null);
+  const [settingsDirectRequest, setSettingsDirectRequest] = useState<{
+    subPage: 'sync' | 'backup' | 'display' | 'storage' | 'changelog';
+    directReturnToMyPage?: boolean;
     nonce: number;
   } | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -343,7 +349,7 @@ export function App() {
       markCatalogAnnouncementSeen(latestCatalogAnnouncement.id);
     }
     setCatalogAnnouncementBannerVisible(false);
-    setInfoSectionRequest({ section: 'news', newsSubTab: 'catalog', nonce: Date.now() });
+    setInfoSectionRequest({ section: 'catalog', nonce: Date.now() });
     activateRoute('info');
   };
 
@@ -359,7 +365,7 @@ export function App() {
       markNewsletterSeen(latestNewsletter.id);
     }
     setNewsletterBannerVisible(false);
-    setInfoSectionRequest({ section: 'news', newsSubTab: 'news', nonce: Date.now() });
+    setInfoSectionRequest({ section: 'news', nonce: Date.now() });
     activateRoute('info');
   };
 
@@ -428,15 +434,41 @@ export function App() {
       return;
     }
     setStartInitialHallId(null);
+    setStartInitialMachineId(null);
+    setStartInitialMachineName(null);
     setStartInitialCarryInMedals(null);
     setStartInitialPlayStyle(null);
     setStartIsMovingMachine(false);
     setStartSheetOpen(true);
   };
 
+  const handleStartWithPreset = useCallback(
+    (preset: {
+      hallId?: string | null;
+      machineId?: string | null;
+      machineName?: string | null;
+    }) => {
+      if (activeSession) {
+        notify('実戦中の台があるため実戦画面へ戻ります');
+        setActiveMinimized(false);
+        return;
+      }
+      setStartInitialHallId(preset.hallId ?? null);
+      setStartInitialMachineId(preset.machineId ?? null);
+      setStartInitialMachineName(preset.machineName ?? null);
+      setStartInitialCarryInMedals(null);
+      setStartInitialPlayStyle(null);
+      setStartIsMovingMachine(false);
+      setStartSheetOpen(true);
+    },
+    [activeSession, notify]
+  );
+
   const handleStartFromCarryOut = useCallback(
     (meta: { hallId: string | null; carryInMedals: number; playStyle: 'solo' | 'group' }) => {
       setStartInitialHallId(meta.hallId);
+      setStartInitialMachineId(null);
+      setStartInitialMachineName(null);
       setStartInitialCarryInMedals(meta.carryInMedals);
       setStartInitialPlayStyle(meta.playStyle);
       setStartIsMovingMachine(true);
@@ -510,6 +542,14 @@ export function App() {
     }
     activateRoute(nextRoute);
   };
+
+  const handleOpenSettingSubPage = useCallback(
+    (subPage: 'sync' | 'backup' | 'display' | 'storage' | 'changelog') => {
+      setSettingsDirectRequest({ subPage, directReturnToMyPage: true, nonce: Date.now() });
+      activateRoute('settings');
+    },
+    [activateRoute]
+  );
 
   const handleJumpHomeToDate = (dateKey: string) => {
     setSelectedDateKey(dateKey);
@@ -608,7 +648,7 @@ export function App() {
             onDismissCatalogAnnouncement={handleDismissCatalogAnnouncement}
             showBackupReminder={showBackupReminder}
             daysSinceBackup={daysSinceBackup}
-            onOpenSettings={() => activateRoute('settings')}
+            onOpenSettings={() => handleOpenSettingSubPage('backup')}
             onDismissBackupReminder={() => setReminderDismissed(true)}
           />
 
@@ -623,10 +663,14 @@ export function App() {
                 selectedDateKey={selectedDateKey}
                 onSelectDateKey={setSelectedDateKey}
                 isFirstTimeUser={sessionCount === 0}
+                syncHasError={syncHasError}
                 openGroupSettlementRequest={groupSettleRequest}
                 jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
                 onStartLiveSession={handleStartOrResume}
+                onStartWithPreset={handleStartWithPreset}
+                onOpenMachineHistory={handleJumpAnalyticsToMachine}
+                onOpenSyncSettings={() => handleOpenSettingSubPage('sync')}
                 onResumeActiveSession={() => setActiveMinimized(false)}
                 onStartFromCarryOut={handleStartFromCarryOut}
                 onNotify={notify}
@@ -663,12 +707,17 @@ export function App() {
                     isActive={route === 'info' && !showActiveFullscreen}
                     announcements={catalogAnnouncements}
                     newsletters={newsletters}
+                    hasUnreadNews={newsletterBannerVisible}
+                    hasUnreadCatalog={catalogAnnouncementBannerVisible}
                     initialSectionRequest={infoSectionRequest}
                     resetNonce={infoResetNonce}
                     onJumpToDate={handleJumpHomeToDate}
                     onOpenHalls={() => openMyPage('halls')}
                     onOpenCatalog={() => openMyPage('catalog')}
                     onOpenCatalogMachine={handleOpenCatalogMachine}
+                    onOpenProfile={() => openMyPage('profile')}
+                    onNewsletterSeen={() => setNewsletterBannerVisible(false)}
+                    onCatalogAnnouncementSeen={() => setCatalogAnnouncementBannerVisible(false)}
                     onNotify={notify}
                   />
                 </Suspense>
@@ -687,10 +736,16 @@ export function App() {
                     navigationRequest={myPageNavigationRequest}
                     resetNonce={myListResetNonce}
                     photoCount={totalPhotoCount}
+                    sessionCount={sessionCount}
+                    appUpdateAvailable={appUpdateAvailable}
+                    bgSyncing={bgSyncing}
                     settingsHasError={syncHasError}
                     hasUnreadChangelog={whatsNewBannerVisible}
                     onOpenPhotoAlbum={() => openOverlayPage('album')}
+                    onOpenSettingSubPage={handleOpenSettingSubPage}
                     onOpenSettings={() => activateRoute('settings')}
+                    onSyncErrorChange={setSyncHasError}
+                    onStartSessionWithPreset={handleStartWithPreset}
                     onJumpToDate={handleJumpHomeToDate}
                     onOpenMachineHistory={handleJumpAnalyticsToMachine}
                     onOpenHallHistory={handleJumpAnalyticsToHall}
@@ -711,6 +766,7 @@ export function App() {
                     isActive={route === 'settings' && !showActiveFullscreen}
                     onNotify={notify}
                     resetNonce={settingsResetNonce}
+                    initialSubPageRequest={settingsDirectRequest}
                     hasUnreadChangelog={whatsNewBannerVisible}
                     onBack={() => activateRoute('halls')}
                     onChangelogSeen={() => setWhatsNewBannerVisible(false)}
@@ -740,18 +796,24 @@ export function App() {
             open={startSheetOpen}
             onClose={() => {
               setStartSheetOpen(false);
+              setStartInitialMachineId(null);
+              setStartInitialMachineName(null);
               setStartInitialCarryInMedals(null);
               setStartInitialPlayStyle(null);
               setStartIsMovingMachine(false);
             }}
             defaultDateKey={todayDateKey}
             initialHallId={startInitialHallId}
+            initialMachineId={startInitialMachineId}
+            initialMachineName={startInitialMachineName}
             initialCarryInMedals={startInitialCarryInMedals}
             initialPlayStyle={startInitialPlayStyle}
             isMovingMachine={startIsMovingMachine}
             onStarted={() => {
               setStartSheetOpen(false);
               setStartInitialHallId(null);
+              setStartInitialMachineId(null);
+              setStartInitialMachineName(null);
               setStartInitialCarryInMedals(null);
               setStartInitialPlayStyle(null);
               setStartIsMovingMachine(false);
