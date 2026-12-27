@@ -67,9 +67,14 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
 - `mode`: 天国・通常B・引き戻し・ライバルモードなどモード・周期示唆
 - `default`: デフォルトやその他基本パターン
 
-## 3. 既存データ保護＆外部URLルール
-- 既存エントリの `catalogId`, `category`, `name`, `aliases`, `maker`, `releaseMonth`, `infoUrls`, `counterDefs` は破壊・削除しない。
+## 3. 既存データ保護・`counterDefs` 連動更新・外部URLルール
+- 既存エントリの `catalogId`, `category`, `name`, `aliases`, `maker`, `releaseMonth`, `infoUrls`, `counterDefs` は破壊・削除しない（既存カウンターIDの削除・改変も避け、追加時は末尾へ追記する）。
 - `counterDefs[].label` に「初当り」を含めない（`build-preset-catalog.mjs` でエラーになる）。
+- `counterDefs[].icon` は有効なアイコンID（`cherry` / `watermelon` / `bell` / `grape` / `replay` / `chance` / `seven` / `bar` / `cz` / `screen` / `star` / `trophy` / `miss` / `medal`）のみを使用する。
+- **ニュース・最新解析追加時の `counterDefs` 連動更新ルール（必須）**：
+  - ニュース（`data/news.json`）や最新解析で**実戦中にカウント可能な設定差**（ポイントMAX時のCZ当選率、特定小役確率、特定契機からの直撃・ゾーン当選率、CZ/ジャッジメント突破率、特定終了画面の出現率、駆け抜け時のモード移行率など）が新たに判明した場合は、`quickSpec` の更新だけでなく**該当機種の `counterDefs` にもカウンター項目をあわせて追加・更新する**。
+  - パターン別に設定差がある抽選（例：ポイント種別ごとのMAX時CZ当選率など）は、各パターンを個別の `kind: "rate"` 項目として追加し、合算値も有用な場合は共通の `combineGroup` を付与する。
+  - 各 `counterDefs` の `referenceText` には、判明した設定別の参考数値と `【数え方】...` を客観的かつ簡潔に記載する。
 - 不明・未発表の数値は捏造せず、そのフィールドや行を省略する。
 - **外部解析URL（`infoUrls.chonborista` / `infoUrls.dmm`）について**：実際にアクセスして実在および機種ページへの到達を確認できたURLのみ記載する。推測や未確認のURLは**絶対に記載せず省略**する（省略すればアプリ側が自動で機種名検索URLへフォールバックし、404を防止できる）。
 - 新規追加・変更した URL がある場合は、`npm run urls:check` を実行して実ページ到達・タイトル一致を確認すること。
@@ -120,7 +125,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
    - 今週・来月の新台スロット導入情報（未登録機種の追加）
    - 今週・来月の新台パチンコ（P機・e機）導入情報および不足している定番人気スペックの追加
    - 直近3ヶ月以内または話題の既存スロット機種の最新解析（確定画面・設定差・特殊モード・突破率など）
-2. `data/presets/*.json` を更新する（`quickSpec.updatedAt` に更新日 `YYYY-MM-DD` を記録）。
+2. `data/presets/*.json` を更新する（`quickSpec.updatedAt` に更新日 `YYYY-MM-DD` を記録）。ニュースや最新解析で実戦中にカウント可能な設定差が判明した機種については、上記セクション3に従い `counterDefs` にも該当カウンターを追加・更新する。
 3. `data/news.json` の配列先頭に最新号ニュースレターを追加する（同日付の号が既にあれば更新、バックナンバーとして最大20号程度を維持。上記セクション4の基準を厳守し、重要トピック・設定差速報では詳細記事フォーマット（`paragraphs`・`table`・`sourceUrl`/`sourceLabel`）を活用する。アプリ側の変更報告や整備報告は一切書かない）。
 4. `npm run urls:check`（新規追加・変更した URL の実ページ到達確認）および `npm run verify`（`lint`, `fitness:check`, `data:audit`, `test`, `build`, `budget:check`）を実行し、すべてパスすることを確認する。
 5. すべてパスした場合のみ、`data/presets` と `data/news.json` の変更をコミットし（`public/presets/` は `.gitignore` 対象のためステージしない）、`git pull --rebase origin main` のうえで `git push origin main` して GitHub Pages へ自動デプロイする（`main` への直接 push が許可されない環境では作業ブランチに push して PR を作成する）。

@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.2.3';
+export const LATEST_CHANGELOG_VERSION = 'v5.2.4';
 export const LATEST_CHANGELOG_TITLE =
-  'iPhoneの写真同期・タグ変更エラーを根本修正し、複数写真の連続タグ設定と実戦追加フォームの配置を改善';
+  '沖ドキ！・ハナハナ系など未登録21機種を追加し、アサルトリリィ等の最新解析カウンターを拡充';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

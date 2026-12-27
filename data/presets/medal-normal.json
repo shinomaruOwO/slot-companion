@@ -1,5 +1,195 @@
 [
   {
+    "catalogId": "star-hanahana",
+    "category": "medal-normal",
+    "name": "スターハナハナ-30",
+    "aliases": [
+      "スターハナハナ",
+      "スタハナ",
+      "スマート沖スロ スターハナハナ"
+    ],
+    "maker": "パイオニア",
+    "releaseMonth": "2025-01",
+    "tags": [
+      "ノーマル",
+      "沖スロ",
+      "ハナハナ"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "ノーマル",
+        "沖スロ",
+        "完全告知",
+        "天井非搭載"
+      ],
+      "specType": "ノーマル（Aタイプ） / BIG最大240枚・REG最大96枚",
+      "firstHit": "BB 1/270.0〜1/218.4 / RB 1/387.6〜1/242.7 / 合算 1/159.8(設1)〜1/114.6(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 110.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立を確認していつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "完全告知のノーマルタイプ（30Φ・スマスロ版共通スペック）"
+        },
+        {
+          "label": "判別の軸",
+          "value": "合算・REG確率 / BIG中スイカ / ランプ示唆",
+          "note": "シリーズ最軽クラスの合算1/159.8〜1/114.6"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス非成立確認後いつでも",
+          "note": "ハイビスカス点灯・ハナハナ目非成立を確認"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "subProb": "REG確率",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/159.8",
+          "subProb": "1/387.6",
+          "payout": "97.0%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/150.5",
+          "subProb": "1/354.2",
+          "payout": "99.0%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/141.2",
+          "subProb": "1/322.5",
+          "payout": "101.0%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/132.5",
+          "subProb": "1/293.9",
+          "payout": "104.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/123.4",
+          "subProb": "1/267.5",
+          "payout": "107.0%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/114.6",
+          "subProb": "1/242.7",
+          "payout": "110.0%"
+        }
+      ],
+      "settingHints": [
+        {
+          "category": "REG中サイドランプ（スイカ1回入賞時）",
+          "items": [
+            {
+              "trigger": "虹（レインボー）",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "黄・赤",
+              "meaning": "偶数設定示唆（赤は高設定期待度アップ）",
+              "tier": "high"
+            },
+            {
+              "trigger": "青・緑",
+              "meaning": "奇数設定示唆（緑は高設定期待度アップ）",
+              "tier": "high"
+            }
+          ]
+        },
+        {
+          "category": "ボーナス終了時フェザーランプ",
+          "items": [
+            {
+              "trigger": "虹",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "赤・緑",
+              "meaning": "高設定期待度アップ（白＜青＜黄＜緑＜赤＜虹）",
+              "tier": "high"
+            },
+            {
+              "trigger": "白・青・黄",
+              "meaning": "基本〜弱示唆パターン",
+              "tier": "default"
+            }
+          ]
+        }
+      ],
+      "keyMetrics": [
+        "ボーナス合算1/159.8(設1)〜1/114.6(設6)の合成確率特化型ハナハナ（30Φ／スマート沖スロ共通スペック）",
+        "獲得枚数：BIG最大240枚 / REG最大96枚",
+        "REG確率（1/387.6〜1/242.7）に大きな設定差あり",
+        "BIG中スイカ確率・REG中1回スイカ入賞時のサイドランプ・終了時フェザーランプ色で設定推測"
+      ],
+      "detailSections": [
+        {
+          "title": "打ち方と技術介入",
+          "items": [
+            {
+              "label": "BIG中・REG中の確認手順",
+              "text": "BIG中はサイドランプフラッシュ時に左BAR狙いでスイカをフォローしカウント。REG中は1度だけ技術介入でスイカを揃えてサイドランプ色を確認する。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "合成確率特化型ハナハナ（合算1/159.8〜1/114.6・30Φ/スマスロ共通）。REG確率・BIG中スイカ・サイド/フェザーランプが軸。",
+    "counterDefs": [
+      {
+        "id": "starhana-big-suika",
+        "label": "BIG中 スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "高設定ほどBIG中のスイカ出現率が優遇される。【数え方】BIG中のサイドランプフラッシュからスイカが揃うたびに+1。"
+      },
+      {
+        "id": "starhana-reg-odd",
+        "label": "REGサイドランプ 青・緑（奇数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "青・緑は奇数設定示唆（緑は高設定寄り）。設定6は奇偶均等傾向。【数え方】REG中スイカ入賞で青または緑発光時に+1。"
+      },
+      {
+        "id": "starhana-reg-even",
+        "label": "REGサイドランプ 黄・赤（偶数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "黄・赤は偶数設定示唆（赤は高設定寄り）。【数え方】REG中スイカ入賞で黄または赤発光時に+1。"
+      },
+      {
+        "id": "starhana-feather",
+        "label": "終了時フェザーランプ点灯",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "序列は白＜青＜黄＜緑＜赤＜虹。高設定ほど点灯率・上位色選択率が優遇。【数え方】ボーナス終了時にフェザーランプ点灯で+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "konosuba-a-slot",
     "category": "medal-normal",
     "maker": "サミー",
@@ -286,6 +476,771 @@
         "rarity": "strong",
         "showPerGame": true,
         "referenceText": "合算 設1 1/399.6〜設6 1/312.1（BBは1/266.4〜1/238.3）【数え方】REG・異色ボーナス当選ごとに+1（総G数入力で出現率算出）"
+      }
+    ]
+  },
+  {
+    "catalogId": "dragon-hanahana-senkou",
+    "category": "medal-normal",
+    "name": "ドラゴンハナハナ～閃光～-30",
+    "aliases": [
+      "ドラゴンハナハナ閃光",
+      "ドラハナ閃光",
+      "ドラハナ",
+      "スマート沖スロ ドラゴンハナハナ～閃光～"
+    ],
+    "maker": "パイオニア",
+    "releaseMonth": "2023-12",
+    "tags": [
+      "ノーマル",
+      "沖スロ",
+      "ハナハナ"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "ノーマル",
+        "沖スロ",
+        "BIG特化",
+        "天井非搭載"
+      ],
+      "specType": "ノーマル（Aタイプ） / BIG最大252枚・REG最大96枚",
+      "firstHit": "BB 1/256.0〜1/199.0 / RB 1/642.0〜1/399.0 / 合算 1/183.0(設1)〜1/133.0(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 110.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立を確認していつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "30Φ・25Φ・スマスロ版共通のBIG特化ノーマルタイプ"
+        },
+        {
+          "label": "判別の軸",
+          "value": "REG確率 / BIG中スイカ / ランプ示唆",
+          "note": "BIG確率1/256.0〜1/199.0、REGに約1.61倍の設定差"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス非成立確認後いつでも",
+          "note": "ハイビスカス点灯・リーチ目非成立を確認"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "subProb": "BIG / REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/183.0",
+          "subProb": "1/256.0 / 1/642.0",
+          "payout": "97.0%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/173.0",
+          "subProb": "1/246.0 / 1/585.0",
+          "payout": "99.0%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/163.0",
+          "subProb": "1/235.0 / 1/537.0",
+          "payout": "101.0%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/153.0",
+          "subProb": "1/224.0 / 1/489.0",
+          "payout": "104.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/143.0",
+          "subProb": "1/212.0 / 1/442.0",
+          "payout": "107.0%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/133.0",
+          "subProb": "1/199.0 / 1/399.0",
+          "payout": "110.0%"
+        }
+      ],
+      "settingHints": [
+        {
+          "category": "REG中サイドランプ（白7ビタ押しスイカ入賞時）",
+          "items": [
+            {
+              "trigger": "虹（レインボー）",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "黄・赤",
+              "meaning": "偶数設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "青・緑",
+              "meaning": "奇数設定示唆",
+              "tier": "high"
+            }
+          ]
+        },
+        {
+          "category": "ボーナス終了時フェザーランプ・レトロサウンド",
+          "items": [
+            {
+              "trigger": "フェザーランプ 虹",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "フェザーランプ 緑・赤 / レトロサウンド発生",
+              "meaning": "高設定期待度アップ",
+              "tier": "high"
+            }
+          ]
+        }
+      ],
+      "keyMetrics": [
+        "BIG特化型の神獣ハナハナシリーズ（設定6のBIG確率1/199.0・最大252枚）",
+        "REG確率に設定1（1/642.0）〜設定6（1/399.0）で約1.61倍の大きな設定差",
+        "BIG中スイカ確率・REG中左中段白7ビタ押しスイカ入賞時のサイドランプ色・終了時フェザーランプで設定判別",
+        "30Φ・25Φ・スマート沖スロ版で共通スペック"
+      ],
+      "detailSections": [
+        {
+          "title": "設定推測のポイント",
+          "items": [
+            {
+              "label": "BIG寄りバランスとREG差",
+              "text": "BIG比率が高い設計のため、REG出現率（1/642〜1/399）とBIG中スイカ・ランプ示唆の複合確認が軸となる。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "BIG特化型ハナハナ（BIG 1/256〜1/199・REG 1/642〜1/399）。REG確率・BIG中スイカ・サイド/フェザーランプが軸。",
+    "counterDefs": [
+      {
+        "id": "dorahana-big-suika",
+        "label": "BIG中 スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "高設定ほどBIG中スイカ出現率が優遇される。【数え方】BIG中のサイドランプフラッシュからスイカ成立ごとに+1。"
+      },
+      {
+        "id": "dorahana-reg-odd",
+        "label": "REGサイドランプ 青・緑（奇数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "REG中左中段白7ビタ押しスイカ入賞時の青・緑発光（奇数示唆）。【数え方】青・緑発光時に+1。"
+      },
+      {
+        "id": "dorahana-reg-even",
+        "label": "REGサイドランプ 黄・赤（偶数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "REG中左中段白7ビタ押しスイカ入賞時の黄・赤発光（偶数示唆）。【数え方】黄・赤発光時に+1。"
+      },
+      {
+        "id": "dorahana-feather",
+        "label": "終了時フェザーランプ点灯",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "ボーナス終了時のフェザーランプ点灯・色で設定示唆。【数え方】点灯ごとに+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "cranky-crest",
+    "category": "medal-normal",
+    "name": "SLOTクランキークレスト",
+    "aliases": [
+      "クランキークレスト",
+      "クラクレ",
+      "クランキー"
+    ],
+    "maker": "ユニバーサル",
+    "releaseMonth": "2023-12",
+    "tags": [
+      "ノーマル",
+      "技術介入",
+      "A PROJECT"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "ノーマル",
+        "4段階設定",
+        "技術介入",
+        "天井非搭載"
+      ],
+      "specType": "ノーマル（Aタイプ） / BIG最大279枚・REG最大112枚",
+      "firstHit": "BB 1/275.4〜1/254.0 / RB 1/407.1〜1/304.8 / 合算 1/164.3(設1)〜1/138.6(設6)",
+      "payoutOrBorder": "完全攻略 100.5%(設1) 〜 108.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立を確認していつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "設定1/2/5/6の4段階設定・完全攻略で設定1でも100.5%"
+        },
+        {
+          "label": "判別の軸",
+          "value": "REG確率 / 通常時ベルA / ルーレット・REG終了画面",
+          "note": "ユニメモ併用で小役カウント可能"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス非成立確認後いつでも",
+          "note": "リーチ目・演出非発生を確認"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "subProb": "REG確率",
+        "payout": "機械割（完全攻略）"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/164.3",
+          "subProb": "1/407.1",
+          "payout": "100.5%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/157.9",
+          "subProb": "1/370.3",
+          "payout": "102.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/147.3",
+          "subProb": "1/336.1",
+          "payout": "105.2%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/138.6",
+          "subProb": "1/304.8",
+          "payout": "108.0%"
+        }
+      ],
+      "settingHints": [
+        {
+          "category": "REG終了画面",
+          "items": [
+            {
+              "trigger": "王冠（金背景など）",
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "特殊（シルエット）",
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "赤カーテン",
+              "meaning": "設定1・6示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "青カーテン",
+              "meaning": "設定2・5示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "カーテンなし",
+              "meaning": "デフォルト",
+              "tier": "default"
+            }
+          ]
+        },
+        {
+          "category": "BIG中ルーレットランプ",
+          "items": [
+            {
+              "trigger": "クローバー（下）",
+              "meaning": "設定2否定 ＋ 高設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "スペード（上）",
+              "meaning": "高設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "ハート（右）",
+              "meaning": "偶数設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "ダイヤ（左）",
+              "meaning": "奇数設定示唆",
+              "tier": "high"
+            }
+          ]
+        }
+      ],
+      "keyMetrics": [
+        "ミズホ（A PROJECT）製の4段階設定ノーマルタイプ（BIG最大279枚 / REG最大112枚）",
+        "技術介入の完全攻略時、設定1で機械割100.5%〜設定6で108.0%",
+        "REG確率（1/407.1〜1/304.8）と通常時ベルA確率に設定差あり",
+        "BIG中ルーレットランプとREG終了画面で設定示唆"
+      ],
+      "detailSections": [
+        {
+          "title": "設定推測と技術介入",
+          "items": [
+            {
+              "label": "ユニメモと小役判別",
+              "text": "通常時ベルA確率・ボーナス中技術介入（1枚役回避・ルーレット点灯）をユニメモと合わせて確認する。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "A PROJECTの4段階技術介入機（完全攻略100.5%〜108.0%）。REG確率・通常ベルA・BIG中ルーレット・REG終了画面が軸。",
+    "counterDefs": [
+      {
+        "id": "cranky-bell-a",
+        "label": "通常時 ベルA",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "高設定ほど通常時ベルA確率が優遇される（ユニメモ併用可）。【数え方】通常時ベルA入賞ごとに+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "eureka-type-art",
+    "category": "medal-normal",
+    "name": "パチスロ 交響詩篇エウレカセブン HI-EVOLUTION ZERO TYPE-ART",
+    "aliases": [
+      "エウレカART",
+      "エウレカタイプART",
+      "エウレカハイエボ",
+      "A-SLOT+ エウレカ"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2023-11",
+    "tags": [
+      "A-SLOT+",
+      "A+ART",
+      "天井非搭載"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "メダルA+ART",
+        "A-SLOT+",
+        "天井非搭載",
+        "技術介入"
+      ],
+      "specType": "ボーナス＋ART（A-SLOT+）",
+      "firstHit": "ボーナス合算 1/195.6〜1/183.1 / ART 1/270.4(設1)〜1/188.7(設6)",
+      "payoutOrBorder": "市場予想 98.1%〜106.4% / 完全攻略 99.4%(設1)〜108.5%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス・ART（CM）および潜伏・高確状態非滞在を確認してヤメ。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "初代継承のA+ART（A-SLOT+第2弾）"
+        },
+        {
+          "label": "判別の軸",
+          "value": "ART初当り / 特定ボナ / 単独共通リリベ / 終了画面",
+          "note": "サミートロフィー（7000G以降出現率アップ）搭載"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス・CM終了後、潜伏確認後",
+          "note": "高確・コーラリアンモード潜伏を確認してヤメ"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ART初当り",
+        "subProb": "ボーナス合算",
+        "payout": "機械割（市場/完全）"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/270.4",
+          "subProb": "1/195.6",
+          "payout": "98.1%〜99.4%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/255.7",
+          "subProb": "1/192.8",
+          "payout": "99.0%〜100.4%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/239.3",
+          "subProb": "1/190.5",
+          "payout": "100.3%〜101.8%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/210.7",
+          "subProb": "1/186.7",
+          "payout": "103.6%〜105.2%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/201.2",
+          "subProb": "1/185.7",
+          "payout": "104.8%〜106.6%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/188.7",
+          "subProb": "1/183.1",
+          "payout": "106.4%〜108.5%"
+        }
+      ],
+      "settingHints": [
+        {
+          "category": "サミートロフィー（BB/EPBB終了時）",
+          "items": [
+            {
+              "trigger": "虹トロフィー",
+              "meaning": "設定6 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "キリントロフィー",
+              "meaning": "設定5以上 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "金トロフィー",
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "銀トロフィー",
+              "meaning": "設定3以上 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "銅トロフィー",
+              "meaning": "設定2以上 濃厚",
+              "tier": "confirm"
+            }
+          ]
+        },
+        {
+          "category": "BB終了画面（EPBB除く）",
+          "items": [
+            {
+              "trigger": "サクヤ",
+              "meaning": "設定6 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "アクセル",
+              "meaning": "設定4以上 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "タルホ＆ホランド",
+              "meaning": "設定5示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "ウィル＆マーサ",
+              "meaning": "設定3否定 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "ムーンドギー＆ギジェット",
+              "meaning": "設定2否定 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "エウレカ",
+              "meaning": "設定1否定 濃厚",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "アゲハ隊",
+              "meaning": "偶数設定＋高設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "アネモネ＆ドミニク",
+              "meaning": "高設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "チャールズ＆レイ",
+              "meaning": "偶数設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "レントン＆エウレカ",
+              "meaning": "デフォルト",
+              "tier": "default"
+            }
+          ]
+        }
+      ],
+      "keyMetrics": [
+        "初代エウレカセブン継承のA-SLOT+（A+ART）機・天井非搭載",
+        "ART初当り（1/270.4〜1/188.7）と特定ボーナス（弱チェ＋白BIG / 弱スイカ＋赤REG・白REG）に設定差",
+        "通常時ベル確率およびART準備中（RT2中）の単独共通リリベ出現率に大きな設定差",
+        "サミートロフィー・BB終了画面（否定系・確定系あり）で設定推測"
+      ],
+      "detailSections": [
+        {
+          "title": "設定判別の要点",
+          "items": [
+            {
+              "label": "特定ボーナスとRT2中リリベ",
+              "text": "弱チェリー＋白BIG・弱スイカ＋赤REG・弱スイカ＋白REGの合算およびART準備中のナビなしリリベ出現率を高設定判別の軸とする。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "初代継承のA+ART機（天井非搭載）。特定ボーナス・通常ベル・ART準備中リリベ・BB終了画面・トロフィーが軸。",
+    "counterDefs": [
+      {
+        "id": "eureka-art-sp-bonus",
+        "label": "特定ボーナス（弱チェ白BB/弱スイカRB）",
+        "kind": "count",
+        "icon": "seven",
+        "rarity": "strong",
+        "showPerGame": true,
+        "referenceText": "弱チェリー＋白BIG・弱スイカ＋赤REG・弱スイカ＋白REGの合算に大きな設定差あり。【数え方】該当の特定ボーナス成立ごとに+1。"
+      },
+      {
+        "id": "eureka-art-bell",
+        "label": "通常時 ベル",
+        "kind": "count",
+        "icon": "bell",
+        "rarity": "normal",
+        "showPerGame": true,
+        "referenceText": "通常時のベル揃い確率は高設定ほど優遇。【数え方】通常時にベルが揃うたびに+1。"
+      },
+      {
+        "id": "eureka-art-riribe",
+        "label": "RT2中 単独共通リリベ",
+        "kind": "count",
+        "icon": "replay",
+        "rarity": "strong",
+        "showPerGame": false,
+        "referenceText": "ART準備中（RT2中）のナビなしリリベ出現率に大きな設定差あり。【数え方】ART準備中のナビなしリリベ成立ごとに+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "king-hanahana-30",
+    "category": "medal-normal",
+    "name": "キングハナハナ-30",
+    "aliases": [
+      "キングハナハナ",
+      "キンハナ",
+      "キンハナ30"
+    ],
+    "maker": "パイオニア",
+    "releaseMonth": "2023-03",
+    "tags": [
+      "ノーマル",
+      "沖スロ",
+      "ハナハナ"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "ノーマル",
+        "沖スロ",
+        "完全告知",
+        "天井非搭載"
+      ],
+      "specType": "ノーマル（Aタイプ） / BIG最大260枚・REG最大120枚 / 50枚あたり約39.9G",
+      "firstHit": "BB 1/292〜1/232 / RB 1/489〜1/332 / 合算 1/183(設1)〜1/136(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 110.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立を確認していつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "6号機ハナハナの王道看板モデル（BIG最大260枚 / REG最大120枚）"
+        },
+        {
+          "label": "判別の軸",
+          "value": "REG確率 / BIG中スイカ / ランプ示唆",
+          "note": "ボーナス合算1/183〜1/136、REG 1/489〜1/332"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス非成立確認後いつでも",
+          "note": "ハイビスカス点灯・リーチ目非成立を確認"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "subProb": "BIG / REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/183",
+          "subProb": "1/292 / 1/489",
+          "payout": "97.0%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/172",
+          "subProb": "1/280 / 1/452",
+          "payout": "99.0%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/163",
+          "subProb": "1/268 / 1/420",
+          "payout": "101.0%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/154",
+          "subProb": "1/257 / 1/390",
+          "payout": "104.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/145",
+          "subProb": "1/244 / 1/360",
+          "payout": "107.0%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/136",
+          "subProb": "1/232 / 1/332",
+          "payout": "110.0%"
+        }
+      ],
+      "settingHints": [
+        {
+          "category": "REG中サイドランプ（スイカ1回入賞時）",
+          "items": [
+            {
+              "trigger": "虹（レインボー）",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "黄・赤",
+              "meaning": "偶数設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "青・緑",
+              "meaning": "奇数設定示唆",
+              "tier": "high"
+            }
+          ]
+        },
+        {
+          "category": "ボーナス終了時フェザーランプ",
+          "items": [
+            {
+              "trigger": "虹",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "緑・赤",
+              "meaning": "高設定期待度アップ",
+              "tier": "high"
+            },
+            {
+              "trigger": "青・黄",
+              "meaning": "弱示唆・基本系",
+              "tier": "default"
+            }
+          ]
+        }
+      ],
+      "keyMetrics": [
+        "6号機ハナハナシリーズの看板機種（BIG最大260枚 / REG最大120枚・ベース約39.9G/50枚）",
+        "REG確率（1/489〜1/332）と合算確率（1/183〜1/136）が設定判別の軸",
+        "BIG中サイドランプフラッシュ時のスイカ出現率に設定差あり",
+        "REG中1回スイカ奪取時のサイドランプ色・ボーナス終了時フェザーランプで設定示唆"
+      ],
+      "detailSections": [
+        {
+          "title": "打ち方・判別手順",
+          "items": [
+            {
+              "label": "BIG中・REG中",
+              "text": "BIG中はサイドランプ点滅時にスイカをフォローしてカウント。REG中は1度だけ左中段白7ビタ押し等でスイカを入賞させサイドランプ色を確認する。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "ハナハナシリーズの王道30Φ機（BIG最大260枚・合算1/183〜1/136）。REG確率・BIG中スイカ・ランプ示唆が軸。",
+    "counterDefs": [
+      {
+        "id": "kinghana-big-suika",
+        "label": "BIG中 スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "高設定ほどBIG中のスイカ出現率が優遇される。【数え方】BIG中サイドランプ点滅時にスイカが揃うたびに+1。"
+      },
+      {
+        "id": "kinghana-reg-odd",
+        "label": "REGサイドランプ 青・緑（奇数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "REG中スイカ入賞時の青・緑発光（奇数設定示唆）。【数え方】青・緑発光時に+1。"
+      },
+      {
+        "id": "kinghana-reg-even",
+        "label": "REGサイドランプ 黄・赤（偶数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "REG中スイカ入賞時の黄・赤発光（偶数設定示唆）。【数え方】黄・赤発光時に+1。"
+      },
+      {
+        "id": "kinghana-feather",
+        "label": "終了時フェザーランプ点灯",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "ボーナス終了時のフェザーランプ点灯率・色で設定示唆。【数え方】点灯ごとに+1。"
       }
     ]
   },
@@ -682,6 +1637,198 @@
         "rarity": "normal",
         "showPerGame": true,
         "referenceText": "設1 1/496.5〜設6 1/399.6【数え方】REG当選ごとに+1（総G数入力で出現率算出）"
+      }
+    ]
+  },
+  {
+    "catalogId": "hanahana-houou-tenshou",
+    "category": "medal-normal",
+    "name": "ハナハナホウオウ～天翔～",
+    "aliases": [
+      "ハナハナホウオウ天翔",
+      "ホウオウ天翔",
+      "ハナハナ天翔",
+      "鳳凰天翔",
+      "ハナハナホウオウ～天翔～-30"
+    ],
+    "maker": "パイオニア",
+    "releaseMonth": "2022-01",
+    "tags": [
+      "ノーマル",
+      "沖スロ",
+      "ハナハナ"
+    ],
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "ノーマル",
+        "沖スロ",
+        "完全告知",
+        "天井非搭載"
+      ],
+      "specType": "ノーマル（Aタイプ） / BIG最大240枚・REG最大120枚（25Φ・30Φ共通）",
+      "firstHit": "BB 1/297〜1/236 / RB 1/496〜1/337 / 合算 1/186(設1)〜1/139(設6)",
+      "payoutOrBorder": "97.0%(設1) 〜 109.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立を確認していつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "25Φ・30Φともに共通スペックのロングヒット機"
+        },
+        {
+          "label": "判別の軸",
+          "value": "REG確率 / BIG中スイカ / サイド・トップランプ",
+          "note": "ボーナス合算1/186〜1/139、REG 1/496〜1/337"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス非成立確認後いつでも",
+          "note": "ハイビスカス点灯・リーチ目非成立を確認"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "subProb": "BIG / REG",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/186",
+          "subProb": "1/297 / 1/496",
+          "payout": "97.0%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/175",
+          "subProb": "1/284 / 1/458",
+          "payout": "99.0%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/166",
+          "subProb": "1/273 / 1/425",
+          "payout": "101.0%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/157",
+          "subProb": "1/262 / 1/397",
+          "payout": "103.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/148",
+          "subProb": "1/249 / 1/366",
+          "payout": "106.0%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/139",
+          "subProb": "1/236 / 1/337",
+          "payout": "109.0%"
+        }
+      ],
+      "settingHints": [
+        {
+          "category": "REG中サイドランプ（スイカ1回入賞時）",
+          "items": [
+            {
+              "trigger": "虹（レインボー）",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "黄・赤",
+              "meaning": "偶数設定示唆",
+              "tier": "high"
+            },
+            {
+              "trigger": "青・緑",
+              "meaning": "奇数設定示唆",
+              "tier": "high"
+            }
+          ]
+        },
+        {
+          "category": "ボーナス終了時トップランプ（フェザーランプ）",
+          "items": [
+            {
+              "trigger": "虹",
+              "meaning": "高設定濃厚系",
+              "tier": "confirm"
+            },
+            {
+              "trigger": "緑・赤",
+              "meaning": "高設定期待度アップ",
+              "tier": "high"
+            },
+            {
+              "trigger": "青・黄",
+              "meaning": "弱示唆・基本系",
+              "tier": "default"
+            }
+          ]
+        }
+      ],
+      "keyMetrics": [
+        "6号機ハナハナのロングヒット定番機（25Φ・30Φ共通スペック・機械割97.0%〜109.0%）",
+        "獲得枚数：BIG最大240枚 / REG最大120枚",
+        "REG確率（1/496〜1/337）とBIG中スイカ確率、終了時トップランプ点灯率に設定差あり",
+        "REG中1回スイカ入賞時のサイドランプ色で奇偶・高設定を示唆"
+      ],
+      "detailSections": [
+        {
+          "title": "判別の要点",
+          "items": [
+            {
+              "label": "複合判別",
+              "text": "ボーナス合算・REG確率を軸に、BIG中スイカ・REG中サイドランプ・ボーナス終了後トップランプを複合的に確認する。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "25Φ/30Φ共通のロングヒットハナハナ（合算1/186〜1/139）。REG確率・BIG中スイカ・サイド/トップランプが軸。",
+    "counterDefs": [
+      {
+        "id": "houou-big-suika",
+        "label": "BIG中 スイカ",
+        "kind": "count",
+        "icon": "watermelon",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "高設定ほどBIG中スイカ出現率が優遇される。【数え方】BIG中にスイカが揃うたびに+1。"
+      },
+      {
+        "id": "houou-reg-odd",
+        "label": "REGサイドランプ 青・緑（奇数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "REG中スイカ入賞時の青・緑発光（奇数設定示唆）。【数え方】青・緑発光時に+1。"
+      },
+      {
+        "id": "houou-reg-even",
+        "label": "REGサイドランプ 黄・赤（偶数）",
+        "kind": "count",
+        "icon": "screen",
+        "rarity": "normal",
+        "showPerGame": false,
+        "combineGroup": "REGサイドランプ",
+        "referenceText": "REG中スイカ入賞時の黄・赤発光（偶数設定示唆）。【数え方】黄・赤発光時に+1。"
+      },
+      {
+        "id": "houou-top-lamp",
+        "label": "終了時トップランプ点灯",
+        "kind": "count",
+        "icon": "trophy",
+        "rarity": "normal",
+        "showPerGame": false,
+        "referenceText": "ボーナス終了時のトップランプ点灯率・色で設定示唆。【数え方】点灯ごとに+1。"
       }
     ]
   },
