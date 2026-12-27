@@ -1,5 +1,116 @@
 [
   {
+    "catalogId": "ep-hissatsu-6-loop",
+    "category": "pachinko-ama",
+    "name": "e/P必殺仕事人Ⅵ 必殺ループ",
+    "aliases": [
+      "必殺仕事人6 必殺ループ",
+      "必殺ループ",
+      "e必殺仕事人6甘"
+    ],
+    "maker": "京楽",
+    "releaseMonth": "2027-02",
+    "tags": [
+      "スマパチ",
+      "甘デジ",
+      "設定付き",
+      "遊タイム"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/kyoraku/280867/"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "specType": "甘デジ（6段階設定） 1/99.9(設1)〜1/77.7(設6) / 遊タイム174回",
+      "firstHit": "初当り 約1/99.9(設1)〜約1/77.7(設6)",
+      "payoutOrBorder": "出玉率 約98.0%(設1)〜約119.1%(設6) ※設定6のみ突出",
+      "settingTableLabels": {
+        "firstHit": "初当り確率",
+        "subProb": "RUSH突入 / SUPER",
+        "payout": "出玉率"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "約1/99.9",
+          "subProb": "約55% / 1.0%",
+          "payout": "約98.0%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "約1/98.9",
+          "subProb": "約57% / 2.0%",
+          "payout": "約99.2%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "約1/94.9",
+          "subProb": "約60% / 4.0%",
+          "payout": "約101.9%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "約1/92.2",
+          "subProb": "約63% / 6.0%",
+          "payout": "約104.0%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "約1/88.8",
+          "subProb": "約66% / 8.0%",
+          "payout": "約106.9%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "約1/77.7",
+          "subProb": "約70% / 20.0%",
+          "payout": "約119.1%"
+        }
+      ],
+      "keyMetrics": [
+        "2027年2月8日導入予定（e機/P機の2型式・フラットスタート搭載）",
+        "必殺裏稼業モード（次回まで）継続率約67.3%（CT20回引き戻し約18.2%含）",
+        "右打ち中おとつ捕獲で上位「大仕事編」（継続約82.7%・継続時ALL1,050個）",
+        "通常時SUPER必殺大当り割合：設1=1.0% / 設5=8.0% / 設6=20.0%",
+        "低確率174回転で遊タイム発動（次回まで必殺裏稼業モード）"
+      ]
+    },
+    "memo": "2027年2月8日導入予定（京楽）。6段階設定＆フラットスタート＆遊タイム搭載の甘デジ。",
+    "counterDefs": []
+  },
+  {
+    "catalogId": "e-akudama-drive-79",
+    "category": "pachinko-ama",
+    "name": "eアクダマドライブ79ver.",
+    "aliases": [
+      "アクダマドライブ79",
+      "eアクダマ79"
+    ],
+    "maker": "三洋",
+    "releaseMonth": "2027-01",
+    "tags": [
+      "スマパチ",
+      "甘デジ",
+      "ST"
+    ],
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/machines/5132"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "specType": "1/79.9 / ST36回突破約40% → ST100回継続約75%",
+      "firstHit": "通常時 1/79.9 / 右打ち中実質 1/76.4",
+      "payoutOrBorder": "導入前につき調査中",
+      "keyMetrics": [
+        "初当り後100%でST36回転（突破成功率約40%・残保留4個引き戻し4.9%含む）",
+        "ST36回転中大当りでST100回転「アクダマドライブ」（継続約75%）突入",
+        "残保留での大当りはすべてST100回転へ移行・出玉約360or720個"
+      ]
+    },
+    "memo": "2027年1月4日導入予定（三洋）。突破型ST甘デジスマパチ。",
+    "counterDefs": []
+  },
+  {
     "catalogId": "e-dumbbell-2-77",
     "category": "pachinko-ama",
     "name": "eフィーバーダンベル何キロ持てる？2 77ver.",
