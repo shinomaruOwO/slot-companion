@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRightLeft, Banknote, Check, ChevronDown, ChevronLeft, Clock, Coins, Cpu, Flag, MapPin, Users } from 'lucide-react';
+import { ArrowRightLeft, Banknote, Check, ChevronDown, Clock, Coins, Cpu, Flag, MapPin, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, InvestmentSource, SessionRecord } from '../../db/types';
@@ -54,6 +54,13 @@ export function ActiveSessionScreen({
     const last = session.investmentLogs[session.investmentLogs.length - 1];
     return last?.source ?? 'cash';
   });
+  const [investReceipt, setInvestReceipt] = useState<{
+    id: number;
+    text: string;
+    tone: 'plus' | 'minus';
+  } | null>(null);
+  const receiptTimerRef = useRef<number | null>(null);
+  const minimizedOnceRef = useRef(false);
 
   const counterRecord = useLiveQuery(
     () =>
@@ -76,7 +83,12 @@ export function ActiveSessionScreen({
 
   useEffect(() => {
     const timer = window.setInterval(() => setNowMs(Date.now()), 30000);
-    return () => window.clearInterval(timer);
+    return () => {
+      window.clearInterval(timer);
+      if (receiptTimerRef.current !== null) {
+        window.clearTimeout(receiptTimerRef.current);
+      }
+    };
   }, []);
 
   const showSourceToggle = shouldShowStoredMedalKeypadToggle({
@@ -128,15 +140,35 @@ export function ActiveSessionScreen({
     });
   };
 
+  const currentTabIndex = TAB_ORDER.indexOf(activeTab);
+
   // 左スワイプで次のタブ（実戦・カウント→履歴・設定メモ）、右スワイプで前のタブ
   const tabSwipe = useHorizontalSwipe({
+    canSwipeLeft: currentTabIndex < TAB_ORDER.length - 1,
+    canSwipeRight: currentTabIndex > 0,
     onSwipeLeft: () => moveTab(1),
     onSwipeRight: () => moveTab(-1),
-    edgeGuardPx: 16,
+    edgeGuardPx: 24,
     thresholdPx: 60,
   });
 
+  const triggerInvestReceipt = (text: string, tone: 'plus' | 'minus') => {
+    if (receiptTimerRef.current !== null) {
+      window.clearTimeout(receiptTimerRef.current);
+    }
+    setInvestReceipt({ id: Date.now(), text, tone });
+    receiptTimerRef.current = window.setTimeout(() => {
+      setInvestReceipt(null);
+      receiptTimerRef.current = null;
+    }, 850);
+  };
+
   const handlePushInvestment = async (pushes: number) => {
+    const receiptText =
+      investSource === 'stored'
+        ? `+${Math.round(pushes * loanMedals)}枚`
+        : `+${formatYen(pushes * 1000)}`;
+    triggerInvestReceipt(receiptText, 'plus');
     await adjustSessionInvestment(session.id, {
       source: investSource,
       pushes,
@@ -148,10 +180,20 @@ export function ActiveSessionScreen({
   const handleUndo = async () => {
     const undone = await undoLastSessionInvestment(session.id);
     if (undone.source === 'stored' && undone.medals > 0) {
+      triggerInvestReceipt(`-${undone.medals}枚`, 'minus');
       onNotify(`貯メダル ${formatMedals(undone.medals)} を取り消しました`);
     } else if (undone.amount > 0) {
+      triggerInvestReceipt(`-${formatYen(undone.amount)}`, 'minus');
       onNotify(`現金 ${formatYen(undone.amount)} を取り消しました`);
     }
+  };
+
+  const handleSafeMinimize = () => {
+    if (!minimizedOnceRef.current) {
+      minimizedOnceRef.current = true;
+      onNotify('実戦は継続したままホームへ戻ります（下の「実戦中」から復帰）');
+    }
+    onMinimize();
   };
 
   const handleTogglePlayStyle = async () => {
@@ -167,11 +209,11 @@ export function ActiveSessionScreen({
         <div className="flex items-center gap-1.5 px-3 pt-2 pb-2">
           <button
             type="button"
-            onClick={onMinimize}
-            aria-label="ホームへ戻る"
+            onClick={handleSafeMinimize}
+            aria-label="ホームへ一時退避（実戦は継続）"
             className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised/70 text-brass active:opacity-70"
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronDown className="h-5 w-5" />
           </button>
 
           <div className="min-w-0 flex-1">
@@ -268,11 +310,19 @@ export function ActiveSessionScreen({
       </header>
 
       {/* メイン領域（左右スワイプでタブ移動） */}
-      <div {...tabSwipe.handlers} className="flex min-h-0 flex-1 flex-col">
+      <div
+        {...tabSwipe.handlers}
+        style={{
+          transform: tabSwipe.dragOffset !== 0 ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
+          transition: tabSwipe.isSwiping ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="flex min-h-0 flex-1 flex-col overflow-x-clip"
+      >
         {activeTab === 'play' ? (
           <>
             <CounterTab
               session={session}
+              investReceipt={investReceipt}
               onOpenRecords={() => setActiveTab('records')}
               onNotify={onNotify}
             />

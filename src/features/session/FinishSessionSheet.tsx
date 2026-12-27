@@ -846,50 +846,35 @@ export function FinishSessionSheet({
                 </div>
               </>
             ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor="finish-cash-invest" className="block text-[12px] text-pewter">
-                      現金投資（円）
-                    </label>
-                    <input
-                      id="finish-cash-invest"
-                      type="number"
-                      inputMode="numeric"
-                      value={cashInvestText}
-                      onChange={(e) => setCashInvestText(e.target.value)}
-                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk focus:border-brass focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
-                      換金回収（円）
-                    </label>
-                    <input
-                      id="finish-recovery"
-                      type="number"
-                      inputMode="numeric"
-                      value={recoveryText}
-                      onChange={(e) => setRecoveryText(e.target.value)}
-                      placeholder="0"
-                      className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
-                    />
-                  </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="finish-cash-invest" className="block text-[12px] text-pewter">
+                    現金投資（円）
+                  </label>
+                  <input
+                    id="finish-cash-invest"
+                    type="number"
+                    inputMode="numeric"
+                    value={cashInvestText}
+                    onChange={(e) => setCashInvestText(e.target.value)}
+                    className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                  />
                 </div>
-
-                <button
-                  type="button"
-                  aria-expanded={false}
-                  onClick={() => setStoredSectionOpen(true)}
-                  className="flex h-10 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    <Coins className="h-3.5 w-3.5 text-brass" />
-                    <span>貯メダル・獲得枚数から入力（任意）</span>
-                  </span>
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-              </>
+                <div>
+                  <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
+                    換金回収（円）
+                  </label>
+                  <input
+                    id="finish-recovery"
+                    type="number"
+                    inputMode="numeric"
+                    value={recoveryText}
+                    onChange={(e) => setRecoveryText(e.target.value)}
+                    placeholder="0"
+                    className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                  />
+                </div>
+              </div>
             )}
 
             {/* 回収額クイック加算ボタン */}
@@ -923,6 +908,21 @@ export function FinishSessionSheet({
                 +10k
               </button>
             </div>
+
+            {!storedSectionOpen && (
+              <button
+                type="button"
+                aria-expanded={false}
+                onClick={() => setStoredSectionOpen(true)}
+                className="flex h-10 w-full items-center justify-between rounded-[8px] border border-hairline bg-obsidian/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Coins className="h-3.5 w-3.5 text-brass" />
+                  <span>貯メダル・獲得枚数から入力（任意）</span>
+                </span>
+                <ChevronDown className="h-4 w-4" />
+              </button>
+            )}
           </div>
         )}
 

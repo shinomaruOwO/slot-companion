@@ -37,6 +37,7 @@ import {
   type CounterTemplateDef,
 } from '../../db/presetCatalog';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack';
 import {
   COUNTER_ICON_LIST,
   CounterIconBadge,
@@ -103,6 +104,7 @@ export function MachineEditorSubPage({
   );
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmUnfavorite, setConfirmUnfavorite] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const [catalogEntry, setCatalogEntry] = useState<CatalogMachineEntry | undefined>(() =>
     resolveCatalogEntry(draft.name, draft.catalogId ?? editingMachine?.catalogId)
@@ -130,8 +132,28 @@ export function MachineEditorSubPage({
     };
   }, [machineName, draft.catalogId, editingMachine?.catalogId]);
 
+  const initialDefsKey = useMemo(() => JSON.stringify(draft.counterDefs), [draft.counterDefs]);
+  const isDirty = useMemo(() => {
+    if (machineMemo !== draft.memo) return true;
+    return JSON.stringify(counterDefs) !== initialDefsKey;
+  }, [machineMemo, draft.memo, counterDefs, initialDefsKey]);
+
+  const handleRequestBack = () => {
+    if (isDirty) {
+      setConfirmDiscard(true);
+      return;
+    }
+    onBack();
+  };
+
+  const edgeBack = useEdgeSwipeBack({
+    onBack: handleRequestBack,
+  });
+
   const swipe = useHorizontalSwipe({
     enabled: isExistingMachine,
+    canSwipeLeft: activeTab === 'detail',
+    canSwipeRight: activeTab === 'edit',
     onSwipeLeft: () => {
       if (activeTab === 'detail') setActiveTab('edit');
     },
@@ -308,7 +330,14 @@ export function MachineEditorSubPage({
     (machineCategory ? getCatalogCategoryGroup(machineCategory) : null) === 'pachinko';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div
+      {...edgeBack.handlers}
+      style={{
+        transform: edgeBack.dragOffset > 0 ? `translateX(${edgeBack.dragOffset}px)` : undefined,
+        transition: edgeBack.isSwiping ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <SubPageHeader
         title={isExistingMachine ? editingMachine.name : '機種を追加'}
         subtitle={
@@ -316,7 +345,7 @@ export function MachineEditorSubPage({
             ? 'スワイプで「カウンター・メモ」編集へ切替'
             : '判別・小役項目や解析メモはいつでも変更できます'
         }
-        onBack={onBack}
+        onBack={handleRequestBack}
         maxWidthClass="max-w-[860px]"
         rightSlot={
           <button
@@ -329,6 +358,32 @@ export function MachineEditorSubPage({
           </button>
         }
       />
+
+      {confirmDiscard && (
+        <div className="shrink-0 border-b border-crimson/40 bg-crimson/12 px-4 py-2.5 lg:px-6">
+          <div className="mx-auto flex w-full max-w-[860px] flex-wrap items-center justify-between gap-2">
+            <span className="text-[12.5px] font-semibold text-chalk">
+              未保存の変更があります
+            </span>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDiscard(false)}
+                className="h-9 rounded-[8px] border border-hairline bg-panel px-3 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+              >
+                このまま編集
+              </button>
+              <button
+                type="button"
+                onClick={onBack}
+                className="h-9 rounded-[8px] bg-crimson px-3 text-[12px] font-bold text-on-brass"
+              >
+                破棄して戻る
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* 既存機種のみ：台詳細・解析 / カウンター・メモ の2タブ */}
       {isExistingMachine && (

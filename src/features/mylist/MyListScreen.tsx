@@ -25,6 +25,7 @@ import {
 } from '../../db/presetCatalog';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
+import { scrollElementToTop } from '../../utils/scrollHelpers';
 import { HallFormSheet } from './HallFormSheet';
 import { MemberFormSheet } from './MemberFormSheet';
 import type { MachineEditorDraft } from './MachineEditorSubPage';
@@ -144,6 +145,7 @@ export function MyListScreen({
   const lastHandledNavReqRef = useRef<number>(0);
   const lastHandledResetRef = useRef<number>(resetNonce);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const menuScrollRef = useRef<HTMLDivElement | null>(null);
   const [catalogMachineRequest, setCatalogMachineRequest] = useState<{
     catalogId: string;
     nonce: number;
@@ -284,21 +286,43 @@ export function MyListScreen({
     }
   }, [subPage, guideHallId, resetSubPage]);
 
-  // 下部「マイページ」タブ再タップでメニュー一覧（トップ）へリセット
+  const hasSubOrSheetOpen = Boolean(
+    subPage !== null ||
+      hallSheetOpen ||
+      guideHallId !== null ||
+      memberSheetOpen ||
+      syncConfirmPlan !== null
+  );
+  const resetContextRef = useRef({
+    hasSubOrSheetOpen,
+    resetSubPage,
+    setSyncConfirmPlan,
+  });
+  resetContextRef.current = {
+    hasSubOrSheetOpen,
+    resetSubPage,
+    setSyncConfirmPlan,
+  };
+
+  // 下部「マイページ」タブ再タップ：3段階（①サブ画面/シート閉じ → ②先頭スクロール）
   useEffect(() => {
     if (resetNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetNonce;
-    resetSubPage();
-    setReorderMode(false);
-    setHallSheetOpen(false);
-    setEditingHall(null);
-    setGuideHallId(null);
-    setMemberSheetOpen(false);
-    setEditingMember(null);
-    setMachineEditorDraft(null);
-    setSyncConfirmPlan(null);
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [resetNonce, resetSubPage, setSyncConfirmPlan]);
+    const ctx = resetContextRef.current;
+    if (ctx.hasSubOrSheetOpen) {
+      ctx.resetSubPage();
+      setReorderMode(false);
+      setHallSheetOpen(false);
+      setEditingHall(null);
+      setGuideHallId(null);
+      setMemberSheetOpen(false);
+      setEditingMember(null);
+      setMachineEditorDraft(null);
+      ctx.setSyncConfirmPlan(null);
+      return;
+    }
+    scrollElementToTop(menuScrollRef.current);
+  }, [resetNonce]);
 
   // サブページ遷移時の並び替えモード解除は openSubPage で実施
 
@@ -687,6 +711,7 @@ export function MyListScreen({
 
     return (
       <MyListMenuView
+        scrollContainerRef={menuScrollRef}
         hallCount={halls.length}
         unlinkedHallCount={unlinkedHallGroups.length}
         machineCount={myListMachines.length}

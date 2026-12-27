@@ -1,13 +1,18 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/database';
-import { deleteHallScheduledEventWithCleanup } from '../../db/repositories/halls';
+import {
+  addHallScheduledEvent,
+  deleteHallScheduledEventWithCleanup,
+} from '../../db/repositories/halls';
 import type { SessionRecord } from '../../db/types';
+import type { ToastAction } from '../../components/Toast';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { useTodayDate } from '../../hooks/useTodayDate';
 import { shouldShowGroupSettlementButton } from '../../domain/uxVisibility';
+import { scrollElementIntoSafeView, scrollElementToTop } from '../../utils/scrollHelpers';
 import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settingTags';
 import {
   calcEffectiveDayResult,
@@ -68,7 +73,7 @@ interface HomeScreenProps {
     carryInMedals: number;
     playStyle: 'solo' | 'group';
   }) => void;
-  onNotify: (text: string, tone?: 'neutral' | 'error') => void;
+  onNotify: (text: string, tone?: 'neutral' | 'error', action?: ToastAction) => void;
 }
 
 export function HomeScreen({
@@ -111,6 +116,28 @@ export function HomeScreen({
 
   const lastHandledResetRef = useRef(resetToTodayNonce);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const dayListRef = useRef<HTMLDivElement | null>(null);
+  const hasOverlayOpen = Boolean(
+    selectedSessionId ||
+      manualSheetOpen ||
+      groupSheetOpen ||
+      settleCarryOutTarget ||
+      monthPickerOpen ||
+      guideHallId ||
+      addEventDateKey
+  );
+  const resetContextRef = useRef({
+    hasOverlayOpen,
+    today,
+    todayDateKey,
+    onSelectDateKey,
+  });
+  resetContextRef.current = {
+    hasOverlayOpen,
+    today,
+    todayDateKey,
+    onSelectDateKey,
+  };
 
   // 「記録してノリ打ち精算」からの遷移リクエストを処理
   useEffect(() => {
@@ -135,22 +162,29 @@ export function HomeScreen({
     onSelectDateKey(jumpToDateRequest.dateKey);
   }, [jumpToDateRequest, onSelectDateKey]);
 
-  // 下部「カレンダー」タブ再タップで今月・今日へリセット
+  // 下部「カレンダー」タブ再タップ：3段階（①シート閉じ → ②先頭スクロール → ③今月・今日へリセット）
   useEffect(() => {
     if (resetToTodayNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetToTodayNonce;
-    setViewYear(today.getFullYear());
-    setViewMonthIndex(today.getMonth());
-    onSelectDateKey(todayDateKey);
-    setSelectedSessionId(null);
-    setManualSheetOpen(false);
-    setGroupSheetOpen(false);
-    setMonthPickerOpen(false);
-    setGuideHallId(null);
-    setAddEventDateKey(null);
+    const ctx = resetContextRef.current;
+    if (ctx.hasOverlayOpen) {
+      setSelectedSessionId(null);
+      setManualSheetOpen(false);
+      setGroupSheetOpen(false);
+      setSettleCarryOutTarget(null);
+      setMonthPickerOpen(false);
+      setGuideHallId(null);
+      setAddEventDateKey(null);
+      return;
+    }
+    if (scrollElementToTop(scrollContainerRef.current)) {
+      return;
+    }
+    setViewYear(ctx.today.getFullYear());
+    setViewMonthIndex(ctx.today.getMonth());
+    ctx.onSelectDateKey(ctx.todayDateKey);
     setMonthSlide({ dir: 'right', key: Date.now() });
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [resetToTodayNonce, today, todayDateKey, onSelectDateKey]);
+  }, [resetToTodayNonce]);
 
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
   const rawMonthSessions = useActiveLiveQuery(
@@ -382,6 +416,11 @@ export function HomeScreen({
         setViewMonthIndex(m - 1);
       }
       onSelectDateKey(dateKey);
+      if (typeof window !== 'undefined') {
+        window.requestAnimationFrame(() => {
+          scrollElementIntoSafeView(dayListRef.current, { topMarginPx: 64, bottomMarginPx: 116 });
+        });
+      }
     },
     [viewYear, viewMonthIndex, onSelectDateKey]
   );
@@ -392,12 +431,27 @@ export function HomeScreen({
 
   const handleDeleteScheduledEvent = useCallback(
     async (hallId: string, eventId: string, title: string) => {
+      const targetHall = allHalls.find((h) => h.id === hallId);
+      const targetEvent = targetHall?.scheduledEvents?.find((ev) => ev.id === eventId);
       const res = await deleteHallScheduledEventWithCleanup(hallId, eventId);
       if (res.deleted) {
-        onNotify(`「${title}」を削除しました`);
+        if (targetEvent) {
+          onNotify(`「${title}」を削除しました`, 'neutral', {
+            label: '元に戻す',
+            onClick: () => {
+              void addHallScheduledEvent(hallId, {
+                dateKey: targetEvent.dateKey,
+                title: targetEvent.title,
+                memo: targetEvent.memo,
+              });
+            },
+          });
+        } else {
+          onNotify(`「${title}」を削除しました`);
+        }
       }
     },
-    [onNotify]
+    [allHalls, onNotify]
   );
 
   // カレンダー＋サマリー領域の左右スワイプ（右スワイプで前月・左スワイプで翌月）
@@ -508,7 +562,7 @@ export function HomeScreen({
       </div>
 
       {/* モバイル・タブレットの選択日実戦リスト（左右スワイプで前日・翌日移動） */}
-      <div {...daySwipe.handlers} className="overflow-x-clip lg:hidden">
+      <div ref={dayListRef} {...daySwipe.handlers} className="overflow-x-clip lg:hidden">
           <div
             key={daySlide?.key ?? 'day-init'}
             className={dayAnimClass}

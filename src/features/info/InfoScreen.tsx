@@ -41,6 +41,9 @@ export function InfoScreen({
   const [newsSubTab, setNewsSubTab] = useState<'news' | 'catalog'>('news');
   const lastHandledReqRef = useRef(0);
   const lastHandledResetRef = useRef(resetNonce);
+  const childResetRef = useRef<(() => 'popped' | 'scrolled' | 'at_top') | null>(null);
+  const sectionRef = useRef(section);
+  sectionRef.current = section;
 
   useEffect(() => {
     if (!initialSectionRequest) return;
@@ -55,8 +58,12 @@ export function InfoScreen({
   useEffect(() => {
     if (resetNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetNonce;
-    setSection('news');
-    setNewsSubTab('news');
+    const res = childResetRef.current?.();
+    if (res === 'scrolled' || res === 'popped') return;
+    if (sectionRef.current === 'events') {
+      setSection('news');
+      setNewsSubTab('news');
+    }
   }, [resetNonce]);
 
   const hasNewsContent = newsletters.length > 0 || announcements.length > 0;
@@ -99,6 +106,7 @@ export function InfoScreen({
             announcements={announcements}
             newsletters={newsletters}
             initialTab={newsSubTab}
+            resetActionRef={childResetRef}
             onOpenMyList={onOpenCatalog}
             onOpenCatalogMachine={onOpenCatalogMachine}
           />
@@ -115,6 +123,7 @@ export function InfoScreen({
       ) : (
         <MyPageEventsSubPage
           embedded
+          resetActionRef={childResetRef}
           onJumpToDate={onJumpToDate}
           onOpenHalls={onOpenHalls}
           onNotify={onNotify}

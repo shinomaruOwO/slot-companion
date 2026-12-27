@@ -19,6 +19,7 @@ import type {
 } from '../../db/types';
 import { AmountText } from '../../components/AmountText';
 import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
+import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack';
 import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import { SubPageHeader } from '../../components/SubPageHeader';
@@ -567,8 +568,18 @@ export function SessionEditScreen({
     }
   };
 
+  const edgeBack = useEdgeSwipeBack({
+    enabled: !machinePickerOpen,
+    onBack: () => requestBackRef.current(),
+  });
+
   return (
     <div
+      {...edgeBack.handlers}
+      style={{
+        transform: edgeBack.dragOffset > 0 ? `translateX(${edgeBack.dragOffset}px)` : undefined,
+        transition: edgeBack.isSwiping ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="実戦記録を編集"

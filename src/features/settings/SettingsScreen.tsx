@@ -21,6 +21,8 @@ import {
   type ThemePref,
 } from '../../db/uiPrefs';
 import { useHashSubRoute } from '../../hooks/useHashSubRoute';
+import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack';
+import { scrollElementToTop } from '../../utils/scrollHelpers';
 import { updateAndReloadApp } from '../../pwa/updater';
 
 const CloudSyncSubPage = lazy(() =>
@@ -80,13 +82,25 @@ export function SettingsScreen({
   const lastHandledResetRef = useRef<number>(resetNonce);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // 下部「設定」タブ再タップで設定トップへリセット
+  const resetContextRef = useRef({ subPage, resetSubPage });
+  resetContextRef.current = { subPage, resetSubPage };
+
+  // 下部タブ再タップ：サブ画面中ならトップ復帰、トップなら先頭スクロール
   useEffect(() => {
     if (resetNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetNonce;
-    resetSubPage();
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [resetNonce, resetSubPage]);
+    const ctx = resetContextRef.current;
+    if (ctx.subPage !== null) {
+      ctx.resetSubPage();
+      return;
+    }
+    scrollElementToTop(scrollContainerRef.current);
+  }, [resetNonce]);
+
+  const edgeBack = useEdgeSwipeBack({
+    enabled: subPage === null && Boolean(onBack),
+    onBack: () => onBack?.(),
+  });
 
   const sessionCount = useActiveLiveQuery(() => db.sessions.count(), [], isActive) ?? 0;
   const photoCount =
@@ -194,7 +208,14 @@ export function SettingsScreen({
         : '未設定';
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div
+      {...edgeBack.handlers}
+      style={{
+        transform: edgeBack.dragOffset > 0 ? `translateX(${edgeBack.dragOffset}px)` : undefined,
+        transition: edgeBack.isSwiping ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:px-6 lg:pt-4">
         <div className="mx-auto flex w-full max-w-[860px] items-center gap-2">
           {onBack && (

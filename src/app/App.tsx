@@ -12,6 +12,7 @@ import {
 } from '../db/uiPrefs';
 import { initPwaUpdateWatcher, updateAndReloadApp } from '../pwa/updater';
 import {
+  getLastSeenChangelogVersion,
   hasUnreadChangelog,
   LATEST_CHANGELOG_VERSION,
   markChangelogSeen,
@@ -40,7 +41,7 @@ import { AppNoticeBanner } from './AppNoticeBanner';
 import { BottomNav, type NavRoute } from './BottomNav';
 import { SideNav } from './SideNav';
 import { clearForeignTabHash, resolveInitialTabFromHash } from './router';
-import { Toast, type ToastMessage } from '../components/Toast';
+import { Toast, type ToastAction, type ToastMessage } from '../components/Toast';
 
 // 初回表示（ホーム画面）以外の画面・シートを遅延読み込みして初期バンドルを軽量化
 const StartSessionSheet = lazy(() =>
@@ -187,9 +188,12 @@ export function App() {
   const [syncHasError, setSyncHasError] = useState(() => Boolean(loadRepoSyncConfig().lastError));
   const [bgSyncing, setBgSyncing] = useState(false);
 
-  const notify = useCallback((text: string, tone: 'neutral' | 'error' = 'neutral') => {
-    setToast({ id: Date.now(), text, tone });
-  }, []);
+  const notify = useCallback(
+    (text: string, tone: 'neutral' | 'error' = 'neutral', action?: ToastAction) => {
+      setToast({ id: Date.now(), text, tone, action });
+    },
+    []
+  );
 
   const sessionCount = useLiveQuery(() => db.sessions.count(), []) ?? 0;
   const totalPhotoCount =
@@ -201,9 +205,11 @@ export function App() {
     const stopThemeWatcher = watchSystemTheme();
 
     // 更新リロード時に付与した _upd クエリをURLから静かに消去し、更新お知らせを表示
+    let isExplicitUpdateReload = false;
     try {
       const url = new URL(window.location.href);
       if (url.searchParams.has('_upd')) {
+        isExplicitUpdateReload = true;
         url.searchParams.delete('_upd');
         window.history.replaceState(null, '', url.toString());
         if (getShowWhatsNewBannerPref()) {
@@ -251,7 +257,14 @@ export function App() {
 
     void import('../db/seed')
       .then(({ ensureInitialPresets }) => ensureInitialPresets())
-      .then(() => {
+      .then(async () => {
+        if (!isExplicitUpdateReload && getLastSeenChangelogVersion() === null) {
+          const existingSessions = await db.sessions.count();
+          if (existingSessions === 0 && !disposed) {
+            markChangelogSeen(LATEST_CHANGELOG_VERSION);
+            setWhatsNewBannerVisible(false);
+          }
+        }
         if (!disposed) return runBgSync('startup');
       })
       .catch(() => {
@@ -475,7 +488,12 @@ export function App() {
   };
 
   const handleNavigate = (nextRoute: NavRoute) => {
-    resetOverlayPage();
+    if (overlayPage !== null) {
+      resetOverlayPage();
+      if (nextRoute === route) {
+        return;
+      }
+    }
     if (nextRoute === route) {
       if (nextRoute === 'home') {
         setHomeResetNonce((n) => n + 1);

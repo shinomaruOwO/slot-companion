@@ -83,7 +83,9 @@ export function HomeEventsView({
       ? INITIAL_TAB_POLICY.homeEventsWithRegistered
       : INITIAL_TAB_POLICY.homeEventsWhenRegisteredEmpty
   );
-  const [eventScope, setEventScope] = useState<EventScopeFilter>('registered');
+  const [userEventScope, setUserEventScope] = useState<EventScopeFilter | null>(null);
+  const eventScope: EventScopeFilter =
+    userEventScope ?? (halls.length > 0 ? 'registered' : 'area');
   const [eventQuery, setEventQuery] = useState('');
   const [candidateSource, setCandidateSource] = useState<CandidateSourceFilter>('all');
   const [upcomingOnly, setUpcomingOnly] = useState(true);
@@ -108,6 +110,8 @@ export function HomeEventsView({
   const [deletingEventKey, setDeletingEventKey] = useState<string | null>(null);
 
   const tabSwipe = useHorizontalSwipe({
+    canSwipeLeft: mainTab === 'registered',
+    canSwipeRight: mainTab === 'candidates',
     onSwipeLeft: () => {
       if (mainTab === 'registered') setMainTab('candidates');
     },
@@ -516,11 +520,11 @@ export function HomeEventsView({
           <div className="space-y-2">
             {/* 表示スコープ：登録店舗のみ ／ マイエリア検索 */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-[8px] border border-hairline bg-panel p-1">
+              <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-[10px] border border-hairline bg-panel p-0.5">
                 <button
                   type="button"
-                  onClick={() => setEventScope('registered')}
-                  className={`h-8 rounded-[6px] px-2 text-[12px] font-semibold transition-colors ${
+                  onClick={() => setUserEventScope('registered')}
+                  className={`h-9 rounded-[7px] px-2 text-[12px] font-semibold transition-colors ${
                     eventScope === 'registered'
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
@@ -530,8 +534,8 @@ export function HomeEventsView({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEventScope('area')}
-                  className={`h-8 rounded-[6px] px-2 text-[12px] font-semibold transition-colors ${
+                  onClick={() => setUserEventScope('area')}
+                  className={`h-9 rounded-[7px] px-2 text-[12px] font-semibold transition-colors ${
                     eventScope === 'area'
                       ? 'bg-brass text-on-brass'
                       : 'text-pewter active:text-chalk'
@@ -752,7 +756,7 @@ export function HomeEventsView({
           onShowAllDates={() => setUpcomingOnly(false)}
           onResetFilters={() => {
             setCandidateSource('all');
-            setEventScope('registered');
+            setUserEventScope(null);
             setEventQuery('');
             setVisitMediaFilter('all');
             handleChangeVisitPrefecture(activityAreas.length > 0 ? 'activity' : 'all');

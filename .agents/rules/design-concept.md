@@ -1,6 +1,6 @@
 # スロログ（slot-companion）デザイン・意図的仕様ルール
 
-本ルールはエージェント向けの**不変ガードレール一覧**。詳細なサイズ表・共通コンポーネント一覧・画面設計・レイヤー構成は [docs/DESIGN_CONCEPT.md](../../docs/DESIGN_CONCEPT.md) を正とする。
+本ルールはエージェント向けの**不変ガードレール一覧**。詳細なサイズ表・共通コンポーネント一覧・画面設計・レイヤー構成は [docs/DESIGN_CONCEPT.md](../../docs/DESIGN_CONCEPT.md)、UX品質・画面遷移・再タップ・ジェスチャーの受け入れ基準は [docs/UX_REQUIREMENTS.md](../../docs/UX_REQUIREMENTS.md) を正とする。
 
 ## 変更禁止・必須チェック
 - **基準端末・iOS 配慮**: iPhone 論理幅 **390px** 片手操作を基準（`lg:` 以上は拡張対応）。`src/styles/index.css` の `@media (pointer: coarse)` における `input / select / textarea { font-size: 16px; }` は削除・弱体化厳禁。モバイル全画面オーバーレイ（`fixed inset-0 z-[45]`）先頭に `<div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />` を配置する。

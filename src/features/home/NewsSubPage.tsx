@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import {
   BarChart3,
   CalendarDays,
@@ -20,12 +20,14 @@ import {
   type NewsletterIssue,
 } from '../../db/presetCatalog';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
+import { prefersReducedMotion, scrollElementToTop } from '../../utils/scrollHelpers';
 
 interface NewsSubPageProps {
   announcements: readonly CatalogAnnouncement[];
   newsletters?: readonly NewsletterIssue[];
   initialTab?: 'news' | 'catalog';
   embedded?: boolean;
+  resetActionRef?: MutableRefObject<(() => 'popped' | 'scrolled' | 'at_top') | null>;
   onBack?: () => void;
   onOpenMyList?: () => void;
   onOpenCatalogMachine?: (catalogId: string) => void;
@@ -75,6 +77,7 @@ export function NewsSubPage({
   newsletters = [],
   initialTab,
   embedded = false,
+  resetActionRef,
   onBack,
   onOpenMyList,
   onOpenCatalogMachine,
@@ -144,14 +147,38 @@ export function NewsSubPage({
     setSlideAnim({ dir: nextIdx > safeIssueIndex ? 'right' : 'left', key: Date.now() });
     setIssueIndex(nextIdx);
     setExpandedItems(new Set());
-    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollRef.current?.scrollTo({
+      top: 0,
+      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    });
   };
 
   const issueSwipe = useHorizontalSwipe({
     enabled: activeTab === 'news' && newsletters.length > 1,
+    canSwipeLeft: safeIssueIndex < newsletters.length - 1,
+    canSwipeRight: safeIssueIndex > 0,
     onSwipeLeft: () => goToIssueIndex(safeIssueIndex + 1),
     onSwipeRight: () => goToIssueIndex(safeIssueIndex - 1),
   });
+
+  useEffect(() => {
+    if (!resetActionRef) return;
+    resetActionRef.current = () => {
+      if (scrollElementToTop(scrollRef.current)) {
+        return 'scrolled';
+      }
+      if (activeTab !== 'news' || safeIssueIndex !== 0 || expandedItems.size > 0) {
+        setActiveTab(hasNews ? 'news' : 'catalog');
+        setIssueIndex(0);
+        setExpandedItems(new Set());
+        return 'popped';
+      }
+      return 'at_top';
+    };
+    return () => {
+      resetActionRef.current = null;
+    };
+  }, [resetActionRef, activeTab, safeIssueIndex, expandedItems.size, hasNews]);
 
   const handleJumpToMachine = (catalogId: string) => {
     onOpenCatalogMachine?.(catalogId);

@@ -214,6 +214,9 @@ export function AnalyticsScreen({
 
   const breakdownSwipe = useHorizontalSwipe({
     enabled: !pickerTarget && !drilldown && !searchOpen && !shareOpen && !selectedSessionId,
+    canSwipeLeft:
+      currentBreakdownStepIndex >= 0 && currentBreakdownStepIndex < visibleSteps.length - 1,
+    canSwipeRight: currentBreakdownStepIndex > 0,
     onSwipeLeft: () => {
       if (
         currentBreakdownStepIndex >= 0 &&
@@ -292,23 +295,49 @@ export function AnalyticsScreen({
     scrollContainerRef.current?.scrollTo({ top: 0 });
   }, [hallHistoryRequest, allSessions]);
 
+  const hasOverlayOpen = Boolean(
+    pickerTarget || drilldown || searchOpen || shareOpen || selectedSessionId
+  );
+  const resetContextRef = useRef({
+    hasOverlayOpen,
+    currentYear,
+    currentMonthKey,
+  });
+  resetContextRef.current = {
+    hasOverlayOpen,
+    currentYear,
+    currentMonthKey,
+  };
+
   useEffect(() => {
     if (resetToYearNonce === lastHandledResetRef.current) return;
     lastHandledResetRef.current = resetToYearNonce;
+    const ctx = resetContextRef.current;
+    if (ctx.hasOverlayOpen) {
+      setPickerTarget(null);
+      setDrilldown(null);
+      setSearchOpen(false);
+      setShareOpen(false);
+      setSelectedSessionId(null);
+      return;
+    }
+    const el = scrollContainerRef.current;
+    if (el && el.scrollTop > 12) {
+      const reduced =
+        typeof window !== 'undefined' &&
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      return;
+    }
     setScope('year');
-    setSelectedYear(currentYear);
-    setSelectedMonthKey(currentMonthKey);
+    setSelectedYear(ctx.currentYear);
+    setSelectedMonthKey(ctx.currentMonthKey);
     setChartMode('slump');
     setBreakdownGroup('timeline');
     setTimelineSubTab('period');
     setBreakdownMediaFilter('all');
-    setPickerTarget(null);
-    setDrilldown(null);
-    setSearchOpen(false);
-    setShareOpen(false);
-    setSelectedSessionId(null);
-    scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [resetToYearNonce, currentYear, currentMonthKey]);
+  }, [resetToYearNonce]);
 
   const shiftSelectedMonth = (delta: number) => {
     setSelectedMonthKey((prev) => shiftMonthKey(prev, delta));

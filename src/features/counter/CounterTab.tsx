@@ -30,11 +30,17 @@ type TapMode = 'plus' | 'minus';
 
 interface CounterTabProps {
   session: SessionRecord;
+  investReceipt?: { id: number; text: string; tone: 'plus' | 'minus' } | null;
   onOpenRecords?: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
-export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps) {
+export function CounterTab({
+  session,
+  investReceipt = null,
+  onOpenRecords,
+  onNotify,
+}: CounterTabProps) {
   const { matchedMachine, fallbackDefs, payload } = useSessionMachineContext(session);
 
   const sameDaySessions =
@@ -318,6 +324,7 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
           session={session}
           payload={payload}
           sameDayPlay={sameDayPlay}
+          investReceipt={investReceipt}
           activeSheet={activeSheet}
           medalsText={medalsText}
           carryInMedals={carryInMedals}

@@ -17,6 +17,7 @@ import { db } from '../../db/database';
 import type { MediaAssetRecord, SessionRecord } from '../../db/types';
 import { resolveSessionMediaKey, updateMediaAssetLabel } from '../../db/repositories/mediaAssets';
 import { useMediaAssetUrl } from '../../hooks/useMediaBlobUrl';
+import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack';
 import { CompactSelect } from '../../components/CompactSelect';
 import { ImageLightboxModal } from '../../components/ImageLightboxModal';
 import { MediaAssetImage } from '../../components/MediaAssetImage';
@@ -259,8 +260,20 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
     }
   };
 
+  const edgeBack = useEdgeSwipeBack({
+    enabled: lightboxIndex === null && openSessionId === null,
+    onBack,
+  });
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div
+      {...edgeBack.handlers}
+      style={{
+        transform: edgeBack.dragOffset > 0 ? `translateX(${edgeBack.dragOffset}px)` : undefined,
+        transition: edgeBack.isSwiping ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <SubPageHeader
         title="思い出ギャラリー"
         subtitle={`全 ${photos.length} 枚（${isPhotoSyncActive ? 'GitHub同期ON' : '端末内保存'}）`}

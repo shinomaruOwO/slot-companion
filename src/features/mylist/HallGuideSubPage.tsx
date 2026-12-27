@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CalendarDays, Coins, Flame, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
+import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack';
 import { addHallScheduledEvent, deleteHallScheduledEvent } from '../../db/repositories/halls';
 import type { HallPreset } from '../../db/types';
 import {
@@ -72,8 +73,20 @@ export function HallGuideSubPage({
     onNotify('予定を削除しました');
   };
 
+  const edgeBack = useEdgeSwipeBack({
+    enabled: !editSheetOpen,
+    onBack,
+  });
+
   return (
-    <div className="fixed inset-0 z-[45] flex flex-col bg-obsidian">
+    <div
+      {...edgeBack.handlers}
+      style={{
+        transform: edgeBack.dragOffset > 0 ? `translateX(${edgeBack.dragOffset}px)` : undefined,
+        transition: edgeBack.isSwiping ? 'none' : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+      }}
+      className="fixed inset-0 z-[45] flex flex-col bg-obsidian"
+    >
       <div aria-hidden="true" className="safe-top shrink-0 bg-obsidian lg:hidden" />
 
       <SubPageHeader

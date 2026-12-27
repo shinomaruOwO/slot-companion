@@ -6,7 +6,7 @@ import { STORAGE_KEYS } from '../db/storageKeys';
  */
 export const LATEST_CHANGELOG_VERSION = 'v6.0.0';
 export const LATEST_CHANGELOG_TITLE =
-  '「情報」タブ新設と設定の集約で全体配置を整理し、初見でも迷わない段階的開示（引き算UX）へ刷新';
+  '「情報」タブ新設・マイページ1列リスト化・全タブ再タップ復帰で迷わない段階的開示（引き算UX）へ刷新';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

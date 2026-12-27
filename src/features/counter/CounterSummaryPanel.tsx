@@ -16,6 +16,7 @@ interface CounterSummaryPanelProps {
   session: SessionRecord;
   payload: SessionCounterPayload;
   sameDayPlay: SameDayPlaySummary;
+  investReceipt?: { id: number; text: string; tone: 'plus' | 'minus' } | null;
   activeSheet: SummaryOverlaySheet;
   medalsText: string;
   carryInMedals: number | null;
@@ -52,6 +53,7 @@ export function CounterSummaryPanel({
   session,
   payload,
   sameDayPlay,
+  investReceipt = null,
   activeSheet,
   medalsText,
   carryInMedals,
@@ -140,13 +142,32 @@ export function CounterSummaryPanel({
             type="button"
             onClick={() => onChangeActiveSheet('invest')}
             aria-label="本日総投資・稼働タイムラインを開く"
-            className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
+            className={`relative px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60 ${
+              investReceipt
+                ? investReceipt.tone === 'minus'
+                  ? 'counter-flash-minus'
+                  : 'counter-flash-plus'
+                : ''
+            }`}
           >
             <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
               <span className="truncate">
                 {isMultiMachine ? '本日総投資' : '総投資'}
               </span>
-              <span className="shrink-0 text-brass">▾</span>
+              {investReceipt ? (
+                <span
+                  key={investReceipt.id}
+                  className={`shrink-0 rounded-[4px] px-1 py-0.2 font-num text-[9.5px] font-bold ${
+                    investReceipt.tone === 'minus'
+                      ? 'bg-crimson/18 text-crimson'
+                      : 'bg-brass/18 text-brass'
+                  }`}
+                >
+                  {investReceipt.text}
+                </span>
+              ) : (
+                <span className="shrink-0 text-brass">▾</span>
+              )}
             </div>
             <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-chalk">
               {formatYen(sameDayPlay.totalInvestment)}

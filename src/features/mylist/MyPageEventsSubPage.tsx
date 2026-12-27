@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { SubPageHeader } from '../../components/SubPageHeader';
@@ -20,6 +20,7 @@ import {
   type VisitScheduleItem,
 } from '../../db/visitSchedule';
 import { useTodayDate } from '../../hooks/useTodayDate';
+import { scrollElementToTop } from '../../utils/scrollHelpers';
 import { HomeEventsView } from '../home/HomeEventsView';
 import {
   calcEffectiveDayResult,
@@ -42,6 +43,7 @@ const DayEventAddSheet = lazy(() =>
 
 interface MyPageEventsSubPageProps {
   embedded?: boolean;
+  resetActionRef?: MutableRefObject<(() => 'popped' | 'scrolled' | 'at_top') | null>;
   onBack?: () => void;
   onJumpToDate: (dateKey: string) => void;
   onOpenHalls: () => void;
@@ -55,6 +57,7 @@ function formatShortDate(dateKey: string): string {
 
 export function MyPageEventsSubPage({
   embedded = false,
+  resetActionRef,
   onBack,
   onJumpToDate,
   onOpenHalls,
@@ -65,6 +68,7 @@ export function MyPageEventsSubPage({
   const [viewMonthIndex, setViewMonthIndex] = useState(() => today.getMonth());
   const [guideHallId, setGuideHallId] = useState<string | null>(null);
   const [addEventDateKey, setAddEventDateKey] = useState<string | null>(null);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     void fetchVisitSchedule(false).catch(() => {});
@@ -73,6 +77,29 @@ export function MyPageEventsSubPage({
   const monthPrefix = getMonthPrefix(viewYear, viewMonthIndex);
   const isCurrentMonth =
     viewYear === today.getFullYear() && viewMonthIndex === today.getMonth();
+
+  useEffect(() => {
+    if (!resetActionRef) return;
+    resetActionRef.current = () => {
+      if (guideHallId !== null || addEventDateKey !== null) {
+        setGuideHallId(null);
+        setAddEventDateKey(null);
+        return 'popped';
+      }
+      if (scrollElementToTop(scrollContainerRef.current)) {
+        return 'scrolled';
+      }
+      if (!isCurrentMonth) {
+        setViewYear(today.getFullYear());
+        setViewMonthIndex(today.getMonth());
+        return 'popped';
+      }
+      return 'at_top';
+    };
+    return () => {
+      resetActionRef.current = null;
+    };
+  }, [resetActionRef, guideHallId, addEventDateKey, isCurrentMonth, today]);
 
   const allHalls = useLiveQuery(() => db.halls.toArray(), []) ?? [];
   const monthSessions =
@@ -227,8 +254,8 @@ export function MyPageEventsSubPage({
       {embedded ? (
         <div className="shrink-0 bg-obsidian px-4 pb-2">
           <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-2">
-            <span className="text-[12px] text-pewter">特定日・取材・来店からカレンダー登録</span>
-            <div className="flex items-center gap-1">
+            <span className="truncate text-[12px] font-medium text-pewter">表示月</span>
+            <div className="flex shrink-0 items-center gap-1">
               {!isCurrentMonth && (
                 <button
                   type="button"
@@ -307,7 +334,10 @@ export function MyPageEventsSubPage({
         />
       )}
 
-      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8">
+      <div
+        ref={scrollContainerRef}
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8"
+      >
         <HomeEventsView
           year={viewYear}
           monthIndex={viewMonthIndex}

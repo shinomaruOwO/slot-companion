@@ -42,6 +42,18 @@ async function waitForServer(url, timeoutMs = 15000) {
   throw new Error(`Preview server did not start within ${timeoutMs}ms`);
 }
 
+async function assertNoHorizontalOverflow(page, label) {
+  const metrics = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  if (metrics.scrollWidth > metrics.clientWidth) {
+    throw new Error(
+      `[LAY-01] ${label} で横オーバーフローが発生しています: scrollWidth=${metrics.scrollWidth} > clientWidth=${metrics.clientWidth}`
+    );
+  }
+}
+
 async function main() {
   const distDir = path.resolve(process.cwd(), 'dist');
   if (!fs.existsSync(distDir)) {
@@ -82,6 +94,7 @@ async function main() {
     });
 
     await page.goto(BASE_URL, { waitUntil: 'networkidle' });
+    await assertNoHorizontalOverflow(page, '初期ホーム');
 
     // 1. Viewport ズーム阻害がないこと
     const viewportContent = await page.locator('meta[name="viewport"]').getAttribute('content');
@@ -192,7 +205,25 @@ async function main() {
     const add5kBtn = page.getByRole('button', { name: '現金 5,000円追加' });
     await add5kBtn.waitFor({ state: 'visible', timeout: 5000 });
     await add5kBtn.click();
+    // [FEED-01] 押下直後に視覚レシート +¥5,000 が表示されること
+    await page.getByText('+¥5,000').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('¥5,000').first().waitFor({ state: 'visible', timeout: 5000 });
+    await assertNoHorizontalOverflow(page, '実戦中');
+
+    // [SAF-01] 一時退避ボタンでホームへ戻っても実戦は継続し、下部「実戦中」で復帰できること
+    await page.getByRole('button', { name: 'ホームへ一時退避（実戦は継続）' }).click();
+    const toastStatus = page.getByRole('status').filter({ hasText: '実戦は継続' }).first();
+    await toastStatus.waitFor({ state: 'visible', timeout: 5000 });
+    const toastBox = await toastStatus.boundingBox();
+    if (!toastBox || toastBox.y < 400) {
+      throw new Error(`Toast が上部ヘッダー付近に表示されています: y=${toastBox?.y ?? -1}`);
+    }
+    const activeNavBtn = page
+      .getByRole('navigation', { name: 'メインナビゲーション' })
+      .getByRole('button', { name: /実戦中/ });
+    await activeNavBtn.waitFor({ state: 'visible', timeout: 5000 });
+    await activeNavBtn.click();
+    await page.getByRole('button', { name: '実戦終了' }).waitFor({ state: 'visible', timeout: 5000 });
 
     // 終了精算シートを開き回収 12,000円を入力して記録
     await page.getByRole('button', { name: '実戦終了' }).click();
@@ -205,6 +236,22 @@ async function main() {
     // ホーム画面に戻って記録が表示されること（PC用hiddenリストを除き可視要素を検証）
     await page.getByText('マイジャグラーVI').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('+¥7,000').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await assertNoHorizontalOverflow(page, 'ホーム記録後');
+
+    // [SAF-02] 実戦詳細 → 編集 → 未保存変更時に確認バーが出て誤離脱しないこと
+    await page.getByText('マイジャグラーVI').locator('visible=true').first().click();
+    const editCheckDetail = page.getByRole('dialog', { name: 'マイジャグラーVI' });
+    await editCheckDetail.waitFor({ state: 'visible', timeout: 5000 });
+    await editCheckDetail.getByRole('button', { name: '編集する' }).click();
+    const editDialog = page.getByRole('dialog', { name: '実戦記録を編集' });
+    await editDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await editDialog.locator('textarea').fill('未保存ガードテスト');
+    await editDialog.getByRole('button', { name: '戻る' }).first().click();
+    await editDialog.getByText('未保存の変更があります').waitFor({ state: 'visible', timeout: 5000 });
+    await editDialog.getByRole('button', { name: '破棄して戻る' }).click();
+    await editDialog.waitFor({ state: 'hidden', timeout: 5000 });
+    await editCheckDetail.getByRole('button', { name: '閉じる' }).click();
+    await editCheckDetail.waitFor({ state: 'hidden', timeout: 5000 });
 
     // 3.2. 複数台移動（持ち玉移動 → 2台目本日総投資表示 → 持ち玉キープ待機 → 換金確定 → ノリ打ち一括換金精算）
     await page
@@ -306,6 +353,7 @@ async function main() {
     // 4. データ画面へ遷移して表示エラーがなく、スロット専業時はパチンコ媒体切替が隠れ、詳細アコーディオンが開くこと
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'データ' }).click();
     await page.getByText('内訳データ').first().waitFor({ state: 'visible', timeout: 5000 });
+    await assertNoHorizontalOverflow(page, 'データ');
     const pachinkoFilterCount = await page.getByRole('button', { name: 'パチンコ', exact: true }).count();
     if (pachinkoFilterCount !== 0) {
       throw new Error('スロット専業状態で「パチンコ」切替ボタンが表示されています');
@@ -313,10 +361,36 @@ async function main() {
     await page.getByRole('button', { name: /平均・稼働日数・最高\/最低を見る/ }).click();
     await page.getByText('1台最高').first().waitFor({ state: 'visible', timeout: 5000 });
 
-    // 4.5. 情報タブへ遷移してニュース・新台とイベント・来店を切り替えられること
-    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: '情報' }).click();
+    // 4.5. [NAV-02] 情報タブへ遷移 → スクロール後に「情報」再タップで最上部へ戻ること＆イベント・来店切替確認
+    const infoNavBtn = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: '情報' });
+    await infoNavBtn.click();
+    await assertNoHorizontalOverflow(page, '情報');
+    const infoScrolled = await page.evaluate(() => {
+      const scrollers = Array.from(document.querySelectorAll('.overflow-y-auto')).filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && el.scrollHeight > el.clientHeight + 20;
+      });
+      const target = scrollers[scrollers.length - 1];
+      if (!target) return false;
+      target.scrollTop = 220;
+      return target.scrollTop > 100;
+    });
+    if (infoScrolled) {
+      await infoNavBtn.click();
+      await page.waitForFunction(
+        () => {
+          const scrollers = Array.from(document.querySelectorAll('.overflow-y-auto')).filter((el) => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && el.scrollHeight > el.clientHeight + 20;
+          });
+          const target = scrollers[scrollers.length - 1];
+          return !target || target.scrollTop <= 2;
+        },
+        { timeout: 5000 }
+      );
+    }
     await page.getByRole('button', { name: 'イベント・来店' }).first().click();
-    await page.getByText('特定日・取材・来店からカレンダー登録').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('今月のイベント日').first().waitFor({ state: 'visible', timeout: 5000 });
 
     // 5. マイページ右上「設定」から設定画面へ遷移 → 更新履歴・ストレージ確認 → 戻る
     await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
@@ -335,8 +409,20 @@ async function main() {
     await page.getByRole('button', { name: '戻る' }).first().click();
     await page.getByRole('button', { name: 'マイページへ戻る' }).click();
 
-    // 6. マイページ → 思い出ギャラリー（写真描画＆ライトボックス） & マイ店舗 & マイランキング確認
-    await page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' }).click();
+    // 6. [LAY-02 / NAV-02] マイページ 1列 Inset Grouped リスト検証 → 思い出ギャラリー & マイ店舗（再タップ復帰） & マイランキング確認
+    const myPageNavBtn = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'マイページ' });
+    await myPageNavBtn.click();
+    await page.getByText('マイデータ管理').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByText('コレクション・プロフィール').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await assertNoHorizontalOverflow(page, 'マイページ');
+    const myHallRowBox = await page
+      .getByRole('button', { name: /マイ店舗/ })
+      .locator('visible=true')
+      .first()
+      .boundingBox();
+    if (!myHallRowBox || myHallRowBox.width < 320) {
+      throw new Error(`[LAY-02] マイページの1列リスト行幅が不足しています: ${myHallRowBox?.width ?? 0}`);
+    }
     await page.getByText('マイ店舗').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('マイ機種').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
@@ -386,11 +472,42 @@ async function main() {
         }
       }
     }
-    await page.getByRole('button', { name: '戻る' }).first().click();
+    // [NAV-02] サブ画面中に「マイページ」タブ再タップでトップへ復帰（Pop-to-Root）すること
+    await myPageNavBtn.click();
+    await page.getByText('マイデータ管理').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
     await page.getByText('マイランキング').first().click();
     await page.getByText('0 / 10 枠').waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('10位を選ぶ').waitFor({ state: 'visible', timeout: 5000 });
+
+    // [NAV-02] カレンダー戻り＆再タップ先頭スクロール確認
+    const homeNavBtn = page.getByRole('navigation', { name: 'メインナビゲーション' }).getByRole('button', { name: 'カレンダー' });
+    await homeNavBtn.click();
+    await assertNoHorizontalOverflow(page, 'カレンダー復帰');
+    const homeScrolled = await page.evaluate(() => {
+      const scrollers = Array.from(document.querySelectorAll('.overflow-y-auto')).filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0 && el.scrollHeight > el.clientHeight + 20;
+      });
+      const target = scrollers[scrollers.length - 1];
+      if (!target) return false;
+      target.scrollTop = 200;
+      return target.scrollTop > 100;
+    });
+    if (homeScrolled) {
+      await homeNavBtn.click();
+      await page.waitForFunction(
+        () => {
+          const scrollers = Array.from(document.querySelectorAll('.overflow-y-auto')).filter((el) => {
+            const rect = el.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && el.scrollHeight > el.clientHeight + 20;
+          });
+          const target = scrollers[scrollers.length - 1];
+          return !target || target.scrollTop <= 2;
+        },
+        { timeout: 5000 }
+      );
+    }
 
     if (pageErrors.length > 0) {
       throw new Error(`Page errors detected: ${pageErrors.join(' | ')}`);

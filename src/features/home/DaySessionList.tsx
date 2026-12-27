@@ -444,11 +444,11 @@ export function DaySessionList({
         <div className="px-4 py-7" aria-hidden="true" />
       ) : sessions.length === 0 && !activeSession ? (
         isFirstTimeUser ? (
-          <div className="space-y-3 px-4 py-5">
+          <div className="space-y-2.5 px-3.5 py-3.5">
             <div className="text-center">
               <p className="text-[14px] font-bold text-chalk">最初の実戦を記録しましょう</p>
               <p className="mt-0.5 text-[11.5px] text-pewter">
-                打ち始めのリアルタイム記録と、過去結果の登録を使い分けられます
+                リアルタイム記録と過去結果の登録を選べます
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -456,28 +456,29 @@ export function DaySessionList({
                 <button
                   type="button"
                   onClick={onStartLiveSession}
-                  className="flex flex-col items-start gap-1 rounded-[12px] border border-brass/35 bg-brass/12 p-3 text-left active:bg-brass/18"
+                  className="flex flex-col items-start gap-1 rounded-[12px] border border-brass/35 bg-brass/12 p-2.5 text-left active:bg-brass/18"
                 >
                   <span className="inline-flex items-center gap-1 text-[13px] font-bold text-brass">
                     <Play className="h-3.5 w-3.5 fill-current" />
                     <span>実戦を開始</span>
                   </span>
                   <span className="text-[11px] leading-snug text-pewter">
-                    今から打つ台を投資・小役つきで記録
+                    今から打つ台を記録
                   </span>
                 </button>
               )}
               <button
                 type="button"
+                aria-label="この日に実戦を追加"
                 onClick={onAddPastSession}
-                className="flex flex-col items-start gap-1 rounded-[12px] border border-hairline bg-obsidian/65 p-3 text-left active:bg-panel-raised/60"
+                className="flex flex-col items-start gap-1 rounded-[12px] border border-hairline bg-obsidian/65 p-2.5 text-left active:bg-panel-raised/60"
               >
                 <span className="inline-flex items-center gap-1 text-[13px] font-bold text-chalk">
                   <Plus className="h-3.5 w-3.5 text-brass" />
-                  <span>この日に実戦を追加</span>
+                  <span>実戦を追加</span>
                 </span>
                 <span className="text-[11px] leading-snug text-pewter">
-                  過去の結果を金額だけサッと登録
+                  過去の結果をサッと登録
                 </span>
               </button>
             </div>

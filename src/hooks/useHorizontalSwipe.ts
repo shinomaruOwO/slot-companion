@@ -2,6 +2,8 @@ import { useRef, useState, type TouchEvent } from 'react';
 
 interface UseHorizontalSwipeOptions {
   enabled?: boolean;
+  canSwipeLeft?: boolean; // 左へ進めるか（次へ）
+  canSwipeRight?: boolean; // 右へ戻れるか（前へ）
   onSwipeLeft?: () => void; // 指を右→左へ（次へ）
   onSwipeRight?: () => void; // 指を左→右へ（前へ）
   edgeGuardPx?: number;
@@ -11,9 +13,11 @@ interface UseHorizontalSwipeOptions {
 
 export function useHorizontalSwipe({
   enabled = true,
+  canSwipeLeft = true,
+  canSwipeRight = true,
   onSwipeLeft,
   onSwipeRight,
-  edgeGuardPx = 22,
+  edgeGuardPx = 24,
   thresholdPx = 56,
   maxDragPx = 24,
 }: UseHorizontalSwipeOptions) {
@@ -33,7 +37,7 @@ export function useHorizontalSwipe({
     const t = e.touches[0];
     if (!t) return;
     const vw = typeof window !== 'undefined' ? window.innerWidth : 480;
-    // iOS 画面端の戻る／進むスワイプとの競合を防止
+    // iOS 画面端の戻る／進むスワイプ（0..24px）との競合を防止
     if (t.clientX < edgeGuardPx || t.clientX > vw - edgeGuardPx) {
       stateRef.current = null;
       return;
@@ -79,9 +83,12 @@ export function useHorizontalSwipe({
         return;
       }
       st.lastDx = dx;
-      // 控えめな視覚フィードバック（画面が横に大きく動きすぎないように制限）
       const sign = dx >= 0 ? 1 : -1;
-      const damped = Math.min(maxDragPx, absDx * 0.22);
+      const canMove = dx < 0 ? canSwipeLeft : canSwipeRight;
+      // 進行不可の端では強いラバーバンド抵抗のみ表示
+      const damped = canMove
+        ? Math.min(maxDragPx, absDx * 0.22)
+        : Math.min(6, absDx * 0.08);
       setDragOffset(sign * damped);
     }
   };
@@ -104,9 +111,9 @@ export function useHorizontalSwipe({
     setDragOffset(0);
 
     if (triggered) {
-      if (dx > 0) {
+      if (dx > 0 && canSwipeRight) {
         onSwipeRight?.();
-      } else {
+      } else if (dx < 0 && canSwipeLeft) {
         onSwipeLeft?.();
       }
     }
