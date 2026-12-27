@@ -1,5 +1,441 @@
 [
   {
+    "catalogId": "getter-mouse-brothers",
+    "category": "smart-bt",
+    "name": "スマスロ ゲッターマウス ブラザーズ",
+    "aliases": [
+      "ゲッターマウス ブラザーズ",
+      "ゲッタマBT",
+      "LBゲッターマウス"
+    ],
+    "maker": "ユニバーサル",
+    "releaseMonth": "2027-02",
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/universal-slot/275863/"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "スマスロBT",
+        "4段階設定",
+        "技術介入",
+        "天井非搭載",
+        "2027年2月導入"
+      ],
+      "specType": "BT機 / 50枚あたり35.5G（設定1）",
+      "firstHit": "BB 1/273.1(設1)〜1/239.2(設6) / 合算 1/139.4(設1)〜1/119.6(設6)",
+      "payoutOrBorder": "97.6〜100.3%(設1) 〜 107.1〜110.3%(設6)",
+      "ceilingAndQuit": "天井非搭載。ネズミBB後はBT（1G連で赤BB濃厚）を消化してヤメ。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "A PROJECTのBT搭載機"
+        },
+        {
+          "label": "やめどき",
+          "value": "BT終了確認後・通常時",
+          "note": "ネズミBB後は1G連で赤BB濃厚"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算 (BB/RB)",
+        "subProb": "RB確率",
+        "payout": "機械割（市場/完全）"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/139.4 (1/273.1 / 1/284.9)",
+          "subProb": "1/284.9",
+          "payout": "97.6%〜100.3%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/136.0 (1/268.6 / 1/275.4)",
+          "subProb": "1/275.4",
+          "payout": "99.4%〜102.2%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/128.0 (1/254.0 / 1/258.0)",
+          "subProb": "1/258.0",
+          "payout": "103.1%〜106.1%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/119.6 (1/239.2 / 1/239.2)",
+          "subProb": "1/239.2",
+          "payout": "107.1%〜110.3%"
+        }
+      ],
+      "keyMetrics": [
+        "2027年2月8日導入予定（メーシー製・設定1/2/5/6の4段階設定）",
+        "BB最大194枚 / RB最大103枚（初当りBBはネズミBB:赤BB＝1:1）",
+        "ネズミBB終了後はBT（1G連で赤BB濃厚）突入、BT中ネズミBB成立でループ",
+        "初代継承の21コマリール配列、3種の演出モード（ノーマル/ペイント/ニューゲッタマ）搭載"
+      ],
+      "detailSections": [
+        {
+          "title": "ゲーム性・新ゲッチュー演出",
+          "items": [
+            {
+              "label": "5つのゲッターランプ",
+              "text": "中央=リプレイ / 左2=オレンジ / 右2=スイカ / 左端=ハズレ / 右端=BBに対応。対応役ハズレでボーナス濃厚。"
+            },
+            {
+              "label": "ユニメモ対応",
+              "text": "ユニメモ・成立出目表示に対応。順押し（赤7/BAR狙い）と中押し（ネズミ狙い）の打ち方が公開済み。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "2027年2月8日導入予定（メーシー）。4段階設定・ネズミBB後1G連BT搭載。",
+    "counterDefs": []
+  },
+  {
+    "catalogId": "fafner-exodus-bt",
+    "category": "smart-bt",
+    "name": "Lパチスロ 蒼穹のファフナー EXODUS BT ver.",
+    "aliases": [
+      "蒼穹のファフナー BT",
+      "ファフナーBT",
+      "ファフナーEXODUS BT"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2027-02",
+    "tags": [
+      "BT",
+      "技術介入"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/sankyo-slot/277008/",
+      "dmm": "https://p-town.dmm.com/machines/5166"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "スマスロBT",
+        "完全攻略100.1%〜",
+        "天井非搭載",
+        "2027年2月導入"
+      ],
+      "specType": "BT機 / 50枚あたり約34.4G",
+      "coinPrice": "約2.5円",
+      "firstHit": "BIG 1/337(設1)〜1/281(設6) / 合算 1/186(設1)〜1/142(設6)",
+      "payoutOrBorder": "98.4〜100.1%(設1) 〜 110.2〜111.7%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立・通常時ならいつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "SANKYO初のBT機"
+        },
+        {
+          "label": "やめどき",
+          "value": "BT終了後・通常時",
+          "note": "BIG後は1G（2枚掛け）のBT継続ジャッジを消化"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算 (BB/RB)",
+        "subProb": "機械割（完全攻略）",
+        "payout": "機械割（通常）"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/186 (1/337 / 1/414)",
+          "subProb": "100.1%",
+          "payout": "98.4%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/180 (1/331 / 1/397)",
+          "subProb": "101.0%",
+          "payout": "99.3%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/174 (1/321 / 1/383)",
+          "subProb": "102.8%",
+          "payout": "101.1%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/157 (1/304 / 1/326)",
+          "subProb": "106.5%",
+          "payout": "105.1%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/150 (1/295 / 1/307)",
+          "subProb": "108.3%",
+          "payout": "107.0%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/142 (1/281 / 1/290)",
+          "subProb": "111.7%",
+          "payout": "110.2%"
+        }
+      ],
+      "keyMetrics": [
+        "2027年2月8日導入予定（約3,000台予定・SANKYO初BT機）",
+        "BIG（最大179枚）後は1GのBT継続ジャッジへ（約50%ループ）",
+        "BIG＋BT合計獲得：最低約308枚 / 期待約413枚",
+        "BT継続BONUS最大107枚 / BT終了BONUS最大131枚 / 通常REG最大95枚",
+        "スペックは速報段階の暫定版"
+      ],
+      "detailSections": [
+        {
+          "title": "ボーナス・BT仕様",
+          "items": [
+            {
+              "label": "技術介入要素",
+              "text": "ボーナス中は1回だけ逆押しで左リールに「青7・チェリー・青7」を狙い、以降はフリー打ち。完全攻略時は設定1でも出玉率100.1%。"
+            },
+            {
+              "label": "BT演出モード",
+              "text": "蒼穹チャレンジ・カノンフリーズ・織姫ジャッジ・Vチャレンジの4種類から選択可能。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "2027年2月8日導入予定（SANKYO初BT機）。完全攻略100.1%〜111.7%、BIG後約50%ループのBT搭載。",
+    "counterDefs": []
+  },
+  {
+    "catalogId": "lb-akagi",
+    "category": "smart-bt",
+    "name": "LBアカギ",
+    "aliases": [
+      "アカギ",
+      "LBスマスロアカギ",
+      "スマスロ アカギ"
+    ],
+    "maker": "ボーダー",
+    "releaseMonth": "2027-02",
+    "tags": [
+      "BT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/border/274764/",
+      "dmm": "https://p-town.dmm.com/machines/5164"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "スマスロBT",
+        "ループ率約80%",
+        "天井非搭載",
+        "2027年2月導入"
+      ],
+      "specType": "BT機 / 50枚あたり約36G",
+      "coinPrice": "2.8円",
+      "firstHit": "ボーナス合算 1/164.3(設1)〜1/128.0(設6) / BT 1/550.7〜1/412.2",
+      "payoutOrBorder": "98.2%(設1) 〜 110.1%(設6)",
+      "ceilingAndQuit": "天井非搭載。ボーナス非成立・通常時ならいつでもヤメ可能。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "ノーマル＋BT仕様"
+        },
+        {
+          "label": "やめどき",
+          "value": "BT終了後・通常時",
+          "note": "BIG終了時はPUSHで示唆ボイス発生の可能性あり"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算",
+        "subProb": "BT確率",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/164.3",
+          "subProb": "1/550.7",
+          "payout": "98.2%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/161.0",
+          "subProb": "1/532.8",
+          "payout": "99.3%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/157.2",
+          "subProb": "1/516.0",
+          "payout": "100.4%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/148.6",
+          "subProb": "1/485.5",
+          "payout": "103.2%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/140.0",
+          "subProb": "1/455.1",
+          "payout": "106.1%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/128.0",
+          "subProb": "1/412.2",
+          "payout": "110.1%"
+        }
+      ],
+      "keyMetrics": [
+        "2027年2月8日導入予定（ボーダー）",
+        "初当りからのBT突入率は約30%",
+        "BT「鷲巣麻雀」は約111枚×約80%ループ（設定1:79.6%、期待約500枚）",
+        "金7BIG（209枚）・赤7/異色BIG（139枚）はBT濃厚、REG（139枚）は通常へ"
+      ],
+      "detailSections": [
+        {
+          "title": "ゲーム性・BT「鷲巣麻雀」仕様",
+          "items": [
+            {
+              "label": "通常時契機",
+              "text": "三元牌図柄（白・發・中）揃いから1G完結の「闘牌チャンス」（約1/57）または「大三元チャンス」（最大2G・ボナ/BT期待度約50%）へ移行。"
+            },
+            {
+              "label": "ボーナス中手順",
+              "text": "1回だけ逆押しで右リール上・中段に金7を狙い、以降は赤7狙いの順押し消化をメーカーが推奨。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "2027年2月8日導入予定（ボーダー）。約111枚×約80%ループのBT「鷲巣麻雀」搭載。",
+    "counterDefs": []
+  },
+  {
+    "catalogId": "deka-hana-bt",
+    "category": "smart-bt",
+    "name": "スマート沖スロ デカハナ",
+    "aliases": [
+      "デカハナ",
+      "スマスロ デカハナ",
+      "LBデカハナ"
+    ],
+    "maker": "パイオニア",
+    "releaseMonth": "2027-02",
+    "tags": [
+      "BT",
+      "沖スロ",
+      "完全告知"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/slot/pionia-slot/278291/"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "tags": [
+        "スマスロBT",
+        "完全告知",
+        "ループ率約92%",
+        "天井非搭載",
+        "2027年2月導入"
+      ],
+      "specType": "BT機 / 沖スロ完全告知",
+      "firstHit": "BB 1/332.7(設1)〜1/260.1(設6) / 合算 1/183.6(設1)〜1/153.8(設6)",
+      "payoutOrBorder": "97.9%(設1) 〜 109.0%(設6)",
+      "ceilingAndQuit": "天井非搭載。BB・RB後およびBT終了後はいつでもヤメ可能（RB終了時のリール照明示唆は調査中）。",
+      "aimPoints": [
+        {
+          "label": "通常天井",
+          "value": "非搭載",
+          "note": "ノーマル＋BT仕様"
+        },
+        {
+          "label": "やめどき",
+          "value": "ボーナス後・BT終了後",
+          "note": "RB終了時のリール照明色に注目（詳細調査中）"
+        }
+      ],
+      "settingTableLabels": {
+        "firstHit": "ボーナス合算 (BB/RB)",
+        "subProb": "PBB（BT突入）",
+        "payout": "機械割"
+      },
+      "settingTable": [
+        {
+          "setting": 1,
+          "firstHit": "1/183.6 (1/332.7 / 1/478.4)",
+          "subProb": "1/2849.4",
+          "payout": "97.9%"
+        },
+        {
+          "setting": 2,
+          "firstHit": "1/178.6 (1/321.3 / 1/468.1)",
+          "subProb": "1/2849.4",
+          "payout": "99.3%"
+        },
+        {
+          "setting": 3,
+          "firstHit": "1/175.7 (1/313.6 / 1/464.8)",
+          "subProb": "1/2849.4",
+          "payout": "100.4%"
+        },
+        {
+          "setting": 4,
+          "firstHit": "1/168.9 (1/297.9 / 1/452.0)",
+          "subProb": "1/2849.4",
+          "payout": "102.8%"
+        },
+        {
+          "setting": 5,
+          "firstHit": "1/159.5 (1/273.1 / 1/442.8)",
+          "subProb": "1/2849.4",
+          "payout": "106.3%"
+        },
+        {
+          "setting": 6,
+          "firstHit": "1/153.8 (1/260.1 / 1/434.0)",
+          "subProb": "1/2849.4",
+          "payout": "109.0%"
+        }
+      ],
+      "keyMetrics": [
+        "2027年2月8日導入予定（約2,000台予定）",
+        "PBB（1/2849.4・全設定共通・最大219枚）終了後のみBT突入",
+        "BT中はボーナス確率約1/3・ループ率約92%（理論平均約13連）",
+        "通常BB最大251枚 / 通常RB最大89枚（全ボーナス1回逆押しで最大枚数獲得）",
+        "リプレイ以外でのボーナス当選は継続ボーナス濃厚"
+      ],
+      "detailSections": [
+        {
+          "title": "BT「BOOST」仕様",
+          "items": [
+            {
+              "label": "突入とループ",
+              "text": "プレミアムBIG（白7・青7・白7）終了後に突入。継続ボーナス（最大89枚 or 219枚）と終了ボーナス（最大89枚・リプレイ同時成立のみ）を約92%ループで抽選。"
+            },
+            {
+              "label": "打ち方の選択",
+              "text": "黒BAR狙い（チェリー判別可）と2コマのデカハナ図柄狙いを選択可能。どちらでもベースは不変。"
+            }
+          ]
+        }
+      ]
+    },
+    "memo": "2027年2月8日導入予定（パイオニア）。PBB後のみ約92%ループのBTに突入する完全告知機。",
+    "counterDefs": []
+  },
+  {
     "catalogId": "tacoslo-bt",
     "category": "smart-bt",
     "maker": "ユニバーサル",

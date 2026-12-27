@@ -1,5 +1,38 @@
 [
   {
+    "catalogId": "e-mahjong-story-5",
+    "category": "pachinko-light",
+    "name": "e麻雀物語V 〜天命〜",
+    "aliases": [
+      "麻雀物語5",
+      "麻雀物語V",
+      "e麻雀物語5"
+    ],
+    "maker": "平和",
+    "releaseMonth": "2027-01",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "ライトミドル"
+    ],
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/machines/5156"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "specType": "1/179.8 / LT直行突入33% / ST13回・継続約75%",
+      "firstHit": "通常時 1/179.8 / 右打ち中実質 1/9.9",
+      "payoutOrBorder": "導入前につき調査中（左打ち入賞サポート機構搭載）",
+      "keyMetrics": [
+        "初当りの33%でST13回（＝ラッキートリガー発動・継続約75%）突入",
+        "ST中は4状態（親番・北家・西家・南家）で出玉振り分けが変化",
+        "ST中の親番滞在時は大当りの50%が6,000BONUS（出玉約300/1,500/6,000個）"
+      ]
+    },
+    "memo": "2027年1月25日導入予定（平和）。ライトミドル直LT・親番50%が6,000個のスマパチ。",
+    "counterDefs": []
+  },
+  {
     "catalogId": "e-sao-phantom-bullet",
     "category": "pachinko-light",
     "name": "e ソードアート・オンライン ファントム・バレット",

@@ -1,5 +1,127 @@
 [
   {
+    "catalogId": "e-overlord-2",
+    "category": "pachinko-middle",
+    "name": "eオーバーロード2",
+    "aliases": [
+      "オーバーロード2",
+      "オバロ2",
+      "eオバロ2"
+    ],
+    "maker": "サンセイR&D",
+    "releaseMonth": "2027-01",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "dmm": "https://p-town.dmm.com/machines/5168"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "specType": "図柄揃い1/813.9 / RUSH突入約50% / トータル継続約80%（LT）",
+      "firstHit": "通常時図柄揃い 1/813.9 / 右打ち中実質 1/12.2",
+      "payoutOrBorder": "導入前につき調査中",
+      "keyMetrics": [
+        "RUSH突入率約50%（図柄揃い1/813.9後・ハムスケチャージ昇格含む）",
+        "ST12回転・RUSH継続率約75%（不死者の再臨ZONE引き戻し約21%込みトータル約80%）",
+        "大当り出玉：約300 / 3,000 / 6,000 / 9,000個（払出）・遊タイム非搭載"
+      ]
+    },
+    "memo": "2027年1月12日導入予定（サンセイR&D）。図柄揃い1/813.9・最大9,000個のLTスマパチ。",
+    "counterDefs": []
+  },
+  {
+    "catalogId": "e-hokuto-gekito",
+    "category": "pachinko-middle",
+    "name": "e 北斗の拳 激闘",
+    "aliases": [
+      "北斗激闘",
+      "e北斗激闘",
+      "北斗の拳激闘"
+    ],
+    "maker": "サミー",
+    "releaseMonth": "2027-01",
+    "tags": [
+      "スマパチ",
+      "LT"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sammy/272671/",
+      "dmm": "https://p-town.dmm.com/machines/5130"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "specType": "約1/256 / HBB突入約25.5% / HBB継続約80% / LT3.0+",
+      "firstHit": "通常時 約1/256 / HBB中 約1/3.34",
+      "payoutOrBorder": "4.0円等価：16.5回転/1k（暫定） / 3.57円：17.5回転",
+      "keyMetrics": [
+        "初当りの約50%で1,500個以上＋「闘神VS暴凶星BATTLE」（突破率約50%）or直HBB",
+        "HBB継続率約80%：勝利時は1,500個(36%) / 3,000個(53%) / 4,500個(11%)",
+        "遊タイム非搭載・賞球1&2&6&15（10C）・バトルモード4種選択可能"
+      ]
+    },
+    "memo": "2027年1月12日導入予定（サミー）。バトルタイプ×ショートSTのLT3.0+機。",
+    "counterDefs": [
+      {
+        "id": "ehokuto-g-rush",
+        "label": "HBB突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "HBB突入",
+        "referenceText": "通常時約1/256・HBB突入率約25.5%（直行1%＋突破約49%×50%）。【数え方】初当り時に分母+1、HBB突入時に分子+1。"
+      }
+    ]
+  },
+  {
+    "catalogId": "e-symphogear-5",
+    "category": "pachinko-middle",
+    "name": "eフィーバー戦姫絶唱シンフォギア5 超デカ×スマートスタート",
+    "aliases": [
+      "シンフォギア5",
+      "eシンフォギア5",
+      "シンフォ5"
+    ],
+    "maker": "SANKYO",
+    "releaseMonth": "2027-01",
+    "tags": [
+      "スマパチ",
+      "LT",
+      "デカヘソ"
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sankyo/272794/",
+      "dmm": "https://p-town.dmm.com/machines/5137"
+    },
+    "quickSpec": {
+      "updatedAt": "2026-12-27",
+      "specType": "実質1/319（通常1/399＋一直線） / ST継続約65% / LT継続約80%",
+      "firstHit": "通常時実質 約1/319（通常状態1/399） / ST中 1/96.9 / LT中 1/88.8",
+      "payoutOrBorder": "導入前につき調査中（超デカ×スマートスタート搭載）",
+      "keyMetrics": [
+        "SANKYO初の「通常時フラグ」搭載（一直線モード最大3回転・期待度約33%）",
+        "ST100回突入率約50.9%（LT直行約0.4%含む）・継続約65%",
+        "上位LT「限定解除」（ST140回）は継続率約80%、大当りの約70%が3,000個",
+        "ST/LT終了後は39回転「もうひと踏ん張りMODE」（引き戻し約20%）へ移行"
+      ]
+    },
+    "memo": "2027年1月12日導入予定（SANKYO）。通常時フラグ・デカヘソ・ロングST搭載のLT機。",
+    "counterDefs": [
+      {
+        "id": "esympho5-rush",
+        "label": "RUSH / LT突入",
+        "kind": "rate",
+        "icon": "pachinko",
+        "rarity": "normal",
+        "denomLabel": "初当り",
+        "numerLabel": "RUSH突入",
+        "referenceText": "通常時実質1/319・RUSH突入率約50.9%（LT直行約0.4%含む）。【数え方】初当り時に分母+1、RUSH/LT突入時に分子+1。"
+      }
+    ]
+  },
+  {
     "catalogId": "e-million-god-tenkuu",
     "category": "pachinko-middle",
     "name": "eミリオンゴッド-天空の雷撃-",
@@ -102,6 +224,7 @@
       "ミドル"
     ],
     "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/sansei/272738/",
       "dmm": "https://p-town.dmm.com/machines/5153"
     },
     "quickSpec": {
@@ -213,7 +336,11 @@
         "numerLabel": "LT突入",
         "referenceText": "図柄揃い約1/399.9（実質約1/349.9）、LT突入約50.3%・TOTAL継続約80.5%。【数え方】初当り時に分母+1、LT突入時に分子+1。"
       }
-    ]
+    ],
+    "infoUrls": {
+      "chonborista": "https://chonborista.com/pachinko/bisty/272753/",
+      "dmm": "https://p-town.dmm.com/machines/5155"
+    }
   },
   {
     "catalogId": "e-oumi-5-sp",
