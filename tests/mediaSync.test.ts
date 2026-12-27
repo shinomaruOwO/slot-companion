@@ -11,7 +11,9 @@ import {
 } from '../src/db/githubApi';
 import { saveRepoSyncConfig, syncWithGitHubRepo } from '../src/db/cloudSync';
 import { db } from '../src/db/database';
+import { getLocalMediaByteSize } from '../src/db/mediaBinary';
 import { ensureMediaAssetBlob, prefetchUncachedMediaAssets } from '../src/db/mediaSync';
+import { updateMediaAssetLabel } from '../src/db/repositories/mediaAssets';
 import { saveLocalTombstones } from '../src/db/syncMerge';
 import type { BackupPayload, MediaAssetRecord, SessionRecord } from '../src/db/types';
 
@@ -39,7 +41,10 @@ function createMemoryStorage(): Storage {
   };
 }
 
-function createMemoryTable<T extends { id: string }>(initial: T[] = []) {
+function createMemoryTable<T extends { id: string }>(
+  initial: T[] = [],
+  onWriteValidate?: (item: T) => void
+) {
   const map = new Map<string, T>();
   for (const item of initial) map.set(item.id, item);
   return {
@@ -53,8 +58,15 @@ function createMemoryTable<T extends { id: string }>(initial: T[] = []) {
     async bulkGet(ids: string[]): Promise<Array<T | undefined>> {
       return ids.map((id) => map.get(id));
     },
+    async put(item: T): Promise<void> {
+      onWriteValidate?.(item);
+      map.set(item.id, item);
+    },
     async bulkPut(items: T[]): Promise<void> {
-      for (const item of items) map.set(item.id, item);
+      for (const item of items) {
+        onWriteValidate?.(item);
+        map.set(item.id, item);
+      }
     },
     async bulkDelete(ids: string[]): Promise<void> {
       for (const id of ids) map.delete(id);
@@ -62,7 +74,9 @@ function createMemoryTable<T extends { id: string }>(initial: T[] = []) {
     async update(id: string, patch: Partial<T>): Promise<number> {
       const current = map.get(id);
       if (!current) return 0;
-      map.set(id, { ...current, ...patch });
+      const merged = { ...current, ...patch };
+      onWriteValidate?.(merged);
+      map.set(id, merged);
       return 1;
     },
   };
@@ -218,7 +232,13 @@ async function withMockEnv(
     counterRecords: createMemoryTable(),
     dayGroupSettlements: createMemoryTable(),
     machineRankings: createMemoryTable(),
-    mediaAssets: createMemoryTable(seed.mediaAssets ?? []),
+    mediaAssets: createMemoryTable(seed.mediaAssets ?? [], (item) => {
+      // WebKit の IndexedDB Blob 再保存バグを厳格にエミュレート：
+      // 書き込み時に壊れた Blob（非 null の blob）が渡されたら即エラーにする
+      if (item.blob instanceof Blob && (item.blob as Blob & { __webkitBroken?: boolean }).__webkitBroken) {
+        throw new Error('UnknownError: Error preparing Blob/File data to be stored in object store');
+      }
+    }),
   };
 
   Object.defineProperty(globalThis, 'window', { value: fakeWindow, configurable: true });
@@ -633,11 +653,164 @@ describe('syncWithGitHubRepo media Git Data API integration', () => {
 
         const repaired = harness.mediaAssets.map.get('p-corrupt-cache');
         assert.ok(repaired);
-        assert.equal(repaired.blob?.size, validBytes.length);
+        assert.equal(getLocalMediaByteSize(repaired), validBytes.length);
+        assert.equal(repaired.blob, null);
 
         // forceRefresh=true でキャッシュがあってもリモートから再取得できる
         const forced = await ensureMediaAssetBlob(repaired, { forceRefresh: true });
         assert.equal(forced.size, validBytes.length);
+      }
+    );
+  });
+
+  it('WebKit破損Blobが混在していてもタグ変更・双方向同期・未送信アップロード・再取得修復がすべて成功する', async () => {
+    const brokenBlob = new Blob([new Uint8Array([9, 9, 9])], { type: 'image/jpeg' }) as Blob & {
+      __webkitBroken?: boolean;
+    };
+    brokenBlob.__webkitBroken = true;
+    brokenBlob.arrayBuffer = () =>
+      Promise.reject(new Error('NotReadableError: Blob file missing on disk'));
+
+    const corruptSynced: MediaAssetRecord = {
+      id: 'p-webkit-corrupt',
+      ownerKey: 'session:s1',
+      kind: 'session_photo',
+      label: '旧タグ',
+      mimeType: 'image/jpeg',
+      blob: brokenBlob,
+      width: 400,
+      height: 300,
+      sizeBytes: 3,
+      sortOrder: 0,
+      remotePath: 'media/2026-12/p-webkit-corrupt.jpg',
+      remoteSha: 'sha-webkit-remote',
+      createdAt: Date.parse('2026-12-20T05:00:00.000Z'),
+      updatedAt: 2000,
+    };
+
+    const healthyPending: MediaAssetRecord = {
+      id: 'p-healthy-pending',
+      ownerKey: 'session:s1',
+      kind: 'session_photo',
+      label: '確定画面',
+      mimeType: 'image/webp',
+      blob: new Blob([new Uint8Array([1, 2, 3, 4, 5, 6])], { type: 'image/webp' }),
+      width: 400,
+      height: 300,
+      sizeBytes: 6,
+      sortOrder: 1,
+      createdAt: Date.parse('2026-12-20T06:00:00.000Z'),
+      updatedAt: 3000,
+    };
+
+    const repairedBytes = new Uint8Array([77, 88, 99, 11]);
+    const repairedBase64 = await blobToBase64(new Blob([repairedBytes], { type: 'image/jpeg' }));
+
+    let remotePayload = makePayload({
+      mediaAssets: [
+        {
+          id: 'p-webkit-corrupt',
+          ownerKey: 'session:s1',
+          kind: 'session_photo',
+          label: '旧タグ',
+          mimeType: 'image/jpeg',
+          width: 400,
+          height: 300,
+          sizeBytes: 3,
+          sortOrder: 0,
+          remotePath: 'media/2026-12/p-webkit-corrupt.jpg',
+          remoteSha: 'sha-webkit-remote',
+          createdAt: Date.parse('2026-12-20T05:00:00.000Z'),
+          updatedAt: 2000,
+        },
+      ],
+    });
+    let blobSeq = 0;
+
+    await withMockEnv(
+      { sessions: [makeSession('s1')], mediaAssets: [corruptSynced, healthyPending] },
+      async (url, init) => {
+        const method = init?.method ?? 'GET';
+        if (method === 'GET' && url.includes('/contents/slot-companion-data.json')) {
+          return jsonResponse({
+            sha: 'json-sha-0',
+            content: encodeUtf8ToBase64(JSON.stringify(remotePayload)),
+            encoding: 'base64',
+          });
+        }
+        if (method === 'GET' && url.includes('/git/ref/heads/main')) {
+          return jsonResponse({ object: { sha: 'head-1' } });
+        }
+        if (method === 'GET' && url.includes('/git/commits/head-1')) {
+          return jsonResponse({ tree: { sha: 'tree-1' } });
+        }
+        if (method === 'POST' && url.endsWith('/git/blobs')) {
+          blobSeq += 1;
+          const body = JSON.parse(String(init?.body ?? '{}')) as {
+            encoding?: string;
+            content?: string;
+          };
+          if (body.encoding === 'utf-8' && body.content) {
+            remotePayload = JSON.parse(body.content) as BackupPayload;
+            return jsonResponse({ sha: `json-sha-${blobSeq}` });
+          }
+          return jsonResponse({ sha: `uploaded-sha-${blobSeq}` });
+        }
+        if (method === 'POST' && url.endsWith('/git/trees')) {
+          return jsonResponse({ sha: 'tree-2' });
+        }
+        if (method === 'POST' && url.endsWith('/git/commits')) {
+          return jsonResponse({ sha: 'commit-2' });
+        }
+        if (method === 'PATCH' && url.includes('/git/refs/heads/main')) {
+          return jsonResponse({ object: { sha: 'commit-2' } });
+        }
+        if (method === 'GET' && url.includes('/git/blobs/sha-webkit-remote')) {
+          return jsonResponse({ content: repairedBase64, encoding: 'base64' });
+        }
+        throw new Error(`Unexpected fetch: ${method} ${url}`);
+      },
+      async (harness) => {
+        const cfg = {
+          enabled: true,
+          repo: 'owner/repo',
+          branch: 'main',
+          filePath: 'slot-companion-data.json',
+          token: 'github_pat_test',
+          autoSync: true,
+          syncPhotos: true,
+          lastSha: null,
+          lastSyncedAt: null,
+          lastDirection: null,
+          lastSummary: null,
+          lastError: null,
+        };
+        saveRepoSyncConfig(cfg);
+
+        // 1. 破損 Blob を持つ写真でもタグ変更が例外にならず成功し、blob が浄化される
+        await updateMediaAssetLabel('p-webkit-corrupt', 'トロフィー・プレート');
+        const afterTag = harness.mediaAssets.map.get('p-webkit-corrupt');
+        assert.equal(afterTag?.label, 'トロフィー・プレート');
+        assert.equal(afterTag?.blob, null);
+        assert.equal(afterTag?.bytes, null);
+
+        // 2. 双方向同期でエラーにならず、未送信の正常写真がアップロード＆ArrayBuffer化される
+        const syncRes = await syncWithGitHubRepo('manual', cfg);
+        assert.equal(syncRes.ok, true);
+        assert.equal(syncRes.uploadedPhotosCount, 1);
+        const uploadedLocal = harness.mediaAssets.map.get('p-healthy-pending');
+        assert.equal(uploadedLocal?.blob, null);
+        assert.equal(getLocalMediaByteSize(uploadedLocal), 6);
+        assert.ok(uploadedLocal?.remoteSha);
+
+        // 3. 浄化された破損キャッシュ写真が GitHub から自動再取得され ArrayBuffer で修復される
+        const prefetchRes = await prefetchUncachedMediaAssets();
+        assert.equal(prefetchRes.total, 1);
+        assert.equal(prefetchRes.downloaded, 1);
+        const repaired = harness.mediaAssets.map.get('p-webkit-corrupt');
+        assert.equal(getLocalMediaByteSize(repaired), repairedBytes.length);
+        assert.equal(repaired?.blob, null);
+        assert.equal(repaired?.label, 'トロフィー・プレート');
       }
     );
   });

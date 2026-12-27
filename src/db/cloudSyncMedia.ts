@@ -1,8 +1,8 @@
 import { db } from './database';
 import { recordDiagnostic } from './diagnostics';
 import {
-  blobToBase64,
   buildRemoteMediaPath,
+  bytesToBase64,
   createGitBlob,
   createGitCommit,
   createGitTree,
@@ -14,6 +14,10 @@ import {
   updateBranchRef,
   type GitTreeEntry,
 } from './githubApi';
+import {
+  extractMediaArrayBuffer,
+  migrateLegacyMediaBlobsToBytes,
+} from './mediaBinary';
 import type { BackupPayload, MediaAssetMeta } from './types';
 
 const MAX_MEDIA_UPLOADS_PER_COMMIT = 10;
@@ -64,7 +68,7 @@ async function runWithConcurrency<T, R>(
 export interface PendingPhotoUpload {
   meta: MediaAssetMeta;
   remotePath: string;
-  blob: Blob;
+  bytes: Uint8Array;
 }
 
 export async function collectPendingMediaChanges(
@@ -72,6 +76,7 @@ export async function collectPendingMediaChanges(
   basePayload: BackupPayload,
   previousRemoteMedia: readonly MediaAssetMeta[]
 ): Promise<{ pendingUploads: PendingPhotoUpload[]; pathsToDelete: string[] }> {
+  await migrateLegacyMediaBlobsToBytes();
   const mediaList = basePayload.data.mediaAssets ?? [];
   const needUpload = mediaList.filter((m) => !m.remotePath || !m.remoteSha);
   const pendingUploads: PendingPhotoUpload[] = [];
@@ -81,9 +86,11 @@ export async function collectPendingMediaChanges(
     for (let i = 0; i < needUpload.length; i += 1) {
       const meta = needUpload[i];
       const rec = localRecords[i];
-      if (!meta || !rec?.blob || !(rec.blob instanceof Blob) || rec.blob.size === 0) continue;
+      if (!meta || !rec) continue;
+      const buf = await extractMediaArrayBuffer(rec);
+      if (!buf || buf.byteLength === 0) continue;
       const remotePath = meta.remotePath?.trim() || buildRemoteMediaPath(filePath, meta);
-      pendingUploads.push({ meta, remotePath, blob: rec.blob });
+      pendingUploads.push({ meta, remotePath, bytes: new Uint8Array(buf) });
     }
   }
 
@@ -209,7 +216,7 @@ export async function commitMediaAndJsonBatched(params: {
       chunk,
       MEDIA_UPLOAD_CONCURRENCY,
       async (item) => {
-        const b64 = await blobToBase64(item.blob);
+        const b64 = bytesToBase64(item.bytes);
         const res = await createGitBlob(owner, name, token, b64, 'base64');
         return { item, res };
       }

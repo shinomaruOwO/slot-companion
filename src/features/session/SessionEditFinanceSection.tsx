@@ -373,9 +373,9 @@ export function SessionEditFinanceSection({
 
       {playStyle === 'solo' && (
         <div className="space-y-2.5 rounded-[8px] border border-hairline bg-obsidian/60 p-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="edit-carry-in-medals" className="block text-[12px] text-pewter">
+          <div className="grid grid-cols-2 items-end gap-3">
+            <div className="min-w-0">
+              <label htmlFor="edit-carry-in-medals" className="block text-[12px] leading-tight text-pewter">
                 持込メダル（枚・任意）
               </label>
               <input
@@ -385,11 +385,11 @@ export function SessionEditFinanceSection({
                 value={carryInMedalsText}
                 onChange={(e) => onChangeCarryInMedalsText(e.target.value)}
                 placeholder="例：1200"
-                className="mt-1 h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                className="mt-1 h-10 w-full min-w-0 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
               />
             </div>
-            <div>
-              <label htmlFor="edit-recovery-medals" className="block text-[12px] text-pewter">
+            <div className="min-w-0">
+              <label htmlFor="edit-recovery-medals" className="block text-[12px] leading-tight text-pewter">
                 回収 / 持ちメダル（枚）
               </label>
               <input
@@ -399,7 +399,7 @@ export function SessionEditFinanceSection({
                 value={recoveryMedalsText}
                 onChange={(e) => onChangeRecoveryMedalsText(e.target.value)}
                 placeholder="例：1850"
-                className="mt-1 h-10 w-full rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                className="mt-1 h-10 w-full min-w-0 rounded-[7px] border border-hairline bg-panel px-3 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
               />
             </div>
           </div>

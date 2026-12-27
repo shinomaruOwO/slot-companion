@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { db } from '../../db/database';
 import { buildGitHubFolderUrl, resolveMediaDir } from '../../db/githubApi';
+import { hasLocalMediaBinary } from '../../db/mediaBinary';
 import { prefetchUncachedMediaAssets } from '../../db/mediaSync';
 import { dedupePresetsAndNormalize } from '../../db/seed';
 import {
@@ -50,12 +51,12 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
     let pendingUpload = 0;
     let uncached = 0;
     for (const item of mediaAssets) {
-      const hasBlob = item.blob instanceof Blob && item.blob.size > 0;
+      const hasBinary = hasLocalMediaBinary(item);
       const isSynced = Boolean(item.remotePath && item.remoteSha);
       if (isSynced) {
         synced += 1;
-        if (!hasBlob) uncached += 1;
-      } else if (hasBlob) {
+        if (!hasBinary) uncached += 1;
+      } else if (hasBinary) {
         pendingUpload += 1;
       }
     }

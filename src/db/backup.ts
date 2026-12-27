@@ -1,4 +1,10 @@
 import { db } from './database';
+import {
+  isNonEmptyArrayBuffer,
+  migrateLegacyMediaBlobsToBytes,
+  normalizeToArrayBuffer,
+  stripMediaBinary,
+} from './mediaBinary';
 import { normalizeBackupPayload } from './normalize';
 import type { BackupPayload, MediaAssetMeta, MediaAssetRecord } from './types';
 import {
@@ -259,6 +265,11 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
   const machineRankings = payload.data.machineRankings ?? [];
   const hasMediaAssets = Array.isArray(payload.data.mediaAssets);
   const mediaAssets = payload.data.mediaAssets ?? [];
+
+  if (hasMediaAssets) {
+    await migrateLegacyMediaBlobsToBytes();
+  }
+
   await db.transaction(
     'rw',
     [
@@ -273,11 +284,11 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
     ],
     async () => {
       const existingMedia = hasMediaAssets ? await db.mediaAssets.toArray() : [];
-      const existingBlobById = new Map<string, Blob | null>();
+      const existingBytesById = new Map<string, ArrayBuffer | null>();
       for (const item of existingMedia) {
-        existingBlobById.set(
+        existingBytesById.set(
           item.id,
-          item.blob instanceof Blob && item.blob.size > 0 ? item.blob : null
+          isNonEmptyArrayBuffer(item.bytes) ? normalizeToArrayBuffer(item.bytes) : null
         );
       }
 
@@ -317,7 +328,8 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
         await db.mediaAssets.bulkPut(
           mediaAssets.map((meta) => ({
             ...meta,
-            blob: existingBlobById.get(meta.id) ?? null,
+            bytes: existingBytesById.get(meta.id) ?? null,
+            blob: null,
           }))
         );
       }
@@ -328,13 +340,18 @@ export async function importBackupPayload(rawPayload: BackupPayload): Promise<vo
 
 /**
  * Dexie トランザクション内で最新ローカルDBを再読込してリモート/バックアップと双方向マージし、
- * 差分レコードのみを原子的に適用する（通信中のローカル更新の消失を防止）。
+ * 差分レコードのみを原子的に適用する（通信中のローカル更新の消失・WebKit Blob 再保存エラーを防止）。
  */
 export async function reconcileAndApplyRemotePayload(
   remotePayload: BackupPayload,
   options?: ReconcileOptions
 ): Promise<ReconcileResult> {
   const includeMediaAssets = options?.includeMediaAssets !== false;
+  if (includeMediaAssets) {
+    // トランザクション開始前に旧形式 Blob を安全な ArrayBuffer（bytes）へ移行・破損浄化
+    await migrateLegacyMediaBlobsToBytes();
+  }
+
   let result!: ReconcileResult;
 
   const tables = includeMediaAssets
@@ -424,18 +441,40 @@ export async function reconcileAndApplyRemotePayload(
     await applyDiff(db.machineRankings, existingRankings, next.machineRankings ?? []);
 
     if (includeMediaAssets) {
-      const prevBlobById = new Map<string, Blob | null>();
-      for (const item of existingMediaAssets) {
-        prevBlobById.set(
-          item.id,
-          item.blob instanceof Blob && item.blob.size > 0 ? item.blob : null
-        );
+      const nextMediaList = next.mediaAssets ?? [];
+      const prevById = new Map(existingMediaAssets.map((item) => [item.id, item] as const));
+      const nextIds = new Set(nextMediaList.map((m) => m.id));
+      const toDelete = existingMediaAssets.filter((x) => !nextIds.has(x.id)).map((x) => x.id);
+      if (toDelete.length > 0) {
+        await db.mediaAssets.bulkDelete(toDelete);
       }
-      const nextMediaRecords: MediaAssetRecord[] = (next.mediaAssets ?? []).map((meta) => ({
-        ...meta,
-        blob: prevBlobById.get(meta.id) ?? null,
-      }));
-      await applyDiff(db.mediaAssets, existingMediaAssets, nextMediaRecords);
+
+      const toPut: MediaAssetRecord[] = [];
+      for (const meta of nextMediaList) {
+        const prev = prevById.get(meta.id);
+        if (!prev) {
+          toPut.push({ ...meta, bytes: null, blob: null });
+          continue;
+        }
+        const prevMetaJson = JSON.stringify(stripMediaBinary(prev));
+        const nextMetaJson = JSON.stringify(meta);
+        const hasLegacyBlob = prev.blob !== undefined && prev.blob !== null;
+        if (prevMetaJson === nextMetaJson && !hasLegacyBlob) {
+          continue;
+        }
+        if (!hasLegacyBlob) {
+          await db.mediaAssets.update(meta.id, meta);
+        } else {
+          toPut.push({
+            ...meta,
+            bytes: isNonEmptyArrayBuffer(prev.bytes) ? normalizeToArrayBuffer(prev.bytes) : null,
+            blob: null,
+          });
+        }
+      }
+      if (toPut.length > 0) {
+        await db.mediaAssets.bulkPut(toPut);
+      }
     }
   });
 

@@ -247,8 +247,16 @@ export function PhotoAlbumSubPage({ onBack, onNotify }: PhotoAlbumSubPageProps) 
   );
 
   const handleUpdateTagFromLightbox = async (item: MediaAssetRecord, nextLabel: string) => {
-    await updateMediaAssetLabel(item.id, nextLabel);
-    onNotify?.(`タグを「${nextLabel}」に変更しました`);
+    try {
+      await updateMediaAssetLabel(item.id, nextLabel);
+      onNotify?.(`タグを「${nextLabel}」に変更しました`);
+    } catch (err) {
+      onNotify?.(
+        err instanceof Error ? `タグの変更に失敗しました: ${err.message}` : 'タグの変更に失敗しました',
+        'error'
+      );
+      throw err;
+    }
   };
 
   return (

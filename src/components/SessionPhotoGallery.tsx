@@ -1,5 +1,16 @@
-import { useRef, useState, type ChangeEvent } from 'react';
-import { Camera, ImageOff, Loader2, Pencil, RefreshCw, Tag, Trash2, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import {
+  Camera,
+  Check,
+  ImageOff,
+  Layers,
+  Loader2,
+  Pencil,
+  RefreshCw,
+  Tag,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { loadRepoSyncConfig } from '../db/cloudSyncState';
 import {
   addSessionPhotos,
@@ -32,16 +43,21 @@ export const PHOTO_LABEL_PRESETS = [
 
 interface PhotoCardProps {
   item: MediaAssetRecord;
+  editing: boolean;
   onOpen: () => void;
   onEditLabel: () => void;
   onDelete: () => void;
 }
 
-function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProps) {
+function SessionPhotoCard({ item, editing, onOpen, onEditLabel, onDelete }: PhotoCardProps) {
   const { url, status, retry, reportRenderError } = useMediaAssetUrl(item);
 
   return (
-    <div className="overflow-hidden rounded-[8px] border border-hairline bg-obsidian">
+    <div
+      className={`overflow-hidden rounded-[8px] border bg-obsidian transition-colors ${
+        editing ? 'border-brass ring-1 ring-brass/50' : 'border-hairline'
+      }`}
+    >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-panel">
         <button
           type="button"
@@ -75,23 +91,21 @@ function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProp
         </button>
       </div>
 
-      <div className="flex items-center justify-between gap-1 border-t border-hairline px-2 py-1.5">
-        <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-chalk">
-          {item.label || '実戦写真'}
-        </span>
+      <div className="flex items-center border-t border-hairline">
         <button
           type="button"
           onClick={onEditLabel}
-          aria-label="タグを選択・編集"
-          className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-pewter hover:text-brass active:bg-panel"
+          aria-label={`「${item.label || '実戦写真'}」のタグを選択・編集`}
+          className="flex h-9 min-w-0 flex-1 items-center gap-1 px-2 text-left text-[11px] font-medium text-chalk active:bg-panel"
         >
-          <Pencil className="h-3.5 w-3.5" />
+          <span className="min-w-0 flex-1 truncate">{item.label || '実戦写真'}</span>
+          <Pencil className="h-3 w-3 shrink-0 text-pewter" />
         </button>
         <button
           type="button"
           onClick={onDelete}
           aria-label="写真を削除"
-          className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] text-pewter hover:text-crimson active:bg-panel"
+          className="flex h-9 w-9 shrink-0 items-center justify-center border-l border-hairline/70 text-pewter hover:text-crimson active:bg-panel"
         >
           <Trash2 className="h-3.5 w-3.5" />
         </button>
@@ -100,21 +114,38 @@ function SessionPhotoCard({ item, onOpen, onEditLabel, onDelete }: PhotoCardProp
   );
 }
 
-function PhotoTagPreviewThumb({ item }: { item: MediaAssetRecord }) {
+function PhotoTagPreviewThumb({
+  item,
+  size = 'md',
+}: {
+  item: MediaAssetRecord;
+  size?: 'sm' | 'md';
+}) {
   const { url, status, reportRenderError } = useMediaAssetUrl(item);
+  const sizeClass = size === 'sm' ? 'h-9 w-12' : 'aspect-[4/3] w-20';
 
   if (!url) {
     if (status === 'loading') {
       return (
-        <div className="skeleton-shimmer flex aspect-[4/3] w-20 shrink-0 items-center justify-center rounded-[6px] border border-hairline text-[10px] text-pewter">
+        <div
+          className={`skeleton-shimmer flex shrink-0 items-center justify-center rounded-[6px] border border-hairline text-[10px] text-pewter ${sizeClass}`}
+        >
           <Loader2 className="h-3.5 w-3.5 animate-spin text-brass/80" />
         </div>
       );
     }
-    return null;
+    return (
+      <div
+        className={`flex shrink-0 items-center justify-center rounded-[6px] border border-hairline bg-panel text-pewter/70 ${sizeClass}`}
+      >
+        <ImageOff className="h-3.5 w-3.5" />
+      </div>
+    );
   }
   return (
-    <div className="relative aspect-[4/3] w-20 shrink-0 overflow-hidden rounded-[6px] border border-hairline bg-obsidian">
+    <div
+      className={`relative shrink-0 overflow-hidden rounded-[6px] border border-hairline bg-obsidian ${sizeClass}`}
+    >
       <MediaAssetImage
         src={url}
         alt={item.label || '実戦写真'}
@@ -133,8 +164,9 @@ interface SessionPhotoGalleryProps {
 
 /**
  * 実戦記録の写真添付ギャラリー（確定画面・AT終了画面・スランプグラフなど）
- * GitHub写真同期ON時はメタデータと media/ フォルダの画像を差分同期する
- * 二重BottomSheetを避けるため、タグ選択はギャラリー内にインライン展開する
+ * - GitHub写真同期ON時はメタデータと media/ フォルダの画像を差分同期する
+ * - 二重BottomSheetを避けるため、タグ選択はギャラリー内にインライン展開する
+ * - 複数枚追加時はサムネイル切替で「1枚ずつ連続ワンタップ」と「まとめて一括設定」の両方に対応
  */
 export function SessionPhotoGallery({
   sessionId,
@@ -143,37 +175,78 @@ export function SessionPhotoGallery({
 }: SessionPhotoGalleryProps) {
   const photos = useSessionPhotos(sessionId);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const tagPanelRef = useRef<HTMLElement | null>(null);
   const syncConfig = loadRepoSyncConfig();
   const isPhotoSyncActive = Boolean(
     syncConfig.enabled && syncConfig.syncPhotos && syncConfig.repo.trim() && syncConfig.token.trim()
   );
 
   const [busy, setBusy] = useState(false);
+  const [savingTag, setSavingTag] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [tagTargetIds, setTagTargetIds] = useState<string[]>([]);
-  const [currentSingleLabel, setCurrentSingleLabel] = useState('');
+  const [activeTagSelection, setActiveTagSelection] = useState<string | 'all'>('all');
+  const [tagPanelScrollNonce, setTagPanelScrollNonce] = useState(0);
+  const [taggedInSession, setTaggedInSession] = useState<Record<string, string>>({});
   const [customTagInput, setCustomTagInput] = useState('');
 
-  const tagPanelOpen = tagTargetIds.length > 0;
-  const singleTargetPhoto =
-    tagTargetIds.length === 1 ? photos.find((p) => p.id === tagTargetIds[0]) : undefined;
+  const photoById = new Map(photos.map((p) => [p.id, p] as const));
+  const liveTagTargets = tagTargetIds
+    .map((id) => photoById.get(id))
+    .filter((p): p is MediaAssetRecord => Boolean(p));
 
-  const openTagPanel = (ids: string[], initialLabel = '') => {
-    setTagTargetIds(ids);
-    setCurrentSingleLabel(initialLabel);
+  const tagPanelOpen = liveTagTargets.length > 0;
+  const isBatchMode = liveTagTargets.length > 1 && activeTagSelection === 'all';
+  const activeSinglePhoto = !isBatchMode
+    ? liveTagTargets.find((p) => p.id === activeTagSelection) ?? liveTagTargets[0]
+    : undefined;
+  const activeSingleLabel = activeSinglePhoto?.label ?? '';
+  const activeSingleIndex = activeSinglePhoto
+    ? liveTagTargets.findIndex((p) => p.id === activeSinglePhoto.id)
+    : -1;
+
+  useEffect(() => {
+    if (!tagPanelOpen || tagPanelScrollNonce === 0) return;
+    const frame = window.requestAnimationFrame(() => {
+      tagPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [tagPanelOpen, tagPanelScrollNonce]);
+
+  const syncCustomInputForLabel = (label: string) => {
     setCustomTagInput(
-      initialLabel &&
-        initialLabel !== '実戦写真' &&
-        !PHOTO_LABEL_PRESETS.includes(initialLabel as (typeof PHOTO_LABEL_PRESETS)[number])
-        ? initialLabel
+      label &&
+        label !== '実戦写真' &&
+        !PHOTO_LABEL_PRESETS.includes(label as (typeof PHOTO_LABEL_PRESETS)[number])
+        ? label
         : ''
     );
   };
 
+  const openTagPanel = (ids: string[], initialLabel = '') => {
+    if (ids.length === 0) return;
+    setTagTargetIds(ids);
+    setTaggedInSession({});
+    setActiveTagSelection(ids[0] ?? 'all');
+    syncCustomInputForLabel(ids.length === 1 ? initialLabel : '');
+    setTagPanelScrollNonce((n) => n + 1);
+  };
+
   const closeTagPanel = () => {
     setTagTargetIds([]);
-    setCurrentSingleLabel('');
+    setActiveTagSelection('all');
+    setTaggedInSession({});
     setCustomTagInput('');
+  };
+
+  const selectTagTarget = (next: string | 'all') => {
+    setActiveTagSelection(next);
+    if (next === 'all') {
+      setCustomTagInput('');
+    } else {
+      const target = photoById.get(next);
+      syncCustomInputForLabel(target?.label ?? '');
+    }
   };
 
   const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -219,28 +292,91 @@ export function SessionPhotoGallery({
   };
 
   const handleApplyTag = async (label: string) => {
+    if (savingTag) return;
     const nextLabel = label.trim() || '実戦写真';
-    const ids = [...tagTargetIds];
-    if (ids.length === 0) return;
-    closeTagPanel();
-    await Promise.all(ids.map((id) => updateMediaAssetLabel(id, nextLabel)));
-    onNotify?.(
-      ids.length > 1
-        ? `${ids.length}枚のタグを「${nextLabel}」に設定しました`
-        : `タグを「${nextLabel}」に設定しました`
-    );
+    const targetIds = isBatchMode
+      ? liveTagTargets.map((p) => p.id)
+      : activeSinglePhoto
+        ? [activeSinglePhoto.id]
+        : [];
+    if (targetIds.length === 0) return;
+
+    setSavingTag(true);
+    try {
+      await Promise.all(targetIds.map((id) => updateMediaAssetLabel(id, nextLabel)));
+
+      if (isBatchMode || liveTagTargets.length <= 1) {
+        closeTagPanel();
+        onNotify?.(
+          targetIds.length > 1
+            ? `${targetIds.length}枚のタグを「${nextLabel}」に設定しました`
+            : `タグを「${nextLabel}」に設定しました`
+        );
+        return;
+      }
+
+      // 複数枚追加時の1枚ずつ連続モード：次の未設定写真へ自動送り、全枚数完了で閉じる
+      const currentId = targetIds[0];
+      const nextTagged = currentId
+        ? { ...taggedInSession, [currentId]: nextLabel }
+        : taggedInSession;
+      setTaggedInSession(nextTagged);
+
+      const orderedIds = liveTagTargets.map((p) => p.id);
+      const currentIdx = currentId ? orderedIds.indexOf(currentId) : -1;
+      const nextUntaggedAfter = orderedIds
+        .slice(currentIdx + 1)
+        .find((id) => !(id in nextTagged));
+      const nextUntaggedBefore = orderedIds
+        .slice(0, Math.max(0, currentIdx))
+        .find((id) => !(id in nextTagged));
+      const nextTargetId = nextUntaggedAfter ?? nextUntaggedBefore;
+
+      if (nextTargetId) {
+        setActiveTagSelection(nextTargetId);
+        const nextPhoto = photoById.get(nextTargetId);
+        syncCustomInputForLabel(nextPhoto?.label ?? '');
+        onNotify?.(
+          `${currentIdx + 1}/${orderedIds.length}枚目を「${nextLabel}」に設定しました`
+        );
+      } else {
+        closeTagPanel();
+        onNotify?.(`${orderedIds.length}枚のタグ設定が完了しました`);
+      }
+    } catch (err) {
+      onNotify?.(
+        err instanceof Error ? `タグの保存に失敗しました: ${err.message}` : 'タグの保存に失敗しました',
+        'error'
+      );
+    } finally {
+      setSavingTag(false);
+    }
   };
 
   const handleUpdateTagFromLightbox = async (item: MediaAssetRecord, nextLabel: string) => {
-    await updateMediaAssetLabel(item.id, nextLabel);
-    onNotify?.(`タグを「${nextLabel}」に変更しました`);
+    try {
+      await updateMediaAssetLabel(item.id, nextLabel);
+      onNotify?.(`タグを「${nextLabel}」に変更しました`);
+    } catch (err) {
+      onNotify?.(
+        err instanceof Error ? `タグの変更に失敗しました: ${err.message}` : 'タグの変更に失敗しました',
+        'error'
+      );
+      throw err;
+    }
   };
 
   const handleDelete = async (id: string) => {
     if (tagTargetIds.includes(id)) {
       const nextIds = tagTargetIds.filter((tid) => tid !== id);
-      if (nextIds.length === 0) closeTagPanel();
-      else setTagTargetIds(nextIds);
+      if (nextIds.length === 0) {
+        closeTagPanel();
+      } else {
+        setTagTargetIds(nextIds);
+        if (activeTagSelection === id) {
+          setActiveTagSelection(nextIds[0] ?? 'all');
+        }
+      }
     }
     await deleteMediaAsset(id);
     onNotify?.('写真を削除しました');
@@ -287,24 +423,55 @@ export function SessionPhotoGallery({
         </button>
       </div>
 
-      {/* インラインタグ選択パネル（親BottomSheetとの二重シート衝突を防止） */}
+      {photos.length > 0 ? (
+        <div className={`grid gap-2 ${compact ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'}`}>
+          {photos.map((item, idx) => (
+            <SessionPhotoCard
+              key={item.id}
+              item={item}
+              editing={
+                tagPanelOpen &&
+                (isBatchMode ? liveTagTargets.some((t) => t.id === item.id) : activeSinglePhoto?.id === item.id)
+              }
+              onOpen={() => setLightboxIndex(idx)}
+              onEditLabel={() => openTagPanel([item.id], item.label)}
+              onDelete={() => void handleDelete(item.id)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-center text-[11.5px] text-pewter">
+          確定画面・AT終了画面・獲得枚数表示・特化ゾーンなどを残せます
+        </div>
+      )}
+
+      {/* インラインタグ選択パネル（写真グリッド直下に配置＋開いた際に自動スクロール表示） */}
       {tagPanelOpen && (
         <section
+          ref={tagPanelRef}
           aria-label="写真のタグを選択"
-          className="space-y-3 rounded-[10px] border border-brass/45 bg-obsidian p-3"
+          className="scroll-mt-4 space-y-3 rounded-[10px] border border-brass/55 bg-obsidian p-3"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2.5">
-              {singleTargetPhoto && <PhotoTagPreviewThumb item={singleTargetPhoto} />}
+              {activeSinglePhoto && <PhotoTagPreviewThumb item={activeSinglePhoto} />}
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-chalk">
                   <Tag className="h-3.5 w-3.5 shrink-0 text-brass" />
-                  <span>写真のタグを選択</span>
+                  <span>
+                    {isBatchMode
+                      ? `${liveTagTargets.length}枚にまとめてタグを設定`
+                      : liveTagTargets.length > 1
+                        ? `写真 ${activeSingleIndex + 1} / ${liveTagTargets.length} のタグを選択`
+                        : '写真のタグを選択'}
+                  </span>
                 </div>
                 <p className="mt-0.5 text-[11px] text-pewter">
-                  {tagTargetIds.length > 1
-                    ? `追加した ${tagTargetIds.length} 枚にまとめてタグを付けます`
-                    : 'タップするだけでタグが付きます'}
+                  {isBatchMode
+                    ? 'タップしたタグをすべての写真へ一括適用します'
+                    : liveTagTargets.length > 1
+                      ? '選ぶと自動で次の写真へ進みます（一括設定も可）'
+                      : 'タップするだけでタグが付きます'}
                 </p>
               </div>
             </div>
@@ -318,15 +485,62 @@ export function SessionPhotoGallery({
             </button>
           </div>
 
+          {/* 複数枚追加時の切替ストリップ（1枚ずつ選択 / まとめて選択） */}
+          {liveTagTargets.length > 1 && (
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {liveTagTargets.map((target, idx) => {
+                const selected = !isBatchMode && activeSinglePhoto?.id === target.id;
+                const doneLabel = taggedInSession[target.id];
+                return (
+                  <button
+                    key={target.id}
+                    type="button"
+                    onClick={() => selectTagTarget(target.id)}
+                    className={`flex shrink-0 items-center gap-1.5 rounded-[8px] border p-1 pr-2 text-left transition-colors ${
+                      selected
+                        ? 'border-brass bg-brass/16 text-chalk'
+                        : 'border-hairline bg-panel text-pewter active:border-brass/60'
+                    }`}
+                  >
+                    <PhotoTagPreviewThumb item={target} size="sm" />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1 font-num text-[10.5px] font-bold">
+                        <span>#{idx + 1}</span>
+                        {doneLabel && <Check className="h-3 w-3 text-jade" />}
+                      </div>
+                      <div className="max-w-[68px] truncate text-[10px]">
+                        {doneLabel ?? (target.label !== '実戦写真' ? target.label : '未設定')}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={() => selectTagTarget('all')}
+                className={`flex h-[46px] shrink-0 items-center gap-1.5 rounded-[8px] border px-2.5 text-[11.5px] font-semibold transition-colors ${
+                  isBatchMode
+                    ? 'border-brass bg-brass/18 text-brass'
+                    : 'border-hairline bg-panel text-pewter active:border-brass/60 active:text-chalk'
+                }`}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                <span>まとめて({liveTagTargets.length}枚)</span>
+              </button>
+            </div>
+          )}
+
           <div className="flex flex-wrap gap-1.5">
             {PHOTO_LABEL_PRESETS.map((preset) => {
-              const active = currentSingleLabel === preset;
+              const active = !isBatchMode && activeSingleLabel === preset;
               return (
                 <button
                   key={preset}
                   type="button"
+                  disabled={savingTag}
                   onClick={() => void handleApplyTag(preset)}
-                  className={`h-9 rounded-[7px] border px-2.5 text-[12px] font-semibold transition-colors ${
+                  className={`h-9 rounded-[7px] border px-2.5 text-[12px] font-semibold transition-colors disabled:opacity-50 ${
                     active
                       ? 'border-brass bg-brass/18 text-brass'
                       : 'border-hairline bg-panel text-chalk active:border-brass active:text-brass'
@@ -345,7 +559,7 @@ export function SessionPhotoGallery({
               value={customTagInput}
               onChange={(e) => setCustomTagInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && customTagInput.trim()) {
+                if (e.key === 'Enter' && customTagInput.trim() && !savingTag) {
                   void handleApplyTag(customTagInput);
                 }
               }}
@@ -355,32 +569,14 @@ export function SessionPhotoGallery({
             />
             <button
               type="button"
-              disabled={!customTagInput.trim()}
+              disabled={!customTagInput.trim() || savingTag}
               onClick={() => void handleApplyTag(customTagInput)}
               className="h-10 shrink-0 rounded-[7px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-40"
             >
-              保存
+              {savingTag ? '保存中' : '保存'}
             </button>
           </div>
         </section>
-      )}
-
-      {photos.length > 0 ? (
-        <div className={`grid gap-2 ${compact ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3'}`}>
-          {photos.map((item, idx) => (
-            <SessionPhotoCard
-              key={item.id}
-              item={item}
-              onOpen={() => setLightboxIndex(idx)}
-              onEditLabel={() => openTagPanel([item.id], item.label)}
-              onDelete={() => void handleDelete(item.id)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="rounded-[8px] border border-dashed border-hairline bg-obsidian/60 px-3 py-3 text-center text-[11.5px] text-pewter">
-          確定画面・AT終了画面・獲得枚数表示・特化ゾーンなどを残せます
-        </div>
       )}
 
       <p className="text-[10.5px] leading-relaxed text-pewter/80">

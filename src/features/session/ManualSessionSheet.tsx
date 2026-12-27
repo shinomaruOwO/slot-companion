@@ -365,11 +365,13 @@ export function ManualSessionSheet({
 
         {/* 投資・回収 */}
         <div className="space-y-2.5">
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="manual-invest" className="block text-[12px] text-pewter">
-                投資（円）
-              </label>
+          <div className="grid grid-cols-2 items-end gap-3">
+            <div className="min-w-0">
+              <div className="flex h-8 items-center">
+                <label htmlFor="manual-invest" className="text-[12px] text-pewter">
+                  投資（円）
+                </label>
+              </div>
               <input
                 id="manual-invest"
                 type="number"
@@ -377,11 +379,11 @@ export function ManualSessionSheet({
                 value={investmentText}
                 onChange={(e) => setInvestmentText(e.target.value)}
                 placeholder="0"
-                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[19px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                className="mt-1 h-11 w-full min-w-0 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[19px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
               />
             </div>
-            <div>
-              <div className="flex items-center justify-between">
+            <div className="min-w-0">
+              <div className="flex h-8 items-center justify-between gap-1">
                 <label htmlFor="manual-recovery" className="text-[12px] text-pewter">
                   回収（円）
                 </label>
@@ -395,7 +397,7 @@ export function ManualSessionSheet({
                     if (parsed) setRatePer1000Text(String(parsed));
                     setShowMedalCalc((v) => !v);
                   }}
-                  className="hit-44 inline-flex h-8 items-center gap-1 rounded-[6px] px-1.5 text-[11.5px] font-medium text-brass"
+                  className="hit-44 inline-flex h-8 shrink-0 items-center gap-1 rounded-[6px] px-1.5 text-[11.5px] font-medium text-brass"
                 >
                   <Calculator className="h-3 w-3" />
                   枚数換算
@@ -408,16 +410,16 @@ export function ManualSessionSheet({
                 value={recoveryText}
                 onChange={(e) => setRecoveryText(e.target.value)}
                 placeholder="0"
-                className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[19px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                className="mt-1 h-11 w-full min-w-0 rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[19px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
               />
             </div>
           </div>
 
           {/* 枚数（任意：持ち込み・回収/持ちメダル・台移動） */}
           <div className="space-y-2 rounded-[8px] border border-hairline bg-obsidian/60 p-2.5">
-            <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label htmlFor="manual-carry-in-medals" className="block text-[11px] text-pewter">
+            <div className="grid grid-cols-2 items-end gap-2.5">
+              <div className="min-w-0">
+                <label htmlFor="manual-carry-in-medals" className="block text-[11px] leading-tight text-pewter">
                   持込メダル（枚・任意）
                 </label>
                 <input
@@ -427,11 +429,11 @@ export function ManualSessionSheet({
                   value={carryInMedalsText}
                   onChange={(e) => setCarryInMedalsText(e.target.value)}
                   placeholder="例：1200"
-                  className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
                 />
               </div>
-              <div>
-                <label htmlFor="manual-recovery-medals" className="block text-[11px] text-pewter">
+              <div className="min-w-0">
+                <label htmlFor="manual-recovery-medals" className="block text-[11px] leading-tight text-pewter">
                   回収 / 持ちメダル（枚）
                 </label>
                 <input
@@ -441,7 +443,7 @@ export function ManualSessionSheet({
                   value={medalsText}
                   onChange={(e) => setMedalsText(e.target.value)}
                   placeholder="例：1850"
-                  className="mt-1 h-9 w-full rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
                 />
               </div>
             </div>

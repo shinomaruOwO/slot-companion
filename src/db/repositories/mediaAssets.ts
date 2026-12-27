@@ -1,5 +1,13 @@
 import { scheduleAutoRepoSync } from '../cloudSyncScheduler';
 import { createId, db } from '../database';
+import {
+  blobToSafeArrayBuffer,
+  extractMediaArrayBuffer,
+  getLocalMediaByteSize,
+  hasLocalMediaBinary,
+  isNonEmptyBlob,
+  stripMediaBinary,
+} from '../mediaBinary';
 import { extractSessionIdFromMediaOwnerKey, recordTombstone } from '../syncMerge';
 import type { MediaAssetRecord } from '../types';
 import { compressImageFile } from '../../utils/imageCompress';
@@ -44,12 +52,13 @@ async function scheduleSyncIfSessionCompleted(ownerKey: string | undefined): Pro
 }
 
 export function hasValidMediaBlob(blob: Blob | null | undefined): blob is Blob {
-  return blob instanceof Blob && blob.size > 0;
+  return isNonEmptyBlob(blob);
 }
 
 /**
  * 実戦記録に写真を追加（1実戦あたり最大6枚）
- * 複数枚選択時は1枚ずつ処理し、一部が破損・未対応形式でも正常な写真はすべて保存する
+ * - 複数枚選択時は1枚ずつ処理し、一部が破損・未対応形式でも正常な写真はすべて保存する
+ * - WebKit / iOS Safari の IndexedDB Blob バグを回避するため ArrayBuffer（bytes）で保存する
  */
 export async function addSessionPhotos(
   sessionId: string,
@@ -84,7 +93,8 @@ export async function addSessionPhotos(
     if (!file) continue;
     try {
       const compressed = await compressImageFile(file, SESSION_PHOTO_COMPRESS_OPTIONS);
-      if (!hasValidMediaBlob(compressed.blob)) {
+      const arrayBuffer = await blobToSafeArrayBuffer(compressed.blob);
+      if (!arrayBuffer || arrayBuffer.byteLength === 0) {
         throw new Error('圧縮後の画像データが空になりました');
       }
       const now = Date.now();
@@ -94,10 +104,11 @@ export async function addSessionPhotos(
         kind: 'session_photo',
         label: defaultLabel.trim() || '実戦写真',
         mimeType: compressed.mimeType,
-        blob: compressed.blob,
+        bytes: arrayBuffer,
+        blob: null,
         width: compressed.width,
         height: compressed.height,
-        sizeBytes: compressed.blob.size,
+        sizeBytes: arrayBuffer.byteLength,
         sortOrder: maxSortOrder + 1 + records.length,
         createdAt: now,
         updatedAt: now,
@@ -149,10 +160,26 @@ export async function addSessionPhotos(
 export async function updateMediaAssetLabel(id: string, label: string): Promise<void> {
   const existing = await db.mediaAssets.get(id);
   if (!existing) return;
-  await db.mediaAssets.update(id, {
-    label: label.trim() || '実戦写真',
-    updatedAt: Date.now(),
-  });
+  const nextLabel = label.trim() || '実戦写真';
+  const now = Date.now();
+
+  if (existing.blob !== undefined && existing.blob !== null) {
+    // 旧形式 blob が残っているレコードは、WebKit の IndexedDB Blob 再保存エラーを回避するため
+    // トランザクション外で安全に ArrayBuffer 化してからクリーンなオブジェクトで上書き保存する
+    const safeBytes = await extractMediaArrayBuffer(existing);
+    await db.mediaAssets.put({
+      ...stripMediaBinary(existing),
+      label: nextLabel,
+      updatedAt: now,
+      bytes: safeBytes,
+      blob: null,
+    });
+  } else {
+    await db.mediaAssets.update(id, {
+      label: nextLabel,
+      updatedAt: now,
+    });
+  }
   await scheduleSyncIfSessionCompleted(existing.ownerKey);
 }
 
@@ -164,7 +191,7 @@ export async function deleteMediaAsset(id: string): Promise<void> {
 }
 
 /**
- * GitHubに同期済みの写真のみ、端末キャッシュ（blob）を解放する（トゥームストーンは作らない）
+ * GitHubに同期済みの写真のみ、端末キャッシュ（bytes / blob）を解放する（トゥームストーンは作らない）
  */
 export async function clearSyncedMediaCache(): Promise<{
   clearedCount: number;
@@ -172,15 +199,22 @@ export async function clearSyncedMediaCache(): Promise<{
 }> {
   let clearedCount = 0;
   let freedBytes = 0;
-  await db.transaction('rw', db.mediaAssets, async () => {
-    await db.mediaAssets.toCollection().modify((item) => {
-      if (item.remotePath && item.remoteSha && item.blob) {
-        freedBytes += item.blob.size ?? item.sizeBytes ?? 0;
-        item.blob = null;
-        clearedCount += 1;
-      }
+  const all = await db.mediaAssets.toArray();
+  const toClear = all.filter(
+    (item) => Boolean(item.remotePath && item.remoteSha) && (hasLocalMediaBinary(item) || item.blob !== null)
+  );
+
+  for (const item of toClear) {
+    const byteSize = getLocalMediaByteSize(item);
+    await db.mediaAssets.put({
+      ...stripMediaBinary(item),
+      bytes: null,
+      blob: null,
     });
-  });
+    freedBytes += byteSize;
+    if (byteSize > 0) clearedCount += 1;
+  }
+
   return { clearedCount, freedBytes };
 }
 
@@ -206,20 +240,21 @@ export async function getMediaAssetsSummary(): Promise<MediaAssetsSummary> {
   let totalBytes = 0;
 
   for (const item of all) {
-    const validBlob = hasValidMediaBlob(item.blob) ? item.blob : null;
+    const hasBinary = hasLocalMediaBinary(item);
+    const localBytes = getLocalMediaByteSize(item);
     const isSynced = Boolean(item.remotePath && item.remoteSha);
-    const itemSize = validBlob ? validBlob.size : (item.sizeBytes ?? 0);
+    const itemSize = hasBinary ? localBytes : (item.sizeBytes ?? 0);
     totalBytes += itemSize;
-    if (validBlob) {
+    if (hasBinary) {
       cachedCount += 1;
-      cachedBytes += validBlob.size;
+      cachedBytes += localBytes;
     } else if (isSynced) {
       uncachedCount += 1;
     }
     if (isSynced) {
       syncedCount += 1;
-      if (validBlob) syncedCachedCount += 1;
-    } else if (validBlob) {
+      if (hasBinary) syncedCachedCount += 1;
+    } else if (hasBinary) {
       pendingUploadCount += 1;
     }
   }

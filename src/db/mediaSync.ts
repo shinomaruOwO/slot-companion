@@ -2,11 +2,18 @@ import { loadRepoSyncConfig } from './cloudSyncState';
 import { db } from './database';
 import { recordDiagnostic } from './diagnostics';
 import {
-  base64ToBlob,
+  base64ToBytes,
   fetchContentsFileBase64,
   fetchGitBlobBase64,
   parseRepoSlug,
 } from './githubApi';
+import {
+  extractMediaArrayBuffer,
+  hasLocalMediaBinary,
+  isNonEmptyArrayBuffer,
+  normalizeToArrayBuffer,
+  stripMediaBinary,
+} from './mediaBinary';
 import type { MediaAssetRecord } from './types';
 
 const MAX_CONCURRENT_MEDIA_DOWNLOADS = 3;
@@ -53,23 +60,25 @@ function enqueueDownload<T>(priority: DownloadPriority, task: () => Promise<T>):
   });
 }
 
-function isNonEmptyBlob(blob: Blob | null | undefined): blob is Blob {
-  return blob instanceof Blob && blob.size > 0;
-}
-
 async function downloadAndCacheMediaBlob(
   asset: MediaAssetRecord,
   options?: { forceRefresh?: boolean }
 ): Promise<Blob> {
   const forceRefresh = Boolean(options?.forceRefresh);
 
-  if (!forceRefresh && isNonEmptyBlob(asset.blob)) {
-    return asset.blob;
+  if (!forceRefresh) {
+    const existingBytes = await extractMediaArrayBuffer(asset);
+    if (existingBytes && existingBytes.byteLength > 0) {
+      return new Blob([existingBytes], { type: asset.mimeType || 'image/webp' });
+    }
   }
 
   const latest = await db.mediaAssets.get(asset.id);
-  if (!forceRefresh && isNonEmptyBlob(latest?.blob)) {
-    return latest.blob;
+  if (!forceRefresh && latest) {
+    const latestBytes = await extractMediaArrayBuffer(latest);
+    if (latestBytes && latestBytes.byteLength > 0) {
+      return new Blob([latestBytes], { type: latest.mimeType || asset.mimeType || 'image/webp' });
+    }
   }
 
   const remoteSha = latest?.remoteSha ?? asset.remoteSha;
@@ -123,34 +132,44 @@ async function downloadAndCacheMediaBlob(
     throw new Error(lastError);
   }
 
-  let blob: Blob;
+  let decodedBytes: Uint8Array;
   try {
-    blob = base64ToBlob(base64, mimeType);
+    decodedBytes = base64ToBytes(base64);
   } catch {
     const decodeErr = '取得した写真データのデコードに失敗しました';
     recordDiagnostic('error', 'sync', `写真デコード失敗 (${asset.id})`);
     throw new Error(decodeErr);
   }
 
-  if (!isNonEmptyBlob(blob)) {
+  if (decodedBytes.byteLength === 0) {
     const emptyErr = '取得した写真データが空でした';
     recordDiagnostic('error', 'sync', `写真データ空 (${asset.id})`);
     throw new Error(emptyErr);
   }
 
-  // updatedAt は変更せずローカルキャッシュのみ保存（不要な再同期ループを防止）
-  await db.mediaAssets.update(asset.id, {
-    blob,
-    sizeBytes: blob.size || asset.sizeBytes,
+  const arrayBuffer = normalizeToArrayBuffer(decodedBytes);
+  const baseRecord = latest ?? asset;
+  // updatedAt は変更せずローカルキャッシュのみ ArrayBuffer（bytes）で保存（WebKit Blob バグと再同期ループを防止）
+  await db.mediaAssets.put({
+    ...stripMediaBinary(baseRecord),
+    bytes: arrayBuffer,
+    blob: null,
+    sizeBytes: arrayBuffer.byteLength || baseRecord.sizeBytes,
   });
-  return blob;
+  return new Blob([arrayBuffer], { type: mimeType || 'image/webp' });
 }
 
 /**
  * 壊れたローカルキャッシュのみをクリアする（リモート参照は保持し、トゥームストーンは作らない）
  */
 export async function clearLocalMediaBlobCache(assetId: string): Promise<void> {
-  await db.mediaAssets.update(assetId, { blob: null });
+  const existing = await db.mediaAssets.get(assetId);
+  if (!existing) return;
+  await db.mediaAssets.put({
+    ...stripMediaBinary(existing),
+    bytes: null,
+    blob: null,
+  });
 }
 
 /**
@@ -161,8 +180,9 @@ export function ensureMediaAssetBlob(
   options?: { priority?: DownloadPriority; forceRefresh?: boolean }
 ): Promise<Blob> {
   const forceRefresh = Boolean(options?.forceRefresh);
-  if (!forceRefresh && isNonEmptyBlob(asset.blob)) {
-    return Promise.resolve(asset.blob);
+  if (!forceRefresh && isNonEmptyArrayBuffer(asset.bytes)) {
+    const buf = normalizeToArrayBuffer(asset.bytes);
+    return Promise.resolve(new Blob([buf], { type: asset.mimeType || 'image/webp' }));
   }
 
   const existing = inFlightDownloads.get(asset.id);
@@ -188,7 +208,7 @@ export async function prefetchUncachedMediaAssets(
 ): Promise<{ downloaded: number; failed: number; total: number }> {
   const all = await db.mediaAssets.toArray();
   const targets = all.filter(
-    (item) => !isNonEmptyBlob(item.blob) && Boolean(item.remoteSha || item.remotePath)
+    (item) => !hasLocalMediaBinary(item) && Boolean(item.remoteSha || item.remotePath)
   );
   const total = targets.length;
   if (total === 0) {

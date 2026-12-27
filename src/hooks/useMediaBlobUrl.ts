@@ -1,8 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/database';
+import {
+  getLocalMediaByteSize,
+  hasLocalMediaBinary,
+  isNonEmptyArrayBuffer,
+  materializeMediaBlob,
+} from '../db/mediaBinary';
 import { clearLocalMediaBlobCache, ensureMediaAssetBlob } from '../db/mediaSync';
-import { hasValidMediaBlob, resolveSessionMediaKey } from '../db/repositories/mediaAssets';
+import { resolveSessionMediaKey } from '../db/repositories/mediaAssets';
 import type { MediaAssetRecord } from '../db/types';
 
 interface CachedObjectUrlEntry {
@@ -15,8 +21,12 @@ interface CachedObjectUrlEntry {
 const OBJECT_URL_REVOKE_DELAY_MS = 1500;
 const objectUrlCache = new Map<string, CachedObjectUrlEntry>();
 
-function buildBlobSignature(blob: Blob): string {
-  return `${blob.size}:${blob.type}`;
+function buildBinarySignature(record: MediaAssetRecord | null | undefined): string {
+  if (!record) return '';
+  const size = getLocalMediaByteSize(record);
+  if (size <= 0) return '';
+  const kindFlag = isNonEmptyArrayBuffer(record.bytes) ? 'buf' : 'blob';
+  return `${kindFlag}:${size}:${record.mimeType || ''}`;
 }
 
 function scheduleRevokeUrl(url: string): ReturnType<typeof globalThis.setTimeout> {
@@ -31,11 +41,15 @@ function scheduleRevokeUrl(url: string): ReturnType<typeof globalThis.setTimeout
 
 /**
  * assetId 単位で ObjectURL を安定キャッシュする。
- * useLiveQuery が DB 更新のたびに新しい Blob インスタンスを返しても、
+ * useLiveQuery が DB 更新のたびに新しい ArrayBuffer / Blob インスタンスを返しても、
  * サイズと MIME が同じであれば既存の blob: URL を再利用してデコード中断・グレー固着を防ぐ。
  */
-function acquireCachedObjectUrl(assetId: string, blob: Blob, forceRecreate = false): string {
-  const signature = buildBlobSignature(blob);
+function acquireCachedObjectUrl(
+  assetId: string,
+  record: MediaAssetRecord,
+  signature: string,
+  forceRecreate = false
+): string | null {
   const existing = objectUrlCache.get(assetId);
 
   if (existing && !forceRecreate && existing.signature === signature) {
@@ -46,6 +60,9 @@ function acquireCachedObjectUrl(assetId: string, blob: Blob, forceRecreate = fal
     existing.refCount += 1;
     return existing.url;
   }
+
+  const blob = materializeMediaBlob(record);
+  if (!blob) return null;
 
   if (existing) {
     if (existing.revokeTimer !== null) {
@@ -95,42 +112,47 @@ export function invalidateCachedObjectUrl(assetId: string): void {
 }
 
 function useStableAssetBlobUrl(
-  assetId: string | null,
-  blob: Blob | null | undefined,
+  item: MediaAssetRecord | null | undefined,
   recreateNonce: number
 ): string | null {
-  const validBlob = hasValidMediaBlob(blob) ? blob : null;
-  const blobSignature = validBlob ? buildBlobSignature(validBlob) : '';
-  const validBlobRef = useRef<Blob | null>(validBlob);
-  validBlobRef.current = validBlob;
+  const assetId = item?.id ?? null;
+  const binarySignature = buildBinarySignature(item);
+  const itemRef = useRef<MediaAssetRecord | null | undefined>(item);
+  itemRef.current = item;
   const lastRecreateNonceRef = useRef<number>(recreateNonce);
 
   const [url, setUrl] = useState<string | null>(() => {
-    if (!assetId || !blobSignature) return null;
+    if (!assetId || !binarySignature) return null;
     const cached = objectUrlCache.get(assetId);
-    if (cached && cached.signature === blobSignature) {
+    if (cached && cached.signature === binarySignature) {
       return cached.url;
     }
     return null;
   });
 
   useEffect(() => {
-    const currentBlob = validBlobRef.current;
+    const currentItem = itemRef.current;
     const shouldForceRecreate = recreateNonce !== lastRecreateNonceRef.current;
     lastRecreateNonceRef.current = recreateNonce;
 
-    if (!assetId || !currentBlob || !blobSignature) {
+    if (!assetId || !currentItem || !binarySignature) {
       setUrl(null);
       return;
     }
 
-    const acquiredUrl = acquireCachedObjectUrl(assetId, currentBlob, shouldForceRecreate);
+    const acquiredUrl = acquireCachedObjectUrl(
+      assetId,
+      currentItem,
+      binarySignature,
+      shouldForceRecreate
+    );
     setUrl(acquiredUrl);
 
+    if (!acquiredUrl) return;
     return () => {
       releaseCachedObjectUrl(assetId, acquiredUrl);
     };
-  }, [assetId, blobSignature, recreateNonce]);
+  }, [assetId, binarySignature, recreateNonce]);
 
   return url;
 }
@@ -147,7 +169,7 @@ export interface MediaAssetUrlState {
 
 /**
  * MediaAssetRecord の表示URLを解決するフック
- * - ローカルに有効な blob（size > 0）があれば安定キャッシュされた ObjectURL を返す
+ * - ローカルに有効なバイナリ（ArrayBuffer または旧 Blob）があれば安定キャッシュされた ObjectURL を返す
  * - 未取得だが remoteSha / remotePath がある場合は GitHub からオンデマンド取得してキャッシュする
  * - <img> デコード失敗時は reportRenderError() により破損キャッシュを破棄し、リモートから自動再取得を試みる
  */
@@ -159,11 +181,11 @@ export function useMediaAssetUrl(
   const assetId = item?.id ?? null;
   const remoteSha = item?.remoteSha ?? null;
   const remotePath = item?.remotePath ?? null;
-  const hasBlob = hasValidMediaBlob(item?.blob);
+  const hasBinary = hasLocalMediaBinary(item);
   const hasRemote = Boolean(remoteSha || remotePath);
 
   const [recreateNonce, setRecreateNonce] = useState(0);
-  const blobUrl = useStableAssetBlobUrl(assetId, item?.blob, recreateNonce);
+  const blobUrl = useStableAssetBlobUrl(item, recreateNonce);
   const [fetchState, setFetchState] = useState<{
     assetId: string | null;
     loading: boolean;
@@ -203,7 +225,7 @@ export function useMediaAssetUrl(
 
   useEffect(() => {
     const current = itemRef.current;
-    if (!current || !assetId || hasBlob || !hasRemote) {
+    if (!current || !assetId || hasBinary || !hasRemote) {
       return;
     }
 
@@ -221,7 +243,7 @@ export function useMediaAssetUrl(
     return () => {
       cancelled = true;
     };
-  }, [assetId, remoteSha, remotePath, hasBlob, hasRemote, runDownload]);
+  }, [assetId, remoteSha, remotePath, hasBinary, hasRemote, runDownload]);
 
   const reportRenderError = useCallback(() => {
     const current = itemRef.current;
@@ -238,7 +260,11 @@ export function useMediaAssetUrl(
           // キャッシュクリア失敗時も再取得を続行
         })
         .finally(() => {
-          runDownload({ ...current, blob: null }, () => itemRef.current?.id !== current.id, true);
+          runDownload(
+            { ...current, bytes: null, blob: null },
+            () => itemRef.current?.id !== current.id,
+            true
+          );
         });
       return;
     }
@@ -263,12 +289,16 @@ export function useMediaAssetUrl(
           // 無視
         })
         .finally(() => {
-          runDownload({ ...current, blob: null }, () => itemRef.current?.id !== current.id, true);
+          runDownload(
+            { ...current, bytes: null, blob: null },
+            () => itemRef.current?.id !== current.id,
+            true
+          );
         });
       return;
     }
 
-    if (hasValidMediaBlob(current.blob)) {
+    if (hasLocalMediaBinary(current)) {
       setFetchState({ assetId: current.id, loading: false, error: null });
       setRecreateNonce((n) => n + 1);
     }
@@ -292,7 +322,7 @@ export function useMediaAssetUrl(
   if (blobUrl) {
     return { url: blobUrl, status: 'ready', error: null, retry, reportRenderError };
   }
-  if (hasBlob) {
+  if (hasBinary) {
     return { url: null, status: 'loading', error: null, retry, reportRenderError };
   }
   if (!hasRemote) {

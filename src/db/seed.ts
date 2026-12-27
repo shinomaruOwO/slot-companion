@@ -1,5 +1,11 @@
 import { db } from './database';
 import { scheduleAutoRepoSync } from './cloudSyncScheduler';
+import {
+  isNonEmptyArrayBuffer,
+  migrateLegacyMediaBlobsToBytes,
+  normalizeToArrayBuffer,
+  stripMediaBinary,
+} from './mediaBinary';
 import { readStorageItem, writeStorageItem } from './storage';
 import {
   canonicalizeHallName,
@@ -8,7 +14,7 @@ import {
 } from './normalize';
 import { loadLocalTombstones, saveLocalTombstones } from './syncMerge';
 import { STORAGE_KEYS } from './storageKeys';
-import type { BackupPayload } from './types';
+import type { BackupPayload, MediaAssetRecord } from './types';
 
 export { canonicalizeHallName, canonicalizeMachineName };
 
@@ -23,6 +29,8 @@ export async function dedupePresetsAndNormalize(): Promise<{
   removedMachines: number;
   updatedSessions: number;
 }> {
+  await migrateLegacyMediaBlobsToBytes();
+
   let resultSummary = {
     changed: false,
     removedHalls: 0,
@@ -31,7 +39,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
   };
   let nextTombstones: BackupPayload['data']['tombstones'] | null = null;
 
-  // 読み取りから差分適用までを単一トランザクション内で完結させ、並行する写真追加やBlobキャッシュ書込の消失を防止
+  // 読み取りから差分適用までを単一トランザクション内で完結させ、並行する写真追加やキャッシュ書込の消失を防止
   await db.transaction(
     'rw',
     [
@@ -65,11 +73,7 @@ export async function dedupePresetsAndNormalize(): Promise<{
         db.mediaAssets.toArray(),
       ]);
 
-      const blobByMediaId = new Map<string, Blob | null>();
-      for (const m of mediaAssets) {
-        blobByMediaId.set(m.id, m.blob instanceof Blob && m.blob.size > 0 ? m.blob : null);
-      }
-      const mediaMetaList = mediaAssets.map(({ blob: _blob, ...meta }) => meta);
+      const mediaMetaList = mediaAssets.map(stripMediaBinary);
 
       const currentTombstones = loadLocalTombstones();
       const currentPayload: BackupPayload = {
@@ -95,10 +99,6 @@ export async function dedupePresetsAndNormalize(): Promise<{
       }
 
       const next = result.payload.data;
-      const restoredMediaRecords = (next.mediaAssets ?? []).map((meta) => ({
-        ...meta,
-        blob: blobByMediaId.get(meta.id) ?? null,
-      }));
 
       const applyDiff = async <T extends { id: string }>(
         table: {
@@ -121,7 +121,38 @@ export async function dedupePresetsAndNormalize(): Promise<{
       await applyDiff(db.counterRecords, counterRecords, next.counterRecords);
       await applyDiff(db.dayGroupSettlements, dayGroupSettlements, next.dayGroupSettlements ?? []);
       await applyDiff(db.machineRankings, machineRankings, next.machineRankings ?? []);
-      await applyDiff(db.mediaAssets, mediaAssets, restoredMediaRecords);
+
+      const nextMediaList = next.mediaAssets ?? [];
+      const prevById = new Map(mediaAssets.map((item) => [item.id, item] as const));
+      const nextMediaIds = new Set(nextMediaList.map((m) => m.id));
+      const mediaToDelete = mediaAssets.filter((x) => !nextMediaIds.has(x.id)).map((x) => x.id);
+      if (mediaToDelete.length > 0) {
+        await db.mediaAssets.bulkDelete(mediaToDelete);
+      }
+      const mediaToPut: MediaAssetRecord[] = [];
+      for (const meta of nextMediaList) {
+        const prev = prevById.get(meta.id);
+        if (!prev) {
+          mediaToPut.push({ ...meta, bytes: null, blob: null });
+          continue;
+        }
+        const hasLegacyBlob = prev.blob !== undefined && prev.blob !== null;
+        if (JSON.stringify(stripMediaBinary(prev)) === JSON.stringify(meta) && !hasLegacyBlob) {
+          continue;
+        }
+        if (!hasLegacyBlob) {
+          await db.mediaAssets.update(meta.id, meta);
+        } else {
+          mediaToPut.push({
+            ...meta,
+            bytes: isNonEmptyArrayBuffer(prev.bytes) ? normalizeToArrayBuffer(prev.bytes) : null,
+            blob: null,
+          });
+        }
+      }
+      if (mediaToPut.length > 0) {
+        await db.mediaAssets.bulkPut(mediaToPut);
+      }
 
       nextTombstones = next.tombstones ?? [];
       resultSummary = {

@@ -48,6 +48,7 @@ export function ImageLightboxModal({
   const [index, setIndex] = useState(initialIndex);
   const [zoomed, setZoomed] = useState(false);
   const [tagEditing, setTagEditing] = useState(false);
+  const [savingTag, setSavingTag] = useState(false);
   const [customTagInput, setCustomTagInput] = useState('');
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -215,11 +216,18 @@ export function ImageLightboxModal({
     dragOffset.y > 0 ? Math.max(0.35, 0.92 - (dragOffset.y / 320) * 0.55) : 0.92;
 
   const handleCommitTag = async (label: string) => {
-    if (!onUpdateLabel) return;
+    if (!onUpdateLabel || savingTag) return;
     const nextLabel = label.trim() || '実戦写真';
-    await onUpdateLabel(currentItem, nextLabel);
-    setTagEditing(false);
-    setCustomTagInput('');
+    setSavingTag(true);
+    try {
+      await onUpdateLabel(currentItem, nextLabel);
+      setTagEditing(false);
+      setCustomTagInput('');
+    } catch {
+      // 親コンポーネント側でエラー通知するためパネルは開いたまま維持
+    } finally {
+      setSavingTag(false);
+    }
   };
 
   const modalNode = (
@@ -392,8 +400,9 @@ export function ImageLightboxModal({
                     <button
                       key={preset}
                       type="button"
+                      disabled={savingTag}
                       onClick={() => void handleCommitTag(preset)}
-                      className={`inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-medium ${
+                      className={`inline-flex h-8 items-center gap-1 rounded-[7px] border px-2.5 text-[11.5px] font-medium disabled:opacity-50 ${
                         active
                           ? 'border-brass bg-brass/25 text-brass'
                           : 'border-white/20 bg-white/10 text-white active:bg-white/20'
@@ -416,11 +425,11 @@ export function ImageLightboxModal({
               />
               <button
                 type="button"
-                disabled={!customTagInput.trim()}
+                disabled={!customTagInput.trim() || savingTag}
                 onClick={() => void handleCommitTag(customTagInput)}
                 className="h-9 shrink-0 rounded-[8px] bg-brass px-3.5 text-[12px] font-bold text-on-brass disabled:opacity-40"
               >
-                保存
+                {savingTag ? '保存中' : '保存'}
               </button>
             </div>
           </div>

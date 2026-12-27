@@ -104,6 +104,35 @@ async function main() {
     await page.keyboard.press('Escape');
     await pickerDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
+    // 2.5. 実戦追加シート（ManualSessionSheet）の左右入力欄の上端が揃っていること
+    await page.getByRole('button', { name: 'この日に実戦を追加' }).locator('visible=true').first().click();
+    const manualDialog = page.getByRole('dialog', { name: '実戦を追加' });
+    await manualDialog.waitFor({ state: 'visible', timeout: 5000 });
+    const manualAlign = await manualDialog.evaluate(() => {
+      const invest = document.querySelector('#manual-invest');
+      const recovery = document.querySelector('#manual-recovery');
+      const carryIn = document.querySelector('#manual-carry-in-medals');
+      const recoveryMedals = document.querySelector('#manual-recovery-medals');
+      return {
+        investTop: invest ? invest.getBoundingClientRect().top : -1,
+        recoveryTop: recovery ? recovery.getBoundingClientRect().top : -1,
+        carryInTop: carryIn ? carryIn.getBoundingClientRect().top : -1,
+        recoveryMedalsTop: recoveryMedals ? recoveryMedals.getBoundingClientRect().top : -1,
+      };
+    });
+    if (Math.abs(manualAlign.investTop - manualAlign.recoveryTop) > 1.5) {
+      throw new Error(
+        `実戦追加の投資・回収入力欄が縦にズレています: invest=${manualAlign.investTop}, recovery=${manualAlign.recoveryTop}`
+      );
+    }
+    if (Math.abs(manualAlign.carryInTop - manualAlign.recoveryMedalsTop) > 1.5) {
+      throw new Error(
+        `実戦追加の持込・回収メダル入力欄が縦にズレています: carryIn=${manualAlign.carryInTop}, recoveryMedals=${manualAlign.recoveryMedalsTop}`
+      );
+    }
+    await manualDialog.getByRole('button', { name: '閉じる' }).click();
+    await manualDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
     // 3. 実戦開始（検索→カタログ機種選択） → 投資入力 → 終了精算 → ホーム反映
     await page
       .getByRole('navigation', { name: 'メインナビゲーション' })
@@ -199,7 +228,11 @@ async function main() {
     }
     const tagPanel = detailDialog.getByRole('region', { name: '写真のタグを選択' });
     await tagPanel.waitFor({ state: 'visible', timeout: 5000 });
+    await tagPanel.getByText('写真 1 / 2 のタグを選択').waitFor({ state: 'visible', timeout: 5000 });
     await tagPanel.getByRole('button', { name: '確定画面', exact: true }).click();
+    // 1枚目のタグ設定後、自動で2枚目の選択へ進むこと
+    await tagPanel.getByText('写真 2 / 2 のタグを選択').waitFor({ state: 'visible', timeout: 5000 });
+    await tagPanel.getByRole('button', { name: 'AT終了画面', exact: true }).click();
     await tagPanel.waitFor({ state: 'hidden', timeout: 5000 });
 
     // 実戦詳細内のサムネイル画像がグレーのまま固まらず実際にロード完了していること
@@ -240,7 +273,9 @@ async function main() {
     await page.getByText('全 2 枚').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.waitForFunction(
       () => {
-        const imgs = Array.from(document.querySelectorAll('img[alt="確定画面"]'));
+        const imgs = Array.from(
+          document.querySelectorAll('img[alt="確定画面"], img[alt="AT終了画面"]')
+        );
         return (
           imgs.length >= 2 &&
           imgs.every(

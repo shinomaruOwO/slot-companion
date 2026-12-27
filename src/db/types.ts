@@ -416,9 +416,12 @@ export interface BackupPayload {
 /**
  * 端末 IndexedDB に保存する画像アセットレコード
  * - クラウド同期ON時はメタデータのみ同期JSONに載せ、画像本体は media/YYYY-MM/<id>.<ext> へ個別保存する
- * - 他端末で未取得（またはキャッシュ解放済み）の場合は blob が null / undefined となる
+ * - WebKit / iOS Safari の IndexedDB Blob 再保存バグ回避のため、端末キャッシュ本体は ArrayBuffer（bytes）で保存する
+ * - 他端末で未取得（またはキャッシュ解放済み）の場合は bytes / blob が null / undefined となる
  */
 export interface MediaAssetRecord extends MediaAssetMeta {
+  bytes?: ArrayBuffer | Uint8Array | null;
+  /** 旧バージョンで保存されたレコード互換用（読み込み・自動移行のみ） */
   blob?: Blob | null;
 }
 
