@@ -27,7 +27,9 @@ import {
 } from '../mylist/tierMeta';
 import {
   calcDayCashflowSummary,
+  calcSessionEffectiveMetrics,
   formatMedals,
+  formatSignedMedals,
   formatTimeHM,
   formatYen,
   isLegacyGroupAdjustmentName,
@@ -422,6 +424,7 @@ export function DaySessionList({
               { machineId: session.machineId, machineName: session.machineName },
               normalizeCompareKey
             );
+            const metrics = calcSessionEffectiveMetrics(session);
 
             return (
               <li key={session.id} className="relative">
@@ -525,6 +528,19 @@ export function DaySessionList({
                         className="block text-[19px] font-bold leading-none"
                       />
                       <div className="mt-1 flex items-center justify-end gap-1.5 whitespace-nowrap font-num text-[11px] text-pewter/75">
+                        {metrics.diffMedals !== null && (
+                          <span
+                            className={`font-semibold ${
+                              metrics.diffMedals > 0
+                                ? 'text-jade'
+                                : metrics.diffMedals < 0
+                                  ? 'text-crimson'
+                                  : 'text-pewter'
+                            }`}
+                          >
+                            {formatSignedMedals(metrics.diffMedals)}
+                          </span>
+                        )}
                         <SessionPhotoBadge count={photoCount} />
                         <span>{formatTimeHM(session.startedAt)}</span>
                       </div>

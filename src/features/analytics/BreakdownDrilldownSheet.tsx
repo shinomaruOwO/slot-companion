@@ -229,7 +229,11 @@ export function BreakdownDrilldownSheet({
               </div>
             </div>
             <div className="bg-obsidian px-3.5 py-2">
-              <div className="text-[11px] text-pewter">総投資 / 総回収</div>
+              <div className="text-[11px] text-pewter">
+                {drilldown.kind === 'machine' && sessions.some((s) => (s.carryInMedals ?? 0) > 0)
+                  ? '実質投資 / 実質回収'
+                  : '総投資 / 総回収'}
+              </div>
               <div className="mt-0.5 font-num text-[12px] text-chalk">
                 {formatYen(stat.investment)} / {formatYen(stat.recovery)}
               </div>

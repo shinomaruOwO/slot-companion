@@ -1,6 +1,9 @@
 import { isMachineNameSet } from '../../../db/normalize';
 import type { SessionRecord } from '../../../db/types';
-import type { EffectiveDayResult } from '../../session/calculations';
+import {
+  calcSessionEffectiveMetrics,
+  type EffectiveDayResult,
+} from '../../session/calculations';
 import { getDayMetricsForBasis, getSessionPersonalProfit } from './summary';
 import type { BreakdownItem, ProfitBasis } from './types';
 
@@ -142,13 +145,14 @@ export function buildSessionProfitRankings(
     .filter((s) => isMachineNameSet(s.machineName))
     .map((s) => {
       const profit = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+      const metrics = calcSessionEffectiveMetrics(s, profit);
       return {
         session: s,
         dateKey: s.dateKey,
         machineName: s.machineName.trim(),
         hallName: s.hallSnapshot.name?.trim() || '店舗未設定',
-        investment: s.myInvestment,
-        recovery: s.myInvestment + profit,
+        investment: metrics.effectiveInvestment,
+        recovery: metrics.effectiveRecovery,
         profit,
       };
     });

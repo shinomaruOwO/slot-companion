@@ -6,7 +6,12 @@ import { AmountText } from '../../components/AmountText';
 import { FavoriteStar } from '../../components/FavoriteStar';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import { UnlinkedBadge } from '../../components/UnlinkedBadge';
-import { formatYen } from '../session/calculations';
+import {
+  calcSessionEffectiveMetrics,
+  formatMedals,
+  formatSignedMedals,
+  formatYen,
+} from '../session/calculations';
 import {
   getSessionPersonalProfit,
   type BreakdownItem,
@@ -53,6 +58,7 @@ export function SessionCompactList({
           { machineId: s.machineId, machineName: s.machineName },
           normalizeCompareKey
         );
+        const metrics = calcSessionEffectiveMetrics(s, displayProfit);
         return (
           <li key={s.id} className="relative overflow-hidden">
             {displayProfit !== 0 && (
@@ -87,7 +93,27 @@ export function SessionCompactList({
                 </div>
                 <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] text-pewter">
                   <span className="truncate">{s.hallSnapshot.name}</span>
-                  <span className="font-num">投資 {formatYen(s.myInvestment)}</span>
+                  <span className="font-num">
+                    投資 {formatYen(s.myInvestment)}
+                    {metrics.carryInMedals > 0 && (
+                      <span className="ml-1 text-brass">
+                        ＋持込{formatMedals(metrics.carryInMedals)}
+                      </span>
+                    )}
+                  </span>
+                  {metrics.diffMedals !== null && (
+                    <span
+                      className={`font-num font-semibold ${
+                        metrics.diffMedals > 0
+                          ? 'text-jade'
+                          : metrics.diffMedals < 0
+                            ? 'text-crimson'
+                            : 'text-pewter'
+                      }`}
+                    >
+                      差枚 {formatSignedMedals(metrics.diffMedals)}
+                    </span>
+                  )}
                 </div>
                 {s.memo && (
                   <p className="mt-0.5 truncate text-[11px] text-brass/85">{s.memo}</p>

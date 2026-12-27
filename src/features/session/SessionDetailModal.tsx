@@ -21,7 +21,14 @@ import {
   parseSessionCounterPayload,
 } from '../counter/counterHelpers';
 import { CounterIconBadge, inferCounterIcon, inferCounterRarity } from '../counter/CounterIcons';
-import { formatMedals, formatTimeHM, formatYen, isLegacyGroupAdjustmentName } from './calculations';
+import {
+  calcSessionEffectiveMetrics,
+  formatMedals,
+  formatSignedMedals,
+  formatTimeHM,
+  formatYen,
+  isLegacyGroupAdjustmentName,
+} from './calculations';
 import { SessionEditScreen } from './SessionEditScreen';
 
 interface SessionDetailModalProps {
@@ -111,6 +118,7 @@ export function SessionDetailModal({
     !isViewGroupAdjustment &&
     catalogEntries !== null &&
     isMachineNameUnlinked(session.machineName, catalogEntries);
+  const metrics = calcSessionEffectiveMetrics(session);
 
   const handleDelete = async () => {
     await deleteSession(session.id);
@@ -216,7 +224,22 @@ export function SessionDetailModal({
               </div>
             )}
           </div>
-          <AmountText amount={session.netProfit} className="text-[32px] font-bold" />
+          <div className="text-right">
+            <AmountText amount={session.netProfit} className="block text-[32px] font-bold leading-none" />
+            {metrics.diffMedals !== null && (
+              <div
+                className={`mt-1 font-num text-[12px] font-bold ${
+                  metrics.diffMedals > 0
+                    ? 'text-jade'
+                    : metrics.diffMedals < 0
+                      ? 'text-crimson'
+                      : 'text-pewter'
+                }`}
+              >
+                差枚 {formatSignedMedals(metrics.diffMedals)}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* 基本明細 */}
@@ -233,24 +256,46 @@ export function SessionDetailModal({
             </div>
           )}
           <div className="flex justify-between px-3.5 py-2.5">
-            <span className="text-pewter">自分の投資</span>
+            <span className="text-pewter">
+              {metrics.carryInMedals > 0 ? '新規投資（財布）' : '自分の投資'}
+            </span>
             <span className="text-right font-num text-[15px] font-semibold text-chalk">
               {formatYen(session.myInvestment)}
-              {(session.storedMedalInvestment ?? 0) > 0 && (
+              {(session.storedMedalInvestment ?? 0) > 0 ? (
                 <span className="ml-1.5 text-[11px] font-normal text-jade">
                   (現金{formatYen(session.cashInvestment ?? 0)}＋貯
                   {formatMedals(session.storedMedalInvestment ?? 0)})
                 </span>
-              )}
+              ) : metrics.diffMedals !== null && metrics.newInputMedals !== null && metrics.newInputMedals > 0 ? (
+                <span className="ml-1.5 text-[11px] font-normal text-pewter">
+                  ({formatMedals(metrics.newInputMedals)})
+                </span>
+              ) : null}
             </span>
           </div>
-          {session.carryInMedals && session.carryInMedals > 0 ? (
-            <div className="flex justify-between px-3.5 py-2.5">
-              <span className="text-pewter">前の台からの持込メダル</span>
-              <span className="font-num text-[15px] font-semibold text-brass">
-                {formatMedals(session.carryInMedals)}
-              </span>
-            </div>
+          {metrics.carryInMedals > 0 ? (
+            <>
+              <div className="flex justify-between px-3.5 py-2.5">
+                <span className="text-pewter">前の台からの持込メダル</span>
+                <span className="font-num text-[15px] font-semibold text-brass">
+                  {formatMedals(metrics.carryInMedals)}
+                  <span className="ml-1.5 text-[11px] font-normal text-pewter">
+                    ({formatYen(metrics.carryInYen)}相当)
+                  </span>
+                </span>
+              </div>
+              <div className="flex justify-between bg-brass/8 px-3.5 py-2.5">
+                <span className="font-semibold text-chalk">この台の実質投資合計</span>
+                <span className="font-num text-[15px] font-bold text-chalk">
+                  {formatYen(metrics.effectiveInvestment)}
+                  {metrics.totalInMedals !== null && (
+                    <span className="ml-1.5 text-[11px] font-normal text-brass">
+                      ({formatMedals(metrics.totalInMedals)})
+                    </span>
+                  )}
+                </span>
+              </div>
+            </>
           ) : null}
           {!isViewGroupAdjustment && !session.groupSettlement && (
             <div className="flex justify-between px-3.5 py-2.5">

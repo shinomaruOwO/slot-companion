@@ -7,6 +7,7 @@ import {
   buildDailyBucketsFromDays,
   buildDayProfitRankings,
   buildGroupAffinityAnalytics,
+  buildHallBreakdown,
   buildInvestmentBandStats,
   buildMachineBreakdown,
   buildMonthlyBucketsFromDays,
@@ -434,5 +435,70 @@ describe('analytics', () => {
       filterSessionsByMediaKind(all, 'pachinko', categoryByName).map((s) => s.id),
       ['pachi-1', 'pachi-2']
     );
+  });
+
+  it('持ち込みメダルのある台は機種別・1台ランキング・投資帯別で実質投資集計され、店舗別は財布ベース投資を維持する', () => {
+    const s1 = makeSession({
+      id: 'carry-s1',
+      dateKey: '2026-12-27',
+      machineName: 'スマスロ北斗の拳',
+      myInvestment: 10000,
+      myRecovery: 0,
+      recoveryMedals: 100,
+      carriedOutToNext: true,
+      netProfit: -8000,
+    });
+    const s2 = makeSession({
+      id: 'carry-s2',
+      dateKey: '2026-12-27',
+      machineName: 'モンキーターンV',
+      myInvestment: 5000,
+      carryInMedals: 100,
+      myRecovery: 42000,
+      recoveryMedals: 2100,
+      netProfit: 35000,
+    });
+    const s3 = makeSession({
+      id: 'carry-s3',
+      dateKey: '2026-12-27',
+      machineName: 'ヴァルヴレイヴ',
+      myInvestment: 0,
+      carryInMedals: 1000,
+      myRecovery: 0,
+      recoveryMedals: 500,
+      carriedOutToNext: true,
+      netProfit: -10000,
+    });
+
+    // 機種別：持込込みの実質投資・実質回収で集計される（回収がマイナスにならない）
+    const machineBreakdown = buildMachineBreakdown([s1, s2, s3], 'personal');
+    const monkey = machineBreakdown.find((b) => b.label === 'モンキーターンV');
+    assert.ok(monkey);
+    assert.equal(monkey.investment, 7000);
+    assert.equal(monkey.recovery, 42000);
+    assert.equal(monkey.returnRate, 600);
+
+    const vvv = machineBreakdown.find((b) => b.label === 'ヴァルヴレイヴ');
+    assert.ok(vvv);
+    assert.equal(vvv.investment, 20000);
+    assert.equal(vvv.recovery, 10000);
+    assert.equal(vvv.returnRate, 50);
+
+    // 店舗別：同店舗内台移動の二重計上を防ぐため財布ベース（新規投資合計=15,000円）を維持
+    const hallBreakdown = buildHallBreakdown([s1, s2], 'personal');
+    assert.equal(hallBreakdown[0]?.investment, 15000);
+    assert.equal(hallBreakdown[0]?.recovery, 42000);
+
+    // 1台ランキング：実質投資・実質回収で出力される
+    const ranks = buildSessionProfitRankings([s2, s3], 'personal');
+    assert.equal(ranks.wins[0]?.investment, 7000);
+    assert.equal(ranks.wins[0]?.recovery, 42000);
+    assert.equal(ranks.losses[0]?.investment, 20000);
+    assert.equal(ranks.losses[0]?.recovery, 10000);
+
+    // 投資帯別：持込1,000枚（2万円相当）の台は「1〜3万円」帯に入る
+    const bands = buildInvestmentBandStats([s3], 'personal');
+    const band1to3 = bands.find((b) => b.key === 'u30');
+    assert.equal(band1to3?.count, 1);
   });
 });

@@ -11,11 +11,13 @@ import {
   calcRoughTotalSettlement,
   calcSameDayInvestmentSummary,
   calcSameDayPlaySummary,
+  calcSessionEffectiveMetrics,
   calcSessionProfitWithMedals,
   convertMedalsToYen,
   findPendingCarryOutSession,
   formatMedals,
   formatSameDayShareText,
+  formatSignedMedals,
   parseMedalsPerThousandYen,
 } from '../src/features/session/calculations';
 import {
@@ -496,5 +498,59 @@ describe('calcSessionProfitWithMedals / calcDayCashflowSummary', () => {
     assert.equal(dayResult.finalProfit, -18500);
     assert.equal(dayResult.finalRecovery, 11500);
     assert.equal(dayResult.isGroupDay, true);
+
+    // 3台それぞれの差枚合計が 1日全体の投入(1,380枚) → 最終(600枚) = -780枚 と一致する
+    const m1 = calcSessionEffectiveMetrics(s1);
+    const m2 = calcSessionEffectiveMetrics(s2);
+    const m3 = calcSessionEffectiveMetrics(s3Done);
+    assert.equal(m1.diffMedals, 60); // 460 -> 520
+    assert.equal(m2.diffMedals, -160); // 520 -> 360
+    assert.equal(m3.diffMedals, -680); // 360 + 920 = 1280 -> 600
+    assert.equal((m1.diffMedals ?? 0) + (m2.diffMedals ?? 0) + (m3.diffMedals ?? 0), -780);
+    assert.equal(m2.effectiveInvestment, 10000);
+    assert.equal(m2.effectiveRecovery, 6923);
+  });
+
+  it('calcSessionEffectiveMetrics は持込100枚＋5,000円→2,100枚回収を実質投資7,000円・差枚+1,750枚で算出し、過去データ互換を保つ', () => {
+    const s = makeSession({
+      id: 'carry-100',
+      myInvestment: 5000,
+      cashInvestment: 5000,
+      carryInMedals: 100,
+      myRecovery: 42000,
+      recoveryMedals: 2100,
+      netProfit: 35000,
+    });
+    const m = calcSessionEffectiveMetrics(s);
+    assert.equal(m.effectiveInvestment, 7000);
+    assert.equal(m.effectiveRecovery, 42000);
+    assert.equal(m.returnRate, 600);
+    assert.equal(m.totalInMedals, 350);
+    assert.equal(m.outMedals, 2100);
+    assert.equal(m.diffMedals, 1750);
+    assert.equal(formatSignedMedals(1750), '+1,750枚');
+
+    // 枚数未記録の過去データは従来値と完全一致し、diffMedals は null
+    const legacy = makeSession({
+      id: 'legacy-1',
+      myInvestment: 15000,
+      myRecovery: 25000,
+      netProfit: 10000,
+    });
+    const lm = calcSessionEffectiveMetrics(legacy);
+    assert.equal(lm.effectiveInvestment, 15000);
+    assert.equal(lm.effectiveRecovery, 25000);
+    assert.equal(lm.diffMedals, null);
+
+    // パチンコ機種では差枚（枚数）を出さない
+    const pachi = makeSession({
+      id: 'pachi-1',
+      machineCategory: 'pachinko-middle',
+      myInvestment: 10000,
+      myRecovery: 20000,
+      recoveryMedals: 5000,
+      netProfit: 10000,
+    });
+    assert.equal(calcSessionEffectiveMetrics(pachi).diffMedals, null);
   });
 });

@@ -1,7 +1,10 @@
 import { getCatalogCategoryGroup } from '../../../db/catalogCategories';
 import { normalizeCompareKey } from '../../../db/normalize';
 import type { MachineCategory, SessionRecord } from '../../../db/types';
-import type { EffectiveDayResult } from '../../session/calculations';
+import {
+  calcSessionEffectiveMetrics,
+  type EffectiveDayResult,
+} from '../../session/calculations';
 import { getDayMetricsForBasis, getSessionPersonalProfit } from './summary';
 import type { BreakdownItem, BreakdownMediaFilter, ProfitBasis } from './types';
 
@@ -10,7 +13,8 @@ const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'] as cons
 function buildBreakdown(
   sessions: SessionRecord[],
   keyFn: (s: SessionRecord) => string,
-  basis: ProfitBasis = 'personal'
+  basis: ProfitBasis = 'personal',
+  useEffectiveSessionInvestment = false
 ): BreakdownItem[] {
   const map = new Map<string, BreakdownItem>();
 
@@ -36,8 +40,14 @@ function buildBreakdown(
     }
     const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
     item.profit += sp;
-    item.investment += s.myInvestment;
-    item.recovery += s.myInvestment + sp;
+    if (useEffectiveSessionInvestment) {
+      const m = calcSessionEffectiveMetrics(s, sp);
+      item.investment += m.effectiveInvestment;
+      item.recovery += m.effectiveRecovery;
+    } else {
+      item.investment += s.myInvestment;
+      item.recovery += s.myInvestment + sp;
+    }
     item.count += 1;
     if (sp > 0) item.wins += 1;
     else if (sp < 0) item.losses += 1;
@@ -58,14 +68,14 @@ export function buildMachineBreakdown(
   sessions: SessionRecord[],
   basis: ProfitBasis = 'personal'
 ): BreakdownItem[] {
-  return buildBreakdown(sessions, (s) => s.machineName, basis);
+  return buildBreakdown(sessions, (s) => s.machineName, basis, true);
 }
 
 export function buildHallBreakdown(
   sessions: SessionRecord[],
   basis: ProfitBasis = 'personal'
 ): BreakdownItem[] {
-  return buildBreakdown(sessions, (s) => s.hallSnapshot.name || '店舗未設定', basis);
+  return buildBreakdown(sessions, (s) => s.hallSnapshot.name || '店舗未設定', basis, false);
 }
 
 export function buildWeekdayBreakdownFromDays(

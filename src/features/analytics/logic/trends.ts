@@ -1,5 +1,8 @@
 import type { SessionRecord } from '../../../db/types';
-import type { EffectiveDayResult } from '../../session/calculations';
+import {
+  calcSessionEffectiveMetrics,
+  type EffectiveDayResult,
+} from '../../session/calculations';
 import { getDayMetricsForBasis, getSessionPersonalProfit } from './summary';
 import type { ProfitBasis } from './types';
 
@@ -84,9 +87,10 @@ export function buildInvestmentBandStats(
   }));
 
   for (const s of sessions) {
-    const idx = bands.findIndex((b) => b.match(s.myInvestment));
-    if (idx < 0) continue;
     const sp = basis === 'personal' ? getSessionPersonalProfit(s) : s.netProfit;
+    const effectiveInv = calcSessionEffectiveMetrics(s, sp).effectiveInvestment;
+    const idx = bands.findIndex((b) => b.match(effectiveInv));
+    if (idx < 0) continue;
     const item = stats[idx];
     if (!item) continue;
     item.count += 1;

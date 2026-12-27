@@ -32,6 +32,114 @@ export function formatMedals(medals: number): string {
   return `${Math.max(0, Math.round(medals)).toLocaleString('ja-JP')}枚`;
 }
 
+export function formatSignedMedals(medals: number): string {
+  const rounded = Math.round(medals);
+  const abs = Math.abs(rounded).toLocaleString('ja-JP');
+  if (rounded > 0) return `+${abs}枚`;
+  if (rounded < 0) return `-${abs}枚`;
+  return '±0枚';
+}
+
+export interface SessionEffectiveMetrics {
+  /** 新規投資（円：現金 + 貯メダル換算） */
+  newInvestment: number;
+  /** 前の台からの持込メダル（枚） */
+  carryInMedals: number;
+  /** 持込メダルの円換算 */
+  carryInYen: number;
+  /** 台単体の実質投資（円：新規投資 + 持込換算） */
+  effectiveInvestment: number;
+  /** 台単体の実質回収（円：常に0以上） */
+  effectiveRecovery: number;
+  /** 台単体の回収率（%） */
+  returnRate: number | null;
+  /** 新規投資の投入枚数目安（パチンコ時は null） */
+  newInputMedals: number | null;
+  /** この台の総投入枚数（持込 + 新規投入枚数。パチンコ時は null） */
+  totalInMedals: number | null;
+  /** この台の回収／終了持ち玉枚数（枚数未記録・パチンコ時は null） */
+  outMedals: number | null;
+  /** この台の差枚（outMedals - totalInMedals。枚数未記録・パチンコ時は null） */
+  diffMedals: number | null;
+}
+
+/**
+ * 台単体の実質投資（新規投資＋持込メダル換算）・実質回収・差枚を算出する
+ * - 1日／月／年の財布ベース総投資には使わず、機種別・1台ランキング・台詳細向けに使用する
+ * - 持込や枚数が未入力の過去データでは従来の myInvestment / 回収と完全一致し、diffMedals は null となる
+ */
+export function calcSessionEffectiveMetrics(
+  s: SessionRecord,
+  overrideProfit?: number
+): SessionEffectiveMetrics {
+  const exchangeRate = resolveExchangeMedalsPerThousandValue(s.hallSnapshot);
+  const carryInMedals = Math.max(0, Math.round(s.carryInMedals ?? 0));
+  const carryInYen = carryInMedals > 0 ? calcMedalsExactYen(carryInMedals, exchangeRate) : 0;
+  const newInvestment = Math.max(0, Math.round(s.myInvestment));
+  const profit =
+    overrideProfit !== undefined
+      ? overrideProfit
+      : s.groupSettlement
+        ? s.myRecovery - s.myInvestment
+        : s.netProfit;
+
+  const effectiveInvestment = newInvestment + carryInYen;
+  const effectiveRecovery = Math.max(0, effectiveInvestment + profit);
+  const returnRate =
+    effectiveInvestment > 0
+      ? Math.round((effectiveRecovery / effectiveInvestment) * 1000) / 10
+      : null;
+
+  const isPachinko = Boolean(s.machineCategory?.startsWith('pachinko-'));
+  if (isPachinko) {
+    return {
+      newInvestment,
+      carryInMedals,
+      carryInYen,
+      effectiveInvestment,
+      effectiveRecovery,
+      returnRate,
+      newInputMedals: null,
+      totalInMedals: null,
+      outMedals: null,
+      diffMedals: null,
+    };
+  }
+
+  const loanMedals = resolveLoanMedalsPerPush(s.hallSnapshot);
+  const storedInMedals = Math.max(0, Math.round(s.storedMedalInvestment ?? 0));
+  const storedInYen = calcMedalsExactYen(storedInMedals, exchangeRate);
+  const cashInv =
+    typeof s.cashInvestment === 'number' && Number.isFinite(s.cashInvestment)
+      ? Math.max(0, Math.round(s.cashInvestment))
+      : Math.max(0, newInvestment - storedInYen);
+  const cashInMedals = cashInv > 0 ? Math.round((cashInv / 1000) * loanMedals) : 0;
+  const newInputMedals = cashInMedals + storedInMedals;
+  const totalInMedals = carryInMedals + newInputMedals;
+
+  const hasRecoveryMedals = s.recoveryMedals !== null && s.recoveryMedals !== undefined;
+  const storedOutMedals = Math.max(0, Math.round(s.storedOutMedals ?? 0));
+  const outMedals = hasRecoveryMedals
+    ? Math.max(0, Math.round(s.recoveryMedals as number))
+    : storedOutMedals > 0
+      ? storedOutMedals
+      : null;
+  const diffMedals = outMedals !== null ? outMedals - totalInMedals : null;
+
+  return {
+    newInvestment,
+    carryInMedals,
+    carryInYen,
+    effectiveInvestment,
+    effectiveRecovery,
+    returnRate,
+    newInputMedals,
+    totalInMedals,
+    outMedals,
+    diffMedals,
+  };
+}
+
 export interface SameDayInvestmentSummary {
   otherInvestment: number;
   totalInvestment: number;
