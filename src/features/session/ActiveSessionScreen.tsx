@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, ChevronDown, ChevronLeft, Clock, Flag, MapPin, X } from 'lucide-react';
+import { ArrowRightLeft, Check, ChevronDown, ChevronLeft, Clock, Flag, MapPin, Users } from 'lucide-react';
 import { db } from '../../db/database';
 import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
 import type { HallPreset, InvestmentSource, SessionRecord } from '../../db/types';
 import {
   CUSTOM_COUNTER_PLUGIN_ID,
   adjustSessionInvestment,
-  deleteSession,
   undoLastSessionInvestment,
   updateActiveSessionMeta,
 } from '../../db/repositories';
@@ -34,21 +33,20 @@ const TAB_ORDER: ActiveTab[] = ['play', 'spec', 'records'];
 interface ActiveSessionScreenProps {
   session: SessionRecord;
   onMinimize: () => void;
+  onOpenMove: () => void;
   onOpenFinish: () => void;
-  onDiscarded: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
 export function ActiveSessionScreen({
   session,
   onMinimize,
+  onOpenMove,
   onOpenFinish,
-  onDiscarded,
   onNotify,
 }: ActiveSessionScreenProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('play');
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [hallPickerOpen, setHallPickerOpen] = useState(false);
   const [machinePickerOpen, setMachinePickerOpen] = useState(false);
   const hallPickerTokenRef = useRef<symbol>(Symbol('active-hall-picker'));
@@ -168,18 +166,17 @@ export function ActiveSessionScreen({
     }
   };
 
-  const handleDiscardNow = async () => {
-    await deleteSession(session.id);
-    setConfirmDiscard(false);
-    onDiscarded();
-    onNotify('進行中の実戦を取り消しました');
+  const handleTogglePlayStyle = async () => {
+    const nextStyle = session.playStyle === 'group' ? 'solo' : 'group';
+    await updateActiveSessionMeta(session.id, { playStyle: nextStyle });
+    onNotify(nextStyle === 'group' ? 'ノリ打ちモードに切り替えました' : 'ピンモードに切り替えました');
   };
 
   return (
     <div className="flex h-[100dvh] flex-col bg-obsidian">
       {/* ヘッダー（iOSすりガラス＋標準セグメント） */}
       <header className="safe-top ios-glass border-b">
-        <div className="flex items-center gap-2 px-3 pt-2 pb-2">
+        <div className="flex items-center gap-1.5 px-3 pt-2 pb-2">
           <button
             type="button"
             onClick={onMinimize}
@@ -213,11 +210,23 @@ export function ActiveSessionScreen({
                 </span>
                 <ChevronDown className="h-3 w-3 shrink-0 text-brass" />
               </button>
-              {session.hallSnapshot.exchangeRateLabel && (
-                <span className="shrink-0 text-brass">
-                  {session.hallSnapshot.exchangeRateLabel}
-                </span>
-              )}
+              <button
+                type="button"
+                onClick={() => void handleTogglePlayStyle()}
+                aria-label={
+                  session.playStyle === 'group'
+                    ? 'ノリ打ちモード中（タップでピンに切替）'
+                    : 'ピンモード中（タップでノリ打ちに切替）'
+                }
+                className={`hit-44 inline-flex shrink-0 items-center gap-0.5 rounded-[6px] px-1.5 py-0.5 font-semibold transition-colors ${
+                  session.playStyle === 'group'
+                    ? 'bg-brass/18 text-brass'
+                    : 'bg-panel-raised/50 text-pewter active:text-chalk'
+                }`}
+              >
+                <Users className="h-2.5 w-2.5 shrink-0" />
+                <span>{session.playStyle === 'group' ? 'ノリ' : 'ピン'}</span>
+              </button>
               <span className="ml-auto inline-flex shrink-0 items-center gap-0.5 font-num">
                 <Clock className="h-2.5 w-2.5" />
                 {formatElapsed(session.startedAt, nowMs)}
@@ -228,50 +237,24 @@ export function ActiveSessionScreen({
           <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={onOpenFinish}
-              className="flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-brass px-3.5 text-[13px] font-bold text-on-brass active:bg-brass-pressed"
+              onClick={onOpenMove}
+              className="flex h-10 shrink-0 items-center gap-1 rounded-[10px] border border-brass/40 bg-brass/12 px-2.5 text-[12px] font-bold text-brass active:bg-brass/20"
             >
-              <Flag className="h-3.5 w-3.5" />
-              <span>実戦終了</span>
+              <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
+              <span>台移動</span>
             </button>
 
             <button
               type="button"
-              onClick={() => setConfirmDiscard((v) => !v)}
-              aria-expanded={confirmDiscard}
-              aria-label="この実戦を取り消す"
-              className={`hit-44 flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] transition-colors ${
-                confirmDiscard
-                  ? 'bg-crimson/20 text-crimson'
-                  : 'bg-panel-raised/70 text-pewter active:text-crimson'
-              }`}
+              onClick={onOpenFinish}
+              aria-label="実戦終了"
+              className="flex h-10 shrink-0 items-center gap-1 rounded-[10px] bg-brass px-3 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
             >
-              <X className="h-4 w-4" />
+              <Flag className="h-3.5 w-3.5 shrink-0" />
+              <span>終了</span>
             </button>
           </div>
         </div>
-
-        {confirmDiscard && (
-          <div className="flex items-center justify-between gap-2 border-t border-crimson/40 bg-crimson/15 px-3.5 py-2 text-[12px]">
-            <span className="font-medium text-chalk">この実戦を記録せず取り消しますか？</span>
-            <div className="flex shrink-0 gap-1.5">
-              <button
-                type="button"
-                onClick={() => setConfirmDiscard(false)}
-                className="h-9 rounded-[8px] bg-panel px-3 text-[12px] text-pewter"
-              >
-                戻る
-              </button>
-              <button
-                type="button"
-                onClick={() => void handleDiscardNow()}
-                className="h-9 rounded-[8px] bg-crimson px-3.5 text-[12px] font-bold text-on-brass"
-              >
-                取り消す
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* 3タブ構造（iOS標準セグメント） */}
         <div className="px-3 pb-2">

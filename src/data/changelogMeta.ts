@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v5.2.4';
+export const LATEST_CHANGELOG_VERSION = 'v5.3.0';
 export const LATEST_CHANGELOG_TITLE =
-  '沖ドキ！・ハナハナ系など未登録21機種を追加し、アサルトリリィ等の最新解析カウンターを拡充';
+  '複数台移動を「投資はお金・移動は持ち玉枚数」管理に刷新し、本日総投資の常時表示とノリ打ち一括換金精算に対応';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

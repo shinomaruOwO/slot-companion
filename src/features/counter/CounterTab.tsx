@@ -16,7 +16,7 @@ import {
 } from '../../db/repositories';
 import { useSessionMachineContext } from './useSessionMachineContext';
 import {
-  calcSameDayInvestmentSummary,
+  calcSameDayPlaySummary,
   convertMedalsToYen,
   parseMedalsPerThousandYen,
 } from '../session/calculations';
@@ -43,8 +43,8 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
       [session.dateKey]
     ) ?? [];
 
-  const sameDayInvestment = useMemo(
-    () => calcSameDayInvestmentSummary(session.dateKey, sameDaySessions, session),
+  const sameDayPlay = useMemo(
+    () => calcSameDayPlaySummary(session.dateKey, sameDaySessions, session),
     [session.dateKey, sameDaySessions, session]
   );
 
@@ -301,7 +301,6 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
   const rateItems = payload.items.filter((i) => i.kind === 'rate');
   const countItems = payload.items.filter((i) => i.kind === 'count');
   const isMinus = tapMode === 'minus';
-  const recentLogs = session.investmentLogs.slice(-6).reverse();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -318,7 +317,7 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
         <CounterSummaryPanel
           session={session}
           payload={payload}
-          sameDayInvestment={sameDayInvestment}
+          sameDayPlay={sameDayPlay}
           activeSheet={activeSheet}
           medalsText={medalsText}
           carryInMedals={carryInMedals}
@@ -331,7 +330,7 @@ export function CounterTab({ session, onOpenRecords, onNotify }: CounterTabProps
           addingItem={addingItem}
           startGamesText={startGamesText}
           currentGamesText={currentGamesText}
-          recentLogs={recentLogs}
+          onNotify={onNotify}
           onOpenRecords={onOpenRecords}
           onChangeActiveSheet={setActiveSheet}
           onToggleAddItem={() => setAddingItem((v) => !v)}

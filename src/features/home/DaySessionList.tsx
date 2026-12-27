@@ -1,6 +1,17 @@
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ArrowRight, ChevronLeft, ChevronRight, Coins, Flame, Plus, Sparkles, Trash2, Users } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Coins,
+  Flame,
+  Play,
+  Plus,
+  Sparkles,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { db } from '../../db/database';
 import { normalizeCompareKey } from '../../db/normalize';
 import type { SessionRecord } from '../../db/types';
@@ -26,6 +37,8 @@ import {
 interface DaySessionListProps {
   dateKey: string;
   sessions: SessionRecord[];
+  activeSession?: SessionRecord | null;
+  pendingCarryOutSession?: SessionRecord | null;
   effectiveDay: EffectiveDayResult | null;
   dayHighlights?: DayHallHighlight[];
   photoCountsBySession?: Map<string, number>;
@@ -34,6 +47,9 @@ interface DaySessionListProps {
   onPrevDay?: () => void;
   onNextDay?: () => void;
   onSelectSession: (session: SessionRecord) => void;
+  onResumeActiveSession?: () => void;
+  onContinueFromCarryOut?: (session: SessionRecord) => void;
+  onSettleCarryOut?: (session: SessionRecord) => void;
   onAddPastSession: () => void;
   onOpenGroupSettlement: () => void;
   onSelectHallHighlight?: (hallId: string) => void;
@@ -52,6 +68,8 @@ function formatDateHeading(dateKey: string): string {
 export function DaySessionList({
   dateKey,
   sessions,
+  activeSession = null,
+  pendingCarryOutSession = null,
   effectiveDay,
   dayHighlights = [],
   photoCountsBySession,
@@ -59,6 +77,9 @@ export function DaySessionList({
   onPrevDay,
   onNextDay,
   onSelectSession,
+  onResumeActiveSession,
+  onContinueFromCarryOut,
+  onSettleCarryOut,
   onAddPastSession,
   onOpenGroupSettlement,
   onSelectHallHighlight,
@@ -91,9 +112,10 @@ export function DaySessionList({
   const dayTotalRecovery = effectiveDay
     ? effectiveDay.finalRecovery
     : sessions.reduce((sum, s) => sum + s.myRecovery, 0);
+  const dayInvestmentWithActive = dayTotalInvestment + (activeSession?.myInvestment ?? 0);
   const cashflow = useMemo(() => calcDayCashflowSummary(sessions), [sessions]);
   const hasDaySettlement = Boolean(effectiveDay?.daySettlement);
-  const hasAnyActivity = sessions.length > 0 || hasDaySettlement;
+  const hasAnyActivity = sessions.length > 0 || hasDaySettlement || Boolean(activeSession);
 
   const dayHeader = (
     <div className="flex items-center justify-between gap-2 px-1 pb-2">
@@ -216,22 +238,29 @@ export function DaySessionList({
       )}
 
       {/* 日別サマリー帯（総投資・総回収・最大凹み・台数） */}
-      {sessions.length > 0 && (
+      {(sessions.length > 0 || activeSession) && (
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-hairline bg-panel-raised/20 px-4 py-2 text-[11.5px] font-num">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
             <span className="text-pewter">
               総投資{' '}
-              <span className="font-semibold text-chalk">{formatYen(dayTotalInvestment)}</span>
-              {cashflow.storedMedalInvestment > 0 && (
+              <span className="font-semibold text-chalk">
+                {formatYen(activeSession ? dayInvestmentWithActive : dayTotalInvestment)}
+              </span>
+              {activeSession && (
+                <span className="ml-1 text-[10.5px] text-brass">(稼働中込)</span>
+              )}
+              {!activeSession && cashflow.storedMedalInvestment > 0 && (
                 <span className="ml-1 text-[10.5px] text-jade">
                   (現金{formatYen(cashflow.cashInvestment)}＋貯{formatMedals(cashflow.storedMedalInvestment)})
                 </span>
               )}
             </span>
-            <span className="text-pewter">
-              総回収{' '}
-              <span className="font-semibold text-chalk">{formatYen(dayTotalRecovery)}</span>
-            </span>
+            {sessions.length > 0 && (
+              <span className="text-pewter">
+                総回収{' '}
+                <span className="font-semibold text-chalk">{formatYen(dayTotalRecovery)}</span>
+              </span>
+            )}
             {cashflow.maxDrawdown < 0 && (
               <span className="text-pewter">
                 最大凹み{' '}
@@ -241,7 +270,90 @@ export function DaySessionList({
               </span>
             )}
           </div>
-          <span className="text-[11px] text-pewter">{sessions.length}台</span>
+          <span className="text-[11px] text-pewter">
+            {sessions.length + (activeSession ? 1 : 0)}台
+          </span>
+        </div>
+      )}
+
+      {/* 実戦中ライブカード（進行中の台がある日） */}
+      {activeSession && (
+        <button
+          type="button"
+          onClick={() => onResumeActiveSession?.()}
+          className="flex w-full items-center justify-between gap-3 border-b border-brass/35 bg-brass/12 px-4 py-3 text-left active:bg-brass/18"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-brass" />
+              <span className="text-[11px] font-bold text-brass">
+                実戦中（{sessions.length + 1}台目）
+              </span>
+              {activeSession.playStyle === 'group' && (
+                <span className="inline-flex items-center gap-0.5 rounded-[4px] bg-brass/20 px-1.5 py-0.5 text-[10px] font-bold text-brass">
+                  <Users className="h-2.5 w-2.5" />
+                  ノリ打ち
+                </span>
+              )}
+            </div>
+            <div className="mt-0.5 truncate text-[15px] font-bold text-chalk">
+              {activeSession.machineName}
+            </div>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 text-[11.5px] font-num text-pewter">
+              {activeSession.hallSnapshot.name && (
+                <span className="truncate">{activeSession.hallSnapshot.name}</span>
+              )}
+              <span>この台投資 {formatYen(activeSession.myInvestment)}</span>
+              {(activeSession.recoveryMedals ?? activeSession.carryInMedals ?? null) !== null && (
+                <span className="font-semibold text-brass">
+                  持ち玉 {formatMedals(activeSession.recoveryMedals ?? activeSession.carryInMedals ?? 0)}
+                </span>
+              )}
+            </div>
+          </div>
+          <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass">
+            <Play className="h-3.5 w-3.5 fill-on-brass" />
+            <span>戻る</span>
+          </span>
+        </button>
+      )}
+
+      {/* 持ち玉キープ中カード（台移動待ち・未換金の持ち玉がある日） */}
+      {!activeSession && pendingCarryOutSession && (pendingCarryOutSession.recoveryMedals ?? 0) > 0 && (
+        <div className="space-y-2.5 border-b border-brass/35 bg-brass/10 px-4 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="inline-flex items-center gap-1.5 text-[12px] font-bold text-brass">
+                <Coins className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  持ち玉 {formatMedals(pendingCarryOutSession.recoveryMedals ?? 0)} キープ中
+                </span>
+              </div>
+              <p className="mt-0.5 truncate text-[11.5px] text-pewter">
+                {pendingCarryOutSession.hallSnapshot.name || '店舗未設定'} /{' '}
+                {pendingCarryOutSession.machineName} から移動待ち
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onContinueFromCarryOut?.(pendingCarryOutSession)}
+              className="flex h-10 items-center justify-center gap-1 rounded-[8px] bg-brass px-2.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
+            >
+              <span className="truncate">
+                {formatMedals(pendingCarryOutSession.recoveryMedals ?? 0)}で次の台へ
+              </span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onSettleCarryOut?.(pendingCarryOutSession)}
+              className="flex h-10 items-center justify-center rounded-[8px] border border-brass/45 bg-obsidian px-2.5 text-[12.5px] font-semibold text-brass active:bg-panel-raised"
+            >
+              換金・貯メダル確定
+            </button>
+          </div>
         </div>
       )}
 
@@ -286,7 +398,7 @@ export function DaySessionList({
 
       {loading ? (
         <div className="px-4 py-7" aria-hidden="true" />
-      ) : sessions.length === 0 ? (
+      ) : sessions.length === 0 && !activeSession ? (
         <div className="flex flex-col items-center gap-2.5 px-4 py-7 text-center">
           <p className="text-[13px] text-pewter">この日はまだ稼働記録がありません</p>
           <button
@@ -298,7 +410,7 @@ export function DaySessionList({
             この日に実戦を追加
           </button>
         </div>
-      ) : (
+      ) : sessions.length === 0 ? null : (
         <ul className="divide-y divide-hairline">
           {sessions.map((session) => {
             const isFavoriteMachine =
@@ -361,7 +473,8 @@ export function DaySessionList({
                           持込 {formatMedals(session.carryInMedals)}
                         </span>
                       ) : null}
-                      {session.playStyle === 'solo' &&
+                      {!isLegacyGroupAdjustmentName(session) &&
+                        !session.groupSettlement &&
                         (session.carriedOutToNext &&
                         session.recoveryMedals !== null &&
                         session.recoveryMedals !== undefined &&
@@ -369,16 +482,38 @@ export function DaySessionList({
                           <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-[4px] border border-brass/35 bg-brass/10 px-1.5 py-0.2 font-num text-[11px] font-medium text-brass">
                             <ArrowRight className="h-2.5 w-2.5 shrink-0" />
                             {formatMedals(session.recoveryMedals)} 台移動
+                            {session.carryInMedals && session.carryInMedals > 0 ? (
+                              <span
+                                className={`ml-0.5 ${
+                                  session.recoveryMedals - session.carryInMedals >= 0
+                                    ? 'text-jade'
+                                    : 'text-crimson'
+                                }`}
+                              >
+                                ({session.recoveryMedals - session.carryInMedals >= 0 ? '+' : ''}
+                                {(session.recoveryMedals - session.carryInMedals).toLocaleString(
+                                  'ja-JP'
+                                )}
+                                )
+                              </span>
+                            ) : null}
                           </span>
                         ) : (
-                          <span className="shrink-0 whitespace-nowrap font-num">
-                            回収 {formatYen(session.myRecovery)}
-                            {session.recoveryMedals !== null &&
-                            session.recoveryMedals !== undefined &&
-                            session.recoveryMedals > 0
-                              ? `（${formatMedals(session.recoveryMedals)}）`
-                              : ''}
-                          </span>
+                          <>
+                            <span className="shrink-0 whitespace-nowrap font-num">
+                              回収 {formatYen(session.myRecovery)}
+                              {session.recoveryMedals !== null &&
+                              session.recoveryMedals !== undefined &&
+                              session.recoveryMedals > 0
+                                ? `（${formatMedals(session.recoveryMedals)}）`
+                                : ''}
+                            </span>
+                            {(session.storedOutMedals ?? 0) > 0 && (
+                              <span className="shrink-0 whitespace-nowrap font-num text-[11px] text-jade">
+                                貯預入 {formatMedals(session.storedOutMedals ?? 0)}
+                              </span>
+                            )}
+                          </>
                         ))}
                     </div>
                   </div>

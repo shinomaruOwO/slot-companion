@@ -134,8 +134,18 @@ export function ManualSessionSheet({
         medalsText,
         ratePer1000Text,
         roundUnit,
+        carryInMedalsText,
+        carriedOutToNext,
       }),
-    [investmentText, recoveryText, medalsText, ratePer1000Text, roundUnit]
+    [
+      investmentText,
+      recoveryText,
+      medalsText,
+      ratePer1000Text,
+      roundUnit,
+      carryInMedalsText,
+      carriedOutToNext,
+    ]
   );
 
   const resetInputsForNext = (nextCarryIn?: number | null) => {
@@ -194,7 +204,7 @@ export function ManualSessionSheet({
         recoveryMedals: parsedRecoveryMedals,
         carriedOutToNext,
         groupSettlement: null,
-        netProfit: myRecovery - myInvestment,
+        netProfit: previewNetProfit,
         confirmedSetting,
         estimatedSetting,
         memo,

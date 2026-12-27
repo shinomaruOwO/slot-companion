@@ -39,6 +39,194 @@ export interface SameDayInvestmentSummary {
   currentMachineIndex: number;
 }
 
+export interface SameDayPlaySummary extends SameDayInvestmentSummary {
+  completedSessions: SessionRecord[];
+  activeSession: SessionRecord | null;
+  machineCount: number;
+  cashInvestment: number;
+  storedMedalInvestment: number;
+  storedInvestmentYen: number;
+  otherCashInvestment: number;
+  otherStoredMedalInvestment: number;
+  confirmedCashRecovery: number;
+  confirmedStoredOutMedals: number;
+  confirmedStoredOutYen: number;
+  confirmedRecoveryTotalYen: number;
+  currentHoldingMedals: number | null;
+  currentHoldingExactYen: number;
+  currentHoldingRoundedYen: number;
+  estimatedDayProfit: number;
+  pendingCarryOutSession: SessionRecord | null;
+  isGroupDay: boolean;
+}
+
+function resolveSessionInvestmentBreakdown(s: SessionRecord): {
+  cashInvestment: number;
+  storedMedalInvestment: number;
+  storedInvestmentYen: number;
+  totalInvestment: number;
+} {
+  const storedMedalInvestment = Math.max(0, Math.round(s.storedMedalInvestment ?? 0));
+  const exchangeRate = resolveExchangeMedalsPerThousandValue(s.hallSnapshot);
+  const storedInvestmentYen = calcMedalsExactYen(storedMedalInvestment, exchangeRate);
+  const cashInvestment =
+    typeof s.cashInvestment === 'number' && Number.isFinite(s.cashInvestment)
+      ? Math.max(0, Math.round(s.cashInvestment))
+      : Math.max(0, s.myInvestment - storedInvestmentYen);
+  return {
+    cashInvestment,
+    storedMedalInvestment,
+    storedInvestmentYen,
+    totalInvestment: s.myInvestment,
+  };
+}
+
+/**
+ * 指定日において「持ちメダル移動（carriedOutToNext）」のまま次の台へ引き継がれていない
+ * キープ中のセッションがあれば返す（進行中の台がある場合は null）
+ */
+export function findPendingCarryOutSession(
+  dateKey: string,
+  allSessions: SessionRecord[],
+  activeSession?: SessionRecord | null
+): SessionRecord | null {
+  const hasActiveSameDay =
+    (activeSession && activeSession.status === 'active' && activeSession.dateKey === dateKey) ||
+    allSessions.some((s) => s.status === 'active' && s.dateKey === dateKey);
+  if (hasActiveSameDay) return null;
+
+  const completed = allSessions
+    .filter(
+      (s) =>
+        s.status === 'completed' &&
+        s.dateKey === dateKey &&
+        !isLegacyGroupAdjustmentName(s)
+    )
+    .sort((a, b) => a.startedAt - b.startedAt);
+
+  const last = completed[completed.length - 1];
+  if (last?.carriedOutToNext && (last.recoveryMedals ?? 0) > 0) {
+    return last;
+  }
+  return null;
+}
+
+/**
+ * 指定日（dateKey）における他台（完了済み）と現在進行中の台を合算した
+ * 本日全体の投資・回収・現在保持メダル・持ち玉キープ状態を算出する
+ */
+export function calcSameDayPlaySummary(
+  dateKey: string,
+  allSessions: SessionRecord[],
+  activeSession?: SessionRecord | null
+): SameDayPlaySummary {
+  const effectiveActive =
+    activeSession && activeSession.dateKey === dateKey
+      ? activeSession
+      : (allSessions.find((s) => s.status === 'active' && s.dateKey === dateKey) ?? null);
+
+  const completedSessions = allSessions
+    .filter(
+      (s) =>
+        s.status === 'completed' &&
+        s.dateKey === dateKey &&
+        s.id !== effectiveActive?.id &&
+        !isLegacyGroupAdjustmentName(s)
+    )
+    .sort((a, b) => a.startedAt - b.startedAt);
+
+  let otherInvestment = 0;
+  let otherCashInvestment = 0;
+  let otherStoredMedalInvestment = 0;
+  let otherStoredInvestmentYen = 0;
+  let confirmedCashRecovery = 0;
+  let confirmedStoredOutMedals = 0;
+  let confirmedStoredOutYen = 0;
+
+  for (const s of completedSessions) {
+    const inv = resolveSessionInvestmentBreakdown(s);
+    otherInvestment += inv.totalInvestment;
+    otherCashInvestment += inv.cashInvestment;
+    otherStoredMedalInvestment += inv.storedMedalInvestment;
+    otherStoredInvestmentYen += inv.storedInvestmentYen;
+
+    confirmedCashRecovery += Math.max(0, Math.round(s.myRecovery));
+    const storedOut = Math.max(0, Math.round(s.storedOutMedals ?? 0));
+    if (storedOut > 0) {
+      confirmedStoredOutMedals += storedOut;
+      const rate = resolveExchangeMedalsPerThousandValue(s.hallSnapshot);
+      confirmedStoredOutYen += calcMedalsExactYen(storedOut, rate);
+    }
+  }
+
+  const activeInv = effectiveActive
+    ? resolveSessionInvestmentBreakdown(effectiveActive)
+    : { cashInvestment: 0, storedMedalInvestment: 0, storedInvestmentYen: 0, totalInvestment: 0 };
+
+  const totalInvestment = otherInvestment + activeInv.totalInvestment;
+  const cashInvestment = otherCashInvestment + activeInv.cashInvestment;
+  const storedMedalInvestment = otherStoredMedalInvestment + activeInv.storedMedalInvestment;
+  const storedInvestmentYen = otherStoredInvestmentYen + activeInv.storedInvestmentYen;
+  const confirmedRecoveryTotalYen = confirmedCashRecovery + confirmedStoredOutYen;
+
+  const pendingCarryOutSession = findPendingCarryOutSession(
+    dateKey,
+    allSessions,
+    effectiveActive
+  );
+
+  let currentHoldingMedals: number | null = null;
+  let holdingRate = 50;
+  if (effectiveActive) {
+    if (
+      effectiveActive.recoveryMedals !== null &&
+      effectiveActive.recoveryMedals !== undefined
+    ) {
+      currentHoldingMedals = effectiveActive.recoveryMedals;
+    } else if (effectiveActive.carryInMedals && effectiveActive.carryInMedals > 0) {
+      currentHoldingMedals = effectiveActive.carryInMedals;
+    }
+    holdingRate = resolveExchangeMedalsPerThousandValue(effectiveActive.hallSnapshot);
+  } else if (pendingCarryOutSession) {
+    currentHoldingMedals = pendingCarryOutSession.recoveryMedals ?? null;
+    holdingRate = resolveExchangeMedalsPerThousandValue(pendingCarryOutSession.hallSnapshot);
+  }
+
+  const holdingCount = currentHoldingMedals && currentHoldingMedals > 0 ? currentHoldingMedals : 0;
+  const currentHoldingExactYen = calcMedalsExactYen(holdingCount, holdingRate);
+  const currentHoldingRoundedYen = convertMedalsToYen(holdingCount, holdingRate, 500);
+  const estimatedDayProfit = confirmedRecoveryTotalYen + currentHoldingExactYen - totalInvestment;
+
+  const isGroupDay =
+    completedSessions.some((s) => s.playStyle === 'group') ||
+    effectiveActive?.playStyle === 'group';
+
+  return {
+    completedSessions,
+    activeSession: effectiveActive,
+    machineCount: completedSessions.length + (effectiveActive ? 1 : 0),
+    otherMachineCount: completedSessions.length,
+    currentMachineIndex: completedSessions.length + (effectiveActive ? 1 : 0),
+    otherInvestment,
+    otherCashInvestment,
+    otherStoredMedalInvestment,
+    totalInvestment,
+    cashInvestment,
+    storedMedalInvestment,
+    storedInvestmentYen,
+    confirmedCashRecovery,
+    confirmedStoredOutMedals,
+    confirmedStoredOutYen,
+    confirmedRecoveryTotalYen,
+    currentHoldingMedals,
+    currentHoldingExactYen,
+    currentHoldingRoundedYen,
+    estimatedDayProfit,
+    pendingCarryOutSession,
+    isGroupDay,
+  };
+}
+
 /**
  * 指定日（dateKey）における他台（完了済み）と現在進行中の台を合算した総投資額・台数を算出する
  */
@@ -47,21 +235,99 @@ export function calcSameDayInvestmentSummary(
   allSessions: SessionRecord[],
   activeSession?: SessionRecord | null
 ): SameDayInvestmentSummary {
-  const otherCompleted = allSessions.filter(
-    (s) =>
-      s.status === 'completed' &&
-      s.dateKey === dateKey &&
-      s.id !== activeSession?.id &&
-      !isLegacyGroupAdjustmentName(s)
-  );
-  const otherInvestment = otherCompleted.reduce((sum, s) => sum + s.myInvestment, 0);
-  const currentInvestment = activeSession ? activeSession.myInvestment : 0;
+  const full = calcSameDayPlaySummary(dateKey, allSessions, activeSession);
   return {
-    otherInvestment,
-    totalInvestment: otherInvestment + currentInvestment,
-    otherMachineCount: otherCompleted.length,
-    currentMachineIndex: otherCompleted.length + (activeSession ? 1 : 0),
+    otherInvestment: full.otherInvestment,
+    totalInvestment: full.totalInvestment,
+    otherMachineCount: full.otherMachineCount,
+    currentMachineIndex: full.currentMachineIndex,
   };
+}
+
+/**
+ * ノリ打ち仲間への途中経過共有用テキストを生成する
+ */
+export function formatSameDayShareText(summary: SameDayPlaySummary): string {
+  const lines: string[] = [];
+  const headerStatus = summary.activeSession
+    ? `本日 ${summary.currentMachineIndex}台目 稼働中`
+    : summary.pendingCarryOutSession
+      ? `本日 ${summary.machineCount}台（持ち玉キープ中）`
+      : `本日 ${summary.machineCount}台`;
+  lines.push(`【実戦経過】${headerStatus}`);
+
+  const invParts: string[] = [];
+  if (summary.cashInvestment > 0 || summary.storedMedalInvestment === 0) {
+    invParts.push(`現金${formatYen(summary.cashInvestment)}`);
+  }
+  if (summary.storedMedalInvestment > 0) {
+    invParts.push(`貯${formatMedals(summary.storedMedalInvestment)}`);
+  }
+  lines.push(
+    `総投資：${formatYen(summary.totalInvestment)}${invParts.length > 0 ? `（${invParts.join('＋')}）` : ''}`
+  );
+
+  if (summary.confirmedRecoveryTotalYen > 0) {
+    const recParts: string[] = [];
+    if (summary.confirmedCashRecovery > 0) {
+      recParts.push(`換金${formatYen(summary.confirmedCashRecovery)}`);
+    }
+    if (summary.confirmedStoredOutMedals > 0) {
+      recParts.push(`貯預入${formatMedals(summary.confirmedStoredOutMedals)}`);
+    }
+    lines.push(
+      `確定回収：${formatYen(summary.confirmedRecoveryTotalYen)}${recParts.length > 0 ? `（${recParts.join('＋')}）` : ''}`
+    );
+  }
+
+  if (summary.currentHoldingMedals !== null) {
+    lines.push(
+      `現在持ち玉：${formatMedals(summary.currentHoldingMedals)}${
+        summary.currentHoldingRoundedYen > 0
+          ? `（換金目安 ${formatYen(summary.currentHoldingRoundedYen)}）`
+          : ''
+      }`
+    );
+  }
+
+  lines.push(`見込み収支：${formatYen(summary.estimatedDayProfit, { showSign: true })}`);
+
+  const allOrdered = [
+    ...summary.completedSessions,
+    ...(summary.activeSession ? [summary.activeSession] : []),
+  ];
+  if (allOrdered.length > 0) {
+    lines.push('---');
+    allOrdered.forEach((s, idx) => {
+      const isCurrent = s.id === summary.activeSession?.id;
+      const parts: string[] = [];
+      if (s.carryInMedals && s.carryInMedals > 0) {
+        parts.push(`持込${formatMedals(s.carryInMedals)}`);
+      }
+      if (s.myInvestment > 0) {
+        parts.push(`投資${formatYen(s.myInvestment)}`);
+      }
+      if (isCurrent) {
+        const curMedals = s.recoveryMedals ?? s.carryInMedals ?? null;
+        if (curMedals !== null) parts.push(`持ち玉${formatMedals(curMedals)}`);
+        lines.push(`${idx + 1}. ${s.machineName}（稼働中）: ${parts.join(' / ') || '投資¥0'}`);
+      } else if (s.carriedOutToNext && (s.recoveryMedals ?? 0) > 0) {
+        parts.push(`→ ${formatMedals(s.recoveryMedals ?? 0)}移動`);
+        lines.push(`${idx + 1}. ${s.machineName}: ${parts.join(' ')}`);
+      } else {
+        if (s.myRecovery > 0) parts.push(`換金${formatYen(s.myRecovery)}`);
+        if ((s.storedOutMedals ?? 0) > 0) {
+          parts.push(`貯預入${formatMedals(s.storedOutMedals ?? 0)}`);
+        }
+        if (s.myRecovery === 0 && (s.storedOutMedals ?? 0) === 0) {
+          parts.push('回収¥0');
+        }
+        lines.push(`${idx + 1}. ${s.machineName}: ${parts.join(' / ')}`);
+      }
+    });
+  }
+
+  return lines.join('\n');
 }
 
 export function formatCompactCalendarYen(amount: number): string {

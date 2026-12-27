@@ -41,6 +41,7 @@ import {
   mergeMissingCounterDefsForEdit,
   resolveInitialHallSelectValue,
 } from './sessionEditHelpers';
+import { calcEditableSessionNetProfit } from '../../domain/sessionDraft';
 import {
   calcDetailedGroupSettlement,
   calcRoughTotalSettlement,
@@ -272,7 +273,7 @@ export function SessionEditScreen({
       return true;
     }
 
-    if (playStyle === 'group') {
+    if (playStyle === 'group' && session.groupSettlement) {
       const initGroupMode = session.groupSettlement?.mode ?? 'detailed';
       if (groupMode !== initGroupMode) return true;
       if (groupMode === 'detailed' && serializeMembers(members) !== initialMembersKey) {
@@ -431,22 +432,46 @@ export function SessionEditScreen({
 
   const roughMineProfit = roughMineSign * parseNonNegativeInt(roughMineText);
 
+  const isEditGroupAdjustment = playStyle === 'group' && machineName.trim() === 'ノリ打ち精算';
+  const useDayGroupSettlementOnly =
+    playStyle === 'group' && !session.groupSettlement && !isEditGroupAdjustment;
+
+  const soloNetProfit = useMemo(
+    () =>
+      calcEditableSessionNetProfit({
+        myInvestment,
+        myRecovery,
+        carryInMedals: parseOptionalNonNegativeInt(carryInMedalsText),
+        recoveryMedals: parseOptionalNonNegativeInt(recoveryMedalsText),
+        carriedOutToNext,
+        storedOutMedals: session.storedOutMedals ?? null,
+        exchangeMedalsPerThousand: defaultRatePer1000,
+      }),
+    [
+      myInvestment,
+      myRecovery,
+      carryInMedalsText,
+      recoveryMedalsText,
+      carriedOutToNext,
+      session.storedOutMedals,
+      defaultRatePer1000,
+    ]
+  );
+
   const editPreviewProfit = useMemo(() => {
-    if (playStyle === 'solo') return myRecovery - myInvestment;
+    if (playStyle === 'solo' || useDayGroupSettlementOnly) return soloNetProfit;
     if (groupMode === 'detailed') return detailedCalc.perPersonProfit;
     if (groupMode === 'rough_total') return roughTotalCalc.perPersonProfit;
     return roughMineProfit;
   }, [
     playStyle,
-    myRecovery,
-    myInvestment,
+    useDayGroupSettlementOnly,
+    soloNetProfit,
     groupMode,
     detailedCalc,
     roughTotalCalc,
     roughMineProfit,
   ]);
-
-  const isEditGroupAdjustment = playStyle === 'group' && machineName.trim() === 'ノリ打ち精算';
 
   const handleQuickCreateHall = async () => {
     if (!newHallName.trim()) {
@@ -633,6 +658,7 @@ export function SessionEditScreen({
           <SessionEditFinanceSection
             playStyle={playStyle}
             onChangePlayStyle={setPlayStyle}
+            useDayGroupSettlementOnly={useDayGroupSettlementOnly}
             groupMode={groupMode}
             onChangeGroupMode={setGroupMode}
             investmentText={investmentText}

@@ -7,6 +7,7 @@ export type NavRoute = 'home' | 'analytics' | 'halls' | 'settings';
 interface BottomNavProps {
   route: NavRoute;
   activeSession: SessionRecord | null;
+  activeSameDayInvestment?: number;
   settingsHasError?: boolean;
   onNavigate: (route: NavRoute) => void;
   onStartOrResume: () => void;
@@ -15,6 +16,7 @@ interface BottomNavProps {
 export function BottomNav({
   route,
   activeSession,
+  activeSameDayInvestment,
   settingsHasError = false,
   onNavigate,
   onStartOrResume,
@@ -22,6 +24,10 @@ export function BottomNav({
   const activeTabClass = 'font-semibold text-brass';
   const inactiveTabClass = 'text-pewter active:text-chalk';
   const tabItemRadiusClass = 'rounded-[20px]';
+  const activeDisplayInvestment =
+    activeSameDayInvestment !== undefined
+      ? activeSameDayInvestment
+      : (activeSession?.myInvestment ?? 0);
 
   return (
     <nav
@@ -67,7 +73,7 @@ export function BottomNav({
                 <div className="min-w-0 text-left leading-tight">
                   <div className="truncate text-[10.5px] font-bold">実戦中</div>
                   <div className="truncate font-num text-[9.5px] font-semibold opacity-90">
-                    {formatYen(activeSession.myInvestment)}
+                    {formatYen(activeDisplayInvestment)}
                   </div>
                 </div>
               </>

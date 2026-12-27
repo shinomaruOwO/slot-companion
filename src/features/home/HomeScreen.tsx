@@ -11,6 +11,7 @@ import { pickBestDaySettingBadge, type DaySettingBadge } from '../session/settin
 import {
   calcEffectiveDayResult,
   calcMonthSummary,
+  findPendingCarryOutSession,
   getMonthPrefix,
   groupSessionsByEffectiveDay,
   toDateKey,
@@ -45,6 +46,11 @@ const DayGroupSettlementSheet = lazy(() =>
     default: m.DayGroupSettlementSheet,
   }))
 );
+const SettleCarryOutSheet = lazy(() =>
+  import('../session/SettleCarryOutSheet').then((m) => ({
+    default: m.SettleCarryOutSheet,
+  }))
+);
 
 interface HomeScreenProps {
   isActive?: boolean;
@@ -53,6 +59,12 @@ interface HomeScreenProps {
   openGroupSettlementRequest?: { dateKey: string; nonce: number } | null;
   jumpToDateRequest?: { dateKey: string; nonce: number } | null;
   resetToTodayNonce?: number;
+  onResumeActiveSession?: () => void;
+  onStartFromCarryOut?: (meta: {
+    hallId: string | null;
+    carryInMedals: number;
+    playStyle: 'solo' | 'group';
+  }) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -63,6 +75,8 @@ export function HomeScreen({
   openGroupSettlementRequest,
   jumpToDateRequest,
   resetToTodayNonce = 0,
+  onResumeActiveSession,
+  onStartFromCarryOut,
   onNotify,
 }: HomeScreenProps) {
   const { today, todayDateKey } = useTodayDate();
@@ -80,6 +94,7 @@ export function HomeScreen({
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [manualSheetOpen, setManualSheetOpen] = useState(false);
   const [groupSheetOpen, setGroupSheetOpen] = useState(false);
+  const [settleCarryOutTarget, setSettleCarryOutTarget] = useState<SessionRecord | null>(null);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
   const [guideHallId, setGuideHallId] = useState<string | null>(null);
   const [addEventDateKey, setAddEventDateKey] = useState<string | null>(null);
@@ -246,6 +261,17 @@ export function HomeScreen({
   const selectedDaySessions = useMemo(
     () => completedMonthSessions.filter((s) => s.dateKey === selectedDateKey),
     [completedMonthSessions, selectedDateKey]
+  );
+
+  const selectedDayActiveSession = useMemo(
+    () =>
+      monthSessions.find((s) => s.status === 'active' && s.dateKey === selectedDateKey) ?? null,
+    [monthSessions, selectedDateKey]
+  );
+
+  const selectedDayPendingCarryOut = useMemo(
+    () => findPendingCarryOutSession(selectedDateKey, monthSessions, selectedDayActiveSession),
+    [selectedDateKey, monthSessions, selectedDayActiveSession]
   );
 
   const selectedDaySettlement = useMemo(
@@ -425,6 +451,8 @@ export function HomeScreen({
               <DaySessionList
                 dateKey={selectedDateKey}
                 sessions={selectedDaySessions}
+                activeSession={selectedDayActiveSession}
+                pendingCarryOutSession={selectedDayPendingCarryOut}
                 effectiveDay={selectedEffectiveDay}
                 dayHighlights={calendarSelectedDayScheduled}
                 photoCountsBySession={photoCountBySessionId}
@@ -433,6 +461,15 @@ export function HomeScreen({
                 onPrevDay={() => shiftSelectedDay(-1)}
                 onNextDay={() => shiftSelectedDay(1)}
                 onSelectSession={handleSelectSession}
+                onResumeActiveSession={onResumeActiveSession}
+                onContinueFromCarryOut={(s) =>
+                  onStartFromCarryOut?.({
+                    hallId: s.hallId,
+                    carryInMedals: s.recoveryMedals ?? 0,
+                    playStyle: s.playStyle,
+                  })
+                }
+                onSettleCarryOut={(s) => setSettleCarryOutTarget(s)}
                 onAddPastSession={() => setManualSheetOpen(true)}
                 onOpenGroupSettlement={() => setGroupSheetOpen(true)}
                 onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
@@ -462,6 +499,8 @@ export function HomeScreen({
             <DaySessionList
               dateKey={selectedDateKey}
               sessions={selectedDaySessions}
+              activeSession={selectedDayActiveSession}
+              pendingCarryOutSession={selectedDayPendingCarryOut}
               effectiveDay={selectedEffectiveDay}
               dayHighlights={calendarSelectedDayScheduled}
               photoCountsBySession={photoCountBySessionId}
@@ -470,6 +509,15 @@ export function HomeScreen({
               onPrevDay={() => shiftSelectedDay(-1)}
               onNextDay={() => shiftSelectedDay(1)}
               onSelectSession={handleSelectSession}
+              onResumeActiveSession={onResumeActiveSession}
+              onContinueFromCarryOut={(s) =>
+                onStartFromCarryOut?.({
+                  hallId: s.hallId,
+                  carryInMedals: s.recoveryMedals ?? 0,
+                  playStyle: s.playStyle,
+                })
+              }
+              onSettleCarryOut={(s) => setSettleCarryOutTarget(s)}
               onAddPastSession={() => setManualSheetOpen(true)}
               onOpenGroupSettlement={() => setGroupSheetOpen(true)}
               onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
@@ -535,8 +583,25 @@ export function HomeScreen({
             open={groupSheetOpen}
             dateKey={selectedDateKey}
             daySessions={selectedDaySessions}
+            activeDaySession={selectedDayActiveSession}
+            pendingCarryOutSession={selectedDayPendingCarryOut}
             existingSettlement={selectedDaySettlement}
+            onSettleCarryOut={(s) => {
+              setGroupSheetOpen(false);
+              setSettleCarryOutTarget(s);
+            }}
             onClose={() => setGroupSheetOpen(false)}
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
+
+      {settleCarryOutTarget && (
+        <Suspense fallback={null}>
+          <SettleCarryOutSheet
+            open={Boolean(settleCarryOutTarget)}
+            session={settleCarryOutTarget}
+            onClose={() => setSettleCarryOutTarget(null)}
             onNotify={onNotify}
           />
         </Suspense>

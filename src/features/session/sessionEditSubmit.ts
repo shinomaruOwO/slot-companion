@@ -16,7 +16,12 @@ import type {
   SessionCounterPayload,
   SessionRecord,
 } from '../../db/types';
-import { buildUnsetHallSnapshot, resolveEditedSessionSettlement } from '../../domain/sessionDraft';
+import {
+  buildUnsetHallSnapshot,
+  calcEditableSessionNetProfit,
+  resolveEditedSessionSettlement,
+} from '../../domain/sessionDraft';
+import { resolveExchangeMedalsPerThousandValue } from '../../domain/calculations';
 import type { ExchangeRateDraft } from './SessionEditBasicSection';
 import type { GroupEditMode, MemberDraft } from './SessionEditFinanceSection';
 import { parseNonNegativeInt, parseOptionalNonNegativeInt } from './formParsers';
@@ -108,11 +113,29 @@ export async function submitCompletedSessionEdit(params: {
     }
   }
 
+  const parsedCarryIn = parseOptionalNonNegativeInt(params.carryInMedalsText);
+  const parsedRecoveryMedals = parseOptionalNonNegativeInt(params.recoveryMedalsText);
+  const exchangeRate = resolveExchangeMedalsPerThousandValue(nextSnapshot);
+  const soloNetProfit = calcEditableSessionNetProfit({
+    myInvestment: params.myInvestment,
+    myRecovery: params.myRecovery,
+    carryInMedals: parsedCarryIn,
+    recoveryMedals: parsedRecoveryMedals,
+    carriedOutToNext: params.carriedOutToNext,
+    storedOutMedals: session.storedOutMedals ?? null,
+    exchangeMedalsPerThousand: exchangeRate,
+  });
+
+  const useDayGroupSettlementOnly =
+    params.playStyle === 'group' && !session.groupSettlement && !params.isEditGroupAdjustment;
+
   const { groupSettlement, finalNetProfit, finalRecovery } = resolveEditedSessionSettlement({
     playStyle: params.playStyle,
     groupMode: params.groupMode,
     myInvestment: params.myInvestment,
     myRecovery: params.myRecovery,
+    soloNetProfit,
+    useDayGroupSettlementOnly,
     detailedCalc: params.detailedCalc,
     roughTotalCalc: params.roughTotalCalc,
     roughMineProfit: params.roughMineProfit,
@@ -128,8 +151,8 @@ export async function submitCompletedSessionEdit(params: {
     playStyle: params.playStyle,
     myInvestment: params.myInvestment,
     myRecovery: finalRecovery,
-    carryInMedals: parseOptionalNonNegativeInt(params.carryInMedalsText),
-    recoveryMedals: parseOptionalNonNegativeInt(params.recoveryMedalsText),
+    carryInMedals: parsedCarryIn,
+    recoveryMedals: parsedRecoveryMedals,
     carriedOutToNext: params.carriedOutToNext,
     groupSettlement,
     netProfit: finalNetProfit,

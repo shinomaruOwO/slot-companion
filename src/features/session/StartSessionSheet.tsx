@@ -1,17 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, Coins, X } from 'lucide-react';
+import { ChevronDown, Coins, User, Users, X } from 'lucide-react';
 import { db } from '../../db/database';
 import { buildHallSnapshotFromPreset, sortPresetsByOrder } from '../../db/normalize';
 import { createHallPreset, startNewSession } from '../../db/repositories';
-import type { SessionRecord } from '../../db/types';
+import type { PlayStyle, SessionRecord } from '../../db/types';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import {
   parseMedalInputText,
   type ExchangeRateDraft,
 } from '../../components/ExchangeRateSelector';
 import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
-import { toDateKey } from './calculations';
+import {
+  calcSameDayPlaySummary,
+  formatMedals,
+  formatYen,
+  toDateKey,
+} from './calculations';
 import { StartSessionHallSection } from './StartSessionHallSection';
 import { MachinePickerList } from './MachinePickerList';
 import { useMachinePicker } from './useMachinePicker';
@@ -22,6 +27,8 @@ interface StartSessionSheetProps {
   defaultDateKey?: string;
   initialHallId?: string | null;
   initialCarryInMedals?: number | null;
+  initialPlayStyle?: PlayStyle | null;
+  isMovingMachine?: boolean;
   onStarted: (session: SessionRecord) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
@@ -38,6 +45,8 @@ export function StartSessionSheet({
   defaultDateKey,
   initialHallId,
   initialCarryInMedals,
+  initialPlayStyle,
+  isMovingMachine = false,
   onStarted,
   onNotify,
 }: StartSessionSheetProps) {
@@ -46,6 +55,7 @@ export function StartSessionSheet({
   const halls = useMemo(() => sortPresetsByOrder(rawHalls), [rawHalls]);
 
   const [selectedHallId, setSelectedHallId] = useState<string>('none');
+  const [playStyle, setPlayStyle] = useState<PlayStyle>('solo');
   const [creatingHall, setCreatingHall] = useState(false);
   const [newHallName, setNewHallName] = useState('');
   const [newHallRateDraft, setNewHallRateDraft] = useState<ExchangeRateDraft>(EMPTY_RATE_DRAFT);
@@ -53,6 +63,7 @@ export function StartSessionSheet({
 
   const [carryInExpanded, setCarryInExpanded] = useState(false);
   const [carryInMedalsText, setCarryInMedalsText] = useState('');
+  const [autoCarriedFromPending, setAutoCarriedFromPending] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const overlayTokenRef = useRef<symbol>(Symbol('start-session-sheet'));
@@ -67,9 +78,29 @@ export function StartSessionSheet({
   const [wasOpen, setWasOpen] = useState(false);
   const targetDateKey = defaultDateKey ?? toDateKey(new Date());
 
+  const sameDayPlay = useMemo(
+    () => calcSameDayPlaySummary(targetDateKey, allSessions, null),
+    [targetDateKey, allSessions]
+  );
+
+  const resolvedAutoCarryIn = useMemo(() => {
+    if (initialCarryInMedals && initialCarryInMedals > 0) {
+      return { medals: initialCarryInMedals, fromPending: false };
+    }
+    const pending = sameDayPlay.pendingCarryOutSession;
+    if (pending && (pending.recoveryMedals ?? 0) > 0) {
+      return { medals: pending.recoveryMedals ?? 0, fromPending: true };
+    }
+    return { medals: null as number | null, fromPending: false };
+  }, [initialCarryInMedals, sameDayPlay.pendingCarryOutSession]);
+
   const defaultHallId = useMemo(() => {
     if (initialHallId && halls.some((h) => h.id === initialHallId)) {
       return initialHallId;
+    }
+    const pendingHallId = sameDayPlay.pendingCarryOutSession?.hallId;
+    if (pendingHallId && halls.some((h) => h.id === pendingHallId)) {
+      return pendingHallId;
     }
     const completed = allSessions
       .filter((s) => s.status === 'completed' && s.hallId)
@@ -83,18 +114,26 @@ export function StartSessionSheet({
       return latest.hallId;
     }
     return 'none';
-  }, [initialHallId, allSessions, halls, targetDateKey]);
+  }, [initialHallId, sameDayPlay.pendingCarryOutSession?.hallId, allSessions, halls, targetDateKey]);
+
+  const defaultPlayStyle: PlayStyle = useMemo(() => {
+    if (initialPlayStyle) return initialPlayStyle;
+    if (sameDayPlay.isGroupDay) return 'group';
+    return 'solo';
+  }, [initialPlayStyle, sameDayPlay.isGroupDay]);
 
   if (open && !wasOpen) {
     setWasOpen(true);
     setSelectedHallId(defaultHallId);
+    setPlayStyle(defaultPlayStyle);
     setCreatingHall(false);
     setNewHallName('');
     setNewHallRateDraft(EMPTY_RATE_DRAFT);
     setNewHallReplayMemo('');
-    const hasCarryIn = Boolean(initialCarryInMedals && initialCarryInMedals > 0);
+    const hasCarryIn = Boolean(resolvedAutoCarryIn.medals && resolvedAutoCarryIn.medals > 0);
     setCarryInExpanded(hasCarryIn);
-    setCarryInMedalsText(hasCarryIn ? String(initialCarryInMedals) : '');
+    setCarryInMedalsText(hasCarryIn ? String(resolvedAutoCarryIn.medals) : '');
+    setAutoCarriedFromPending(resolvedAutoCarryIn.fromPending);
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
@@ -203,7 +242,7 @@ export function StartSessionSheet({
         machineId: selection.machineId,
         machineName: selection.machineName,
         machineCategory: selection.machineCategory,
-        playStyle: 'solo',
+        playStyle,
         dateKey: targetDateKey,
         carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
       });
@@ -229,18 +268,57 @@ export function StartSessionSheet({
           <div className="flex justify-center pt-2 pb-0.5 lg:hidden">
             <span aria-hidden="true" className="h-[5px] w-9 rounded-full bg-pewter/35" />
           </div>
-          <div className="flex items-center justify-between gap-2 px-4 pt-1.5 pb-3 lg:py-3">
+          <div className="flex items-center justify-between gap-2 px-4 pt-1.5 pb-2.5 lg:py-3">
             <div className="min-w-0">
-              <h2 className="text-[17px] font-bold tracking-tight text-chalk">実戦を開始</h2>
+              <h2 className="text-[17px] font-bold tracking-tight text-chalk">
+                {isMovingMachine ? '次の台を選択' : '実戦を開始'}
+              </h2>
+              {sameDayPlay.otherMachineCount > 0 && (
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[11px] font-num text-pewter">
+                  <span className="font-semibold text-brass">
+                    本日 {sameDayPlay.otherMachineCount + 1}台目
+                  </span>
+                  <span>総投資 {formatYen(sameDayPlay.totalInvestment)}</span>
+                  {resolvedAutoCarryIn.medals && resolvedAutoCarryIn.medals > 0 && (
+                    <span className="text-brass">
+                      持込 {formatMedals(resolvedAutoCarryIn.medals)}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="閉じる"
-              className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised text-pewter active:opacity-70"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="ui-segment-track grid grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setPlayStyle('solo')}
+                  className={`flex h-9 items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-semibold ${
+                    playStyle === 'solo' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <User className="h-3.5 w-3.5" />
+                  <span>ピン</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlayStyle('group')}
+                  className={`flex h-9 items-center gap-1 rounded-[7px] px-2.5 text-[12px] font-semibold ${
+                    playStyle === 'group' ? 'bg-panel text-brass' : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <Users className="h-3.5 w-3.5" />
+                  <span>ノリ</span>
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="閉じる"
+                className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised text-pewter active:opacity-70"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
           </div>
 
           {/* 店舗：初めからプルダウンで1タップ選択 ＋ 新規登録ボタン */}
@@ -329,11 +407,14 @@ export function StartSessionSheet({
                 placeholder="例：1200"
                 className="h-9 w-full rounded-[6px] border border-hairline bg-panel px-3 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
               />
-              {initialCarryInMedals && initialCarryInMedals > 0 && carryInMedalsText && (
-                <p className="text-[10.5px] text-brass">
-                  前の台の持ちメダルを引き継いでいます
-                </p>
-              )}
+              {((initialCarryInMedals && initialCarryInMedals > 0) || autoCarriedFromPending) &&
+                carryInMedalsText && (
+                  <p className="text-[10.5px] text-brass">
+                    {autoCarriedFromPending
+                      ? 'キープ中の持ち玉を自動で引き継いでいます（別店舗・新規ならクリア可）'
+                      : '前の台の持ち玉を引き継いでいます'}
+                  </p>
+                )}
             </div>
           ) : (
             <button

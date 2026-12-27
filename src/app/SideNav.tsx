@@ -7,6 +7,7 @@ import type { NavRoute } from './BottomNav';
 interface SideNavProps {
   route: NavRoute;
   activeSession: SessionRecord | null;
+  activeSameDayInvestment?: number;
   settingsHasError?: boolean;
   photoCount?: number;
   hasUnreadNews?: boolean;
@@ -27,6 +28,7 @@ const NAV_ITEMS: { key: NavRoute; label: string; description: string; icon: type
 export function SideNav({
   route,
   activeSession,
+  activeSameDayInvestment,
   settingsHasError = false,
   photoCount = 0,
   hasUnreadNews = false,
@@ -36,6 +38,10 @@ export function SideNav({
   onOpenPhotoAlbum,
   onOpenNews,
 }: SideNavProps) {
+  const activeDisplayInvestment =
+    activeSameDayInvestment !== undefined
+      ? activeSameDayInvestment
+      : (activeSession?.myInvestment ?? 0);
   return (
     <aside
       aria-label="サイドナビゲーション"
@@ -73,7 +79,7 @@ export function SideNav({
               <div className="min-w-0 text-left leading-tight">
                 <div className="truncate text-[12px] font-bold">実戦中へ戻る</div>
                 <div className="truncate font-num text-[10.5px] font-semibold opacity-90">
-                  投資 {formatYen(activeSession.myInvestment)}
+                  本日投資 {formatYen(activeDisplayInvestment)}
                 </div>
               </div>
             </>

@@ -2,6 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildUnsetHallSnapshot,
+  calcEditableSessionNetProfit,
+  calcPooledGroupSettlement,
   computeFinishSessionPreview,
   computeManualSessionPreview,
   parseExchangeRate,
@@ -168,5 +170,97 @@ describe('domain/sessionDraft', () => {
     assert.equal(roughMine.groupSettlement?.mode, 'rough_mine');
     assert.equal(roughMine.finalNetProfit, -20000);
     assert.equal(roughMine.finalRecovery, 0);
+
+    // 日単位ノリ打ちモード（個別精算なし）では soloNetProfit を保持し groupSettlement は null
+    const dayGroupOnly = resolveEditedSessionSettlement({
+      playStyle: 'group',
+      groupMode: 'detailed',
+      myInvestment: 10000,
+      myRecovery: 0,
+      soloNetProfit: 400,
+      useDayGroupSettlementOnly: true,
+      detailedCalc: {
+        parsedMembers: [],
+        groupTotalProfit: 0,
+        perPersonProfit: 0,
+        myTransferAmount: 0,
+      },
+      roughTotalCalc: { groupTotalProfit: 0, headcount: 2, perPersonProfit: 0 },
+      roughMineProfit: 0,
+    });
+    assert.equal(dayGroupOnly.groupSettlement, null);
+    assert.equal(dayGroupOnly.finalNetProfit, 400);
+    assert.equal(dayGroupOnly.finalRecovery, 0);
+  });
+
+  it('calcEditableSessionNetProfit と手動登録プレビューは持ち玉移動・貯メダル預入を壊さず計算する', () => {
+    // 10,000円投資して520枚持って次台移動（52枚交換）→ ±0円
+    assert.equal(
+      calcEditableSessionNetProfit({
+        myInvestment: 10000,
+        myRecovery: 0,
+        carryInMedals: 0,
+        recoveryMedals: 520,
+        carriedOutToNext: true,
+        exchangeMedalsPerThousand: 52,
+      }),
+      0
+    );
+
+    // 520枚持込・追加投資0・360枚で次台移動（52枚交換）→ -3,077円
+    assert.equal(
+      calcEditableSessionNetProfit({
+        myInvestment: 0,
+        myRecovery: 0,
+        carryInMedals: 520,
+        recoveryMedals: 360,
+        carriedOutToNext: true,
+        exchangeMedalsPerThousand: 52,
+      }),
+      -3077
+    );
+
+    // 手動登録プレビューでも持ち込み・移動が反映される
+    const manualMove = computeManualSessionPreview({
+      investmentText: '10000',
+      recoveryText: '0',
+      medalsText: '500',
+      ratePer1000Text: '50',
+      roundUnit: 500,
+      carryInMedalsText: '',
+      carriedOutToNext: true,
+    });
+    assert.equal(manualMove.netProfit, 0);
+  });
+
+  it('calcPooledGroupSettlement は一括換金ノリ打ちの割り勘と現金やり取りを正確に算出する', () => {
+    // 自分投資30,000 + 相方投資20,000 = 50,000、合算回収80,000 → 全体+30,000、1人+15,000
+    // 自分が一括換金（手元+50,000）→ 相方へ 35,000円渡す
+    const meCollected = calcPooledGroupSettlement({
+      myTotalInvestment: 30000,
+      myRawProfit: 50000,
+      members: [{ id: 'm1', name: 'たかし', investment: 20000 }],
+      totalPoolRecovery: 80000,
+      collector: 'me',
+    });
+    assert.equal(meCollected.groupTotalInvestment, 50000);
+    assert.equal(meCollected.groupTotalProfit, 30000);
+    assert.equal(meCollected.perPersonProfit, 15000);
+    assert.equal(meCollected.actualCashTransferAmount, -35000);
+    assert.equal(meCollected.canSaveAsDetailed, true);
+    assert.equal(meCollected.resolvedMembers[0]?.netProfit, -20000);
+
+    // 相方が一括換金（自分手元-30,000）→ 相方から 45,000円受け取る
+    const friendCollected = calcPooledGroupSettlement({
+      myTotalInvestment: 30000,
+      myRawProfit: -30000,
+      members: [{ id: 'm1', name: 'たかし', investment: 20000 }],
+      totalPoolRecovery: 80000,
+      collector: 'm1',
+    });
+    assert.equal(friendCollected.perPersonProfit, 15000);
+    assert.equal(friendCollected.actualCashTransferAmount, 45000);
+    assert.equal(friendCollected.canSaveAsDetailed, true);
+    assert.equal(friendCollected.resolvedMembers[0]?.netProfit, 60000);
   });
 });

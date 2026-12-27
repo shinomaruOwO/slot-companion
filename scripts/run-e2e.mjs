@@ -200,6 +200,57 @@ async function main() {
     await page.getByText('マイジャグラーVI').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
     await page.getByText('+¥7,000').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
 
+    // 3.2. 複数台移動（持ち玉移動 → 2台目本日総投資表示 → 持ち玉キープ待機 → 換金確定 → ノリ打ち一括換金精算）
+    await page
+      .getByRole('navigation', { name: 'メインナビゲーション' })
+      .locator('button', { hasText: '実戦' })
+      .click();
+    await startDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await startDialog.getByRole('button', { name: 'ノリ', exact: true }).click();
+    await startDialog.getByRole('button', { name: '機種名で検索' }).click();
+    await startDialog.locator('input[type="text"]').first().fill('モンキーターンV');
+    await startDialog.getByRole('button', { name: /モンキーターンV/ }).first().click();
+    await startDialog.getByRole('button', { name: /で実戦を開始/ }).click();
+
+    // 2台目開始直後: 1台目の5,000円が「本日総投資」としてすぐ見えていること
+    await page.getByText('本日総投資').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: '現金 10,000円追加' }).click();
+    // 1台目5,000円 + 2台目10,000円 = ¥15,000 が本日総投資として表示されること
+    await page.getByText('¥15,000').first().waitFor({ state: 'visible', timeout: 5000 });
+
+    // 投資セルタップで「本日の投資・稼働タイムライン」シートが開くこと
+    await page.getByRole('button', { name: '本日総投資・稼働タイムラインを開く' }).click();
+    const progressDialog = page.getByRole('dialog', { name: '本日の投資・稼働タイムライン' });
+    await progressDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await progressDialog.getByText('ノリ打ち共有用に途中経過をコピー').waitFor({ state: 'visible', timeout: 5000 });
+    await progressDialog.getByRole('button', { name: '閉じる' }).click();
+    await progressDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // ヘッダー「台移動」ボタンから 500枚 を入力して持ち玉キープ待機へ
+    await page.getByRole('button', { name: '台移動' }).click();
+    const moveDialog = page.getByRole('dialog', { name: '台移動（持ち玉で移動）' });
+    await moveDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await moveDialog.locator('#finish-medals').fill('500');
+    await moveDialog.getByRole('button', { name: /500枚をキープして一旦待機/ }).click();
+    await moveDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // ホーム画面に「持ち玉 500枚 キープ中」カードが出て、そこから「換金・貯メダル確定」で確定できること
+    await page.getByText('持ち玉 500枚 キープ中').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: '換金・貯メダル確定' }).locator('visible=true').first().click();
+    const settleCarryDialog = page.getByRole('dialog', { name: 'キープ中の持ち玉を確定' });
+    await settleCarryDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await settleCarryDialog.getByRole('button', { name: 'この内容で確定する' }).click();
+    await settleCarryDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
+    // ノリ打ち精算シートを開き「一括換金」タブが正しく計算・表示されること
+    await page.getByRole('button', { name: /ノリ精算/ }).locator('visible=true').first().click();
+    const groupDialog = page.getByRole('dialog', { name: 'この日のノリ打ちをまとめて精算' });
+    await groupDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await groupDialog.getByRole('button', { name: '一括換金', exact: true }).click();
+    await groupDialog.getByText('自分の本日総投資').waitFor({ state: 'visible', timeout: 5000 });
+    await groupDialog.getByRole('button', { name: '閉じる' }).click();
+    await groupDialog.waitFor({ state: 'hidden', timeout: 5000 });
+
     // 3.5. 実戦詳細から写真を追加 → インラインタグ選択 → 思い出ギャラリーで正しく描画＆ライトボックス表示されること
     await page.getByText('マイジャグラーVI').locator('visible=true').first().click();
     const detailDialog = page.getByRole('dialog', { name: 'マイジャグラーVI' });

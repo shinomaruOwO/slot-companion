@@ -18,7 +18,12 @@ import type {
   PlayStyle,
   SessionRecord,
 } from '../types';
-import { calcMedalsExactYen, toDateKey } from '../../domain/calculations';
+import {
+  calcMedalsExactYen,
+  calcSessionProfitWithMedals,
+  resolveExchangeMedalsPerThousandValue,
+  toDateKey,
+} from '../../domain/calculations';
 import { adjustHallStoredMedals } from './halls';
 
 async function resolveSessionHallAndMachine(input: {
@@ -386,6 +391,66 @@ export async function completeSession(
     const deltaMedals = (storedOut ?? 0) - storedIn;
     if (deltaMedals !== 0) {
       await adjustHallStoredMedals(existing.hallId, deltaMedals);
+    }
+  }
+  scheduleAutoRepoSync();
+}
+
+/**
+ * 持ちメダル移動（carriedOutToNext）でキープ中の完了済みセッションを、
+ * 換金または貯メダル預入で最終確定する
+ */
+export async function settleCarryOutSession(
+  sessionId: string,
+  input: {
+    myRecovery: number;
+    recoveryMedals: number | null;
+    storedOutMedals: number | null;
+    exchangeMedalsPerThousand?: number;
+  }
+): Promise<void> {
+  const existing = await db.sessions.get(sessionId);
+  if (!existing) return;
+
+  const now = Date.now();
+  const prevStoredOut = Math.max(0, Math.round(existing.storedOutMedals ?? 0));
+  const nextStoredOut = normalizeOptionalMedals(input.storedOutMedals) ?? 0;
+  const nextCashRecovery = Math.max(0, Math.round(input.myRecovery));
+  const exchangeRate =
+    input.exchangeMedalsPerThousand && input.exchangeMedalsPerThousand > 0
+      ? input.exchangeMedalsPerThousand
+      : resolveExchangeMedalsPerThousandValue(existing.hallSnapshot);
+
+  const storedIn = Math.max(0, Math.round(existing.storedMedalInvestment ?? 0));
+  const storedInYen = calcMedalsExactYen(storedIn, exchangeRate);
+  const cashInv =
+    typeof existing.cashInvestment === 'number' && Number.isFinite(existing.cashInvestment)
+      ? Math.max(0, Math.round(existing.cashInvestment))
+      : Math.max(0, existing.myInvestment - storedInYen);
+
+  const profitResult = calcSessionProfitWithMedals({
+    cashInvestment: cashInv,
+    storedMedalInvestment: storedIn,
+    carryInMedals: existing.carryInMedals ?? 0,
+    cashRecovery: nextCashRecovery,
+    storedOutMedals: nextStoredOut,
+    carryOutMedals: 0,
+    exchangeMedalsPerThousand: exchangeRate,
+  });
+
+  await db.sessions.update(sessionId, {
+    myRecovery: nextCashRecovery,
+    recoveryMedals: normalizeOptionalMedals(input.recoveryMedals),
+    storedOutMedals: nextStoredOut > 0 ? nextStoredOut : null,
+    carriedOutToNext: false,
+    netProfit: profitResult.netProfit,
+    updatedAt: now,
+  });
+
+  if (existing.hallId) {
+    const deltaStoredOut = nextStoredOut - prevStoredOut;
+    if (deltaStoredOut !== 0) {
+      await adjustHallStoredMedals(existing.hallId, deltaStoredOut);
     }
   }
   scheduleAutoRepoSync();

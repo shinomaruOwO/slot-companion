@@ -1,12 +1,12 @@
-import { LayoutGrid, List, Plus, RotateCcw } from 'lucide-react';
+import { ChevronRight, LayoutGrid, List, Plus, RotateCcw, Users } from 'lucide-react';
 import { SettingBadges } from '../../components/SettingTagSelector';
 import type { SessionCounterPayload, SessionRecord } from '../../db/types';
 import {
   formatMedals,
-  formatTimeHM,
   formatYen,
-  type SameDayInvestmentSummary,
+  type SameDayPlaySummary,
 } from '../session/calculations';
+import { SameDayProgressSheet } from '../session/SameDayProgressSheet';
 import { HapticTapControl } from './haptics';
 
 export type SummaryOverlaySheet = 'invest' | 'games' | 'medals' | null;
@@ -14,7 +14,7 @@ export type SummaryOverlaySheet = 'invest' | 'games' | 'medals' | null;
 interface CounterSummaryPanelProps {
   session: SessionRecord;
   payload: SessionCounterPayload;
-  sameDayInvestment: SameDayInvestmentSummary;
+  sameDayPlay: SameDayPlaySummary;
   activeSheet: SummaryOverlaySheet;
   medalsText: string;
   carryInMedals: number | null;
@@ -27,7 +27,7 @@ interface CounterSummaryPanelProps {
   addingItem: boolean;
   startGamesText: string;
   currentGamesText: string;
-  recentLogs: SessionRecord['investmentLogs'];
+  onNotify: (text: string, tone?: 'neutral' | 'error') => void;
   onOpenRecords?: () => void;
   onChangeActiveSheet: (sheet: SummaryOverlaySheet) => void;
   onToggleAddItem: () => void;
@@ -50,7 +50,7 @@ interface CounterSummaryPanelProps {
 export function CounterSummaryPanel({
   session,
   payload,
-  sameDayInvestment,
+  sameDayPlay,
   activeSheet,
   medalsText,
   carryInMedals,
@@ -63,7 +63,7 @@ export function CounterSummaryPanel({
   addingItem,
   startGamesText,
   currentGamesText,
-  recentLogs,
+  onNotify,
   onOpenRecords,
   onChangeActiveSheet,
   onToggleAddItem,
@@ -83,64 +83,127 @@ export function CounterSummaryPanel({
   onBlurCurrentGames,
 }: CounterSummaryPanelProps) {
   const sheetTitle =
-    activeSheet === 'invest'
-      ? `投資履歴（${formatTimeHM(session.startedAt)}〜）`
-      : activeSheet === 'games'
-        ? '消化G数の調整'
-        : '持ちメダルの調整';
+    activeSheet === 'games' ? '消化G数の調整' : '持ちメダルの調整';
+  const isMultiMachine = sameDayPlay.otherMachineCount > 0;
+  const showDayStrip =
+    isMultiMachine ||
+    sameDayPlay.isGroupDay ||
+    carryInMedals !== null ||
+    sameDayPlay.storedMedalInvestment > 0;
+  const medalDiff =
+    carryInMedals !== null && currentMedals !== null ? currentMedals - carryInMedals : null;
 
   return (
     <>
-      {/* 1行3列コンパクトサマリー（iOS Inset Grouped） */}
-      <section className="grid grid-cols-3 divide-x divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
-        <button
-          type="button"
-          onClick={() => onChangeActiveSheet('invest')}
-          aria-label="総投資・履歴を開く"
-          className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
-        >
-          <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
-            <span className="truncate">
-              {sameDayInvestment.otherMachineCount > 0 ? 'この台' : '総投資'}
+      {/* 1行3列コンパクトサマリー（iOS Inset Grouped）＋ 本日トータル帯 */}
+      <section className="overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+        {showDayStrip && (
+          <button
+            type="button"
+            onClick={() => onChangeActiveSheet('invest')}
+            aria-label="本日の投資・稼働タイムラインを開く"
+            className="flex w-full items-center justify-between gap-2 border-b border-hairline bg-brass/10 px-3 py-1.5 text-left active:bg-brass/16"
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
+              <span className="inline-flex shrink-0 items-center gap-1 font-bold text-brass">
+                {sameDayPlay.isGroupDay && <Users className="h-3 w-3 shrink-0" />}
+                <span>
+                  {sameDayPlay.isGroupDay ? 'ノリ打ち' : '本日'} {sameDayPlay.currentMachineIndex}台目
+                </span>
+              </span>
+              {isMultiMachine && (
+                <span className="truncate font-num text-pewter">
+                  この台 {formatYen(session.myInvestment)}
+                </span>
+              )}
+              {sameDayPlay.storedMedalInvestment > 0 && (
+                <span className="truncate font-num text-jade">
+                  現金{formatYen(sameDayPlay.cashInvestment)}＋貯{formatMedals(sameDayPlay.storedMedalInvestment)}
+                </span>
+              )}
+              {sameDayPlay.confirmedRecoveryTotalYen > 0 && (
+                <span className="truncate font-num text-jade">
+                  回収済 {formatYen(sameDayPlay.confirmedRecoveryTotalYen)}
+                </span>
+              )}
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-brass">
+              <span>内訳</span>
+              <ChevronRight className="h-3.5 w-3.5" />
             </span>
-            <span className="shrink-0 text-brass">▾</span>
-          </div>
-          <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-chalk">
-            {formatYen(session.myInvestment)}
-          </div>
-        </button>
+          </button>
+        )}
 
-        <button
-          type="button"
-          onClick={() => onChangeActiveSheet('games')}
-          aria-label="消化G数を編集"
-          className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
-        >
-          <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
-            <span>消化G</span>
-            <span className="shrink-0 text-brass">編集</span>
-          </div>
-          <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-jade">
-            {payload.totalGames !== null ? payload.totalGames.toLocaleString('ja-JP') : '—'}
-            <span className="ml-0.5 text-[10px] font-normal text-pewter">G</span>
-          </div>
-        </button>
+        <div className="grid grid-cols-3 divide-x divide-hairline">
+          <button
+            type="button"
+            onClick={() => onChangeActiveSheet('invest')}
+            aria-label="本日総投資・稼働タイムラインを開く"
+            className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
+          >
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
+              <span className="truncate">
+                {isMultiMachine ? '本日総投資' : '総投資'}
+              </span>
+              <span className="shrink-0 text-brass">▾</span>
+            </div>
+            <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-chalk">
+              {formatYen(sameDayPlay.totalInvestment)}
+            </div>
+            {isMultiMachine && (
+              <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
+                他台 {formatYen(sameDayPlay.otherInvestment)}
+              </div>
+            )}
+          </button>
 
-        <button
-          type="button"
-          onClick={() => onChangeActiveSheet('medals')}
-          aria-label="持ちメダルを編集"
-          className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
-        >
-          <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
-            <span>持ち玉</span>
-            <span className="shrink-0 text-brass">編集</span>
-          </div>
-          <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-chalk">
-            {currentMedals !== null ? currentMedals.toLocaleString('ja-JP') : '—'}
-            <span className="ml-0.5 text-[10px] font-normal text-pewter">枚</span>
-          </div>
-        </button>
+          <button
+            type="button"
+            onClick={() => onChangeActiveSheet('games')}
+            aria-label="消化G数を編集"
+            className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
+          >
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
+              <span>消化G</span>
+              <span className="shrink-0 text-brass">編集</span>
+            </div>
+            <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-jade">
+              {payload.totalGames !== null ? payload.totalGames.toLocaleString('ja-JP') : '—'}
+              <span className="ml-0.5 text-[10px] font-normal text-pewter">G</span>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onChangeActiveSheet('medals')}
+            aria-label="持ちメダルを編集"
+            className="px-3 py-2.5 text-left transition-colors active:bg-panel-raised/60"
+          >
+            <div className="flex items-center justify-between gap-1 text-[10.5px] font-medium text-pewter">
+              <span>持ち玉</span>
+              <span className="shrink-0 text-brass">編集</span>
+            </div>
+            <div className="mt-0.5 truncate font-num text-[17px] font-bold leading-tight text-chalk">
+              {currentMedals !== null ? currentMedals.toLocaleString('ja-JP') : '—'}
+              <span className="ml-0.5 text-[10px] font-normal text-pewter">枚</span>
+            </div>
+            {carryInMedals !== null && (
+              <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
+                持込{carryInMedals.toLocaleString('ja-JP')}
+                {medalDiff !== null && (
+                  <span
+                    className={`ml-1 font-semibold ${
+                      medalDiff >= 0 ? 'text-jade' : 'text-crimson'
+                    }`}
+                  >
+                    ({medalDiff >= 0 ? '+' : ''}
+                    {medalDiff.toLocaleString('ja-JP')})
+                  </span>
+                )}
+              </div>
+            )}
+          </button>
+        </div>
       </section>
 
       {/* コンパクト操作行（iOSピルコントロール） */}
@@ -224,8 +287,17 @@ export function CounterSummaryPanel({
         </div>
       </div>
 
-      {/* サマリーセルタップ時の軽量オーバーレイシート */}
-      {activeSheet !== null && (
+      {/* 投資タップ時：本日の投資・稼働タイムラインシート */}
+      <SameDayProgressSheet
+        open={activeSheet === 'invest'}
+        session={session}
+        summary={sameDayPlay}
+        onClose={() => onChangeActiveSheet(null)}
+        onNotify={onNotify}
+      />
+
+      {/* 消化G・持ち玉タップ時の軽量オーバーレイシート */}
+      {(activeSheet === 'games' || activeSheet === 'medals') && (
         <div
           role="dialog"
           aria-modal="true"
@@ -248,46 +320,6 @@ export function CounterSummaryPanel({
                 閉じる
               </button>
             </div>
-
-            {activeSheet === 'invest' && (
-              <div className="space-y-2.5">
-                <div className="flex items-baseline justify-between rounded-[14px] bg-obsidian/70 px-3.5 py-3">
-                  <span className="text-[12px] text-pewter">本日総投資</span>
-                  <span className="font-num text-[18px] font-bold text-chalk">
-                    {formatYen(sameDayInvestment.totalInvestment)}
-                  </span>
-                </div>
-                {sameDayInvestment.otherMachineCount > 0 && (
-                  <p className="font-num text-[11.5px] text-brass">
-                    {sameDayInvestment.currentMachineIndex}台目（他台{' '}
-                    {formatYen(sameDayInvestment.otherInvestment)}）
-                  </p>
-                )}
-                {recentLogs.length === 0 ? (
-                  <p className="py-2 text-center text-[12px] text-pewter">
-                    まだ投資の記録はありません
-                  </p>
-                ) : (
-                  <div className="flex flex-wrap gap-1.5">
-                    {recentLogs.map((log) => (
-                      <span
-                        key={log.id}
-                        className="inline-flex items-center gap-1 rounded-full bg-obsidian/70 px-2.5 py-1 font-num text-[11.5px]"
-                      >
-                        <span className="text-pewter">{formatTimeHM(log.at)}</span>
-                        <span
-                          className={
-                            log.amount > 0 ? 'font-semibold text-chalk' : 'text-crimson'
-                          }
-                        >
-                          {log.amount > 0 ? `+${log.amount / 1000}k` : `${log.amount / 1000}k`}
-                        </span>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
 
             {activeSheet === 'games' && (
               <div className="space-y-3">

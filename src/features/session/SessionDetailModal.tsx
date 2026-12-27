@@ -197,7 +197,9 @@ export function SessionDetailModal({
         <div className="flex items-baseline justify-between rounded-[8px] border border-hairline bg-obsidian px-4 py-3.5">
           <div>
             <div className="text-[12px] text-pewter">
-              {session.playStyle === 'group' ? '自分の最終取り分' : '収支'}
+              {session.playStyle === 'group' && session.groupSettlement
+                ? '自分の最終取り分'
+                : '収支'}
             </div>
             <div className="mt-0.5 text-[12px] text-pewter">
               {session.playStyle === 'group' ? 'ノリ打ち' : 'ピン（1人）'} /{' '}
@@ -232,8 +234,14 @@ export function SessionDetailModal({
           )}
           <div className="flex justify-between px-3.5 py-2.5">
             <span className="text-pewter">自分の投資</span>
-            <span className="font-num text-[15px] font-semibold text-chalk">
+            <span className="text-right font-num text-[15px] font-semibold text-chalk">
               {formatYen(session.myInvestment)}
+              {(session.storedMedalInvestment ?? 0) > 0 && (
+                <span className="ml-1.5 text-[11px] font-normal text-jade">
+                  (現金{formatYen(session.cashInvestment ?? 0)}＋貯
+                  {formatMedals(session.storedMedalInvestment ?? 0)})
+                </span>
+              )}
             </span>
           </div>
           {session.carryInMedals && session.carryInMedals > 0 ? (
@@ -244,11 +252,19 @@ export function SessionDetailModal({
               </span>
             </div>
           ) : null}
-          {session.playStyle === 'solo' && (
+          {!isViewGroupAdjustment && !session.groupSettlement && (
             <div className="flex justify-between px-3.5 py-2.5">
               <span className="text-pewter">自分の回収</span>
               <span className="font-num text-[15px] font-semibold text-chalk">
                 {formatYen(session.myRecovery)}
+              </span>
+            </div>
+          )}
+          {(session.storedOutMedals ?? 0) > 0 && (
+            <div className="flex justify-between px-3.5 py-2.5">
+              <span className="text-pewter">貯メダル預入</span>
+              <span className="font-num text-[15px] font-semibold text-jade">
+                {formatMedals(session.storedOutMedals ?? 0)}
               </span>
             </div>
           )}

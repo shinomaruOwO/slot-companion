@@ -29,7 +29,12 @@ import {
 import { useHashSubRoute } from '../hooks/useHashSubRoute';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
-import type { FinishNextAction } from '../features/session/FinishSessionSheet';
+import type {
+  FinishCompletedMeta,
+  FinishNextAction,
+  FinishSheetMode,
+} from '../features/session/FinishSessionSheet';
+import { calcSameDayInvestmentSummary } from '../features/session/calculations';
 import type { MyPageNavigationRequest, MyPageNavigationSubPage } from '../features/mylist/MyListScreen';
 import { AppNoticeBanner } from './AppNoticeBanner';
 import { BottomNav, type NavRoute } from './BottomNav';
@@ -134,7 +139,10 @@ export function App() {
   const [startSheetOpen, setStartSheetOpen] = useState(false);
   const [startInitialHallId, setStartInitialHallId] = useState<string | null>(null);
   const [startInitialCarryInMedals, setStartInitialCarryInMedals] = useState<number | null>(null);
+  const [startInitialPlayStyle, setStartInitialPlayStyle] = useState<'solo' | 'group' | null>(null);
+  const [startIsMovingMachine, setStartIsMovingMachine] = useState(false);
   const [finishSheetOpen, setFinishSheetOpen] = useState(false);
+  const [finishSheetMode, setFinishSheetMode] = useState<FinishSheetMode>('cashout');
   const [activeMinimized, setActiveMinimized] = useState(false);
   const [groupSettleRequest, setGroupSettleRequest] = useState<{
     dateKey: string;
@@ -379,6 +387,20 @@ export function App() {
   const activeSession =
     useLiveQuery(() => db.sessions.where('status').equals('active').first(), []) ?? null;
 
+  const activeSameDaySessions =
+    useLiveQuery(
+      () =>
+        activeSession
+          ? db.sessions.where('dateKey').equals(activeSession.dateKey).toArray()
+          : [],
+      [activeSession?.dateKey]
+    ) ?? [];
+
+  const activeSameDayInvestment = activeSession
+    ? calcSameDayInvestmentSummary(activeSession.dateKey, activeSameDaySessions, activeSession)
+        .totalInvestment
+    : undefined;
+
   const showActiveFullscreen = Boolean(activeSession) && !activeMinimized;
 
   const handleStartOrResume = () => {
@@ -388,8 +410,21 @@ export function App() {
     }
     setStartInitialHallId(null);
     setStartInitialCarryInMedals(null);
+    setStartInitialPlayStyle(null);
+    setStartIsMovingMachine(false);
     setStartSheetOpen(true);
   };
+
+  const handleStartFromCarryOut = useCallback(
+    (meta: { hallId: string | null; carryInMedals: number; playStyle: 'solo' | 'group' }) => {
+      setStartInitialHallId(meta.hallId);
+      setStartInitialCarryInMedals(meta.carryInMedals);
+      setStartInitialPlayStyle(meta.playStyle);
+      setStartIsMovingMachine(true);
+      setStartSheetOpen(true);
+    },
+    []
+  );
 
   const activateRoute = useCallback(
     (nextRoute: NavRoute) => {
@@ -411,18 +446,24 @@ export function App() {
 
   const handleFinishCompleted = (
     action: FinishNextAction,
-    meta: { dateKey: string; hallId: string | null; carryOutMedals?: number | null }
+    meta: FinishCompletedMeta
   ) => {
     setFinishSheetOpen(false);
-    setActiveMinimized(false);
     setSelectedDateKey(meta.dateKey);
-    activateRoute('home');
 
     if (action === 'next_machine') {
+      setActiveMinimized(false);
       setStartInitialHallId(meta.hallId);
       setStartInitialCarryInMedals(meta.carryOutMedals ?? null);
+      setStartInitialPlayStyle(meta.playStyle);
+      setStartIsMovingMachine(true);
       setStartSheetOpen(true);
-    } else if (action === 'group_settle') {
+      return;
+    }
+
+    setActiveMinimized(false);
+    activateRoute('home');
+    if (action === 'group_settle') {
       setGroupSettleRequest({ dateKey: meta.dateKey, nonce: Date.now() });
     }
   };
@@ -479,11 +520,13 @@ export function App() {
               <ActiveSessionScreen
                 session={activeSession}
                 onMinimize={() => setActiveMinimized(true)}
-                onOpenFinish={() => setFinishSheetOpen(true)}
-                onDiscarded={() => {
-                  setFinishSheetOpen(false);
-                  setActiveMinimized(false);
-                  setRoute('home');
+                onOpenMove={() => {
+                  setFinishSheetMode('move');
+                  setFinishSheetOpen(true);
+                }}
+                onOpenFinish={() => {
+                  setFinishSheetMode('cashout');
+                  setFinishSheetOpen(true);
                 }}
                 onNotify={notify}
               />
@@ -495,6 +538,7 @@ export function App() {
           <SideNav
             route={route}
             activeSession={activeSession}
+            activeSameDayInvestment={activeSameDayInvestment}
             settingsHasError={syncHasError}
             photoCount={totalPhotoCount}
             hasUnreadNews={newsletterBannerVisible}
@@ -556,6 +600,8 @@ export function App() {
                 openGroupSettlementRequest={groupSettleRequest}
                 jumpToDateRequest={homeJumpDateRequest}
                 resetToTodayNonce={homeResetNonce}
+                onResumeActiveSession={() => setActiveMinimized(false)}
+                onStartFromCarryOut={handleStartFromCarryOut}
                 onNotify={notify}
               />
             </div>
@@ -628,6 +674,7 @@ export function App() {
           <BottomNav
             route={route}
             activeSession={activeSession}
+            activeSameDayInvestment={activeSameDayInvestment}
             settingsHasError={syncHasError}
             onNavigate={handleNavigate}
             onStartOrResume={handleStartOrResume}
@@ -643,14 +690,20 @@ export function App() {
             onClose={() => {
               setStartSheetOpen(false);
               setStartInitialCarryInMedals(null);
+              setStartInitialPlayStyle(null);
+              setStartIsMovingMachine(false);
             }}
             defaultDateKey={todayDateKey}
             initialHallId={startInitialHallId}
             initialCarryInMedals={startInitialCarryInMedals}
+            initialPlayStyle={startInitialPlayStyle}
+            isMovingMachine={startIsMovingMachine}
             onStarted={() => {
               setStartSheetOpen(false);
               setStartInitialHallId(null);
               setStartInitialCarryInMedals(null);
+              setStartInitialPlayStyle(null);
+              setStartIsMovingMachine(false);
               setActiveMinimized(false);
               notify('実戦を開始しました');
             }}
@@ -663,6 +716,7 @@ export function App() {
         <Suspense fallback={null}>
           <FinishSessionSheet
             open={finishSheetOpen}
+            initialMode={finishSheetMode}
             session={activeSession}
             onClose={() => setFinishSheetOpen(false)}
             onCompleted={handleFinishCompleted}

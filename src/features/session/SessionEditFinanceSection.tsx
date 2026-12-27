@@ -23,6 +23,7 @@ export interface MemberDraft {
 interface SessionEditFinanceSectionProps {
   playStyle: PlayStyle;
   onChangePlayStyle: (style: PlayStyle) => void;
+  useDayGroupSettlementOnly?: boolean;
   groupMode: GroupEditMode;
   onChangeGroupMode: (mode: GroupEditMode) => void;
   investmentText: string;
@@ -57,6 +58,7 @@ interface SessionEditFinanceSectionProps {
 export function SessionEditFinanceSection({
   playStyle,
   onChangePlayStyle,
+  useDayGroupSettlementOnly = false,
   groupMode,
   onChangeGroupMode,
   investmentText,
@@ -211,6 +213,8 @@ export function SessionEditFinanceSection({
     }
   };
 
+  const showLegacyPerMachineGroup = playStyle === 'group' && !useDayGroupSettlementOnly;
+
   return (
     <section className="space-y-3.5 rounded-[10px] border border-hairline bg-panel p-4">
       <div className="ui-segment-track grid grid-cols-2 gap-1">
@@ -236,7 +240,13 @@ export function SessionEditFinanceSection({
         </button>
       </div>
 
-      {playStyle === 'group' && (
+      {playStyle === 'group' && useDayGroupSettlementOnly && (
+        <p className="rounded-[8px] border border-brass/30 bg-brass/10 px-3 py-2 text-[11.5px] leading-relaxed text-brass">
+          ノリ打ちの割り勘・受け渡し精算は、カレンダー画面の「ノリ精算」から当日まとめて設定できます。
+        </p>
+      )}
+
+      {showLegacyPerMachineGroup && (
         <div className="grid grid-cols-3 gap-1.5">
           {(
             [
@@ -261,7 +271,7 @@ export function SessionEditFinanceSection({
         </div>
       )}
 
-      {(playStyle === 'solo' || groupMode === 'detailed') && (
+      {(!showLegacyPerMachineGroup || groupMode === 'detailed') && (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -317,7 +327,7 @@ export function SessionEditFinanceSection({
                   回収
                 </button>
               </div>
-              {playStyle === 'solo' && (
+              {!showLegacyPerMachineGroup && (
                 <button
                   type="button"
                   onClick={() => {
@@ -371,7 +381,7 @@ export function SessionEditFinanceSection({
         </div>
       )}
 
-      {playStyle === 'solo' && (
+      {!showLegacyPerMachineGroup && (
         <div className="space-y-2.5 rounded-[8px] border border-hairline bg-obsidian/60 p-3">
           <div className="grid grid-cols-2 items-end gap-3">
             <div className="min-w-0">
@@ -438,7 +448,7 @@ export function SessionEditFinanceSection({
         </div>
       )}
 
-      {playStyle === 'group' && groupMode === 'detailed' && (
+      {showLegacyPerMachineGroup && groupMode === 'detailed' && (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[12px] text-pewter">参加メンバー</span>
@@ -594,7 +604,7 @@ export function SessionEditFinanceSection({
         </div>
       )}
 
-      {playStyle === 'group' && groupMode === 'rough_total' && (
+      {showLegacyPerMachineGroup && groupMode === 'rough_total' && (
         <div className="space-y-3">
           <div className="flex gap-2">
             <button
@@ -634,7 +644,7 @@ export function SessionEditFinanceSection({
         </div>
       )}
 
-      {playStyle === 'group' && groupMode === 'rough_mine' && (
+      {showLegacyPerMachineGroup && groupMode === 'rough_mine' && (
         <div className="flex gap-2">
           <button
             type="button"

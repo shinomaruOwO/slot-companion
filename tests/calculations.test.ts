@@ -10,9 +10,12 @@ import {
   calcMonthSummary,
   calcRoughTotalSettlement,
   calcSameDayInvestmentSummary,
+  calcSameDayPlaySummary,
   calcSessionProfitWithMedals,
   convertMedalsToYen,
+  findPendingCarryOutSession,
   formatMedals,
+  formatSameDayShareText,
   parseMedalsPerThousandYen,
 } from '../src/features/session/calculations';
 import {
@@ -368,5 +371,130 @@ describe('calcSessionProfitWithMedals / calcDayCashflowSummary', () => {
     assert.equal(summary.cashInvestment, 20000);
     assert.equal(summary.storedMedalInvestment, 500);
     assert.equal(summary.maxDrawdown, -30000);
+  });
+
+  it('3台連続の持ち玉移動（1万→520枚→360枚→+2万→600枚換金）で本日総投資と日収支が1円もズレない', () => {
+    const hall = {
+      name: '非等価テスト店',
+      exchangeRateType: 'non_equal' as const,
+      loanMedals: 46,
+      exchangeMedals: 52,
+      exchangeRateLabel: '46枚貸し52枚回収',
+      replayMemo: '',
+    };
+
+    // 1台目: 10,000円投資 → 520枚持ち玉移動
+    const p1 = calcSessionProfitWithMedals({
+      cashInvestment: 10000,
+      storedMedalInvestment: 0,
+      carryInMedals: 0,
+      cashRecovery: 0,
+      storedOutMedals: 0,
+      carryOutMedals: 520,
+      exchangeMedalsPerThousand: 52,
+    });
+    const s1 = makeSession({
+      id: 'chain-1',
+      dateKey: '2026-12-27',
+      startedAt: 1000,
+      hallSnapshot: hall,
+      machineName: 'モンキーターンV',
+      playStyle: 'group',
+      myInvestment: p1.newInvestmentYen,
+      cashInvestment: 10000,
+      myRecovery: 0,
+      recoveryMedals: 520,
+      carriedOutToNext: true,
+      netProfit: p1.netProfit,
+    });
+
+    // 1台目移動待ち（空き台探しキープ中）の検出
+    assert.equal(findPendingCarryOutSession('2026-12-27', [s1])?.id, 'chain-1');
+
+    // 2台目: 520枚持込 → 追加投資0 → 360枚持ち玉移動
+    const p2 = calcSessionProfitWithMedals({
+      cashInvestment: 0,
+      storedMedalInvestment: 0,
+      carryInMedals: 520,
+      cashRecovery: 0,
+      storedOutMedals: 0,
+      carryOutMedals: 360,
+      exchangeMedalsPerThousand: 52,
+    });
+    const s2 = makeSession({
+      id: 'chain-2',
+      dateKey: '2026-12-27',
+      startedAt: 2000,
+      hallSnapshot: hall,
+      machineName: 'スマスロ北斗の拳',
+      playStyle: 'group',
+      myInvestment: p2.newInvestmentYen,
+      cashInvestment: 0,
+      myRecovery: 0,
+      carryInMedals: 520,
+      recoveryMedals: 360,
+      carriedOutToNext: true,
+      netProfit: p2.netProfit,
+    });
+
+    // 3台目稼働中: 360枚持込 → 全飲まれ後 20,000円追加 → 現在持ち玉600枚
+    const s3Active = makeSession({
+      id: 'chain-3',
+      status: 'active',
+      dateKey: '2026-12-27',
+      startedAt: 3000,
+      hallSnapshot: hall,
+      machineName: 'ヴァルヴレイヴ',
+      playStyle: 'group',
+      myInvestment: 20000,
+      cashInvestment: 20000,
+      myRecovery: 0,
+      carryInMedals: 360,
+      recoveryMedals: 600,
+      netProfit: -20000,
+    });
+
+    // 稼働中の本日サマリー検証
+    const liveSummary = calcSameDayPlaySummary('2026-12-27', [s1, s2, s3Active], s3Active);
+    assert.equal(liveSummary.totalInvestment, 30000);
+    assert.equal(liveSummary.cashInvestment, 30000);
+    assert.equal(liveSummary.otherInvestment, 10000);
+    assert.equal(liveSummary.currentMachineIndex, 3);
+    assert.equal(liveSummary.currentHoldingMedals, 600);
+    assert.equal(liveSummary.pendingCarryOutSession, null);
+    assert.equal(liveSummary.isGroupDay, true);
+
+    const shareText = formatSameDayShareText(liveSummary);
+    assert.equal(shareText.includes('総投資：¥30,000'), true);
+    assert.equal(shareText.includes('現在持ち玉：600枚'), true);
+    assert.equal(shareText.includes('モンキーターンV'), true);
+
+    // 3台目終了: 600枚を 52枚交換・500円丸め = 11,500円 で換金確定
+    const cashOutYen = convertMedalsToYen(600, 52, 500);
+    assert.equal(cashOutYen, 11500);
+    const p3 = calcSessionProfitWithMedals({
+      cashInvestment: 20000,
+      storedMedalInvestment: 0,
+      carryInMedals: 360,
+      cashRecovery: cashOutYen,
+      storedOutMedals: 0,
+      carryOutMedals: 0,
+      exchangeMedalsPerThousand: 52,
+    });
+    const s3Done = makeSession({
+      ...s3Active,
+      status: 'completed',
+      myRecovery: cashOutYen,
+      carriedOutToNext: false,
+      netProfit: p3.netProfit,
+    });
+
+    // 最終換金後はキープ中なし、かつ3台の合計収支が 11,500 - 30,000 = -18,500 に完全一致
+    assert.equal(findPendingCarryOutSession('2026-12-27', [s1, s2, s3Done]), null);
+    const dayResult = calcEffectiveDayResult('2026-12-27', [s1, s2, s3Done], null);
+    assert.equal(dayResult.totalInvestment, 30000);
+    assert.equal(dayResult.finalProfit, -18500);
+    assert.equal(dayResult.finalRecovery, 11500);
+    assert.equal(dayResult.isGroupDay, true);
   });
 });
