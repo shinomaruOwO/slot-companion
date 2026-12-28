@@ -184,14 +184,16 @@ export function DaySessionList({
             <span>{hasDaySettlement ? 'ノリ精算済' : 'ノリ精算'}</span>
           </button>
         )}
-        <button
-          type="button"
-          onClick={onAddPastSession}
-          className="hit-44 inline-flex h-10 items-center gap-1 rounded-[10px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed"
-        >
-          <Plus className="h-4 w-4" />
-          追加
-        </button>
+        {hasAnyActivity && (
+          <button
+            type="button"
+            onClick={onAddPastSession}
+            className="hit-44 inline-flex h-10 items-center gap-1 rounded-[10px] bg-brass px-3.5 text-[13px] font-semibold text-on-brass shadow-xs active:bg-brass-pressed"
+          >
+            <Plus className="h-4 w-4" />
+            追加
+          </button>
+        )}
       </div>
     </div>
   );
@@ -338,7 +340,7 @@ export function DaySessionList({
             )}
             {cashflow.maxDrawdown < 0 && (
               <span className="text-pewter">
-                最大凹み{' '}
+                最大投資凹み{' '}
                 <span className="font-semibold text-crimson">
                   {formatYen(cashflow.maxDrawdown)}
                 </span>

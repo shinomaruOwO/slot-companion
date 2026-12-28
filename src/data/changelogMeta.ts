@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v6.1.0';
+export const LATEST_CHANGELOG_VERSION = 'v6.0.0';
 export const LATEST_CHANGELOG_TITLE =
-  'マイページ統合ハブ（上部「同期」「更新」・設定1階層化）・情報1段3タブ化・直近台2タップ開始＆画面常時点灯へ抜本刷新';
+  '精密計器ダーク/ライト刷新・極小クローム＆絞り込みシート化・親指コックピット・マイページ統合ハブへ全面刷新';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

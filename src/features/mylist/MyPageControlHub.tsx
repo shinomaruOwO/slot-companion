@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
-  CheckCircle2,
   ChevronRight,
   Cloud,
-  CloudOff,
   Download,
   Loader2,
   MapPin,
   RefreshCw,
 } from 'lucide-react';
-import { LATEST_CHANGELOG_VERSION } from '../../data/changelogMeta';
 import { loadRepoSyncConfig, type GitRepoSyncConfig } from '../../db/cloudSyncState';
 import {
   formatActivityAreasSummary,
@@ -214,7 +210,6 @@ interface MyPageHeaderProps {
   checkingUpdate?: boolean;
   onQuickSync: () => void;
   onQuickUpdate: () => void;
-  onOpenChangelog: () => void;
 }
 
 export function MyPageHeader({
@@ -225,24 +220,15 @@ export function MyPageHeader({
   checkingUpdate = false,
   onQuickSync,
   onQuickUpdate,
-  onOpenChangelog,
 }: MyPageHeaderProps) {
   return (
     <header className="shrink-0 bg-obsidian px-4 pt-2.5 pb-1.5 lg:px-6 lg:pt-4">
       <div className="mx-auto flex w-full max-w-[860px] items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <h1 className="shrink-0 text-[18px] font-bold tracking-tight text-chalk">マイページ</h1>
-          <button
-            type="button"
-            onClick={onOpenChangelog}
-            aria-label={`バージョン ${__APP_VERSION__} の更新履歴を見る`}
-            className="hit-44 relative inline-flex h-8 shrink-0 items-center gap-1 rounded-[7px] bg-panel px-2 font-num text-[11px] font-semibold text-pewter shadow-xs active:text-chalk"
-          >
-            <span>{LATEST_CHANGELOG_VERSION}</span>
-            {hasUnreadChangelog && (
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brass" />
-            )}
-          </button>
+          {hasUnreadChangelog && (
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brass" />
+          )}
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
@@ -291,33 +277,23 @@ export function MyPageHeader({
 }
 
 interface MyPageQuickCardProps {
-  syncConfig: GitRepoSyncConfig;
-  syncing: boolean;
-  isOnline: boolean;
   pendingCatalogUpdateCount?: number;
   catalogSyncing?: boolean;
   onOneTapCatalogSync?: () => void;
   onOpenProfile: () => void;
-  onOpenSync: () => void;
   onNotify: HubNotifyFn;
 }
 
 export function MyPageQuickCard({
-  syncConfig,
-  syncing,
-  isOnline,
   pendingCatalogUpdateCount = 0,
   catalogSyncing = false,
   onOneTapCatalogSync,
   onOpenProfile,
-  onOpenSync,
   onNotify,
 }: MyPageQuickCardProps) {
   const nickname = useMyNickname();
   const activityAreasSummary = formatActivityAreasSummary(useActivityAreas());
   const [themePref, setThemePrefState] = useState<ThemePref>(() => getThemePref());
-
-  const syncSummary = resolveSyncStatusSummary(syncConfig, { syncing, online: isOnline });
 
   const handleThemeChange = (pref: ThemePref) => {
     setThemePrefState(pref);
@@ -353,39 +329,6 @@ export function MyPageQuickCard({
             <span>編集</span>
             <ChevronRight className="h-4 w-4" />
           </span>
-        </button>
-
-        {/* クラウド同期ステータス */}
-        <button
-          type="button"
-          onClick={onOpenSync}
-          className="flex min-h-[44px] w-full items-center justify-between gap-2 border-t border-hairline px-4 py-2 text-left transition-colors active:bg-panel-raised lg:hover:bg-panel-raised"
-        >
-          <div className="flex min-w-0 items-center gap-2 text-[12px] font-medium">
-            {syncSummary.tone === 'syncing' ? (
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-brass" />
-            ) : syncSummary.tone === 'error' ? (
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-crimson" />
-            ) : syncSummary.tone === 'offline' ? (
-              <CloudOff className="h-3.5 w-3.5 shrink-0 text-pewter" />
-            ) : syncSummary.tone === 'ok' ? (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-jade" />
-            ) : (
-              <Cloud className="h-3.5 w-3.5 shrink-0 text-pewter" />
-            )}
-            <span
-              className={`truncate ${
-                syncSummary.tone === 'error'
-                  ? 'font-semibold text-crimson'
-                  : syncSummary.tone === 'ok'
-                    ? 'text-jade'
-                    : 'text-pewter'
-              }`}
-            >
-              {syncSummary.label}
-            </span>
-          </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-pewter" />
         </button>
 
         {/* 外観テーマ クイック切替 */}

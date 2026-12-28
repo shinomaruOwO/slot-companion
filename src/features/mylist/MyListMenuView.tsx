@@ -119,7 +119,6 @@ export function MyListMenuView({
         checkingUpdate={control.checkingUpdate}
         onQuickSync={() => void control.handleQuickSync()}
         onQuickUpdate={() => void control.handleQuickUpdate()}
-        onOpenChangelog={() => openSetting('changelog')}
       />
 
       <div
@@ -127,16 +126,12 @@ export function MyListMenuView({
         className="flex-1 overflow-y-auto px-4 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8"
       >
         <div className="mx-auto w-full max-w-[860px] space-y-5">
-          {/* プロフィール・同期安心ステータス・外観テーマ切替 */}
+          {/* プロフィール・外観テーマ切替 */}
           <MyPageQuickCard
-            syncConfig={control.syncConfig}
-            syncing={isSyncingNow}
-            isOnline={control.isOnline}
             pendingCatalogUpdateCount={pendingCatalogUpdateCount}
             catalogSyncing={catalogSyncing}
             onOneTapCatalogSync={onOneTapCatalogSync}
             onOpenProfile={() => onOpenSubPage('profile')}
-            onOpenSync={() => openSetting('sync')}
             onNotify={onNotify}
           />
 
@@ -186,7 +181,7 @@ export function MyListMenuView({
                 className={ROW_BUTTON_CLASS}
               >
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-jade/12 text-jade">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-brass/12 text-brass">
                     <Cpu className="h-4.5 w-4.5" />
                   </div>
                   <div className="min-w-0">

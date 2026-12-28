@@ -16,6 +16,7 @@ import {
 } from '../../db/presetCatalog';
 import type { MachineCategory } from '../../db/types';
 import { useActiveLiveQuery } from '../../hooks/useActiveLiveQuery';
+import { buildAnalyticsHeadlineInsight } from '../../domain/analyticsInsight';
 import { buildMachineTierMapFromMachines } from '../mylist/tierMeta';
 import { groupSessionsByEffectiveDay } from '../session/calculations';
 import {
@@ -450,6 +451,17 @@ export function useAnalyticsData({
     [allSessions, allSettlements, allMembers]
   );
 
+  const headlineInsight = useMemo(
+    () =>
+      buildAnalyticsHeadlineInsight({
+        machineBreakdown: rawMachineBreakdown,
+        hallBreakdown,
+        activeDays: summary.activeDays,
+        totalProfit: summary.totalProfit,
+      }),
+    [rawMachineBreakdown, hallBreakdown, summary.activeDays, summary.totalProfit]
+  );
+
   return {
     sessionsLoading,
     allSessions,
@@ -457,6 +469,7 @@ export function useAnalyticsData({
     memberCount: allMembers.length,
     hasPachinkoSessions,
     hasGroupData,
+    headlineInsight,
     selectedSession,
     minYear,
     maxYear,

@@ -27,6 +27,26 @@ interface CounterItemsGridProps {
   onTapCountItem: (defId: string) => void;
 }
 
+function formatShortReference(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  // 括弧内の「数値調査中…」などの未確定注記は削る
+  const cleaned = trimmed
+    .replace(/[（(][^）)]*調査中[^）)]*[）)]/g, '')
+    .replace(/高設定ほど大幅優遇/g, '高設定大幅優遇')
+    .replace(/高設定ほど優遇/g, '高設定優遇')
+    .replace(/を目安/g, '')
+    .trim();
+  const parenMatch = cleaned.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
+  if (parenMatch) {
+    const head = (parenMatch[1] ?? '').trim();
+    const body = (parenMatch[2] ?? '').trim();
+    const joined = `${head} · ${body}`;
+    return joined.length <= 16 ? joined : body.length <= 14 ? body : head;
+  }
+  return cleaned;
+}
+
 export function CounterItemsGrid({
   totalGames,
   combinedSummaries,
@@ -193,16 +213,21 @@ export function CounterItemsGrid({
         </section>
       )}
 
-      {/* 小役・回数カウント（正方形3列タイル / iOSリスト） */}
+      {/* 小役・回数カウント（1〜4項目は押しやすい2列大型タイル / 5項目以上は3列） */}
       {countItems.length > 0 && (
         <section>
           {viewMode === 'tile' ? (
-            <div className="grid grid-cols-3 gap-2">
+            <div
+              className={`grid gap-2 ${
+                countItems.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
+              }`}
+            >
               {countItems.map((item) => {
                 const iconId = item.icon ?? inferCounterIcon(item.label);
                 const rarity = item.rarity ?? inferCounterRarity(item.label);
                 const meta = getCounterIconMeta(iconId);
                 const isStrong = rarity === 'strong';
+                const isCompactThreeCol = countItems.length > 4;
                 const probText = item.showPerGame
                   ? (formatPerGameProb(item.count, totalGames) ?? '1/—')
                   : '回数のみ';
@@ -219,49 +244,58 @@ export function CounterItemsGrid({
                     vibrateMs={10}
                     ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
                     onTap={() => onTapCountItem(item.defId)}
-                    className={`relative flex aspect-square flex-col justify-between rounded-[12px] p-2.5 text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.96] ${flashClass} ${
+                    className={`relative flex flex-col justify-between rounded-[14px] text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.95] ${
+                      isCompactThreeCol ? 'aspect-square p-2.5' : 'min-h-[124px] p-3.5'
+                    } ${flashClass} ${
                       isMinus
                         ? 'bg-crimson/12 ring-1 ring-crimson/60'
                         : isStrong
-                          ? 'bg-panel ring-1 ring-brass/35'
+                          ? 'bg-panel ring-1 ring-brass/40'
                           : 'bg-panel'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <CounterIconBadge icon={iconId} rarity={rarity} size="sm" />
+                      <CounterIconBadge icon={iconId} rarity={rarity} size={isCompactThreeCol ? 'sm' : 'md'} />
                       <span
-                        className={`rounded-[6px] px-1.5 py-0.5 font-num text-[9.5px] font-bold ${
+                        className={`rounded-[6px] px-1.5 py-0.5 font-num text-[10px] font-bold ${
                           isMinus
                             ? 'bg-crimson/20 text-crimson'
                             : isStrong
-                              ? 'bg-brass/15 text-brass'
-                              : 'bg-panel-raised/70 text-pewter'
+                              ? 'bg-brass/16 text-brass'
+                              : 'bg-panel-raised/80 text-pewter'
                         }`}
                       >
                         {isMinus ? '−1' : '+1'}
                       </span>
                     </div>
 
-                    <div className="truncate text-[11.5px] font-semibold text-chalk">
+                    <div className={`truncate font-semibold text-chalk ${isCompactThreeCol ? 'text-[11.5px]' : 'mt-2 text-[13.5px]'}`}>
                       {item.label}
                     </div>
 
-                    <div className="font-num">
-                      <div className="text-[24px] font-bold leading-none text-chalk">
-                        {item.count}
+                    <div className="mt-1 font-num">
+                      <div className="flex items-baseline justify-between gap-1.5">
+                        <span className={`font-bold leading-none text-chalk ${isCompactThreeCol ? 'text-[24px]' : 'text-[30px]'}`}>
+                          {item.count}
+                        </span>
+                        <span
+                          className={`truncate font-semibold leading-none ${isCompactThreeCol ? 'text-[11px]' : 'text-[13px]'}`}
+                          style={{
+                            color: item.showPerGame
+                              ? isStrong
+                                ? 'var(--color-brass)'
+                                : meta.color
+                              : 'var(--color-pewter)',
+                          }}
+                        >
+                          {probText}
+                        </span>
                       </div>
-                      <div
-                        className="mt-1 truncate text-[11px] font-semibold leading-none"
-                        style={{
-                          color: item.showPerGame
-                            ? isStrong
-                              ? 'var(--color-brass)'
-                              : meta.color
-                            : 'var(--color-pewter)',
-                        }}
-                      >
-                        {probText}
-                      </div>
+                      {!isCompactThreeCol && item.referenceText && (
+                        <div className="mt-1.5 font-sans text-[10.5px] leading-snug text-pewter">
+                          {formatShortReference(item.referenceText)}
+                        </div>
+                      )}
                     </div>
                   </HapticTapControl>
                 );

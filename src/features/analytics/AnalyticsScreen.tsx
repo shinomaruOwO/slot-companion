@@ -132,6 +132,7 @@ export function AnalyticsScreen({
     memberCount,
     hasPachinkoSessions,
     hasGroupData,
+    headlineInsight,
     selectedSession,
     minYear,
     maxYear,
@@ -456,6 +457,12 @@ export function AnalyticsScreen({
         profitBasis={profitBasis}
         basisLabel={basisLabel}
         summary={summary}
+        headlineInsight={headlineInsight}
+        onSelectInsight={(insight) => {
+          if (insight.targetKind && insight.targetLabel) {
+            setDrilldown({ kind: insight.targetKind, label: insight.targetLabel });
+          }
+        }}
         slideAnim={slideAnim}
         onSwipePrev={() => {
           if (scope === 'month') shiftSelectedMonth(-1);

@@ -281,6 +281,18 @@ export function HomeScreen({
     [completedMonthSessions, monthSettlements]
   );
 
+  const monthSparklineValues = useMemo(() => {
+    if (effectiveDays.length === 0) return [];
+    const sorted = [...effectiveDays].sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+    const vals: number[] = [0];
+    let acc = 0;
+    for (const d of sorted) {
+      acc += d.finalProfit;
+      vals.push(acc);
+    }
+    return vals;
+  }, [effectiveDays]);
+
   const monthOwnerKeys = useMemo(
     () => monthSessions.map((s) => resolveSessionMediaKey(s.id)),
     [monthSessions]
@@ -527,6 +539,7 @@ export function HomeScreen({
             isCurrentMonth={isCurrentMonth}
             isSelectedToday={selectedDateKey === todayDateKey}
             syncHasError={syncHasError}
+            sparklineValues={monthSparklineValues}
             summary={summary}
             onPrevMonth={() => shiftMonth(-1)}
             onNextMonth={() => shiftMonth(1)}

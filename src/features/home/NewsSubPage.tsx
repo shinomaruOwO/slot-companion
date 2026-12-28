@@ -263,7 +263,8 @@ export function NewsSubPage({
         <div className="shrink-0 bg-obsidian px-4 pb-2">
           <div className="mx-auto flex max-w-[760px] items-center justify-between gap-2">
             <span className="font-num text-[12px] text-pewter">
-              {activeIssue.date} 号（{safeIssueIndex + 1} / {newsletters.length}）
+              {safeIssueIndex === 0 ? '最新号 · ' : ''}
+              {activeIssue.date}
             </span>
             <div className="flex items-center gap-0.5 rounded-full bg-panel p-0.5 shadow-xs">
               <button
@@ -276,7 +277,7 @@ export function NewsSubPage({
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <span className="px-1.5 font-num text-[11.5px] font-bold text-chalk">
-                {formatIssueShortDate(activeIssue.date)}
+                {safeIssueIndex + 1}/{newsletters.length}
               </span>
               <button
                 type="button"

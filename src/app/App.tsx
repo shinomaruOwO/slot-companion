@@ -393,7 +393,7 @@ export function App() {
     setNewsletterBannerVisible(false);
   };
 
-  const canShowAnnouncementBanner = sessionCount > 0;
+  const canShowAnnouncementBanner = sessionCount > 0 && route !== 'info';
   const reminderDays = getBackupReminderDays();
   const daysSinceBackup = getDaysSinceLastBackup();
   const cloudSyncEnabled = loadRepoSyncConfig().enabled;
@@ -577,7 +577,11 @@ export function App() {
 
   return (
     <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl md:max-w-[640px] lg:max-w-none lg:flex-row lg:shadow-none">
-      <Toast toast={toast} onDismiss={() => setToast(null)} />
+      <Toast
+        toast={toast}
+        onDismiss={() => setToast(null)}
+        elevated={showActiveFullscreen}
+      />
 
       {showActiveFullscreen && activeSession ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden lg:items-center lg:justify-center lg:bg-obsidian lg:p-4">

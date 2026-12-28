@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { hasActiveOverlay, subscribeOverlayStack } from './overlayStack';
 
 export interface ToastAction {
   label: string;
@@ -15,11 +16,19 @@ export interface ToastMessage {
 interface ToastProps {
   toast: ToastMessage | null;
   onDismiss: () => void;
+  elevated?: boolean;
 }
 
-export function Toast({ toast, onDismiss }: ToastProps) {
+const getServerSnapshot = () => false;
+
+export function Toast({ toast, onDismiss, elevated = false }: ToastProps) {
   const onDismissRef = useRef(onDismiss);
   onDismissRef.current = onDismiss;
+  const hasOverlay = useSyncExternalStore(
+    subscribeOverlayStack,
+    hasActiveOverlay,
+    getServerSnapshot
+  );
 
   useEffect(() => {
     if (!toast) return;
@@ -30,17 +39,24 @@ export function Toast({ toast, onDismiss }: ToastProps) {
 
   if (!toast) return null;
 
+  const bottomClass = elevated
+    ? 'bottom-[calc(env(safe-area-inset-bottom,0px)+124px)]'
+    : 'bottom-[calc(env(safe-area-inset-bottom,0px)+84px)]';
+  const zIndexClass = toast.tone !== 'error' && hasOverlay ? 'z-[45]' : 'z-[60]';
+
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)+84px)] z-[60] flex justify-center px-4 lg:bottom-6">
+    <div
+      className={`pointer-events-none fixed inset-x-0 flex justify-center px-3 lg:bottom-6 lg:px-4 ${bottomClass} ${zIndexClass}`}
+    >
       <div
         role={toast.tone === 'error' ? 'alert' : 'status'}
-        className={`pointer-events-auto flex max-w-[440px] items-center gap-2.5 rounded-[10px] border px-3.5 py-2 text-[13px] font-medium shadow-lg ${
+        className={`pointer-events-auto flex max-w-[360px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold shadow-lg backdrop-blur-md lg:max-w-[440px] lg:rounded-[10px] lg:py-2 lg:text-[13px] ${
           toast.tone === 'error'
-            ? 'border-crimson/70 bg-panel-raised text-crimson'
-            : 'border-hairline bg-panel-raised text-chalk'
+            ? 'border-crimson/70 bg-panel-raised/95 text-crimson'
+            : 'border-hairline bg-panel-raised/95 text-chalk'
         }`}
       >
-        <span className="min-w-0 flex-1">{toast.text}</span>
+        <span className="min-w-0 flex-1 truncate">{toast.text}</span>
         {toast.action && (
           <button
             type="button"
@@ -48,7 +64,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
               toast.action?.onClick();
               onDismissRef.current();
             }}
-            className="hit-44 h-9 shrink-0 rounded-[7px] bg-brass/18 px-2.5 text-[12px] font-bold text-brass active:opacity-75"
+            className="hit-44 h-8 shrink-0 rounded-full bg-brass/18 px-2.5 text-[11.5px] font-bold text-brass active:opacity-75 lg:h-9 lg:rounded-[7px] lg:text-[12px]"
           >
             {toast.action.label}
           </button>

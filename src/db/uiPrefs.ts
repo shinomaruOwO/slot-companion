@@ -69,7 +69,7 @@ function updateThemeColorMeta(resolvedTheme: 'dark' | 'light'): void {
   if (typeof document === 'undefined') return;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) return;
-  meta.setAttribute('content', resolvedTheme === 'light' ? '#F2F2F7' : '#000000');
+  meta.setAttribute('content', resolvedTheme === 'light' ? '#F5F5F2' : '#0E1014');
 }
 
 export function applyThemePref(pref: ThemePref = getThemePref()): 'dark' | 'light' {

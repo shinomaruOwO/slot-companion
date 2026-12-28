@@ -41,7 +41,7 @@ export function InvestmentKeypad({
             className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] px-1 transition-transform active:scale-95 ${
               isStored
                 ? 'bg-jade/16 text-jade'
-                : 'bg-crimson/14 text-crimson'
+                : 'bg-panel-raised/85 text-chalk'
             }`}
           >
             <span className="inline-flex items-center gap-0.5 text-[11px] font-bold leading-none">
@@ -111,12 +111,12 @@ export function InvestmentKeypad({
           className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] transition-transform active:scale-95 ${
             isStored
               ? 'bg-jade/22 text-chalk'
-              : 'bg-crimson/14 text-chalk'
+              : 'bg-brass/14 text-chalk ring-1 ring-brass/25'
           }`}
         >
           <span
             className={`font-num text-[15.5px] font-bold leading-none ${
-              isStored ? 'text-jade' : 'text-crimson'
+              isStored ? 'text-jade' : 'text-brass'
             }`}
           >
             {isStored ? `+${push10Medals}` : '+10k'}

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Plus } from 'lucide-react';
+import { ChevronRight, LayoutGrid, List, Plus, RotateCcw } from 'lucide-react';
 import { createId, db } from '../../db/database';
+import { SettingBadges } from '../../components/SettingTagSelector';
 import { getCounterViewMode, setCounterViewMode, type CounterViewMode } from '../../db/uiPrefs';
 import { resolveExchangeMedalsPerThousand } from '../../db/normalize';
 import type {
@@ -335,6 +336,7 @@ export function CounterTab({
           hasCountItems={countItems.length > 0}
           viewMode={viewMode}
           addingItem={addingItem}
+          hideToolbar
           startGamesText={startGamesText}
           currentGamesText={currentGamesText}
           onNotify={onNotify}
@@ -422,6 +424,99 @@ export function CounterTab({
             onSubmit={handleQuickAddItem}
           />
         )}
+      </div>
+
+      {/* 下部35%親指グリーンゾーン：固定操作ドック（投資キーパッド直上） */}
+      <div className="shrink-0 border-t border-hairline bg-obsidian/92 px-2.5 py-1.5 backdrop-blur-sm">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            {isMinus ? (
+              <span className="truncate text-[11px] font-semibold text-crimson">
+                −1 修正中
+              </span>
+            ) : (session.confirmedSetting || session.estimatedSetting) && onOpenRecords ? (
+              <button
+                type="button"
+                onClick={onOpenRecords}
+                aria-label="履歴・設定メモを開く"
+                className="inline-flex items-center"
+              >
+                <SettingBadges
+                  confirmedSetting={session.confirmedSetting}
+                  estimatedSetting={session.estimatedSetting}
+                  size="sm"
+                />
+              </button>
+            ) : onOpenRecords ? (
+              <button
+                type="button"
+                onClick={onOpenRecords}
+                aria-label="設定推測・履歴メモを開く"
+                className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-semibold text-brass active:bg-panel"
+              >
+                <span>設定・メモ</span>
+                <ChevronRight className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            ) : (
+              <span className="truncate text-[11.5px] font-medium text-pewter">
+                小役・判別
+              </span>
+            )}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              disabled={undoStack.length === 0}
+              onClick={() => void handleUndoCounter()}
+              aria-label="直前のカウントを取り消す"
+              className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-pewter shadow-xs active:opacity-75 disabled:opacity-35"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>戻す</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTapMode(isMinus ? 'plus' : 'minus')}
+              className={`hit-44 flex h-9 items-center rounded-[8px] px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
+                isMinus
+                  ? 'bg-crimson/18 text-crimson ring-1 ring-crimson/40'
+                  : 'bg-panel text-pewter active:text-chalk'
+              }`}
+            >
+              {isMinus ? '−1中' : '−1'}
+            </button>
+
+            {countItems.length > 0 && (
+              <button
+                type="button"
+                onClick={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
+                aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : 'タイル表示へ切替'}
+                className="hit-44 flex h-9 w-9 items-center justify-center rounded-[8px] bg-panel text-pewter shadow-xs active:text-chalk"
+              >
+                {viewMode === 'tile' ? (
+                  <List className="h-4 w-4" />
+                ) : (
+                  <LayoutGrid className="h-4 w-4" />
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setAddingItem((v) => !v)}
+              className={`hit-44 inline-flex h-9 items-center gap-0.5 rounded-[8px] px-2.5 text-[12px] font-semibold shadow-xs ${
+                addingItem
+                  ? 'bg-brass/18 text-brass'
+                  : 'bg-panel text-brass active:opacity-75'
+              }`}
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>追加</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

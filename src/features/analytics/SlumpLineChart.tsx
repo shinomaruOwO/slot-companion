@@ -367,7 +367,7 @@ export function SlumpLineChart({
           <AmountText amount={chart.peakVal} className="text-[12px] font-semibold lg:text-[13px]" />
         </div>
         <div className="flex items-baseline gap-1.5">
-          <span>最大凹み</span>
+          <span>期間最低</span>
           <AmountText amount={chart.troughVal} className="text-[12px] font-semibold lg:text-[13px]" />
         </div>
       </div>

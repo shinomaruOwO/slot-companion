@@ -2,17 +2,17 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   CalendarCheck2,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Flame,
   Plus,
   RefreshCw,
   Search,
   SlidersHorizontal,
   Sparkles,
+  X,
 } from 'lucide-react';
+import { BottomSheet } from '../../components/BottomSheet';
 import { CompactSelect } from '../../components/CompactSelect';
 import {
   fetchHallEvents,
@@ -125,7 +125,7 @@ export function HomeEventsView({
   );
   const [busyCandidateKey, setBusyCandidateKey] = useState<string | null>(null);
   const [deletingEventKey, setDeletingEventKey] = useState<string | null>(null);
-  const [filterPanelOpen, setFilterPanelOpen] = useState(false);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
   const tabSwipe = useHorizontalSwipe({
     canSwipeLeft: mainTab === 'registered',
@@ -430,167 +430,464 @@ export function HomeEventsView({
     ? todayDateKey
     : `${year}-${String(monthIndex + 1).padStart(2, '0')}-01`;
 
-  const areaSummaryShort =
-    visitPrefecture === 'all'
-      ? '全国'
-      : visitPrefecture === 'activity'
-        ? formatActivityAreasSummary(activityAreas)
-        : visitPrefecture.replace(/[都府県]$/, '');
-  const filterSummaryParts: string[] = [
-    eventScope === 'registered' ? '登録店舗' : 'エリア全体',
-  ];
-  if (isCurrentMonth && upcomingOnly) filterSummaryParts.push('今日以降');
-  if (candidateSource === 'visits' && visitMediaFilter !== 'all') {
-    filterSummaryParts.push(visitMediaFilter === 'slopachi' ? 'スロパチ' : 'セブンズTV');
-  }
-  if (candidateSource !== 'special') {
-    filterSummaryParts.push(areaSummaryShort);
+  const candidateTotalHits = useMemo(
+    () =>
+      candidateDateGroups.reduce(
+        (sum, g) => sum + g.specials.length + g.hallEvents.length + g.visits.length,
+        0
+      ),
+    [candidateDateGroups]
+  );
+
+  const defaultPrefecture = activityAreas.length > 0 ? 'activity' : 'all';
+  const activeCandidateChips: { id: string; label: string; onClear: () => void }[] = [];
+  if (candidateSource !== 'all') {
+    const labelMap: Record<CandidateSourceFilter, string> = {
+      all: 'すべて',
+      special: '特定日',
+      hallEvents: '取材・周年',
+      visits: '来店',
+    };
+    activeCandidateChips.push({
+      id: 'source',
+      label: labelMap[candidateSource],
+      onClear: () => setCandidateSource('all'),
+    });
   }
   if (eventQuery.trim()) {
-    filterSummaryParts.push(`「${eventQuery.trim()}」`);
+    activeCandidateChips.push({
+      id: 'query',
+      label: `「${eventQuery.trim()}」`,
+      onClear: () => setEventQuery(''),
+    });
   }
-  const filterSummaryText = filterSummaryParts.join('・');
+  if (candidateSource === 'visits' && visitMediaFilter !== 'all') {
+    activeCandidateChips.push({
+      id: 'media',
+      label: visitMediaFilter === 'slopachi' ? 'スロパチ' : 'セブンズTV',
+      onClear: () => setVisitMediaFilter('all'),
+    });
+  }
+  if (isCurrentMonth && !upcomingOnly) {
+    activeCandidateChips.push({
+      id: 'past',
+      label: '過去日含む',
+      onClear: () => setUpcomingOnly(true),
+    });
+  }
+  if (candidateSource !== 'special' && visitPrefecture !== defaultPrefecture) {
+    activeCandidateChips.push({
+      id: 'pref',
+      label: visitPrefecture === 'all' ? '全国' : visitPrefecture.replace(/[都府県]$/, ''),
+      onClear: () => handleChangeVisitPrefecture(defaultPrefecture),
+    });
+  }
+
+  const resetAllCandidateFilters = () => {
+    setCandidateSource('all');
+    setUserEventScope(null);
+    setEventQuery('');
+    setVisitMediaFilter('all');
+    handleChangeVisitPrefecture(defaultPrefecture);
+    setSelectedSpecialHallId('all');
+    setUpcomingOnly(true);
+  };
+
+  const hasRegisteredFilterControls =
+    scheduledMonthEntries.length > 0 &&
+    (registeredHallOptions.length >= 2 || isCurrentMonth);
 
   return (
-    <div className="mx-auto w-full max-w-[1040px] space-y-2.5 px-3 pt-1.5 pb-4 lg:px-6 lg:py-4">
-      {/* 1行目：月ナビ（埋込時）または見出し ＋ 予定追加 */}
-      <div className="flex items-center justify-between gap-2 px-0.5">
+    <div className="mx-auto w-full max-w-[1040px] space-y-2 px-3 pt-0.5 pb-4 lg:px-6 lg:py-4">
+      {/* 統合コントロールバー（埋込時は月ナビ＋登録済/探す＋絞り込み＋追加を1行に圧縮） */}
+      <div className="space-y-2">
         {onShiftMonth ? (
-          <div className="flex min-w-0 items-center gap-0.5">
-            <button
-              type="button"
-              onClick={() => onShiftMonth(-1)}
-              aria-label="前の月"
-              className="hit-44 flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-            >
-              <ChevronLeft className="h-4.5 w-4.5" />
-            </button>
-            <h2 className="shrink-0 font-num text-[15px] font-bold text-chalk">
-              {year}年{monthIndex + 1}月
-            </h2>
-            <button
-              type="button"
-              onClick={() => onShiftMonth(1)}
-              aria-label="次の月"
-              className="hit-44 flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
-            >
-              <ChevronRight className="h-4.5 w-4.5" />
-            </button>
-            {!isCurrentMonth && onJumpCurrentMonth && (
+          <div className="flex items-center gap-1.5">
+            <div className="flex shrink-0 items-center">
               <button
                 type="button"
-                onClick={onJumpCurrentMonth}
-                className="hit-44 ml-1 h-9 shrink-0 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised"
+                onClick={() => onShiftMonth(-1)}
+                aria-label="前の月"
+                className="hit-44 flex h-9 w-7 shrink-0 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
               >
-                今月
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <h2 className="min-w-[38px] shrink-0 text-center font-num text-[14.5px] font-bold text-chalk">
+                {monthIndex + 1}月
+              </h2>
+              <button
+                type="button"
+                onClick={() => onShiftMonth(1)}
+                aria-label="次の月"
+                className="hit-44 flex h-9 w-7 shrink-0 items-center justify-center rounded-full text-pewter active:bg-panel-raised active:text-chalk"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="イベント表示切替"
+              className="ui-segment-track grid min-w-0 flex-1 grid-cols-2"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mainTab === 'registered'}
+                onClick={() => setMainTab('registered')}
+                className={`inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap px-1.5 text-[12px] font-semibold transition-colors ${
+                  mainTab === 'registered' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                }`}
+              >
+                <span>登録済</span>
+                {scheduledTotalCount > 0 && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 font-num text-[10px] font-bold leading-none ${
+                      mainTab === 'registered'
+                        ? 'bg-brass/20 text-brass'
+                        : 'bg-panel-raised text-pewter'
+                    }`}
+                  >
+                    {scheduledTotalCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mainTab === 'candidates'}
+                onClick={() => setMainTab('candidates')}
+                className={`inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap px-1.5 text-[12px] font-semibold transition-colors ${
+                  mainTab === 'candidates' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                }`}
+              >
+                <span>探す</span>
+              </button>
+            </div>
+
+            {mainTab === 'candidates' && (
+              <button
+                type="button"
+                aria-label="イベントを絞り込み"
+                onClick={() => setFilterSheetOpen(true)}
+                className={`hit-44 relative inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-[10px] px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
+                  activeCandidateChips.length > 0
+                    ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
+                    : 'bg-panel text-chalk active:bg-panel-raised'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-brass" />
+                {activeCandidateChips.length > 0 && (
+                  <span className="rounded-full bg-brass px-1.5 py-0.5 font-num text-[10px] font-bold leading-none text-on-brass">
+                    {activeCandidateChips.length}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onAddEventForDate(fallbackAddDateKey)}
+              aria-label="予定を追加"
+              className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brass text-on-brass shadow-xs active:bg-brass-pressed"
+            >
+              <Plus className="h-4.5 w-4.5" />
+            </button>
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2">
+                  <h2 className="text-[15px] font-bold text-chalk">{listHeading}</h2>
+                  <span className="truncate font-num text-[12px] text-pewter">
+                    {scheduledTotalCount > 0
+                      ? `カレンダー登録 ${scheduledTotalCount}件`
+                      : 'カレンダー未登録'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onAddEventForDate(fallbackAddDateKey)}
+                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] bg-brass px-3 text-[12.5px] font-bold text-on-brass shadow-xs active:bg-brass-pressed"
+              >
+                <Plus className="h-4 w-4" />
+                <span>予定追加</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <div
+                role="tablist"
+                aria-label="イベント表示切替"
+                className="ui-segment-track grid min-w-0 flex-1 grid-cols-2"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mainTab === 'registered'}
+                  onClick={() => setMainTab('registered')}
+                  className={`inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap px-2 text-[12.5px] font-semibold transition-colors ${
+                    mainTab === 'registered' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>登録済</span>
+                  {scheduledTotalCount > 0 && (
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 font-num text-[10px] font-bold leading-none ${
+                        mainTab === 'registered'
+                          ? 'bg-brass/20 text-brass'
+                          : 'bg-panel-raised text-pewter'
+                      }`}
+                    >
+                      {scheduledTotalCount}
+                    </span>
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mainTab === 'candidates'}
+                  onClick={() => setMainTab('candidates')}
+                  className={`inline-flex h-9 items-center justify-center gap-1 whitespace-nowrap px-2 text-[12.5px] font-semibold transition-colors ${
+                    mainTab === 'candidates' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+                  }`}
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                  <span>探す</span>
+                </button>
+              </div>
+
+              {mainTab === 'candidates' && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="イベントを絞り込み"
+                    onClick={() => setFilterSheetOpen(true)}
+                    className={`hit-44 relative inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] px-3 text-[12px] font-semibold shadow-xs transition-colors ${
+                      activeCandidateChips.length > 0
+                        ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
+                        : 'bg-panel text-chalk active:bg-panel-raised'
+                    }`}
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-brass" />
+                    <span>絞り込み</span>
+                    {activeCandidateChips.length > 0 && (
+                      <span className="rounded-full bg-brass px-1.5 py-0.5 font-num text-[10px] font-bold leading-none text-on-brass">
+                        {activeCandidateChips.length}
+                      </span>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleReloadVisits}
+                    disabled={visitLoading || visitRefreshing}
+                    aria-label="来店スケジュールを再読み込み"
+                    className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-panel text-pewter shadow-xs active:text-chalk disabled:opacity-50"
+                  >
+                    <RefreshCw
+                      className={`h-4 w-4 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
+                    />
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        )}
+
+        {onShiftMonth && !isCurrentMonth && onJumpCurrentMonth && (
+          <div className="flex items-center justify-between px-0.5 text-[11.5px] text-pewter">
+            <span className="font-num font-semibold">{year}年{monthIndex + 1}月を表示中</span>
+            <button
+              type="button"
+              onClick={onJumpCurrentMonth}
+              className="font-semibold text-brass active:opacity-75"
+            >
+              今月に戻る
+            </button>
+          </div>
+        )}
+
+        {/* 登録済みタブの補助フィルタ */}
+        {mainTab === 'registered' && hasRegisteredFilterControls && (
+          <div className="flex items-center gap-2">
+            {registeredHallOptions.length >= 2 && (
+              <CompactSelect
+                ariaLabel="店舗で絞り込み"
+                value={effectiveSelectedHallId}
+                onChange={setSelectedHallId}
+                options={registeredHallSelectOptions}
+                className="h-9 min-w-0 flex-1 rounded-[10px] border-transparent bg-panel px-3 text-chalk shadow-xs"
+                textClassName="text-[12.5px] font-semibold"
+              />
+            )}
+
+            {isCurrentMonth && (
+              <button
+                type="button"
+                aria-pressed={upcomingOnly}
+                onClick={() => setUpcomingOnly((v) => !v)}
+                className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-[12px] font-semibold shadow-xs transition-colors ${
+                  registeredHallOptions.length < 2 ? 'w-full' : ''
+                } ${
+                  upcomingOnly
+                    ? 'bg-jade/16 text-jade'
+                    : 'bg-panel text-pewter active:text-chalk'
+                }`}
+              >
+                {upcomingOnly && <Check className="h-3.5 w-3.5 shrink-0" />}
+                <span>今日以降のみ</span>
               </button>
             )}
           </div>
-        ) : (
-          <div className="min-w-0">
-            <div className="flex items-baseline gap-2">
-              <h2 className="text-[15px] font-bold text-chalk">{listHeading}</h2>
-              <span className="truncate font-num text-[12px] text-pewter">
-                {scheduledTotalCount > 0
-                  ? `カレンダー登録 ${scheduledTotalCount}件`
-                  : 'カレンダー未登録'}
-              </span>
-            </div>
+        )}
+
+        {/* 適用中の絞り込みコンテキストピル（適用時のみ1行表示） */}
+        {mainTab === 'candidates' && activeCandidateChips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 px-0.5">
+            {activeCandidateChips.map((chip) => (
+              <button
+                key={chip.id}
+                type="button"
+                onClick={chip.onClear}
+                aria-label={`${chip.label}の絞り込みを解除`}
+                className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] border border-brass/35 bg-brass/12 px-2.5 text-[11.5px] font-semibold text-brass active:opacity-75"
+              >
+                <span className="max-w-[140px] truncate">{chip.label}</span>
+                <X className="h-3 w-3 shrink-0" />
+              </button>
+            ))}
           </div>
         )}
-        <button
-          type="button"
-          onClick={() => onAddEventForDate(fallbackAddDateKey)}
-          className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[10px] bg-brass px-3 text-[12.5px] font-bold text-on-brass shadow-xs active:bg-brass-pressed"
-        >
-          <Plus className="h-4 w-4" />
-          <span>予定追加</span>
-        </button>
       </div>
 
-      {/* 2行目：メイン2タブ（「登録済み」／「特定日・来店」） */}
-      <div className="space-y-2">
-        <div
-          role="tablist"
-          aria-label="イベント表示切替"
-          className="ui-segment-track grid grid-cols-2"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mainTab === 'registered'}
-            onClick={() => setMainTab('registered')}
-            className={`inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-2 text-[12.5px] font-semibold transition-colors ${
-              mainTab === 'registered' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" />
-            <span>登録済み</span>
-            {scheduledTotalCount > 0 && (
-              <span
-                className={`rounded-full px-1.5 py-0.5 font-num text-[10.5px] font-bold leading-none ${
-                  mainTab === 'registered'
-                    ? 'bg-brass/20 text-brass'
-                    : 'bg-panel-raised text-pewter'
-                }`}
-              >
-                {scheduledTotalCount}
-              </span>
-            )}
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mainTab === 'candidates'}
-            onClick={() => setMainTab('candidates')}
-            className={`inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-2 text-[12.5px] font-semibold transition-colors ${
-              mainTab === 'candidates' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5 shrink-0" />
-            <span>特定日・来店</span>
-          </button>
-        </div>
-
-        {/* タブ別フィルタコントロール */}
+      {/* タブ本体 */}
+      <div
+        {...tabSwipe.handlers}
+        style={{
+          transform: tabSwipe.dragOffset ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
+          transition: tabSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
+        }}
+      >
         {mainTab === 'registered' ? (
-          scheduledMonthEntries.length > 0 &&
-          (registeredHallOptions.length >= 2 || isCurrentMonth) && (
-            <div className="flex items-center gap-2">
-              {registeredHallOptions.length >= 2 && (
-                <CompactSelect
-                  ariaLabel="店舗で絞り込み"
-                  value={effectiveSelectedHallId}
-                  onChange={setSelectedHallId}
-                  options={registeredHallSelectOptions}
-                  className="h-9 min-w-0 flex-1 rounded-[10px] border-transparent bg-panel px-3 text-chalk shadow-xs"
-                  textClassName="text-[12.5px] font-semibold"
-                />
-              )}
-
-              {isCurrentMonth && (
-                <button
-                  type="button"
-                  aria-pressed={upcomingOnly}
-                  onClick={() => setUpcomingOnly((v) => !v)}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3 text-[12px] font-semibold shadow-xs transition-colors ${
-                    registeredHallOptions.length < 2 ? 'w-full' : ''
-                  } ${
-                    upcomingOnly
-                      ? 'bg-jade/16 text-jade'
-                      : 'bg-panel text-pewter active:text-chalk'
-                  }`}
-                >
-                  {upcomingOnly && <Check className="h-3.5 w-3.5 shrink-0" />}
-                  <span>今日以降のみ</span>
-                </button>
-              )}
-            </div>
-          )
+          <HomeEventsRegisteredTab
+            todayDateKey={todayDateKey}
+            hallById={hallById}
+            dailyTotals={dailyTotals}
+            scheduledMonthEntriesLength={scheduledMonthEntries.length}
+            filteredRegisteredEntries={filteredRegisteredEntries}
+            hasPastRegisteredHidden={hasPastRegisteredHidden}
+            deletingEventKey={deletingEventKey}
+            fallbackAddDateKey={fallbackAddDateKey}
+            onShowAllDates={() => setUpcomingOnly(false)}
+            onOpenCandidates={() => setMainTab('candidates')}
+            onResetFilters={() => {
+              setSelectedHallId('all');
+              setUpcomingOnly(false);
+            }}
+            onAddEventForDate={onAddEventForDate}
+            onJumpToDateCalendar={onJumpToDateCalendar}
+            onSelectHall={onSelectHall}
+            onDeleteEvent={handleDeleteEvent}
+          />
         ) : (
-          <div className="space-y-2">
-            {/* 3行目：種別4均等グリッド */}
+          <HomeEventsCandidatesTab
+            todayDateKey={todayDateKey}
+            halls={halls}
+            hallById={hallById}
+            candidateSource={candidateSource}
+            visitLoading={visitLoading}
+            visitError={visitError}
+            visitPayload={visitPayload}
+            candidateDateGroups={candidateDateGroups}
+            hasPastCandidatesHidden={hasPastCandidatesHidden}
+            hasAnySpecialRule={hasAnySpecialRule}
+            busyCandidateKey={busyCandidateKey}
+            onReloadVisits={handleReloadVisits}
+            onShowAllDates={() => setUpcomingOnly(false)}
+            onResetFilters={resetAllCandidateFilters}
+            onSelectHall={onSelectHall}
+            onOpenMyList={onOpenMyList}
+            onToggleSpecialDay={handleToggleSpecialDay}
+            onToggleHallEvent={handleToggleHallEvent}
+            onToggleVisit={handleToggleVisit}
+          />
+        )}
+      </div>
+
+      {/* イベント絞り込みボトムシート */}
+      <BottomSheet
+        open={filterSheetOpen}
+        onClose={() => setFilterSheetOpen(false)}
+        title="イベント絞り込み"
+        subtitle={
+          visitPayload?.updatedAt ? `来店データ更新 ${visitPayload.updatedAt}` : undefined
+        }
+        headerAction={
+          <button
+            type="button"
+            onClick={handleReloadVisits}
+            disabled={visitLoading || visitRefreshing}
+            aria-label="来店スケジュールを再読み込み"
+            className="hit-44 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-panel-raised text-pewter active:text-chalk disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
+            />
+          </button>
+        }
+        footer={
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={resetAllCandidateFilters}
+              className="h-11 shrink-0 rounded-[10px] border border-hairline bg-panel px-4 text-[13px] font-semibold text-pewter active:text-chalk"
+            >
+              リセット
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterSheetOpen(false)}
+              className="h-11 flex-1 rounded-[10px] bg-brass text-[14px] font-bold text-on-brass active:bg-brass-pressed"
+            >
+              この条件で表示（{candidateTotalHits}件）
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          {/* キーワード検索 */}
+          <div>
+            <label htmlFor="event-filter-query" className="mb-1.5 block text-[12px] font-medium text-pewter">
+              キーワード検索
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pewter" />
+              <input
+                id="event-filter-query"
+                type="text"
+                value={eventQuery}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  setEventQuery(next);
+                  if (next.trim() && eventScope !== 'area') {
+                    setUserEventScope('area');
+                  }
+                }}
+                placeholder="店名・エリア・取材名・演者名で検索"
+                className="h-11 w-full rounded-[10px] border border-control-border bg-obsidian pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* 種類4均等グリッド */}
+          <div>
+            <span className="mb-1.5 block text-[12px] font-medium text-pewter">イベント種類</span>
             <div className="grid grid-cols-4 gap-1.5">
               {(
                 [
@@ -606,10 +903,10 @@ export function HomeEventsView({
                     key={key}
                     type="button"
                     onClick={() => setCandidateSource(key)}
-                    className={`inline-flex h-9 items-center justify-center rounded-[8px] px-1.5 text-[11.5px] font-semibold shadow-xs transition-colors ${
+                    className={`inline-flex h-10 items-center justify-center rounded-[8px] border px-1.5 text-[12px] font-semibold transition-colors ${
                       active
-                        ? 'bg-panel-raised text-chalk'
-                        : 'bg-panel text-pewter active:text-chalk'
+                        ? 'border-brass bg-brass/16 text-brass'
+                        : 'border-hairline bg-obsidian text-pewter active:text-chalk'
                     }`}
                   >
                     {label}
@@ -617,232 +914,123 @@ export function HomeEventsView({
                 );
               })}
             </div>
+          </div>
 
-            {/* 1行コンパクト検索・絞り込みサマリーバー */}
-            <div className="flex items-center gap-1.5">
+          {/* 対象範囲・今日以降 */}
+          <div className="space-y-2">
+            <span className="block text-[12px] font-medium text-pewter">対象範囲・期間</span>
+            <div className="grid grid-cols-2 gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-1">
               <button
                 type="button"
-                aria-expanded={filterPanelOpen}
-                onClick={() => setFilterPanelOpen((v) => !v)}
-                className={`flex h-9 min-w-0 flex-1 items-center justify-between gap-2 rounded-[10px] px-3 text-[12px] font-semibold shadow-xs transition-colors ${
-                  filterPanelOpen || eventQuery.trim()
-                    ? 'bg-brass/14 text-brass ring-1 ring-brass/35'
-                    : 'bg-panel text-chalk active:bg-panel-raised'
+                onClick={() => setUserEventScope('registered')}
+                className={`h-9 rounded-[7px] px-2 text-[12.5px] font-semibold transition-colors ${
+                  eventScope === 'registered'
+                    ? 'bg-brass text-on-brass'
+                    : 'text-pewter active:text-chalk'
                 }`}
               >
-                <span className="flex min-w-0 items-center gap-1.5">
-                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-brass" />
-                  <span className="truncate">{filterSummaryText}</span>
-                </span>
-                {filterPanelOpen ? (
-                  <ChevronUp className="h-4 w-4 shrink-0 text-pewter" />
-                ) : (
-                  <ChevronDown className="h-4 w-4 shrink-0 text-pewter" />
-                )}
+                登録店舗のみ
               </button>
-
               <button
                 type="button"
-                onClick={handleReloadVisits}
-                disabled={visitLoading || visitRefreshing}
-                aria-label="来店スケジュールを再読み込み"
-                className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-panel text-pewter shadow-xs active:text-chalk disabled:opacity-50"
+                onClick={() => setUserEventScope('area')}
+                className={`h-9 rounded-[7px] px-2 text-[12.5px] font-semibold transition-colors ${
+                  eventScope === 'area'
+                    ? 'bg-brass text-on-brass'
+                    : 'text-pewter active:text-chalk'
+                }`}
               >
-                <RefreshCw
-                  className={`h-4 w-4 ${visitRefreshing ? 'animate-spin text-brass' : ''}`}
-                />
+                エリア全体・検索
               </button>
             </div>
-
-            {/* 折りたたみ絞り込みパネル */}
-            {filterPanelOpen && (
-              <div className="space-y-2.5 rounded-[14px] bg-panel p-3 shadow-[var(--ios-card-shadow)]">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 rounded-[9px] border border-hairline bg-obsidian p-0.5">
-                    <button
-                      type="button"
-                      onClick={() => setUserEventScope('registered')}
-                      className={`h-9 rounded-[7px] px-2 text-[12px] font-semibold transition-colors ${
-                        eventScope === 'registered'
-                          ? 'bg-brass text-on-brass'
-                          : 'text-pewter active:text-chalk'
-                      }`}
-                    >
-                      登録店舗のみ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setUserEventScope('area')}
-                      className={`h-9 rounded-[7px] px-2 text-[12px] font-semibold transition-colors ${
-                        eventScope === 'area'
-                          ? 'bg-brass text-on-brass'
-                          : 'text-pewter active:text-chalk'
-                      }`}
-                    >
-                      エリア全体・検索
-                    </button>
-                  </div>
-                  {isCurrentMonth && (
-                    <button
-                      type="button"
-                      aria-pressed={upcomingOnly}
-                      onClick={() => setUpcomingOnly((v) => !v)}
-                      className={`inline-flex h-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-[8px] px-3 text-[12px] font-semibold transition-colors ${
-                        upcomingOnly
-                          ? 'bg-jade/16 text-jade'
-                          : 'bg-obsidian text-pewter active:text-chalk'
-                      }`}
-                    >
-                      {upcomingOnly && <Check className="h-3.5 w-3.5 shrink-0" />}
-                      <span>今日以降</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-pewter" />
-                  <input
-                    type="text"
-                    value={eventQuery}
-                    onChange={(e) => {
-                      const next = e.target.value;
-                      setEventQuery(next);
-                      if (next.trim() && eventScope !== 'area') {
-                        setUserEventScope('area');
-                      }
-                    }}
-                    placeholder="店名・エリア・取材名・演者名で検索"
-                    className="h-10 w-full rounded-[10px] border border-control-border bg-obsidian pr-3 pl-9 text-[16px] text-chalk placeholder:text-pewter/55 focus:border-brass focus:outline-none"
-                  />
-                </div>
-
-                {candidateSource === 'visits' && (
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(
-                      [
-                        ['all', '全媒体'],
-                        ['slopachi', 'スロパチ'],
-                        ['sevens', 'セブンズTV'],
-                      ] as const
-                    ).map(([key, label]) => {
-                      const active = visitMediaFilter === key;
-                      const activeClass =
-                        key === 'slopachi'
-                          ? 'bg-crimson/16 text-crimson'
-                          : key === 'sevens'
-                            ? 'bg-brass/18 text-brass'
-                            : 'bg-panel-raised text-chalk';
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => setVisitMediaFilter(key)}
-                          className={`inline-flex h-9 items-center justify-center gap-1 rounded-[8px] px-2 text-[12px] font-semibold transition-colors ${
-                            active ? activeClass : 'bg-obsidian text-pewter active:text-chalk'
-                          }`}
-                        >
-                          {key === 'slopachi' && <Flame className="h-3 w-3 shrink-0" />}
-                          {key === 'sevens' && <Sparkles className="h-3 w-3 shrink-0" />}
-                          <span>{label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {candidateSource === 'special' ? (
-                  specialHallOptions.length >= 2 && (
-                    <CompactSelect
-                      ariaLabel="店舗で絞り込み"
-                      value={effectiveSelectedSpecialHallId}
-                      onChange={setSelectedSpecialHallId}
-                      options={specialHallSelectOptions}
-                      className="h-10 w-full rounded-[10px] border-hairline bg-obsidian px-3 text-chalk"
-                      textClassName="text-[13px] font-semibold"
-                    />
-                  )
-                ) : (
-                  <CompactSelect
-                    ariaLabel="都道府県で絞り込み"
-                    value={visitPrefecture}
-                    onChange={handleChangeVisitPrefecture}
-                    options={visitPrefectureOptions}
-                    className="h-10 w-full rounded-[10px] border-hairline bg-obsidian px-3 text-chalk"
-                    textClassName="text-[13px] font-semibold"
-                  />
-                )}
-
-                {visitPayload?.updatedAt && (
-                  <div className="text-right font-num text-[10.5px] text-pewter/80">
-                    来店データ更新：{visitPayload.updatedAt}
-                  </div>
-                )}
-              </div>
+            {isCurrentMonth && (
+              <button
+                type="button"
+                aria-pressed={upcomingOnly}
+                onClick={() => setUpcomingOnly((v) => !v)}
+                className={`flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] border text-[12.5px] font-semibold transition-colors ${
+                  upcomingOnly
+                    ? 'border-brass bg-brass/16 text-brass'
+                    : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                }`}
+              >
+                {upcomingOnly && <Check className="h-4 w-4 shrink-0" />}
+                <span>今日以降の予定のみ表示</span>
+              </button>
             )}
           </div>
-        )}
-      </div>
 
-      {/* タブ本体 */}
-      <div
-        {...tabSwipe.handlers}
-        style={{
-          transform: tabSwipe.dragOffset ? `translateX(${tabSwipe.dragOffset}px)` : undefined,
-          transition: tabSwipe.isSwiping ? 'none' : 'transform 160ms ease-out',
-        }}
-      >
-        {mainTab === 'registered' ? (
-        <HomeEventsRegisteredTab
-          todayDateKey={todayDateKey}
-          hallById={hallById}
-          dailyTotals={dailyTotals}
-          scheduledMonthEntriesLength={scheduledMonthEntries.length}
-          filteredRegisteredEntries={filteredRegisteredEntries}
-          hasPastRegisteredHidden={hasPastRegisteredHidden}
-          deletingEventKey={deletingEventKey}
-          fallbackAddDateKey={fallbackAddDateKey}
-          onShowAllDates={() => setUpcomingOnly(false)}
-          onOpenCandidates={() => setMainTab('candidates')}
-          onResetFilters={() => {
-            setSelectedHallId('all');
-            setUpcomingOnly(false);
-          }}
-          onAddEventForDate={onAddEventForDate}
-          onJumpToDateCalendar={onJumpToDateCalendar}
-          onSelectHall={onSelectHall}
-          onDeleteEvent={handleDeleteEvent}
-        />
-      ) : (
-        <HomeEventsCandidatesTab
-          todayDateKey={todayDateKey}
-          halls={halls}
-          hallById={hallById}
-          candidateSource={candidateSource}
-          visitLoading={visitLoading}
-          visitError={visitError}
-          visitPayload={visitPayload}
-          candidateDateGroups={candidateDateGroups}
-          hasPastCandidatesHidden={hasPastCandidatesHidden}
-          hasAnySpecialRule={hasAnySpecialRule}
-          busyCandidateKey={busyCandidateKey}
-          onReloadVisits={handleReloadVisits}
-          onShowAllDates={() => setUpcomingOnly(false)}
-          onResetFilters={() => {
-            setCandidateSource('all');
-            setUserEventScope(null);
-            setEventQuery('');
-            setVisitMediaFilter('all');
-            handleChangeVisitPrefecture(activityAreas.length > 0 ? 'activity' : 'all');
-            setSelectedSpecialHallId('all');
-          }}
-          onSelectHall={onSelectHall}
-          onOpenMyList={onOpenMyList}
-          onToggleSpecialDay={handleToggleSpecialDay}
-          onToggleHallEvent={handleToggleHallEvent}
-          onToggleVisit={handleToggleVisit}
-        />
-      )}
-      </div>
+          {/* 媒体（来店選択時） */}
+          {candidateSource === 'visits' && (
+            <div>
+              <span className="mb-1.5 block text-[12px] font-medium text-pewter">来店媒体</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    ['all', '全媒体'],
+                    ['slopachi', 'スロパチ'],
+                    ['sevens', 'セブンズTV'],
+                  ] as const
+                ).map(([key, label]) => {
+                  const active = visitMediaFilter === key;
+                  const activeClass =
+                    key === 'slopachi'
+                      ? 'border-crimson/45 bg-crimson/16 text-crimson'
+                      : key === 'sevens'
+                        ? 'border-brass/45 bg-brass/18 text-brass'
+                        : 'border-brass bg-panel-raised text-chalk';
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setVisitMediaFilter(key)}
+                      className={`inline-flex h-10 items-center justify-center gap-1 rounded-[8px] border px-2 text-[12px] font-semibold transition-colors ${
+                        active
+                          ? activeClass
+                          : 'border-hairline bg-obsidian text-pewter active:text-chalk'
+                      }`}
+                    >
+                      {key === 'slopachi' && <Flame className="h-3.5 w-3.5 shrink-0" />}
+                      {key === 'sevens' && <Sparkles className="h-3.5 w-3.5 shrink-0" />}
+                      <span>{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* エリア / 店舗 */}
+          <div>
+            <span className="mb-1.5 block text-[12px] font-medium text-pewter">
+              {candidateSource === 'special' ? '店舗で絞り込み' : 'エリアで絞り込み'}
+            </span>
+            {candidateSource === 'special' ? (
+              specialHallOptions.length >= 2 ? (
+                <CompactSelect
+                  ariaLabel="店舗で絞り込み"
+                  value={effectiveSelectedSpecialHallId}
+                  onChange={setSelectedSpecialHallId}
+                  options={specialHallSelectOptions}
+                  className="h-11 w-full rounded-[10px] border-hairline bg-obsidian px-3 text-chalk"
+                  textClassName="text-[13px] font-semibold"
+                />
+              ) : (
+                <p className="text-[12px] text-pewter">特定日登録店舗が2店舗以上で選択できます</p>
+              )
+            ) : (
+              <CompactSelect
+                ariaLabel="都道府県で絞り込み"
+                value={visitPrefecture}
+                onChange={handleChangeVisitPrefecture}
+                options={visitPrefectureOptions}
+                className="h-11 w-full rounded-[10px] border-hairline bg-obsidian px-3 text-chalk"
+                textClassName="text-[13px] font-semibold"
+              />
+            )}
+          </div>
+        </div>
+      </BottomSheet>
     </div>
   );
 }

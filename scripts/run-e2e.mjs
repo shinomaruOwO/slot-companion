@@ -375,15 +375,13 @@ async function main() {
     await infoTabList.getByRole('tab', { name: 'ニュース' }).waitFor({ state: 'visible', timeout: 5000 });
     await infoTabList.getByRole('tab', { name: '新台' }).waitFor({ state: 'visible', timeout: 5000 });
 
-    // イベント候補の絞り込みパネルが開閉できること
-    const filterToggle = page.locator('button[aria-expanded]').filter({ hasText: /エリア全体|登録店舗/ }).first();
-    await filterToggle.waitFor({ state: 'visible', timeout: 5000 });
-    if ((await filterToggle.getAttribute('aria-expanded')) !== 'false') {
-      throw new Error('[INF-01] イベントの絞り込みパネルが初期状態で折りたたまれていません');
-    }
-    await filterToggle.click();
-    await page.getByPlaceholder('店名・エリア・取材名・演者名で検索').waitFor({ state: 'visible', timeout: 5000 });
-    await filterToggle.click();
+    // イベント候補の絞り込みボトムシートが開閉できること
+    await page.getByRole('button', { name: 'イベントを絞り込み' }).click();
+    const filterSheet = page.getByRole('dialog', { name: 'イベント絞り込み' });
+    await filterSheet.waitFor({ state: 'visible', timeout: 5000 });
+    await filterSheet.getByPlaceholder('店名・エリア・取材名・演者名で検索').waitFor({ state: 'visible', timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await filterSheet.waitFor({ state: 'hidden', timeout: 5000 });
 
     // ニュースタブへ切替 → 二重タブ（パチスロニュース/新台追加履歴セグメント）が存在しないこと＆再タップ先頭戻り
     await infoTabList.getByRole('tab', { name: 'ニュース' }).click();

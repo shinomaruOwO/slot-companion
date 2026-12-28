@@ -55,7 +55,7 @@ export function MonthCalendar({
   }, [year, monthIndex]);
 
   return (
-    <section className="mx-3 mt-2.5 rounded-[20px] bg-panel px-2.5 pt-3 pb-2.5 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0 lg:p-4">
+    <section className="mx-3 mt-2 rounded-[18px] bg-panel px-2 pt-2.5 pb-2 shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0 lg:p-4">
       {/* 曜日ヘッダー */}
       <div className="grid grid-cols-7 pb-1 text-center lg:pb-2">
         {WEEKDAYS.map((w, idx) => (
@@ -74,7 +74,7 @@ export function MonthCalendar({
       <div className="grid grid-cols-7 gap-1">
         {cells.map((cell, idx) => {
           if (!cell) {
-            return <div key={`empty-${idx}`} className="h-[58px] lg:h-[88px]" />;
+            return <div key={`empty-${idx}`} className="h-[54px] lg:h-[88px]" />;
           }
 
           const stat = dailyTotals.get(cell.dateKey);
@@ -103,7 +103,7 @@ export function MonthCalendar({
               aria-label={`${cell.dateKey}${isToday ? ' 今日' : ''}${
                 stat ? ` 収支 ${formatCompactCalendarYen(stat.profit)}` : ' 稼働なし'
               }${photoCount > 0 ? ` 写真 ${photoCount}枚` : ''}`}
-              className={`relative flex h-[58px] flex-col items-center justify-between rounded-[12px] px-0.5 py-1 transition-colors lg:h-[88px] lg:px-2 lg:py-2.5 ${
+              className={`relative flex h-[54px] flex-col items-center justify-between rounded-[11px] px-0.5 py-1.5 transition-colors lg:h-[88px] lg:px-2 lg:py-2.5 ${
                 isSelected
                   ? 'bg-brass/12 ring-1 ring-brass/65'
                   : 'bg-transparent hover:bg-panel-raised/40 active:bg-panel-raised/60'
@@ -163,7 +163,7 @@ export function MonthCalendar({
               </div>
 
               <div
-                className={`w-full truncate text-center font-num text-[11px] font-semibold leading-none lg:text-[14px] ${profitColor}`}
+                className={`w-full truncate text-center font-num text-[11px] font-bold leading-none lg:text-[14px] ${profitColor}`}
               >
                 {stat ? formatCompactCalendarYen(stat.profit) : ''}
               </div>

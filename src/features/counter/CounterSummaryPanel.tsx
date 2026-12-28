@@ -27,6 +27,7 @@ interface CounterSummaryPanelProps {
   hasCountItems: boolean;
   viewMode: 'tile' | 'list';
   addingItem: boolean;
+  hideToolbar?: boolean;
   startGamesText: string;
   currentGamesText: string;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
@@ -64,6 +65,7 @@ export function CounterSummaryPanel({
   hasCountItems,
   viewMode,
   addingItem,
+  hideToolbar = false,
   startGamesText,
   currentGamesText,
   onNotify,
@@ -228,7 +230,8 @@ export function CounterSummaryPanel({
         </div>
       </section>
 
-      {/* コンパクト操作行（iOSピルコントロール） */}
+      {/* コンパクト操作行（hideToolbar 時は親側で下部親指ゾーンに配置） */}
+      {!hideToolbar && (
       <div className="flex items-center justify-between gap-1.5 px-1">
         <div className="flex min-w-0 items-center gap-1.5">
           {isMinus ? (
@@ -318,6 +321,7 @@ export function CounterSummaryPanel({
           </button>
         </div>
       </div>
+      )}
 
       {/* 投資タップ時：本日の投資・稼働タイムラインシート */}
       <SameDayProgressSheet

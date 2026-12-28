@@ -114,13 +114,8 @@ export function getScopeDatePredicate(params: AnalyticsScopeParams): (dateKey: s
 
 export function formatAxisYen(amount: number): string {
   if (amount === 0) return '0';
-  const sign = amount > 0 ? '+' : '-';
+  const sign = amount > 0 ? '+' : '−';
   const abs = Math.abs(amount);
-  if (abs >= 10000) {
-    const man = abs / 10000;
-    const text = Number.isInteger(man) ? String(man) : man.toFixed(1).replace(/\.0$/, '');
-    return `${sign}${text}万`;
-  }
   if (abs >= 1000) {
     const k = abs / 1000;
     const text = Number.isInteger(k) ? String(k) : k.toFixed(1).replace(/\.0$/, '');

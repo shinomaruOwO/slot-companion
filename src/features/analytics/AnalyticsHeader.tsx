@@ -4,7 +4,6 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  ChevronUp,
   Search,
   Share2,
   SlidersHorizontal,
@@ -183,16 +182,51 @@ export function AnalyticsHeader({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 lg:gap-2">
             {scope === 'month' && selectedMonthKey !== currentMonthKey && (
               <button
                 type="button"
                 onClick={onJumpCurrentMonth}
-                className="hit-44 h-9 rounded-[8px] bg-panel px-3 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:hidden"
+                className="hit-44 h-9 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-brass shadow-xs active:bg-panel-raised lg:hidden"
               >
                 今月
               </button>
             )}
+
+            {/* モバイル：1行目右端に絞込・検索・シェアを集約（ヘッダー3段→2段へ圧縮） */}
+            {showGroupFilter && (
+              <button
+                type="button"
+                onClick={() => setFilterOpen((v) => !v)}
+                aria-expanded={filterOpen}
+                aria-label={hasCustomFilter ? `絞り込み中（${basisShort}/${styleShort}）` : '絞り込み'}
+                className={`hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] transition-colors lg:hidden ${
+                  filterOpen || hasCustomFilter
+                    ? 'bg-brass/18 text-brass ring-1 ring-brass/40'
+                    : 'bg-panel text-pewter shadow-xs active:text-chalk'
+                }`}
+              >
+                <SlidersHorizontal className="h-4 w-4 shrink-0" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label="実戦を検索"
+              className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-panel text-chalk shadow-xs transition-colors active:bg-panel-raised lg:hidden"
+            >
+              <Search className="h-4 w-4 shrink-0 text-brass" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenShare}
+              aria-label="収支を画像でシェア・保存"
+              className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] bg-panel text-chalk shadow-xs transition-colors active:bg-panel-raised lg:hidden"
+            >
+              <Share2 className="h-4 w-4 shrink-0 text-brass" />
+            </button>
 
             {/* PC時のみ右上に明確なラベル付きアクション */}
             <button
@@ -298,54 +332,6 @@ export function AnalyticsHeader({
               </button>
             ))}
           </div>
-        </div>
-
-        {/* モバイル時：わかりやすいラベル付きアクション（絞込・検索・シェア） */}
-        <div
-          className={`grid gap-2 px-3 pb-2 lg:hidden ${
-            showGroupFilter ? 'grid-cols-3' : 'grid-cols-2'
-          }`}
-        >
-          {showGroupFilter && (
-            <button
-              type="button"
-              onClick={() => setFilterOpen((v) => !v)}
-              aria-expanded={filterOpen}
-              className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] text-[12px] font-semibold transition-colors ${
-                filterOpen || hasCustomFilter
-                  ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
-                  : 'bg-panel text-chalk shadow-xs active:bg-panel-raised'
-              }`}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">{hasCustomFilter ? `${basisShort}/${styleShort}` : '絞込'}</span>
-              {filterOpen ? (
-                <ChevronUp className="h-3 w-3 shrink-0" />
-              ) : (
-                <ChevronDown className="h-3 w-3 shrink-0" />
-              )}
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            aria-label="実戦を検索"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[12px] font-semibold text-chalk shadow-xs transition-colors active:bg-panel-raised"
-          >
-            <Search className="h-3.5 w-3.5 shrink-0 text-brass" />
-            <span>検索</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenShare}
-            aria-label="収支を画像でシェア・保存"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-panel text-[12px] font-semibold text-chalk shadow-xs transition-colors active:bg-panel-raised"
-          >
-            <Share2 className="h-3.5 w-3.5 shrink-0 text-brass" />
-            <span>シェア</span>
-          </button>
         </div>
 
         {/* モバイル時のみ：折りたたみフィルタ（集計基準・対象稼働） */}

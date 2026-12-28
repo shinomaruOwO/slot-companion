@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { AmountText } from '../../components/AmountText';
+import type { PeriodInsight } from '../../domain/analyticsInsight';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
 import { formatYen } from '../session/calculations';
 import type { AnalyticsScope, AnalyticsSummary, ProfitBasis } from './analytics';
@@ -11,6 +12,8 @@ interface AnalyticsSummaryCardProps {
   profitBasis: ProfitBasis;
   basisLabel: string;
   summary: AnalyticsSummary;
+  headlineInsight?: PeriodInsight | null;
+  onSelectInsight?: (insight: PeriodInsight) => void;
   slideAnim: { dir: 'left' | 'right'; key: number } | null;
   onSwipePrev: () => void;
   onSwipeNext: () => void;
@@ -25,6 +28,8 @@ export function AnalyticsSummaryCard({
   profitBasis,
   basisLabel,
   summary,
+  headlineInsight = null,
+  onSelectInsight,
   slideAnim,
   onSwipePrev,
   onSwipeNext,
@@ -93,6 +98,36 @@ export function AnalyticsSummaryCard({
 
         {/* 主役：収支推移グラフ（スランプ / 日別棒 / 月別棒） */}
         {chartContent && <div>{chartContent}</div>}
+
+        {/* 結論1行インサイト（タップで該当機種/店舗をドリルダウン） */}
+        {headlineInsight && (
+          <button
+            type="button"
+            disabled={!headlineInsight.targetKind || !onSelectInsight}
+            onClick={() => onSelectInsight?.(headlineInsight)}
+            className="flex min-h-[40px] w-full items-center justify-between gap-2 border-t border-hairline/60 bg-panel-raised/25 px-4 py-2 text-left transition-colors active:bg-panel-raised/50 disabled:cursor-default lg:px-5"
+          >
+            <span className="truncate text-[12px] font-semibold text-chalk">
+              {headlineInsight.label}
+            </span>
+            <span className="flex shrink-0 items-center gap-1">
+              <span
+                className={`font-num text-[13.5px] font-bold ${
+                  headlineInsight.tone === 'positive'
+                    ? 'text-jade'
+                    : headlineInsight.tone === 'negative'
+                      ? 'text-crimson'
+                      : 'text-pewter'
+                }`}
+              >
+                {headlineInsight.valueText}
+              </span>
+              {headlineInsight.targetKind && onSelectInsight && (
+                <ChevronRight className="h-3.5 w-3.5 text-pewter" />
+              )}
+            </span>
+          </button>
+        )}
 
         {/* 主要4指標（モバイル2列×2行 / PC4列×1行） */}
         <div className="grid grid-cols-2 gap-x-3 gap-y-3 border-t border-hairline/60 px-4 py-3 lg:grid-cols-4 lg:px-5">

@@ -1,83 +1,84 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #000000;
-  --color-panel: #1C1C1E;
-  --color-panel-raised: #2C2C2E;
-  --color-hairline: rgba(84, 84, 88, 0.42);
-  --color-control-border: rgba(142, 142, 147, 0.45);
-  --color-chalk: #FFFFFF;
-  --color-pewter: #98989F;
-  --color-brass: #0A84FF;
-  --color-brass-pressed: #0070E0;
-  --color-on-brass: #FFFFFF;
-  --color-jade: #30D158;
-  --color-crimson: #FF453A;
-  --color-saturday: #64D2FF;
+  --color-obsidian: #0E1014;
+  --color-panel: #171A21;
+  --color-panel-raised: #222631;
+  --color-hairline: rgba(255, 255, 255, 0.085);
+  --color-control-border: rgba(255, 255, 255, 0.17);
+  --color-chalk: #ECEEF2;
+  --color-pewter: #8E95A5;
+  --color-brass: #E5A93B;
+  --color-brass-pressed: #CF9328;
+  --color-on-brass: #14120E;
+  --color-jade: #34D399;
+  --color-crimson: #F87171;
+  --color-saturday: #60A5FA;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'IBM Plex Sans JP', sans-serif;
-  --font-num: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Barlow Semi Condensed', sans-serif;
+  --font-sans: 'IBM Plex Sans JP', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', sans-serif;
+  --font-num: 'Barlow Semi Condensed', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
 }
 
 :root {
   color-scheme: dark;
-  --tactile-key-shadow: rgba(0, 0, 0, 0.28);
-  --tactile-key-highlight: rgba(255, 255, 255, 0.07);
-  --tag-over6-text: #F8D678;
-  --tag-over6-accent: #F4C455;
+  --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tactile-key-shadow: rgba(0, 0, 0, 0.36);
+  --tactile-key-highlight: rgba(255, 255, 255, 0.06);
+  --tag-over6-text: #FCD875;
+  --tag-over6-accent: #E5A93B;
   --tag-over5-text: #D8B4FF;
-  --tag-over5-accent: #C68BFF;
-  --tag-over3-text: #7FC0F5;
-  --tag-over3-accent: #5FA8E8;
-  --warn-text: #F8D678;
-  --warn-border: rgba(244, 196, 85, 0.42);
-  --warn-bg: rgba(244, 196, 85, 0.12);
-  --ios-glass-bg: rgba(28, 28, 30, 0.78);
-  --ios-glass-border: rgba(255, 255, 255, 0.14);
-  --ios-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.32);
-  --ios-segment-track: rgba(118, 118, 128, 0.24);
-  --ios-segment-thumb: #3A3A3C;
-  --ios-segment-thumb-text: #FFFFFF;
+  --tag-over5-accent: #C084FC;
+  --tag-over3-text: #93C5FD;
+  --tag-over3-accent: #60A5FA;
+  --warn-text: #FCD875;
+  --warn-border: rgba(229, 169, 59, 0.42);
+  --warn-bg: rgba(229, 169, 59, 0.11);
+  --ios-glass-bg: rgba(23, 26, 33, 0.84);
+  --ios-glass-border: rgba(255, 255, 255, 0.10);
+  --ios-card-shadow: 0 2px 14px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  --ios-segment-track: rgba(255, 255, 255, 0.07);
+  --ios-segment-thumb: #262B38;
+  --ios-segment-thumb-text: #ECEEF2;
   --refined-card-shadow: var(--ios-card-shadow);
-  --refined-btn-border: rgba(255, 255, 255, 0.14);
-  --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.36);
+  --refined-btn-border: rgba(255, 255, 255, 0.12);
+  --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.38);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-obsidian: #F2F2F7;
+  --color-obsidian: #F5F5F2;
   --color-panel: #FFFFFF;
-  --color-panel-raised: #E5E5EA;
-  --color-hairline: rgba(60, 60, 67, 0.14);
-  --color-control-border: rgba(60, 60, 67, 0.28);
-  --color-chalk: #000000;
-  --color-pewter: #6C6C70;
-  --color-brass: #007AFF;
-  --color-brass-pressed: #0062CC;
+  --color-panel-raised: #EAEAE5;
+  --color-hairline: rgba(22, 24, 29, 0.10);
+  --color-control-border: rgba(22, 24, 29, 0.22);
+  --color-chalk: #16181D;
+  --color-pewter: #5C616E;
+  --color-brass: #B5760A;
+  --color-brass-pressed: #966006;
   --color-on-brass: #FFFFFF;
-  --color-jade: #248A3D;
-  --color-crimson: #D70015;
-  --color-saturday: #0071A4;
-  --tactile-key-shadow: rgba(0, 0, 0, 0.08);
+  --color-jade: #0B724E;
+  --color-crimson: #D93036;
+  --color-saturday: #2563EB;
+  --tactile-key-shadow: rgba(22, 24, 29, 0.08);
   --tactile-key-highlight: rgba(255, 255, 255, 0.9);
-  --tag-over6-text: #9A4300;
-  --tag-over6-accent: #B45000;
+  --tag-over6-text: #92400E;
+  --tag-over6-accent: #B5760A;
   --tag-over5-text: #6D28D9;
-  --tag-over5-accent: #8B5CF6;
-  --tag-over3-text: #1D6CE0;
-  --tag-over3-accent: #3B82F6;
-  --warn-text: #9A4300;
-  --warn-border: rgba(180, 80, 0, 0.38);
-  --warn-bg: rgba(180, 80, 0, 0.09);
-  --ios-glass-bg: rgba(250, 250, 252, 0.82);
-  --ios-glass-border: rgba(60, 60, 67, 0.12);
-  --ios-card-shadow: 0 1px 4px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.04);
-  --ios-segment-track: rgba(118, 118, 128, 0.14);
+  --tag-over5-accent: #7C3AED;
+  --tag-over3-text: #1D4ED8;
+  --tag-over3-accent: #2563EB;
+  --warn-text: #92400E;
+  --warn-border: rgba(181, 118, 10, 0.38);
+  --warn-bg: rgba(181, 118, 10, 0.09);
+  --ios-glass-bg: rgba(255, 255, 255, 0.86);
+  --ios-glass-border: rgba(22, 24, 29, 0.08);
+  --ios-card-shadow: 0 1px 3px rgba(22, 24, 29, 0.05), 0 4px 14px rgba(22, 24, 29, 0.035);
+  --ios-segment-track: rgba(22, 24, 29, 0.07);
   --ios-segment-thumb: #FFFFFF;
-  --ios-segment-thumb-text: #000000;
+  --ios-segment-thumb-text: #16181D;
   --refined-card-shadow: var(--ios-card-shadow);
-  --refined-btn-border: rgba(60, 60, 67, 0.16);
-  --refined-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
+  --refined-btn-border: rgba(22, 24, 29, 0.14);
+  --refined-thumb-shadow: 0 1px 3px rgba(22, 24, 29, 0.11), 0 1px 1px rgba(22, 24, 29, 0.05);
 }
 
 @layer base {
@@ -135,13 +136,13 @@
 
 .font-num {
   font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .tabular-nums {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
 }
 
 .safe-top {
@@ -234,19 +235,19 @@
 
 @keyframes counterFlashPlus {
   0% {
-    box-shadow: 0 0 0 0 rgba(10, 132, 255, 0.68);
+    box-shadow: 0 0 0 0 rgba(229, 169, 59, 0.65);
   }
   100% {
-    box-shadow: 0 0 0 8px rgba(10, 132, 255, 0);
+    box-shadow: 0 0 0 8px rgba(229, 169, 59, 0);
   }
 }
 
 @keyframes counterFlashMinus {
   0% {
-    box-shadow: 0 0 0 0 rgba(224, 94, 94, 0.72);
+    box-shadow: 0 0 0 0 rgba(248, 113, 113, 0.68);
   }
   100% {
-    box-shadow: 0 0 0 8px rgba(224, 94, 94, 0);
+    box-shadow: 0 0 0 8px rgba(248, 113, 113, 0);
   }
 }
 

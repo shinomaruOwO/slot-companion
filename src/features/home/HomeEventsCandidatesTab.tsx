@@ -288,9 +288,13 @@ export function HomeEventsCandidatesTab({
                   ev.kind === 'anniversary'
                     ? 'border-brass/60 bg-brass/20 text-brass'
                     : ev.kind === 'open'
-                      ? 'border-crimson/45 bg-crimson/15 text-crimson'
+                      ? 'border-saturday/50 bg-saturday/14 text-saturday'
                       : 'border-jade/45 bg-jade/14 text-jade';
                 const locationLabel = `${ev.prefecture}${ev.area ? ` ${ev.area}` : ''}`;
+                const displayEventTitle =
+                  ev.media && !ev.title.startsWith(ev.media)
+                    ? `${ev.media}：${ev.title}`
+                    : ev.title;
 
                 return (
                   <li
@@ -315,14 +319,14 @@ export function HomeEventsCandidatesTab({
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px]">
-                        <span className="font-medium text-chalk/90">
-                          {ev.media ? `${ev.media}：${ev.title}` : ev.title}
-                        </span>
-                        <span className="inline-flex items-center gap-0.5 text-[11px] text-pewter">
+                      <div className="space-y-0.5 text-[11.5px]">
+                        <div className="font-medium leading-snug text-chalk/90">
+                          {displayEventTitle}
+                        </div>
+                        <div className="inline-flex items-center gap-0.5 text-[11px] text-pewter">
                           <MapPin className="h-3 w-3 shrink-0" />
                           <span>{locationLabel}</span>
-                        </span>
+                        </div>
                       </div>
                       {ev.note && (
                         <p className="truncate text-[11px] text-pewter">{ev.note}</p>
