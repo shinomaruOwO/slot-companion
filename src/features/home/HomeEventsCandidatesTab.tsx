@@ -16,7 +16,12 @@ import {
 } from '../mylist/hallEvents';
 import { formatMedals } from '../session/calculations';
 import { EventDateCardHeader } from './EventDateCardHeader';
-import { diffDaysFromToday, formatDateHeading, weekdayTextClass } from './homeEventsHelpers';
+import {
+  diffDaysFromToday,
+  formatDateHeading,
+  formatHallEventDisplayTitle,
+  weekdayTextClass,
+} from './homeEventsHelpers';
 
 type CandidateSourceFilter = 'all' | 'special' | 'hallEvents' | 'visits';
 
@@ -173,7 +178,7 @@ export function HomeEventsCandidatesTab({
         return (
           <section
             key={`cand-${dateKey}`}
-            className={`overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)] ${
+            className={`overflow-hidden rounded-[22px] bg-panel shadow-[var(--ios-card-shadow)] ${
               isToday ? 'ring-1 ring-brass/45' : ''
             }`}
           >
@@ -291,10 +296,7 @@ export function HomeEventsCandidatesTab({
                       ? 'border-saturday/50 bg-saturday/14 text-saturday'
                       : 'border-jade/45 bg-jade/14 text-jade';
                 const locationLabel = `${ev.prefecture}${ev.area ? ` ${ev.area}` : ''}`;
-                const displayEventTitle =
-                  ev.media && !ev.title.startsWith(ev.media)
-                    ? `${ev.media}：${ev.title}`
-                    : ev.title;
+                const displayEventTitle = formatHallEventDisplayTitle(ev.media, ev.title);
 
                 return (
                   <li

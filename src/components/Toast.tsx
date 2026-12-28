@@ -41,7 +41,7 @@ export function Toast({ toast, onDismiss, elevated = false }: ToastProps) {
 
   const bottomClass = elevated
     ? 'bottom-[calc(env(safe-area-inset-bottom,0px)+124px)]'
-    : 'bottom-[calc(env(safe-area-inset-bottom,0px)+84px)]';
+    : 'bottom-[calc(env(safe-area-inset-bottom,0px)+76px)]';
   const zIndexClass = toast.tone !== 'error' && hasOverlay ? 'z-[45]' : 'z-[60]';
 
   return (

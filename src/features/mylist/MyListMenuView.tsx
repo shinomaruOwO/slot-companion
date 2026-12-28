@@ -123,7 +123,7 @@ export function MyListMenuView({
 
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto px-4 py-3 pb-28 lg:px-6 lg:py-5 lg:pb-8"
+        className="flex-1 overflow-y-auto px-4 py-3 pb-6 lg:px-6 lg:py-5 lg:pb-8"
       >
         <div className="mx-auto w-full max-w-[860px] space-y-5">
           {/* プロフィール・外観テーマ切替 */}
@@ -138,7 +138,7 @@ export function MyListMenuView({
           {/* セクション1：マイデータ管理 */}
           <section className="space-y-2">
             <h2 className="px-3 text-[12px] font-medium text-pewter">マイデータ管理</h2>
-            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+            <div className="divide-y divide-hairline overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)]">
               <button
                 type="button"
                 onClick={() => onOpenSubPage('halls')}
@@ -244,7 +244,7 @@ export function MyListMenuView({
           {/* セクション2：コレクション */}
           <section className="space-y-2">
             <h2 className="px-3 text-[12px] font-medium text-pewter">コレクション</h2>
-            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+            <div className="divide-y divide-hairline overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)]">
               {onOpenPhotoAlbum && (
                 <button
                   type="button"
@@ -306,7 +306,7 @@ export function MyListMenuView({
           {/* セクション3：データ保全・アプリ設定（1階層フラット直通） */}
           <section className="space-y-2">
             <h2 className="px-3 text-[12px] font-medium text-pewter">データ保全・アプリ設定</h2>
-            <div className="divide-y divide-hairline overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+            <div className="divide-y divide-hairline overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)]">
               <button
                 type="button"
                 onClick={() => openSetting('sync')}

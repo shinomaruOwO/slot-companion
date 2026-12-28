@@ -262,9 +262,8 @@ export function NewsSubPage({
       {embedded && activeTab === 'news' && newsletters.length > 1 && activeIssue && (
         <div className="shrink-0 bg-obsidian px-4 pb-2">
           <div className="mx-auto flex max-w-[760px] items-center justify-between gap-2">
-            <span className="font-num text-[12px] text-pewter">
-              {safeIssueIndex === 0 ? '最新号 · ' : ''}
-              {activeIssue.date}
+            <span className="font-num text-[12px] font-medium text-pewter">
+              バックナンバー（全{newsletters.length}号）
             </span>
             <div className="flex items-center gap-0.5 rounded-full bg-panel p-0.5 shadow-xs">
               <button
@@ -326,7 +325,7 @@ export function NewsSubPage({
         ref={scrollRef}
         {...issueSwipe.handlers}
         className={`min-h-0 flex-1 overflow-x-clip overflow-y-auto px-4 py-3 ${
-          embedded ? 'pb-28 lg:pb-8' : 'pb-12'
+          embedded ? 'pb-6 lg:pb-8' : 'pb-12'
         }`}
       >
         <div
@@ -349,7 +348,7 @@ export function NewsSubPage({
           {activeTab === 'news' && activeIssue ? (
             <article className="space-y-5">
               {/* 特集ヒーローカード */}
-              <header className="space-y-2.5 rounded-[20px] bg-gradient-to-br from-brass/14 via-panel to-panel p-4 shadow-[var(--ios-card-shadow)]">
+              <header className="space-y-2.5 rounded-[24px] bg-gradient-to-br from-brass/14 via-panel to-panel p-4 shadow-[var(--ios-card-shadow)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     {activeIssue.id === latestNewsletter?.id && (

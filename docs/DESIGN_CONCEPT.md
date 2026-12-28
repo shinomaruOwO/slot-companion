@@ -11,8 +11,8 @@
   - iOS Safari で入力欄タップ時に画面が自動拡大されるのを防ぐため、`@media (pointer: coarse)` における `input / select / textarea` の `font-size: 16px` 保証を常に維持する。
 - **シンプルさと視認性の両立**
   - 「よく使う項目だけ」「迷わない初期状態」を重視し、利用頻度の低い入力欄や冗長な操作チップを増やさない。
-- **Precision Dark Instrument（工芸品レベルの計器デザイン）**
-  - 純黒 `#000000` を廃したオフブラック階段（`#0E1014` / `#171A21` / `#222631`）と真鍮ゴールド `#E5A93B`、ライトモードは温オフホワイト `#F5F5F2` で暗所ハレーションと設定画面感を排除。数値は `Barlow Semi Condensed`（`tabular-nums lining-nums`）で桁を揃える。詳細・監査基準は [`.agents/skills/craft-mobile-pwa-ux/SKILL.md`](../.agents/skills/craft-mobile-pwa-ux/SKILL.md) を参照。
+- **元のブルー配色 × Material Design 3（M3 Expressive）造形**
+  - ブランド配色は使い慣れたブルー基調（ダーク：`#000000` / `#1C1C1E` / `#0A84FF`、ライト：`#F2F2F7` / `#FFFFFF` / `#007AFF`）を厳守し、造形に M3 Expressive のドッキング Navigation Bar＋アクティブピル、大角丸（`rounded-[24px]`）、Connected Pill セグメント、`tabular-nums lining-nums` 数字、十分なタップ領域（44px+）を組み合わせる。詳細・監査基準は [`.agents/skills/craft-mobile-pwa-ux/SKILL.md`](../.agents/skills/craft-mobile-pwa-ux/SKILL.md) を参照。
 
 ---
 

@@ -237,7 +237,7 @@ export function MyPageHeader({
             disabled={syncing}
             onClick={onQuickSync}
             aria-label={syncHasError ? 'クラウド同期（エラーあり）' : '今すぐクラウド同期'}
-            className={`hit-44 relative inline-flex h-9 shrink-0 items-center gap-1 rounded-[9px] border px-2.5 text-[12px] font-semibold shadow-xs transition-colors active:opacity-80 disabled:opacity-55 ${
+            className={`hit-44 relative inline-flex h-9 shrink-0 items-center gap-1 rounded-full border px-3 text-[12px] font-semibold shadow-xs transition-colors active:opacity-80 disabled:opacity-55 ${
               syncHasError
                 ? 'border-crimson/45 bg-crimson/12 text-crimson'
                 : 'border-hairline bg-panel text-chalk lg:hover:bg-panel-raised'
@@ -257,7 +257,7 @@ export function MyPageHeader({
             aria-label={
               appUpdateAvailable ? '新しいバージョンへ今すぐ更新' : 'アプリと最新データを確認・更新'
             }
-            className={`hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-[9px] px-2.5 text-[12px] font-bold shadow-xs transition-colors active:opacity-80 disabled:opacity-55 ${
+            className={`hit-44 inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[12px] font-bold shadow-xs transition-colors active:opacity-80 disabled:opacity-55 ${
               appUpdateAvailable
                 ? 'bg-jade text-on-brass'
                 : 'bg-brass/14 text-brass ring-1 ring-brass/30'
@@ -309,7 +309,7 @@ export function MyPageQuickCard({
 
   return (
     <div className="space-y-3">
-      <section className="overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
+      <section className="overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)]">
         {/* プロフィール・活動エリア */}
         <button
           type="button"

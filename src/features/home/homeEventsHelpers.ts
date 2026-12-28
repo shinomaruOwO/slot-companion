@@ -27,3 +27,18 @@ export function weekdayTextClass(weekdayIndex: number): string {
   if (weekdayIndex === 6) return 'text-saturday';
   return 'text-chalk';
 }
+
+export function formatHallEventDisplayTitle(media: string | undefined, title: string): string {
+  const cleanMedia = (media ?? '').trim();
+  const cleanTitle = title.trim();
+  if (!cleanMedia) return cleanTitle;
+  if (cleanTitle.startsWith(cleanMedia)) return cleanTitle;
+  // 「スロパチステーション：スロパチ来店 for 埼玉」のような部分重複を抑止
+  if (cleanMedia.startsWith('スロパチ') && cleanTitle.startsWith('スロパチ')) {
+    return cleanTitle;
+  }
+  if (cleanMedia.startsWith('セブンズ') && cleanTitle.startsWith('セブンズ')) {
+    return cleanTitle;
+  }
+  return `${cleanMedia}：${cleanTitle}`;
+}

@@ -6,7 +6,7 @@ import { STORAGE_KEYS } from '../db/storageKeys';
  */
 export const LATEST_CHANGELOG_VERSION = 'v6.0.0';
 export const LATEST_CHANGELOG_TITLE =
-  '精密計器ダーク/ライト刷新・極小クローム＆絞り込みシート化・親指コックピット・マイページ統合ハブへ全面刷新';
+  '元の配色そのままM3 Expressive造形・ドッキングナビ刷新、数字の埋没解消・情報1行化・親指コックピット・マイページ統合ハブ';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

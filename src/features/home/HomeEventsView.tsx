@@ -571,7 +571,7 @@ export function HomeEventsView({
                 type="button"
                 aria-label="イベントを絞り込み"
                 onClick={() => setFilterSheetOpen(true)}
-                className={`hit-44 relative inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-[10px] px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
+                className={`hit-44 relative inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
                   activeCandidateChips.length > 0
                     ? 'bg-brass/16 text-brass ring-1 ring-brass/40'
                     : 'bg-panel text-chalk active:bg-panel-raised'
@@ -590,7 +590,7 @@ export function HomeEventsView({
               type="button"
               onClick={() => onAddEventForDate(fallbackAddDateKey)}
               aria-label="予定を追加"
-              className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-brass text-on-brass shadow-xs active:bg-brass-pressed"
+              className="hit-44 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brass text-on-brass shadow-xs active:bg-brass-pressed"
             >
               <Plus className="h-4.5 w-4.5" />
             </button>

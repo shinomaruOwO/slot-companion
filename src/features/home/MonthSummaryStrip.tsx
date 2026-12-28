@@ -18,7 +18,7 @@ interface MonthSummaryStripProps {
 }
 
 function MiniSparkline({ values, profit }: { values: readonly number[]; profit: number }) {
-  const width = 96;
+  const width = 86;
   const height = 34;
   const padX = 4;
   const padY = 4;
@@ -144,20 +144,20 @@ export function MonthSummaryStrip({
 
       {/* スリム1階建て精密計器カード */}
       <div className="mx-auto max-w-[1360px] px-3 lg:px-6">
-        <div className="overflow-hidden rounded-[18px] bg-panel shadow-[var(--ios-card-shadow)]">
-          <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2.5 lg:px-5 lg:py-4">
+        <div className="overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)]">
+          <div className="flex items-center justify-between gap-2.5 px-4 pt-3 pb-2.5 lg:px-5 lg:py-4">
             <div className="min-w-0">
               <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
               <AmountText
                 amount={summary.totalProfit}
-                className="mt-0.5 block text-[33px] font-bold leading-none tracking-tight lg:text-[38px]"
+                className="mt-0.5 block text-[30px] font-bold leading-none tracking-tight whitespace-nowrap sm:text-[33px] lg:text-[38px]"
               />
             </div>
 
             {sparklineValues.length >= 2 ? (
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <MiniSparkline values={sparklineValues} profit={summary.totalProfit} />
-                <span className="font-num text-[11px] font-semibold text-pewter">
+                <span className="font-num text-[11px] font-semibold whitespace-nowrap text-pewter">
                   勝率 <span className="text-chalk">{summary.winRate}%</span>（{summary.wins}勝{summary.losses}敗）
                 </span>
               </div>
@@ -167,14 +167,14 @@ export function MonthSummaryStrip({
                 <div className="mt-0.5 font-num text-[22px] font-bold leading-none text-chalk">
                   {summary.count > 0 ? `${summary.winRate}%` : '—'}
                 </div>
-                <div className="mt-0.5 font-num text-[10.5px] text-pewter">
+                <div className="mt-0.5 font-num text-[10.5px] whitespace-nowrap text-pewter">
                   {summary.count > 0 ? `${summary.wins}勝 ${summary.losses}敗` : '実戦 0件'}
                 </div>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-hairline bg-panel-raised/25 px-4 py-2 font-num text-[12px] lg:justify-start lg:gap-8 lg:px-5">
+          <div className="flex items-center justify-between gap-2 border-t border-hairline bg-panel-raised/45 px-4 py-2 font-num text-[12px] lg:justify-start lg:gap-8 lg:px-5">
             <div className="flex items-baseline gap-1.5">
               <span className="font-sans text-[10.5px] text-pewter">投資</span>
               <span className="font-semibold text-chalk">{formatYen(summary.totalInvestment)}</span>

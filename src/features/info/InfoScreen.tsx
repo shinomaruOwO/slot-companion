@@ -195,7 +195,7 @@ export function InfoScreen({
             onOpenCatalogMachine={onOpenCatalogMachine}
           />
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center px-6 pb-28 text-center">
+          <div className="flex flex-1 flex-col items-center justify-center px-6 pb-10 text-center">
             <p className="text-[14px] font-semibold text-chalk">
               現在表示できるニュースはありません
             </p>
@@ -215,7 +215,7 @@ export function InfoScreen({
           onOpenCatalogMachine={onOpenCatalogMachine}
         />
       ) : (
-        <div className="flex flex-1 flex-col items-center justify-center px-6 pb-28 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center px-6 pb-10 text-center">
           <p className="text-[14px] font-semibold text-chalk">
             新台追加履歴はまだありません
           </p>

@@ -417,7 +417,7 @@ export function AnalyticsScreen({
   return (
     <div
       ref={scrollContainerRef}
-      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8"
+      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-6 lg:pb-8"
     >
       <AnalyticsHeader
         scope={scope}

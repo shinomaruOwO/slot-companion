@@ -244,8 +244,10 @@ export function CounterItemsGrid({
                     vibrateMs={10}
                     ariaLabel={`${item.label} ${isMinus ? 'マイナス1' : 'プラス1'}`}
                     onTap={() => onTapCountItem(item.defId)}
-                    className={`relative flex flex-col justify-between rounded-[14px] text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.95] ${
-                      isCompactThreeCol ? 'aspect-square p-2.5' : 'min-h-[124px] p-3.5'
+                    className={`relative flex flex-col text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.95] ${
+                      isCompactThreeCol
+                        ? 'aspect-square justify-between rounded-[16px] p-2.5'
+                        : 'min-h-[126px] justify-start rounded-[20px] p-3.5'
                     } ${flashClass} ${
                       isMinus
                         ? 'bg-crimson/12 ring-1 ring-crimson/60'
@@ -257,7 +259,7 @@ export function CounterItemsGrid({
                     <div className="flex items-center justify-between gap-1">
                       <CounterIconBadge icon={iconId} rarity={rarity} size={isCompactThreeCol ? 'sm' : 'md'} />
                       <span
-                        className={`rounded-[6px] px-1.5 py-0.5 font-num text-[10px] font-bold ${
+                        className={`rounded-full px-1.5 py-0.5 font-num text-[10px] font-bold ${
                           isMinus
                             ? 'bg-crimson/20 text-crimson'
                             : isStrong
@@ -273,30 +275,29 @@ export function CounterItemsGrid({
                       {item.label}
                     </div>
 
-                    <div className="mt-1 font-num">
-                      <div className="flex items-baseline justify-between gap-1.5">
-                        <span className={`font-bold leading-none text-chalk ${isCompactThreeCol ? 'text-[24px]' : 'text-[30px]'}`}>
-                          {item.count}
-                        </span>
-                        <span
-                          className={`truncate font-semibold leading-none ${isCompactThreeCol ? 'text-[11px]' : 'text-[13px]'}`}
-                          style={{
-                            color: item.showPerGame
-                              ? isStrong
-                                ? 'var(--color-brass)'
-                                : meta.color
-                              : 'var(--color-pewter)',
-                          }}
-                        >
-                          {probText}
-                        </span>
-                      </div>
-                      {!isCompactThreeCol && item.referenceText && (
-                        <div className="mt-1.5 font-sans text-[10.5px] leading-snug text-pewter">
-                          {formatShortReference(item.referenceText)}
-                        </div>
-                      )}
+                    <div className={`flex items-baseline justify-between gap-1.5 font-num ${isCompactThreeCol ? 'mt-0.5' : 'mt-1.5'}`}>
+                      <span className={`font-bold leading-none text-chalk ${isCompactThreeCol ? 'text-[24px]' : 'text-[30px]'}`}>
+                        {item.count}
+                      </span>
+                      <span
+                        className={`truncate font-semibold leading-none ${isCompactThreeCol ? 'text-[11px]' : 'text-[13px]'}`}
+                        style={{
+                          color: item.showPerGame
+                            ? isStrong
+                              ? 'var(--color-brass)'
+                              : meta.color
+                            : 'var(--color-pewter)',
+                        }}
+                      >
+                        {probText}
+                      </span>
                     </div>
+
+                    {!isCompactThreeCol && item.referenceText && (
+                      <div className="mt-auto pt-2 font-sans text-[10.5px] leading-snug text-pewter">
+                        {formatShortReference(item.referenceText)}
+                      </div>
+                    )}
                   </HapticTapControl>
                 );
               })}

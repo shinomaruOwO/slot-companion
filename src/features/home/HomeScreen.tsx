@@ -518,7 +518,7 @@ export function HomeScreen({
   return (
     <div
       ref={scrollContainerRef}
-      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-28 lg:pb-8"
+      className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto pb-6 lg:pb-8"
     >
       {/* サマリー＋カレンダー（左右スワイプで月移動） */}
       <div {...monthSwipe.handlers} className="overflow-x-clip">

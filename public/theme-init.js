@@ -10,7 +10,7 @@
     document.documentElement.dataset.theme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', isLight ? '#F5F5F2' : '#0E1014');
+      meta.setAttribute('content', isLight ? '#F2F2F7' : '#000000');
     }
   } catch (e) {
     // ストレージアクセス不可環境ではデフォルトテーマを維持

@@ -8,6 +8,7 @@ import {
   subscribeOverlayStack,
 } from '../src/components/overlayStack.ts';
 import { formatAxisYen } from '../src/features/analytics/logic/dateScope.ts';
+import { formatHallEventDisplayTitle } from '../src/features/home/homeEventsHelpers.ts';
 
 describe('overlayStack', () => {
   it('push/remove に連動して hasActiveOverlay と subscribeOverlayStack が通知される', () => {
@@ -60,5 +61,24 @@ describe('formatAxisYen', () => {
     assert.equal(formatAxisYen(-12500), '−12.5k');
     assert.equal(formatAxisYen(500), '+500');
     assert.equal(formatAxisYen(-500), '−500');
+  });
+});
+
+describe('formatHallEventDisplayTitle', () => {
+  it('媒体名とイベントタイトルの完全一致・部分重複プレフィックスを抑止する', () => {
+    assert.equal(formatHallEventDisplayTitle(undefined, '20周年記念日'), '20周年記念日');
+    assert.equal(formatHallEventDisplayTitle('P-WORLD', '20周年記念日'), 'P-WORLD：20周年記念日');
+    assert.equal(
+      formatHallEventDisplayTitle('スロパチステーション', 'スロパチステーション来店取材（紫）'),
+      'スロパチステーション来店取材（紫）'
+    );
+    assert.equal(
+      formatHallEventDisplayTitle('スロパチステーション', 'スロパチ来店 for 埼玉'),
+      'スロパチ来店 for 埼玉'
+    );
+    assert.equal(
+      formatHallEventDisplayTitle('セブンズTV', 'セブンズTV来店'),
+      'セブンズTV来店'
+    );
   });
 });

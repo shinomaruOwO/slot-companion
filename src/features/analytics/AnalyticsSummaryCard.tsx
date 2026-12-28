@@ -54,7 +54,7 @@ export function AnalyticsSummaryCard({
         : '';
 
   return (
-    <section className="mx-3 mt-1 overflow-hidden rounded-[20px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
+    <section className="mx-3 mt-1 overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
       <div
         key={slideAnim?.key ?? 'init'}
         className={slideAnimClass}
