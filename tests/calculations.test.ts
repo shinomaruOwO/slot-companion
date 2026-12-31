@@ -14,7 +14,9 @@ import {
   calcSessionEffectiveMetrics,
   calcSessionProfitWithMedals,
   convertMedalsToYen,
+  detectDayMedalFlowIssues,
   findPendingCarryOutSession,
+  findPreviousCarryCandidateSession,
   formatMedals,
   formatSameDayShareText,
   formatSignedMedals,
@@ -552,5 +554,157 @@ describe('calcSessionProfitWithMedals / calcDayCashflowSummary', () => {
       netProfit: 10000,
     });
     assert.equal(calcSessionEffectiveMetrics(pachi).diffMedals, null);
+  });
+
+  it('carryInUsedMedals で持ち玉からの台投資・獲得出玉・カード未使用残を正確に分離算出する', () => {
+    const hall = {
+      name: 'スパークルV',
+      exchangeRateType: 'non_equal' as const,
+      loanMedals: 46,
+      exchangeMedals: 52,
+      exchangeRateLabel: '46枚貸し52枚回収',
+      replayMemo: '',
+    };
+
+    // 持込457枚のうち200枚を台に移して使い、831枚獲得 → カード残257 + 831 = 1,088枚（差枚+631枚）
+    const s = makeSession({
+      id: 'used-breakdown',
+      hallSnapshot: hall,
+      myInvestment: 0,
+      cashInvestment: 0,
+      carryInMedals: 457,
+      carryInUsedMedals: 200,
+      myRecovery: 20500,
+      recoveryMedals: 1088,
+      netProfit: 20500 - 8788,
+    });
+    const m = calcSessionEffectiveMetrics(s);
+    assert.equal(m.carryInUsedMedals, 200);
+    assert.equal(m.unusedCarryInMedals, 257);
+    assert.equal(m.machineInvestMedals, 200);
+    assert.equal(m.machineWonMedals, 831);
+    assert.equal(m.diffMedals, 631);
+    assert.equal((m.machineWonMedals ?? 0) - (m.machineInvestMedals ?? 0), m.diffMedals);
+    assert.equal(m.effectiveInvestment, 3846); // 200 / 52 * 1000
+
+    // 終了持ち玉がカード残(257枚)を下回った場合は実消費分へ自動補正し獲得が負数にならない
+    const lostMore = makeSession({
+      ...s,
+      id: 'used-overrun',
+      recoveryMedals: 100,
+    });
+    const lm = calcSessionEffectiveMetrics(lostMore);
+    assert.equal(lm.carryInUsedMedals, 357);
+    assert.equal(lm.unusedCarryInMedals, 100);
+    assert.equal(lm.machineInvestMedals, 357);
+    assert.equal(lm.machineWonMedals, 0);
+    assert.equal(lm.diffMedals, -357);
+  });
+
+  it('12/31相当の4台チェーン不整合を検知し、総回収がマイナスにならず、修復後は1円・1枚もズレない', () => {
+    const hall = {
+      name: 'スパークルV',
+      exchangeRateType: 'non_equal' as const,
+      loanMedals: 46,
+      exchangeMedals: 52,
+      exchangeRateLabel: '46枚貸し52枚回収',
+      replayMemo: '',
+    };
+
+    const m1 = makeSession({
+      id: 'd1',
+      dateKey: '2026-12-31',
+      startedAt: 1000,
+      hallId: 'h-sp',
+      hallSnapshot: hall,
+      machineName: 'L戦国乙女5',
+      myInvestment: 43000,
+      cashInvestment: 43000,
+      myRecovery: 0,
+      recoveryMedals: 738,
+      carriedOutToNext: true,
+      netProfit: -28808,
+    });
+    const m2 = makeSession({
+      id: 'd2',
+      dateKey: '2026-12-31',
+      startedAt: 2000,
+      hallId: 'h-sp',
+      hallSnapshot: hall,
+      machineName: 'マイジャグラーVI',
+      myInvestment: 0,
+      cashInvestment: 0,
+      carryInMedals: 738,
+      myRecovery: 0,
+      recoveryMedals: 692,
+      carriedOutToNext: true,
+      netProfit: -884,
+    });
+    const m3Broken = makeSession({
+      id: 'd3',
+      dateKey: '2026-12-31',
+      startedAt: 3000,
+      hallId: 'h-sp',
+      hallSnapshot: hall,
+      machineName: 'スロット ソードアート・オンライン',
+      myInvestment: 33000,
+      cashInvestment: 33000,
+      carryInMedals: 692,
+      myRecovery: 0,
+      recoveryMedals: 457,
+      carriedOutToNext: false,
+      netProfit: -46308,
+    });
+    const m4Broken = makeSession({
+      id: 'd4',
+      dateKey: '2026-12-31',
+      startedAt: 4000,
+      hallId: 'h-sp',
+      hallSnapshot: hall,
+      machineName: 'L戦国乙女5',
+      myInvestment: 0,
+      cashInvestment: 0,
+      carryInMedals: 457,
+      myRecovery: 0,
+      recoveryMedals: 1088,
+      carriedOutToNext: false,
+      netProfit: -8788,
+    });
+
+    // 壊れた状態でも不整合2件を正確に検出し、総回収はマイナスにならない・ドローダウンは実投資を超えない
+    const brokenDay = calcEffectiveDayResult('2026-12-31', [m1, m2, m3Broken, m4Broken], null);
+    assert.equal(brokenDay.finalRecovery, 0);
+    assert.equal(brokenDay.medalFlowIssues.length, 2);
+    assert.equal(brokenDay.medalFlowIssues[0]?.kind, 'missing_carry_out');
+    assert.equal(brokenDay.medalFlowIssues[0]?.sessionId, 'd3');
+    assert.equal(brokenDay.medalFlowIssues[1]?.kind, 'unsettled_recovery_medals');
+    assert.equal(brokenDay.medalFlowIssues[1]?.sessionId, 'd4');
+    assert.equal(calcDayCashflowSummary([m1, m2, m3Broken, m4Broken]).maxDrawdown, -76000);
+
+    // 直前候補の検出（m3Broken は未確定なので次台開始時の連動候補になる）
+    assert.equal(
+      findPreviousCarryCandidateSession('2026-12-31', 'h-sp', 'スパークルV', [m1, m2, m3Broken])?.id,
+      'd3'
+    );
+
+    // 修復後（3台目＝457枚台移動、4台目＝1,088枚→20,500円換金）
+    const m3Fixed = makeSession({
+      ...m3Broken,
+      carriedOutToNext: true,
+      netProfit: -37520,
+    });
+    const m4Fixed = makeSession({
+      ...m4Broken,
+      carryInUsedMedals: 200,
+      myRecovery: 20500,
+      netProfit: 11712,
+    });
+    const fixedDay = calcEffectiveDayResult('2026-12-31', [m1, m2, m3Fixed, m4Fixed], null);
+    assert.equal(fixedDay.medalFlowIssues.length, 0);
+    assert.equal(fixedDay.totalInvestment, 76000);
+    assert.equal(fixedDay.finalRecovery, 20500);
+    assert.equal(fixedDay.finalProfit, -55500);
+    assert.equal(fixedDay.totalDiffMedals, -2408);
+    assert.equal(detectDayMedalFlowIssues([m1, m2, m3Fixed, m4Fixed]).length, 0);
   });
 });

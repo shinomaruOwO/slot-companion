@@ -233,7 +233,7 @@ export type PlayStyle = 'solo' | 'group';
 
 export type SessionStatus = 'active' | 'completed';
 
-export type InvestmentSource = 'cash' | 'stored';
+export type InvestmentSource = 'cash' | 'stored' | 'carry';
 
 export interface InvestmentLog {
   id: string;
@@ -288,6 +288,8 @@ export interface SessionRecord {
   myRecovery: number; // 換金した金額（円）
   /** 前の台から持ち込んだ持ちメダル（枚） */
   carryInMedals?: number | null;
+  /** 持込メダルのうち、この台へ移して実際に投資した枚数（枚・未記録時は null） */
+  carryInUsedMedals?: number | null;
   /** 実戦中・終了時の持ちメダル／回収枚数（枚） */
   recoveryMedals?: number | null;
   /** 終了時に貯メダルへ預入した枚数（枚） */

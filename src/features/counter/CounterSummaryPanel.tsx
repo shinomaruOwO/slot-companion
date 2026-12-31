@@ -4,8 +4,10 @@ import { SettingBadges } from '../../components/SettingTagSelector';
 import type { SessionCounterPayload, SessionRecord } from '../../db/types';
 import {
   formatMedals,
+  formatSignedMedals,
   formatYen,
   type SameDayPlaySummary,
+  type SessionEffectiveMetrics,
 } from '../session/calculations';
 import { SameDayProgressSheet } from '../session/SameDayProgressSheet';
 import { HapticTapControl } from './haptics';
@@ -20,6 +22,11 @@ interface CounterSummaryPanelProps {
   activeSheet: SummaryOverlaySheet;
   medalsText: string;
   carryInMedals: number | null;
+  carryInDraftText?: string;
+  carryInUsedDraftText?: string;
+  sessionMetrics?: SessionEffectiveMetrics;
+  prevCarryCandidateName?: string | null;
+  syncPrevCarryOnEdit?: boolean;
   currentMedals: number | null;
   estimatedMedalYen: number | null;
   undoCount: number;
@@ -36,6 +43,10 @@ interface CounterSummaryPanelProps {
   onToggleAddItem: () => void;
   onChangeMedalsText: (value: string) => void;
   onCommitMedalsText: (value: string) => void;
+  onChangeCarryInDraftText?: (value: string) => void;
+  onChangeCarryInUsedDraftText?: (value: string) => void;
+  onChangeSyncPrevCarryOnEdit?: (value: boolean) => void;
+  onCommitCarryInDraft?: (carryInRaw: string, usedRaw: string) => void;
   onSetZeroMedals: () => void;
   onAdjustMedals: (delta: number) => void;
   onIncrementGames: (delta: number) => void;
@@ -58,6 +69,11 @@ export function CounterSummaryPanel({
   activeSheet,
   medalsText,
   carryInMedals,
+  carryInDraftText = '',
+  carryInUsedDraftText = '',
+  sessionMetrics,
+  prevCarryCandidateName = null,
+  syncPrevCarryOnEdit = true,
   currentMedals,
   estimatedMedalYen,
   undoCount,
@@ -74,6 +90,10 @@ export function CounterSummaryPanel({
   onToggleAddItem,
   onChangeMedalsText,
   onCommitMedalsText,
+  onChangeCarryInDraftText,
+  onChangeCarryInUsedDraftText,
+  onChangeSyncPrevCarryOnEdit,
+  onCommitCarryInDraft,
   onSetZeroMedals,
   onAdjustMedals,
   onIncrementGames,
@@ -96,7 +116,11 @@ export function CounterSummaryPanel({
     carryInMedals !== null ||
     sameDayPlay.storedMedalInvestment > 0;
   const medalDiff =
-    carryInMedals !== null && currentMedals !== null ? currentMedals - carryInMedals : null;
+    sessionMetrics?.diffMedals ??
+    (carryInMedals !== null && currentMedals !== null ? currentMedals - carryInMedals : null);
+  const liveUsedCarry = sessionMetrics?.carryInUsedMedals ?? null;
+  const liveUnusedCarry = sessionMetrics?.unusedCarryInMedals ?? 0;
+  const liveWonMedals = sessionMetrics?.machineWonMedals ?? null;
 
   return (
     <>
@@ -211,17 +235,23 @@ export function CounterSummaryPanel({
               {currentMedals !== null ? currentMedals.toLocaleString('ja-JP') : '—'}
               <span className="ml-0.5 text-[10px] font-normal text-pewter">枚</span>
             </div>
-            {carryInMedals !== null && (
+            {(medalDiff !== null || carryInMedals !== null) && (
               <div className="mt-0.5 truncate font-num text-[10px] text-pewter">
-                持込{carryInMedals.toLocaleString('ja-JP')}
+                {liveUsedCarry !== null && liveUsedCarry > 0 ? (
+                  <span>投資{liveUsedCarry}</span>
+                ) : carryInMedals !== null ? (
+                  <span>持込{carryInMedals.toLocaleString('ja-JP')}</span>
+                ) : (
+                  <span>差枚</span>
+                )}
                 {medalDiff !== null && (
                   <span
                     className={`ml-1 font-semibold ${
-                      medalDiff >= 0 ? 'text-jade' : 'text-crimson'
+                      medalDiff > 0 ? 'text-jade' : medalDiff < 0 ? 'text-crimson' : 'text-pewter'
                     }`}
                   >
-                    ({medalDiff >= 0 ? '+' : ''}
-                    {medalDiff.toLocaleString('ja-JP')})
+                    {medalDiff >= 0 ? '+' : ''}
+                    {medalDiff.toLocaleString('ja-JP')}
                   </span>
                 )}
               </div>
@@ -346,6 +376,7 @@ export function CounterSummaryPanel({
                 onBlurCurrentGames();
               } else if (activeSheet === 'medals') {
                 onCommitMedalsText(medalsText);
+                onCommitCarryInDraft?.(carryInDraftText, carryInUsedDraftText);
               }
               onChangeActiveSheet(null);
             }}
@@ -438,45 +469,71 @@ export function CounterSummaryPanel({
         )}
 
         {activeSheet === 'medals' && (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-              {carryInMedals !== null && (
-                <span className="rounded-full bg-brass/12 px-2.5 py-0.5 font-num font-semibold text-brass">
-                  持込 {formatMedals(carryInMedals)}
-                </span>
-              )}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {carryInMedals !== null && (
+                  <span className="rounded-full bg-brass/12 px-2.5 py-0.5 font-num font-semibold text-brass">
+                    持込 {formatMedals(carryInMedals)}
+                  </span>
+                )}
+                {liveUsedCarry !== null && liveUsedCarry > 0 && (
+                  <span className="rounded-full bg-panel-raised px-2 py-0.5 font-num text-[11px] font-semibold text-chalk">
+                    台投資 {formatMedals(sessionMetrics?.machineInvestMedals ?? liveUsedCarry)}
+                    {liveWonMedals !== null && ` → 獲得 ${formatMedals(liveWonMedals)}`}
+                  </span>
+                )}
+                {medalDiff !== null && (
+                  <span
+                    className={`rounded-full px-2 py-0.5 font-num text-[11px] font-bold ${
+                      medalDiff > 0
+                        ? 'bg-jade/15 text-jade'
+                        : medalDiff < 0
+                          ? 'bg-crimson/15 text-crimson'
+                          : 'bg-panel-raised text-pewter'
+                    }`}
+                  >
+                    差枚 {formatSignedMedals(medalDiff)}
+                  </span>
+                )}
+              </div>
               {estimatedMedalYen !== null && (
                 <span className="ml-auto font-num text-pewter">
                   換算 ≒ {formatYen(estimatedMedalYen)}
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1">
-                <input
-                  id="counter-current-medals"
-                  type="text"
-                  inputMode="numeric"
-                  value={medalsText}
-                  onChange={(e) => onChangeMedalsText(e.target.value.replace(/[^\d]/g, ''))}
-                  onBlur={() => onCommitMedalsText(medalsText)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-                  }}
-                  placeholder="現在の持ちメダル（枚）"
-                  className="h-10 w-full rounded-[10px] border border-hairline bg-obsidian pr-8 pl-3 text-right font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
-                />
-                <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-pewter">
-                  枚
-                </span>
+            <div>
+              <label htmlFor="counter-current-medals" className="mb-1 block text-[11.5px] text-pewter">
+                カード総持ち玉（枚）
+              </label>
+              <div className="flex items-center gap-2">
+                <div className="relative flex-1">
+                  <input
+                    id="counter-current-medals"
+                    type="text"
+                    inputMode="numeric"
+                    value={medalsText}
+                    onChange={(e) => onChangeMedalsText(e.target.value.replace(/[^\d]/g, ''))}
+                    onBlur={() => onCommitMedalsText(medalsText)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                    }}
+                    placeholder="現在の持ちメダル（枚）"
+                    className="h-10 w-full rounded-[10px] border border-hairline bg-obsidian pr-8 pl-3 text-right font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                  />
+                  <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[12px] text-pewter">
+                    枚
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onSetZeroMedals}
+                  className="h-10 shrink-0 rounded-[10px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
+                >
+                  0枚
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={onSetZeroMedals}
-                className="h-10 shrink-0 rounded-[10px] bg-panel-raised/70 px-3 text-[12px] font-semibold text-pewter active:text-chalk"
-              >
-                0枚
-              </button>
             </div>
             <div className="grid grid-cols-5 gap-1.5">
               {([-500, -100, 100, 500, 1000] as const).map((delta) => (
@@ -495,6 +552,88 @@ export function CounterSummaryPanel({
                 </HapticTapControl>
               ))}
             </div>
+
+            {liveUnusedCarry > 0 && (
+              <div className="rounded-[10px] border border-hairline bg-obsidian/70 px-3 py-2">
+                <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                  <span className="text-pewter">
+                    カード未使用残 <span className="font-num font-semibold text-chalk">{formatMedals(liveUnusedCarry)}</span> ＋ この台の獲得
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      aria-label="この台の獲得枚数"
+                      value={liveWonMedals !== null ? String(liveWonMedals) : ''}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^\d]/g, '');
+                        const won = digits ? Number.parseInt(digits, 10) || 0 : 0;
+                        const nextTotal = liveUnusedCarry + won;
+                        onChangeMedalsText(String(nextTotal));
+                        onCommitMedalsText(String(nextTotal));
+                      }}
+                      placeholder="0"
+                      className="h-9 w-24 rounded-[8px] border border-hairline bg-panel px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                    />
+                    <span className="text-[11px] text-pewter">枚</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {(carryInMedals !== null || prevCarryCandidateName !== null) && onChangeCarryInDraftText && (
+              <div className="space-y-2 rounded-[10px] border border-hairline bg-obsidian/70 p-3">
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label htmlFor="counter-carry-in-edit" className="block text-[11px] text-pewter">
+                      持込メダル（枚）
+                    </label>
+                    <input
+                      id="counter-carry-in-edit"
+                      type="text"
+                      inputMode="numeric"
+                      value={carryInDraftText}
+                      onChange={(e) =>
+                        onChangeCarryInDraftText(e.target.value.replace(/[^\d]/g, ''))
+                      }
+                      onBlur={() => onCommitCarryInDraft?.(carryInDraftText, carryInUsedDraftText)}
+                      placeholder="例：457"
+                      className="mt-1 h-9 w-full rounded-[8px] border border-hairline bg-panel px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="counter-carry-used-edit" className="block text-[11px] text-pewter">
+                      うち台へ投資（枚）
+                    </label>
+                    <input
+                      id="counter-carry-used-edit"
+                      type="text"
+                      inputMode="numeric"
+                      value={carryInUsedDraftText}
+                      onChange={(e) =>
+                        onChangeCarryInUsedDraftText?.(e.target.value.replace(/[^\d]/g, ''))
+                      }
+                      onBlur={() => onCommitCarryInDraft?.(carryInDraftText, carryInUsedDraftText)}
+                      placeholder="例：200"
+                      className="mt-1 h-9 w-full rounded-[8px] border border-hairline bg-panel px-2.5 text-right font-num text-[15px] font-semibold text-chalk focus:border-brass focus:outline-none"
+                    />
+                  </div>
+                </div>
+                {prevCarryCandidateName && onChangeSyncPrevCarryOnEdit && (
+                  <label className="flex items-center gap-2 text-[11px] text-pewter">
+                    <input
+                      type="checkbox"
+                      checked={syncPrevCarryOnEdit}
+                      onChange={(e) => onChangeSyncPrevCarryOnEdit(e.target.checked)}
+                      className="h-4 w-4 accent-[var(--color-brass)]"
+                    />
+                    <span className="truncate">
+                      前の台（{prevCarryCandidateName}）の台移動枚数にも連動する
+                    </span>
+                  </label>
+                )}
+              </div>
+            )}
           </div>
         )}
       </BottomSheet>

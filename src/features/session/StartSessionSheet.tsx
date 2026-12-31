@@ -18,6 +18,7 @@ import {
 import { isTopOverlay, pushOverlay, removeOverlay } from '../../components/overlayStack';
 import {
   calcSameDayPlaySummary,
+  findPreviousCarryCandidateSession,
   formatMedals,
   formatYen,
   toDateKey,
@@ -74,6 +75,7 @@ export function StartSessionSheet({
   const [carryInExpanded, setCarryInExpanded] = useState(false);
   const [carryInMedalsText, setCarryInMedalsText] = useState('');
   const [autoCarriedFromPending, setAutoCarriedFromPending] = useState(false);
+  const [syncPrevCarryOut, setSyncPrevCarryOut] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   const overlayTokenRef = useRef<symbol>(Symbol('start-session-sheet'));
@@ -152,6 +154,7 @@ export function StartSessionSheet({
     setCarryInExpanded(hasCarryIn);
     setCarryInMedalsText(hasCarryIn ? String(resolvedAutoCarryIn.medals) : '');
     setAutoCarriedFromPending(resolvedAutoCarryIn.fromPending);
+    setSyncPrevCarryOut(true);
   } else if (!open && wasOpen) {
     setWasOpen(false);
   }
@@ -191,6 +194,17 @@ export function StartSessionSheet({
   const selectedHall = useMemo(
     () => halls.find((h) => h.id === selectedHallId) ?? null,
     [halls, selectedHallId]
+  );
+
+  const prevCarryCandidate = useMemo(
+    () =>
+      findPreviousCarryCandidateSession(
+        targetDateKey,
+        selectedHall?.id ?? null,
+        selectedHall?.name ?? null,
+        allSessions
+      ),
+    [targetDateKey, selectedHall?.id, selectedHall?.name, allSessions]
   );
 
   const hallSelectOptions = useMemo(
@@ -286,6 +300,15 @@ export function StartSessionSheet({
         playStyle,
         dateKey: targetDateKey,
         carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
+        syncPrevCarryOutSessionId:
+          syncPrevCarryOut &&
+          prevCarryCandidate &&
+          parsedCarryIn &&
+          parsedCarryIn > 0 &&
+          (!prevCarryCandidate.carriedOutToNext ||
+            prevCarryCandidate.recoveryMedals !== parsedCarryIn)
+            ? prevCarryCandidate.id
+            : null,
       });
       picker.clearSelection();
       onStarted(session);
@@ -502,6 +525,19 @@ export function StartSessionSheet({
                         : '前の台の持ち玉を引き継いでいます'}
                     </p>
                   )}
+                {prevCarryCandidate && carryInMedalsText && Number(carryInMedalsText) > 0 && (
+                  <label className="flex items-center gap-2 pt-0.5 text-[11px] text-pewter">
+                    <input
+                      type="checkbox"
+                      checked={syncPrevCarryOut}
+                      onChange={(e) => setSyncPrevCarryOut(e.target.checked)}
+                      className="h-4 w-4 accent-[var(--color-brass)]"
+                    />
+                    <span className="truncate">
+                      前の台（{prevCarryCandidate.machineName}）の台移動枚数も {Number(carryInMedalsText).toLocaleString('ja-JP')}枚 に合わせる
+                    </span>
+                  </label>
+                )}
               </div>
             ) : (
               <button

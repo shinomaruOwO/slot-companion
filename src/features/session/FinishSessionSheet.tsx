@@ -27,7 +27,13 @@ import { AmountText } from '../../components/AmountText';
 import { SessionPhotoGallery } from '../../components/SessionPhotoGallery';
 import { SettingTagSelector } from '../../components/SettingTagSelector';
 import { SESSION_FORM_POLICY } from '../../domain/policies';
-import { computeFinishSessionPreview, type RoundingUnit } from '../../domain/sessionDraft';
+import {
+  computeFinishSessionPreview,
+  hasUnresolvedRecoveryMedals,
+  parseExchangeRate,
+  parseOptionalNonNegativeInt,
+  type RoundingUnit,
+} from '../../domain/sessionDraft';
 import {
   shouldAutoOpenFinishDetailsSection,
   shouldAutoOpenFinishStoredSection,
@@ -37,13 +43,16 @@ import {
   calcMedalsExactYen,
   calcSameDayPlaySummary,
   calcSessionProfitWithMedals,
+  convertMedalsToYen,
   formatMedals,
+  formatSignedMedals,
   formatYen,
   parseMedalsPerThousandYen,
+  resolveLoanMedalsPerPush,
 } from './calculations';
 import { MedalRateConverterPanel } from './MedalRateConverterPanel';
 
-export type FinishSheetMode = 'move' | 'cashout';
+export type FinishSheetMode = 'move' | 'cashout' | 'stored';
 export type FinishNextAction = 'home' | 'next_machine' | 'keep_medals' | 'group_settle';
 export interface FinishCompletedMeta {
   dateKey: string;
@@ -106,6 +115,9 @@ export function FinishSessionSheet({
   );
   const [recoveryText, setRecoveryText] = useState('');
   const [storedOutMedalsText, setStoredOutMedalsText] = useState('');
+  const [carryInUsedText, setCarryInUsedText] = useState('');
+  const [recoveryManuallyEdited, setRecoveryManuallyEdited] = useState(false);
+  const [storedOutManuallyEdited, setStoredOutManuallyEdited] = useState(false);
   const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(
     session?.confirmedSetting ?? null
   );
@@ -133,7 +145,7 @@ export function FinishSessionSheet({
   const [syncedSessionKey, setSyncedSessionKey] = useState('');
   const currentKey =
     session && open
-      ? `${session.id}:${initialMode}:${session.myInvestment}:${session.cashInvestment ?? ''}:${session.storedMedalInvestment ?? ''}:${session.recoveryMedals ?? ''}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
+      ? `${session.id}:${initialMode}:${session.myInvestment}:${session.cashInvestment ?? ''}:${session.storedMedalInvestment ?? ''}:${session.carryInMedals ?? ''}:${session.carryInUsedMedals ?? ''}:${session.recoveryMedals ?? ''}:${session.memo}:${session.confirmedSetting ?? ''}:${session.estimatedSetting ?? ''}`
       : '';
   if (open && session && currentKey !== syncedSessionKey) {
     setSyncedSessionKey(currentKey);
@@ -145,8 +157,15 @@ export function FinishSessionSheet({
         : Math.max(0, session.myInvestment - initStoredIn * 20);
     setCashInvestText(String(initCash));
     setStoredInvestMedalsText(initStoredIn > 0 ? String(initStoredIn) : '');
+    setCarryInUsedText(
+      session.carryInUsedMedals !== null && session.carryInUsedMedals !== undefined
+        ? String(session.carryInUsedMedals)
+        : ''
+    );
     setRecoveryText('');
     setStoredOutMedalsText('');
+    setRecoveryManuallyEdited(false);
+    setStoredOutManuallyEdited(false);
     setConfirmedSetting(session.confirmedSetting ?? null);
     setEstimatedSetting(session.estimatedSetting ?? null);
     setMemo(session.memo);
@@ -202,6 +221,30 @@ export function FinishSessionSheet({
 
   const carryInMedals =
     session?.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
+  const parsedCarryInUsed = useMemo(
+    () => parseOptionalNonNegativeInt(carryInUsedText),
+    [carryInUsedText]
+  );
+  const loanMedalsPerPush = session ? resolveLoanMedalsPerPush(session.hallSnapshot) : 50;
+
+  // 枚数入力に連動して換金回収／貯メダル預入を自動反映（手動編集時のみ自動上書きを停止）
+  const rawParsedMedals = parseOptionalNonNegativeInt(medalsText);
+  const rawExchangeRate = parseExchangeRate(ratePer1000Text);
+  const autoMedalYen = convertMedalsToYen(rawParsedMedals ?? 0, rawExchangeRate, roundUnit);
+
+  const effectiveRecoveryText =
+    mode === 'cashout' && !recoveryManuallyEdited && rawParsedMedals !== null && rawParsedMedals > 0
+      ? String(autoMedalYen)
+      : mode === 'stored' && !recoveryManuallyEdited
+        ? ''
+        : recoveryText;
+
+  const effectiveStoredOutText =
+    mode === 'stored' && !storedOutManuallyEdited && rawParsedMedals !== null && rawParsedMedals > 0
+      ? String(rawParsedMedals)
+      : mode === 'cashout' && !storedOutManuallyEdited
+        ? ''
+        : storedOutMedalsText;
 
   const {
     cashInvestment,
@@ -212,27 +255,36 @@ export function FinishSessionSheet({
     exchangeRate,
     normalProfitResult,
     convertedMedalYen,
+    carryInUsedMedals: effectiveCarryInUsed,
+    unusedCarryInMedals,
+    machineInvestMedals,
+    machineWonMedals,
+    diffMedals,
   } = useMemo(
     () =>
       computeFinishSessionPreview({
         cashInvestText,
         storedInvestMedalsText,
-        recoveryText,
-        storedOutMedalsText,
+        recoveryText: effectiveRecoveryText,
+        storedOutMedalsText: effectiveStoredOutText,
         medalsText,
         ratePer1000Text,
         roundUnit,
         carryInMedals,
+        carryInUsedMedals: parsedCarryInUsed,
+        loanMedalsPerPush,
       }),
     [
       cashInvestText,
       storedInvestMedalsText,
-      recoveryText,
-      storedOutMedalsText,
+      effectiveRecoveryText,
+      effectiveStoredOutText,
       medalsText,
       ratePer1000Text,
       roundUnit,
       carryInMedals,
+      parsedCarryInUsed,
+      loanMedalsPerPush,
     ]
   );
 
@@ -264,15 +316,29 @@ export function FinishSessionSheet({
   const projectedDayTotalProfit = otherCompletedProfit + effectiveThisMachineProfit;
 
   const hasUnappliedMedalsInCashout =
-    mode === 'cashout' &&
-    parsedMedals !== null &&
-    parsedMedals > 0 &&
-    myRecovery === 0 &&
-    storedOutMedals === 0;
+    mode !== 'move' &&
+    hasUnresolvedRecoveryMedals({
+      recoveryMedals: parsedMedals,
+      myRecovery,
+      storedOutMedals,
+      carriedOutToNext: false,
+    });
 
   const isGroupDay = Boolean(sameDayPlay?.isGroupDay || session.playStyle === 'group');
-  const medalDiff =
-    carryInMedals !== null && parsedMedals !== null ? parsedMedals - carryInMedals : null;
+
+  const handleSelectMode = (nextMode: FinishSheetMode) => {
+    setMode(nextMode);
+    if (nextMode === 'cashout') {
+      setRecoveryManuallyEdited(false);
+      setStoredOutManuallyEdited(false);
+      setStoredOutMedalsText('');
+    } else if (nextMode === 'stored') {
+      setRecoveryManuallyEdited(false);
+      setStoredOutManuallyEdited(false);
+      setRecoveryText('');
+      setStoredSectionOpen(true);
+    }
+  };
 
   const adjustMoveMedals = (delta: number) => {
     const base = parsedMedals ?? 0;
@@ -282,10 +348,14 @@ export function FinishSessionSheet({
 
   const addRecoveryQuick = (delta: number) => {
     const next = Math.max(0, myRecovery + delta);
+    setRecoveryManuallyEdited(true);
     setRecoveryText(next === 0 ? '' : String(next));
   };
 
   const handleApplyMedalYen = () => {
+    setMode('cashout');
+    setRecoveryManuallyEdited(false);
+    setStoredOutManuallyEdited(false);
     setRecoveryText(String(convertedMedalYen));
     setStoredOutMedalsText('');
     setShowMedalCalc(false);
@@ -294,15 +364,22 @@ export function FinishSessionSheet({
 
   const handleApplyStoredOut = () => {
     if (!parsedMedals || parsedMedals <= 0) return;
+    setMode('stored');
+    setStoredOutManuallyEdited(false);
+    setRecoveryManuallyEdited(false);
     setStoredOutMedalsText(String(parsedMedals));
     setRecoveryText('');
     onNotify(`${formatMedals(parsedMedals)}を貯メダル預入に反映しました`);
   };
 
   const handleSave = async (action: FinishNextAction) => {
+    const isMoveAction = action === 'next_machine' || action === 'keep_medals';
+    if (!isMoveAction && hasUnappliedMedalsInCashout) {
+      onNotify('持ち玉が回収額・貯メダルに未反映です。反映または台移動を選択してください', 'error');
+      return;
+    }
     setSaving(true);
     try {
-      const isMoveAction = action === 'next_machine' || action === 'keep_medals';
       const carryOut = isMoveAction && moveCarryMedals > 0;
       const finalProfitResult = calcSessionProfitWithMedals({
         cashInvestment,
@@ -320,6 +397,7 @@ export function FinishSessionSheet({
         myInvestment: finalProfitResult.newInvestmentYen,
         cashInvestment,
         storedMedalInvestment,
+        carryInUsedMedals: effectiveCarryInUsed,
         myRecovery: isMoveAction ? 0 : myRecovery,
         recoveryMedals: resolvedRecoveryMedals,
         storedOutMedals: !isMoveAction && storedOutMedals > 0 ? storedOutMedals : null,
@@ -364,7 +442,12 @@ export function FinishSessionSheet({
     onNotify('進行中の実戦を取り消しました');
   };
 
-  const sheetTitle = mode === 'move' ? '台移動（持ち玉で移動）' : '実戦を終了';
+  const sheetTitle =
+    mode === 'move'
+      ? '台移動（持ち玉で移動）'
+      : mode === 'stored'
+        ? '実戦を終了（貯メダル預入）'
+        : '実戦を終了';
 
   return (
     <BottomSheet
@@ -377,9 +460,17 @@ export function FinishSessionSheet({
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2 rounded-[10px] border border-hairline bg-obsidian px-3 py-2 text-[12px]">
               <div>
-                <span className="text-pewter">本日総投資</span>
-                <div className="font-num text-[15px] font-bold text-chalk">
-                  {formatYen(projectedDayTotalInvestment)}
+                <span className="text-pewter">この台の差枚</span>
+                <div
+                  className={`font-num text-[17px] font-bold ${
+                    (diffMedals ?? 0) > 0
+                      ? 'text-jade'
+                      : (diffMedals ?? 0) < 0
+                        ? 'text-crimson'
+                        : 'text-chalk'
+                  }`}
+                >
+                  {diffMedals !== null ? formatSignedMedals(diffMedals) : '—'}
                 </div>
               </div>
               <div className="text-right">
@@ -422,7 +513,22 @@ export function FinishSessionSheet({
           <div className="space-y-2.5">
             <div className="flex items-end justify-between gap-2 px-1">
               <div>
-                <div className="text-[11.5px] text-pewter">この台の収支</div>
+                <div className="flex items-center gap-1.5 text-[11.5px] text-pewter">
+                  <span>この台の収支</span>
+                  {diffMedals !== null && (
+                    <span
+                      className={`font-num font-bold ${
+                        diffMedals > 0
+                          ? 'text-jade'
+                          : diffMedals < 0
+                            ? 'text-crimson'
+                            : 'text-pewter'
+                      }`}
+                    >
+                      ({formatSignedMedals(diffMedals)})
+                    </span>
+                  )}
+                </div>
                 <AmountText amount={effectiveThisMachineProfit} className="text-[24px] font-bold" />
               </div>
               {(sameDayPlay?.otherMachineCount ?? 0) > 0 && (
@@ -437,19 +543,23 @@ export function FinishSessionSheet({
 
             <button
               type="button"
-              disabled={saving}
+              disabled={saving || hasUnappliedMedalsInCashout}
               onClick={() => void handleSave('home')}
-              className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed"
+              className="tactile-brass h-12 w-full rounded-[10px] bg-brass text-[16px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-45"
             >
-              {saving ? '保存中…' : '実戦を記録'}
+              {saving
+                ? '保存中…'
+                : hasUnappliedMedalsInCashout
+                  ? '持ち玉の換金／貯メダル／台移動を選択してください'
+                  : '実戦を記録'}
             </button>
 
             {shouldShowFinishGroupSettleCta(isGroupDay) && (
               <button
                 type="button"
-                disabled={saving}
+                disabled={saving || hasUnappliedMedalsInCashout}
                 onClick={() => void handleSave('group_settle')}
-                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] border border-brass bg-brass/16 text-[13px] font-semibold text-brass active:bg-brass/24"
+                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] border border-brass bg-brass/16 text-[13px] font-semibold text-brass active:bg-brass/24 disabled:opacity-45"
               >
                 <Users className="h-4 w-4 shrink-0" />
                 <span>記録してノリ打ち精算へ進む</span>
@@ -460,27 +570,37 @@ export function FinishSessionSheet({
       }
     >
       <div className="space-y-4">
-        {/* モード切替セグメント（台移動 vs 換金・貯メダル終了） */}
-        <div className="ui-segment-track grid grid-cols-2 gap-1">
+        {/* モード切替3択セグメント（台移動 vs 換金終了 vs 貯メダル） */}
+        <div className="ui-segment-track grid grid-cols-3 gap-1">
           <button
             type="button"
-            onClick={() => setMode('move')}
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-[8px] text-[12.5px] font-semibold transition-colors ${
+            onClick={() => handleSelectMode('move')}
+            className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
               mode === 'move' ? 'bg-panel text-brass' : 'text-pewter active:text-chalk'
             }`}
           >
             <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
-            <span>台移動（持ち玉）</span>
+            <span>台移動</span>
           </button>
           <button
             type="button"
-            onClick={() => setMode('cashout')}
-            className={`flex h-9 items-center justify-center gap-1.5 rounded-[8px] text-[12.5px] font-semibold transition-colors ${
+            onClick={() => handleSelectMode('cashout')}
+            className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
               mode === 'cashout' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
             }`}
           >
             <Flag className="h-3.5 w-3.5 shrink-0" />
-            <span>換金・貯メダル終了</span>
+            <span>換金終了</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSelectMode('stored')}
+            className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
+              mode === 'stored' ? 'bg-panel text-jade' : 'text-pewter active:text-chalk'
+            }`}
+          >
+            <Coins className="h-3.5 w-3.5 shrink-0" />
+            <span>貯メダル</span>
           </button>
         </div>
 
@@ -526,26 +646,91 @@ export function FinishSessionSheet({
           </div>
         )}
 
-        {/* 持込メダル表示 */}
+        {/* 持込メダル・台へ移した投資枚数・獲得内訳 */}
         {carryInMedals !== null && (
-          <div className="flex items-center justify-between rounded-[8px] border border-brass/30 bg-brass/10 px-3 py-2 text-[12px]">
-            <span className="inline-flex items-center gap-1.5 font-medium text-brass">
-              <Coins className="h-3.5 w-3.5" />
-              前の台からの持込メダル
-            </span>
-            <span className="font-num font-bold text-chalk">
-              {formatMedals(carryInMedals)}
-              {medalDiff !== null && (
-                <span
-                  className={`ml-1.5 text-[11px] ${
-                    medalDiff >= 0 ? 'text-jade' : 'text-crimson'
-                  }`}
+          <div className="space-y-2 rounded-[10px] border border-brass/30 bg-brass/10 px-3 py-2.5 text-[12px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-medium text-brass">
+                <Coins className="h-3.5 w-3.5" />
+                前の台からの持込メダル
+              </span>
+              <span className="font-num font-bold text-chalk">
+                {formatMedals(carryInMedals)}
+                {diffMedals !== null && (
+                  <span
+                    className={`ml-1.5 text-[11px] ${
+                      diffMedals > 0
+                        ? 'text-jade'
+                        : diffMedals < 0
+                          ? 'text-crimson'
+                          : 'text-pewter'
+                    }`}
+                  >
+                    (差枚 {formatSignedMedals(diffMedals)})
+                  </span>
+                )}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 border-t border-brass/20 pt-2">
+              <div>
+                <label
+                  htmlFor="finish-carry-used"
+                  className="block text-[11px] text-pewter"
                 >
-                  ({medalDiff >= 0 ? '+' : ''}
-                  {medalDiff.toLocaleString('ja-JP')}枚)
+                  うち台へ投資（枚・任意）
+                </label>
+                <input
+                  id="finish-carry-used"
+                  type="number"
+                  inputMode="numeric"
+                  value={carryInUsedText}
+                  onChange={(e) => setCarryInUsedText(e.target.value)}
+                  placeholder={`全額 (${carryInMedals})`}
+                  className="mt-1 h-9 w-full rounded-[7px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="finish-machine-won"
+                  className="block text-[11px] text-pewter"
+                >
+                  {unusedCarryInMedals > 0
+                    ? `この台の獲得（カード残 ${unusedCarryInMedals}）`
+                    : 'この台の獲得（枚）'}
+                </label>
+                <input
+                  id="finish-machine-won"
+                  type="number"
+                  inputMode="numeric"
+                  value={machineWonMedals !== null ? String(machineWonMedals) : ''}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/[^\d]/g, '');
+                    if (!digits) {
+                      setMedalsText(unusedCarryInMedals > 0 ? String(unusedCarryInMedals) : '');
+                      return;
+                    }
+                    const won = Number.parseInt(digits, 10) || 0;
+                    setMedalsText(String(unusedCarryInMedals + won));
+                  }}
+                  placeholder="獲得枚数"
+                  className="mt-1 h-9 w-full rounded-[7px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {effectiveCarryInUsed !== null && machineWonMedals !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-num text-pewter">
+                <span>
+                  この台：投資 <strong className="text-chalk">{formatMedals(machineInvestMedals)}</strong> → 獲得{' '}
+                  <strong className="text-chalk">{formatMedals(machineWonMedals)}</strong>
                 </span>
-              )}
-            </span>
+                <span>
+                  カード残 {formatMedals(unusedCarryInMedals)} ＋ 獲得 ={' '}
+                  <strong className="text-brass">{formatMedals(parsedMedals ?? 0)}</strong>
+                </span>
+              </div>
+            )}
           </div>
         )}
 
@@ -754,10 +939,17 @@ export function FinishSessionSheet({
                         </button>
                         <button
                           type="button"
-                          onClick={() => setMode('move')}
+                          onClick={handleApplyStoredOut}
+                          className="h-9 rounded-[7px] border border-jade/50 bg-jade/15 px-2.5 text-[11.5px] font-bold text-jade"
+                        >
+                          貯メダル預入へ切替
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectMode('move')}
                           className="h-9 rounded-[7px] border border-brass/50 bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass"
                         >
-                          持ち玉で台移動へ切替
+                          台移動へ切替
                         </button>
                       </div>
                     </div>
@@ -813,13 +1005,22 @@ export function FinishSessionSheet({
                   <div>
                     <label htmlFor="finish-recovery" className="block text-[12px] text-pewter">
                       換金回収（円）
+                      {mode === 'cashout' &&
+                        !recoveryManuallyEdited &&
+                        parsedMedals !== null &&
+                        parsedMedals > 0 && (
+                          <span className="ml-1 text-[10.5px] font-semibold text-brass">自動換算</span>
+                        )}
                     </label>
                     <input
                       id="finish-recovery"
                       type="number"
                       inputMode="numeric"
-                      value={recoveryText}
-                      onChange={(e) => setRecoveryText(e.target.value)}
+                      value={effectiveRecoveryText}
+                      onChange={(e) => {
+                        setRecoveryManuallyEdited(true);
+                        setRecoveryText(e.target.value);
+                      }}
                       placeholder="0"
                       className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
                     />
@@ -827,13 +1028,22 @@ export function FinishSessionSheet({
                   <div>
                     <label htmlFor="finish-stored-out" className="block text-[12px] text-pewter">
                       貯メダル預入（枚）
+                      {mode === 'stored' &&
+                        !storedOutManuallyEdited &&
+                        parsedMedals !== null &&
+                        parsedMedals > 0 && (
+                          <span className="ml-1 text-[10.5px] font-semibold text-jade">自動反映</span>
+                        )}
                     </label>
                     <input
                       id="finish-stored-out"
                       type="number"
                       inputMode="numeric"
-                      value={storedOutMedalsText}
-                      onChange={(e) => setStoredOutMedalsText(e.target.value)}
+                      value={effectiveStoredOutText}
+                      onChange={(e) => {
+                        setStoredOutManuallyEdited(true);
+                        setStoredOutMedalsText(e.target.value);
+                      }}
                       placeholder="0"
                       className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
                     />
@@ -868,8 +1078,11 @@ export function FinishSessionSheet({
                     id="finish-recovery"
                     type="number"
                     inputMode="numeric"
-                    value={recoveryText}
-                    onChange={(e) => setRecoveryText(e.target.value)}
+                    value={effectiveRecoveryText}
+                    onChange={(e) => {
+                      setRecoveryManuallyEdited(true);
+                      setRecoveryText(e.target.value);
+                    }}
                     placeholder="0"
                     className="mt-1 h-11 w-full rounded-[8px] border border-hairline bg-obsidian px-3 font-num text-[20px] font-semibold text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
                   />
@@ -881,7 +1094,10 @@ export function FinishSessionSheet({
             <div className="grid grid-cols-4 gap-1.5">
               <button
                 type="button"
-                onClick={() => setRecoveryText('0')}
+                onClick={() => {
+                  setRecoveryManuallyEdited(true);
+                  setRecoveryText('0');
+                }}
                 className="h-9 rounded-[6px] border border-hairline bg-obsidian text-[12px] text-pewter active:bg-panel-raised"
               >
                 0円

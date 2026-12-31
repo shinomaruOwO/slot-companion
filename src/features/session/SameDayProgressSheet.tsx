@@ -244,24 +244,30 @@ export function SameDayProgressSheet({
           ) : (
             <div className="flex flex-wrap gap-1.5 rounded-[10px] border border-hairline bg-obsidian p-2.5">
               {recentLogs.map((log) => {
+                const isCarry = log.source === 'carry';
                 const isStored = log.source === 'stored';
-                const label = isStored && (log.medals ?? 0) > 0
-                  ? `貯 +${log.medals}枚 (${formatYen(log.amount)})`
-                  : log.amount > 0
-                    ? `+${formatYen(log.amount)}`
-                    : formatYen(log.amount);
+                const label =
+                  isCarry && (log.medals ?? 0) > 0
+                    ? `持 +${log.medals}枚`
+                    : isStored && (log.medals ?? 0) > 0
+                      ? `貯 +${log.medals}枚 (${formatYen(log.amount)})`
+                      : log.amount > 0
+                        ? `+${formatYen(log.amount)}`
+                        : formatYen(log.amount);
                 return (
                   <span
                     key={log.id}
                     className={`inline-flex items-center gap-1 rounded-[7px] border px-2 py-1 font-num text-[11px] ${
-                      isStored
-                        ? 'border-jade/30 bg-jade/10 text-jade'
-                        : log.amount > 0
-                          ? 'border-hairline bg-panel text-chalk'
-                          : 'border-crimson/35 bg-crimson/10 text-crimson'
+                      isCarry
+                        ? 'border-brass/35 bg-brass/12 text-brass'
+                        : isStored
+                          ? 'border-jade/30 bg-jade/10 text-jade'
+                          : log.amount > 0
+                            ? 'border-hairline bg-panel text-chalk'
+                            : 'border-crimson/35 bg-crimson/10 text-crimson'
                     }`}
                   >
-                    {isStored ? (
+                    {isCarry || isStored ? (
                       <Coins className="h-3 w-3 shrink-0" />
                     ) : (
                       <Banknote className="h-3 w-3 shrink-0 text-pewter" />

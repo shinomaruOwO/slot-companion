@@ -108,6 +108,48 @@ function normalizeOptionalMedals(value: number | null | undefined): number | nul
   return rounded;
 }
 
+function normalizeCarryInUsedMedals(
+  carryInMedals: number | null | undefined,
+  carryInUsedMedals: number | null | undefined
+): number | null {
+  const carryIn = normalizeOptionalMedals(carryInMedals);
+  if (carryIn === null || carryIn <= 0) return null;
+  const used = normalizeOptionalMedals(carryInUsedMedals);
+  if (used === null) return null;
+  return Math.min(carryIn, used);
+}
+
+function buildCarryOutUpdatePatch(
+  existing: SessionRecord,
+  nextMedals: number,
+  now: number
+): Partial<SessionRecord> {
+  const exchangeRate = resolveExchangeMedalsPerThousandValue(existing.hallSnapshot);
+  const storedIn = Math.max(0, Math.round(existing.storedMedalInvestment ?? 0));
+  const storedInYen = calcMedalsExactYen(storedIn, exchangeRate);
+  const cashInv =
+    typeof existing.cashInvestment === 'number' && Number.isFinite(existing.cashInvestment)
+      ? Math.max(0, Math.round(existing.cashInvestment))
+      : Math.max(0, existing.myInvestment - storedInYen);
+  const profitResult = calcSessionProfitWithMedals({
+    cashInvestment: cashInv,
+    storedMedalInvestment: storedIn,
+    carryInMedals: existing.carryInMedals ?? 0,
+    cashRecovery: 0,
+    storedOutMedals: 0,
+    carryOutMedals: nextMedals,
+    exchangeMedalsPerThousand: exchangeRate,
+  });
+  return {
+    myRecovery: 0,
+    recoveryMedals: nextMedals,
+    storedOutMedals: null,
+    carriedOutToNext: nextMedals > 0,
+    netProfit: profitResult.netProfit,
+    updatedAt: now,
+  };
+}
+
 export async function startNewSession(input: {
   hallId: string | null;
   hallSnapshot: HallSnapshot;
@@ -117,6 +159,7 @@ export async function startNewSession(input: {
   playStyle: PlayStyle;
   dateKey?: string;
   carryInMedals?: number | null;
+  syncPrevCarryOutSessionId?: string | null;
 }): Promise<SessionRecord> {
   const now = Date.now();
   const resolved = await resolveSessionHallAndMachine(input);
@@ -146,7 +189,20 @@ export async function startNewSession(input: {
     createdAt: now,
     updatedAt: now,
   };
-  await db.sessions.add(session);
+  let syncedPrev = false;
+  await db.transaction('rw', db.sessions, async () => {
+    if (input.syncPrevCarryOutSessionId && effectiveCarryIn !== null) {
+      const prev = await db.sessions.get(input.syncPrevCarryOutSessionId);
+      if (prev && prev.status === 'completed') {
+        await db.sessions.update(prev.id, buildCarryOutUpdatePatch(prev, effectiveCarryIn, now));
+        syncedPrev = true;
+      }
+    }
+    await db.sessions.add(session);
+  });
+  if (syncedPrev) {
+    scheduleAutoRepoSync();
+  }
   return session;
 }
 
@@ -161,6 +217,64 @@ export async function updateSessionMedals(
   });
 }
 
+/**
+ * 進行中セッションの持込メダル・使用持込枚数を更新し、必要に応じ同日直前台の台移動枚数も連動同期する
+ */
+export async function updateSessionCarryIn(
+  sessionId: string,
+  input: {
+    carryInMedals: number | null;
+    carryInUsedMedals?: number | null;
+    syncPrevSessionId?: string | null;
+  }
+): Promise<void> {
+  let syncedPrev = false;
+  await db.transaction('rw', db.sessions, async () => {
+    const current = await db.sessions.get(sessionId);
+    if (!current) return;
+    const now = Date.now();
+    const rawCarryIn = normalizeOptionalMedals(input.carryInMedals);
+    const nextCarryIn = rawCarryIn !== null && rawCarryIn > 0 ? rawCarryIn : null;
+    const nextUsed =
+      input.carryInUsedMedals !== undefined
+        ? normalizeCarryInUsedMedals(nextCarryIn, input.carryInUsedMedals)
+        : normalizeCarryInUsedMedals(nextCarryIn, current.carryInUsedMedals);
+
+    const prevCarryIn = Math.max(0, Math.round(current.carryInMedals ?? 0));
+    const prevUsed = Math.max(0, Math.round(current.carryInUsedMedals ?? 0));
+    const nextUnused =
+      nextCarryIn !== null ? Math.max(0, nextCarryIn - (nextUsed ?? 0)) : null;
+    const prevUnused = Math.max(0, prevCarryIn - prevUsed);
+
+    let nextRecoveryMedals = current.recoveryMedals;
+    if (nextCarryIn !== null) {
+      if (current.recoveryMedals === null || current.recoveryMedals === undefined) {
+        nextRecoveryMedals = nextUnused;
+      } else if (current.recoveryMedals === prevUnused) {
+        nextRecoveryMedals = nextUnused;
+      }
+    }
+
+    await db.sessions.update(sessionId, {
+      carryInMedals: nextCarryIn,
+      carryInUsedMedals: nextUsed,
+      recoveryMedals: nextRecoveryMedals,
+      updatedAt: now,
+    });
+
+    if (input.syncPrevSessionId && nextCarryIn !== null) {
+      const prev = await db.sessions.get(input.syncPrevSessionId);
+      if (prev && prev.status === 'completed') {
+        await db.sessions.update(prev.id, buildCarryOutUpdatePatch(prev, nextCarryIn, now));
+        syncedPrev = true;
+      }
+    }
+  });
+  if (syncedPrev) {
+    scheduleAutoRepoSync();
+  }
+}
+
 export type AdjustSessionInvestmentInput =
   | number
   | {
@@ -168,12 +282,18 @@ export type AdjustSessionInvestmentInput =
       pushes: number;
       loanMedals: number;
       exchangeMedals: number;
+      /** source === 'carry' で残り全部など任意枚数を直接移す場合に使用 */
+      exactMedals?: number;
     };
 
 export async function adjustSessionInvestment(
   sessionId: string,
   deltaOrInput: AdjustSessionInvestmentInput
-): Promise<void> {
+): Promise<{ actualMedals: number; remainingCarryMedals: number | null }> {
+  let outcome: { actualMedals: number; remainingCarryMedals: number | null } = {
+    actualMedals: 0,
+    remainingCarryMedals: null,
+  };
   await db.transaction('rw', db.sessions, async () => {
     const current = await db.sessions.get(sessionId);
     if (!current) return;
@@ -186,6 +306,45 @@ export async function adjustSessionInvestment(
       deltaYen = deltaOrInput;
     } else {
       source = deltaOrInput.source;
+      if (source === 'carry') {
+        const carryIn = Math.max(0, Math.round(current.carryInMedals ?? 0));
+        const currentUsed = Math.max(0, Math.round(current.carryInUsedMedals ?? 0));
+        const remaining = Math.max(0, carryIn - currentUsed);
+        const requested =
+          deltaOrInput.exactMedals !== undefined
+            ? Math.max(0, Math.round(deltaOrInput.exactMedals))
+            : Math.round(Math.max(0, deltaOrInput.pushes) * deltaOrInput.loanMedals);
+        const actualMedals = Math.min(remaining, requested);
+        if (actualMedals <= 0) {
+          outcome = { actualMedals: 0, remainingCarryMedals: remaining };
+          return;
+        }
+        const nextUsed = currentUsed + actualMedals;
+        const nextRemaining = Math.max(0, carryIn - nextUsed);
+        const nextRecoveryMedals =
+          current.recoveryMedals !== null && current.recoveryMedals !== undefined
+            ? Math.max(0, current.recoveryMedals - actualMedals)
+            : nextRemaining;
+        const nextLogs = [
+          ...current.investmentLogs,
+          {
+            id: createId(),
+            amount: 0,
+            source: 'carry' as const,
+            medals: actualMedals,
+            at: Date.now(),
+          },
+        ];
+        await db.sessions.update(sessionId, {
+          carryInUsedMedals: nextUsed,
+          recoveryMedals: nextRecoveryMedals,
+          investmentLogs: nextLogs,
+          updatedAt: Date.now(),
+        });
+        outcome = { actualMedals, remainingCarryMedals: nextRemaining };
+        return;
+      }
+
       const pushes = Math.max(0, deltaOrInput.pushes);
       const medals = Math.round(pushes * deltaOrInput.loanMedals);
       deltaMedals = medals;
@@ -228,11 +387,13 @@ export async function adjustSessionInvestment(
       netProfit: current.status === 'active' ? -nextInvestment : current.netProfit,
       updatedAt: Date.now(),
     });
+    outcome = { actualMedals: deltaMedals ?? 0, remainingCarryMedals: null };
   });
+  return outcome;
 }
 
 /**
- * 直前の投資打刻を1回分取り消す（現金・貯メダル両対応）
+ * 直前の投資打刻を1回分取り消す（現金・貯メダル・持ち玉投資すべて対応）
  */
 export async function undoLastSessionInvestment(
   sessionId: string
@@ -244,7 +405,12 @@ export async function undoLastSessionInvestment(
   };
   await db.transaction('rw', db.sessions, async () => {
     const current = await db.sessions.get(sessionId);
-    if (!current || (current.myInvestment <= 0 && (current.storedMedalInvestment ?? 0) <= 0)) {
+    if (
+      !current ||
+      (current.myInvestment <= 0 &&
+        (current.storedMedalInvestment ?? 0) <= 0 &&
+        (current.carryInUsedMedals ?? 0) <= 0)
+    ) {
       return;
     }
 
@@ -254,6 +420,24 @@ export async function undoLastSessionInvestment(
       if (last && (last.amount > 0 || (last.medals ?? 0) > 0)) {
         logs.pop();
         const source: InvestmentSource = last.source ?? 'cash';
+        if (source === 'carry') {
+          const currentUsed = Math.max(0, Math.round(current.carryInUsedMedals ?? 0));
+          const lastMedals = Math.max(0, Math.round(last.medals ?? 0));
+          const nextUsed = Math.max(0, currentUsed - lastMedals);
+          const undoneMedals = currentUsed - nextUsed;
+          const nextRecoveryMedals =
+            current.recoveryMedals !== null && current.recoveryMedals !== undefined
+              ? current.recoveryMedals + undoneMedals
+              : current.recoveryMedals;
+          result = { amount: 0, source: 'carry', medals: undoneMedals };
+          await db.sessions.update(sessionId, {
+            carryInUsedMedals: nextUsed,
+            recoveryMedals: nextRecoveryMedals,
+            investmentLogs: logs,
+            updatedAt: Date.now(),
+          });
+          return;
+        }
         const nextInvestment = Math.max(0, current.myInvestment - last.amount);
         const undoneYen = current.myInvestment - nextInvestment;
         const currentCash = current.cashInvestment ?? current.myInvestment;
@@ -345,6 +529,7 @@ export async function completeSession(
     myInvestment: number;
     cashInvestment?: number;
     storedMedalInvestment?: number;
+    carryInUsedMedals?: number | null;
     myRecovery: number;
     recoveryMedals?: number | null;
     storedOutMedals?: number | null;
@@ -365,6 +550,10 @@ export async function completeSession(
     input.cashInvestment !== undefined
       ? Math.max(0, Math.round(input.cashInvestment))
       : existing?.cashInvestment;
+  const carryInUsed =
+    input.carryInUsedMedals !== undefined
+      ? normalizeCarryInUsedMedals(existing?.carryInMedals, input.carryInUsedMedals)
+      : normalizeCarryInUsedMedals(existing?.carryInMedals, existing?.carryInUsedMedals);
 
   await db.sessions.update(sessionId, {
     status: 'completed',
@@ -373,6 +562,9 @@ export async function completeSession(
     ...(cashInv !== undefined ? { cashInvestment: cashInv } : {}),
     ...(storedIn > 0 || existing?.storedMedalInvestment !== undefined
       ? { storedMedalInvestment: storedIn }
+      : {}),
+    ...(carryInUsed !== null || existing?.carryInUsedMedals !== undefined
+      ? { carryInUsedMedals: carryInUsed }
       : {}),
     myRecovery: input.myRecovery,
     recoveryMedals: normalizeOptionalMedals(input.recoveryMedals),
@@ -392,6 +584,28 @@ export async function completeSession(
     if (deltaMedals !== 0) {
       await adjustHallStoredMedals(existing.hallId, deltaMedals);
     }
+  }
+  scheduleAutoRepoSync();
+}
+
+/**
+ * 完了済みセッションを「次の台へ持ち玉移動（carriedOutToNext = true）」へ1タップ修復し、収支を再計算する
+ */
+export async function markSessionAsCarryOut(
+  sessionId: string,
+  carryOutMedals?: number | null
+): Promise<void> {
+  const existing = await db.sessions.get(sessionId);
+  if (!existing) return;
+  const nextMedals = Math.max(0, Math.round(carryOutMedals ?? existing.recoveryMedals ?? 0));
+  if (nextMedals <= 0) return;
+
+  const now = Date.now();
+  const prevStoredOut = Math.max(0, Math.round(existing.storedOutMedals ?? 0));
+  await db.sessions.update(sessionId, buildCarryOutUpdatePatch(existing, nextMedals, now));
+
+  if (existing.hallId && prevStoredOut > 0) {
+    await adjustHallStoredMedals(existing.hallId, -prevStoredOut);
   }
   scheduleAutoRepoSync();
 }
@@ -469,6 +683,7 @@ export async function updateCompletedSession(
     myInvestment: number;
     myRecovery: number;
     carryInMedals?: number | null;
+    carryInUsedMedals?: number | null;
     recoveryMedals?: number | null;
     carriedOutToNext?: boolean;
     groupSettlement: GroupSettlement | null;
@@ -480,6 +695,11 @@ export async function updateCompletedSession(
 ): Promise<void> {
   const resolved = await resolveSessionHallAndMachine(patch);
   const normalizedCarryIn = normalizeOptionalMedals(patch.carryInMedals);
+  const effectiveCarryIn = normalizedCarryIn && normalizedCarryIn > 0 ? normalizedCarryIn : null;
+  const normalizedCarryInUsed = normalizeCarryInUsedMedals(
+    effectiveCarryIn,
+    patch.carryInUsedMedals
+  );
   await db.sessions.update(sessionId, {
     ...patch,
     hallId: resolved.hallId,
@@ -487,7 +707,8 @@ export async function updateCompletedSession(
     machineId: resolved.machineId,
     machineName: resolved.machineName,
     machineCategory: resolved.machineCategory,
-    carryInMedals: normalizedCarryIn && normalizedCarryIn > 0 ? normalizedCarryIn : null,
+    carryInMedals: effectiveCarryIn,
+    carryInUsedMedals: normalizedCarryInUsed,
     recoveryMedals: normalizeOptionalMedals(patch.recoveryMedals),
     carriedOutToNext: Boolean(patch.carriedOutToNext),
     confirmedSetting: patch.confirmedSetting ?? null,
@@ -509,6 +730,7 @@ export async function createCompletedSession(input: {
   myInvestment: number;
   myRecovery: number;
   carryInMedals?: number | null;
+  carryInUsedMedals?: number | null;
   recoveryMedals?: number | null;
   carriedOutToNext?: boolean;
   groupSettlement: GroupSettlement | null;
@@ -523,6 +745,11 @@ export async function createCompletedSession(input: {
   const sessionTimestamp = Number.isNaN(baseDate.getTime()) ? now : baseDate.getTime() + (now % 60000);
   const resolved = await resolveSessionHallAndMachine(input);
   const normalizedCarryIn = normalizeOptionalMedals(input.carryInMedals);
+  const effectiveCarryIn = normalizedCarryIn && normalizedCarryIn > 0 ? normalizedCarryIn : null;
+  const normalizedCarryInUsed = normalizeCarryInUsedMedals(
+    effectiveCarryIn,
+    input.carryInUsedMedals
+  );
   const normalizedRecoveryMedals = normalizeOptionalMedals(input.recoveryMedals);
 
   const session: SessionRecord = {
@@ -540,7 +767,8 @@ export async function createCompletedSession(input: {
     myInvestment: input.myInvestment,
     investmentLogs: [],
     myRecovery: input.myRecovery,
-    ...(normalizedCarryIn && normalizedCarryIn > 0 ? { carryInMedals: normalizedCarryIn } : {}),
+    ...(effectiveCarryIn !== null ? { carryInMedals: effectiveCarryIn } : {}),
+    ...(normalizedCarryInUsed !== null ? { carryInUsedMedals: normalizedCarryInUsed } : {}),
     ...(normalizedRecoveryMedals !== null ? { recoveryMedals: normalizedRecoveryMedals } : {}),
     ...(input.carriedOutToNext ? { carriedOutToNext: true } : {}),
     groupSettlement: input.groupSettlement,

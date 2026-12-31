@@ -21,6 +21,7 @@ import {
   parseSessionCounterPayload,
 } from '../counter/counterHelpers';
 import { CounterIconBadge, inferCounterIcon, inferCounterRarity } from '../counter/CounterIcons';
+import { hasUnresolvedRecoveryMedals } from '../../domain/sessionDraft';
 import {
   calcSessionEffectiveMetrics,
   formatMedals,
@@ -37,6 +38,8 @@ interface SessionDetailModalProps {
   onRepeatSession?: (session: SessionRecord) => void;
   onOpenMachineHistory?: (machineName: string) => void;
   onOpenHallGuide?: (hallId: string) => void;
+  onSettleUnresolved?: (session: SessionRecord) => void;
+  onFixCarryOut?: (sessionId: string, medals: number) => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -46,6 +49,8 @@ export function SessionDetailModal({
   onRepeatSession,
   onOpenMachineHistory,
   onOpenHallGuide,
+  onSettleUnresolved,
+  onFixCarryOut,
   onNotify,
 }: SessionDetailModalProps) {
   const liveSession = useLiveQuery(
@@ -125,6 +130,15 @@ export function SessionDetailModal({
     catalogEntries !== null &&
     isMachineNameUnlinked(session.machineName, catalogEntries);
   const metrics = calcSessionEffectiveMetrics(session);
+  const isUnresolvedRecovery =
+    !isViewGroupAdjustment &&
+    !session.groupSettlement &&
+    hasUnresolvedRecoveryMedals({
+      recoveryMedals: session.recoveryMedals,
+      myRecovery: session.myRecovery,
+      storedOutMedals: session.storedOutMedals,
+      carriedOutToNext: session.carriedOutToNext,
+    });
 
   const handleDelete = async () => {
     await deleteSession(session.id);
@@ -177,6 +191,46 @@ export function SessionDetailModal({
       }
     >
       <div className="space-y-4">
+        {isUnresolvedRecovery && (session.recoveryMedals ?? 0) > 0 && (
+          <div
+            className="space-y-2 rounded-[10px] border px-3 py-2.5 text-[12px]"
+            style={{
+              borderColor: 'var(--warn-border)',
+              backgroundColor: 'var(--warn-bg)',
+            }}
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle
+                className="mt-0.5 h-4 w-4 shrink-0"
+                style={{ color: 'var(--warn-text)' }}
+              />
+              <span className="leading-snug text-chalk">
+                回収枚数 {formatMedals(session.recoveryMedals ?? 0)} が換金・貯メダル・台移動に未反映（回収 ¥0 扱い）になっています。
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2 pl-6">
+              {onSettleUnresolved && (
+                <button
+                  type="button"
+                  onClick={() => onSettleUnresolved(session)}
+                  className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                >
+                  換金・貯メダルを確定
+                </button>
+              )}
+              {onFixCarryOut && (
+                <button
+                  type="button"
+                  onClick={() => onFixCarryOut(session.id, session.recoveryMedals ?? 0)}
+                  className="h-9 rounded-[8px] border border-brass/50 bg-obsidian px-3 text-[12px] font-semibold text-brass active:bg-panel-raised"
+                >
+                  台移動（{formatMedals(session.recoveryMedals ?? 0)}）に修正
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {isUnlinkedMachine && (
           <div
             className="flex items-center justify-between gap-2.5 rounded-[10px] border px-3 py-2.5"
@@ -290,13 +344,34 @@ export function SessionDetailModal({
                   </span>
                 </span>
               </div>
+              {metrics.carryInUsedMedals !== null && (
+                <>
+                  <div className="flex justify-between px-3.5 py-2.5">
+                    <span className="text-pewter">うち台へ移した投資枚数</span>
+                    <span className="font-num text-[15px] font-semibold text-chalk">
+                      {formatMedals(metrics.machineInvestMedals ?? metrics.carryInUsedMedals)}
+                      <span className="ml-1.5 text-[11px] font-normal text-pewter">
+                        (カード未使用残 {formatMedals(metrics.unusedCarryInMedals)})
+                      </span>
+                    </span>
+                  </div>
+                  {metrics.machineWonMedals !== null && (
+                    <div className="flex justify-between px-3.5 py-2.5">
+                      <span className="text-pewter">この台の獲得出玉</span>
+                      <span className="font-num text-[15px] font-semibold text-jade">
+                        {formatMedals(metrics.machineWonMedals)}
+                      </span>
+                    </div>
+                  )}
+                </>
+              )}
               <div className="flex justify-between bg-brass/8 px-3.5 py-2.5">
                 <span className="font-semibold text-chalk">この台の実質投資合計</span>
                 <span className="font-num text-[15px] font-bold text-chalk">
                   {formatYen(metrics.effectiveInvestment)}
-                  {metrics.totalInMedals !== null && (
+                  {metrics.machineInvestMedals !== null && (
                     <span className="ml-1.5 text-[11px] font-normal text-brass">
-                      ({formatMedals(metrics.totalInMedals)})
+                      ({formatMedals(metrics.machineInvestMedals)})
                     </span>
                   )}
                 </span>

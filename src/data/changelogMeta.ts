@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v6.0.0';
+export const LATEST_CHANGELOG_VERSION = 'v6.1.0';
 export const LATEST_CHANGELOG_TITLE =
-  '元の配色そのままM3 Expressive造形・ドッキングナビ刷新、数字の埋没解消・情報1行化・親指コックピット・マイページ統合ハブ';
+  '持ち玉・台移動を差枚＆投資/獲得内訳管理へ刷新、回収未反映やマイナス総回収バグを修正';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

@@ -6,6 +6,7 @@ import {
   calcPooledGroupSettlement,
   computeFinishSessionPreview,
   computeManualSessionPreview,
+  hasUnresolvedRecoveryMedals,
   parseExchangeRate,
   parseNonNegativeInt,
   parseOptionalNonNegativeInt,
@@ -96,6 +97,44 @@ describe('domain/sessionDraft', () => {
     });
     assert.equal(cashedOut.isCarryOutCandidate, false);
     assert.equal(cashedOut.carryOutNetProfit, 6000);
+
+    // 持込457枚のうち200枚投資 → 獲得831枚（カード総持ち玉1,088枚）の内訳・差枚プレビュー
+    const withCarryUsed = computeFinishSessionPreview({
+      cashInvestText: '0',
+      storedInvestMedalsText: '0',
+      recoveryText: '20500',
+      storedOutMedalsText: '',
+      medalsText: '1088',
+      ratePer1000Text: '52',
+      roundUnit: 500,
+      carryInMedals: 457,
+      carryInUsedMedals: 200,
+      loanMedalsPerPush: 46,
+    });
+    assert.equal(withCarryUsed.carryInUsedMedals, 200);
+    assert.equal(withCarryUsed.unusedCarryInMedals, 257);
+    assert.equal(withCarryUsed.machineInvestMedals, 200);
+    assert.equal(withCarryUsed.machineWonMedals, 831);
+    assert.equal(withCarryUsed.diffMedals, 631);
+    assert.equal(withCarryUsed.normalProfitResult.netProfit, 11712);
+
+    // 未反映回収枚数の判定
+    assert.equal(
+      hasUnresolvedRecoveryMedals({ recoveryMedals: 1088, myRecovery: 0, storedOutMedals: 0, carriedOutToNext: false }),
+      true
+    );
+    assert.equal(
+      hasUnresolvedRecoveryMedals({ recoveryMedals: 1088, myRecovery: 20500, storedOutMedals: 0, carriedOutToNext: false }),
+      false
+    );
+    assert.equal(
+      hasUnresolvedRecoveryMedals({ recoveryMedals: 1088, myRecovery: 0, storedOutMedals: 1088, carriedOutToNext: false }),
+      false
+    );
+    assert.equal(
+      hasUnresolvedRecoveryMedals({ recoveryMedals: 457, myRecovery: 0, storedOutMedals: 0, carriedOutToNext: true }),
+      false
+    );
   });
 
   it('resolveEditedSessionSettlement はピン・ノリ打ち3モードを正しく解決する', () => {

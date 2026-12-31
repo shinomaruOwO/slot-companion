@@ -28,14 +28,17 @@ export function shouldShowFinishGroupSettleCta(isGroupDay: boolean): boolean {
 }
 
 export function shouldShowStoredMedalKeypadToggle(params: {
-  source: 'cash' | 'stored';
+  source: 'cash' | 'stored' | 'carry';
   hallStoredMedals: number | null;
   sessionStoredInvestment: number;
+  carryInMedals?: number | null;
 }): boolean {
   return (
     params.source === 'stored' ||
+    params.source === 'carry' ||
     (params.hallStoredMedals ?? 0) > 0 ||
-    params.sessionStoredInvestment > 0
+    params.sessionStoredInvestment > 0 ||
+    (params.carryInMedals ?? 0) > 0
   );
 }
 

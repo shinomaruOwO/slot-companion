@@ -110,6 +110,11 @@ export function SessionEditScreen({
   const [carryInMedalsText, setCarryInMedalsText] = useState(() =>
     session.carryInMedals && session.carryInMedals > 0 ? String(session.carryInMedals) : ''
   );
+  const [carryInUsedMedalsText, setCarryInUsedMedalsText] = useState(() =>
+    session.carryInUsedMedals !== null && session.carryInUsedMedals !== undefined
+      ? String(session.carryInUsedMedals)
+      : ''
+  );
   const [recoveryMedalsText, setRecoveryMedalsText] = useState(() =>
     session.recoveryMedals !== null && session.recoveryMedals !== undefined
       ? String(session.recoveryMedals)
@@ -253,6 +258,11 @@ export function SessionEditScreen({
       return true;
     }
     if (
+      parseOptionalNonNegativeInt(carryInUsedMedalsText) !== (session.carryInUsedMedals ?? null)
+    ) {
+      return true;
+    }
+    if (
       parseOptionalNonNegativeInt(recoveryMedalsText) !== (session.recoveryMedals ?? null)
     ) {
       return true;
@@ -313,6 +323,7 @@ export function SessionEditScreen({
     investmentText,
     recoveryText,
     carryInMedalsText,
+    carryInUsedMedalsText,
     recoveryMedalsText,
     carriedOutToNext,
     confirmedSetting,
@@ -548,6 +559,7 @@ export function SessionEditScreen({
         myInvestment,
         myRecovery,
         carryInMedalsText,
+        carryInUsedMedalsText,
         recoveryMedalsText,
         carriedOutToNext,
         detailedCalc,
@@ -678,10 +690,16 @@ export function SessionEditScreen({
             onChangeRecoveryText={setRecoveryText}
             carryInMedalsText={carryInMedalsText}
             onChangeCarryInMedalsText={setCarryInMedalsText}
+            carryInUsedMedalsText={carryInUsedMedalsText}
+            onChangeCarryInUsedMedalsText={setCarryInUsedMedalsText}
             recoveryMedalsText={recoveryMedalsText}
             onChangeRecoveryMedalsText={setRecoveryMedalsText}
             carriedOutToNext={carriedOutToNext}
             onChangeCarriedOutToNext={setCarriedOutToNext}
+            storedOutMedals={session.storedOutMedals ?? null}
+            defaultLoanMedals={
+              selectedHall?.loanMedals ?? session.hallSnapshot.loanMedals ?? 50
+            }
             defaultRatePer1000={defaultRatePer1000}
             members={members}
             onChangeMembers={setMembers}

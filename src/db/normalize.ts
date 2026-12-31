@@ -515,12 +515,27 @@ export function normalizeBackupPayload(
       prevSnap.exchangeRateLabel !== nextSnapshot.exchangeRateLabel ||
       prevSnap.replayMemo !== nextSnapshot.replayMemo;
 
+    const rawCarryIn =
+      typeof s.carryInMedals === 'number' && Number.isFinite(s.carryInMedals)
+        ? Math.max(0, Math.round(s.carryInMedals))
+        : 0;
+    const rawCarryUsed =
+      typeof s.carryInUsedMedals === 'number' && Number.isFinite(s.carryInUsedMedals)
+        ? Math.max(0, Math.round(s.carryInUsedMedals))
+        : null;
+    const normalizedCarryUsed =
+      rawCarryIn > 0 && rawCarryUsed !== null ? Math.min(rawCarryIn, rawCarryUsed) : undefined;
+    const carryUsedChanged =
+      (s.carryInUsedMedals ?? undefined) !== normalizedCarryUsed &&
+      !(s.carryInUsedMedals === null && normalizedCarryUsed === undefined);
+
     const sessionDirty =
       s.hallId !== nextHallId ||
       snapChanged ||
       s.machineId !== nextMachineId ||
       s.machineName !== nextMachineName ||
-      s.machineCategory !== nextMachineCategory;
+      s.machineCategory !== nextMachineCategory ||
+      carryUsedChanged;
 
     if (!sessionDirty) {
       return s;
@@ -528,7 +543,7 @@ export function normalizeBackupPayload(
 
     updatedSessions += 1;
     changed = true;
-    return {
+    const nextSession: SessionRecord = {
       ...s,
       hallId: nextHallId,
       hallSnapshot: nextSnapshot,
@@ -537,6 +552,12 @@ export function normalizeBackupPayload(
       ...(nextMachineCategory ? { machineCategory: nextMachineCategory } : {}),
       updatedAt: s.status === 'active' ? s.updatedAt : Math.max(nowMs, s.updatedAt + 1),
     };
+    if (normalizedCarryUsed !== undefined) {
+      nextSession.carryInUsedMedals = normalizedCarryUsed;
+    } else if ('carryInUsedMedals' in nextSession) {
+      delete nextSession.carryInUsedMedals;
+    }
+    return nextSession;
   });
 
   normalizedHalls.sort((a, b) => a.id.localeCompare(b.id));

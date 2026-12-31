@@ -5,6 +5,7 @@ import {
   addHallScheduledEvent,
   deleteHallScheduledEventWithCleanup,
 } from '../../db/repositories/halls';
+import { markSessionAsCarryOut } from '../../db/repositories/sessions';
 import type { SessionRecord } from '../../db/types';
 import type { ToastAction } from '../../components/Toast';
 import { resolveSessionMediaKey } from '../../db/repositories/mediaAssets';
@@ -18,6 +19,7 @@ import {
   calcEffectiveDayResult,
   calcMonthSummary,
   findPendingCarryOutSession,
+  formatMedals,
   getMonthPrefix,
   groupSessionsByEffectiveDay,
   toDateKey,
@@ -464,6 +466,14 @@ export function HomeScreen({
     setSelectedSessionId(session.id);
   };
 
+  const handleFixCarryOut = useCallback(
+    async (sessionId: string, medals: number) => {
+      await markSessionAsCarryOut(sessionId, medals);
+      onNotify(`持ち玉 ${formatMedals(medals)} の台移動として修正しました`);
+    },
+    [onNotify]
+  );
+
   const handleDeleteScheduledEvent = useCallback(
     async (hallId: string, eventId: string, title: string) => {
       const targetHall = allHalls.find((h) => h.id === hallId);
@@ -589,6 +599,7 @@ export function HomeScreen({
                   })
                 }
                 onSettleCarryOut={(s) => setSettleCarryOutTarget(s)}
+                onFixCarryOut={(sessionId, medals) => void handleFixCarryOut(sessionId, medals)}
                 onAddPastSession={() => setManualSheetOpen(true)}
                 onOpenGroupSettlement={() => setGroupSheetOpen(true)}
                 onSelectHallHighlight={(hallId) => setGuideHallId(hallId)}
@@ -689,6 +700,11 @@ export function HomeScreen({
               setSelectedSessionId(null);
               setGuideHallId(hallId);
             }}
+            onSettleUnresolved={(s) => {
+              setSelectedSessionId(null);
+              setSettleCarryOutTarget(s);
+            }}
+            onFixCarryOut={(sessionId, medals) => void handleFixCarryOut(sessionId, medals)}
             onNotify={onNotify}
           />
         </Suspense>

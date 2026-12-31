@@ -77,6 +77,15 @@ describe('domain/uxVisibility', () => {
       }),
       true
     );
+    assert.equal(
+      shouldShowStoredMedalKeypadToggle({
+        source: 'cash',
+        hallStoredMedals: 0,
+        sessionStoredInvestment: 0,
+        carryInMedals: 457,
+      }),
+      true
+    );
   });
 
   it('shouldAutoOpenFinishStoredSection は貯メダルや持込・獲得枚数があるとき true', () => {

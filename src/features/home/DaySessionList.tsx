@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  AlertTriangle,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
@@ -57,6 +58,7 @@ interface DaySessionListProps {
   onResumeActiveSession?: () => void;
   onContinueFromCarryOut?: (session: SessionRecord) => void;
   onSettleCarryOut?: (session: SessionRecord) => void;
+  onFixCarryOut?: (sessionId: string, medals: number) => void;
   onAddPastSession: () => void;
   onOpenGroupSettlement: () => void;
   onSelectHallHighlight?: (hallId: string) => void;
@@ -93,6 +95,7 @@ export function DaySessionList({
   onResumeActiveSession,
   onContinueFromCarryOut,
   onSettleCarryOut,
+  onFixCarryOut,
   onAddPastSession,
   onOpenGroupSettlement,
   onSelectHallHighlight,
@@ -344,6 +347,22 @@ export function DaySessionList({
                 <span className="font-semibold text-chalk">{formatYen(dayTotalRecovery)}</span>
               </span>
             )}
+            {effectiveDay && effectiveDay.totalDiffMedals !== null && (
+              <span className="text-pewter">
+                日差枚{' '}
+                <span
+                  className={`font-semibold ${
+                    effectiveDay.totalDiffMedals > 0
+                      ? 'text-jade'
+                      : effectiveDay.totalDiffMedals < 0
+                        ? 'text-crimson'
+                        : 'text-chalk'
+                  }`}
+                >
+                  {formatSignedMedals(effectiveDay.totalDiffMedals)}
+                </span>
+              </span>
+            )}
             {cashflow.maxDrawdown < 0 && (
               <span className="text-pewter">
                 最大投資凹み{' '}
@@ -356,6 +375,87 @@ export function DaySessionList({
           <span className="text-[11px] text-pewter">
             {sessions.length + (activeSession ? 1 : 0)}台
           </span>
+        </div>
+      )}
+
+      {/* 持ち玉チェーン切れ・回収未確定の自動検知＆1タップ修復バー */}
+      {effectiveDay && effectiveDay.medalFlowIssues.length > 0 && (
+        <div
+          className="space-y-2 border-b px-4 py-2.5 text-[11.5px]"
+          style={{
+            borderColor: 'var(--warn-border)',
+            backgroundColor: 'var(--warn-bg)',
+          }}
+        >
+          {effectiveDay.medalFlowIssues.map((issue) => {
+            const targetSession = sessions.find((s) => s.id === issue.sessionId);
+            return (
+              <div
+                key={`${issue.kind}:${issue.sessionId}`}
+                className="flex flex-col gap-1.5"
+              >
+                <div className="flex items-start gap-1.5 text-chalk">
+                  <AlertTriangle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--warn-text)' }}
+                  />
+                  <span className="leading-snug">
+                    {issue.kind === 'missing_carry_out' ? (
+                      <>
+                        「{issue.machineName}」の {formatMedals(issue.medals)} は次の台へ持込済みですが台移動になっていません（収支が二重にマイナス計上されています）。
+                      </>
+                    ) : issue.kind === 'carry_chain_mismatch' ? (
+                      <>
+                        「{issue.machineName}」の台移動（{formatMedals(issue.medals)}）と次の台の持込（
+                        {formatMedals(issue.nextCarryInMedals ?? 0)}）が一致していません。
+                      </>
+                    ) : (
+                      <>
+                        「{issue.machineName}」の回収 {formatMedals(issue.medals)} が換金・貯メダルに未反映（回収 ¥0 扱い）です。
+                      </>
+                    )}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 pl-5">
+                  {issue.kind === 'missing_carry_out' && onFixCarryOut && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onFixCarryOut(issue.sessionId, issue.nextCarryInMedals ?? issue.medals)
+                      }
+                      className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                    >
+                      台移動（{formatMedals(issue.nextCarryInMedals ?? issue.medals)}）に修正
+                    </button>
+                  )}
+                  {issue.kind === 'carry_chain_mismatch' &&
+                    onFixCarryOut &&
+                    issue.nextCarryInMedals && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onFixCarryOut(issue.sessionId, issue.nextCarryInMedals as number)
+                        }
+                        className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                      >
+                        台移動を {formatMedals(issue.nextCarryInMedals)} に合わせる
+                      </button>
+                    )}
+                  {issue.kind === 'unsettled_recovery_medals' &&
+                    targetSession &&
+                    onSettleCarryOut && (
+                      <button
+                        type="button"
+                        onClick={() => onSettleCarryOut(targetSession)}
+                        className="h-9 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass active:bg-brass-pressed"
+                      >
+                        換金・貯メダルを確定
+                      </button>
+                    )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -570,6 +670,16 @@ export function DaySessionList({
               normalizeCompareKey
             );
             const metrics = calcSessionEffectiveMetrics(session);
+            const isCarryOutMove = Boolean(
+              !isLegacyGroupAdjustmentName(session) &&
+                !session.groupSettlement &&
+                session.carriedOutToNext &&
+                metrics.diffMedals !== null
+            );
+            const hasUsedBreakdown =
+              metrics.carryInUsedMedals !== null &&
+              metrics.machineInvestMedals !== null &&
+              metrics.machineWonMedals !== null;
 
             return (
               <li key={session.id} className="relative">
@@ -619,15 +729,23 @@ export function DaySessionList({
                     )}
 
                     <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-pewter">
-                      <span className="shrink-0 whitespace-nowrap font-num">
-                        投資 {formatYen(session.myInvestment)}
-                      </span>
+                      {(session.myInvestment > 0 || !session.carryInMedals) && (
+                        <span className="shrink-0 whitespace-nowrap font-num">
+                          投資 {formatYen(session.myInvestment)}
+                        </span>
+                      )}
                       {session.carryInMedals && session.carryInMedals > 0 ? (
                         <span className="inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap font-num text-[11px] text-brass">
                           <Coins className="h-3 w-3 shrink-0" />
                           持込 {formatMedals(session.carryInMedals)}
                         </span>
                       ) : null}
+                      {hasUsedBreakdown && (
+                        <span className="shrink-0 whitespace-nowrap font-num text-[11px] text-chalk/85">
+                          台投資 {formatMedals(metrics.machineInvestMedals as number)} → 獲得{' '}
+                          {formatMedals(metrics.machineWonMedals as number)}
+                        </span>
+                      )}
                       {!isLegacyGroupAdjustmentName(session) &&
                         !session.groupSettlement &&
                         (session.carriedOutToNext &&
@@ -675,14 +793,10 @@ export function DaySessionList({
 
                   <div className="flex shrink-0 items-center gap-1.5 text-right">
                     <div>
-                      <AmountText
-                        amount={session.netProfit}
-                        className="block text-[19px] font-bold leading-none"
-                      />
-                      <div className="mt-1 flex items-center justify-end gap-1.5 whitespace-nowrap font-num text-[11px] text-pewter/75">
-                        {metrics.diffMedals !== null && (
+                      {isCarryOutMove && metrics.diffMedals !== null ? (
+                        <>
                           <span
-                            className={`font-semibold ${
+                            className={`block font-num text-[19px] font-bold leading-none ${
                               metrics.diffMedals > 0
                                 ? 'text-jade'
                                 : metrics.diffMedals < 0
@@ -692,10 +806,37 @@ export function DaySessionList({
                           >
                             {formatSignedMedals(metrics.diffMedals)}
                           </span>
-                        )}
-                        <SessionPhotoBadge count={photoCount} />
-                        <span>{formatTimeHM(session.startedAt)}</span>
-                      </div>
+                          <div className="mt-1 flex items-center justify-end gap-1.5 whitespace-nowrap font-num text-[11px] text-pewter/75">
+                            <span>換算 {formatYen(session.netProfit, { showSign: true })}</span>
+                            <SessionPhotoBadge count={photoCount} />
+                            <span>{formatTimeHM(session.startedAt)}</span>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <AmountText
+                            amount={session.netProfit}
+                            className="block text-[19px] font-bold leading-none"
+                          />
+                          <div className="mt-1 flex items-center justify-end gap-1.5 whitespace-nowrap font-num text-[11px] text-pewter/75">
+                            {metrics.diffMedals !== null && (
+                              <span
+                                className={`font-semibold ${
+                                  metrics.diffMedals > 0
+                                    ? 'text-jade'
+                                    : metrics.diffMedals < 0
+                                      ? 'text-crimson'
+                                      : 'text-pewter'
+                                }`}
+                              >
+                                {formatSignedMedals(metrics.diffMedals)}
+                              </span>
+                            )}
+                            <SessionPhotoBadge count={photoCount} />
+                            <span>{formatTimeHM(session.startedAt)}</span>
+                          </div>
+                        </>
+                      )}
                     </div>
                     <ChevronRight className="h-4 w-4 shrink-0 text-pewter/45" aria-hidden="true" />
                   </div>

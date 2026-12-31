@@ -13,12 +13,15 @@ import type {
 import {
   mutateSessionCounterPayload,
   updateMachinePreset,
+  updateSessionCarryIn,
   updateSessionMedals,
 } from '../../db/repositories';
 import { useSessionMachineContext } from './useSessionMachineContext';
 import {
   calcSameDayPlaySummary,
+  calcSessionEffectiveMetrics,
   convertMedalsToYen,
+  findPreviousCarryCandidateSession,
   parseMedalsPerThousandYen,
 } from '../session/calculations';
 import { buildCombinedCounterSummaries } from './counterHelpers';
@@ -118,6 +121,55 @@ export function CounterTab({
   const currentMedals = session.recoveryMedals ?? null;
   const carryInMedals =
     session.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : null;
+  const sessionMetrics = useMemo(() => calcSessionEffectiveMetrics(session), [session]);
+  const prevCarryCandidate = useMemo(
+    () =>
+      findPreviousCarryCandidateSession(
+        session.dateKey,
+        session.hallId,
+        session.hallSnapshot.name || null,
+        sameDaySessions,
+        session.id,
+        session.startedAt
+      ),
+    [session.dateKey, session.hallId, session.hallSnapshot.name, sameDaySessions, session.id, session.startedAt]
+  );
+  const [carryInDraftText, setCarryInDraftText] = useState(() =>
+    carryInMedals !== null ? String(carryInMedals) : ''
+  );
+  const [carryInUsedDraftText, setCarryInUsedDraftText] = useState(() =>
+    session.carryInUsedMedals !== null && session.carryInUsedMedals !== undefined
+      ? String(session.carryInUsedMedals)
+      : ''
+  );
+  const [syncPrevCarryOnEdit, setSyncPrevCarryOnEdit] = useState(true);
+
+  useEffect(() => {
+    setCarryInDraftText(carryInMedals !== null ? String(carryInMedals) : '');
+  }, [carryInMedals]);
+
+  useEffect(() => {
+    setCarryInUsedDraftText(
+      session.carryInUsedMedals !== null && session.carryInUsedMedals !== undefined
+        ? String(session.carryInUsedMedals)
+        : ''
+    );
+  }, [session.carryInUsedMedals]);
+
+  const commitCarryInDraft = async (nextCarryRaw: string, nextUsedRaw: string) => {
+    const carryDigits = nextCarryRaw.replace(/[^\d]/g, '');
+    const usedDigits = nextUsedRaw.replace(/[^\d]/g, '');
+    const nextCarry = carryDigits ? Number.parseInt(carryDigits, 10) || 0 : null;
+    const nextUsed = usedDigits ? Number.parseInt(usedDigits, 10) || 0 : null;
+    await updateSessionCarryIn(session.id, {
+      carryInMedals: nextCarry,
+      carryInUsedMedals: nextUsed,
+      syncPrevSessionId:
+        syncPrevCarryOnEdit && prevCarryCandidate && nextCarry && nextCarry > 0
+          ? prevCarryCandidate.id
+          : null,
+    });
+  };
   const exchangeRatePer1000 = useMemo(
     () =>
       resolveExchangeMedalsPerThousand(session.hallSnapshot) ??
@@ -329,6 +381,11 @@ export function CounterTab({
           activeSheet={activeSheet}
           medalsText={medalsText}
           carryInMedals={carryInMedals}
+          carryInDraftText={carryInDraftText}
+          carryInUsedDraftText={carryInUsedDraftText}
+          sessionMetrics={sessionMetrics}
+          prevCarryCandidateName={prevCarryCandidate?.machineName ?? null}
+          syncPrevCarryOnEdit={syncPrevCarryOnEdit}
           currentMedals={currentMedals}
           estimatedMedalYen={estimatedMedalYen}
           undoCount={undoStack.length}
@@ -345,6 +402,10 @@ export function CounterTab({
           onToggleAddItem={() => setAddingItem((v) => !v)}
           onChangeMedalsText={setMedalsText}
           onCommitMedalsText={(val) => void commitMedalsText(val)}
+          onChangeCarryInDraftText={setCarryInDraftText}
+          onChangeCarryInUsedDraftText={setCarryInUsedDraftText}
+          onChangeSyncPrevCarryOnEdit={setSyncPrevCarryOnEdit}
+          onCommitCarryInDraft={(c, u) => void commitCarryInDraft(c, u)}
           onSetZeroMedals={() => {
             setMedalsText('0');
             void updateSessionMedals(session.id, 0);

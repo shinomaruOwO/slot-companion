@@ -282,6 +282,50 @@ describe('normalize helpers', () => {
     assert.equal(byId.get('m-bad')?.tier, undefined);
   });
 
+  it('normalizeBackupPayload は carryInUsedMedals を持込枚数の範囲で保持・正規化し冪等性を保つ', () => {
+    const payload: BackupPayload = {
+      app: 'slot-companion',
+      schemaVersion: 6,
+      exportedAt: '2026-12-31T12:00:00.000Z',
+      data: {
+        halls: [],
+        sessions: [
+          makeSession({
+            id: 's-used-ok',
+            hallId: null,
+            machineId: null,
+            carryInMedals: 457,
+            carryInUsedMedals: 200,
+          }),
+          makeSession({
+            id: 's-used-over',
+            hallId: null,
+            machineId: null,
+            carryInMedals: 300,
+            carryInUsedMedals: 999,
+          }),
+          makeSession({
+            id: 's-used-orphan',
+            hallId: null,
+            machineId: null,
+            carryInMedals: null,
+            carryInUsedMedals: 100,
+          }),
+        ],
+        counterRecords: [],
+      },
+    };
+
+    const first = normalizeBackupPayload(payload);
+    const byId = new Map(first.payload.data.sessions.map((s) => [s.id, s]));
+    assert.equal(byId.get('s-used-ok')?.carryInUsedMedals, 200);
+    assert.equal(byId.get('s-used-over')?.carryInUsedMedals, 300);
+    assert.equal(byId.get('s-used-orphan')?.carryInUsedMedals, undefined);
+
+    const second = normalizeBackupPayload(first.payload);
+    assert.equal(second.changed, false);
+  });
+
   it('sanitizeExternalHttpUrl が http/https のみ許可し不正スキームを拒否する', () => {
     assert.equal(
       sanitizeExternalHttpUrl('  https://p-town.dmm.com/shops/tokyo/123  '),

@@ -123,7 +123,11 @@ export function SettleCarryOutSheet({
     <BottomSheet
       open={open}
       onClose={onClose}
-      title="キープ中の持ち玉を確定"
+      title={
+        session.carriedOutToNext
+          ? 'キープ中の持ち玉を確定'
+          : '回収枚数の換金・貯メダルを確定'
+      }
       subtitle={`${session.machineName}（${session.hallSnapshot.name || '店舗未設定'}）`}
       footer={
         <div className="space-y-2.5">
@@ -150,7 +154,7 @@ export function SettleCarryOutSheet({
               className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-chalk"
             >
               <Coins className="h-3.5 w-3.5 text-brass" />
-              キープ中の持ち玉（枚）
+              {session.carriedOutToNext ? 'キープ中の持ち玉（枚）' : '回収枚数（枚）'}
             </label>
             <button
               type="button"

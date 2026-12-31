@@ -74,6 +74,7 @@ export async function submitCompletedSessionEdit(params: {
   myInvestment: number;
   myRecovery: number;
   carryInMedalsText: string;
+  carryInUsedMedalsText?: string;
   recoveryMedalsText: string;
   carriedOutToNext: boolean;
   detailedCalc: {
@@ -114,6 +115,10 @@ export async function submitCompletedSessionEdit(params: {
   }
 
   const parsedCarryIn = parseOptionalNonNegativeInt(params.carryInMedalsText);
+  const parsedCarryInUsed =
+    params.carryInUsedMedalsText !== undefined
+      ? parseOptionalNonNegativeInt(params.carryInUsedMedalsText)
+      : session.carryInUsedMedals ?? null;
   const parsedRecoveryMedals = parseOptionalNonNegativeInt(params.recoveryMedalsText);
   const exchangeRate = resolveExchangeMedalsPerThousandValue(nextSnapshot);
   const soloNetProfit = calcEditableSessionNetProfit({
@@ -152,6 +157,7 @@ export async function submitCompletedSessionEdit(params: {
     myInvestment: params.myInvestment,
     myRecovery: finalRecovery,
     carryInMedals: parsedCarryIn,
+    carryInUsedMedals: parsedCarryInUsed,
     recoveryMedals: parsedRecoveryMedals,
     carriedOutToNext: params.carriedOutToNext,
     groupSettlement,

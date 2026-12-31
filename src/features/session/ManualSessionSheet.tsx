@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Calculator, Plus } from 'lucide-react';
+import { AlertTriangle, Calculator, Plus } from 'lucide-react';
 import { db } from '../../db/database';
 import {
   buildHallSnapshotFromPreset,
@@ -19,12 +19,18 @@ import { SESSION_FORM_POLICY } from '../../domain/policies';
 import {
   buildUnsetHallSnapshot,
   computeManualSessionPreview,
+  hasUnresolvedRecoveryMedals,
   parseOptionalNonNegativeInt,
   resolveDefaultHallIdForDate,
   type RoundingUnit,
 } from '../../domain/sessionDraft';
 import { useHorizontalSwipe } from '../../hooks/useHorizontalSwipe';
-import { parseMedalsPerThousandYen } from './calculations';
+import {
+  formatMedals,
+  formatSignedMedals,
+  formatYen,
+  parseMedalsPerThousandYen,
+} from './calculations';
 import { MachinePickerList } from './MachinePickerList';
 import { MedalRateConverterPanel } from './MedalRateConverterPanel';
 import { QuickHallCreateForm } from './QuickHallCreateForm';
@@ -55,6 +61,7 @@ export function ManualSessionSheet({
   const [investmentText, setInvestmentText] = useState('');
   const [recoveryText, setRecoveryText] = useState('');
   const [carryInMedalsText, setCarryInMedalsText] = useState('');
+  const [carryInUsedMedalsText, setCarryInUsedMedalsText] = useState('');
   const [carriedOutToNext, setCarriedOutToNext] = useState(false);
   const [confirmedSetting, setConfirmedSetting] = useState<ConfirmedSettingTag | null>(null);
   const [estimatedSetting, setEstimatedSetting] = useState<EstimatedSetting | null>(null);
@@ -110,6 +117,7 @@ export function ManualSessionSheet({
     setInvestmentText('');
     setRecoveryText('');
     setCarryInMedalsText('');
+    setCarryInUsedMedalsText('');
     setCarriedOutToNext(false);
     setConfirmedSetting(null);
     setDateError(null);
@@ -148,6 +156,36 @@ export function ManualSessionSheet({
     ]
   );
 
+  const parsedCarryIn = parseOptionalNonNegativeInt(carryInMedalsText) ?? 0;
+  const parsedCarryUsed = parseOptionalNonNegativeInt(carryInUsedMedalsText);
+  const parsedMedals = parseOptionalNonNegativeInt(medalsText);
+  const manualLoanMedals = selectedHall?.loanMedals ?? 50;
+  const manualCashInMedals =
+    myInvestment > 0 ? Math.round((myInvestment / 1000) * manualLoanMedals) : 0;
+  const manualEffectiveUsed =
+    parsedCarryIn > 0 && parsedCarryUsed !== null
+      ? Math.min(parsedCarryIn, parsedCarryUsed)
+      : null;
+  const manualUnusedCarry =
+    manualEffectiveUsed !== null ? Math.max(0, parsedCarryIn - manualEffectiveUsed) : 0;
+  const manualInvestMedals =
+    manualEffectiveUsed !== null
+      ? manualEffectiveUsed + manualCashInMedals
+      : parsedCarryIn + manualCashInMedals;
+  const manualWonMedals =
+    parsedMedals !== null
+      ? manualEffectiveUsed !== null
+        ? Math.max(0, parsedMedals - manualUnusedCarry)
+        : parsedMedals
+      : null;
+  const manualDiffMedals =
+    parsedMedals !== null ? parsedMedals - (parsedCarryIn + manualCashInMedals) : null;
+  const hasUnresolvedMedals = hasUnresolvedRecoveryMedals({
+    recoveryMedals: parsedMedals,
+    myRecovery,
+    carriedOutToNext,
+  });
+
   const resetInputsForNext = (nextCarryIn?: number | null) => {
     picker.clearSelection();
     picker.changeQuery('');
@@ -155,6 +193,7 @@ export function ManualSessionSheet({
     setInvestmentText('');
     setRecoveryText('');
     setCarryInMedalsText(nextCarryIn && nextCarryIn > 0 ? String(nextCarryIn) : '');
+    setCarryInUsedMedalsText('');
     setCarriedOutToNext(false);
     setConfirmedSetting(null);
     setDateError(null);
@@ -187,7 +226,8 @@ export function ManualSessionSheet({
         ? buildHallSnapshotFromPreset(selectedHall)
         : buildUnsetHallSnapshot();
 
-      const parsedCarryIn = parseOptionalNonNegativeInt(carryInMedalsText);
+      const parsedCarryInVal = parseOptionalNonNegativeInt(carryInMedalsText);
+      const parsedCarryUsedVal = parseOptionalNonNegativeInt(carryInUsedMedalsText);
       const parsedRecoveryMedals = parseOptionalNonNegativeInt(medalsText);
 
       await createCompletedSession({
@@ -200,7 +240,8 @@ export function ManualSessionSheet({
         playStyle: 'solo',
         myInvestment,
         myRecovery,
-        carryInMedals: parsedCarryIn && parsedCarryIn > 0 ? parsedCarryIn : null,
+        carryInMedals: parsedCarryInVal && parsedCarryInVal > 0 ? parsedCarryInVal : null,
+        carryInUsedMedals: parsedCarryUsedVal,
         recoveryMedals: parsedRecoveryMedals,
         carriedOutToNext,
         groupSettlement: null,
@@ -466,6 +507,109 @@ export function ManualSessionSheet({
               />
               <span>換金せず次の台へ持ちメダル移動（「続けて登録」で次台に引継）</span>
             </label>
+
+            {parsedCarryIn > 0 && (
+              <div className="grid grid-cols-2 items-end gap-2.5 pt-0.5">
+                <div className="min-w-0">
+                  <label htmlFor="manual-carry-used-medals" className="block text-[11px] leading-tight text-pewter">
+                    うち台へ投資（枚・任意）
+                  </label>
+                  <input
+                    id="manual-carry-used-medals"
+                    type="number"
+                    inputMode="numeric"
+                    value={carryInUsedMedalsText}
+                    onChange={(e) => setCarryInUsedMedalsText(e.target.value)}
+                    placeholder={`全額 (${parsedCarryIn})`}
+                    className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor="manual-won-medals" className="block text-[11px] leading-tight text-pewter">
+                    {manualUnusedCarry > 0 ? `この台の獲得（残 ${manualUnusedCarry}）` : 'この台の獲得（枚）'}
+                  </label>
+                  <input
+                    id="manual-won-medals"
+                    type="number"
+                    inputMode="numeric"
+                    value={manualWonMedals !== null ? String(manualWonMedals) : ''}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/[^\d]/g, '');
+                      if (!digits) {
+                        setMedalsText(manualUnusedCarry > 0 ? String(manualUnusedCarry) : '');
+                        return;
+                      }
+                      const won = Number.parseInt(digits, 10) || 0;
+                      setMedalsText(String(manualUnusedCarry + won));
+                    }}
+                    placeholder="獲得枚数"
+                    className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            {manualDiffMedals !== null && (
+              <div className="flex flex-wrap items-center justify-between gap-1.5 rounded-[6px] bg-panel/80 px-2.5 py-1.5 font-num text-[11.5px]">
+                <span className="text-pewter">
+                  投資 {formatMedals(manualInvestMedals)} → 獲得{' '}
+                  {formatMedals(manualWonMedals ?? 0)}
+                </span>
+                <span
+                  className={`font-bold ${
+                    manualDiffMedals > 0
+                      ? 'text-jade'
+                      : manualDiffMedals < 0
+                        ? 'text-crimson'
+                        : 'text-pewter'
+                  }`}
+                >
+                  差枚 {formatSignedMedals(manualDiffMedals)}
+                </span>
+              </div>
+            )}
+
+            {hasUnresolvedMedals && parsedMedals !== null && (
+              <div
+                className="flex flex-col gap-1.5 rounded-[8px] border px-2.5 py-2 text-[11.5px]"
+                style={{
+                  borderColor: 'var(--warn-border)',
+                  backgroundColor: 'var(--warn-bg)',
+                }}
+              >
+                <div className="flex items-start gap-1.5 text-chalk">
+                  <AlertTriangle
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--warn-text)' }}
+                  />
+                  <span className="leading-snug">
+                    持ち玉 {formatMedals(parsedMedals)} が回収額に未反映です（このまま保存すると回収 ¥0 扱いになります）。
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 pl-5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecoveryText(String(convertedMedalYen));
+                      onNotify(`換金目安（${formatYen(convertedMedalYen)}）を回収額に反映しました`);
+                    }}
+                    className="h-9 rounded-[7px] bg-brass px-2.5 text-[11.5px] font-bold text-on-brass"
+                  >
+                    換金 {formatYen(convertedMedalYen)} を反映
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCarriedOutToNext(true);
+                      onNotify('次の台への持ち玉移動（台移動）に切り替えました');
+                    }}
+                    className="h-9 rounded-[7px] border border-brass/50 bg-obsidian px-2.5 text-[11.5px] font-semibold text-brass"
+                  >
+                    台移動にする
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {showMedalCalc && (

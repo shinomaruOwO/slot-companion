@@ -65,10 +65,35 @@ export function ActiveSessionScreen({
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [configSheetView, setConfigSheetView] = useState<null | 'menu' | 'hall'>(null);
   const [machinePickerOpen, setMachinePickerOpen] = useState(false);
+  const carryInMedals =
+    session.carryInMedals && session.carryInMedals > 0 ? session.carryInMedals : 0;
+  const carryInUsedMedals = Math.min(
+    carryInMedals,
+    Math.max(0, Math.round(session.carryInUsedMedals ?? 0))
+  );
+  const remainingCarryMedals = Math.max(0, carryInMedals - carryInUsedMedals);
+
   const [investSource, setInvestSource] = useState<InvestmentSource>(() => {
     const last = session.investmentLogs[session.investmentLogs.length - 1];
-    return last?.source ?? 'cash';
+    if (last?.source) {
+      if (last.source === 'carry' && remainingCarryMedals <= 0) return 'cash';
+      return last.source;
+    }
+    return remainingCarryMedals > 0 ? 'carry' : 'cash';
   });
+  const [syncedSessionId, setSyncedSessionId] = useState(session.id);
+  if (session.id !== syncedSessionId) {
+    setSyncedSessionId(session.id);
+    const last = session.investmentLogs[session.investmentLogs.length - 1];
+    const nextSource: InvestmentSource = last?.source
+      ? last.source === 'carry' && remainingCarryMedals <= 0
+        ? 'cash'
+        : last.source
+      : remainingCarryMedals > 0
+        ? 'carry'
+        : 'cash';
+    setInvestSource(nextSource);
+  }
   const [keepScreenAwake, setKeepScreenAwake] = useState(() => getKeepScreenAwakePref());
   const wakeLock = useWakeLock(keepScreenAwake);
   const [investReceipt, setInvestReceipt] = useState<{
@@ -112,11 +137,16 @@ export function ActiveSessionScreen({
     source: investSource,
     hallStoredMedals: matchedHall?.storedMedals ?? null,
     sessionStoredInvestment: session.storedMedalInvestment ?? 0,
+    carryInMedals,
   });
+  const hasStoredOption =
+    investSource === 'stored' ||
+    (matchedHall?.storedMedals ?? 0) > 0 ||
+    (session.storedMedalInvestment ?? 0) > 0;
 
   const lastLog = session.investmentLogs[session.investmentLogs.length - 1];
   const undoLabel = (() => {
-    if (lastLog && lastLog.source === 'stored' && (lastLog.medals ?? 0) > 0) {
+    if (lastLog && (lastLog.source === 'stored' || lastLog.source === 'carry') && (lastLog.medals ?? 0) > 0) {
       return `-${lastLog.medals}枚`;
     }
     const amt = lastLog && lastLog.amount > 0 ? lastLog.amount : 1000;
@@ -180,7 +210,24 @@ export function ActiveSessionScreen({
     }, 850);
   };
 
-  const handlePushInvestment = async (pushes: number) => {
+  const handlePushInvestment = async (pushes: number, exactMedals?: number) => {
+    if (investSource === 'carry') {
+      const outcome = await adjustSessionInvestment(session.id, {
+        source: 'carry',
+        pushes,
+        loanMedals,
+        exchangeMedals,
+        exactMedals,
+      });
+      if (outcome.actualMedals > 0) {
+        triggerInvestReceipt(`持+${outcome.actualMedals}枚`, 'plus');
+        if (outcome.remainingCarryMedals === 0) {
+          setInvestSource('cash');
+          onNotify('持ち玉を使い切ったため現金モードへ切り替えました');
+        }
+      }
+      return;
+    }
     const receiptText =
       investSource === 'stored'
         ? `+${Math.round(pushes * loanMedals)}枚`
@@ -196,7 +243,10 @@ export function ActiveSessionScreen({
 
   const handleUndo = async () => {
     const undone = await undoLastSessionInvestment(session.id);
-    if (undone.source === 'stored' && undone.medals > 0) {
+    if (undone.source === 'carry' && undone.medals > 0) {
+      triggerInvestReceipt(`持-${undone.medals}枚`, 'minus');
+      onNotify(`持ち玉投資 ${formatMedals(undone.medals)} を取り消しました`);
+    } else if (undone.source === 'stored' && undone.medals > 0) {
       triggerInvestReceipt(`-${undone.medals}枚`, 'minus');
       onNotify(`貯メダル ${formatMedals(undone.medals)} を取り消しました`);
     } else if (undone.amount > 0) {
@@ -353,11 +403,18 @@ export function ActiveSessionScreen({
               source={investSource}
               onChangeSource={setInvestSource}
               showSourceToggle={showSourceToggle}
+              hasStoredOption={hasStoredOption}
+              carryInMedals={carryInMedals}
+              remainingCarryMedals={remainingCarryMedals}
               loanMedals={loanMedals}
               hallStoredMedals={matchedHall?.storedMedals ?? null}
-              canUndo={session.myInvestment > 0 || (session.storedMedalInvestment ?? 0) > 0}
+              canUndo={
+                session.myInvestment > 0 ||
+                (session.storedMedalInvestment ?? 0) > 0 ||
+                carryInUsedMedals > 0
+              }
               undoLabel={undoLabel}
-              onPush={(pushes) => void handlePushInvestment(pushes)}
+              onPush={(pushes, exactMedals) => void handlePushInvestment(pushes, exactMedals)}
               onUndo={() => void handleUndo()}
             />
           </>

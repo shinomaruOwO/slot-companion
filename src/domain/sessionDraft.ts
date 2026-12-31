@@ -220,6 +220,21 @@ export function calcPooledGroupSettlement(params: {
   };
 }
 
+/**
+ * 回収／持ち玉枚数が入力されているのに、換金・貯メダル預入・台移動のいずれにも反映されていない状態かを判定する
+ */
+export function hasUnresolvedRecoveryMedals(params: {
+  recoveryMedals: number | null | undefined;
+  myRecovery: number;
+  storedOutMedals?: number | null;
+  carriedOutToNext?: boolean;
+}): boolean {
+  const recMedals = Math.max(0, Math.round(params.recoveryMedals ?? 0));
+  const storedOut = Math.max(0, Math.round(params.storedOutMedals ?? 0));
+  const cashRec = Math.max(0, Math.round(params.myRecovery));
+  return recMedals > 0 && cashRec === 0 && storedOut === 0 && !params.carriedOutToNext;
+}
+
 export interface FinishSessionPreview {
   cashInvestment: number;
   storedMedalInvestment: number;
@@ -231,6 +246,20 @@ export interface FinishSessionPreview {
   normalProfitResult: ReturnType<typeof calcSessionProfitWithMedals>;
   carryOutNetProfit: number;
   convertedMedalYen: number;
+  /** 持込メダルのうち台へ移した投資枚数（未指定時は null） */
+  carryInUsedMedals: number | null;
+  /** カード上に残った未使用持込枚数 */
+  unusedCarryInMedals: number;
+  /** この台へ新規投入した枚数（現金分＋貯メダル分） */
+  newInputMedals: number;
+  /** 持込＋新規投入の合計枚数 */
+  totalInMedals: number;
+  /** この台で実際に使った投資枚数（持込使用分＋新規投入。持込使用未指定時は totalInMedals） */
+  machineInvestMedals: number;
+  /** この台で獲得した出玉枚数（最終持ち玉 − 未使用持込） */
+  machineWonMedals: number | null;
+  /** この台の差枚（最終持ち玉 − 総投入枚数 ＝ 獲得 − 投資） */
+  diffMedals: number | null;
 }
 
 export function computeFinishSessionPreview(params: {
@@ -242,6 +271,8 @@ export function computeFinishSessionPreview(params: {
   ratePer1000Text: string;
   roundUnit: RoundingUnit;
   carryInMedals: number | null;
+  carryInUsedMedals?: number | null;
+  loanMedalsPerPush?: number;
 }): FinishSessionPreview {
   const cashInvestment = parseNonNegativeInt(params.cashInvestText);
   const storedMedalInvestment = parseNonNegativeInt(params.storedInvestMedalsText);
@@ -249,14 +280,23 @@ export function computeFinishSessionPreview(params: {
   const storedOutMedals = parseNonNegativeInt(params.storedOutMedalsText);
   const parsedMedals = parseOptionalNonNegativeInt(params.medalsText);
   const exchangeRate = parseExchangeRate(params.ratePer1000Text);
+  const loanMedals =
+    params.loanMedalsPerPush && Number.isFinite(params.loanMedalsPerPush) && params.loanMedalsPerPush > 0
+      ? params.loanMedalsPerPush
+      : 50;
 
-  const isCarryOutCandidate =
-    parsedMedals !== null && parsedMedals > 0 && myRecovery === 0 && storedOutMedals === 0;
+  const carryIn = Math.max(0, Math.round(params.carryInMedals ?? 0));
+  const isCarryOutCandidate = hasUnresolvedRecoveryMedals({
+    recoveryMedals: parsedMedals,
+    myRecovery,
+    storedOutMedals,
+    carriedOutToNext: false,
+  });
 
   const normalProfitResult = calcSessionProfitWithMedals({
     cashInvestment,
     storedMedalInvestment,
-    carryInMedals: params.carryInMedals ?? 0,
+    carryInMedals: carryIn,
     cashRecovery: myRecovery,
     storedOutMedals,
     carryOutMedals: 0,
@@ -268,7 +308,7 @@ export function computeFinishSessionPreview(params: {
       ? calcSessionProfitWithMedals({
           cashInvestment,
           storedMedalInvestment,
-          carryInMedals: params.carryInMedals ?? 0,
+          carryInMedals: carryIn,
           cashRecovery: 0,
           storedOutMedals: 0,
           carryOutMedals: parsedMedals,
@@ -277,6 +317,36 @@ export function computeFinishSessionPreview(params: {
       : normalProfitResult.netProfit;
 
   const convertedMedalYen = convertMedalsToYen(parsedMedals ?? 0, exchangeRate, params.roundUnit);
+
+  const cashInMedals = cashInvestment > 0 ? Math.round((cashInvestment / 1000) * loanMedals) : 0;
+  const newInputMedals = cashInMedals + storedMedalInvestment;
+  const totalInMedals = carryIn + newInputMedals;
+
+  const hasCarryUsed =
+    carryIn > 0 &&
+    params.carryInUsedMedals !== null &&
+    params.carryInUsedMedals !== undefined &&
+    Number.isFinite(params.carryInUsedMedals);
+  let carryInUsedMedals: number | null = hasCarryUsed
+    ? Math.min(carryIn, Math.max(0, Math.round(params.carryInUsedMedals as number)))
+    : null;
+  if (carryInUsedMedals !== null && parsedMedals !== null) {
+    const minUsedFromOut = Math.max(0, carryIn - parsedMedals);
+    if (minUsedFromOut > carryInUsedMedals) {
+      carryInUsedMedals = Math.min(carryIn, minUsedFromOut);
+    }
+  }
+  const unusedCarryInMedals =
+    carryInUsedMedals !== null ? Math.max(0, carryIn - carryInUsedMedals) : 0;
+  const machineInvestMedals =
+    carryInUsedMedals !== null ? carryInUsedMedals + newInputMedals : totalInMedals;
+  const machineWonMedals =
+    parsedMedals !== null
+      ? carryInUsedMedals !== null
+        ? Math.max(0, parsedMedals - unusedCarryInMedals)
+        : parsedMedals
+      : null;
+  const diffMedals = parsedMedals !== null ? parsedMedals - totalInMedals : null;
 
   return {
     cashInvestment,
@@ -289,6 +359,13 @@ export function computeFinishSessionPreview(params: {
     normalProfitResult,
     carryOutNetProfit,
     convertedMedalYen,
+    carryInUsedMedals,
+    unusedCarryInMedals,
+    newInputMedals,
+    totalInMedals,
+    machineInvestMedals,
+    machineWonMedals,
+    diffMedals,
   };
 }
 

@@ -45,9 +45,13 @@ export interface SessionEffectiveMetrics {
   newInvestment: number;
   /** 前の台からの持込メダル（枚） */
   carryInMedals: number;
+  /** 持込メダルのうち、この台へ実際に移して投資した枚数（未記録・持込なし・パチンコ時は null） */
+  carryInUsedMedals: number | null;
+  /** カード上に残った未使用の持込メダル（枚） */
+  unusedCarryInMedals: number;
   /** 持込メダルの円換算 */
   carryInYen: number;
-  /** 台単体の実質投資（円：新規投資 + 持込換算） */
+  /** 台単体の実質投資（円：新規投資 + 使用持込換算） */
   effectiveInvestment: number;
   /** 台単体の実質回収（円：常に0以上） */
   effectiveRecovery: number;
@@ -57,15 +61,20 @@ export interface SessionEffectiveMetrics {
   newInputMedals: number | null;
   /** この台の総投入枚数（持込 + 新規投入枚数。パチンコ時は null） */
   totalInMedals: number | null;
+  /** この台へ実際に投入した投資枚数（持込使用分 + 新規投入。未記録時は totalInMedals。パチンコ時は null） */
+  machineInvestMedals: number | null;
   /** この台の回収／終了持ち玉枚数（枚数未記録・パチンコ時は null） */
   outMedals: number | null;
-  /** この台の差枚（outMedals - totalInMedals。枚数未記録・パチンコ時は null） */
+  /** この台で獲得した出玉枚数（終了持ち玉 - 未使用持込。枚数未記録・パチンコ時は null） */
+  machineWonMedals: number | null;
+  /** この台の差枚（outMedals - totalInMedals = machineWonMedals - machineInvestMedals。枚数未記録・パチンコ時は null） */
   diffMedals: number | null;
 }
 
 /**
- * 台単体の実質投資（新規投資＋持込メダル換算）・実質回収・差枚を算出する
+ * 台単体の実質投資（新規投資＋持込メダル換算）・実質回収・投資/獲得内訳・差枚を算出する
  * - 1日／月／年の財布ベース総投資には使わず、機種別・1台ランキング・台詳細向けに使用する
+ * - carryInUsedMedals がある場合は「持ち玉から台へ移した投資枚数」と「この台の獲得出玉」を分離算出する
  * - 持込や枚数が未入力の過去データでは従来の myInvestment / 回収と完全一致し、diffMedals は null となる
  */
 export function calcSessionEffectiveMetrics(
@@ -83,25 +92,28 @@ export function calcSessionEffectiveMetrics(
         ? s.myRecovery - s.myInvestment
         : s.netProfit;
 
-  const effectiveInvestment = newInvestment + carryInYen;
-  const effectiveRecovery = Math.max(0, effectiveInvestment + profit);
-  const returnRate =
-    effectiveInvestment > 0
-      ? Math.round((effectiveRecovery / effectiveInvestment) * 1000) / 10
-      : null;
-
   const isPachinko = Boolean(s.machineCategory?.startsWith('pachinko-'));
   if (isPachinko) {
+    const effectiveInvestment = newInvestment + carryInYen;
+    const effectiveRecovery = Math.max(0, effectiveInvestment + profit);
+    const returnRate =
+      effectiveInvestment > 0
+        ? Math.round((effectiveRecovery / effectiveInvestment) * 1000) / 10
+        : null;
     return {
       newInvestment,
       carryInMedals,
+      carryInUsedMedals: null,
+      unusedCarryInMedals: 0,
       carryInYen,
       effectiveInvestment,
       effectiveRecovery,
       returnRate,
       newInputMedals: null,
       totalInMedals: null,
+      machineInvestMedals: null,
       outMedals: null,
+      machineWonMedals: null,
       diffMedals: null,
     };
   }
@@ -126,16 +138,55 @@ export function calcSessionEffectiveMetrics(
       : null;
   const diffMedals = outMedals !== null ? outMedals - totalInMedals : null;
 
+  const hasCarryUsed =
+    carryInMedals > 0 &&
+    s.carryInUsedMedals !== null &&
+    s.carryInUsedMedals !== undefined &&
+    Number.isFinite(s.carryInUsedMedals);
+  let carryInUsedMedals: number | null = hasCarryUsed
+    ? Math.min(carryInMedals, Math.max(0, Math.round(s.carryInUsedMedals as number)))
+    : null;
+  // 終了持ち玉が「カード残（持込 − 記録使用分）」を下回っている場合は実消費分へ自動補正
+  if (carryInUsedMedals !== null && outMedals !== null) {
+    const minUsedFromOut = Math.max(0, carryInMedals - outMedals);
+    if (minUsedFromOut > carryInUsedMedals) {
+      carryInUsedMedals = Math.min(carryInMedals, minUsedFromOut);
+    }
+  }
+  const unusedCarryInMedals =
+    carryInUsedMedals !== null ? Math.max(0, carryInMedals - carryInUsedMedals) : 0;
+  const machineInvestMedals =
+    carryInUsedMedals !== null ? carryInUsedMedals + newInputMedals : totalInMedals;
+  const machineWonMedals =
+    outMedals !== null
+      ? carryInUsedMedals !== null
+        ? Math.max(0, outMedals - unusedCarryInMedals)
+        : outMedals
+      : null;
+
+  const effectiveCarryInYen =
+    carryInUsedMedals !== null ? calcMedalsExactYen(carryInUsedMedals, exchangeRate) : carryInYen;
+  const effectiveInvestment = newInvestment + effectiveCarryInYen;
+  const effectiveRecovery = Math.max(0, effectiveInvestment + profit);
+  const returnRate =
+    effectiveInvestment > 0
+      ? Math.round((effectiveRecovery / effectiveInvestment) * 1000) / 10
+      : null;
+
   return {
     newInvestment,
     carryInMedals,
+    carryInUsedMedals,
+    unusedCarryInMedals,
     carryInYen,
     effectiveInvestment,
     effectiveRecovery,
     returnRate,
     newInputMedals,
     totalInMedals,
+    machineInvestMedals,
     outMedals,
+    machineWonMedals,
     diffMedals,
   };
 }
@@ -217,6 +268,46 @@ export function findPendingCarryOutSession(
     return last;
   }
   return null;
+}
+
+/**
+ * 同日・同店舗において、次の台へ持ち玉移動元になり得る直前の完了済みスロット台を返す
+ * （台移動済み、または回収枚数があるのに換金・貯メダル未反映の台）
+ */
+export function findPreviousCarryCandidateSession(
+  dateKey: string,
+  hallId: string | null,
+  hallName: string | null,
+  allSessions: SessionRecord[],
+  excludeSessionId?: string | null,
+  beforeStartedAt?: number | null
+): SessionRecord | null {
+  const candidates = allSessions
+    .filter((s) => {
+      if (s.status !== 'completed' || s.dateKey !== dateKey) return false;
+      if (isLegacyGroupAdjustmentName(s)) return false;
+      if (s.machineCategory?.startsWith('pachinko-')) return false;
+      if (excludeSessionId && s.id === excludeSessionId) return false;
+      if (beforeStartedAt !== null && beforeStartedAt !== undefined && s.startedAt > beforeStartedAt) {
+        return false;
+      }
+      if (hallId && s.hallId) {
+        if (s.hallId !== hallId) return false;
+      } else if (hallName && s.hallSnapshot.name && s.hallSnapshot.name !== hallName) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => a.startedAt - b.startedAt);
+
+  const prev = candidates[candidates.length - 1];
+  if (!prev) return null;
+  const isCarryOut = Boolean(prev.carriedOutToNext);
+  const isUnsettled =
+    (prev.recoveryMedals ?? 0) > 0 &&
+    Math.max(0, Math.round(prev.myRecovery)) === 0 &&
+    Math.max(0, Math.round(prev.storedOutMedals ?? 0)) === 0;
+  return isCarryOut || isUnsettled ? prev : null;
 }
 
 /**
@@ -676,8 +767,105 @@ export function calcDayCashflowSummary(sessions: SessionRecord[]): DayCashflowSu
     storedMedalInvestment,
     storedInvestmentYen,
     totalNewInvestment,
-    maxDrawdown: minRunning,
+    maxDrawdown: Math.max(-totalNewInvestment, minRunning),
   };
+}
+
+export type DayMedalFlowIssueKind =
+  | 'missing_carry_out'
+  | 'unsettled_recovery_medals'
+  | 'carry_chain_mismatch';
+
+export interface DayMedalFlowIssue {
+  kind: DayMedalFlowIssueKind;
+  sessionId: string;
+  machineName: string;
+  medals: number;
+  nextSessionId?: string;
+  nextMachineName?: string;
+  nextCarryInMedals?: number;
+}
+
+/**
+ * 同日の完了済み実戦から、持ち玉移動フラグ抜け・換金／貯メダル未反映・枚数チェーン不整合を検知する
+ */
+export function detectDayMedalFlowIssues(
+  completedDaySessions: SessionRecord[]
+): DayMedalFlowIssue[] {
+  const ordered = completedDaySessions
+    .filter((s) => s.status === 'completed' && !isLegacyGroupAdjustmentName(s))
+    .sort((a, b) => a.startedAt - b.startedAt);
+
+  const issues: DayMedalFlowIssue[] = [];
+  for (let i = 0; i < ordered.length; i += 1) {
+    const s = ordered[i];
+    if (!s || s.machineCategory?.startsWith('pachinko-') || s.groupSettlement) continue;
+    const next = ordered[i + 1];
+    const recMedals = Math.max(0, Math.round(s.recoveryMedals ?? 0));
+    const storedOut = Math.max(0, Math.round(s.storedOutMedals ?? 0));
+    const cashRec = Math.max(0, Math.round(s.myRecovery));
+    const nextCarryIn = next ? Math.max(0, Math.round(next.carryInMedals ?? 0)) : 0;
+    const sameHallAsNext = Boolean(
+      next &&
+        ((s.hallId && next.hallId && s.hallId === next.hallId) ||
+          (!s.hallId && !next.hallId && s.hallSnapshot.name === next.hallSnapshot.name))
+    );
+
+    if (recMedals > 0 && cashRec === 0 && storedOut === 0 && !s.carriedOutToNext) {
+      if (next && nextCarryIn > 0 && (nextCarryIn === recMedals || sameHallAsNext)) {
+        issues.push({
+          kind: 'missing_carry_out',
+          sessionId: s.id,
+          machineName: s.machineName,
+          medals: recMedals,
+          nextSessionId: next.id,
+          nextMachineName: next.machineName,
+          nextCarryInMedals: nextCarryIn,
+        });
+      } else {
+        issues.push({
+          kind: 'unsettled_recovery_medals',
+          sessionId: s.id,
+          machineName: s.machineName,
+          medals: recMedals,
+        });
+      }
+      continue;
+    }
+
+    if (
+      s.carriedOutToNext &&
+      recMedals > 0 &&
+      next &&
+      nextCarryIn > 0 &&
+      nextCarryIn !== recMedals &&
+      sameHallAsNext
+    ) {
+      issues.push({
+        kind: 'carry_chain_mismatch',
+        sessionId: s.id,
+        machineName: s.machineName,
+        medals: recMedals,
+        nextSessionId: next.id,
+        nextMachineName: next.machineName,
+        nextCarryInMedals: nextCarryIn,
+      });
+    }
+  }
+
+  return issues;
+}
+
+function calcDayTotalDiffMedals(sessions: SessionRecord[]): number | null {
+  const regular = sessions.filter((s) => !isLegacyGroupAdjustmentName(s));
+  if (regular.length === 0) return null;
+  let total = 0;
+  for (const s of regular) {
+    const m = calcSessionEffectiveMetrics(s);
+    if (m.diffMedals === null) return null;
+    total += m.diffMedals;
+  }
+  return total;
 }
 
 export interface EffectiveDayResult {
@@ -691,6 +879,8 @@ export interface EffectiveDayResult {
   finalProfit: number;
   totalInvestment: number;
   finalRecovery: number;
+  totalDiffMedals: number | null;
+  medalFlowIssues: DayMedalFlowIssue[];
   playCount: number;
 }
 
@@ -731,7 +921,9 @@ export function calcEffectiveDayResult(
       transferAmount,
       finalProfit,
       totalInvestment,
-      finalRecovery: totalInvestment + finalProfit,
+      finalRecovery: Math.max(0, totalInvestment + finalProfit),
+      totalDiffMedals: calcDayTotalDiffMedals(completedDaySessions),
+      medalFlowIssues: detectDayMedalFlowIssues(completedDaySessions),
       playCount: completedDaySessions.length,
     };
   }
@@ -755,7 +947,9 @@ export function calcEffectiveDayResult(
       transferAmount,
       finalProfit,
       totalInvestment,
-      finalRecovery: totalInvestment + finalProfit,
+      finalRecovery: Math.max(0, totalInvestment + finalProfit),
+      totalDiffMedals: calcDayTotalDiffMedals(regularPlays),
+      medalFlowIssues: detectDayMedalFlowIssues(regularPlays),
       playCount: regularPlays.length,
     };
   }
@@ -774,7 +968,9 @@ export function calcEffectiveDayResult(
     transferAmount: 0,
     finalProfit: rawProfit,
     totalInvestment,
-    finalRecovery: totalInvestment + rawProfit,
+    finalRecovery: Math.max(0, totalInvestment + rawProfit),
+    totalDiffMedals: calcDayTotalDiffMedals(completedDaySessions),
+    medalFlowIssues: detectDayMedalFlowIssues(completedDaySessions),
     playCount: completedDaySessions.length,
   };
 }
