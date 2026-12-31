@@ -166,7 +166,7 @@ description: スロログ（slot-companion）の機種プリセットカタロ�
   - `data/hall-events.json`：`updatedAt`, `items[]`（`id`, `dateKey`, `prefecture`, `area`, `hallCatalogId`, `hallName`, `kind: 'coverage' | 'anniversary' | 'open'`, `title`, `media`, `note`, `sourceUrl`）
 - **調査・収集方針（個別巡回禁止）**：
   - `data/halls/*.json` に掲載された店舗を1店舗ずつ巡回調査しない。
-  - DMMぱちタウン（関東取材一覧）・みんパチ・でちゃう・P-WORLD等の「エリア・媒体一覧」から当月分の取材・周年・グランド/リニューアルオープンを一括抽出して `data/hall-events.json` を更新する（**開催日から直近90日（約3ヶ月）は保持**し、90日超えの過去エントリのみ整理する。`npm run events:prune` 利用可。未確認情報は捏造しない）。
+  - DMMぱちタウン（関東取材一覧）・みんパチ・でちゃう・P-WORLD等の「エリア・媒体一覧」から**当月分および公開済みの翌月分**の取材・周年・グランド/リニューアルオープンを一括抽出して `data/hall-events.json` を更新する（**開催日から直近90日（約3ヶ月）は保持**し、90日超えの過去エントリのみ整理する。`npm run events:prune` 利用可。未確認情報は捏造しない）。
 - **店舗台帳の自動補完＆月次棚卸しルール**：
   - 毎週金曜の更新時、`data/visits.json` または `data/hall-events.json` に登場した関東3都県の未掲載店舗（グランドオープン等含む）が `npm run halls:audit` で検出された場合は、そのまま `data/halls/*.json` へ自動登録する。
   - **毎月第1金曜の月次棚卸し**：`npm run halls:sync`（確認）および `npm run halls:sync -- --apply`（反映）を用いて関東3都県のグランドオープン店舗の追加および閉店・休業候補の確認を行い、店舗台帳を最新状態に保つ（`meta.json` の `updatedAt` も更新）。
