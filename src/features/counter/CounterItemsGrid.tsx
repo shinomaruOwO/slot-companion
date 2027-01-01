@@ -27,26 +27,6 @@ interface CounterItemsGridProps {
   onTapCountItem: (defId: string) => void;
 }
 
-function formatShortReference(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  // 括弧内の「数値調査中…」などの未確定注記は削る
-  const cleaned = trimmed
-    .replace(/[（(][^）)]*調査中[^）)]*[）)]/g, '')
-    .replace(/高設定ほど大幅優遇/g, '高設定大幅優遇')
-    .replace(/高設定ほど優遇/g, '高設定優遇')
-    .replace(/を目安/g, '')
-    .trim();
-  const parenMatch = cleaned.match(/^([^（(]+)[（(]([^）)]+)[）)]$/);
-  if (parenMatch) {
-    const head = (parenMatch[1] ?? '').trim();
-    const body = (parenMatch[2] ?? '').trim();
-    const joined = `${head} · ${body}`;
-    return joined.length <= 16 ? joined : body.length <= 14 ? body : head;
-  }
-  return cleaned;
-}
-
 export function CounterItemsGrid({
   totalGames,
   combinedSummaries,
@@ -247,7 +227,7 @@ export function CounterItemsGrid({
                     className={`relative flex flex-col text-left shadow-[var(--ios-card-shadow)] transition-transform active:scale-[0.95] ${
                       isCompactThreeCol
                         ? 'aspect-square justify-between rounded-[16px] p-2.5'
-                        : 'min-h-[126px] justify-start rounded-[20px] p-3.5'
+                        : 'min-h-[104px] justify-between rounded-[20px] p-3.5'
                     } ${flashClass} ${
                       isMinus
                         ? 'bg-crimson/12 ring-1 ring-crimson/60'
@@ -292,12 +272,6 @@ export function CounterItemsGrid({
                         {probText}
                       </span>
                     </div>
-
-                    {!isCompactThreeCol && item.referenceText && (
-                      <div className="mt-auto pt-2 font-sans text-[10.5px] leading-snug text-pewter">
-                        {formatShortReference(item.referenceText)}
-                      </div>
-                    )}
                   </HapticTapControl>
                 );
               })}

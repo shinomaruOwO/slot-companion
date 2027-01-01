@@ -28,6 +28,23 @@ export interface ChangelogEntry {
  */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: 'v6.2.1',
+    date: '2027.01.01',
+    title: 'カウンタータイルの表示を簡素化し、iPhone復帰時の画面ズレ・下部空白を修正',
+    items: [
+      {
+        category: 'improve',
+        heading: 'カウンタータイルの説明テキストを削除してスッキリ表示に',
+        text: '2列タイル表示で下段に出ていた解析メモの説明文を削除し、アイコン・ラベル・回数／確率に絞った見やすいサイズへ整えました。',
+      },
+      {
+        category: 'fix',
+        heading: 'iPhone（PWA）で画面が上にズレて下に空白が残る不具合を修正',
+        text: 'キーボード閉鎖後やバックグラウンド復帰時にiOS WebKitのスクロール位置と画面高さが戻らない現象を防ぐよう、ルート固定と自動スクロール復帰ガードを追加しました。',
+      },
+    ],
+  },
+  {
     version: 'v6.2.0',
     date: '2027.01.01',
     title: 'M3 Expressive コックピットUIへ刷新、全画面の視認性・操作性・アクセシビリティを改善',

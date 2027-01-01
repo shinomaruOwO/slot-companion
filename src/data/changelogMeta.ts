@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v6.2.0';
+export const LATEST_CHANGELOG_VERSION = 'v6.2.1';
 export const LATEST_CHANGELOG_TITLE =
-  'M3 Expressive コックピットUIへ刷新、全画面の視認性・操作性・アクセシビリティを改善';
+  'カウンタータイルの表示を簡素化し、iPhone復帰時の画面ズレ・下部空白を修正';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得

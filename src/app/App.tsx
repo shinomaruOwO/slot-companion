@@ -28,6 +28,7 @@ import {
   type NewsletterIssue,
 } from '../db/catalogNews';
 import { useHashSubRoute } from '../hooks/useHashSubRoute';
+import { useIosViewportGuard } from '../hooks/useIosViewportGuard';
 import { useTodayDate } from '../hooks/useTodayDate';
 import { HomeScreen } from '../features/home/HomeScreen';
 import type {
@@ -118,6 +119,7 @@ function ScreenLoadingFallback() {
 }
 
 export function App() {
+  useIosViewportGuard();
   const { todayDateKey } = useTodayDate();
   const [route, setRoute] = useState<NavRoute>(() => resolveInitialRouteFromHash());
   const [visitedRoutes, setVisitedRoutes] = useState<Record<NavRoute, boolean>>(() => {
@@ -576,7 +578,7 @@ export function App() {
   const topSafeBgClass = 'bg-obsidian';
 
   return (
-    <div className="mx-auto flex h-[100dvh] w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl md:max-w-[640px] lg:max-w-none lg:flex-row lg:shadow-none">
+    <div className="mx-auto flex h-full w-full max-w-[480px] flex-col overflow-hidden bg-obsidian text-chalk shadow-2xl md:max-w-[640px] lg:max-w-none lg:flex-row lg:shadow-none">
       <Toast
         toast={toast}
         onDismiss={() => setToast(null)}
