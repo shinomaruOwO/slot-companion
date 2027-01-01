@@ -223,10 +223,15 @@ async function main() {
       .getByRole('button', { name: /実戦中/ });
     await activeNavBtn.waitFor({ state: 'visible', timeout: 5000 });
     await activeNavBtn.click();
-    await page.getByRole('button', { name: '実戦終了' }).waitFor({ state: 'visible', timeout: 5000 });
+    await page.getByRole('button', { name: '台移動' }).waitFor({ state: 'visible', timeout: 5000 });
+    const legacyFinishCount = await page.getByRole('button', { name: '実戦終了' }).count();
+    if (legacyFinishCount > 0) {
+      throw new Error('稼働中画面に廃止された「実戦終了」ボタンが残っています');
+    }
 
-    // 終了精算シートを開き回収 12,000円を入力して記録
-    await page.getByRole('button', { name: '実戦終了' }).click();
+    // カレンダー画面へ戻り、「この日の収支を確定」から回収 12,000円を入力して記録
+    await page.getByRole('button', { name: 'ホームへ一時退避（実戦は継続）' }).click();
+    await page.getByRole('button', { name: 'この日の収支を確定' }).click();
     const finishDialog = page.getByRole('dialog', { name: '実戦を終了' });
     await finishDialog.waitFor({ state: 'visible', timeout: 5000 });
     await page.locator('#finish-recovery').fill('12000');
@@ -283,13 +288,22 @@ async function main() {
     await progressDialog.getByRole('button', { name: '閉じる' }).click();
     await progressDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
-    // ヘッダー「台移動」ボタンから 500枚 を入力して持ち玉キープ待機へ
+    // ヘッダー「台移動」ボタンから 500枚 を入力し、離席・キープボタンが無く「500枚で次の台を選ぶ」専用になっていること
     await page.getByRole('button', { name: '台移動' }).click();
     const moveDialog = page.getByRole('dialog', { name: '台移動（持ち玉で移動）' });
     await moveDialog.waitFor({ state: 'visible', timeout: 5000 });
     await moveDialog.locator('#finish-medals').fill('500');
-    await moveDialog.getByRole('button', { name: /500枚をキープして一旦待機/ }).click();
+    const legacyKeepCount = await moveDialog.getByRole('button', { name: /キープして一旦待機/ }).count();
+    if (legacyKeepCount > 0) {
+      throw new Error('台移動シートに廃止された「キープして一旦待機」ボタンが残っています');
+    }
+    await moveDialog.getByRole('button', { name: /500枚で次の台を選ぶ/ }).click();
     await moveDialog.waitFor({ state: 'hidden', timeout: 5000 });
+    // 次の台選択シートを閉じるとホームに「持ち玉 500枚 キープ中」カードが出て確定できること
+    const nextStartDialog = page.getByRole('dialog', { name: '実戦を開始' });
+    await nextStartDialog.waitFor({ state: 'visible', timeout: 5000 });
+    await page.keyboard.press('Escape');
+    await nextStartDialog.waitFor({ state: 'hidden', timeout: 5000 });
 
     // ホーム画面に「持ち玉 500枚 キープ中」カードが出て、そこから「換金・貯メダル確定」で確定できること
     await page.getByText('持ち玉 500枚 キープ中').locator('visible=true').first().waitFor({ state: 'visible', timeout: 5000 });

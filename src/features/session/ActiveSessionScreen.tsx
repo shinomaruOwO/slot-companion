@@ -8,7 +8,6 @@ import {
   Clock,
   Coins,
   Cpu,
-  Flag,
   MapPin,
   Sun,
   Users,
@@ -50,7 +49,6 @@ interface ActiveSessionScreenProps {
   session: SessionRecord;
   onMinimize: () => void;
   onOpenMove: () => void;
-  onOpenFinish: () => void;
   onNotify: (text: string, tone?: 'neutral' | 'error') => void;
 }
 
@@ -58,7 +56,6 @@ export function ActiveSessionScreen({
   session,
   onMinimize,
   onOpenMove,
-  onOpenFinish,
   onNotify,
 }: ActiveSessionScreenProps) {
   const [activeTab, setActiveTab] = useState<ActiveTab>('play');
@@ -321,24 +318,14 @@ export function ActiveSessionScreen({
             </button>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={onOpenMove}
-              className="flex h-10 shrink-0 items-center gap-1 rounded-[10px] border border-brass/40 bg-brass/12 px-2.5 text-[12px] font-bold text-brass active:bg-brass/20"
+              className="flex h-10 shrink-0 items-center gap-1.5 rounded-[10px] bg-brass px-3.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
             >
               <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
               <span>台移動</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onOpenFinish}
-              aria-label="実戦終了"
-              className="flex h-10 shrink-0 items-center gap-1 rounded-[10px] bg-brass px-3 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
-            >
-              <Flag className="h-3.5 w-3.5 shrink-0" />
-              <span>終了</span>
             </button>
           </div>
         </div>

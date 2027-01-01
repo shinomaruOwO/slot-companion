@@ -3,6 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Coins,
@@ -56,6 +57,7 @@ interface DaySessionListProps {
   onSelectSession: (session: SessionRecord) => void;
   onStartLiveSession?: () => void;
   onResumeActiveSession?: () => void;
+  onFinishActiveSession?: () => void;
   onContinueFromCarryOut?: (session: SessionRecord) => void;
   onSettleCarryOut?: (session: SessionRecord) => void;
   onFixCarryOut?: (sessionId: string, medals: number) => void;
@@ -93,6 +95,7 @@ export function DaySessionList({
   onSelectSession,
   onStartLiveSession,
   onResumeActiveSession,
+  onFinishActiveSession,
   onContinueFromCarryOut,
   onSettleCarryOut,
   onFixCarryOut,
@@ -459,14 +462,14 @@ export function DaySessionList({
         </div>
       )}
 
-      {/* 実戦中ライブカード（進行中の台がある日） */}
+      {/* 実戦中ライブカード（進行中の台がある日：戻る＋この日の収支を確定） */}
       {activeSession && (
-        <button
-          type="button"
-          onClick={() => onResumeActiveSession?.()}
-          className="flex w-full items-center justify-between gap-3 border-b border-brass/35 bg-brass/12 px-4 py-3 text-left active:bg-brass/18"
-        >
-          <div className="min-w-0 flex-1">
+        <div className="space-y-2.5 border-b border-brass/35 bg-brass/12 px-4 py-3">
+          <button
+            type="button"
+            onClick={() => onResumeActiveSession?.()}
+            className="block w-full min-w-0 text-left active:opacity-80"
+          >
             <div className="flex items-center gap-1.5">
               <span className="h-2 w-2 shrink-0 rounded-full bg-brass" />
               <span className="text-[11px] font-bold text-brass">
@@ -493,12 +496,29 @@ export function DaySessionList({
                 </span>
               )}
             </div>
+          </button>
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => onResumeActiveSession?.()}
+              className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-brass px-2.5 text-[12.5px] font-bold text-on-brass active:bg-brass-pressed"
+            >
+              <Play className="h-3.5 w-3.5 shrink-0 fill-on-brass" />
+              <span>実戦に戻る</span>
+            </button>
+            {onFinishActiveSession && (
+              <button
+                type="button"
+                onClick={() => onFinishActiveSession()}
+                className="flex h-10 items-center justify-center gap-1 rounded-[10px] border border-brass/40 bg-panel px-2.5 text-[12px] font-bold text-chalk active:bg-panel-raised"
+              >
+                <Check className="h-3.5 w-3.5 shrink-0 text-brass" />
+                <span className="truncate">この日の収支を確定</span>
+              </button>
+            )}
           </div>
-          <span className="inline-flex h-9 shrink-0 items-center gap-1 rounded-[8px] bg-brass px-3 text-[12px] font-bold text-on-brass">
-            <Play className="h-3.5 w-3.5 fill-on-brass" />
-            <span>戻る</span>
-          </span>
-        </button>
+        </div>
       )}
 
       {/* 持ち玉キープ中カード（台移動待ち・未換金の持ち玉がある日） */}

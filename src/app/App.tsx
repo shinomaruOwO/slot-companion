@@ -596,10 +596,6 @@ export function App() {
                   setFinishSheetMode('move');
                   setFinishSheetOpen(true);
                 }}
-                onOpenFinish={() => {
-                  setFinishSheetMode('cashout');
-                  setFinishSheetOpen(true);
-                }}
                 onNotify={notify}
               />
             </Suspense>
@@ -678,6 +674,10 @@ export function App() {
                 onOpenMachineHistory={handleJumpAnalyticsToMachine}
                 onOpenSyncSettings={() => handleOpenSettingSubPage('sync')}
                 onResumeActiveSession={() => setActiveMinimized(false)}
+                onFinishActiveSession={() => {
+                  setFinishSheetMode('cashout');
+                  setFinishSheetOpen(true);
+                }}
                 onStartFromCarryOut={handleStartFromCarryOut}
                 onNotify={notify}
               />

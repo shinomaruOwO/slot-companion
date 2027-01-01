@@ -79,6 +79,7 @@ interface HomeScreenProps {
   onOpenMachineHistory?: (machineName: string) => void;
   onOpenSyncSettings?: () => void;
   onResumeActiveSession?: () => void;
+  onFinishActiveSession?: () => void;
   onStartFromCarryOut?: (meta: {
     hallId: string | null;
     carryInMedals: number;
@@ -101,6 +102,7 @@ export function HomeScreen({
   onOpenMachineHistory,
   onOpenSyncSettings,
   onResumeActiveSession,
+  onFinishActiveSession,
   onStartFromCarryOut,
   onNotify,
 }: HomeScreenProps) {
@@ -645,6 +647,7 @@ export function HomeScreen({
               onSelectSession={handleSelectSession}
               onStartLiveSession={onStartLiveSession}
               onResumeActiveSession={onResumeActiveSession}
+              onFinishActiveSession={onFinishActiveSession}
               onContinueFromCarryOut={(s) =>
                 onStartFromCarryOut?.({
                   hallId: s.hallId,

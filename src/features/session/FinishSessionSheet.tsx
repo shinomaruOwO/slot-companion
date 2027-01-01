@@ -3,8 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AlertTriangle,
   ArrowRight,
-  ArrowRightLeft,
-  Bookmark,
   Calculator,
   ChevronDown,
   Coins,
@@ -496,18 +494,6 @@ export function FinishSessionSheet({
               </span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </button>
-
-            {moveCarryMedals > 0 && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleSave('keep_medals')}
-                className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[8px] border border-brass/40 bg-brass/10 text-[12.5px] font-semibold text-brass active:bg-brass/20"
-              >
-                <Bookmark className="h-3.5 w-3.5 shrink-0" />
-                <span>{formatMedals(moveCarryMedals)}をキープして一旦待機（ホームへ）</span>
-              </button>
-            )}
           </div>
         ) : (
           <div className="space-y-2.5">
@@ -570,39 +556,31 @@ export function FinishSessionSheet({
       }
     >
       <div className="space-y-4">
-        {/* モード切替3択セグメント（台移動 vs 換金終了 vs 貯メダル） */}
-        <div className="ui-segment-track grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            onClick={() => handleSelectMode('move')}
-            className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
-              mode === 'move' ? 'bg-panel text-brass' : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <ArrowRightLeft className="h-3.5 w-3.5 shrink-0" />
-            <span>台移動</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSelectMode('cashout')}
-            className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
-              mode === 'cashout' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <Flag className="h-3.5 w-3.5 shrink-0" />
-            <span>換金終了</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSelectMode('stored')}
-            className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
-              mode === 'stored' ? 'bg-panel text-jade' : 'text-pewter active:text-chalk'
-            }`}
-          >
-            <Coins className="h-3.5 w-3.5 shrink-0" />
-            <span>貯メダル</span>
-          </button>
-        </div>
+        {/* 精算モード切替（台移動時は専用画面のためタブ非表示、収支確定時は換金／貯メダルの2択） */}
+        {mode !== 'move' && (
+          <div className="ui-segment-track grid grid-cols-2 gap-1">
+            <button
+              type="button"
+              onClick={() => handleSelectMode('cashout')}
+              className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
+                mode === 'cashout' ? 'bg-panel text-chalk' : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <Flag className="h-3.5 w-3.5 shrink-0" />
+              <span>換金終了</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectMode('stored')}
+              className={`flex h-9 items-center justify-center gap-1 rounded-[8px] text-[12px] font-semibold transition-colors ${
+                mode === 'stored' ? 'bg-panel text-jade' : 'text-pewter active:text-chalk'
+              }`}
+            >
+              <Coins className="h-3.5 w-3.5 shrink-0" />
+              <span>貯メダル</span>
+            </button>
+          </div>
+        )}
 
         {/* 本日累計サマリーバー */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-hairline bg-obsidian px-3 py-2 text-[12px]">
