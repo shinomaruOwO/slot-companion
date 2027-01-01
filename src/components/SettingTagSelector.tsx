@@ -90,34 +90,47 @@ export function SettingTagSelector({
         </div>
       </div>
 
-      {/* 選んだモード側のボタンのみ表示 */}
+      {/* 選んだモード側のボタンのみ表示（3列×2行で押しやすく統一） */}
       {mode === 'confirmed' ? (
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 gap-2">
           {CONFIRMED_SETTING_OPTIONS.map((opt) => {
             const active = confirmedSetting === opt.value;
             return (
               <button
                 key={opt.value}
                 type="button"
+                aria-pressed={active}
                 onClick={() =>
                   onChange({
                     confirmedSetting: active ? null : opt.value,
                     estimatedSetting: null,
                   })
                 }
-                className={`${btnHeight} rounded-[6px] border font-num font-bold transition-colors ${
+                className={`${btnHeight} rounded-[10px] border font-num font-bold transition-colors ${
                   active
                     ? opt.activeButtonClass
-                    : 'border-hairline bg-obsidian text-pewter active:border-brass/50 active:text-chalk'
+                    : 'border-hairline bg-panel-raised text-pewter active:border-brass/50 active:text-chalk'
                 }`}
               >
                 {opt.label}
               </button>
             );
           })}
+          <button
+            type="button"
+            aria-pressed={!hasSelection}
+            onClick={() => onChange({ confirmedSetting: null, estimatedSetting: null })}
+            className={`${btnHeight} rounded-[10px] border font-sans text-[12px] font-semibold transition-colors ${
+              !hasSelection
+                ? 'border-brass/45 bg-brass/15 text-brass'
+                : 'border-hairline bg-panel-raised text-pewter active:text-chalk'
+            }`}
+          >
+            未設定
+          </button>
         </div>
       ) : (
-        <div className="grid grid-cols-6 gap-1">
+        <div className="grid grid-cols-3 gap-2">
           {ESTIMATED_SETTING_OPTIONS.map((opt) => {
             const active = estimatedSetting === opt.value;
             const activeClass =
@@ -130,19 +143,20 @@ export function SettingTagSelector({
               <button
                 key={opt.value}
                 type="button"
+                aria-pressed={active}
                 onClick={() =>
                   onChange({
                     confirmedSetting: null,
                     estimatedSetting: active ? null : opt.value,
                   })
                 }
-                className={`${btnHeight} rounded-[6px] border font-num font-semibold transition-colors ${
+                className={`${btnHeight} rounded-[10px] border font-num font-semibold transition-colors ${
                   active
                     ? activeClass
-                    : 'border-hairline bg-obsidian text-pewter active:border-brass/50 active:text-chalk'
+                    : 'border-hairline bg-panel-raised text-pewter active:border-brass/50 active:text-chalk'
                 }`}
               >
-                推{opt.shortLabel}
+                推定{opt.shortLabel}
               </button>
             );
           })}

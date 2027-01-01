@@ -316,7 +316,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                   value={syncConfig.repo}
                   onChange={(e) => updateSyncConfig({ repo: e.target.value })}
                   placeholder="例：yourname/slot-companion-data"
-                  className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                  className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-surface-container px-3 font-num text-[16px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none sm:text-[13px]"
                 />
               </div>
 
@@ -331,7 +331,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                     value={syncConfig.branch}
                     onChange={(e) => updateSyncConfig({ branch: e.target.value })}
                     placeholder="main"
-                    className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk focus:border-brass focus:outline-none"
+                    className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-surface-container px-3 font-num text-[16px] text-chalk focus:border-brass focus:outline-none sm:text-[13px]"
                   />
                 </div>
                 <div>
@@ -344,7 +344,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                     value={syncConfig.filePath}
                     onChange={(e) => updateSyncConfig({ filePath: e.target.value })}
                     placeholder="slot-companion-data.json"
-                    className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[12px] text-chalk focus:border-brass focus:outline-none"
+                    className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-surface-container px-3 font-num text-[16px] text-chalk focus:border-brass focus:outline-none sm:text-[12px]"
                   />
                 </div>
               </div>
@@ -360,7 +360,7 @@ export function CloudSyncSubPage({ onBack, onNotify, onSyncUpdated }: CloudSyncS
                   value={syncConfig.token}
                   onChange={(e) => updateSyncConfig({ token: e.target.value })}
                   placeholder="github_pat_xxxxxxxxxxxx..."
-                  className="mt-1 h-10 w-full rounded-[6px] border border-hairline bg-obsidian px-3 font-num text-[13px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none"
+                  className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-surface-container px-3 font-num text-[16px] text-chalk placeholder:text-pewter/40 focus:border-brass focus:outline-none sm:text-[13px]"
                 />
               </div>
             </div>

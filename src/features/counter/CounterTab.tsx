@@ -526,42 +526,44 @@ export function CounterTab({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              disabled={undoStack.length === 0}
-              onClick={() => void handleUndoCounter()}
-              aria-label="直前のカウントを取り消す"
-              className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-pewter shadow-xs active:opacity-75 disabled:opacity-35"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>戻す</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setTapMode(isMinus ? 'plus' : 'minus')}
-              className={`hit-44 flex h-9 items-center rounded-[8px] px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
-                isMinus
-                  ? 'bg-crimson/18 text-crimson ring-1 ring-crimson/40'
-                  : 'bg-panel text-pewter active:text-chalk'
-              }`}
-            >
-              {isMinus ? '−1中' : '−1'}
-            </button>
-
             {countItems.length > 0 && (
-              <button
-                type="button"
-                onClick={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
-                aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : 'タイル表示へ切替'}
-                className="hit-44 flex h-9 w-9 items-center justify-center rounded-[8px] bg-panel text-pewter shadow-xs active:text-chalk"
-              >
-                {viewMode === 'tile' ? (
-                  <List className="h-4 w-4" />
-                ) : (
-                  <LayoutGrid className="h-4 w-4" />
-                )}
-              </button>
+              <>
+                <button
+                  type="button"
+                  disabled={undoStack.length === 0}
+                  onClick={() => void handleUndoCounter()}
+                  aria-label="直前のカウントを取り消す"
+                  className="hit-44 inline-flex h-9 items-center gap-1 rounded-[8px] bg-panel px-2.5 text-[12px] font-semibold text-pewter shadow-xs active:opacity-75 disabled:opacity-35"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>戻す</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setTapMode(isMinus ? 'plus' : 'minus')}
+                  className={`hit-44 flex h-9 items-center rounded-[8px] px-2.5 text-[12px] font-semibold shadow-xs transition-colors ${
+                    isMinus
+                      ? 'bg-crimson/18 text-crimson ring-1 ring-crimson/40'
+                      : 'bg-panel text-pewter active:text-chalk'
+                  }`}
+                >
+                  {isMinus ? '−1中' : '−1'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => handleSetViewMode(viewMode === 'tile' ? 'list' : 'tile')}
+                  aria-label={viewMode === 'tile' ? '詳細リスト表示へ切替' : 'タイル表示へ切替'}
+                  className="hit-44 flex h-9 w-9 items-center justify-center rounded-[8px] bg-panel text-pewter shadow-xs active:text-chalk"
+                >
+                  {viewMode === 'tile' ? (
+                    <List className="h-4 w-4" />
+                  ) : (
+                    <LayoutGrid className="h-4 w-4" />
+                  )}
+                </button>
+              </>
             )}
 
             <button

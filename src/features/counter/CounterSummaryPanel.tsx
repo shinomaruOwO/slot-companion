@@ -131,7 +131,7 @@ export function CounterSummaryPanel({
             type="button"
             onClick={() => onChangeActiveSheet('invest')}
             aria-label="本日の投資・稼働タイムラインを開く"
-            className="flex w-full items-center justify-between gap-2 border-b border-hairline bg-brass/10 px-3 py-1.5 text-left active:bg-brass/16"
+            className="flex min-h-[38px] w-full items-center justify-between gap-2 border-b border-hairline bg-brass/10 px-3 py-2 text-left active:bg-brass/16"
           >
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px]">
               <span className="inline-flex shrink-0 items-center gap-1 font-bold text-brass">

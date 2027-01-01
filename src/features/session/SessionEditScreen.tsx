@@ -610,16 +610,6 @@ export function SessionEditScreen({
         }
         onBack={() => requestBackRef.current()}
         maxWidthClass="max-w-[760px]"
-        rightSlot={
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void handleSaveEdit()}
-            className="h-10 rounded-[10px] bg-brass px-4 text-[13px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
-          >
-            {saving ? '保存中…' : '保存'}
-          </button>
-        }
       />
 
       {confirmDiscard && (
@@ -760,7 +750,7 @@ export function SessionEditScreen({
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder="設定示唆やヤメ時のメモなど"
-              className="mt-1 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+              className="mt-1 w-full rounded-[8px] border border-hairline bg-surface-container px-3 py-2 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
             />
           </section>
 
@@ -768,30 +758,21 @@ export function SessionEditScreen({
         </div>
       </div>
 
-      {/* 下部固定フッター */}
+      {/* 下部固定フッター（保存アクションをここへ一本化） */}
       <div className="safe-bottom shrink-0 border-t border-hairline bg-panel px-4 py-3 lg:px-6">
         <div className="mx-auto w-full max-w-[760px] space-y-2">
           <div className="flex items-baseline justify-between px-1">
             <span className="text-[12px] text-pewter">更新後の収支</span>
             <AmountText amount={editPreviewProfit} className="text-[24px] font-bold" />
           </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => requestBackRef.current()}
-              className="h-12 flex-1 rounded-[8px] border border-hairline bg-obsidian text-[14px] font-medium text-chalk active:bg-panel-raised"
-            >
-              戻る
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void handleSaveEdit()}
-              className="h-12 flex-[2] rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
-            >
-              {saving ? '保存中…' : '変更を保存'}
-            </button>
-          </div>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => void handleSaveEdit()}
+            className="h-12 w-full rounded-[12px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed disabled:opacity-50"
+          >
+            {saving ? '保存中…' : '変更を保存'}
+          </button>
         </div>
       </div>
 

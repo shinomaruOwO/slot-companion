@@ -142,50 +142,49 @@ export function MonthSummaryStrip({
         </div>
       </div>
 
-      {/* スリム1階建て精密計器カード */}
+      {/* 案B×案A: M3 Expressive コックピット型ヒーローカード */}
       <div className="mx-auto max-w-[1360px] px-3 lg:px-6">
-        <div className="overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)]">
-          <div className="flex items-center justify-between gap-2.5 px-4 pt-3 pb-2.5 lg:px-5 lg:py-4">
+        <div className="overflow-hidden rounded-[26px] border border-hairline/80 bg-panel shadow-[var(--ios-card-shadow)]">
+          <div className="flex items-end justify-between gap-2.5 px-4 pt-3.5 pb-3 lg:px-5 lg:py-4">
             <div className="min-w-0">
-              <div className="text-[11px] font-medium text-pewter">{summaryHeading}</div>
+              <div className="text-[11px] font-semibold tracking-wide text-pewter">{summaryHeading}</div>
               <AmountText
                 amount={summary.totalProfit}
-                className="mt-0.5 block text-[30px] font-bold leading-none tracking-tight whitespace-nowrap sm:text-[33px] lg:text-[38px]"
+                className="mt-1 block text-[34px] font-extrabold leading-none tracking-tight whitespace-nowrap sm:text-[36px] lg:text-[42px]"
               />
             </div>
 
             {sparklineValues.length >= 2 ? (
-              <div className="flex shrink-0 flex-col items-end gap-1">
+              <div className="flex shrink-0 flex-col items-end gap-1.5">
                 <MiniSparkline values={sparklineValues} profit={summary.totalProfit} />
-                <span className="font-num text-[11px] font-semibold whitespace-nowrap text-pewter">
+                <span className="inline-flex items-center gap-1 rounded-full bg-panel-raised px-2.5 py-0.5 font-num text-[11px] font-semibold whitespace-nowrap text-pewter">
                   勝率 <span className="text-chalk">{summary.winRate}%</span>（{summary.wins}勝{summary.losses}敗）
                 </span>
               </div>
             ) : (
-              <div className="shrink-0 text-right">
-                <div className="text-[11px] font-medium text-pewter">勝率</div>
-                <div className="mt-0.5 font-num text-[22px] font-bold leading-none text-chalk">
-                  {summary.count > 0 ? `${summary.winRate}%` : '—'}
-                </div>
-                <div className="mt-0.5 font-num text-[10.5px] whitespace-nowrap text-pewter">
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                <span className="inline-flex items-center rounded-full bg-panel-raised px-2.5 py-1 font-num text-[11.5px] font-bold text-chalk">
+                  {summary.count > 0 ? `勝率 ${summary.winRate}%` : '勝率 —'}
+                </span>
+                <span className="font-num text-[11px] whitespace-nowrap text-pewter">
                   {summary.count > 0 ? `${summary.wins}勝 ${summary.losses}敗` : '実戦 0件'}
-                </div>
+                </span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 border-t border-hairline bg-panel-raised/45 px-4 py-2 font-num text-[12px] lg:justify-start lg:gap-8 lg:px-5">
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-sans text-[10.5px] text-pewter">投資</span>
-              <span className="font-semibold text-chalk">{formatYen(summary.totalInvestment)}</span>
+          <div className="grid grid-cols-3 divide-x divide-hairline/70 border-t border-hairline/70 bg-surface-container/75 font-num text-[12px] lg:flex lg:justify-start lg:gap-8 lg:divide-x-0 lg:px-5">
+            <div className="flex flex-col items-center gap-0.5 px-2 py-2 lg:flex-row lg:items-baseline lg:gap-1.5 lg:px-0">
+              <span className="font-sans text-[11px] font-medium text-pewter">投資</span>
+              <span className="font-bold text-chalk">{formatYen(summary.totalInvestment)}</span>
             </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-sans text-[10.5px] text-pewter">回収</span>
-              <span className="font-semibold text-chalk">{formatYen(summary.totalRecovery)}</span>
+            <div className="flex flex-col items-center gap-0.5 px-2 py-2 lg:flex-row lg:items-baseline lg:gap-1.5 lg:px-0">
+              <span className="font-sans text-[11px] font-medium text-pewter">回収</span>
+              <span className="font-bold text-chalk">{formatYen(summary.totalRecovery)}</span>
             </div>
-            <div className="flex items-baseline gap-1">
-              <span className="font-sans text-[10.5px] text-pewter">稼働</span>
-              <span className="font-semibold text-chalk">{summary.count}台</span>
+            <div className="flex flex-col items-center gap-0.5 px-2 py-2 lg:flex-row lg:items-baseline lg:gap-1.5 lg:px-0">
+              <span className="font-sans text-[11px] font-medium text-pewter">稼働</span>
+              <span className="font-bold text-chalk">{summary.count}台</span>
             </div>
           </div>
         </div>

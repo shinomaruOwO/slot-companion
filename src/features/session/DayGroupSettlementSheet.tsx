@@ -450,7 +450,7 @@ export function DayGroupSettlementSheet({
             value={newPresetName}
             onChange={(e) => setNewPresetName(e.target.value)}
             placeholder="メンバー名（例：たかし）"
-            className="h-9 min-w-0 flex-1 rounded-[6px] border border-hairline bg-panel px-2.5 text-[13px] text-chalk focus:border-brass focus:outline-none"
+            className="h-10 min-w-0 flex-1 rounded-[8px] border border-hairline bg-panel px-2.5 text-[16px] text-chalk focus:border-brass focus:outline-none sm:h-9 sm:text-[13px]"
           />
           <button
             type="button"
@@ -503,11 +503,22 @@ export function DayGroupSettlementSheet({
             <div>
               <div className="text-[11px] text-pewter">精算（現金のやり取り）</div>
               <div className="font-num text-[14px] font-semibold text-brass">
-                {previewTransfer > 0
-                  ? `${formatYen(previewTransfer)} 受け取る`
-                  : previewTransfer < 0
-                    ? `${formatYen(Math.abs(previewTransfer))} 渡す`
-                    : '精算なし'}
+                {previewTransfer === 0
+                  ? '精算なし'
+                  : (() => {
+                      const targetName =
+                        members.length === 1
+                          ? members[0]?.name.trim() || 'メンバー'
+                          : null;
+                      if (previewTransfer > 0) {
+                        return targetName
+                          ? `${targetName}から ${formatYen(previewTransfer)} 受け取る`
+                          : `${formatYen(previewTransfer)} 受け取る`;
+                      }
+                      return targetName
+                        ? `${targetName}に ${formatYen(Math.abs(previewTransfer))} 渡す`
+                        : `${formatYen(Math.abs(previewTransfer))} 渡す`;
+                    })()}
               </div>
             </div>
             <div className="text-right">
@@ -1113,7 +1124,7 @@ export function DayGroupSettlementSheet({
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
             placeholder="例：Aくんと2人ノリ、PayPayで精算済み"
-            className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-obsidian px-3 text-[13px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            className="mt-1 h-10 w-full rounded-[8px] border border-hairline bg-surface-container px-3 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[13px]"
           />
         </div>
 

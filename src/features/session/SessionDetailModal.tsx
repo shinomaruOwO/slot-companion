@@ -158,22 +158,17 @@ export function SessionDetailModal({
       }
       footer={
         <div className="flex gap-2.5">
-          {confirmDelete ? (
+          {!isViewGroupAdjustment && onRepeatSession && (
             <button
               type="button"
-              onClick={() => void handleDelete()}
-              className="h-12 flex-1 rounded-[8px] bg-crimson text-[14px] font-semibold text-on-brass"
+              onClick={() => {
+                onClose();
+                onRepeatSession(session);
+              }}
+              className="flex h-12 items-center justify-center gap-1.5 rounded-[12px] border border-brass/35 bg-brass/14 px-4 text-[14px] font-bold text-brass active:bg-brass/24"
             >
-              本当に削除する
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="flex h-12 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-4 text-[14px] font-medium text-crimson active:bg-panel-raised"
-            >
-              <Trash2 className="h-4 w-4" />
-              削除
+              <Play className="h-4 w-4 fill-current" />
+              この台で実戦
             </button>
           )}
           <button
@@ -182,7 +177,7 @@ export function SessionDetailModal({
               setConfirmDelete(false);
               setEditing(true);
             }}
-            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[8px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
+            className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-[12px] bg-brass text-[15px] font-bold text-on-brass active:bg-brass-pressed"
           >
             <Pencil className="h-4 w-4" />
             編集する
@@ -611,23 +606,10 @@ export function SessionDetailModal({
 
         {/* OOUX オブジェクト横断リンク */}
         {!isViewGroupAdjustment &&
-          (onRepeatSession || onOpenMachineHistory || (session.hallId && onOpenHallGuide)) && (
-            <div className="space-y-2 rounded-[10px] border border-hairline bg-obsidian p-3">
+          (onOpenMachineHistory || (session.hallId && onOpenHallGuide)) && (
+            <div className="space-y-2 rounded-[12px] border border-hairline bg-surface-container p-3">
               <div className="text-[11px] font-medium text-pewter">関連アクション</div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {onRepeatSession && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onRepeatSession(session);
-                    }}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] bg-brass/14 px-2.5 text-[12px] font-bold text-brass active:bg-brass/22"
-                  >
-                    <Play className="h-3.5 w-3.5 shrink-0 fill-current" />
-                    <span className="truncate">この台で実戦</span>
-                  </button>
-                )}
+              <div className="grid grid-cols-2 gap-2">
                 {onOpenMachineHistory && (
                   <button
                     type="button"
@@ -635,7 +617,7 @@ export function SessionDetailModal({
                       onClose();
                       onOpenMachineHistory(session.machineName);
                     }}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised"
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised"
                   >
                     <BarChart3 className="h-3.5 w-3.5 shrink-0 text-brass" />
                     <span className="truncate">機種成績</span>
@@ -649,7 +631,7 @@ export function SessionDetailModal({
                       onClose();
                       onOpenHallGuide(hallId);
                     }}
-                    className="col-span-2 flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised sm:col-span-1"
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-hairline bg-panel px-2.5 text-[12px] font-semibold text-chalk active:bg-panel-raised"
                   >
                     <Store className="h-3.5 w-3.5 shrink-0 text-brass" />
                     <span className="truncate">店舗攻略</span>
@@ -658,6 +640,37 @@ export function SessionDetailModal({
               </div>
             </div>
           )}
+
+        {/* 破壊的操作（誤タップ防止のためスクロール末尾へ配置） */}
+        <div className="mt-4 border-t border-hairline/70 pt-3">
+          {confirmDelete ? (
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="h-11 flex-1 rounded-[10px] border border-hairline bg-panel text-[13px] font-semibold text-chalk active:bg-panel-raised"
+              >
+                キャンセル
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleDelete()}
+                className="h-11 flex-1 rounded-[10px] bg-crimson text-[13px] font-bold text-on-brass"
+              >
+                本当に削除する
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] border border-crimson/30 bg-crimson/10 text-[13px] font-semibold text-crimson active:bg-crimson/20"
+            >
+              <Trash2 className="h-4 w-4" />
+              この実戦記録を削除
+            </button>
+          )}
+        </div>
       </div>
     </BottomSheet>
   );

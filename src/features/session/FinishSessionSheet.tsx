@@ -1090,39 +1090,44 @@ export function FinishSessionSheet({
               </div>
             )}
 
-            {/* 回収額クイック加算ボタン */}
-            <div className="grid grid-cols-4 gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setRecoveryManuallyEdited(true);
-                  setRecoveryText('0');
-                }}
-                className="h-9 rounded-[6px] border border-hairline bg-obsidian text-[12px] text-pewter active:bg-panel-raised"
-              >
-                0円
-              </button>
-              <button
-                type="button"
-                onClick={() => addRecoveryQuick(1000)}
-                className="h-9 rounded-[6px] border border-hairline bg-obsidian font-num text-[13px] font-medium text-chalk active:bg-panel-raised"
-              >
-                +1k
-              </button>
-              <button
-                type="button"
-                onClick={() => addRecoveryQuick(5000)}
-                className="h-9 rounded-[6px] border border-hairline bg-obsidian font-num text-[13px] font-medium text-chalk active:bg-panel-raised"
-              >
-                +5k
-              </button>
-              <button
-                type="button"
-                onClick={() => addRecoveryQuick(10000)}
-                className="h-9 rounded-[6px] border border-hairline bg-obsidian font-num text-[13px] font-medium text-chalk active:bg-panel-raised"
-              >
-                +10k
-              </button>
+            {/* 回収額クイック加算ボタン（加算対象を明示） */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-medium text-pewter">
+                換金回収（円）をクイック調整
+              </div>
+              <div className="grid grid-cols-4 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecoveryManuallyEdited(true);
+                    setRecoveryText('0');
+                  }}
+                  className="h-9 rounded-[8px] border border-hairline bg-surface-container text-[12px] text-pewter active:bg-panel-raised"
+                >
+                  0円
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addRecoveryQuick(1000)}
+                  className="h-9 rounded-[8px] border border-hairline bg-surface-container font-num text-[13px] font-medium text-chalk active:bg-panel-raised"
+                >
+                  +1k
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addRecoveryQuick(5000)}
+                  className="h-9 rounded-[8px] border border-hairline bg-surface-container font-num text-[13px] font-medium text-chalk active:bg-panel-raised"
+                >
+                  +5k
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addRecoveryQuick(10000)}
+                  className="h-9 rounded-[8px] border border-hairline bg-surface-container font-num text-[13px] font-medium text-chalk active:bg-panel-raised"
+                >
+                  +10k
+                </button>
+              </div>
             </div>
 
             {!storedSectionOpen && (
@@ -1167,7 +1172,7 @@ export function FinishSessionSheet({
                 value={memo}
                 onChange={(e) => setMemo(e.target.value)}
                 placeholder="設定示唆やヤメ時のメモなど"
-                className="mt-1.5 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+                className="mt-1.5 w-full rounded-[8px] border border-hairline bg-surface-container px-3 py-2 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
               />
             </div>
 
@@ -1185,10 +1190,10 @@ export function FinishSessionSheet({
           </button>
         )}
 
-        {/* 誤開始の取り消し */}
-        <div className="border-t border-hairline pt-3">
+        {/* 誤開始の取り消し（主ボタンから余白を空けて誤タップ防止） */}
+        <div className="mt-6 border-t border-hairline pt-4">
           {confirmDiscard ? (
-            <div className="flex items-center justify-between gap-2 rounded-[8px] border border-crimson/50 bg-crimson/10 px-3 py-2">
+            <div className="flex items-center justify-between gap-2 rounded-[10px] border border-crimson/50 bg-crimson/10 px-3 py-2">
               <span className="text-[12px] text-chalk">記録を残さず破棄しますか？</span>
               <div className="flex gap-2">
                 <button
@@ -1211,7 +1216,7 @@ export function FinishSessionSheet({
             <button
               type="button"
               onClick={() => setConfirmDiscard(true)}
-              className="hit-44 inline-flex h-9 items-center text-[12px] text-pewter underline decoration-hairline underline-offset-4 active:text-crimson"
+              className="hit-44 inline-flex h-10 items-center rounded-[10px] px-2 text-[12.5px] font-medium text-crimson/90 underline decoration-crimson/40 underline-offset-4 active:bg-crimson/10"
             >
               この実戦を記録せず取り消す
             </button>

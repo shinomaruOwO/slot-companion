@@ -642,11 +642,11 @@ export function App() {
             showWhatsNew={canShowAnnouncementBanner && whatsNewBannerVisible}
             onOpenWhatsNew={handleOpenWhatsNew}
             onDismissWhatsNew={handleDismissWhatsNew}
-            showNewsletter={canShowAnnouncementBanner && newsletterBannerVisible}
+            showNewsletter={false}
             latestNewsletter={latestNewsletter}
             onOpenNewsletter={handleOpenNewsletter}
             onDismissNewsletter={handleDismissNewsletter}
-            showCatalogAnnouncement={canShowAnnouncementBanner && catalogAnnouncementBannerVisible}
+            showCatalogAnnouncement={false}
             latestCatalogAnnouncement={latestCatalogAnnouncement}
             onOpenCatalogAnnouncement={handleOpenCatalogAnnouncement}
             onDismissCatalogAnnouncement={handleDismissCatalogAnnouncement}

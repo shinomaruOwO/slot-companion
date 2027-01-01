@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { MachineTierRank, SessionRecord } from '../../db/types';
 import { normalizeCompareKey } from '../../db/normalize';
@@ -248,19 +249,24 @@ export function MonthlyTable({
   buckets: MonthlyBucket[];
   onSelectMonth: (monthKey: string) => void;
 }) {
+  const [showInactive, setShowInactive] = useState(false);
   const hasAny = buckets.some((b) => b.count > 0);
   if (!hasAny) {
     return (
-      <div className="border-b border-hairline bg-obsidian px-4 py-10 text-center text-[13px] text-pewter lg:border-b-0">
+      <div className="border-b border-hairline bg-surface-container px-4 py-10 text-center text-[13px] text-pewter lg:border-b-0">
         この期間の月別データはまだありません
       </div>
     );
   }
 
+  const activeBuckets = buckets.filter((b) => b.count > 0);
+  const inactiveBuckets = buckets.filter((b) => b.count === 0);
+  const visibleBuckets =
+    showInactive || inactiveBuckets.length === 0 ? buckets : activeBuckets;
   const maxAbs = Math.max(1, ...buckets.map((b) => Math.abs(b.profit)));
 
   return (
-    <div className="border-b border-hairline bg-obsidian lg:border-b-0">
+    <div className="border-b border-hairline bg-surface-container lg:border-b-0">
       {/* PC向けテーブルヘッダー */}
       <div className="hidden border-b border-hairline bg-panel/45 px-5 py-2 text-[11px] font-semibold text-pewter lg:grid lg:grid-cols-[120px_minmax(150px,1.2fr)_130px_130px_150px_24px] lg:items-center lg:gap-3">
         <span>年月</span>
@@ -271,10 +277,10 @@ export function MonthlyTable({
         <span />
       </div>
       <ul className="divide-y divide-hairline">
-        {buckets.map((b) => {
+        {visibleBuckets.map((b) => {
           const barPct = b.count > 0 ? Math.min(100, Math.max(4, (Math.abs(b.profit) / maxAbs) * 100)) : 0;
           return (
-          <li key={b.monthKey} className={`relative overflow-hidden ${b.count === 0 ? 'opacity-45' : ''}`}>
+          <li key={b.monthKey} className={`relative overflow-hidden ${b.count === 0 ? 'opacity-70' : ''}`}>
             {b.count > 0 && b.profit !== 0 && (
               <span
                 aria-hidden="true"
@@ -340,6 +346,22 @@ export function MonthlyTable({
           );
         })}
       </ul>
+      {inactiveBuckets.length > 0 && (
+        <div className="border-t border-hairline/70 px-4 py-2.5">
+          <button
+            type="button"
+            aria-expanded={showInactive}
+            onClick={() => setShowInactive((v) => !v)}
+            className="flex h-9 w-full items-center justify-center gap-1.5 rounded-full bg-panel text-[12px] font-semibold text-pewter transition-colors active:bg-panel-raised active:text-chalk"
+          >
+            <span>
+              {showInactive
+                ? '未稼働の月を折りたたむ'
+                : `他${inactiveBuckets.length}ヶ月（稼働なし）を表示`}
+            </span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

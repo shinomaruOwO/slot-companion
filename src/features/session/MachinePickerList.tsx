@@ -186,6 +186,7 @@ export function MachinePickerList({
             <input
               ref={searchInputRef}
               type="text"
+              aria-label={allowCustomName ? '機種名を検索または自由入力' : '機種名を検索'}
               value={machineQuery}
               onChange={(e) => onChangeQuery(e.target.value)}
               placeholder={

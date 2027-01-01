@@ -114,7 +114,7 @@ export function InvestmentKeypad({
           >
             {isCarry ? `+${carryPush1}` : isStored ? `+${push1Medals}` : '+1k'}
           </span>
-          <span className="mt-0.5 font-num text-[9.5px] text-pewter">
+          <span className="mt-0.5 font-num text-[10.5px] text-pewter">
             {isCarry ? '台へ移す' : isStored ? '1プッシュ' : '1,000円'}
           </span>
         </HapticTapControl>
@@ -145,7 +145,7 @@ export function InvestmentKeypad({
           >
             {isCarry ? `+${carryPush5}` : isStored ? `+${push5Medals}` : '+5k'}
           </span>
-          <span className="mt-0.5 font-num text-[9.5px] text-pewter">
+          <span className="mt-0.5 font-num text-[10.5px] text-pewter">
             {isCarry ? '5プッシュ' : isStored ? '5プッシュ' : '5,000円'}
           </span>
         </HapticTapControl>
@@ -163,20 +163,20 @@ export function InvestmentKeypad({
           onTap={() => (isCarry ? onPush(0, remainingCarryMedals) : onPush(10))}
           className={`flex h-[50px] flex-col items-center justify-center rounded-[13px] transition-transform active:scale-95 disabled:opacity-40 ${
             isCarry
-              ? 'bg-brass/22 text-chalk ring-1 ring-brass/30'
+              ? 'bg-brass/18 text-chalk'
               : isStored
-                ? 'bg-jade/22 text-chalk'
-                : 'bg-brass/14 text-chalk ring-1 ring-brass/25'
+                ? 'bg-jade/18 text-chalk'
+                : 'bg-panel-raised/80 text-chalk'
           }`}
         >
           <span
             className={`font-num text-[15.5px] font-bold leading-none ${
-              isCarry ? 'text-brass' : isStored ? 'text-jade' : 'text-brass'
+              isCarry ? 'text-brass' : isStored ? 'text-jade' : 'text-chalk'
             }`}
           >
             {isCarry ? '全額' : isStored ? `+${push10Medals}` : '+10k'}
           </span>
-          <span className="mt-0.5 font-num text-[9.5px] text-pewter">
+          <span className="mt-0.5 font-num text-[10.5px] text-pewter">
             {isCarry ? `残${remainingCarryMedals}枚` : isStored ? '10プッシュ' : '10,000円'}
           </span>
         </HapticTapControl>
@@ -196,7 +196,7 @@ export function InvestmentKeypad({
             <RotateCcw className="h-3 w-3" />
             {undoLabel}
           </span>
-          <span className="mt-1 text-[9.5px] font-semibold">戻す</span>
+          <span className="mt-1 text-[10.5px] font-semibold">戻す</span>
         </HapticTapControl>
       </div>
     </div>

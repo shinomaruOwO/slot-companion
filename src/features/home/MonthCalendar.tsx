@@ -142,10 +142,10 @@ export function MonthCalendar({
                 {isToday && <span className="sr-only">今日</span>}
               </div>
 
-              <div className="flex h-[13px] items-center justify-center">
+              <div className="flex h-[15px] items-center justify-center">
                 {stat?.settingBadge ? (
                   <span
-                    className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-[1px] font-num text-[8px] font-bold leading-none ${stat.settingBadge.calendarClass}`}
+                    className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-1.5 py-[1px] font-num text-[10px] font-bold leading-none ${stat.settingBadge.calendarClass}`}
                     title={stat.settingBadge.title}
                   >
                     {stat.settingBadge.compactLabel}
@@ -153,7 +153,7 @@ export function MonthCalendar({
                 ) : (
                   stat?.isGroup && (
                     <span
-                      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-brass/20 px-1.5 py-[1px] text-[8px] font-bold leading-none text-brass"
+                      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-brass/20 px-1.5 py-[1px] text-[10px] font-bold leading-none text-brass"
                       title="ノリ打ち日"
                     >
                       ノリ

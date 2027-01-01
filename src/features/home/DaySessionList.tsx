@@ -197,7 +197,7 @@ export function DaySessionList({
           <button
             type="button"
             onClick={onAddPastSession}
-            className="hit-44 inline-flex h-9 items-center gap-1 rounded-full bg-brass px-3.5 text-[12.5px] font-semibold whitespace-nowrap text-on-brass shadow-xs active:bg-brass-pressed"
+            className="hit-44 inline-flex h-9 items-center gap-1 rounded-full border border-brass/35 bg-brass/14 px-3.5 text-[12.5px] font-bold whitespace-nowrap text-brass shadow-xs active:bg-brass/25"
           >
             <Plus className="h-4 w-4 shrink-0" />
             追加

@@ -54,7 +54,7 @@ export function AnalyticsSummaryCard({
         : '';
 
   return (
-    <section className="mx-3 mt-1 overflow-hidden rounded-[24px] bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
+    <section className="mx-3 mt-1 overflow-hidden rounded-[26px] border border-hairline/80 bg-panel shadow-[var(--ios-card-shadow)] lg:mx-0 lg:mt-0">
       <div
         key={slideAnim?.key ?? 'init'}
         className={slideAnimClass}
@@ -77,13 +77,13 @@ export function AnalyticsSummaryCard({
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-medium text-pewter lg:text-[12px]">
                 <span>{scopeTitle}</span>
-                <span className="rounded-[4px] bg-obsidian px-1.5 py-0.5 text-[10px] font-semibold text-brass lg:text-[11px]">
+                <span className="rounded-full bg-panel-raised px-2 py-0.5 text-[11px] font-semibold text-brass">
                   {basisLabel}
                 </span>
               </div>
               <AmountText
                 amount={summary.totalProfit}
-                className="mt-1 block text-[34px] font-bold leading-none tracking-tight lg:text-[40px]"
+                className="mt-1 block text-[36px] font-extrabold leading-none tracking-tight lg:text-[42px]"
               />
             </div>
 

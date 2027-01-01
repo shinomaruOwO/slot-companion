@@ -2,10 +2,11 @@
 
 @theme {
   --color-obsidian: #000000;
-  --color-panel: #1C1C1E;
-  --color-panel-raised: #2C2C2E;
-  --color-hairline: rgba(84, 84, 88, 0.42);
-  --color-control-border: rgba(142, 142, 147, 0.45);
+  --color-surface-container: #141417;
+  --color-panel: #1C1C21;
+  --color-panel-raised: #2A2A32;
+  --color-hairline: rgba(142, 142, 147, 0.24);
+  --color-control-border: rgba(142, 142, 147, 0.48);
   --color-chalk: #FFFFFF;
   --color-pewter: #98989F;
   --color-brass: #0A84FF;
@@ -47,10 +48,11 @@
 :root[data-theme='light'] {
   color-scheme: light;
   --color-obsidian: #F2F2F7;
+  --color-surface-container: #EAEAEE;
   --color-panel: #FFFFFF;
   --color-panel-raised: #E5E5EA;
   --color-hairline: rgba(60, 60, 67, 0.14);
-  --color-control-border: rgba(60, 60, 67, 0.28);
+  --color-control-border: rgba(60, 60, 67, 0.30);
   --color-chalk: #000000;
   --color-pewter: #6C6C70;
   --color-brass: #007AFF;

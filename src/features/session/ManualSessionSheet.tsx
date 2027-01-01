@@ -480,7 +480,7 @@ export function ManualSessionSheet({
                   value={carryInMedalsText}
                   onChange={(e) => setCarryInMedalsText(e.target.value)}
                   placeholder="例：1200"
-                  className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  className="mt-1 h-10 w-full min-w-0 rounded-[8px] border border-hairline bg-panel px-2.5 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none sm:h-9 sm:text-[15px]"
                 />
               </div>
               <div className="min-w-0">
@@ -494,7 +494,7 @@ export function ManualSessionSheet({
                   value={medalsText}
                   onChange={(e) => setMedalsText(e.target.value)}
                   placeholder="例：1850"
-                  className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                  className="mt-1 h-10 w-full min-w-0 rounded-[8px] border border-hairline bg-panel px-2.5 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none sm:h-9 sm:text-[15px]"
                 />
               </div>
             </div>
@@ -505,7 +505,7 @@ export function ManualSessionSheet({
                 onChange={(e) => setCarriedOutToNext(e.target.checked)}
                 className="h-4 w-4 accent-[var(--color-brass)]"
               />
-              <span>換金せず次の台へ持ちメダル移動（「続けて登録」で次台に引継）</span>
+              <span>換金せず次の台へ引き継ぐ（保存して次へ）</span>
             </label>
 
             {parsedCarryIn > 0 && (
@@ -521,7 +521,7 @@ export function ManualSessionSheet({
                     value={carryInUsedMedalsText}
                     onChange={(e) => setCarryInUsedMedalsText(e.target.value)}
                     placeholder={`全額 (${parsedCarryIn})`}
-                    className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                    className="mt-1 h-10 w-full min-w-0 rounded-[8px] border border-hairline bg-panel px-2.5 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none sm:h-9 sm:text-[15px]"
                   />
                 </div>
                 <div className="min-w-0">
@@ -543,7 +543,7 @@ export function ManualSessionSheet({
                       setMedalsText(String(manualUnusedCarry + won));
                     }}
                     placeholder="獲得枚数"
-                    className="mt-1 h-9 w-full min-w-0 rounded-[6px] border border-hairline bg-panel px-2.5 font-num text-[15px] font-semibold text-chalk placeholder:font-sans placeholder:text-[11px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none"
+                    className="mt-1 h-10 w-full min-w-0 rounded-[8px] border border-hairline bg-panel px-2.5 font-num text-[16px] font-semibold text-chalk placeholder:font-sans placeholder:text-[12px] placeholder:font-normal placeholder:text-pewter/45 focus:border-brass focus:outline-none sm:h-9 sm:text-[15px]"
                   />
                 </div>
               </div>
@@ -654,7 +654,7 @@ export function ManualSessionSheet({
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
             placeholder="設定示唆やヤメ時のメモなど"
-            className="mt-1 w-full rounded-[8px] border border-hairline bg-obsidian px-3 py-2 text-[14px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none"
+            className="mt-1 w-full rounded-[8px] border border-hairline bg-surface-container px-3 py-2 text-[16px] text-chalk placeholder:text-pewter/50 focus:border-brass focus:outline-none sm:text-[14px]"
           />
         </div>
       </div>
