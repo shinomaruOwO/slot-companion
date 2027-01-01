@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "items": [
     {
       "id": "ev-2026-12-04-zent-shinokubo-open",
@@ -47,6 +47,18 @@
       "title": "グランドリニューアルオープン",
       "note": "旧：新！ガーデン八潮店より屋号変更",
       "sourceUrl": "https://garden-group.co.jp/archives/news/%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E6%96%B0%E3%83%96%E3%83%A9%E3%83%B3%E3%83%89%E5%A7%8B%E5%8B%95%EF%BC%81%E3%80%8C%E3%82%B0%E3%83%A9%E3%83%B3%E3%83%89%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%E5%85%AB"
+    },
+    {
+      "id": "ev-2026-12-14-juraku3-renewal",
+      "dateKey": "2026-12-14",
+      "prefecture": "東京都",
+      "area": "北区",
+      "hallCatalogId": "hall-tokyo-juraku3",
+      "hallName": "ジュラク３",
+      "kind": "open",
+      "title": "リニューアルオープン",
+      "note": "8円スロットコーナーに新型出玉表示機「LUMINOVER（ルミノヴァ）」を全国初導入（8台）",
+      "sourceUrl": "https://p-johojima.jp/hall/open/post-78525/"
     },
     {
       "id": "ev-2026-12-26-dstation-iruma-slopachi",
@@ -1388,6 +1400,18 @@
       "title": "周年日",
       "note": "要公式確認",
       "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2026-12-29-juraku-ouji-renewal",
+      "dateKey": "2026-12-29",
+      "prefecture": "東京都",
+      "area": "北区",
+      "hallCatalogId": "hall-tokyo-juraku-ouji",
+      "hallName": "ジュラク王子店",
+      "kind": "open",
+      "title": "リニューアルオープン",
+      "note": "10月30日から大規模改修のため休業していた店舗が12月29日10時営業再開・スロット増設",
+      "sourceUrl": "https://p-johojima.jp/hall/open/post-79475/"
     },
     {
       "id": "ev-2026-12-30-jam-asaka-slopachi",
@@ -3573,6 +3597,66 @@
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
     },
     {
+      "id": "ev-2027-01-01-yasuda-9-sm",
+      "dateKey": "2027-01-01",
+      "prefecture": "東京都",
+      "area": "豊島区",
+      "hallCatalogId": "hall-tokyo-yasuda-9",
+      "hallName": "YASUDA9（東池袋9号店）",
+      "kind": "coverage",
+      "title": "🌓ヒカルの一挙両得🌓",
+      "media": "スロミューセレクト",
+      "sourceUrl": "https://slotmusic-select.com/event/?pref_id=kanto"
+    },
+    {
+      "id": "ev-2027-01-01-yasuda-7-sm",
+      "dateKey": "2027-01-01",
+      "prefecture": "東京都",
+      "area": "豊島区",
+      "hallCatalogId": "hall-tokyo-yasuda-7",
+      "hallName": "YASUDA7（東池袋7号店）",
+      "kind": "coverage",
+      "title": "🌓ヒカルの一挙両得🌓",
+      "media": "スロミューセレクト",
+      "sourceUrl": "https://slotmusic-select.com/event/?pref_id=kanto"
+    },
+    {
+      "id": "ev-2027-01-01-yasuda-5-sm",
+      "dateKey": "2027-01-01",
+      "prefecture": "東京都",
+      "area": "板橋区",
+      "hallCatalogId": "hall-tokyo-yasuda-oyama-2",
+      "hallName": "YASUDA5（大山駅前5号店）",
+      "kind": "coverage",
+      "title": "🌓ヒカルの一挙両得🌓",
+      "media": "スロミューセレクト",
+      "sourceUrl": "https://slotmusic-select.com/event/?pref_id=kanto"
+    },
+    {
+      "id": "ev-2027-01-01-bigdipper-togoshiginza-dc",
+      "dateKey": "2027-01-01",
+      "prefecture": "東京都",
+      "area": "品川区",
+      "hallCatalogId": "hall-tokyo-big-dipper-togin",
+      "hallName": "ＢＩＧディッパー戸越銀座店",
+      "kind": "coverage",
+      "title": "めんま大佐",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
+    },
+    {
+      "id": "ev-2027-01-01-bellcity-moroyama-slopachi",
+      "dateKey": "2027-01-01",
+      "prefecture": "埼玉県",
+      "area": "入間郡毛呂山町",
+      "hallCatalogId": "hall-saitama-emerald",
+      "hallName": "BELLE　CITY　THE　CITY　毛呂山店",
+      "kind": "coverage",
+      "title": "スロパチガール来店S",
+      "media": "スロパチステーション",
+      "sourceUrl": "https://777.slopachi-station.com/report_schedule_pref/saitama/"
+    },
+    {
       "id": "ev-2027-01-02-asuka-kumagaya-72490f6e",
       "dateKey": "2027-01-02",
       "prefecture": "埼玉県",
@@ -4444,7 +4528,7 @@
       "hallCatalogId": "hall-tokyo-park-takenotsuka",
       "hallName": "ピーアーク竹ノ塚スタジオ",
       "kind": "coverage",
-      "title": "スロパチステーション来店取材",
+      "title": "スロパチステーション来店取材（青・黒）",
       "media": "スロパチステーション",
       "sourceUrl": "https://777.slopachi-station.com/report_schedule_pref/tokyo/"
     },
@@ -5325,6 +5409,32 @@
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
     },
     {
+      "id": "ev-2027-01-03-maruhan-sagamihara-dc",
+      "dateKey": "2027-01-03",
+      "prefecture": "神奈川県",
+      "area": "相模原市南区",
+      "hallCatalogId": "hall-kanagawa-maruhan-sagamihara",
+      "hallName": "マルハン相模原店",
+      "kind": "coverage",
+      "title": "あしなっくす",
+      "media": "でちゃう！",
+      "note": "橋本台店との2店舗来店",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
+    },
+    {
+      "id": "ev-2027-01-03-maruhan-hashimotodai-dc",
+      "dateKey": "2027-01-03",
+      "prefecture": "神奈川県",
+      "area": "相模原市緑区・橋本台",
+      "hallCatalogId": "hall-kanagawa-maruhan-hashimotodai",
+      "hallName": "マルハン橋本台店",
+      "kind": "coverage",
+      "title": "あしなっくす",
+      "media": "でちゃう！",
+      "note": "相模原店との2店舗来店",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
+    },
+    {
       "id": "ev-2027-01-04-garden-kitaharadai-7e467e1d",
       "dateKey": "2027-01-04",
       "prefecture": "埼玉県",
@@ -5803,6 +5913,42 @@
       "title": "神威の極",
       "media": "DMMぱちタウン",
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
+    },
+    {
+      "id": "ev-2027-01-04-kaneman-hibarigaoka-rioneru-dc",
+      "dateKey": "2027-01-04",
+      "prefecture": "東京都",
+      "area": "西東京市",
+      "hallCatalogId": "hall-tokyo-kaneman-hibarigaoka",
+      "hallName": "カネマンひばりが丘本店",
+      "kind": "coverage",
+      "title": "りおねる",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
+    },
+    {
+      "id": "ev-2027-01-04-kaneman-hibarigaoka-maimaro-dc",
+      "dateKey": "2027-01-04",
+      "prefecture": "東京都",
+      "area": "西東京市",
+      "hallCatalogId": "hall-tokyo-kaneman-hibarigaoka",
+      "hallName": "カネマンひばりが丘本店",
+      "kind": "coverage",
+      "title": "まいまろ。",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
+    },
+    {
+      "id": "ev-2027-01-04-gran-kicona-sagamihara-dc",
+      "dateKey": "2027-01-04",
+      "prefecture": "神奈川県",
+      "area": "相模原市中央区",
+      "hallCatalogId": "hall-kanagawa-gran-kicona-sagamihara",
+      "hallName": "グランキコーナ相模原店",
+      "kind": "coverage",
+      "title": "あしなっくす",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
     },
     {
       "id": "ev-2027-01-05-garden-ageo-10474827",
@@ -6486,6 +6632,18 @@
       "title": "ぱちタウンコレクション",
       "media": "DMMぱちタウン",
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
+    },
+    {
+      "id": "ev-2027-01-05-jaran-asakusa-dc",
+      "dateKey": "2027-01-05",
+      "prefecture": "東京都",
+      "area": "台東区",
+      "hallCatalogId": "hall-tokyo-jaran-asakusa",
+      "hallName": "ジャラン浅草店",
+      "kind": "coverage",
+      "title": "ピスタチオ田中",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
     },
     {
       "id": "ev-2027-01-06-garden-kitaharadai-b881ae15",
@@ -7556,6 +7714,18 @@
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
     },
     {
+      "id": "ev-2027-01-06-aion-nishikasai-anniv",
+      "dateKey": "2027-01-06",
+      "prefecture": "東京都",
+      "area": "江戸川区",
+      "hallCatalogId": "hall-tokyo-aion-n",
+      "hallName": "アイオン西葛西北口店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
       "id": "ev-2027-01-07-garden-ageo-10474827",
       "dateKey": "2027-01-07",
       "prefecture": "埼玉県",
@@ -7961,6 +8131,18 @@
       "title": "妖回胴中記 収録（てつ）",
       "media": "DMMぱちタウン",
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
+    },
+    {
+      "id": "ev-2027-01-07-mermaid-gotanda-dc",
+      "dateKey": "2027-01-07",
+      "prefecture": "東京都",
+      "area": "品川区",
+      "hallCatalogId": "hall-tokyo-marmade2",
+      "hallName": "ピートレック　マーメイド五反田店",
+      "kind": "coverage",
+      "title": "髭原人",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?area=%E9%96%A2%E6%9D%B1"
     },
     {
       "id": "ev-2027-01-08-dstation-hanazono-a09ffc5a",
@@ -9535,6 +9717,18 @@
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
     },
     {
+      "id": "ev-2027-01-09-pandora-idogaya-honkan-dc",
+      "dateKey": "2027-01-09",
+      "prefecture": "神奈川県",
+      "area": "横浜市南区",
+      "hallCatalogId": "hall-kanagawa-pandora-i",
+      "hallName": "ビッグパンドラ　井土ヶ谷店　本館",
+      "kind": "coverage",
+      "title": "でちゃう!取材_関東（鎖）",
+      "media": "でちゃう！",
+      "sourceUrl": "https://www.dechau.com/schedule/schedule_all.php?free=%E3%81%A7%E3%81%A1%E3%82%83%E3%81%86!%E5%8F%96%E6%9D%90&area=%E9%96%A2%E6%9D%B1"
+    },
+    {
       "id": "ev-2027-01-10-dstation-hanazono-13cbe6c1",
       "dateKey": "2027-01-10",
       "prefecture": "埼玉県",
@@ -10325,6 +10519,18 @@
       "title": "ぱちタウンコレクション",
       "media": "DMMぱちタウン",
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
+    },
+    {
+      "id": "ev-2027-01-10-dstation-kinshicho-slopachi-purple",
+      "dateKey": "2027-01-10",
+      "prefecture": "東京都",
+      "area": "墨田区・江東橋",
+      "hallCatalogId": "hall-tokyo-dstation-kinshicho",
+      "hallName": "Super D'station錦糸町店",
+      "kind": "coverage",
+      "title": "スロパチステーション来店取材（紫）",
+      "media": "スロパチステーション",
+      "sourceUrl": "https://777.slopachi-station.com/report_schedule_pref/tokyo/"
     },
     {
       "id": "ev-2027-01-11-pia-kawaguchi-69f3fe88",
@@ -12043,6 +12249,54 @@
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
     },
     {
+      "id": "ev-2027-01-11-yasuda-9-sm",
+      "dateKey": "2027-01-11",
+      "prefecture": "東京都",
+      "area": "豊島区",
+      "hallCatalogId": "hall-tokyo-yasuda-9",
+      "hallName": "YASUDA9（東池袋9号店）",
+      "kind": "coverage",
+      "title": "🌓ヒカルの限界突破🌓",
+      "media": "スロミューセレクト",
+      "sourceUrl": "https://slotmusic-select.com/event/?pref_id=kanto"
+    },
+    {
+      "id": "ev-2027-01-11-yasuda-7-sm",
+      "dateKey": "2027-01-11",
+      "prefecture": "東京都",
+      "area": "豊島区",
+      "hallCatalogId": "hall-tokyo-yasuda-7",
+      "hallName": "YASUDA7（東池袋7号店）",
+      "kind": "coverage",
+      "title": "🌓ヒカルの限界突破🌓",
+      "media": "スロミューセレクト",
+      "sourceUrl": "https://slotmusic-select.com/event/?pref_id=kanto"
+    },
+    {
+      "id": "ev-2027-01-11-yasuda-5-sm",
+      "dateKey": "2027-01-11",
+      "prefecture": "東京都",
+      "area": "板橋区",
+      "hallCatalogId": "hall-tokyo-yasuda-oyama-2",
+      "hallName": "YASUDA5（大山駅前5号店）",
+      "kind": "coverage",
+      "title": "🌓ヒカルの限界突破🌓",
+      "media": "スロミューセレクト",
+      "sourceUrl": "https://slotmusic-select.com/event/?pref_id=kanto"
+    },
+    {
+      "id": "ev-2027-01-11-dstation-kinshicho-slopachi-blue",
+      "dateKey": "2027-01-11",
+      "prefecture": "東京都",
+      "area": "墨田区・江東橋",
+      "hallCatalogId": "hall-tokyo-dstation-kinshicho",
+      "hallName": "Super D'station錦糸町店",
+      "kind": "coverage",
+      "title": "スロパチステーション来店取材（青）",
+      "media": "スロパチステーション",
+      "sourceUrl": "https://777.slopachi-station.com/report_schedule_pref/tokyo/"
+    },
+    {
       "id": "ev-2027-01-12-jaran-higa-7890e692",
       "dateKey": "2027-01-12",
       "prefecture": "埼玉県",
@@ -12317,6 +12571,30 @@
       "title": "超キノコ狩り3rd",
       "media": "DMMぱちタウン",
       "sourceUrl": "https://p-town.dmm.com/schedules/tokyo"
+    },
+    {
+      "id": "ev-2027-01-12-dstation-kinshicho-slopachi-black",
+      "dateKey": "2027-01-12",
+      "prefecture": "東京都",
+      "area": "墨田区・江東橋",
+      "hallCatalogId": "hall-tokyo-dstation-kinshicho",
+      "hallName": "Super D'station錦糸町店",
+      "kind": "coverage",
+      "title": "スロパチステーション来店取材（黒）",
+      "media": "スロパチステーション",
+      "sourceUrl": "https://777.slopachi-station.com/report_schedule_pref/tokyo/"
+    },
+    {
+      "id": "ev-2027-01-12-dstation-kinshicho-slopachi-blue",
+      "dateKey": "2027-01-12",
+      "prefecture": "東京都",
+      "area": "墨田区・江東橋",
+      "hallCatalogId": "hall-tokyo-dstation-kinshicho",
+      "hallName": "Super D'station錦糸町店",
+      "kind": "coverage",
+      "title": "スロパチステーション来店取材（青）",
+      "media": "スロパチステーション",
+      "sourceUrl": "https://777.slopachi-station.com/report_schedule_pref/tokyo/"
     },
     {
       "id": "ev-2027-01-13-niraku-hanyu-2f0ff725",
@@ -20308,6 +20586,282 @@
       "title": "スロパチ東京あかまる来店取材",
       "media": "スロパチステーション",
       "sourceUrl": "https://777.slopachi-station.com/slopachiraiten_schedule/"
+    },
+    {
+      "id": "ev-2027-02-04-sunsun-arks-honmoku-anniv",
+      "dateKey": "2027-02-04",
+      "prefecture": "神奈川県",
+      "area": "横浜市中区",
+      "hallCatalogId": "hall-kanagawa-arks-h",
+      "hallName": "ＳＵＮＳＵＮアークス本牧店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-05-kyuden-higashiguchi-anniv",
+      "dateKey": "2027-02-05",
+      "prefecture": "東京都",
+      "area": "足立区",
+      "hallCatalogId": "hall-tokyo-kyuden-higashiguchi",
+      "hallName": "キューデン東口店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-06-new-palace-anniv",
+      "dateKey": "2027-02-06",
+      "prefecture": "神奈川県",
+      "area": "川崎市高津区",
+      "hallCatalogId": "hall-kanagawa-new-palace",
+      "hallName": "ニューパレス",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-07-seven-s-kawasaki-anniv",
+      "dateKey": "2027-02-07",
+      "prefecture": "神奈川県",
+      "area": "川崎市川崎区",
+      "hallCatalogId": "hall-kanagawa-seven-s",
+      "hallName": "セブンＳ川崎店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-08-prego-tachikawa-anniv",
+      "dateKey": "2027-02-08",
+      "prefecture": "東京都",
+      "area": "立川市・曙町",
+      "hallCatalogId": "hall-tokyo-prego-tachikawa",
+      "hallName": "プレゴ立川店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-09-gaia-fujimidai-anniv",
+      "dateKey": "2027-02-09",
+      "prefecture": "東京都",
+      "area": "練馬区",
+      "hallCatalogId": "hall-tokyo-gaia-fujimidai",
+      "hallName": "ガイア富士見台南口店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-10-dynam-kamihikona-anniv",
+      "dateKey": "2027-02-10",
+      "prefecture": "埼玉県",
+      "area": "三郷市",
+      "hallCatalogId": "hall-saitama-dynam-kamihikona",
+      "hallName": "ダイナム上彦名店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-10-dynam-ayasehigasi-anniv",
+      "dateKey": "2027-02-10",
+      "prefecture": "東京都",
+      "area": "足立区",
+      "hallCatalogId": "hall-tokyo-dynam-ayasehigasi",
+      "hallName": "ダイナム綾瀬東口店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-10-maruhan-oyama-anniv",
+      "dateKey": "2027-02-10",
+      "prefecture": "東京都",
+      "area": "板橋区・大山町",
+      "hallCatalogId": "hall-tokyo-maruhan-oyama",
+      "hallName": "マルハン大山店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-10-maruhan-tsuzuki-anniv",
+      "dateKey": "2027-02-10",
+      "prefecture": "神奈川県",
+      "area": "横浜市都筑区",
+      "hallCatalogId": "hall-kanagawa-maruhan-totsuka",
+      "hallName": "マルハン都筑店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-11-maruhan-hashimotodai-anniv",
+      "dateKey": "2027-02-11",
+      "prefecture": "神奈川県",
+      "area": "相模原市緑区・橋本台",
+      "hallCatalogId": "hall-kanagawa-maruhan-hashimotodai",
+      "hallName": "マルハン橋本台店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-11-rakuen-mizonokuchi-anniv",
+      "dateKey": "2027-02-11",
+      "prefecture": "神奈川県",
+      "area": "川崎市高津区・溝の口",
+      "hallCatalogId": "hall-kanagawa-rakuen-mizonokuchi",
+      "hallName": "楽園溝の口店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-13-sandra-otsuka-anniv",
+      "dateKey": "2027-02-13",
+      "prefecture": "東京都",
+      "area": "豊島区",
+      "hallCatalogId": "hall-tokyo-sandra",
+      "hallName": "サンドラ大塚店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-16-towars-chichibu-anniv",
+      "dateKey": "2027-02-16",
+      "prefecture": "埼玉県",
+      "area": "秩父市",
+      "hallCatalogId": "hall-saitama-towars-chichibu",
+      "hallName": "トワーズ秩父店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-21-megabox-kitamoto-anniv",
+      "dateKey": "2027-02-21",
+      "prefecture": "埼玉県",
+      "area": "北本市",
+      "hallCatalogId": "hall-saitama-megabox-k",
+      "hallName": "メガボックス北本店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-22-zap-ofuna-anniv",
+      "dateKey": "2027-02-22",
+      "prefecture": "神奈川県",
+      "area": "鎌倉市",
+      "hallCatalogId": "hall-kanagawa-zap-ofuna",
+      "hallName": "ZAP大船店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-22-granport-aomono-anniv",
+      "dateKey": "2027-02-22",
+      "prefecture": "東京都",
+      "area": "品川区",
+      "hallCatalogId": "hall-tokyo-granport",
+      "hallName": "グランポート　青物横丁店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-22-noaharks-anniv",
+      "dateKey": "2027-02-22",
+      "prefecture": "神奈川県",
+      "area": "川崎市高津区",
+      "hallCatalogId": "hall-kanagawa-noaharks",
+      "hallName": "ノアアークス",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-22-p-stacion-anniv",
+      "dateKey": "2027-02-22",
+      "prefecture": "東京都",
+      "area": "中央区",
+      "hallCatalogId": "hall-tokyo-p-stacion",
+      "hallName": "ピースタシオン",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-22-berry-very-chuorinkan-anniv",
+      "dateKey": "2027-02-22",
+      "prefecture": "神奈川県",
+      "area": "大和市",
+      "hallCatalogId": "hall-kanagawa-berry-very",
+      "hallName": "ベリーヴェリー中央林間",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-24-skip-ayase-anniv",
+      "dateKey": "2027-02-24",
+      "prefecture": "神奈川県",
+      "area": "綾瀬市",
+      "hallCatalogId": "hall-kanagawa-skip-ayase",
+      "hallName": "SKIP綾瀬店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-26-tomoe-center-minami-anniv",
+      "dateKey": "2027-02-26",
+      "prefecture": "神奈川県",
+      "area": "横浜市都筑区・茅ケ崎中央",
+      "hallCatalogId": "hall-kanagawa-tomoe-center-minami",
+      "hallName": "ともえセンター南店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
+    },
+    {
+      "id": "ev-2027-02-28-maruhan-hino-anniv",
+      "dateKey": "2027-02-28",
+      "prefecture": "東京都",
+      "area": "日野市・日野",
+      "hallCatalogId": "hall-tokyo-maruhan-hino",
+      "hallName": "マルハン日野店",
+      "kind": "anniversary",
+      "title": "周年日",
+      "note": "要公式確認",
+      "sourceUrl": "https://kachigumimax.com/anniversary-kanto/"
     }
   ]
 }

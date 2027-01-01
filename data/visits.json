@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31",
+  "updatedAt": "2027-01-01",
   "items": [
     {
       "id": "slopachi-2026-12-23-ruibee-castle-komaki",
@@ -573,6 +573,17 @@
       "area": "浜松市東区"
     },
     {
+      "id": "sevens-2027-01-09-warosu-maruhan-kameari",
+      "dateKey": "2027-01-09",
+      "media": "sevens",
+      "performers": [
+        "ワロス"
+      ],
+      "hallName": "マルハン亀有店",
+      "prefecture": "東京都",
+      "area": "葛飾区"
+    },
+    {
       "id": "slopachi-2027-01-10-janjan-maruhan-ota-shindou",
       "dateKey": "2027-01-10",
       "media": "slopachi",
@@ -604,6 +615,17 @@
       "hallName": "マルハンメガシティ静岡",
       "prefecture": "静岡県",
       "area": "静岡市駿河区"
+    },
+    {
+      "id": "sevens-2027-01-10-ytr-grandgarden-higashiomiya",
+      "dateKey": "2027-01-10",
+      "media": "sevens",
+      "performers": [
+        "ytr"
+      ],
+      "hallName": "グランドガーデン東大宮1428",
+      "prefecture": "埼玉県",
+      "area": "さいたま市"
     },
     {
       "id": "slopachi-2027-01-11-jurison-maruhan-hamamatsu",
@@ -659,6 +681,50 @@
       "hallName": "Super D'station立川店",
       "prefecture": "東京都",
       "area": "立川市・曙町"
+    },
+    {
+      "id": "sevens-2027-01-11-warosu-palazzo-misato-chuo",
+      "dateKey": "2027-01-11",
+      "media": "sevens",
+      "performers": [
+        "ワロス"
+      ],
+      "hallName": "パラッツォ三郷中央店",
+      "prefecture": "埼玉県",
+      "area": "三郷市"
+    },
+    {
+      "id": "sevens-2027-01-11-shibafu-123n-fuse",
+      "dateKey": "2027-01-11",
+      "media": "sevens",
+      "performers": [
+        "司芭扶"
+      ],
+      "hallName": "１２３＋Ｎ布施店",
+      "prefecture": "大阪府",
+      "area": "東大阪市"
+    },
+    {
+      "id": "sevens-2027-01-12-ytr-vegas-kokubunji-koigakubo",
+      "dateKey": "2027-01-12",
+      "media": "sevens",
+      "performers": [
+        "ytr"
+      ],
+      "hallName": "ベガスベガス国分寺恋ヶ窪店",
+      "prefecture": "東京都",
+      "area": "国分寺市"
+    },
+    {
+      "id": "sevens-2027-01-13-shibafu-123n-osaka-honten",
+      "dateKey": "2027-01-13",
+      "media": "sevens",
+      "performers": [
+        "司芭扶"
+      ],
+      "hallName": "１２３＋Ｎ大阪本店",
+      "prefecture": "大阪府",
+      "area": "大阪市"
     },
     {
       "id": "sevens-2027-01-14-18919026",
@@ -736,6 +802,17 @@
       "hallName": "マルハン小山千駄塚店",
       "prefecture": "栃木県",
       "area": "小山市"
+    },
+    {
+      "id": "sevens-2027-01-16-shibafu-newasahi-ueda-inter",
+      "dateKey": "2027-01-16",
+      "media": "sevens",
+      "performers": [
+        "司芭扶"
+      ],
+      "hallName": "ニューアサヒ上田インター店",
+      "prefecture": "長野県",
+      "area": "上田市"
     },
     {
       "id": "sevens-2027-01-17-6429cbe3",
@@ -825,6 +902,18 @@
       "hallName": "123+Nフェニックスプラザ摩耶店",
       "prefecture": "兵庫県",
       "area": "神戸市灘区味泥町"
+    },
+    {
+      "id": "sevens-2027-01-19-shibafu-garden-kameido",
+      "dateKey": "2027-01-19",
+      "media": "sevens",
+      "performers": [
+        "司芭扶"
+      ],
+      "hallName": "新！ガーデン亀戸",
+      "prefecture": "東京都",
+      "area": "江東区",
+      "note": "ゲスト出演あり"
     },
     {
       "id": "slopachi-2027-01-20-renjiro-maruhan-kashiwa",
