@@ -100,6 +100,15 @@ test('全サブカテゴリーに機種が存在し、スマスロ・メダル�
   assert.ok(kaimon);
   assert.ok(kaimon.counterDefs.some((d) => d.label.includes('カバネチャンス目')));
   assert.ok(kaimon.counterDefs.every((d) => !d.label.includes('美馬')));
+
+  // ガンゲイル・オンラインは実機仕様準拠のカウンター・クイックスペックを持つこと
+  const ggo = catalog.machines.find((m) => m.catalogId === 'sao-ggo');
+  assert.ok(ggo);
+  assert.ok(ggo.counterDefs.some((d) => d.id === 'ggo-grenade-hit'));
+  assert.ok(ggo.counterDefs.some((d) => d.id === 'ggo-heaven-mode'));
+  assert.ok(ggo.counterDefs.every((d) => d.id !== 'ggo-rare-cz'));
+  assert.ok(ggo.quickSpec?.settingHints?.some((h) => h.items.some((i) => i.trigger.includes('456枚OVER'))));
+  assert.ok(ggo.quickSpec?.settingHints?.some((h) => h.items.some((i) => i.trigger.includes('レン＆フカ次郎'))));
 });
 
 test('3大分類・年代別（直近3ヶ月自動新台）・メーカー別・キーワード検索のフィルタリングが正しく動作すること', () => {

@@ -166,6 +166,27 @@ describe('counterHelpers', () => {
     assert.ok(getHitSuggestionsForMachine('マイジャグラーV', 'juggler').hitTypes.includes('REG'));
     assert.ok(getHitSuggestionsForMachine('Pエヴァ', 'pachinko-middle').hitTypes.includes('LT'));
     assert.ok(getHitSuggestionsForMachine('未知の台').hitTypes.includes('AT'));
+
+    // ガンゲイル・オンラインは本家SAOに誤マッチせず専用候補（BIG/REG/エピボ/SJ等）を返すこと
+    const ggoFull = getHitSuggestionsForMachine(
+      'L ソードアート・オンライン オルタナティブ ガンゲイル・オンライン',
+      'smart-at'
+    );
+    assert.ok(ggoFull.hitTypes.includes('BIG'));
+    assert.ok(ggoFull.hitTypes.includes('REG'));
+    assert.ok(ggoFull.hitTypes.includes('エピボ'));
+    assert.ok(ggoFull.hitTypes.includes('SJ(ST)'));
+    assert.ok(ggoFull.hitTypes.includes("CZ(Yes Ma'am)"));
+    assert.ok(!ggoFull.hitTypes.includes('マザーズ・ロザリオ'));
+    assert.ok(ggoFull.triggers.includes('グレネードジャッジ'));
+    assert.ok(ggoFull.triggers.includes('バレット高確'));
+
+    const ggoAlias = getHitSuggestionsForMachine('SAO GGO', 'smart-at');
+    assert.deepEqual(ggoAlias, ggoFull);
+
+    // 本家SAOは引き続きマザーズ・ロザリオ等のSAO候補を返すこと
+    const saoMain = getHitSuggestionsForMachine('スマスロ ソードアート・オンライン2', 'smart-at');
+    assert.ok(saoMain.hitTypes.includes('マザーズ・ロザリオ'));
   });
 
   it('平均G数・確率・当選率フォーマットの境界値を正しく処理する', () => {

@@ -17,8 +17,12 @@ const VALID_ICONS = new Set<CounterIconId>([
   'replay',
   'chance',
   'seven',
+  'bar',
+  'cz',
+  'screen',
   'star',
   'trophy',
+  'miss',
   'medal',
 ]);
 
@@ -216,6 +220,21 @@ export function getHitSuggestionsForMachine(
     return {
       hitTypes: ['AT', 'CZ', '大喰いの利世', 'エピボ'],
       triggers: ['規定G数', 'レミニセンス', '大喰いの利世', '強レア役', '直撃', '天井'],
+    };
+  }
+  if (name.includes('ガンゲイル') || name.toUpperCase().includes('GGO')) {
+    return {
+      hitTypes: ['BIG', 'REG', 'エピボ', 'SJ(ST)', "CZ(Yes Ma'am)", 'イカれたレン'],
+      triggers: [
+        'レア役',
+        'バレット高確',
+        'グレネードジャッジ',
+        '天国(100G+α)',
+        'ボーナス中',
+        'CZ成功',
+        '引き戻し',
+        '天井',
+      ],
     };
   }
   if (name.includes('ソードアート') || name.toUpperCase().includes('SAO')) {

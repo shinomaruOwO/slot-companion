@@ -4,9 +4,9 @@ import { STORAGE_KEYS } from '../db/storageKeys';
 /**
  * 最新パッチノートのバージョン番号・タイトル（changelog.ts の CHANGELOG[0] と一致させる）
  */
-export const LATEST_CHANGELOG_VERSION = 'v6.3.0';
+export const LATEST_CHANGELOG_VERSION = 'v6.3.1';
 export const LATEST_CHANGELOG_TITLE =
-  '稼働中画面を「台移動」専用に一本化し、収支確定をカレンダー側へ移動';
+  'ガンゲイル・オンラインの機種データ・判別項目・当たり履歴候補を全面見直し';
 
 /**
  * 最後に確認したパッチノートのバージョンを取得
